@@ -1,0 +1,517 @@
+function renderGasNetwork() {
+    const el = document.getElementById('tab-gas');
+    if (!el) return;
+    const gn = state.gasNetwork;
+
+    const levelUpCost = 300000 * (gn.level + 1) * (gn.level > 0 ? (gn.level * 1.5) : 1);
+    const dinerCost = 500000;
+    const shopCost = 250000;
+    const bistroCost = 400000;
+
+    let income = gn.level * 15000;
+    if (gn.hasShop) income *= 1.2;
+    if (gn.hasDiner) income += 35000;
+    if (gn.hasBistro) income += 25000;
+
+    let html = `
+        <div class="banner">
+            <img src="JIRSTAN BENZINKA.jpg" alt="Benzínka" style="width:100%; height:200px; object-fit:cover; border-radius:8px;" onerror="this.src='https://via.placeholder.com/1000x200/111/ff9d00?text=JIRSTAN+GAS'">
+             <div class="banner-overlay"><h2>⛽ SÍŤ ČERPACÍCH STANIC JIRSTAN</h2></div>
+        </div>
+        <p style="color:var(--text-muted); margin-bottom:30px; font-size:15px">Buduj vlastní impérium čerpacích stanic. Generují pasivní příjem a poskytují slevy a bonusy pro tvou flotilu.</p>
+        
+        <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap: 25px;">
+            <!-- Upgrade 1: Network Level -->
+            <div class="card hq-building ${gn.level >= 5 ? 'hq-maxed' : ''}" ${gn.level < 5 ? `onclick="buyGasUpgrade('level', ${levelUpCost})"` : ''}>
+                <div class="card-body">
+                    <div style="font-size:32px;margin-bottom:10px">⛽</div>
+                    <h3>ROZŠÍŘENÍ SÍTĚ</h3>
+                    <p style="font-size:12px; color:var(--text-muted);min-height:40px;">Zvyšuje denní zisk a slevu na palivo pro tvou flotilu.</p>
+                    <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Příjem: +15,000 Kč/den | Sleva na palivo: +2%</div>
+                    <div style="display:flex;justify-content:space-between;align-items:center; margin-top: auto;">
+                        <b>Level ${gn.level}/5</b> 
+                        ${gn.level >= 5 ? '<span style="color:var(--green)">MAX</span>' : `<span style="color:var(--orange)">${Math.floor(levelUpCost).toLocaleString()} Kč</span>`}
+                    </div>
+                    <div class="hq-lvl-bar"><div class="hq-lvl-fill" style="width:${(gn.level/5)*100}%"></div></div>
+                </div>
+            </div>
+
+            <!-- Upgrade 2: Diner -->
+            <div class="card hq-building ${gn.hasDiner ? 'hq-maxed' : ''}" ${!gn.hasDiner ? `onclick="buyGasUpgrade('diner', ${dinerCost})"` : ''}>
+                <div class="card-body">
+                    <div style="font-size:32px;margin-bottom:10px">🍔</div>
+                    <h3>MOTOREST U BRATRŮ</h3>
+                    <p style="font-size:12px; color:var(--text-muted);min-height:40px;">Řidiči se mají kde najíst. Zpomaluje jejich únavu a generuje extra zisk.</p>
+                    <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Zisk: +35,000 Kč/den | Únava řidičů: -10%</div>
+                    <div style="display:flex;justify-content:space-between;align-items:center; margin-top: auto;">
+                        <b>Jednorázový nákup</b>
+                        ${gn.hasDiner ? '<span style="color:var(--green)">VLASTNĚNO</span>' : `<span style="color:var(--orange)">${dinerCost.toLocaleString()} Kč</span>`}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upgrade 3: Shop -->
+            <div class="card hq-building ${gn.hasShop ? 'hq-maxed' : ''}" ${!gn.hasShop ? `onclick="buyGasUpgrade('shop', ${shopCost})"` : ''}>
+                <div class="card-body">
+                    <div style="font-size:32px;margin-bottom:10px">🛒</div>
+                    <h3>OBCHOD (SHOP)</h3>
+                    <p style="font-size:12px; color:var(--text-muted);min-height:40px;">Zvyšuje základní pasivní příjem ze sítě čerpacích stanic.</p>
+                    <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Bonus k příjmu ze sítě: +20%</div>
+                    <div style="display:flex;justify-content:space-between;align-items:center; margin-top: auto;">
+                        <b>Jednorázový nákup</b> 
+                        ${gn.hasShop ? '<span style="color:var(--green)">VLASTNĚNO</span>' : `<span style="color:var(--orange)">${shopCost.toLocaleString()} Kč</span>`}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upgrade 4: Bistro -->
+            <div class="card hq-building ${gn.hasBistro ? 'hq-maxed' : ''}" ${!gn.hasBistro ? `onclick="buyGasUpgrade('bistro', ${bistroCost})"` : ''}>
+                <div class="card-body">
+                    <div style="font-size:32px;margin-bottom:10px">☕</div>
+                    <h3>BISTRO</h3>
+                    <p style="font-size:12px; color:var(--text-muted);min-height:40px;">Kavárna s občerstvením pro řidiče a cestující. Generuje pasivní příjem.</p>
+                    <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Zisk: +25,000 Kč/den</div>
+                    <div style="display:flex;justify-content:space-between;align-items:center; margin-top: auto;">
+                        <b>Jednorázový nákup</b>
+                        ${gn.hasBistro ? '<span style="color:var(--green)">VLASTNĚNO</span>' : `<span style="color:var(--orange)">${bistroCost.toLocaleString()} Kč</span>`}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card" style="margin-top: 30px; text-align:left; padding: 25px; border-left: 4px solid var(--orange);">
+            <h3 style="margin-top:0; color:var(--orange)">SOUHRNNÉ STATISTIKY SÍTĚ</h3>
+            <p style="margin:0; font-size:14px; color:var(--text-main)">Celkový denní příjem: <b style="color:var(--green); font-size: 18px;">+${Math.floor(income).toLocaleString()} Kč</b></p>
+            <p style="margin:5px 0 0 0; font-size:14px; color:var(--text-main)">Globální sleva na palivo pro flotilu: <b style="color:var(--teal); font-size: 18px;">-${gn.level * 2}%</b></p>
+        </div>
+    `;
+    el.innerHTML = html;
+}
+
+function buyGasUpgrade(type, cost) {
+    if (state.money < cost) {
+        return notify("FINANCE", "Nemáš dostatek peněz na toto vylepšení!", "warning");
+    }
+
+    addMoney(-cost);
+    const gn = state.gasNetwork;
+
+    if (type === 'level') {
+        if (gn.level < 5) {
+            gn.level++;
+            notify("SÍŤ BENZÍNEK", `Síť rozšířena na Level ${gn.level}!`, "success");
+        }
+    } else if (type === 'diner') {
+        if (!gn.hasDiner) {
+            gn.hasDiner = true;
+            notify("SÍŤ BENZÍNEK", "Motorest 'U Bratrů' byl úspěšně zakoupen a otevřen!", "success");
+        }
+    } else if (type === 'shop') {
+        if (!gn.hasShop) {
+            gn.hasShop = true;
+            notify("SÍŤ BENZÍNEK", "Obchod na benzínce byl otevřen, zisky porostou!", "success");
+        }
+    } else if (type === 'bistro') {
+        if (!gn.hasBistro) {
+            gn.hasBistro = true;
+            notify("SÍŤ BENZÍNEK", "Bistro bylo otevřeno, hosté si užívají kávu a zákusky!", "success");
+        }
+    }
+
+    renderGasNetwork();
+    saveGame();
+}
+
+// BUS & IPO (NEW)
+function renderIPO() {
+    const el = document.getElementById('ipo-section'); if (!el) return;
+    const ipo = state.ipo;
+    let html = '';
+    if (!ipo.active) {
+        html = `<p style="font-size:13px;color:var(--text-muted)">Vstup na globální burzu přinese firmě obrovský kapitál, ale zavazuje tě k vyplácení dividend akcionářům.</p>
+                <button class="btn btn-gold" style="margin-top:15px" onclick="goPublic()">VSTOUPIT NA BURZU (50M Kč)</button>`;
+    } else {
+        html = `<p style="font-size:13px;color:var(--text-muted)">Tvá firma je nyní veřejně obchodovaná. Vlastníš <b>${ipo.sharesOwned.toFixed(2)}%</b> akcií.</p>
+                <p style="font-size:12px;color:var(--red)">Denně musíš vyplácet 5% ze zisku jako dividendy.</p>
+                <button class="btn btn-dark" style="margin-top:15px" onclick="buyBackShares()">Odkoupit 1% akcií zpět (25M Kč)</button>`;
+    }
+    el.innerHTML = html;
+}
+
+function goPublic() {
+    if (state.money < 50000000) return notify("FINANCE", "Nemáš dostatek hotovosti (50M) pro vstup na burzu.", "warning");
+    if (confirm("Opravdu chceš vstoupit na burzu? Získáš 250M Kč, ale budeš muset vyplácet dividendy!")) {
+        addMoney(-50000000);
+        addMoney(250000000);
+        state.ipo.active = true;
+        state.ipo.sharesOwned = 40; // Player sells 60% of the company
+        notify("IPO", "Vstup na burzu byl úspěšný! Na účet přiteklo 250,000,000 Kč kapitálu.", "gold");
+        pushToTicker(`<b>JIRSTAN, a.s.</b> je nyní na burze! Cena akcií raketově roste!`, "gold");
+        renderIPO();
+        saveGame();
+    }
+}
+
+function buyBackShares() {
+    if (state.money < 25000000) return notify("FINANCE", "Nemáš dostatek hotovosti (25M) na odkup akcií.", "warning");
+    if (state.ipo.sharesOwned >= 100) return notify("AKCIE", "Již vlastníš 100% firmy.", "info");
+    
+    addMoney(-25000000);
+    state.ipo.sharesOwned = Math.min(100, state.ipo.sharesOwned + 1);
+    notify("AKCIE", `Úspěšně jsi odkoupil 1% akcií. Nyní vlastníš ${state.ipo.sharesOwned.toFixed(2)}%.`, "success");
+    renderIPO();
+    saveGame();
+}
+
+function renderBuses() {
+    const el = document.getElementById('tab-buses'); if(!el) return;
+
+    if (state.hq.bus_terminal === 0) {
+        el.innerHTML = `<div style="text-align:center; padding: 50px 20px; background: var(--surface-1); border-radius:12px;">
+            <h2 style="color:var(--green)">🚌 DIVIZE OSOBNÍ DOPRAVY JE ZAMČENÁ</h2>
+            <p style="color:var(--text-muted)">Pro odemčení této funkce musíš nejprve postavit "Autobusový terminál" v sekci Sídlo firmy (HQ).</p>
+            <button class="btn btn-green" onclick="switchTab('hq', document.querySelector('[onclick*=\\'hq\\']'))">Přejít do HQ</button>
+        </div>`;
+        return;
+    }
+    
+    el.innerHTML = `
+        <h2 style="color:var(--green)">🚌 OSOBNÍ DOPRAVA</h2>
+        <p style="color:var(--text-muted); margin-bottom:30px; font-size:15px">Spravuj flotilu autobusů, obsluhuj pravidelné linky a voz turisty na lukrativní zájezdy.</p>
+        
+        <h3 style="margin-top:40px;">TVOJE AUTOBUSY</h3>
+        <div class="grid" id="bus-fleet-grid"></div>
+
+        <h3 style="margin-top:40px; border-bottom:1px solid var(--border-light); padding-bottom:10px;">PRODEJNA AUTOBUSŮ</h3>
+        <div class="grid" id="bus-shop-grid"></div>
+    `;
+
+    const fleetEl = document.getElementById('bus-fleet-grid');
+    const shopEl = document.getElementById('bus-shop-grid');
+
+    if (fleetEl) {
+        fleetEl.innerHTML = state.buses.map(b => {
+            const route = BUS_ROUTES.find(r => r.id === b.routeId);
+            return `
+            <div class="card">
+                <div class="card-body">
+                    <h3 style="color:var(--green);margin:0">${b.model}</h3>
+                    <div style="font-size:12px;color:var(--text-muted);margin:5px 0">Stav: ${Math.floor(b.cond)}% | Palivo: ${Math.floor(b.fuel)}%</div>
+                    <div style="font-size:12px;color:var(--text-muted);margin:5px 0">Čistota: ${Math.floor(b.cleanliness)}%</div>
+                    <div class="progress-bar" style="width:100%; height:6px; background:var(--surface-2); border-radius:3px; margin:5px 0;">
+                        <div style="width:${b.cleanliness}%; height:100%; background:linear-gradient(90deg, #ff6b6b, #4ecdc4); border-radius:3px;"></div>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-muted);margin:5px 0">Linka: ${route ? route.name : '<span style=\"color:#bbb\">žádná</span>'}</div>
+                    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+                        <select id="bus-route-${b.id}" style="flex:1;min-width:150px;">${BUS_ROUTES.map(rt => `<option value='${rt.id}' ${b.routeId===rt.id?'selected':''}>${rt.name}</option>`).join('')}</select>
+                        <button class="btn btn-sm btn-blue" onclick="assignBusRoute(${b.id}, document.getElementById('bus-route-${b.id}').value)">Přiřadit linku</button>
+                    </div>
+                    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn btn-sm btn-green" onclick="repairBus(${b.id})">Opravit (+20% stav)</button>
+                        <button class="btn btn-sm btn-orange" onclick="refuelBus(${b.id})">Doplnit palivo (100)</button>
+                        <button class="btn btn-sm btn-blue" onclick="washBus(${b.id})">Umyť (100% čistota)</button>
+                    </div>
+                    <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn btn-sm ${b.upgrades.engine ? 'btn-disabled' : 'btn-purple'}" onclick="upgradeBus(${b.id}, 'engine')" ${b.upgrades.engine ? 'disabled' : ''}>Motor +10%</button>
+                        <button class="btn btn-sm ${b.upgrades.interior ? 'btn-disabled' : 'btn-purple'}" onclick="upgradeBus(${b.id}, 'interior')" ${b.upgrades.interior ? 'disabled' : ''}>Interiér +5%</button>
+                    </div>
+                </div>
+            </div>
+            `;
+        }).join('') || '<div style="color:var(--text-muted); grid-column: span 3;">Zatím nevlastníš žádné autobusy.</div>';
+    }
+
+    if (shopEl) {
+        shopEl.innerHTML = BUS_DB.map(b => `
+            <div class="card">
+                <img src="${b.img}" class="card-img" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(45deg, #333, #555)'; this.parentElement.innerHTML+='<span style=&quot;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.8);padding:10px 15px;border-radius:6px;font-size:12px;color:#999&quot;>Foto chybí</span>'">
+                <div class="card-body">
+                    <h3>${b.model}</h3>
+                    <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Kapacita: ${b.capacity} | Luxus: ${'⭐'.repeat(b.luxury)}</div>
+                    <b style="color:var(--orange);font-size:18px">${b.price.toLocaleString()} Kč</b>
+                    <button class="btn btn-green" onclick="buyBus('${b.model}')">KOUPIT</button>
+                </div>
+            </div>
+        `).join('');
+    }
+}
+
+function buyBus(model) {
+    const busData = BUS_DB.find(b => b.model === model);
+    if (!busData) return;
+
+    const maxBuses = state.hq.bus_terminal * 2;
+    if (state.buses.length >= maxBuses) {
+        return notify("KAPACITA", `Autobusový terminál je plný! Vylepši ho v HQ pro více míst.`, "warning");
+    }
+
+    if (state.money >= busData.price) {
+        addMoney(-busData.price);
+        state.buses.push({
+            id: Date.now(),
+            ...busData,
+            cond: 100,
+            fuel: 100,
+            cleanliness: 100,
+            upgrades: {},
+            driverId: null,
+            routeId: null,
+            tourId: null 
+        });
+        notify("NÁKUP", `Zakoupen nový autobus: ${model}!`, "success");
+        renderBuses();
+        saveGame();
+    } else {
+        notify("FINANCE", "Nemáš dost peněz na nákup tohoto autobusu.", "warning");
+    }
+}
+
+function assignBusRoute(busId, routeId) {
+    const bus = state.buses.find(b => b.id === busId);
+    const route = BUS_ROUTES.find(r => r.id === routeId);
+    if (!bus || !route) {
+        return notify("AUTOBUSY", "Chybná linka nebo autobus nebyl nalezen.", "warning");
+    }
+
+    bus.routeId = route.id;
+    notify("AUTOBUSY", `Linka ${route.name} byla přiřazena k ${bus.model}.`, "success");
+    renderBuses();
+    saveGame();
+}
+
+function repairBus(busId) {
+    const bus = state.buses.find(b => b.id === busId);
+    if (!bus) return;
+    if (state.money < 250000) return notify("AUTOBUSY", "Potřebuješ 250 000 Kč na servis.", "warning");
+    addMoney(-250000);
+    bus.cond = Math.min(100, bus.cond + 20);
+    notify("SERVIS", `${bus.model} opraven na ${Math.floor(bus.cond)}%.`, "success");
+    renderBuses(); saveGame();
+}
+
+function refuelBus(busId) {
+    const bus = state.buses.find(b => b.id === busId);
+    if (!bus) return;
+    const cost = Math.floor(state.fuelPrice * 50);
+    if (state.money < cost) return notify("AUTOBUSY", "Nemáš peníze na natankování autobusu.", "warning");
+    addMoney(-cost);
+    bus.fuel = Math.min(100, bus.fuel + 50);
+    notify("PALIVO", `${bus.model} natankován o 50%.`, "success");
+    renderBuses(); saveGame();
+}
+
+function washBus(busId) {
+    const bus = state.buses.find(b => b.id === busId);
+    if (!bus) return;
+    const cost = 2400;
+    if (state.money < cost) return notify("AUTOBUSY", `Potřebuješ ${cost.toLocaleString()} Kč na umytí autobusu.`, "warning");
+    addMoney(-cost);
+    bus.cleanliness = 100;
+    notify("ÚKLID", `${bus.model} kompletně umyt a vyleštěn!`, "success");
+    renderBuses(); saveGame();
+}
+
+function upgradeBus(busId, type) {
+    const bus = state.buses.find(b => b.id === busId);
+    if (!bus) return;
+    if (bus.upgrades[type]) return notify("UPGRADES", "Tento upgrade už máš!", "warning");
+    
+    const costs = { engine: 1000000, interior: 750000 };
+    const cost = costs[type];
+    if (state.money < cost) return notify("AUTOBUSY", `Potřebuješ ${cost.toLocaleString()} Kč na upgrade.`, "warning");
+    
+    addMoney(-cost);
+    bus.upgrades[type] = true;
+    const names = { engine: "Motor", interior: "Interiér" };
+    notify("UPGRADE", `${bus.model} vylepšen: ${names[type]}!`, "success");
+    renderBuses(); saveGame();
+}
+
+// ====== NEW: AUTOMYČKA JIRSTAN ======
+function renderCarwash() {
+    const el = document.getElementById('tab-carwash');
+    if (!el || !el.classList.contains('active')) return;
+
+    // Compute average cleanliness
+    let totalClean = 0;
+    let activeVehicles = state.vehicles.length + state.ships.length + state.buses.length;
+    state.vehicles.forEach(v => { totalClean += v.cleanliness || 100; });
+    state.ships.forEach(s => { totalClean += s.cleanliness || 100; });
+    state.buses.forEach(b => { totalClean += b.cleanliness || 100; });
+    let avgClean = activeVehicles > 0 ? Math.floor(totalClean / activeVehicles) : 100;
+
+    // Update status section
+    document.getElementById('cw-level').innerText = state.carwash.level;
+    document.getElementById('cw-avg-cleanliness').innerText = avgClean;
+    document.getElementById('cw-wax-status').innerText = state.carwash.waxActivated ? ('✅ AKTIVNÍ (' + (state.carwash.waxUntil - state.day) + ' dní)') : '❌ NE';
+    document.getElementById('cw-auto-staff-status').innerText = state.carwash.autoWashStaff ? '✅ AKTIVNÍ' : '❌ NENÍ';
+
+    const baseCost = 2400;
+    const washCostDisplay = document.getElementById('cw-wash-cost');
+    if (washCostDisplay) washCostDisplay.innerText = '2 400';
+
+    // Upgradable buttons
+    document.getElementById('cw-upgrade-level-btn').innerText = state.carwash.level >= 5 ? '✅ MAX ÚROVEŇ' : `Koupit upgrade (+1 level) (${500000 * state.carwash.level} Kč)`;
+    document.getElementById('cw-upgrade-level-btn').disabled = state.carwash.level >= 5;
+    
+    document.getElementById('cw-wax-btn').innerText = state.carwash.waxActivated ? '✅ JIŽ KOUPEN' : 'Koupit voskování (2,5M)';
+    document.getElementById('cw-wax-btn').disabled = state.carwash.waxActivated;
+    
+    document.getElementById('cw-auto-staff-btn').innerText = state.carwash.autoWashStaff ? '✅ JIŽ KOUPEN' : 'Koupit tým (100M)';
+    document.getElementById('cw-auto-staff-btn').disabled = state.carwash.autoWashStaff;
+
+    document.getElementById('cw-public-access-btn').innerText = state.carwash.publicAccess ? '✅ AKTIVNÍ' : 'Koupit veřejný provoz (10M)';
+    document.getElementById('cw-public-access-btn').disabled = state.carwash.publicAccess;
+
+    document.getElementById('cw-recycle-water-btn').innerText = state.carwash.recycleWater ? '✅ AKTIVNÍ' : 'Koupit recyklaci vody (5M)';
+    document.getElementById('cw-recycle-water-btn').disabled = state.carwash.recycleWater;
+
+    // Manual wash list (sorted by dirtiness)
+    const allVehicles = [];
+    state.vehicles.forEach(v => { allVehicles.push({...v, vType: 'truck', driverId: v.driverId || null}); });
+    state.ships.forEach(s => { allVehicles.push({...s, vType: 'ship'}); });
+    state.buses.forEach(b => { allVehicles.push({...b, vType: 'bus'}); });
+    
+    allVehicles.sort((a, b) => (a.cleanliness || 100) - (b.cleanliness || 100)); // Nejšpinavěji nahoře
+
+    const manualList = document.getElementById('carwash-manual-list');
+    manualList.innerHTML = allVehicles.map(v => {
+        const washCost = state.carwash.recycleWater ? 0 : 2400;
+        let icon = v.vType === 'truck' ? '🚛' : (v.vType === 'ship' ? '🚢' : '🚌');
+        return `
+            <div style="background:var(--surface-1); border:1px solid var(--border-light); border-radius:8px; padding:12px; display:flex; justify-content:space-between; align-items:center">
+                <div style="flex:1">
+                    <h4 style="margin:0; color:${(v.cleanliness || 100) < 50 ? 'var(--red)' : 'white'}">${icon} ${v.model}</h4>
+                    <div style="font-size:12px; color:var(--text-muted); margin:5px 0">Čistota: <b style="color:${(v.cleanliness || 100) < 50 ? 'var(--red)' : 'var(--green)'}">${Math.floor(v.cleanliness || 100)}%</b></div>
+                </div>
+                <button class="btn btn-sm btn-teal" onclick="manualWashVehicle(${v.id}, '${v.vType}', ${washCost})">UMÝT (${washCost.toLocaleString()} Kč)</button>
+            </div>
+        `;
+    }).join('') || '<div style="color:var(--text-muted); text-align:center; padding:20px">Žádná vozidla nejsou dostupná.</div>';
+}
+
+function manualWashVehicle(vehicleId, vType, cost) {
+    if (state.money < cost) {
+        return notify("AUTOMYČKA", `Nemáš dost peněz! Potřebuješ ${cost.toLocaleString()} Kč.`, "warning");
+    }
+
+    addMoney(-cost);
+    
+    if (vType === 'truck') {
+        const v = state.vehicles.find(x => x.id === vehicleId);
+        if (v) {
+            v.cleanliness = 100;
+            if (state.carwash.waxActivated && state.carwash.waxUntil > state.day) {
+                v.shinyUntil = state.day + 3; // +5% bonus
+            }
+        }
+    } else if (vType === 'ship') {
+        const s = state.ships.find(x => x.id === vehicleId);
+        if (s) {
+            s.cleanliness = 100;
+            if (state.carwash.waxActivated && state.carwash.waxUntil > state.day) {
+                s.shinyUntil = state.day + 3;
+            }
+        }
+    } else if (vType === 'bus') {
+        const b = state.buses.find(x => x.id === vehicleId);
+        if (b) {
+            b.cleanliness = 100;
+            if (state.carwash.waxActivated && state.carwash.waxUntil > state.day) {
+                b.shinyUntil = state.day + 3;
+            }
+        }
+    }
+
+    let vObj = vType === 'truck' ? state.vehicles.find(x=>x.id===vehicleId) : (vType === 'ship' ? state.ships.find(x=>x.id===vehicleId) : state.buses.find(x=>x.id===vehicleId));
+    let vName = vObj ? (vObj.spz || vObj.plate || vObj.model) : "Vozidlo";
+    pushToTicker(`<b>[FLOTILA]</b> 🚿 Vozidlo ${vName} bylo kompletně umyto a je připraveno na cestu.`, "success");
+    notify("AUTOMYČKA", "Vozidlo bylo umyto na 100% čistotu!", "success");
+    renderCarwash();
+    updateUI();
+    saveGame();
+}
+
+function upgradeCarwashLevel() {
+    if (state.carwash.level >= 5) {
+        return notify("AUTOMYČKA", "Myčka už je na maximální úrovni!", "info");
+    }
+
+    const cost = 500000 * state.carwash.level;
+    if (state.money < cost) {
+        return notify("AUTOMYČKA", `Nemáš dost peněz! Potřebuješ ${cost.toLocaleString()} Kč.`, "warning");
+    }
+
+    addMoney(-cost);
+    state.carwash.level++;
+    notify("AUTOMYČKA", `Úroveň myčky zvýšena na ${state.carwash.level}!`, "success");
+    renderCarwash();
+    updateUI();
+    saveGame();
+}
+
+function buyCarwashWax() {
+    if (state.carwash.waxActivated) {
+        return notify("AUTOMYČKA", "Voskování je již aktivní!", "info");
+    }
+
+    const cost = 2500000;
+    if (state.money < cost) {
+        return notify("AUTOMYČKA", `Nemáš dost peněz! Potřebuješ ${cost.toLocaleString()} Kč.`, "warning");
+    }
+
+    addMoney(-cost);
+    state.carwash.waxActivated = true;
+    state.carwash.waxUntil = state.day + 3;
+    notify("AUTOMYČKA", "Voskování PREMIUM bylo zakoupeno! Nove umytá vozidla budou mít +5% bonus k zisku na 3 dny.", "success");
+    renderCarwash();
+    updateUI();
+    saveGame();
+}
+
+function buyAutoWashStaff() {
+    if (state.carwash.autoWashStaff) {
+        return notify("AUTOMYČKA", "Automatický personál je již koupen!", "info");
+    }
+
+    const cost = 100000000; // 100M
+    if (state.money < cost) {
+        return notify("AUTOMYČKA", `Nemáš dost peněz! Potřebuješ ${cost.toLocaleString()} Kč.`, "warning");
+    }
+
+    addMoney(-cost);
+    state.carwash.autoWashStaff = true;
+    notify("AUTOMYČKA", "Automatický personál koupen! Myčka nyní automaticky umyje všechna vozidla vrátivší se pod 40% čistotu.", "success");
+    renderCarwash();
+    updateUI();
+    saveGame();
+}
+
+function buyPublicAccessCarwash() {
+    if (state.carwash.publicAccess) {
+        return notify('AUTOMYČKA', 'Veřejný provoz je již aktivní.', 'info');
+    }
+    const cost = 10000000;
+    if (state.money < cost) return notify('AUTOMYČKA', `Nemáš ${cost.toLocaleString()} Kč na veřejný provoz.`, 'warning');
+    addMoney(-cost);
+    state.carwash.publicAccess = true;
+    notify('AUTOMYČKA', 'Automyčka nyní přijímá veřejnost a generuje +25 000 Kč/den.', 'success');
+    renderCarwash();
+    updateUI();
+    saveGame();
+}
+
+function buyRecycleWaterUpgrade() {
+    if (state.carwash.recycleWater) {
+        return notify('AUTOMYČKA', 'Recyklace vody je již aktivní.', 'info');
+    }
+    const cost = 5000000;
+    if (state.money < cost) return notify('AUTOMYČKA', `Nemáš ${cost.toLocaleString()} Kč na recyklaci vody.`, 'warning');
+    addMoney(-cost);
+    state.carwash.recycleWater = true;
+    notify('AUTOMYČKA', 'Recyklace vody aktivována! Nyní je mytí zdarma.', 'success');
+    renderCarwash();
+    updateUI();
+    saveGame();
+}
+
