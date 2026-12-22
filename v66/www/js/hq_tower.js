@@ -135,7 +135,7 @@ function renderTower() {
                 <div class="tower-card-stats">
                     <div style="display:flex; justify-content:space-between">
                         <span style="color:#94a3b8">Kapacita garáže:</span>
-                        <b style="color:#fff">${state.vehicles.length} / ${state.garageCapacity || 5} vozidel</b>
+                        <b style="color:#fff">${getHomeFleetCount()} / ${state.garageCapacity || 5} vozidel</b>
                     </div>
                     <div style="display:flex; justify-content:space-between">
                         <span style="color:#94a3b8">Servisní dílna:</span>
@@ -190,8 +190,8 @@ function renderTower() {
                 <p class="tower-card-desc">AI dispečerské algoritmy, satelitní telemetrie a těžba kryptoměny JirstanCoin.</p>
                 <div class="tower-card-stats">
                     <div style="display:flex; justify-content:space-between">
-                        <span style="color:#94a3b8">Těžební hashrate:</span>
-                        <b style="color:var(--cyan)">${((state.rigs||0)*10 + (state.servers||0)*50).toLocaleString()} MH/s</b>
+                        <span style="color:#94a3b8">Krypto farma:</span>
+                        <b style="color:var(--cyan)">${getFarmCount() ? `${getRunningServers()} z ${getFarmCount()} serverů běží` : 'zatím žádný server'}</b>
                     </div>
                     <div style="display:flex; justify-content:space-between">
                         <span style="color:#94a3b8">AI Telemetrie:</span>
@@ -1481,7 +1481,7 @@ function showGarageModal() {
         <h2 style="color:var(--orange); margin-top:0; font-family:'Orbitron'">🚛 SERVISNÍ DÍLNA & DEPO FLOTILY (PŘÍZEMÍ)</h2>
         <p style="color:var(--text-muted)">Správa servisních stání, heverů a kapacity firemní nádrže nafty.</p>
         <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border:1px solid var(--border-light); margin-bottom:20px; font-size:13px; line-height:1.6">
-            <div>Aktuální kapacita garáže: <b style="color:white">${state.vehicles.length} / ${state.garageCapacity || 5} vozidel</b></div>
+            <div>Aktuální kapacita garáže: <b style="color:white">${getHomeFleetCount()} / ${state.garageCapacity || 5} vozidel</b></div>
             <div>Úroveň dílny: <b style="color:var(--gold)">Level ${state.hq.workshop || 0} (Sleva ${getHqBonus('workshop')}%)</b></div>
             <div>Kapacita firemní nádrže: <b style="color:var(--cyan)">${fuelCap.toLocaleString()} L (Level ${fuelLvl}/5)</b></div>
         </div>
@@ -1504,9 +1504,12 @@ function showCryptoModal() {
         <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border:1px solid var(--border-light); margin-bottom:20px; font-size:13px; line-height:1.6">
             <div>JirstanCoin: <b style="color:var(--gold)">${(state.market.crypto?.price || 50).toLocaleString(undefined, {maximumFractionDigits: 2})} Kč</b> | vlastníš <b style="color:var(--cyan)">${(state.investments.crypto || 0).toLocaleString(undefined, {maximumFractionDigits: 2})} JC</b></div>
             <div>Bitcoin: <b style="color:var(--gold)">${(state.market.bitcoin?.price || 0).toLocaleString(undefined, {maximumFractionDigits: 0})} Kč</b> | vlastníš <b style="color:var(--cyan)">${(state.investments.bitcoin || 0).toLocaleString(undefined, {maximumFractionDigits: 4})} BTC</b></div>
+            <hr style="border:0; border-top:1px solid var(--border-light); margin:10px 0">
+            ${renderFarmSummary()}
         </div>
         <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap">
-            <button class="btn btn-purple" onclick="closeModal(); switchTab('bank');">🏦 Přejít na Burzu & Investice</button>
+            <button class="btn btn-purple" onclick="closeModal(); switchTab('bank');">🏦 Prodat mince na burze</button>
+            <button class="btn btn-orange" onclick="closeModal(); switchTab('machines');">🖥️ Koupit další server</button>
         </div>
         <button class="btn btn-dark" onclick="closeModal()">ZAVŘÍT</button>
     `;

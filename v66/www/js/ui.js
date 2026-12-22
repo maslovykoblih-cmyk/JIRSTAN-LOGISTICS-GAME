@@ -145,6 +145,8 @@ function updateUI() {
     if(document.getElementById('st-mech')) document.getElementById('st-mech').innerHTML = s.mechanic.active ? `<span style="color:var(--green)">L${s.mechanic.level} (${s.mechanic.days}d)</span>` : '<span style="color:var(--red)">NEAKTIVNÍ</span>';
     if(document.getElementById('st-kat')) document.getElementById('st-kat').innerHTML = s.accountant.active ? `<span style="color:var(--pink)">L${s.accountant.level} (${s.accountant.days}d)</span>` : '<span style="color:var(--red)">NEAKTIVNÍ</span>';
 
+    const usaBtn = document.getElementById('filter-usa-btn');
+    if (usaBtn) usaBtn.style.display = getBranchLevel() > 0 ? 'block' : 'none';
     const bmBtn = document.getElementById('filter-bm-btn');
     if(bmBtn) {
         if(state.tech.includes('darkweb')) bmBtn.style.display = 'block';

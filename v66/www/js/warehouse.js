@@ -113,7 +113,7 @@ function renderWarehouse() {
     let pct = Math.min(100, Math.round(totalStock / getWarehouseCapacity() * 100));
 
     let freeVehicles = state.vehicles.filter(v => !v.job);
-    let vehicleSelectOptions = state.vehicles.map(v => {
+    let vehicleSelectOptions = state.vehicles.filter(v => !isBranchVehicle(v)).map(v => {
         let cap = v.type === 'van' ? 30 : v.type === 'solo' ? 80 : 200;
         let statusTag = v.job ? `(Na trase -> ${v.job.dest})` : `(Volné v depu)`;
         return `<option value="${v.id}">${v.model} [${v.type.toUpperCase()}, Max ${cap} ks] ${statusTag}</option>`;
@@ -122,7 +122,7 @@ function renderWarehouse() {
         vehicleSelectOptions = `<option value="" disabled>Nemáš žádná vozidla ve flotile</option>`;
     }
 
-    let citySelectOptions = Object.keys(CITIES).filter(c => c !== "Zájezd").map(c => {
+    let citySelectOptions = Object.keys(CITIES).filter(c => c !== "Zájezd" && !CITIES[c].isOverseas).map(c => {
         let p = state.cityPrices[c] || { food: 150, parts: 400, electronics: 1200 };
         return `<option value="${c}">${c} (Obilí: ${p.food || 150} Kč, Ocel: ${p.parts || 400} Kč)</option>`;
     }).join('');
@@ -267,12 +267,12 @@ function openLoadCommodityModal(commType) {
         return notify("SKLAD", `Nemáš žádné ${label} na skladě k naložení.`, "warning");
     }
 
-    let cityOpts = Object.keys(CITIES).filter(c => c !== "Zájezd").map(c => {
+    let cityOpts = Object.keys(CITIES).filter(c => c !== "Zájezd" && !CITIES[c].isOverseas).map(c => {
         let p = (state.cityPrices && state.cityPrices[c]) ? state.cityPrices[c][commType] : 150;
         return `<option value="${c}">${c} — Výkupní cena: ${p || 150} Kč/ks</option>`;
     }).join('');
 
-    let vehicleCards = state.vehicles.map(v => {
+    let vehicleCards = state.vehicles.filter(v => !isBranchVehicle(v)).map(v => {
         let cap = v.type === 'van' ? 30 : (v.type === 'solo' ? 80 : 200);
         let typeDesc = v.type === 'van' ? 'Dodávka (Pytle/balíky max 30 ks)' : (v.type === 'solo' ? 'Sólo náklaďák (Palety max 80 ks)' : 'Tahač (Volně ložené max 200 ks)');
         let dr = state.drivers.find(d => d.id == v.driverId);
@@ -343,6 +343,7 @@ function dispatchCustomCommodity(explicitVid, explicitComm, explicitDest, explic
     
     let v = state.vehicles.find(x => x.id === vid);
     if (!v) return notify("EXPEDICE", "Vozidlo nenalezeno.", "danger");
+    if (isBranchVehicle(v) || (CITIES[dest] && CITIES[dest].isOverseas)) return notify("EXPEDICE", "Zboží ze skladu v Zájezdu vozí jen evropská auta a jen po Evropě.", "warning");
     
     let stock = state.warehouse.stock[comm] || 0;
     if (stock <= 0) return notify("EXPEDICE", "Nedostatek zásob ve skladu.", "danger");

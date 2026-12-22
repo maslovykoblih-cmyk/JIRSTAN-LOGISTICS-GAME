@@ -199,13 +199,13 @@ const TECH_DB = [
     {id: 'branding', n: 'Firemní branding', cost: 500000, fx: {pay: 0.05}, req: 'logistics', time: 480, minRep: 120},
     {id: 'eco_trucks', n: 'Eko Dotace', cost: 600000, fx: {fuel: -0.15}, req: 'branding', time: 400, minRep: 130},
     {id: 'sim', n: 'Simulátor jízdy', cost: 300000, fx: {xp: 1}, req: 'recruit', time: 360, minRep: 115},
-    {id: 'global_lic', n: 'Globální licence', cost: 1000000, fx: {pay: 0.10}, req: 'branding', time: 720, minRep: 150},
+    {id: 'global_lic', n: 'Globální licence', cost: 2000000, fx: {pay: 0.10}, req: 'branding', time: 720, minRep: 150},
     {id: 'gps_fleet', n: 'Satelitní flotila', cost: 800000, fx: {speed: 0.15}, req: 'logistics', time: 600, minRep: 140},
-    {id: 'ai_disp', n: 'AI Dispečink', cost: 2000000, fx: {pay: 0.20}, req: 'sim', time: 1000, minRep: 200},
-    {id: 'nightshift', n: 'Noční provoz', cost: 400000, fx: {payNight: 0.40}, req: 'logistics', time: 300, minRep: 120},
+    {id: 'ai_disp', n: 'AI Dispečink', cost: 6000000, fx: {pay: 0.20}, req: 'sim', time: 1000, minRep: 200},
+    {id: 'nightshift', n: 'Noční provoz', cost: 1000000, fx: {payNight: 0.40}, req: 'logistics', time: 300, minRep: 120},
     {id: 'corp_network', n: 'Korporátní sítě', cost: 750000, note: 'Odemkne zakázky partnerů (frakcí). Roste s nimi vztah a ten dává další bonusy.', fx: {partnerPay: 0.15}, req: 'branding', time: 400, minRep: 130},
     {id: 'darkweb', n: 'Přístup na Dark Web', cost: 1500000, note: 'Odemyká přístup k Černému trhu. Brutální odměny, ale riskantní.', req: 'logistics', time: 600, minRep: 80},
-    {id: 'mega_trailers', n: 'Vývoj Mega-Návěsů', cost: 1000000, fx: {payTrailer: 0.20}, req: 'logistics', time: 500, minRep: 120},
+    {id: 'mega_trailers', n: 'Vývoj Mega-Návěsů', cost: 3000000, fx: {payTrailer: 0.20}, req: 'logistics', time: 500, minRep: 120},
     {id: 'aero_design', n: 'Aero Dynamika', cost: 1500000, fx: {wear: -0.30}, req: 'eco_trucks', time: 600, minRep: 140},
     {id: 'drone_delivery', n: 'Dronové trasování', cost: 3000000, note: 'Díky dronům se auta vyhnou zácpám.', fx: {speed: 0.10}, req: 'ai_disp', time: 800, minRep: 180},
     {id: 'quantum_gps', n: 'Satelity Jirstan', cost: 4000000, note: 'Vlastní síť satelitů.', fx: {overseasSpeed: 0.20}, req: 'gps_fleet', time: 1000, minRep: 200}
@@ -251,7 +251,7 @@ const STAFF_DEFS = {
 };
 
 const MARKET_DB = { 
-    crypto: { n: '🪙 JirstanCoin (JC)', risk: 0.25, drift: 0.004, base: 50, color: '#ffc300', desc: 'Firemní kryptoměna s vysokou volatilitou.' },
+    crypto: { n: '🪙 JirstanCoin (JC)', risk: 0.25, drift: 0, base: 50, color: '#ffc300', desc: 'Firemní kryptoměna. Cena hodně skáče, ale časem se vrací k 50 Kč.' },
     bitcoin: { n: '₿ Bitcoin (BTC)', risk: 0.18, drift: 0.004, base: 1250000, color: '#f7931a', desc: 'Globální digitální rezervní aktivum.' },
     techstocks: { n: '🌐 Global Tech Index', risk: 0.12, drift: 0.0035, base: 2800, color: '#00f5d4', desc: 'Index předních technologických a AI společností.' },
     stock: { n: '🚛 Logistics ETF', risk: 0.07, drift: 0.003, base: 650, color: '#00d4ff', desc: 'Diverzifikovaný fond mezinárodní nákladní dopravy.' },
@@ -505,7 +505,7 @@ const defaultState = {
     ipo: { active: false, sharesOwned: 100 },
     // NOVÁ AUTOMYČKA
     carwash: { level: 1, autoWashStaff: false, incomeMultiplier: 1.0, waxActivated: false, waxUntil: 0, publicAccess: false, recycleWater: false },
-    trailers: [], machines: [], offers: [], tempOfferIdx: null, garageCapacity: 5, hqGarageCounted: true, hq: {garage: 0, office: 0, workshop: 0, logistics_center: 0, fuel_depot: 0, relax_zone: 0, port_hub: 0, airport_hangar: 0, bus_terminal: 0},
+    trailers: [], machines: [], offers: [], tempOfferIdx: null, garageCapacity: 5, hqGarageCounted: true, branches: {usa: 0}, hq: {garage: 0, office: 0, workshop: 0, logistics_center: 0, fuel_depot: 0, relax_zone: 0, port_hub: 0, airport_hangar: 0, bus_terminal: 0},
     competitors: { fastex: {power: 1.2, reputation: 80, boughtOut: false}, greenroad: {power: .9, reputation: 60, boughtOut: false}, atlas: {power: 1.1, reputation: 90, boughtOut: false}, premium: {power: 1.3, reputation: 120, boughtOut: false}, jirstan: {power: 5.0, reputation: 150, boughtOut: false} },
     activeChallenges: [], 
     stats: {totalEarned: 0, totalSpent: 0, deliveries: 0, distance: 0, fuelUsed: 0, loansTaken: 0, routes: {}, events: 0, trainings: 0, contractsDone: 0, maxMoney: 0, nightDeliveries: 0, challengesWon: 0}, 

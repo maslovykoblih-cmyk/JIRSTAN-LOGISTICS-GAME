@@ -18,6 +18,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | bazaar.js | bazar ojetin |
 | simulation.js | `hourly`, `daily` |
 | fleet.js | přehled, dispečink, flotila, zámoří, přívěsy, `genOffers`, aukce zakázek |
+| branch.js | pobočka v Americe: otevření, převoz aut přes oceán, přehled v Zámoří |
 | contracts.js | dodavatelské řetězce, smlouvy, frakce, stroje |
 | workshop.js | dílna, autosalon, bazar UI, živá aukce |
 | warehouse.js | velkosklad, B2B |

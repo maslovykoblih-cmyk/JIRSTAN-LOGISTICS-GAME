@@ -47,7 +47,8 @@ function getCompanyValue() {
     if (state.hq) {
         Object.keys(state.hq).forEach(k => {
             let lvl = Number(state.hq[k]) || 0;
-            assets += lvl * 1500000;
+            const def = HQ_DB.find(h => h.id === k);
+            assets += def ? def.baseCost * lvl * (lvl + 1) / 2 : 0; // tolik budova skutečně stála
         });
     }
     
@@ -59,6 +60,10 @@ function getCompanyValue() {
             assets += Number(val) || 1000000;
         });
     }
+
+    // Stroje v prodejní ceně a pobočka v ceně výstavby
+    (state.machines || []).forEach(m => { assets += (Number(m.c) || 0) * MACHINE_SELL; });
+    assets += BRANCH_COST * getBranchLevel() * (getBranchLevel() + 1) / 2;
 
     // 5. Cash and deposits
     assets += (Number(state.money) || 0);
@@ -484,7 +489,7 @@ function completeJob(v, type) {
     }
     
     gainDispatcherXP(15);
-    progressContracts(v.loc);
+    if (v.base !== 'usa') progressContracts(v.loc); // smlouvy se plní zbožím z Evropy
     
     if (v.queue && v.queue.length > 0) {
         v.job = v.queue.shift();

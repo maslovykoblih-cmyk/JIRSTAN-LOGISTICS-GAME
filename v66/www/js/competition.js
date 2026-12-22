@@ -90,14 +90,14 @@ function renderJirstanDashboard() {
     if (state.jirstanJointVenture) {
         jointVentureBtn = `
             <div style="background:rgba(0,242,96,0.1); border:1px solid var(--green); padding:10px; border-radius:6px; color:var(--green); font-size:12px; text-align:center; font-weight:bold; width:100%;">
-                🤝 SPOLEČNÝ PODNIK AKTIVNÍ (+150,000 Kč/den, -50% šance na nátlak)
+                🤝 SPOLEČNÝ PODNIK AKTIVNÍ (+${kc(JOINT_VENTURE_DAILY)}/den, -50% šance na nátlak)
             </div>
         `;
     } else if (!jComp.boughtOut) {
-        let canJV = state.reputation >= 60 && state.money >= 15000000;
+        let canJV = state.reputation >= 60 && state.money >= JOINT_VENTURE_COST;
         jointVentureBtn = `
             <button class="btn btn-sm btn-blue" onclick="establishJointVenture()" ${canJV ? '' : 'disabled'} style="width:100%;">
-                🤝 SPOLEČNÝ PODNIK (Stojí: 15,000,000 Kč | Vyžaduje: 60% Rep)
+                🤝 SPOLEČNÝ PODNIK (${kc(JOINT_VENTURE_COST)}, vynáší ${kc(JOINT_VENTURE_DAILY)}/den | Vyžaduje: 60% Rep)
             </button>
         `;
     }
@@ -158,8 +158,8 @@ function renderJirstanDashboard() {
 }
 
 function establishJointVenture() {
-    if (state.money >= 15000000 && state.reputation >= 60) {
-        addMoney(-15000000);
+    if (state.money >= JOINT_VENTURE_COST && state.reputation >= 60) {
+        addMoney(-JOINT_VENTURE_COST);
         state.jirstanJointVenture = true;
         notify("SPOLEČNÝ PODNIK", "Byla uzavřena aliance s Jirstan Corp! Získáváš pasivní příjem +150k Kč/den a sabotáže budou méně časté.", "success");
         pushToTicker("<b>SYSTÉM:</b> Uzavřen Společný Podnik (Joint Venture) s Jirstan Corp.", "success");

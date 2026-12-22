@@ -1,6 +1,8 @@
 function hourly() {
     SysLog('TICK', `⏱️ Nová herní hodina: ${String(state.hour).padStart(2,'0')}:00 (Den ${state.day})`);
 
+    processTransfers(); // auta objednaná k převozu přes oceán
+
     // 1. Idle & resting driver passive energy regeneration
     const absTime = state.day * 1440 + state.hour * 60 + state.minute;
     (state.drivers || []).forEach(d => {
@@ -183,9 +185,9 @@ function daily() {
     }
 
     if (state.jirstanJointVenture) {
-        addMoney(150000);
-        pushToTicker('<b>SPOLEČNÝ PODNIK:</b> Podíl z tras s Jirstanem přinesl +150 000 Kč.', 'success');
-        SysLog('EKONOMIKA', '🤝 Společný podnik s Jirstanem: výnos +150 000 Kč.');
+        addMoney(JOINT_VENTURE_DAILY);
+        pushToTicker(`<b>SPOLEČNÝ PODNIK:</b> Podíl z tras s Jirstanem přinesl +${kc(JOINT_VENTURE_DAILY)}.`, 'success');
+        SysLog('EKONOMIKA', `🤝 Společný podnik s Jirstanem: výnos +${kc(JOINT_VENTURE_DAILY)}.`);
     }
 
     // Spoilage pro čerstvé potraviny
@@ -370,7 +372,7 @@ function daily() {
             } else if (state.machines && state.machines.length > 0) {
                 let m = state.machines.pop();
                 const machineDb = (typeof MACHINES_DB !== 'undefined') ? MACHINES_DB.find(x => x.id === m.typeId || x.id === m.id) : null;
-                const machineValue = Math.floor(((machineDb && machineDb.price) || m.price || 0) * 0.75);
+                const machineValue = Math.floor(((machineDb && machineDb.c) || m.c || 0) * 0.75);
                 const used = settleWithSeizure(machineValue, null);
                 state.bankruptDays = 0;
                 notify("BANKOVNÍ EXEKUCE", `Banka exekuovala tvůj stroj ${m.n} a prodala ho za ${machineValue.toLocaleString()} Kč. ${used}`, "danger");
@@ -442,15 +444,7 @@ function daily() {
     }
     
     // Stroje & Dividendy
-    let machInc = 0;
-    (state.machines || []).forEach(m => { 
-        const mdb = (typeof MACHINES_DB !== 'undefined') ? MACHINES_DB.find(x=>x.id===m.typeId || x.id===m.id) : null; 
-        if(mdb) {
-            machInc += mdb.inc || 0; 
-        } else {
-            machInc += m.inc || 0;
-        }
-    });
+    const machInc = getMachineIncomes().reduce((sum, inc) => sum + inc, 0);
     if(machInc > 0) { 
         addMoney(machInc); 
         state.stats.totalEarned += machInc; 
@@ -459,20 +453,18 @@ function daily() {
     }
 
     // ČÁST 2: BUGFIX TĚŽBY JIRSTANCOINU (KRYPTO SERVEROVNA)
-    let activeServers = (state.machines || []).filter(m => 
-        m.typeId === 'server' || m.id === 'server' || 
-        (m.n && m.n.toLowerCase().includes('server')) || 
-        (m.n && m.n.toLowerCase().includes('krypto')) ||
-        (m.incCrypto && m.incCrypto > 0)
-    );
-    let totalMiningPower = activeServers.length * getServerCoins();
-    if (totalMiningPower > 0) { 
+    // Běží jen tolik serverů, kolik se dnes vyplatí a na kolik je na elektřinu
+    const servers = getFarmCount();
+    const running = Math.min(getRunningServers(servers), Math.floor(Math.max(0, state.money) / FARM_POWER));
+    const totalMiningPower = getFarmCoins(running), farmPower = running * FARM_POWER;
+    if (totalMiningPower > 0) {
+        addMoney(-farmPower);
         state.investments = state.investments || {};
         state.investments.crypto = (state.investments.crypto || 0) + totalMiningPower;
         state.jirstancoin = state.investments.crypto; 
-        pushToTicker(`<b>[VĚŽ]</b> Serverovna vytěžila ${totalMiningPower} JirstanCoinů.`, 'gold');
-        notify("SERVEROVNA", `Serverovna vytěžila +${totalMiningPower} JirstanCoinů!`, "gold"); 
-        SysLog('VĚŽ', `🪙 [VĚŽ] Serverovna vytěžila ${totalMiningPower} JirstanCoinů.`);
+        pushToTicker(`<b>[VĚŽ]</b> Serverovna vytěžila ${totalMiningPower.toLocaleString('cs-CZ')} JC, elektřina −${kc(farmPower)}.`, 'gold');
+        notify("SERVEROVNA", `Vytěženo +${totalMiningPower.toLocaleString('cs-CZ')} JC (${running} z ${servers} serverů), elektřina −${kc(farmPower)}.`, "gold"); 
+        SysLog('VĚŽ', `🪙 [VĚŽ] Serverovna vytěžila ${totalMiningPower} JC (${running}/${servers} serverů), elektřina −${kc(farmPower)}.`);
         renderInvestments(); 
     }
 
@@ -609,7 +601,7 @@ function daily() {
     if (state.carwash.autoWashStaff) {
         let autoWashCost = 0;
         (state.vehicles || []).forEach(v => {
-            if (numOr(v.cleanliness, 100) < 40) {
+            if (numOr(v.cleanliness, 100) < AUTO_WASH_BELOW) {
                 let washCost = getWashPrice();
                 if (state.money >= washCost) {
                     if (washCost > 0) addMoney(-washCost);
@@ -623,7 +615,7 @@ function daily() {
         });
         
         (state.ships || []).forEach(s => {
-            if (numOr(s.cleanliness, 100) < 40) {
+            if (numOr(s.cleanliness, 100) < AUTO_WASH_BELOW) {
                 let washCost = getWashPrice();
                 if (state.money >= washCost) {
                     if (washCost > 0) addMoney(-washCost);

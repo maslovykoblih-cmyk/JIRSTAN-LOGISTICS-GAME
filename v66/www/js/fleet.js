@@ -386,7 +386,7 @@ function towToZajezd(vid) {
         v.isBroken = false;
         v.wear = 0;
         v.cond = 30; // low cond, must be repaired in Workshop
-        v.loc = 'Praha';
+        v.loc = getHomeCity(v);
         v.job = null;
         v.progress = 0;
         notify("ODTAHOVKA", `Vozidlo ${v.model} odtaženo do Autodílny Zájezd. Opotřebení resetováno. Proveď opravu stavu!`, "success");
@@ -404,6 +404,7 @@ function renderOverseas() {
     const elMy = document.getElementById('overseas-my-grid');
     const elShop = document.getElementById('overseas-shop-grid');
     if (!elMy || !elShop) return;
+    renderBranch();
 
     elMy.innerHTML = [
         ...state.ships.map(s => `<div class="card" style="border-top:3px solid #0072ff"><div class="card-body"><h3 style="color:#0072ff;margin-top:0">🚢 ${s.model}</h3>${s.job && s.awaitingUnload ? `<button class="btn btn-green" style="width:100%; margin-bottom:10px" onclick="showShipUnloadModal('${s.id}')">⚓ ČEKÁ NA VYLOŽENÍ (${getShipOffer(s).pay.toLocaleString()} Kč)</button>` : ''}<div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Stav: ${Math.floor(s.cond)}% | Palivo: ${Math.floor(s.fuel)}%${s.isBroken ? ' | <b style="color:var(--red)">Porucha</b>' : ''}${s.job ? `<br>📦 → <b>${s.job.dest}</b> (${Math.floor(s.progress || 0)} %)${renderDeadline(s)}` : ''}</div><div class="xp-bar-bg" style="margin-bottom:10px"><div class="xp-bar-fill" style="width:${s.cond}%;background:${s.cond<50?'red':'green'}"></div></div></div></div>`),
@@ -419,10 +420,10 @@ function renderOverseas() {
 function buyOverseas(type, idx) {
     let db = type === 'ship' ? SHIP_DB : PLANE_DB;
     let item = db[idx];
-    let reqLvl = type === 'ship' ? state.hq.port_hub : state.hq.airport_hangar;
+    let reqLvl = getOverseasCapacity(type);
     let amt = type === 'ship' ? state.ships.length : state.planes.length;
 
-    if (reqLvl <= amt) return notify("KAPACITA", `Vylepši v HQ ${type==='ship'?'Přístav':'Hangár'}!`, "warning");
+    if (reqLvl <= amt) return notify("KAPACITA", `Všechna místa jsou obsazená. Vylepši v sídle ${type==='ship'?'přístav':'hangár'}, nebo rozšiř pobočku v Americe.`, "warning");
     const price = getBuyPrice(item.price);
     if (state.money < price) return notify("FINANCE", "Nemáš dostatek peněz!", "warning");
 
@@ -486,7 +487,7 @@ const getEligibility = (vehicle, offer) => {
     let startCity = findCity(vehicle.loc) || findCity('Praha') || { isOverseas: false, continent: 'Europe' };
 
     // Automatická repatriace pozemního vozidla do Evropy, pokud má v datech omylem zámořské město
-    if (vehicle.type !== 'ship' && vehicle.type !== 'plane' && startCity.isOverseas) {
+    if (vehicle.type !== 'ship' && vehicle.type !== 'plane' && startCity.isOverseas && vehicle.base !== 'usa') {
         vehicle.loc = 'Praha';
         startCity = findCity('Praha');
     }
@@ -502,7 +503,12 @@ const getEligibility = (vehicle, offer) => {
         }
     } else {
         // Pozemní vozidla (van, solo, semi)
-        if (destCity && destCity.isOverseas) {
+        if (vehicle.moveTo) return { eligible: false, reason: 'Auto je objednané k převozu přes oceán.' };
+        if (vehicle.base === 'usa' && vehicle.handlingUntil > getGameMinute()) return { eligible: false, reason: 'Auto právě pluje do Ameriky.' };
+        if (vehicle.handlingUntil > getGameMinute()) return { eligible: false, reason: 'Auto se právě vrací z Ameriky.' };
+        if (offer.region === 'usa' && vehicle.base !== 'usa') return { eligible: false, reason: 'Zakázka je v Americe, auto je v Evropě.' };
+        if (vehicle.base === 'usa' && offer.region !== 'usa') return { eligible: false, reason: 'Auto jezdí v Americe, zakázka je v Evropě.' };
+        if (destCity && destCity.isOverseas && vehicle.base !== 'usa') {
             return { eligible: false, reason: 'Pozemní vozidla nemohou přes oceán (vyžaduje loď nebo letadlo).' };
         }
 
@@ -551,13 +557,17 @@ function genOffers(force = false) {
     let num = 15 + Math.floor(state.reputation / 10) + (state.hq.office * 2);
     const dests = Object.keys(CITIES);
     const partnerPay = getGlobalFx().partnerPay;
+    const branchOffers = getBranchLevel() * BRANCH_OFFERS;
 
-    for (let i = 0; i < num; i++) {
+    for (let i = 0; i < num + branchOffers; i++) {
         let type;
+        const usa = i >= num; // zakázky americké pobočky jdou navíc
         const wantsShip = Math.random() < 0.3 && state.hq.port_hub > 0;
         const wantsPlane = Math.random() < 0.3 && state.hq.airport_hangar > 0;
 
-        if (wantsShip && wantsPlane) {
+        if (usa) {
+            type = Math.random() < 0.7 ? 'semi' : 'solo';
+        } else if (wantsShip && wantsPlane) {
             type = Math.random() < 0.5 ? 'ship' : 'plane';
         } else if (wantsShip) {
             type = 'ship';
@@ -568,7 +578,9 @@ function genOffers(force = false) {
         }
 
         let dList = [...dests];
-        if (type === 'ship') {
+        if (usa) {
+            dList = dests.filter(k => CITIES[k].isOverseas);
+        } else if (type === 'ship') {
             dList = dests.filter(k => CITIES[k].isPort);
         } else if (type === 'plane') {
             dList = dests.filter(k => CITIES[k].isAirport);
@@ -581,12 +593,12 @@ function genOffers(force = false) {
         let dest = dList[Math.floor(Math.random() * dList.length)];
         
         // Reálný výpočet vzdálenosti (km) z centrály do cílového města
-        let baseCity = CITIES['Zájezd'] || CITIES['Praha'] || { lat: 50.08, lng: 14.43 };
+        let baseCity = (usa && CITIES[BRANCH_HOME]) || CITIES['Zájezd'] || CITIES['Praha'] || { lat: 50.08, lng: 14.43 };
         let destCity = CITIES[dest] || { lat: 50.08, lng: 14.43 };
         let dist = 350;
         if (destCity && baseCity && typeof destCity.lat === 'number' && typeof baseCity.lat === 'number') {
             let dLat = (destCity.lat - baseCity.lat) * 111.0;
-            let dLng = (destCity.lng - baseCity.lng) * 71.0;
+            let dLng = (destCity.lng - baseCity.lng) * (usa ? 85.0 : 71.0); // blíž k rovníku je stupeň delší
             let directKm = Math.sqrt(dLat * dLat + dLng * dLng);
             dist = Math.max(60, Math.floor(directKm * 1.3)); // 1.3 silniční faktor
         }
@@ -614,7 +626,7 @@ function genOffers(force = false) {
             ratePerKm = 60 + Math.floor(Math.random() * 16); // 60 - 75 Kč/km (nejmenší letadlo, větší uveze víc)
         }
 
-        let pay = Math.floor(baseFee + (dist * ratePerKm));
+        let pay = Math.floor((baseFee + (dist * ratePerKm)) * (usa ? BRANCH_PAY : 1));
 
         let reqLic = null;
         let cargo;
@@ -665,7 +677,7 @@ function genOffers(force = false) {
         const factionId = isBM ? null : getPartnerFor(cargo, reqLic);
         if (factionId) pay = Math.floor(pay * partnerPay);
         
-        state.offers.push({ id: Date.now() + i, type, dest, pay, cargo, reqLic, isBlackMarket: isBM, isVIP, dist, factionId });
+        state.offers.push({ id: Date.now() + i, type, dest, pay, cargo, reqLic, isBlackMarket: isBM, isVIP, dist, factionId, ...(usa ? { region: 'usa' } : {}) });
     }
 
     state.auctionFilter = 'all';
@@ -679,7 +691,7 @@ function genOffers(force = false) {
 
 function renderAuction() {
     const el = document.getElementById('auction-list'); if(!el) return;
-    let offers = state.offers.filter(o => state.auctionFilter === 'all' || o.type === state.auctionFilter || (state.auctionFilter==='blackmarket' && o.isBlackMarket));
+    let offers = state.offers.filter(o => state.auctionFilter === 'all' || o.type === state.auctionFilter || (state.auctionFilter==='blackmarket' && o.isBlackMarket) || (state.auctionFilter==='usa' && o.region==='usa'));
     
     if (offers.length === 0) {
         let msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Žádné dostupné zakázky pro tento filtr. Zkuste obnovit nabídku.</div>';
@@ -712,7 +724,7 @@ function renderAuction() {
                     <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                         <div>
                             <div style="font-size:10px; color:var(--text-muted); font-family:'Rajdhani'; letter-spacing:1.5px; font-weight:700;">CÍLOVÁ DESTINACE</div>
-                            <h3 style="margin:2px 0 0 0; color:${titleColor}; font-size:17px; display:flex; align-items:center; gap:6px;">🏁 ${o.dest}</h3>
+                            <h3 style="margin:2px 0 0 0; color:${titleColor}; font-size:17px; display:flex; align-items:center; gap:6px;">${o.region === 'usa' ? '🇺🇸' : '🏁'} ${o.dest}</h3>
                         </div>
                         <div style="text-align:right;">
                             <div style="font-size:10px; color:var(--text-muted); font-family:'Rajdhani'; letter-spacing:1px; font-weight:700;">ODMĚNA</div>

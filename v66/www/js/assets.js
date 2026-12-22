@@ -525,7 +525,7 @@ function buyAutoWashStaff() {
 
     addMoney(-cost);
     state.carwash.autoWashStaff = true;
-    notify("AUTOMYČKA", "Automatický personál koupen! Myčka nyní automaticky umyje všechna vozidla vrátivší se pod 40% čistotu.", "success");
+    notify("AUTOMYČKA", "Automatický personál koupen! Myčka nyní automaticky umyje každé vozidlo, které klesne pod " + AUTO_WASH_BELOW + " % čistoty.", "success");
     renderCarwash();
     updateUI();
     saveGame();

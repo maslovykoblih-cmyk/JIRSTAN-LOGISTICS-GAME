@@ -71,8 +71,27 @@ const GAS_COST = { level: 750000, diner: 1800000, shop: 500000, bistro: 1200000 
 const GAS_INCOME = { level: 15000, diner: 35000, bistro: 25000, shop: 0.20 };
 const CARWASH_COST = { level: 50000, wax: 25000, staff: 2000000, publicAccess: 1500000, recycle: 600000 };
 const CARWASH_INCOME = 25000;
+const AUTO_WASH_BELOW = 45;            // myčkový tým umyje vůz dřív, než za špínu začne platit pokuta
 const TOWER_DAILY = { 2: 10000, 8: 200000 }; // denní akce pater věže
-const SERVER_DAILY_VALUE = 45000, SERVER_MIN_COINS = 30; // server vytěží mince v téhle hodnotě
+const JOINT_VENTURE_COST = 15000000, JOINT_VENTURE_DAILY = 150000; // společný podnik s Jirstanem
+
+// --- Stroje a krypto farma ---
+const MACHINE_REPEAT = 0.85;           // každý další stejný stroj vydělá jen tuhle část předchozího (méně práce v okolí)
+const MACHINE_SELL = 0.5;              // za kolik z ceny se stroj prodá
+const FARM_COINS = 1200;               // tolik mincí denně vytěží první server
+const FARM_CROWD = 30;                 // o kolik serverů víc už snižuje výtěžek na polovinu na server
+const FARM_POWER = 15000;              // elektřina na jeden zapnutý server a den
+const COIN_RETURN = 0.03;              // jak rychle se JirstanCoin vrací ke své obvyklé ceně
+
+// --- Pobočka v Americe ---
+const BRANCH_COST = 60000000, BRANCH_MAX_LEVEL = 5;   // cena × úroveň
+const BRANCH_TRUCKS = 5;               // míst pro auta v Americe na úroveň
+const BRANCH_OVERSEAS = 1;             // každá úroveň přidá i místo pro jednu loď a jedno letadlo
+const BRANCH_OFFERS = 6;               // amerických zakázek na burze na úroveň
+const BRANCH_PAY = 1.70;               // americká sazba proti evropské na stejně dlouhé trase
+const BRANCH_UPKEEP = 60000;           // denní provoz na úroveň
+const BRANCH_SHIPPING = 150000, BRANCH_SHIPPING_DAYS = 3; // převoz auta přes oceán
+const BRANCH_HOME = 'New York';
 
 // --- Komodity ---
 const COMMODITY_BASE = { food: 200, parts: 500, electronics: 1000, fresh_food: 300 };
@@ -161,6 +180,7 @@ function refuelVehicle(v, type = v.type) {
 function getDailyUpkeep() {
     let cost = UPKEEP_BASE + (state.vehicles || []).length * UPKEEP_TRUCK;
     [...(state.ships || []), ...(state.planes || [])].forEach(v => { cost += (getMachineSpec(v).price || v.price || 10000000) * UPKEEP_OVERSEAS; });
+    cost += getBranchLevel() * BRANCH_UPKEEP;
     return Math.floor(cost * getGlobalFx().dailyCost);
 }
 
@@ -236,10 +256,49 @@ function getGasIncome(gn = state.gasNetwork) {
     return Math.floor(income);
 }
 
-// --- Těžba ---
-function getServerCoins() {
-    const price = (state.market && state.market.crypto && state.market.crypto.price) || MARKET_DB.crypto.base;
-    return Math.max(SERVER_MIN_COINS, Math.round(SERVER_DAILY_VALUE / price));
+// --- Stroje: další kus stejného druhu má v okolí míň práce ---
+function getMachineKind(m) { return MACHINES_DB.find(x => x.id === m.typeId || x.id === m.id) || null; }
+// Kolik denně vydělá n-tý stroj stejného druhu (n = 1 je první)
+function getMachineIncome(kind, n) { return Math.round(kind.inc * Math.pow(MACHINE_REPEAT, n - 1)); }
+// Denní výnos všech strojů a podílů, ve stejném pořadí jako state.machines
+function getMachineIncomes(list = state.machines || []) {
+    const seen = {};
+    return list.map(m => {
+        const kind = getMachineKind(m);
+        if (!kind) return m.inc || 0;
+        seen[kind.id] = (seen[kind.id] || 0) + 1;
+        return kind.inc > 0 ? getMachineIncome(kind, seen[kind.id]) : 0;
+    });
+}
+
+// --- Krypto farma: čím víc serverů, tím menší díl na každý. Elektřina se platí za každý zapnutý. ---
+function isFarmServer(m) {
+    const name = (m.n || '').toLowerCase();
+    return m.typeId === 'server' || m.id === 'server' || name.includes('server') || name.includes('krypto') || m.incCrypto > 0;
+}
+function getFarmCount() { return (state.machines || []).filter(isFarmServer).length; }
+function getCoinPrice() { return (state.market && state.market.crypto && state.market.crypto.price) || MARKET_DB.crypto.base; }
+function getFarmCoins(n) { return n > 0 ? Math.floor(FARM_COINS * n / (1 + (n - 1) / FARM_CROWD)) : 0; }
+function getFarmNet(n, price = getCoinPrice()) { return Math.round(getFarmCoins(n) * price - n * FARM_POWER); }
+// Kolik serverů se dnes vyplatí mít zapnutých. Zbytek stojí a nic nestojí, takže farma nikdy netěží se ztrátou.
+function getRunningServers(count = getFarmCount(), price = getCoinPrice()) {
+    let n = 0;
+    while (n < count && getFarmNet(n + 1, price) > getFarmNet(n, price)) n++;
+    return n;
+}
+function getFarmProfit(count = getFarmCount(), price = getCoinPrice()) { return getFarmNet(getRunningServers(count, price), price); }
+
+// --- Pobočka v Americe ---
+function getBranchLevel() { return numOr(state.branches && state.branches.usa, 0); }
+function getBranchCost(level = getBranchLevel()) { return BRANCH_COST * (level + 1); }
+function getBranchCapacity() { return getBranchLevel() * BRANCH_TRUCKS; }
+// Auto objednané k převozu se počítá tam, kam jede
+function isBranchVehicle(v) { return (v.moveTo || v.base) === 'usa'; }
+function getBranchFleet() { return (state.vehicles || []).filter(isBranchVehicle); }
+function getHomeFleetCount() { return (state.vehicles || []).length - getBranchFleet().length; }
+function getHomeCity(v) { return v.base === 'usa' ? BRANCH_HOME : 'Praha'; }
+function getOverseasCapacity(type) {
+    return numOr(type === 'ship' ? state.hq.port_hub : state.hq.airport_hangar, 0) + getBranchLevel() * BRANCH_OVERSEAS;
 }
 
 // --- Komodity ---
@@ -321,6 +380,7 @@ function renderBalanceTexts() {
     set('cw-price-staff', kc(CARWASH_COST.staff));
     set('cw-price-public', kc(CARWASH_COST.publicAccess));
     set('cw-price-recycle', kc(CARWASH_COST.recycle));
+    set('cw-auto-staff-desc', `Myčka automaticky umývá vozidla s čistotou pod ${AUTO_WASH_BELOW} %, takže na špínu si nikdo nestěžuje.`);
     set('cw-income-public', kc(CARWASH_INCOME));
     Object.keys(CAMPAIGNS).forEach(k => {
         const c = CAMPAIGNS[k];

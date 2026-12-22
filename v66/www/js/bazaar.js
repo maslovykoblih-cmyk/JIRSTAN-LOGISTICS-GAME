@@ -233,7 +233,7 @@ function transferBazaarCarToFleet(idx) {
     let car = state.bazaarInventory[idx];
     if (!car) { notify('CHYBA', 'Auto nenalezeno v inventáři.', 'danger'); return; }
     if (car.condition < 90) { notify('DÍLNA', 'Auto musí být opraveno aspoň na 90 % stavu před převodem do flotily!', 'warning'); return; }
-    if (state.vehicles.length >= (state.garageCapacity || 5)) { notify('GARÁŽ', 'Tvá garáž je plná! Přikup nová stání.', 'warning'); return; }
+    if (getHomeFleetCount() >= (state.garageCapacity || 5)) { notify('GARÁŽ', 'Tvá garáž je plná! Přikup nová stání.', 'warning'); return; }
     
     let base = CAR_DB.find(x => x.model === car.model.replace(" (Ojetina)", "")) || CAR_DB[0];
     

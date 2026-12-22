@@ -446,7 +446,7 @@ function runWorldSimulation(days = 30, options = {}) {
         // Expanze flotily při přebytku kapitálu
         if (config.autoExpandFleet && state.money > 450000 && state.vehicles.length < 20) {
             // Kontrola kapacity garáže
-            if (state.vehicles.length >= (state.garageCapacity || 5)) {
+            if (getHomeFleetCount() >= (state.garageCapacity || 5)) {
                 if (state.money > config.safetyBufferCash + 150000) {
                     state.hq.garage = (state.hq.garage || 0) + 1;
                     state.garageCapacity = (state.garageCapacity || 5) + 2;
@@ -454,7 +454,7 @@ function runWorldSimulation(days = 30, options = {}) {
                 }
             }
 
-            if (state.vehicles.length < (state.garageCapacity || 5)) {
+            if (getHomeFleetCount() < (state.garageCapacity || 5)) {
                 // Vybrat vhodný model (střídat dodávky, sólo a tahače)
                 let carChoice = null;
                 if (state.vehicles.length < 4) {

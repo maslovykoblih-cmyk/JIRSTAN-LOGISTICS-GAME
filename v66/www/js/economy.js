@@ -225,7 +225,8 @@ function simulateMarkets() {
         const oldPrice = m.price || 100;
         
         let vol = id === 'crypto' ? 0.15 : (db.risk || 0.05);
-        let change = 1 + (Math.random() - 0.5) * (vol * 2) + (db.drift || 0.002);
+        let change = 1 + (Math.random() - 0.5) * (vol * 2) + (db.drift ?? 0.002);
+        if (id === 'crypto') change += Math.min(0.1, (db.base / oldPrice - 1) * COIN_RETURN); // cena se vrací k obvyklé úrovni
 
         if (isGlobalCrash) change *= 0.80;
         if (isBullMarket) change *= 1.20;

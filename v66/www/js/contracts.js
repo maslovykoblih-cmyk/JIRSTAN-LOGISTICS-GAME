@@ -193,14 +193,38 @@ function renderFactions() {
 function renderMachines() {
     const my = document.getElementById('mach-grid'); const shop = document.getElementById('mach-shop');
     if(!my || !shop) return;
-    my.innerHTML = (state.machines || []).map(m => {
-        const sellPrice = m.c ? Math.floor(m.c / 2) : 0;
-        const income = m.inc > 0 ? `${m.inc.toLocaleString()} Kč/den` : (m.incCrypto ? `${getServerCoins()} JC/den` : 'z akvizice');
-        return `<div class="card"><div class="card-body"><h3>${m.n}</h3><div style="color:var(--green); margin-bottom:15px">Výnos: +${income}</div>` + 
+    const incomes = getMachineIncomes();
+    my.innerHTML = (state.machines || []).map((m, i) => {
+        const sellPrice = m.c ? Math.floor(m.c * MACHINE_SELL) : 0;
+        const income = isFarmServer(m) ? 'těží JirstanCoin (součet nahoře)' : incomes[i] > 0 ? `+${kc(incomes[i])}/den` : 'z akvizice';
+        return `<div class="card"><div class="card-body"><h3>${m.n}</h3><div style="color:var(--green); margin-bottom:15px">Výnos: ${income}</div>` + 
         (sellPrice > 0 ? `<button class="btn btn-red btn-sm" onclick="sellMachine('${m.id}', ${sellPrice})">PRODAT STROJ (${sellPrice.toLocaleString()} Kč)</button>` : '') +
         `</div></div>`
     }).join('') || '<div style="color:#555">Zatím žádné stroje.</div>';
-    shop.innerHTML = MACHINES_DB.map((m,i) => `<div class="card"><img src="${m.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${m.n}</h3><div style="font-size:12px;margin-bottom:10px">Pasivní příjem: ${m.inc>0 ? m.inc.toLocaleString() + ' Kč/den' : '≈ ' + kc(SERVER_DAILY_VALUE) + '/den v JirstanCoinech (dnes ' + getServerCoins() + ' JC)'}</div><b style="color:var(--orange)">${getBuyPrice(m.c).toLocaleString()} Kč</b><button class="btn btn-orange" onclick="buyMachine(${i})">KOUPIT</button></div></div>`).join('');
+    const farm = document.getElementById('farm-summary');
+    if (farm) farm.innerHTML = getFarmCount() ? `<div class="card" style="margin-bottom:20px"><div class="card-body" style="font-size:13px; line-height:1.7"><h3 style="margin-top:0">🪙 Krypto farma</h3>${renderFarmSummary()}</div></div>` : '';
+    shop.innerHTML = MACHINES_DB.map((m, i) => {
+        const owned = (state.machines || []).filter(x => getMachineKind(x) === m).length;
+        const price = getBuyPrice(m.c);
+        const gain = m.inc > 0 ? getMachineIncome(m, owned + 1) : getFarmProfit(getFarmCount() + 1) - getFarmProfit();
+        const text = m.inc > 0
+            ? `${owned ? `Další kus vydělá` : 'Vydělá'} +${kc(gain)}/den${owned ? ` (máš ${owned})` : ''}. Každý další stejný stroj má o ${pct(1 - MACHINE_REPEAT)} míň práce.`
+            : gain > 0 ? `${owned ? 'Další server' : 'Server'} dnes přidá +${kc(gain)}/den po zaplacení elektřiny${owned ? ` (máš ${owned})` : ''}. Čím víc serverů, tím míň na každý.`
+            : `Další server se teď nevyplatí, elektřina by stála víc, než vytěží (máš ${owned}).`;
+        return `<div class="card"><img src="${m.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${m.n}</h3><div style="font-size:12px;margin-bottom:10px">${text}</div><b style="color:var(--orange)">${price.toLocaleString()} Kč</b><button class="btn btn-orange" onclick="buyMachine(${i})">KOUPIT</button></div></div>`;
+    }).join('');
+}
+
+// Dnešní provoz krypto farmy v číslech (záložka strojů a trezor ve věži)
+function renderFarmSummary() {
+    const count = getFarmCount(), price = getCoinPrice();
+    if (!count) return '<div>Nemáš zatím žádný server. Koupíš ho v záložce strojů.</div>';
+    const running = getRunningServers(), coins = getFarmCoins(running), profit = getFarmProfit();
+    const usual = MARKET_DB.crypto.base, mood = price > usual * 1.15 ? 'dražší než obvykle, dobrá chvíle prodat' : price < usual * 0.85 ? 'levnější než obvykle, vyplatí se počkat' : 'kolem obvyklé ceny';
+    return `<div>Běží <b>${running} z ${count}</b> serverů${running < count ? ' (zbytek stojí, nevydělal by si na elektřinu)' : ''}</div>
+        <div>Za den: <b style="color:var(--cyan)">${coins.toLocaleString('cs-CZ')} JC</b> ≈ ${kc(coins * price)}, elektřina −${kc(running * FARM_POWER)}</div>
+        <div>Čistý zisk: <b style="color:var(--green)">+${kc(profit)}/den</b></div>
+        <div style="color:var(--text-muted)">JirstanCoin stojí ${price.toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} Kč: ${mood}. Mince prodáš na burze v bance.</div>`;
 }
 
 function buyMachine(idx) {

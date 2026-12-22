@@ -248,4 +248,29 @@ Sazby, ceny a lhůty jsou na jednom místě v `v66/www/js/balance.js`. Hra z nic
 
 Staré uložené hry z `v66` se načtou. Běžící vklady si nechají původní úrok a běžící fixace nafty doběhne za 14 dní.
 
-**Co zůstává:** se všemi vylepšeními najednou (věž, výzkum, partneři, personál, tuning) vydělá jeden tahač kolem milionu denně a zaplatí se za pár dní. Konec hry je tedy hodně rychlý. Smysl těm penězům dá krok 4, hlavně podíly a převzetí soupeřů.
+**Co zůstává:** se všemi vylepšeními najednou (věž, výzkum, partneři, personál, tuning) vydělá jeden tahač kolem milionu denně a zaplatí se za pár dní. Konec hry je tedy hodně rychlý. Smysl těm penězům dává pobočka v Americe (kapitola 12) a krok 4, hlavně podíly a převzetí soupeřů.
+
+## 12. Farmy, stroje a Amerika ve `v66`
+
+Simulace celého roku ukázala, že bohatý hráč jen dokola kupoval krypto farmy (za rok skoro 300) a k lodím a letadlům se nikdy nedostal. Čísla jsou zase v `v66/www/js/balance.js`.
+
+| Oblast | Dřív | Teď |
+|---|---|---|
+| Krypto farma | každý server 45 000 Kč denně, bez omezení a bez nákladů | server těží mince a platí elektřinu 15 000 Kč denně. První se zaplatí za 56 dní, každý další vynese míň |
+| Levná mince | na výnos neměla vliv | běží jen tolik serverů, kolik si vydělá na elektřinu. Se ztrátou farma netěží nikdy |
+| Cena JirstanCoinu | mohla utéct kamkoli | hodně skáče, ale vrací se k 50 Kč. Vyplatí se počkat s prodejem na dobrou cenu |
+| Bagry, jeřáby, rypadla | každý další kus stejný výnos | každý další stejný stroj má o 15 % míň práce |
+| „Těžební hashrate“ ve věži | vždy 0 | kolik serverů opravdu běží, kolik vytěží a co zbude po elektřině |
+| Hodnota firmy | každá úroveň budovy +1,5 milionu, i když stála 150 tisíc. Stroje se nepočítaly | budovy v ceně, za kterou se postavily, stroje v prodejní ceně |
+| Zabavený stroj | banka ho započítala za 0 Kč | za 75 % ceny |
+| Tým v myčce | myl až pod 40 %, takže vozy jezdily jeden den špinavé s pokutou | myje pod 45 %, pokuta nepřijde |
+| Patra věže 6, 7, 8 | 8 / 15 / 30 milionů | 20 / 50 / 200 milionů |
+| Výzkum s největším přínosem | AI dispečink 2, mega návěsy 1, globální licence 1, noční provoz 0,4 milionu | 6 / 3 / 2 / 1 milion |
+
+**Pobočka v Americe (nové).** Otevírá se v záložce Zámoří, jakmile má firma vlastní loď nebo letadlo.
+- 5 úrovní, první za 60 milionů. Každá přidá místo pro 5 aut, 1 loď a 1 letadlo a 6 amerických zakázek na burze.
+- Sóla a tahače se tam posílají za 150 000 Kč a plují 3 dny. Auto s rozdělanou prací ji nejdřív dojede. Kdykoli se dá vrátit.
+- Americká auta nezabírají garáž v Zájezdu, vozí jen americké zakázky a dispečer je řídí taky. Aspoň jedno auto zůstává v Evropě.
+- Sazba za stejnou vzdálenost je o 70 % vyšší, trasy jsou ale delší. Stejný tahač pod dispečerem vydělá víc než v Evropě, ne však dvojnásobek.
+
+Staré uložené hry se načtou. Kdo měl desítky farem nebo rypadel, nepřijde o ně, jen vydělají míň. Prodat se dají za polovinu ceny.

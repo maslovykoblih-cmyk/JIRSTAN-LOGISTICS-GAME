@@ -33,6 +33,8 @@ Hotovo, když: každý slib má automatický test, který měří skutečnou hru
 - aktivní hráč má po 30 dnech 3–5 vozů, pasivní nezkrachuje ani za 90 dní
 
 Všechna čísla jsou v jednom souboru `v66/www/js/balance.js` a hra z nich skládá i texty. Podrobnosti jsou v [revizi, kapitola 11](01_REVIZE_FUNKCI.md#11-vyvážení-ve-v66).
+Doladěno potom: krypto farmy a stroje se už nedají kupovat bez konce a velké peníze mají kam jít, přibyla **pobočka v Americe** s vlastními auty. Podrobnosti jsou v [revizi, kapitola 12](01_REVIZE_FUNKCI.md#12-farmy-stroje-a-amerika-ve-v66).
+
 Hotovo, když: každé pravidlo hlídá automatický test včetně odehraných 30 a 90 dní.
 
 ### Krok 4: tři úkoly ze zadání

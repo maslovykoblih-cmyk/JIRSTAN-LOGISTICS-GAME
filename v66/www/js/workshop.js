@@ -120,7 +120,7 @@ function renderDealer() {
 
 function buyCar(idx) {
     let c = CAR_DB[idx];
-    if(state.vehicles.length >= (state.garageCapacity || 5)) return notify("GARÁŽ", "Tvá garáž je plná! Přikup nová stání.", "warning");
+    if(getHomeFleetCount() >= (state.garageCapacity || 5)) return notify("GARÁŽ", "Tvá garáž je plná! Přikup nová stání.", "warning");
     const price = getBuyPrice(c.price);
     if(state.money >= price) { addMoney(-price); state.vehicles.push({id: Date.now(), type: c.cat, model: c.model, driverId: null, loc: 'Praha', job: null, queue: [], progress: 0, cond: 100, wear: 0, cleanliness: 100, fuel: 100, spd: c.spd, upgrades: [], trailer: null, buyPrice: price}); notify("NÁKUP", "Auto úspěšně zakoupeno!", "success"); checkAchievements(); renderDealer(); renderFleet(); saveGame(); }
     else notify("FINANCE", "Nemáš peníze!", "warning");
@@ -128,7 +128,7 @@ function buyCar(idx) {
 
 function buyUsedCar(id) {
     let c = state.usedCars.find(x=>x.id===id); if(!c) return;
-    if(state.vehicles.length >= (state.garageCapacity || 5)) return notify("GARÁŽ", "Tvá garáž je plná! Přikup nová stání.", "warning");
+    if(getHomeFleetCount() >= (state.garageCapacity || 5)) return notify("GARÁŽ", "Tvá garáž je plná! Přikup nová stání.", "warning");
     
     const price = getBuyPrice(c.price);
     if(state.money >= price) { 
