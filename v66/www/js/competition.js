@@ -4,6 +4,9 @@
 function renderCompetition() {
     const el = document.getElementById('competitor-list'); if (!el) return;
     
+    const raid = document.getElementById('raid-section');
+    if (raid) raid.innerHTML = renderRaidInfo();
+
     // Render Jirstan separate dashboard
     renderJirstanDashboard();
     
@@ -26,13 +29,9 @@ function renderCompetition() {
             <p style="font-size:12px; color:var(--text-muted)">${db.desc}</p>
             <div style="display:flex; justify-content:space-between; margin:10px 0; font-size:13px">
                 <span>Tržní podíl: <b>${share}%</b></span>
-                <span>Síla firmy: <b>${c.power}x</b></span>
+                <span>Hodnota: <b>${kc(getRivalValue(id))}</b></span>
             </div>
-            ${c.boughtOut ? `<div style="color:var(--gold); font-weight:bold; margin-top:10px">✅ ODKOUPENO A INTEGROVÁNO</div>` : `
-            <div style="display:flex; gap:10px; margin-top:15px">
-                <button class="btn btn-sm btn-dark" onclick="sabotageCompetitor('${id}')">SABOTÁŽ (1M Kč)</button>
-                <button class="btn btn-sm btn-gold" onclick="buyOutCompetitor('${id}', ${db.baseVal})">ODKOUPIT (${(db.baseVal * c.power).toLocaleString()})</button>
-            </div>`}
+            ${renderShares(id)}
         </div>`;
     }).join('');
 }
@@ -53,7 +52,6 @@ function renderJirstanDashboard() {
     });
     
     let share = jComp.boughtOut ? 0 : Math.max(1, Math.floor((jComp.reputation / (totalRep + 1)) * 100));
-    let buyoutPrice = jDb.baseVal * jComp.power;
     
     let pressureInfo = '';
     if (state.jirstanPressure && state.jirstanPressure.eventType) {
@@ -102,25 +100,15 @@ function renderJirstanDashboard() {
         `;
     }
     
-    let actionArea = '';
+    let actionArea = `<div style="text-align:left">${renderShares('jirstan')}</div>`;
     if (jComp.boughtOut) {
         actionArea = `
             <div style="color:var(--gold); font-size:20px; font-weight:800; text-align:center; padding:20px; border:2px dashed var(--gold); border-radius:8px; background:rgba(212,175,55,0.05); animation:glow 2s infinite;">
                 🏆 MONOPOL DOSAŽEN: NEPŘÁTELSKÉ PŘEVZETÍ DOKONČENO!
-                <div style="font-size:12px; font-weight:normal; color:#aaa; margin-top:5px;">JIRSTAN CORP byl plně integrován do vašeho logistického impéria.</div>
+                <div style="font-size:12px; font-weight:normal; color:#aaa; margin-top:5px;">APEX MONOLITH CORP byl plně integrován do vašeho logistického impéria.</div>
             </div>
         `;
-    } else {
-        let canBuy = state.money >= buyoutPrice;
-        actionArea = `
-            <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
-                <div style="font-size:11px; color:var(--text-muted);">Cena nepřátelského převzetí (Hostile Takeover):</div>
-                <div style="font-size:22px; color:var(--gold); font-weight:800; font-family:'Orbitron'; text-shadow:0 0 10px rgba(255,195,0,0.4);">${buyoutPrice.toLocaleString()} Kč</div>
-                <button class="btn btn-gold" onclick="buyOutCompetitor('jirstan', ${jDb.baseVal})" ${canBuy ? '' : 'disabled'} style="padding:12px 30px; font-size:14px; font-weight:800; letter-spacing:1px; animation: glow 1.5s infinite;">
-                    ☠️ NEPŘÁTELSKÉ PŘEVZETÍ (HOSTILE TAKEOVER)
-                </button>
-            </div>
-        `;
+        actionArea += `<div style="text-align:left">${renderShares('jirstan')}</div>`;
     }
     
     el.innerHTML = `
@@ -132,7 +120,7 @@ function renderJirstanDashboard() {
                     <p style="font-size:13px; color:#ccc; margin-bottom:15px; line-height:1.5;">${jDb.desc}</p>
                     
                     <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px; color:#eee;">
-                        <span>Tržní podíl Jirstanu:</span>
+                        <span>Tržní podíl:</span>
                         <b>${share}%</b>
                     </div>
                     <div class="progress-track" style="height:14px; border-radius:7px; background:rgba(255,255,255,0.05); margin-bottom:15px; border:1px solid rgba(181, 23, 158, 0.2)">
@@ -141,7 +129,7 @@ function renderJirstanDashboard() {
                     
                     <div style="display:flex; gap:20px; font-size:13px;">
                         <div>Koeficient síly: <b style="color:var(--pink);">${jComp.power.toFixed(1)}x</b></div>
-                        <div>Hodnota firmy: <b style="color:var(--gold);">${(jDb.baseVal * jComp.power).toLocaleString()} Kč</b></div>
+                        <div>Hodnota firmy: <b style="color:var(--gold);">${kc(getRivalValue('jirstan'))}</b></div>
                     </div>
                 </div>
                 
@@ -161,8 +149,8 @@ function establishJointVenture() {
     if (state.money >= JOINT_VENTURE_COST && state.reputation >= 60) {
         addMoney(-JOINT_VENTURE_COST);
         state.jirstanJointVenture = true;
-        notify("SPOLEČNÝ PODNIK", "Byla uzavřena aliance s Jirstan Corp! Získáváš pasivní příjem +150k Kč/den a sabotáže budou méně časté.", "success");
-        pushToTicker("<b>SYSTÉM:</b> Uzavřen Společný Podnik (Joint Venture) s Jirstan Corp.", "success");
+        notify("SPOLEČNÝ PODNIK", "Byla uzavřena aliance s APEX MONOLITH CORP! Získáváš pasivní příjem +150k Kč/den a sabotáže budou méně časté.", "success");
+        pushToTicker("<b>SYSTÉM:</b> Uzavřen Společný Podnik (Joint Venture) s APEX MONOLITH CORP.", "success");
         saveGame();
         renderCompetition();
     } else {
@@ -171,36 +159,26 @@ function establishJointVenture() {
 }
 
 function sabotageCompetitor(id) {
-    if (state.money >= 1000000) {
-        addMoney(-1000000);
-        if (Math.random() > 0.3) {
-            state.competitors[id].reputation = Math.max(10, state.competitors[id].reputation - 30);
-            state.competitors[id].power = Math.max(0.5, state.competitors[id].power - 0.2);
-            notify("SABOTÁŽ", "Úspěch! Konkurence utrpěla masivní ztráty a jejich tržní hodnota klesla.", "success");
-            pushToTicker(`<b>PR ODDĚLENÍ:</b> Konkurent ${COMPETITORS_DB.find(x=>x.id===id).n} utrpěl mediální skandál.`, "success");
-        } else {
-            addReputation(-20);
-            notify("KATASTROFA", "Sabotáž byla odhalena! Ztrácíš obrovské množství reputace a klienti odchází.", "danger");
-            pushToTicker(`<b>POLICIE:</b> Jirstan Logistics vyšetřován za nekalé praktiky!`, "danger");
-        }
-        renderCompetition(); saveGame();
-    } else {
-        notify("FINANCE", "Na takovou špinavou operaci nemáš prostředky.", "warning");
-    }
-}
-
-function buyOutCompetitor(id, baseVal) {
-    let cost = Math.floor(baseVal * state.competitors[id].power);
-    if (state.money >= cost) {
-        addMoney(-cost);
-        state.competitors[id].boughtOut = true;
-        state.machines.push({id: 'comp_'+id, n: 'Podíl z ' + COMPETITORS_DB.find(x=>x.id===id).n, c: cost, inc: Math.floor(cost * 0.005), img: ''});
-        notify("ODKUP DOKONČEN", `Gratulujeme! Koupil jsi konkurenční firmu a integroval ji. Získáváš z ní trvalý pasivní příjem!`, "gold");
-        pushToTicker(`<b>BURZA:</b> Jirstan Logistics provedl gigantickou akvizici a pohltil konkurenci.`, "gold");
-        renderCompetition(); renderMachines(); checkAchievements(); saveGame();
-    } else {
-        notify("FINANCE", `Na odkup ti chybí peníze. Potřebuješ ${cost.toLocaleString()} Kč.`, "warning");
-    }
+    const c = state.competitors[id], cost = getSabotageCost(id);
+    if (c.boughtOut) return;
+    if (c.sabotageDay === state.day) return notify("SABOTÁŽ", "Dnes už jsou ve střehu, zkus to zítra.", "warning");
+    if (state.money >= cost) {
+        addMoney(-cost);
+        c.sabotageDay = state.day;
+        if (Math.random() > 0.3) {
+            c.reputation = Math.max(10, c.reputation - 30);
+            c.power = Math.max(getRivalDb(id).power * 0.5, c.power * (1 - SABOTAGE_HIT));
+            notify("SABOTÁŽ", `Úspěch! ${getRivalDb(id).n} přišel o část tras a jeho hodnota klesla.`, "success");
+            pushToTicker(`<b>PR ODDĚLENÍ:</b> Konkurent ${getRivalDb(id).n} utrpěl mediální skandál.`, "success");
+        } else {
+            addReputation(-20);
+            notify("KATASTROFA", "Sabotáž byla odhalena! Ztrácíš obrovské množství reputace a klienti odchází.", "danger");
+            pushToTicker(`<b>POLICIE:</b> Jirstan Logistics vyšetřován za nekalé praktiky!`, "danger");
+        }
+        renderCompetition(); saveGame();
+    } else {
+        notify("FINANCE", `Na takovou špinavou operaci potřebuješ ${kc(cost)}.`, "warning");
+    }
 }
 
 // ==========================================

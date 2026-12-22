@@ -64,6 +64,7 @@ function getCompanyValue() {
     // Stroje v prodejní ceně a pobočka v ceně výstavby
     (state.machines || []).forEach(m => { assets += (Number(m.c) || 0) * MACHINE_SELL; });
     assets += BRANCH_COST * getBranchLevel() * (getBranchLevel() + 1) / 2;
+    assets += getSharesValue(); // podíly u soupeřů v prodejní ceně
 
     // 5. Cash and deposits
     assets += (Number(state.money) || 0);
@@ -450,6 +451,7 @@ function completeJob(v, type) {
     state.stats.deliveries++;
     state.stats.distance += v.job.dist || 0;
     v.loc = v.job.dest; 
+    if (type === 'truck') refuelAtStation(v);
 
     // Telemetrie divize
     let divKey = type === 'ship' ? 'ships' : (type === 'plane' ? 'planes' : 'trucks');

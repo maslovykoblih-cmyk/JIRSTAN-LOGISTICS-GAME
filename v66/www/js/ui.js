@@ -173,11 +173,11 @@ function updateUI() {
             prBanner.style.display = 'flex';
             let desc = '';
             if (state.jirstanPressure.eventType === 'dumping') {
-                desc = `Jirstan nasadil dumpingové ceny v oblasti: <b>${state.jirstanPressure.targetCity}</b>. Odměny za zakázky z/do této oblasti jsou sníženy o 40%!`;
+                desc = `APEX MONOLITH nasadil dumpingové ceny v oblasti: <b>${state.jirstanPressure.targetCity}</b>. Odměny za zakázky z/do této oblasti jsou sníženy o 40%!`;
             } else if (state.jirstanPressure.eventType === 'fuel_monopoly') {
-                desc = `Jirstan skoupil palivové rezervy! Globální cena nafty je uměle navýšena a zmrazena na <b>45.00 Kč/l</b>!`;
+                desc = `APEX MONOLITH skoupil palivové rezervy! Globální cena nafty je uměle navýšena a zmrazena na <b>45.00 Kč/l</b>!`;
             } else if (state.jirstanPressure.eventType === 'pr_sabotage') {
-                desc = `Jirstan spustil diskreditační kampaň! Dokud trvá, doručené zakázky nepřidávají reputaci a stížnosti bolí ${SABOTAGE_FACTOR}×!`;
+                desc = `APEX MONOLITH spustil diskreditační kampaň! Dokud trvá, doručené zakázky nepřidávají reputaci a stížnosti bolí ${SABOTAGE_FACTOR}×!`;
             }
             document.getElementById('jirstan-pressure-desc').innerHTML = desc;
             document.getElementById('jirstan-pressure-timer').innerText = `ZBYVÁ: ${state.jirstanPressure.daysLeft} D${state.jirstanPressure.daysLeft === 1 ? 'EN' : state.jirstanPressure.daysLeft < 5 ? 'NY' : 'NÍ'}`;

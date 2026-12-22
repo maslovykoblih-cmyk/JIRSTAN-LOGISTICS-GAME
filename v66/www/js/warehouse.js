@@ -173,6 +173,7 @@ function renderWarehouse() {
             <button class="btn btn-sm btn-orange" onclick="upgradeWarehouse()">Zvětšit sklad (+500) za ${(500000 * state.warehouse.level).toLocaleString()} Kč</button>
         </div>
         
+        ${renderQuarry()}
         <h3 style="margin-top:15px; color:var(--orange)">🚚 RYCHLÁ EXPEDICE ZE SKLADU</h3>
         <div style="background:rgba(0,0,0,0.3); padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); font-size:12px">
             <div style="margin-bottom:8px">

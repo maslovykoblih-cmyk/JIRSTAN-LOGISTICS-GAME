@@ -559,14 +559,19 @@ function genOffers(force = false) {
     const partnerPay = getGlobalFx().partnerPay;
     const branchOffers = getBranchLevel() * BRANCH_OFFERS;
 
-    for (let i = 0; i < num + branchOffers; i++) {
+    const siteOffers = hasQuarry() ? QUARRY_OFFERS : 0;
+
+    for (let i = 0; i < num + branchOffers + siteOffers; i++) {
         let type;
-        const usa = i >= num; // zakázky americké pobočky jdou navíc
-        const wantsShip = Math.random() < 0.3 && state.hq.port_hub > 0;
-        const wantsPlane = Math.random() < 0.3 && state.hq.airport_hangar > 0;
+        const usa = i >= num && i < num + branchOffers; // zakázky americké pobočky jdou navíc
+        const site = i >= num + branchOffers;           // stavební zakázky pro toho, kdo má vlastní těžbu
+        const wantsShip = Math.random() < 0.3 && (state.hq.port_hub > 0 || state.ships.length > 0);
+        const wantsPlane = Math.random() < 0.3 && (state.hq.airport_hangar > 0 || state.planes.length > 0);
 
         if (usa) {
             type = Math.random() < 0.7 ? 'semi' : 'solo';
+        } else if (site) {
+            type = Math.random() < 0.5 ? 'semi' : 'solo';
         } else if (wantsShip && wantsPlane) {
             type = Math.random() < 0.5 ? 'ship' : 'plane';
         } else if (wantsShip) {
@@ -650,6 +655,10 @@ function genOffers(force = false) {
                 reqLic = chosenLic;
                 pay = Math.floor(pay * 1.15);
             }
+        } else if (site) {
+            cargo = QUARRY_CARGO[Math.floor(Math.random() * QUARRY_CARGO.length)];
+            reqLic = 'sypky';
+            pay = Math.floor(pay * 1.15);
         } else {
             isBM = state.tech.includes('darkweb') && Math.random() < 0.1;
             if (isBM) {
@@ -736,6 +745,7 @@ function renderAuction() {
                         <span style="color:#e2e8f0; font-weight:600;">📦 ${o.cargo || 'Zboží'}</span>
                         <span style="color:var(--blue); font-family:'Rajdhani'; font-weight:700;">🛣️ ~${distKm} km</span>
                     </div>
+                    ${renderSiteTag(o)}
 
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto;">
                         <div>${badgeHtml}${o.factionId && FACTIONS_DB[o.factionId] ? ` <span class="lic-badge" style="background:${FACTIONS_DB[o.factionId].color};color:#000">🤝 ${FACTIONS_DB[o.factionId].n}</span>` : ''}</div>
@@ -815,7 +825,7 @@ function takeJobModal(offerId) {
 
 function assignJobToVehicle(vid, offerId, type) {
     const o = state.offers.find(x => x.id === offerId);
-    if (!o) return;
+    if (!o) { closeModal(); renderAuction(); return notify("BURZA", "Tuhle zakázku mezitím vzal někdo jiný.", "warning"); }
 
     let v;
     if (type === 'ship') v = state.ships.find(x => x.id === vid);

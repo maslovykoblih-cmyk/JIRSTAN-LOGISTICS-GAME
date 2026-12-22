@@ -186,6 +186,8 @@ function loadGame(slot) {
             }
         });
     }
+    // Firma odkoupená podle starých pravidel je tvoje celá, výnos jejího podílu zůstává
+    Object.values(state.competitors).forEach(c => { c.share = c.boughtOut && c.share === undefined ? 100 : numOr(c.share, 0); });
     if (state.hq.relax_zone === undefined) state.hq.relax_zone = 0;
     if (!state.factions) state.factions = { nexus: 0, stavba: 0, fresh: 0 };
     
@@ -195,6 +197,8 @@ function loadGame(slot) {
     if (!state.warehouse) state.warehouse = { level: 1, capacity: 500, stock: { electronics: 0, food: 0, parts: 0, fresh_food: 0 }, cold_storage: 0, b2bContracts: [] };
     if (!state.warehouse.stock) state.warehouse.stock = { electronics: 0, food: 0, parts: 0, fresh_food: 0 };
     if (state.warehouse.stock.fresh_food === undefined) state.warehouse.stock.fresh_food = 0;
+    state.warehouse.stock.gravel = numOr(state.warehouse.stock.gravel, 0);
+    if (!state.quarry) state.quarry = { store: true };
     if (state.warehouse.cold_storage === undefined) state.warehouse.cold_storage = 0;
     if (!state.warehouse.b2bContracts) state.warehouse.b2bContracts = [];
     if (!state.marketPrices) state.marketPrices = { electronics: 1000, food: 200, parts: 500, fresh_food: 300 };
@@ -219,6 +223,7 @@ function loadGame(slot) {
     // Add backward compatibility for Gas Network (NEW)
     state.gasNetwork = ld.gasNetwork || JSON.parse(JSON.stringify(defaultState.gasNetwork));
     if (state.gasNetwork.hasBistro === undefined) state.gasNetwork.hasBistro = false;
+    getStations(); // starší síti přidělí města
 
     // Backward compatibility for Bus & IPO features
     state.buses = ld.buses || [];

@@ -131,7 +131,7 @@
   <div class="content">
     <!-- Jirstan Economic Pressure Alert Banner -->
     <div id="jirstan-pressure-banner">
-      <span style="font-size:16px">⚠️ EKONOMICKÝ TLAK JIRSTAN CORP:</span>
+      <span style="font-size:16px">⚠️ EKONOMICKÝ TLAK APEX MONOLITH CORP:</span>
       <span id="jirstan-pressure-desc" style="flex:1; font-size:14px; font-weight:600; color:var(--text-main)">...</span>
       <span id="jirstan-pressure-timer" style="font-size:12px; background:var(--red); color:white; padding:2px 8px; border-radius:4px">ZBYVÁ: 3 DNY</span>
     </div>
@@ -364,6 +364,7 @@
     <!-- MACHINES & MINING -->
     <div id="tab-machines" class="tab-pane">
       <h2 style="color:var(--orange)">🏗️ TVOJE STROJE & SERVERY (Pasivní příjem)</h2>
+      <div id="quarry-summary"></div>
       <div id="farm-summary"></div>
       <div class="grid" id="mach-grid" style="margin-bottom:40px"></div>
       <h3>PRODEJNA STROJŮ A TECHNIKY</h3>
@@ -692,6 +693,7 @@
 
     <!-- COMPETITION -->
     <div id="tab-competition" class="tab-pane">
+      <div id="raid-section" style="margin-bottom:15px"></div>
       <!-- JIRSTAN CORP MEGA DASHBOARD -->
       <div id="jirstan-corp-dashboard" style="margin-bottom: 25px;"></div>
       
@@ -963,6 +965,9 @@
 <script src="js/simulation.js"></script>
 <script src="js/fleet.js"></script>
 <script src="js/branch.js"></script>
+<script src="js/quarry.js"></script>
+<script src="js/stations.js"></script>
+<script src="js/rivals.js"></script>
 <script src="js/contracts.js"></script>
 <script src="js/workshop.js"></script>
 <script src="js/warehouse.js"></script>

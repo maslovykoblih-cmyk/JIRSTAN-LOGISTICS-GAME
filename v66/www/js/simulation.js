@@ -2,6 +2,7 @@ function hourly() {
     SysLog('TICK', `⏱️ Nová herní hodina: ${String(state.hour).padStart(2,'0')}:00 (Den ${state.day})`);
 
     processTransfers(); // auta objednaná k převozu přes oceán
+    rivalsHourly();
 
     // 1. Idle & resting driver passive energy regeneration
     const absTime = state.day * 1440 + state.hour * 60 + state.minute;
@@ -157,7 +158,7 @@ function daily() {
             if (state.cityPrices[randCity]) {
                 let oldPrice = state.cityPrices[randCity][randComm];
                 state.cityPrices[randCity][randComm] = Math.max(10, Math.floor(oldPrice * 0.85));
-                pushToTicker(`<b>LOKÁLNÍ TRH JIRSTANU:</b> JIRSTAN CORP navozil komoditu do města ${randCity}, cena tam klesla o 15%.`, "info");
+                pushToTicker(`<b>LOKÁLNÍ TRH:</b> APEX MONOLITH CORP navozil komoditu do města ${randCity}, cena tam klesla o 15%.`, "info");
             }
         }
     }
@@ -186,8 +187,8 @@ function daily() {
 
     if (state.jirstanJointVenture) {
         addMoney(JOINT_VENTURE_DAILY);
-        pushToTicker(`<b>SPOLEČNÝ PODNIK:</b> Podíl z tras s Jirstanem přinesl +${kc(JOINT_VENTURE_DAILY)}.`, 'success');
-        SysLog('EKONOMIKA', `🤝 Společný podnik s Jirstanem: výnos +${kc(JOINT_VENTURE_DAILY)}.`);
+        pushToTicker(`<b>SPOLEČNÝ PODNIK:</b> Podíl z tras s APEX MONOLITH přinesl +${kc(JOINT_VENTURE_DAILY)}.`, 'success');
+        SysLog('EKONOMIKA', `🤝 Společný podnik s APEX MONOLITH: výnos +${kc(JOINT_VENTURE_DAILY)}.`);
     }
 
     // Spoilage pro čerstvé potraviny
@@ -444,7 +445,7 @@ function daily() {
     }
     
     // Stroje & Dividendy
-    const machInc = getMachineIncomes().reduce((sum, inc) => sum + inc, 0);
+    const machInc = getMachineIncomes().reduce((sum, inc, i) => sum + (isQuarryMachine(state.machines[i]) ? 0 : inc), 0) + runQuarry();
     if(machInc > 0) { 
         addMoney(machInc); 
         state.stats.totalEarned += machInc; 
@@ -518,17 +519,8 @@ function daily() {
     }
     
     // Gas Network Income
-    if (state.gasNetwork && state.gasNetwork.level > 0) {
-        const gasIncome = getGasIncome();
-        
-        if (gasIncome > 0) {
-            addMoney(gasIncome);
-            if (typeof playCashSound === 'function') playCashSound();
-            state.stats.totalEarned += gasIncome;
-            pushToTicker(`<b>SÍŤ BENZÍNEK:</b> Denní příjem z tvých benzínek činí +${gasIncome.toLocaleString()} Kč.`, "success");
-            SysLog('EKONOMIKA', `⛽ Denní příjem ze sítě benzínek: +${gasIncome.toLocaleString()} Kč.`);
-        }
-    }
+    runStations();
+    rivalsDaily();
 
     // Autobusová divize
     state.buses = state.buses || [];
@@ -723,8 +715,8 @@ function daily() {
                     state.fuelPrice = state.jirstanPressure.originalFuelPrice;
                 }
             }
-            pushToTicker(`<b>JIRSTAN CORP:</b> Ekonomický tlak v oblasti skončil.`, "success");
-            notify("JIRSTAN CORP", "Ekonomický nátlak konkurence pominul.", "success");
+            pushToTicker(`<b>APEX MONOLITH CORP:</b> Ekonomický tlak v oblasti skončil.`, "success");
+            notify("APEX MONOLITH CORP", "Ekonomický nátlak konkurence pominul.", "success");
             state.jirstanPressure.eventType = null;
             state.jirstanPressure.targetCity = null;
         }
@@ -736,7 +728,7 @@ function daily() {
     let basePressureChance = state.jirstanJointVenture ? 0.07 : 0.15;
     let pressureChance = Math.max(0.02, basePressureChance - astraSabotageReduction);
 
-    if ((!state.jirstanPressure || !state.jirstanPressure.eventType) && Math.random() < pressureChance) {
+    if (!state.competitors.jirstan.boughtOut && (!state.jirstanPressure || !state.jirstanPressure.eventType) && Math.random() < pressureChance) {
         // Kontrola, zda Astra sabotáž aktivně neodrazí
         let astraIntercept = Math.min(0.65, astraLvl * 0.05);
         if (Math.random() < astraIntercept) {
@@ -762,18 +754,18 @@ function daily() {
                 }
                 state.jirstanPressure.daysLeft = 3;
                 state.jirstanPressure.targetCity = target;
-                notify("JIRSTAN CORP - DUMPING", `Jirstan nasadil dumpingové ceny v oblasti ${target}! Výnosy klesly o 40%.`, "danger");
-                pushToTicker(`<b>JIRSTAN CORP:</b> Dumpingové ceny v oblasti ${target}! Trh nasycen konkurencí na 3 dny.`, "danger");
+                notify("APEX MONOLITH CORP - DUMPING", `APEX MONOLITH nasadil dumpingové ceny v oblasti ${target}! Výnosy klesly o 40%.`, "danger");
+                pushToTicker(`<b>APEX MONOLITH CORP:</b> Dumpingové ceny v oblasti ${target}! Trh nasycen konkurencí na 3 dny.`, "danger");
             } else if (chosen === 'fuel_monopoly') {
                 state.jirstanPressure.daysLeft = 2;
                 state.jirstanPressure.originalFuelPrice = state.fuelPrice;
                 state.fuelPrice = 45.00;
-                notify("JIRSTAN CORP - MONOPOL", `Jirstan skoupil palivové rezervy! Globální cena nafty zvýšena na 45.00 Kč/l!`, "danger");
-                pushToTicker(`<b>JIRSTAN CORP:</b> Monopolní nákup nafty! Cena zmrazena na 45.00 Kč/l na 2 dny.`, "danger");
+                notify("APEX MONOLITH CORP - MONOPOL", `APEX MONOLITH skoupil palivové rezervy! Globální cena nafty zvýšena na 45.00 Kč/l!`, "danger");
+                pushToTicker(`<b>APEX MONOLITH CORP:</b> Monopolní nákup nafty! Cena zmrazena na 45.00 Kč/l na 2 dny.`, "danger");
             } else if (chosen === 'pr_sabotage') {
                 state.jirstanPressure.daysLeft = SABOTAGE_DAYS;
-                notify("JIRSTAN CORP - ANTIKAMPAŇ", `Jirstan spustil diskreditační kampaň! ${daysText(SABOTAGE_DAYS)} doručené zakázky nepřidají reputaci a každá stížnost bolí ${SABOTAGE_FACTOR}×!`, "danger");
-                pushToTicker(`<b>JIRSTAN CORP:</b> Diskreditační kampaň. ${daysText(SABOTAGE_DAYS)} bez bodů za doručení, stížnosti bolí ${SABOTAGE_FACTOR}×.`, "danger");
+                notify("APEX MONOLITH CORP - ANTIKAMPAŇ", `APEX MONOLITH spustil diskreditační kampaň! ${daysText(SABOTAGE_DAYS)} doručené zakázky nepřidají reputaci a každá stížnost bolí ${SABOTAGE_FACTOR}×!`, "danger");
+                pushToTicker(`<b>APEX MONOLITH CORP:</b> Diskreditační kampaň. ${daysText(SABOTAGE_DAYS)} bez bodů za doručení, stížnosti bolí ${SABOTAGE_FACTOR}×.`, "danger");
             }
         }
     }

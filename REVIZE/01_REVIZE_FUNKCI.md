@@ -274,3 +274,42 @@ Simulace celého roku ukázala, že bohatý hráč jen dokola kupoval krypto far
 - Sazba za stejnou vzdálenost je o 70 % vyšší, trasy jsou ale delší. Stejný tahač pod dispečerem vydělá víc než v Evropě, ne však dvojnásobek.
 
 Staré uložené hry se načtou. Kdo měl desítky farem nebo rypadel, nepřijde o ně, jen vydělají míň. Prodat se dají za polovinu ceny.
+
+## 13. Lom, čerpací stanice a převzetí firem ve `v66`
+
+Tři úkoly ze zadání. Čísla jsou v `v66/www/js/balance.js`, pravidla v `quarry.js`, `stations.js` a `rivals.js`.
+
+**Těžba → sklad → sklápěče**
+- Bagr CAT 320, mobilní drtič a těžební rypadlo sypou štěrk na skládku ve velkoskladu. Skládka má 500 t na každou úroveň skladu a nebere místo ostatnímu zboží.
+- Co se nevejde, prodá se hned za 150 Kč/t. Stroje tedy vydělají stejně jako dřív, i když hráč skládku nepoužívá. Ukládání jde vypnout.
+- Zakázka se stavebním pískem nebo drceným štěrkem zaplatí o 40 % víc, když se naloží z vlastní skládky. Sólo naloží 12 t, tahač s návěsem SKLOPKA 25 t.
+- Kdo má vlastní těžbu, vidí na burze každý den 5 stavebních zakázek navíc. Karta zakázky ukazuje, jestli štěrk stačí.
+
+**Čerpací stanice ↔ flotila**
+- Stanice stojí ve městě, které si hráč vybere. Může jich být 5, v Americe až s tamní pobočkou.
+- Každá má nádrž na 10 000 l. Nafta se kupuje ve velkoobchodě o 20 % levněji, než stojí na totemu.
+- Vůz, který do města doveze zakázku, si tam natankuje za nákupní cenu. Cizí auta nechají rozdíl jako zisk.
+- Velká města prodají 2 400 l denně, malá 1 800 l. Posledních 20 % nádrže zůstává vlastním vozům.
+- Cisterna jezdí sama. Dá se vypnout a doplnit nádrže ručně, když je nafta levná.
+
+**Podíly a převzetí**
+
+| Soupeř | Hodnota firmy | 51 % stojí | Dluh | Co získáš |
+|---|---|---|---|---|
+| Vanguard Transport | 6 mil. | 3,8 mil. | 2 mil. | 3 dodávky, 2 sóla, 1 tahač |
+| Apex Global Freight | 12,6 mil. | 8 mil. | 5 mil. | 3 dodávky, 2 sóla, 3 tahače |
+| Obsidian Logistics | 38,5 mil. | 24,5 mil. | 15 mil. | 7 vozů a loď |
+| Premium Links | 76,5 mil. | 48,8 mil. | 22 mil. | 8 tahačů a letadlo |
+| Apex Monolith Corp | 1 832 mil. | 1 168 mil. | 350 mil. | 16 tahačů, 3 lodě, 2 letadla |
+
+- Za den jde koupit nejvýš 10 % jedné firmy a každé další procento je dražší. Menší podíl nese dividendy.
+- Od 51 % přejdou vozy s řidiči a návěsy, jejich garáž, trasy s denním výdělkem a dluh. Dluh se splácí 30 dní.
+- Zbylé akcionáře jde vyplatit až do 100 % a brát pak z tras všechno.
+- Soupeři mezitím rostou, nejvýš na dvojnásobek, a občas vezmou zakázku z burzy.
+- **Protiútok:** po vstupu na burzu může soupeř skupovat tvoje akcie, když sám držíš míň než polovinu. Bere 3 % denně, takže je aspoň 15 dní na obranu: dokoupit akcie do poloviny, vykoupit jeho podíl, nebo ho převzít.
+- Když se soupeři převzetí povede, odnese čtvrtinu hotovosti a čtvrtinu aut. Poslední vozidlo, poslední auto v Evropě a auto v zástavě nevezme nikdy. Potom je měsíc klid.
+- Sabotáž stojí 5 % hodnoty soupeře a jde jednou denně. Dřív byla levnější, než kolik srazila z ceny odkupu.
+
+Dřív se firma soupeře koupila jedním tlačítkem a hráč dostal jen denní výnos. Kdo to ve staré hře udělal, má teď 100 % a výnos mu zůstal. Staré sítě stanic dostanou města a plné nádrže.
+
+**Co zůstává:** simulace bohatého hráče převzala Vanguard kolem 170. dne a poslední Apex Monolith kolem 310. dne. Potom vydělává přes 160 milionů denně (bez převzetí asi 74 milionů) a už si nemá co velkého koupit. Další cíl pro konec hry zatím chybí.

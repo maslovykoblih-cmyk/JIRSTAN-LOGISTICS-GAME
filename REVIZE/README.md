@@ -9,6 +9,7 @@
 | Automatické testy oprav | `node tools/testy/opravy.cjs` |
 | Automatické testy slibů (popis = skutečnost) | `node tools/testy/ucinky.cjs` |
 | Automatické testy vyvážení (i odehraných 30 a 90 dní) | `node tools/testy/vyvazeni.cjs` |
+| Automatické testy lomu, stanic a převzetí firem | `node tools/testy/propojeni.cjs` |
 | Klikací ukázka aplikace | `navrh_pwa.html` (otevřít v prohlížeči) |
 
 Složky: `v65/` je originál a revize v něm nic nezměnila. `v66/` je klon s fiktivními jmény a ilustracemi místo portrétů. Vážné chyby a peněžní triky z revize jsou ve `v66/` opravené, vylepšení dělají to, co slibují, a ekonomika je vyvážená. Další vývoj běží tam.

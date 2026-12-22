@@ -19,17 +19,17 @@ function renderGasNetwork() {
         
         <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap: 25px;">
             <!-- Upgrade 1: Network Level -->
-            <div class="card hq-building ${gn.level >= 5 ? 'hq-maxed' : ''}" ${gn.level < 5 ? `onclick="buyGasUpgrade('level', ${levelUpCost})"` : ''}>
+            <div class="card hq-building ${gn.level >= STATION_MAX ? 'hq-maxed' : ''}" ${gn.level < STATION_MAX ? `onclick="openStationModal()"` : ''}>
                 <div class="card-body">
                     <div style="font-size:32px;margin-bottom:10px">⛽</div>
-                    <h3>ROZŠÍŘENÍ SÍTĚ</h3>
-                    <p style="font-size:12px; color:var(--text-muted);min-height:40px;">Zvyšuje denní zisk a tvoje kamiony na vlastních stanicích ušetří palivo.</p>
-                    <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Příjem +${kc(GAS_INCOME.level)}/den | ${fxSentence(GAS_FX.level)} za úroveň</div>
+                    <h3>NOVÁ STANICE</h3>
+                    <p style="font-size:12px; color:var(--text-muted);min-height:40px;">Vybereš město. Cizí auta ti nechají zisk, tvoje tankují za nákupní cenu a nezajíždějí si k cizí pumpě.</p>
+                    <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Zisk zhruba ${kc(STATION_SALES * STATION_TRAFFIC.small * getStationMargin())} až ${kc(STATION_SALES * STATION_TRAFFIC.big * getStationMargin())} denně | ${fxSentence(GAS_FX.level)} za stanici</div>
                     <div style="display:flex;justify-content:space-between;align-items:center; margin-top: auto;">
-                        <b>Level ${gn.level}/5</b> 
-                        ${gn.level >= 5 ? '<span style="color:var(--green)">MAX</span>' : `<span style="color:var(--orange)">${Math.floor(levelUpCost).toLocaleString()} Kč</span>`}
+                        <b>Stanic ${gn.level}/${STATION_MAX}</b> 
+                        ${gn.level >= STATION_MAX ? '<span style="color:var(--green)">MAX</span>' : `<span style="color:var(--orange)">${Math.floor(levelUpCost).toLocaleString()} Kč</span>`}
                     </div>
-                    <div class="hq-lvl-bar"><div class="hq-lvl-fill" style="width:${(gn.level/5)*100}%"></div></div>
+                    <div class="hq-lvl-bar"><div class="hq-lvl-fill" style="width:${(gn.level/STATION_MAX)*100}%"></div></div>
                 </div>
             </div>
 
@@ -52,8 +52,8 @@ function renderGasNetwork() {
                 <div class="card-body">
                     <div style="font-size:32px;margin-bottom:10px">🛒</div>
                     <h3>OBCHOD (SHOP)</h3>
-                    <p style="font-size:12px; color:var(--text-muted);min-height:40px;">Zvyšuje základní pasivní příjem ze sítě čerpacích stanic.</p>
-                    <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Bonus k příjmu ze sítě: +${pct(GAS_INCOME.shop)}</div>
+                    <p style="font-size:12px; color:var(--text-muted);min-height:40px;">Kdo tankuje, ten i nakoupí. Zvyšuje zisk z každého prodaného litru.</p>
+                    <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Zisk z prodané nafty +${pct(GAS_INCOME.shop)}</div>
                     <div style="display:flex;justify-content:space-between;align-items:center; margin-top: auto;">
                         <b>Jednorázový nákup</b> 
                         ${gn.hasShop ? '<span style="color:var(--green)">VLASTNĚNO</span>' : `<span style="color:var(--orange)">${shopCost.toLocaleString()} Kč</span>`}
@@ -76,16 +76,18 @@ function renderGasNetwork() {
             </div>
         </div>
 
+        ${renderStations()}
         <div class="stat-card" style="margin-top: 30px; text-align:left; padding: 25px; border-left: 4px solid var(--orange);">
             <h3 style="margin-top:0; color:var(--orange)">SOUHRNNÉ STATISTIKY SÍTĚ</h3>
-            <p style="margin:0; font-size:14px; color:var(--text-main)">Celkový denní příjem: <b style="color:var(--green); font-size: 18px;">+${Math.floor(income).toLocaleString()} Kč</b></p>
+            <p style="margin:0; font-size:14px; color:var(--text-main)">Běžný denní zisk: <b style="color:var(--green); font-size: 18px;">+${Math.floor(income).toLocaleString()} Kč</b></p>
             <p style="margin:5px 0 0 0; font-size:14px; color:var(--text-main)">Spotřeba flotily díky síti: <b style="color:var(--teal); font-size: 18px;">${gn.level ? fxNumber(GAS_FX.level.fuel * gn.level, true) : 'zatím beze změny'}</b></p>
         </div>
     `;
     el.innerHTML = html;
 }
 
-function buyGasUpgrade(type, cost) {
+function buyGasUpgrade(type, cost, city) {
+    if (type === 'level' && state.gasNetwork.level >= STATION_MAX) return;
     if (state.money < cost) {
         return notify("FINANCE", "Nemáš dostatek peněz na toto vylepšení!", "warning");
     }
@@ -94,10 +96,12 @@ function buyGasUpgrade(type, cost) {
     const gn = state.gasNetwork;
 
     if (type === 'level') {
-        if (gn.level < 5) {
-            gn.level++;
-            notify("SÍŤ BENZÍNEK", `Síť rozšířena na Level ${gn.level}!`, "success");
-        }
+        const stations = getStations(), free = getFreeStationCities();
+        const s = { city: free.includes(city) ? city : free[0], fuel: 0 };
+        gn.level++;
+        stations.push(s);
+        const litres = gn.autoSupply !== false ? supplyStation(s, STATION_CASH) : 0;
+        notify("ČERPACÍ STANICE", `Otevřeno ve městě ${s.city}! ${litres ? `První cisterna dovezla ${litres.toLocaleString('cs-CZ')} l.` : 'Nádrž je prázdná, objednej cisternu.'}`, "success");
     } else if (type === 'diner') {
         if (!gn.hasDiner) {
             gn.hasDiner = true;
@@ -132,7 +136,7 @@ function renderIPO() {
     } else {
         html = `<p style="font-size:13px;color:var(--text-muted)">Tvá firma je nyní veřejně obchodovaná. Vlastníš <b>${ipo.sharesOwned.toFixed(2)}%</b> akcií.</p>
                 <p style="font-size:12px;color:var(--red)">Akcionářům denně vyplácíš ${(getDividendRate() * 100).toFixed(2)} % ze zisku. Čím víc akcií odkoupíš zpět, tím míň platíš.${ipo.lastDividend ? ` Naposledy: ${ipo.lastDividend.toLocaleString()} Kč.` : ''}</p>
-                <button class="btn btn-dark" style="margin-top:15px" onclick="buyBackShares()">Odkoupit 1 % akcií zpět (${kc(getBuybackPrice())})</button>`;
+                <button class="btn btn-dark" style="margin-top:15px" onclick="buyBackShares()">Odkoupit 1 % akcií zpět (${kc(getBuybackPrice())})</button>${renderRaidInfo(true)}`;
     }
     el.innerHTML = html;
 }
@@ -146,6 +150,7 @@ function getFinancialWealth() {
         const m = state.market && state.market[id];
         if (m) w += (state.investments[id] || 0) * (m.price || 0);
     });
+    w += getSharesValue();
     return w;
 }
 
@@ -187,15 +192,19 @@ function goPublic() {
     }
 }
 
-function buyBackShares() {
+function buyBackShares(n = 1) {
     if (state.ipo.sharesOwned >= 100) return notify("AKCIE", "Již vlastníš 100% firmy.", "info");
-    const price = getBuybackPrice();
+    // Co drží soupeř, na burze není. To se dá získat jen vykoupením jeho podílu.
+    const free = 100 - state.ipo.sharesOwned - (state.raid ? state.raid.share : 0);
+    if (free < n) return notify("AKCIE", `Na burze zbývá jen ${Math.max(0, free).toFixed(0)} % tvých akcií, zbytek drží soupeř. Vykup jeho podíl.`, "warning");
+    const price = getBuybackPrice() * n;
     if (state.money < price) return notify("FINANCE", `Nemáš dostatek hotovosti (${kc(price)}) na odkup akcií.`, "warning");
     
     addMoney(-price);
-    state.ipo.sharesOwned = Math.min(100, state.ipo.sharesOwned + 1);
+    state.ipo.sharesOwned = Math.min(100, state.ipo.sharesOwned + n);
     if (typeof state.ipo.lastWealth === 'number') state.ipo.lastWealth -= price; // odkup akcií není ztráta
-    notify("AKCIE", `Odkoupil jsi 1 % akcií za ${kc(price)}. Nyní vlastníš ${state.ipo.sharesOwned.toFixed(2)}%.`, "success");
+    if (state.raid && !canBeRaided()) raidDaily(); // polovina firmy je zpátky, soupeř to vzdává
+    notify("AKCIE", `Odkoupil jsi ${n} % akcií za ${kc(price)}. Nyní vlastníš ${state.ipo.sharesOwned.toFixed(2)}%.`, "success");
     renderIPO();
     saveGame();
 }

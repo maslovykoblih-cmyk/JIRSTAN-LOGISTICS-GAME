@@ -68,12 +68,46 @@ const B2B_BONUS = 1.25;
 
 // --- Vedlejší podniky (návratnost zhruba 50 až 80 dní) ---
 const GAS_COST = { level: 750000, diner: 1800000, shop: 500000, bistro: 1200000 };
-const GAS_INCOME = { level: 15000, diner: 35000, bistro: 25000, shop: 0.20 };
+const GAS_INCOME = { diner: 35000, bistro: 25000, shop: 0.20 };
 const CARWASH_COST = { level: 50000, wax: 25000, staff: 2000000, publicAccess: 1500000, recycle: 600000 };
 const CARWASH_INCOME = 25000;
 const AUTO_WASH_BELOW = 45;            // myčkový tým umyje vůz dřív, než za špínu začne platit pokuta
 const TOWER_DAILY = { 2: 10000, 8: 200000 }; // denní akce pater věže
 const JOINT_VENTURE_COST = 15000000, JOINT_VENTURE_DAILY = 150000; // společný podnik s Jirstanem
+
+// --- Čerpací stanice: každá úroveň sítě je jedna stanice ve vybraném městě ---
+const STATION_MAX = 5;
+const STATION_TANK = 10000;            // litrů v nádrži jedné stanice
+const STATION_SALES = 2000;            // litrů denně natankují cizí auta v průměrném městě
+const STATION_TRAFFIC = { big: 1.2, small: 0.9 }; // město s letištěm nebo přístavem, ostatní města
+const STATION_WHOLESALE = 0.20;        // o kolik je nafta ve velkoobchodě levnější
+const STATION_RESERVE = 0.20;          // poslední díl nádrže zůstává pro vlastní auta
+const STATION_REFILL = 0.50;           // pod touhle zásobou přijede cisterna sama
+const STATION_CASH = 50000;            // tolik peněz automatické zásobování nechá na účtu
+
+// --- Těžba, skládka a stavební zakázky ---
+const QUARRY_MACHINES = ['bagr', 'drtic', 'tezebni'];
+const QUARRY_CARGO = ['Stavební písek', 'Drcený štěrk'];
+const QUARRY_PAY = 0.40;               // o kolik líp platí stavební zakázka z vlastní skládky
+const QUARRY_OFFERS = 5;               // o tolik stavebních zakázek je na burze víc, když máš vlastní těžbu
+const GRAVEL_PRICE = 150;              // výkupní cena za tunu
+const GRAVEL_YARD = 500;               // tun na úroveň skladu
+const GRAVEL_LOAD = { solo: 12, semi: 25 }; // tun na jednu jízdu
+
+// --- Soupeři: podíly a převzetí ---
+const RIVAL_CONTROL = 51;              // od kolika procent je firma tvoje
+const RIVAL_FLOAT = 10;                // kolik procent jedné firmy je denně na prodej
+const RIVAL_PREMIUM_MAX = 0.51;        // každé další procento je o procento dražší, nejvýš o tolik
+const RIVAL_SPREAD = 0.05;             // o kolik levněji se podíl prodává
+const RIVAL_USED = 0.90;               // auta soupeře proti ceně nových
+const RIVAL_ROUTE_DAYS = 80;           // cena tras = tolik dní jejich zisku
+const RIVAL_DIVIDEND = 0.50;           // jakou část zisku firma vyplácí, dokud není tvoje
+const RIVAL_GROWTH = 0.003, RIVAL_MAX = 2; // soupeři denně rostou, nejvýš na dvojnásobek
+const RIVAL_DEBT_DAYS = 30;            // za kolik dní se splatí převzatý dluh
+const RIVAL_JOB_HOURS = 3, RIVAL_JOB_KEEP = 12; // jak často někdo sebere zakázku a kolik jich na burze vždy zůstane
+const SABOTAGE_MIN = 1000000, SABOTAGE_SHARE = 0.05, SABOTAGE_HIT = 0.10; // cena sabotáže a o kolik soupeře oslabí
+const RAID_CHANCE = 0.10, RAID_STEP = 3; // denní šance, že soupeř začne skupovat tebe, a procent za den
+const RAID_CASH = 0.25, RAID_FLEET = 0.25, RAID_PAUSE = 30, RAID_PREMIUM = 0.20;
 
 // --- Stroje a krypto farma ---
 const MACHINE_REPEAT = 0.85;           // každý další stejný stroj vydělá jen tuhle část předchozího (méně práce v okolí)
@@ -193,7 +227,9 @@ function getJobLimitHours(dist, type, spd = 1) {
 }
 // Lhůta běží od chvíle, kdy se stroj rozjede
 function startJobClock(v, type, now) {
-    if (v.job && !v.job.deadline) v.job.deadline = now + getJobLimitHours(v.job.dist, type, v.spd) * 60;
+    if (!v.job || v.job.deadline) return;
+    if (type === 'truck') loadGravel(v);
+    v.job.deadline = now + getJobLimitHours(v.job.dist, type, v.spd) * 60;
 }
 function isJobLate(job, now = getGameMinute()) { return !!(job && job.deadline && now > job.deadline); }
 
@@ -231,7 +267,8 @@ function getExpectedPay(v, job = v.job) {
         const p = (state.cityPrices && state.cityPrices[job.dest]) || COMMODITY_BASE;
         return Math.floor((p[job.commodityType] || 0) * job.qty);
     }
-    return Math.floor((job.pay || 0) * getJobPayMultiplier({ ...v, job }, type));
+    const planned = canLoadGravel(v, job) ? { ...job, ownLoad: GRAVEL_LOAD[v.type] } : job;
+    return Math.floor((job.pay || 0) * getJobPayMultiplier({ ...v, job: planned }, type));
 }
 
 // --- Smlouvy ---
@@ -247,14 +284,6 @@ function getVipMultiplier() { return 1 + Math.min(CONTRACT_VIP_MAX, numOr(state.
 
 // --- Benzínky ---
 function getGasLevelCost(level) { return Math.floor(GAS_COST.level * (1 + level * 0.1)); }
-function getGasIncome(gn = state.gasNetwork) {
-    if (!gn || !(gn.level > 0)) return 0;
-    let income = gn.level * GAS_INCOME.level;
-    if (gn.hasShop) income *= 1 + GAS_INCOME.shop;
-    if (gn.hasDiner) income += GAS_INCOME.diner;
-    if (gn.hasBistro) income += GAS_INCOME.bistro;
-    return Math.floor(income);
-}
 
 // --- Stroje: další kus stejného druhu má v okolí míň práce ---
 function getMachineKind(m) { return MACHINES_DB.find(x => x.id === m.typeId || x.id === m.id) || null; }
@@ -298,7 +327,7 @@ function getBranchFleet() { return (state.vehicles || []).filter(isBranchVehicle
 function getHomeFleetCount() { return (state.vehicles || []).length - getBranchFleet().length; }
 function getHomeCity(v) { return v.base === 'usa' ? BRANCH_HOME : 'Praha'; }
 function getOverseasCapacity(type) {
-    return numOr(type === 'ship' ? state.hq.port_hub : state.hq.airport_hangar, 0) + getBranchLevel() * BRANCH_OVERSEAS;
+    return numOr(type === 'ship' ? state.hq.port_hub : state.hq.airport_hangar, 0) + getBranchLevel() * BRANCH_OVERSEAS + numOr(state.rivalDocks && state.rivalDocks[type], 0);
 }
 
 // --- Komodity ---

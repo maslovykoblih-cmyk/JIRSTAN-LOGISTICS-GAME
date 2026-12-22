@@ -170,7 +170,7 @@ function buyUsedCar(id) {
 
 // Další parkovací místo zdražuje podle počtu míst dokoupených zvlášť (místa z úrovní sídla se nepočítají)
 function getGarageSlotCost() {
-    const bought = Math.max(0, (state.garageCapacity || 5) - 5 - (state.hq.garage || 0) * 2);
+    const bought = Math.max(0, (state.garageCapacity || 5) - 5 - (state.hq.garage || 0) * 2 - numOr(state.rivalGarage, 0));
     return Math.floor(50000 * Math.pow(1.5, bought));
 }
 

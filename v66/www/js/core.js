@@ -224,12 +224,18 @@ const HQ_DB = [
     {id: 'bus_terminal', n: '🚌 Autobusový terminál', desc: 'Odemyká Osobní dopravu a nákup autobusů. Každý lvl = +2 autobusy.', maxLvl: 5, baseCost: 20000000, icon: '🚌', bonus: 'Kapacita autobusů +2/lvl'}
 ];
 
+// routes = denní zisk z tras na začátku hry, fleet = auta (m model, n kusů, t návěs), která po převzetí přejdou k tobě
 const COMPETITORS_DB = [
-    {id: 'fastex', n: 'APEX GLOBAL FREIGHT', color: '#ff2a55', skill: 'speed', desc: 'Bleskové dodávky. Vždy spěchají a agresivně útočí na trh.', power: 1.2, baseVal: 5000000},
-    {id: 'greenroad', n: 'VANGUARD TRANSPORT', color: '#00f260', skill: 'eco', desc: 'Moderní přeprava. Pokročilá flotila a úsporná logistika.', power: 0.9, baseVal: 3000000},
-    {id: 'atlas', n: 'OBSIDIAN LOGISTICS', color: '#00d4ff', skill: 'volume', desc: 'Velkokapacitní nadnárodní přeprava. Tvrdý mezinárodní rival.', power: 1.1, baseVal: 8000000},
-    {id: 'premium', n: 'PREMIUM LINKS', color: '#ffc300', skill: 'luxury', desc: 'Prémiové zakázky, ceniny a těžké náklady.', power: 1.3, baseVal: 15000000},
-    {id: 'jirstan', n: 'APEX MONOLITH CORP', color: '#b5179e', skill: 'monopoly', desc: 'Obří monopolní mega-korporace ovládající globální trh.', power: 5.0, baseVal: 500000000}
+    {id: 'fastex', n: 'APEX GLOBAL FREIGHT', color: '#ff2a55', skill: 'speed', desc: 'Bleskové dodávky. Vždy spěchají a agresivně útočí na trh.', power: 1.2, home: 'Drážďany', routes: 110000, debt: 5000000, lic: ['express', 'stehovani', 'sypky', 'wood', 'frigo'],
+        fleet: [{m: 'MB Sprinter 319', n: 3}, {m: 'Mercedes-Benz Atego', n: 2}, {m: 'Volvo FH 460', n: 3, t: 'plachta'}]},
+    {id: 'greenroad', n: 'VANGUARD TRANSPORT', color: '#00f260', skill: 'eco', desc: 'Moderní přeprava. Pokročilá flotila a úsporná logistika.', power: 0.9, home: 'Brno', routes: 45000, debt: 2000000, lic: ['express', 'stehovani', 'sypky'],
+        fleet: [{m: 'VW Crafter 35', n: 3}, {m: 'DAF LF 210', n: 2}, {m: 'Iveco S-Way', n: 1, t: 'sklopka'}]},
+    {id: 'atlas', n: 'OBSIDIAN LOGISTICS', color: '#00d4ff', skill: 'volume', desc: 'Velkokapacitní nadnárodní přeprava. Tvrdý mezinárodní rival.', power: 1.1, home: 'Hamburk', routes: 330000, debt: 15000000, lic: ['stehovani', 'sypky', 'wood', 'frigo', 'cars'],
+        fleet: [{m: 'MAN TGX Individual', n: 4, t: 'frigo'}, {m: 'Renault T-High', n: 3, t: 'mega'}, {m: 'Pobřežní trajekt', n: 1}]},
+    {id: 'premium', n: 'PREMIUM LINKS', color: '#ffc300', skill: 'luxury', desc: 'Prémiové zakázky, ceniny a těžké náklady.', power: 1.3, home: 'Vídeň', routes: 750000, debt: 22000000, lic: ['express', 'frigo', 'leky', 'ceniny', 'cars', 'adr', 'heavy'],
+        fleet: [{m: 'Scania S770 V8', n: 6, t: 'cisterna'}, {m: 'Volvo FH16 750', n: 2, t: 'podval'}, {m: 'Cessna 208 Caravan', n: 1}]},
+    {id: 'jirstan', n: 'APEX MONOLITH CORP', color: '#b5179e', skill: 'monopoly', desc: 'Obří monopolní mega-korporace ovládající globální trh.', power: 5.0, home: 'Praha', routes: 20000000, debt: 350000000, lic: ['express', 'stehovani', 'sypky', 'wood', 'frigo', 'leky', 'ceniny', 'cars', 'adr', 'heavy'],
+        fleet: [{m: 'Goliath TITAN 8x8', n: 10, t: 'road_train'}, {m: 'Tesla Semi (Elektro)', n: 6, t: 'nadrozmer_pro'}, {m: 'Oceánský ropný tanker', n: 2}, {m: 'Giga-Třída Jirstan Leviathan', n: 1}, {m: 'Airbus A330F', n: 1}, {m: 'Boeing 747-8 Freighter', n: 1}]}
 ];
 
 const CHALLENGE_DB = [
@@ -515,14 +521,14 @@ const defaultState = {
     usedCars: [],
     bazaarMarket: [],
     bazaarInventory: [],
-    warehouse: { level: 1, capacity: 500, stock: { electronics: 0, food: 0, parts: 0, fresh_food: 0 }, cold_storage: 0, b2bContracts: [] },
+    warehouse: { level: 1, capacity: 500, stock: { electronics: 0, food: 0, parts: 0, fresh_food: 0, gravel: 0 }, cold_storage: 0, b2bContracts: [] }, quarry: { store: true },
     marketPrices: { electronics: 1000, food: 200, parts: 500, fresh_food: 300 },
     marketHistory: { electronics: [1000], food: [200], parts: [500], fresh_food: [300] },
     economyBuff: 0,
     orderBuff: { pct: 0, until: 0 },
     minigamePlayedToday: false,
     insurance: { active: false, days: 0 },
-    gasNetwork: { level: 0, hasDiner: false, hasShop: false, hasBistro: false },
+    gasNetwork: { level: 0, hasDiner: false, hasShop: false, hasBistro: false, stations: [], autoSupply: true },
     tower: { floors: [] },
     synergyBonus: { active: false, endDay: 0, multiplier: 1.0 },
     planeBonus: { active: false, endDay: 0, multiplier: 1.0 },

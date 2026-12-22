@@ -224,6 +224,7 @@ function getJobPayMultiplier(v, type, g = getGlobalFx()) {
         if (d && d.level >= 20) m *= 1.05;
         if (v.trailer) m *= ((typeof v.trailer.bonus === 'number') ? v.trailer.bonus : 1.05) * g.payTrailer;
         if (v.job && g.payLic[v.job.reqLic]) m *= g.payLic[v.job.reqLic];
+        if (v.job && v.job.ownLoad > 0) m *= 1 + QUARRY_PAY; // štěrk z vlastní skládky
     } else {
         m *= g.payOverseas * getMachineLoad(v);
     }

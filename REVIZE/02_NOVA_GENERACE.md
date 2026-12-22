@@ -37,10 +37,13 @@ Doladěno potom: krypto farmy a stroje se už nedají kupovat bez konce a velké
 
 Hotovo, když: každé pravidlo hlídá automatický test včetně odehraných 30 a 90 dní.
 
-### Krok 4: tři úkoly ze zadání
-| Úkol | Návrh |
+### Krok 4: tři úkoly ze zadání (hotovo ve `v66`)
+Podrobnosti jsou v [revizi, kapitola 13](01_REVIZE_FUNKCI.md#13-lom-čerpací-stanice-a-převzetí-firem-ve-v66).
+Hotovo, když: každé pravidlo má automatický test a staré uložené hry se načtou.
+
+| Úkol | Jak to funguje |
 |---|---|
-| Těžba → sklad → sklápěče | Bagr a drtič plní sklad štěrkem. Stavební zakázka z vlastní zásoby platí o 40 % víc. |
+| Těžba → sklad → sklápěče | Bagr, drtič a rypadlo plní skládku štěrkem. Stavební zakázka z vlastní zásoby platí o 40 % víc. |
 | Čerpací stanice ↔ flotila | Stanice stojí v konkrétních městech a mají zásobu. Vlastní vozy tam tankují levněji, cizí nechávají zisk. |
 | Podíly a převzetí | Akcie soupeřů se kupují po procentech. Od 51 % získáš jejich vozy, trasy i dluhy. Soupeř může totéž zkusit u tebe. |
 

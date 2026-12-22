@@ -19,6 +19,9 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | simulation.js | `hourly`, `daily` |
 | fleet.js | přehled, dispečink, flotila, zámoří, přívěsy, `genOffers`, aukce zakázek |
 | branch.js | pobočka v Americe: otevření, převoz aut přes oceán, přehled v Zámoří |
+| quarry.js | lom: těžba štěrku na skládku, vlastní náklad na stavby |
+| stations.js | čerpací stanice ve městech: nádrže, cisterny, tankování vozů |
+| rivals.js | podíly v soupeřích, převzetí firmy, protiútok na hráče |
 | contracts.js | dodavatelské řetězce, smlouvy, frakce, stroje |
 | workshop.js | dílna, autosalon, bazar UI, živá aukce |
 | warehouse.js | velkosklad, B2B |
