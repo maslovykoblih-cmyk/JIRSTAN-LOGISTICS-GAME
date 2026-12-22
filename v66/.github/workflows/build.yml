@@ -1,0 +1,43 @@
+name: Vyrobit APK Jirstan Logistics
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Stáhnutí kódu
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Příprava Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: ☕ Příprava Javy (Android prostředí)
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'zulu'
+          java-version: '21'
+
+      - name: 📦 Instalace Capacitoru
+        run: |
+          npm install
+          npx cap sync android
+
+      - name: 🔧 Oprava práv a řádkování pro Gradle (Záchrana z Windows)
+        working-directory: ./android
+        run: |
+          chmod +x ./gradlew
+          sed -i -e 's/\r$//' gradlew
+
+      - name: 🔨 Sestavení APK souboru
+        working-directory: ./android
+        run: bash ./gradlew assembleDebug
+
+      - name: 🚀 Nahrání hotového APK ke stažení
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jirstan-Logistics-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk

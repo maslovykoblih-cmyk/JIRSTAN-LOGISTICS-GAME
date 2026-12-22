@@ -1,0 +1,533 @@
+window.onerror = function(message, source, lineno, colno, error) {
+    alert("JIRSTAN OS CHYBA PŘI STARTU:\n" + message + "\nŘádek: " + lineno + "\nZdroj: " + source);
+    console.error("Závažná chyba hry:", error);
+    return false;
+};
+
+// ============================================================
+// SYSTEM TELEMETRY & LOGGING (DEV CONSOLE F12)
+// ============================================================
+function SysLog(tag, msg, extra = null) {
+    if (window.__IS_SIMULATION__) return;
+    const colors = {
+        'DISPEČINK': '#00d4ff',
+        'EKONOMIKA': '#00ff88',
+        'SKLAD': '#ff9d00',
+        'VĚŽ': '#b5179e',
+        'FLOTILA': '#ffc300',
+        'BANKA': '#38bdf8',
+        'AUTOBAZAR': '#00f5d4',
+        'MYČKA': '#06b6d4',
+        'HR': '#ec4899',
+        'ZÁMOŘÍ': '#3b82f6',
+        'TICK': '#94a3b8',
+        'SYSTÉM': '#a855f7'
+    };
+    const color = colors[tag] || '#00ff88';
+    const timeStr = (typeof state !== 'undefined' && state.day !== undefined) ? `[D${state.day} ${String(state.hour||0).padStart(2,'0')}:${String(state.minute||0).padStart(2,'0')}]` : '[INIT]';
+    if (extra !== null && extra !== undefined) {
+        console.log(`%c[${tag}]%c ${timeStr} ${msg}`, `color:${color}; font-weight:bold; background:#0b1329; padding:2px 6px; border-radius:3px; border:1px solid ${color}44`, `color:#e2e8f0;`, extra);
+    } else {
+        console.log(`%c[${tag}]%c ${timeStr} ${msg}`, `color:${color}; font-weight:bold; background:#0b1329; padding:2px 6px; border-radius:3px; border:1px solid ${color}44`, `color:#e2e8f0;`);
+    }
+}
+window.SysLog = SysLog;
+
+// ============================================================
+// AUDIO SYSTEM (NATIVE JS WEB AUDIO API SOUND DESIGN)
+// ============================================================
+let audioCtx = null;
+function getAudioContext() {
+    try {
+        if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        return audioCtx;
+    } catch (e) {
+        return null;
+    }
+}
+
+function playClickSound() {
+    try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const t0 = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, t0);
+        osc.frequency.exponentialRampToValueAtTime(250, t0 + 0.035);
+        gain.gain.setValueAtTime(0.025, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.035);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.035);
+    } catch (e) {}
+}
+window.playClickSound = playClickSound;
+
+function playCashSound() {
+    try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const t0 = ctx.currentTime;
+        
+        // 1. Zvuk pokladny / mince (první zvonivý tón B5)
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(987.77, t0);
+        gain1.gain.setValueAtTime(0.08, t0);
+        gain1.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(t0);
+        osc1.stop(t0 + 0.16);
+
+        // 2. Druhý vyšší tón pokladny (E6)
+        const t1 = t0 + 0.07;
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(1318.51, t1);
+        gain2.gain.setValueAtTime(0.12, t1);
+        gain2.gain.exponentialRampToValueAtTime(0.001, t1 + 0.35);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(t1);
+        osc2.stop(t1 + 0.35);
+    } catch (e) {}
+}
+window.playCashSound = playCashSound;
+
+// Globální zachycení kliknutí na tlačítka pro jemné UI cvaknutí
+document.addEventListener('click', function(e) {
+    if (e.target.closest('button, .btn, .nav-btn, .market-tab-btn, .tycoon-dock-btn, .tab-btn')) {
+        playClickSound();
+    }
+}, { passive: true });
+
+/* ============================================================
+   JIRSTAN LOGISTICS — V4.0 (GLOBAL EXPANSION)
+   PŘIDÁNO: Lodě, Letadla, Nový kontinent, Přístavy, Letiště
+   ============================================================ */
+
+// 1. LOKACE A TYPY (UPRAVENO PRO GLOBAL V4.0)
+
+
+
+
+const FACTIONS_DB = {
+    nexus: { id: 'nexus', n: 'NEXUS TECH', icon: '💻', img: 'faction_nexus.jpg', color: '#00f5d4', desc: 'Gigant v elektronice. Zvyšuje efektivitu tvé flotily.',
+        perks: [
+            { req: 250, desc: 'Tier 1: Rychlost všech aut +5%' },
+            { req: 500, desc: 'Tier 2: Spotřeba paliva -10%' },
+            { req: 1000, desc: 'Tier 3 (MAX): Rychlost +15%, Spotřeba -20%' }
+        ]
+    },
+    stavba: { id: 'stavba', n: 'GLOBAL STAVBA', icon: '🏗️', img: 'faction_stavba.jpg', color: '#f57c00', desc: 'Mezinárodní stavební holding. Zaměření na nadrozměr a těžké váhy.',
+        perks: [
+            { req: 250, desc: 'Tier 1: Odměny za ADR a Sypké +10%' },
+            { req: 500, desc: 'Tier 2: Opotřebení vozidel klesá o 20% pomaleji' },
+            { req: 1000, desc: 'Tier 3 (MAX): Odměny za Nadrozměr a Auta +30%' }
+        ]
+    },
+    fresh: { id: 'fresh', n: 'FRESH FOODS', icon: '🍎', img: 'faction_fresh.jpg', color: '#00f260', desc: 'Zásobuje řetězce po celé Evropě. Klade důraz na odpočinek a rychlost.',
+        perks: [
+            { req: 250, desc: 'Tier 1: Únava řidičů klesá o 10% pomaleji' },
+            { req: 500, desc: 'Tier 2: Odměny za Frigo a Expres +20%' },
+            { req: 1000, desc: 'Tier 3 (MAX): Řidiči nepotřebují spát tak dlouho (-2h spánku)' }
+        ]
+    }
+};
+
+const NAMES_F = ["Martin", "Jakub", "David", "Lukáš", "Jan", "Tomáš", "Michal", "Pavel", "Ondřej", "Marek", "Zdeněk", "Josef"];
+const NAMES_L = ["Zeman", "Krejčí", "Svoboda", "Novák", "Dvořák", "Černý", "Procházka", "Kučera", "Veselý", "Horák", "Němec"];
+const BIOS = [
+    "Na nočních trasách ho drží při životě hektolitry kávy a hudba.",
+    "O přestávkách na odpočívadlech hraje staré strategie na notebooku.",
+    "Bývalý sportovec, vykládku zvládá rychleji než ještěrka.",
+    "Precizní řidič, který si potrpí na čistý štít u nehodovosti.",
+    "Nadšenec do veteránů a technických inovací.",
+    "Kliďas, kterého nerozhází ani páteční zácpa na D1.",
+    "Zkušený vlk silnic, který projede každou vánici.",
+    "Mladý dravý talent s citem pro nízkou spotřebu."
+];
+const TRAITS = [
+    {id: 'normal', n: 'Běžný', speed: 1.0, cons: 1.0, fatigue: 1.0},
+    {id: 'racer', n: 'Závodník', speed: 1.15, cons: 1.2, fatigue: 1.1},
+    {id: 'eco', n: 'Ekolog', speed: 0.85, cons: 0.8, fatigue: 0.9},
+    {id: 'iron', n: 'Držák', speed: 1.0, cons: 1.0, fatigue: 0.8},
+    {id: 'safe', n: 'Opatrný', speed: 0.95, cons: 0.9, fatigue: 0.9},
+    {id: 'nightowl', n: 'Noční jezdec', speed: 1.10, cons: 1.0, fatigue: 0.85},
+    {id: 'beast', n: 'Silák', speed: 1.05, cons: 1.1, fatigue: 0.8}
+];
+
+// 2. KOMPLETNÍ DATABÁZE VYLEPŠENÍ, VÝZKUMŮ A BUDOV
+const UPGRADES_DB = [
+    {id: 'chip', n: 'CHIP ST.1', cost: 50000, desc: 'Rychlost vozidla +25%'}, 
+    {id: 'chip2', n: 'CHIP ST.2', cost: 120000, desc: 'Rychlost vozidla +40% (Vyžaduje ST.1)'},
+    {id: 'ecotires', n: 'ÉKO PNEU', cost: 40000, desc: 'Spotřeba paliva -10%'}, 
+    {id: 'aero', n: 'AEROKYT', cost: 60000, desc: 'Spotřeba paliva -15%'},
+    {id: 'seats', n: 'MASÁŽNÍ SED.', cost: 30000, desc: 'Únava řidiče -10%'}, 
+    {id: 'bed', n: 'MATRACE', cost: 25000, desc: 'Únava řidiče -10%'},
+    {id: 'ac', n: 'KLIMATIZACE', cost: 40000, desc: 'Únava řidiče -15%'}, 
+    {id: 'coffee', n: 'KÁVOVAR', cost: 15000, desc: 'Únava řidiče -5%'},
+    {id: 'fridge', n: 'LEDNICE', cost: 18000, desc: 'Únava řidiče -3%'},
+    {id: 'gps', n: 'SMART GPS', cost: 45000, desc: 'Rychlost vozidla +10%'},
+    {id: 'frame', n: 'ZESÍLENÝ RÁM', cost: 150000, desc: 'Opotřebení klesá o 50% pomaleji'},
+    {id: 'bigtank', n: 'MEGA NÁDRŽ', cost: 85000, desc: 'Dvojnásobný dojezd (Spotřeba -50%)'}
+];
+
+const TECH_DB = [
+    {id: 'bulk_buy', n: 'Hromadný nákup paliva', cost: 100000, desc: 'Nafta bude trvale o 10% levnější', req: null, time: 120, minRep: 0},
+    {id: 'recruit', n: 'HR Oddělení', cost: 150000, desc: 'Nábor nových řidičů bude o 50% levnější', req: null, time: 180, minRep: 100},
+    {id: 'logistics', n: 'Pokročilá logistika', cost: 250000, desc: 'Rychlost všech aut se zvýší o 5%', req: 'bulk_buy', time: 300, minRep: 110},
+    {id: 'branding', n: 'Firemní branding', cost: 500000, desc: 'Odběratelé budou platit o 5% více', req: 'logistics', time: 480, minRep: 120},
+    {id: 'eco_trucks', n: 'Eko Dotace', cost: 600000, desc: 'Nižší spotřeba paliva o 15%', req: 'branding', time: 400, minRep: 130},
+    {id: 'sim', n: 'Simulátor jízdy', cost: 300000, desc: 'Řidiči budou získávat zkušenosti 2x rychleji', req: 'recruit', time: 360, minRep: 115},
+    {id: 'global_lic', n: 'Globální licence', cost: 1000000, desc: 'Výdělky ze všech zakázek se zvednou o 10%', req: 'branding', time: 720, minRep: 150},
+    {id: 'gps_fleet', n: 'Satelitní flotila', cost: 800000, desc: 'Plošné zrychlení všech aut o 15%', req: 'logistics', time: 600, minRep: 140},
+    {id: 'ai_disp', n: 'AI Dispečink', cost: 2000000, desc: 'Příjmy narostou plošně o 20%', req: 'sim', time: 1000, minRep: 200},
+    {id: 'nightshift', n: 'Noční provoz', cost: 400000, desc: 'Noční zakázky (20:00-06:00) platí o +40% víc.', req: 'logistics', time: 300, minRep: 120},
+    {id: 'corp_network', n: 'Korporátní sítě', cost: 750000, desc: 'Odemyká přístup k Frakcím a VIP korporátním klientům.', req: 'branding', time: 400, minRep: 130},
+    {id: 'darkweb', n: 'Přístup na Dark Web', cost: 1500000, desc: 'Odemyká přístup k Černému trhu. Brutální odměny, ale riskantní.', req: 'logistics', time: 600, minRep: 80},
+    {id: 'mega_trailers', n: 'Vývoj Mega-Návěsů', cost: 1000000, desc: 'Zvýší výdělky všech návěsů o 20%.', req: 'logistics', time: 500, minRep: 120},
+    {id: 'aero_design', n: 'Aero Dynamika', cost: 1500000, desc: 'Opotřebení všech vozidel na cestách klesá o 30% pomaleji.', req: 'eco_trucks', time: 600, minRep: 140},
+    {id: 'drone_delivery', n: 'Dronové trasování', cost: 3000000, desc: 'Díky dronům se auta vyhnou zácpám. Rychlost +10%.', req: 'ai_disp', time: 800, minRep: 180},
+    {id: 'quantum_gps', n: 'Satelity Jirstan', cost: 4000000, desc: 'Vlastní síť satelitů. +20% Rychlost pro Zámořskou divizi (Lodě a Letadla).', req: 'gps_fleet', time: 1000, minRep: 200}
+];
+
+const HQ_DB = [
+    {id: 'garage', n: '🏗️ Garáž', desc: 'Každý level zvyšuje maximální počet aut.', maxLvl: 15, baseCost: 150000, icon: '🚛', bonus: 'Kapacita aut +2/lvl'},
+    {id: 'office', n: '🏢 Kancelář', desc: 'Od Lvl 3 ti kancelář začne pasivně generovat reputaci.', maxLvl: 5, baseCost: 150000, icon: '📋', bonus: 'Reputace +/den od L3'},
+    {id: 'workshop', n: '🔧 Dílna', desc: 'S každým levelem jsou opravy levnější o 10%.', maxLvl: 5, baseCost: 100000, icon: '⚙️', bonus: 'Opravy -10%/lvl'},
+    {id: 'logistics_center', n: '📦 Logistické centrum', desc: 'Zajišťuje ti příplatek ke každé odjeté zakázce.', maxLvl: 5, baseCost: 300000, icon: '📦', bonus: 'Výdělky +3%/lvl'},
+    {id: 'fuel_depot', n: '⛽ Nádrž', desc: 'Zvyšuje maximální kapacitu tvé firemní nádrže na naftu.', maxLvl: 5, baseCost: 120000, icon: '⛽', bonus: 'Kapacita +20k l/lvl'},
+    {id: 'relax_zone', n: '🌴 Relax Zóna', desc: 'Zpomaluje únavu řidičů na cestách o 5% za level.', maxLvl: 5, baseCost: 200000, icon: '☕', bonus: 'Únava -5%/lvl'},
+    // Nové HQ budovy V4.0
+    {id: 'port_hub', n: '⚓ Přístavní překladiště', desc: 'Odemyká možnost vlastnit nákladní lodě a přijímat lodní kontejnery. Každý lvl = +1 loď.', maxLvl: 5, baseCost: 2000000, icon: '🚢', bonus: 'Kapacita lodí +1/lvl'},
+    {id: 'airport_hangar', n: '✈️ Letištní hangár', desc: 'Odemyká možnost vlastnit nákladní letadla. Každý lvl = +1 letadlo.', maxLvl: 5, baseCost: 5000000, icon: '🛫', bonus: 'Kapacita letadel +1/lvl'},
+    {id: 'bus_terminal', n: '🚌 Autobusový terminál', desc: 'Odemyká Osobní dopravu a nákup autobusů. Každý lvl = +2 autobusy.', maxLvl: 5, baseCost: 20000000, icon: '🚌', bonus: 'Kapacita autobusů +2/lvl'}
+];
+
+const COMPETITORS_DB = [
+    {id: 'fastex', n: 'APEX GLOBAL FREIGHT', color: '#ff2a55', skill: 'speed', desc: 'Bleskové dodávky. Vždy spěchají a agresivně útočí na trh.', power: 1.2, baseVal: 5000000},
+    {id: 'greenroad', n: 'VANGUARD TRANSPORT', color: '#00f260', skill: 'eco', desc: 'Moderní přeprava. Pokročilá flotila a úsporná logistika.', power: 0.9, baseVal: 3000000},
+    {id: 'atlas', n: 'OBSIDIAN LOGISTICS', color: '#00d4ff', skill: 'volume', desc: 'Velkokapacitní nadnárodní přeprava. Tvrdý mezinárodní rival.', power: 1.1, baseVal: 8000000},
+    {id: 'premium', n: 'PREMIUM LINKS', color: '#ffc300', skill: 'luxury', desc: 'Prémiové zakázky, ceniny a těžké náklady.', power: 1.3, baseVal: 15000000},
+    {id: 'jirstan', n: 'APEX MONOLITH CORP', color: '#b5179e', skill: 'monopoly', desc: 'Obří monopolní mega-korporace ovládající globální trh.', power: 5.0, baseVal: 500000000}
+];
+
+const CHALLENGE_DB = [
+    {id: 'c1', n: '⚡ Rychlostní výzva', desc: 'Dokončit 5 zakázek celkem', reward: 80000, repReward: 5, target: 5, type: 'deliveries'},
+    {id: 'c2', n: '💰 Zlatá trasa', desc: 'Vydělat 1 000 000 Kč celkově', reward: 150000, repReward: 10, target: 1000000, type: 'earned'},
+    {id: 'c3', n: '🌍 Cestovatel týdne', desc: 'Ujet 5 000 km celkem', reward: 200000, repReward: 15, target: 5000, type: 'distance'},
+    {id: 'c4', n: '🤝 Mistr smluv', desc: 'Dokonči 3 firemní smlouvy', reward: 500000, repReward: 20, target: 3, type: 'contracts'},
+    {id: 'c5', n: '👑 Logistický Magnát', desc: 'Vydělat 50 000 000 Kč celkově', reward: 5000000, repReward: 50, target: 50000000, type: 'earned'}
+];
+
+const DEFAULT_SILHOUETTE = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='200' viewBox='0 0 160 200' style='background:%23020c03;'><rect x='40' y='40' width='80' height='80' fill='%2300ff66' opacity='0.3'/><rect x='20' y='120' width='120' height='80' fill='%2300ff66' opacity='0.3'/><rect x='55' y='65' width='15' height='15' fill='%2300ff66'/><rect x='90' y='65' width='15' height='15' fill='%2300ff66'/><rect x='70' y='95' width='20' height='10' fill='%2300ff66'/></svg>";
+const DEFAULT_CEO_SILHOUETTE = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='200' viewBox='0 0 160 200' style='background:%23060a16;'><rect x='30' y='50' width='100' height='100' fill='%23e0a899'/><rect x='20' y='140' width='120' height='60' fill='%231c2438'/><rect x='50' y='140' width='60' height='20' fill='%23ffffff'/><rect x='70' y='140' width='20' height='60' fill='%23ff0055'/><rect x='45' y='80' width='20' height='15' fill='%23333333'/><rect x='95' y='80' width='20' height='15' fill='%23333333'/><rect x='40' y='30' width='80' height='30' fill='%23e59b12'/></svg>";
+const DEFAULT_CTO_SILHOUETTE = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='200' viewBox='0 0 160 200' style='background:%23060a16;'><rect x='30' y='50' width='100' height='100' fill='%23d09585'/><rect x='20' y='140' width='120' height='60' fill='%232b6cb0'/><rect x='45' y='80' width='18' height='12' fill='%2300ff66' opacity='0.8'/><rect x='97' y='80' width='18' height='12' fill='%2300ff66' opacity='0.8'/><rect x='30' y='25' width='100' height='35' fill='%23222222'/></svg>";
+
+const STAFF_DEFS = {
+    dispatcher: { id: 'dispatcher', n: 'HLAVNÍ DISPEČER', cost: 20000, img: 'staff_dispatcher.jpg', desc: 'Zajišťuje chod burzy, automatizuje fronty zakázek a hlídá únavu řidičů.', xpPerLevel: 200, skills: [{id: 'negotiator', n: 'Vyjednávač (+10% platba)', cost: 80000}, {id: 'routing', n: 'Efektivní trasy (+10% Rychlost)', cost: 80000}] },
+    mechanic: { id: 'mechanic', n: 'HLAVNÍ MECHANIK', cost: 75000, img: 'staff_mechanic.jpg', desc: 'Udržuje flotilu v kondici a snižuje náklady na servis.', xpPerLevel: 200, skills: [{id: 'preventive', n: 'Prevence (-25% rozbití)', cost: 80000}, {id: 'quickfix', n: 'Rychloservis', cost: 100000}] },
+    accountant: { id: 'accountant', n: 'SIMONA VRÁNOVÁ (CFO)', cost: 150000, img: 'cfo.jpg', desc: 'Optimalizuje firemní cashflow, pasivní výnosy ze spoření a hlídá daně.', xpPerLevel: 150, skills: [{id: 'tax', n: 'Daňové ráje (-20% poplatky)', cost: 80000}, {id: 'audit', n: 'Auditní profík', cost: 100000}, {id: 'investment', n: 'Investiční guru', cost: 120000}, {id: 'costcutter', n: 'Šetřitel (-10% na nákupy)', cost: 150000}, {id: 'payroll', n: 'Mzdová (Slevy na školení)', cost: 100000}, {id: 'hedging', n: 'Palivový Hedging', cost: 80000}] }
+};
+
+const MARKET_DB = { 
+    crypto: { n: '🪙 JirstanCoin (JC)', risk: 0.25, drift: 0.01, base: 50, color: '#ffc300', desc: 'Firemní kryptoměna s vysokou volatilitou.' },
+    bitcoin: { n: '₿ Bitcoin (BTC)', risk: 0.18, drift: 0.007, base: 1250000, color: '#f7931a', desc: 'Globální digitální rezervní aktivum.' },
+    techstocks: { n: '🌐 Global Tech Index', risk: 0.12, drift: 0.006, base: 2800, color: '#00f5d4', desc: 'Index předních technologických a AI společností.' },
+    stock: { n: '🚛 Logistics ETF', risk: 0.07, drift: 0.004, base: 650, color: '#00d4ff', desc: 'Diverzifikovaný fond mezinárodní nákladní dopravy.' },
+    realestate: { n: '🏢 Nemovitostní fond', risk: 0.03, drift: 0.003, base: 12500, color: '#f72585', desc: 'Prémiová logistická centra a mrakodrapy.' },
+    conservative: { n: '🛡️ Státní dluhopisy', risk: 0.015, drift: 0.002, base: 100, color: '#00f260', desc: 'Garantované státní dluhopisy s nízkým rizikem.' }
+};
+
+// 3. KOMPLETNÍ SEZNAM VŠECH VOZIDEL (vč. LODÍ A LETADEL V4.0)
+const CAR_DB = [
+    {cat: 'van', model: "Fiat Ducato", price: 250000, spd: 1.4, img: 'van_fiat.jpg'},
+    {cat: 'van', model: "Ford Transit Custom", price: 280000, spd: 1.3, img: 'van_ford.jpg'},
+    {cat: 'van', model: "Renault Master", price: 290000, spd: 1.35, img: 'van_renault.jpg'},
+    {cat: 'van', model: "VW Crafter 35", price: 320000, spd: 1.4, img: 'van_vw.jpg'},
+    {cat: 'van', model: "MB Sprinter 319", price: 350000, spd: 1.5, img: 'van_mb.jpg'},
+    {cat: 'solo', model: "Iveco Eurocargo", price: 850000, spd: 1.0, img: 'solo_iveco.jpg'},
+    {cat: 'solo', model: "DAF LF 210", price: 890000, spd: 1.1, img: 'solo_daf.jpg'},
+    {cat: 'solo', model: "MAN TGL 12.250", price: 950000, spd: 1.15, img: 'solo_man.jpg'},
+    {cat: 'solo', model: "Volvo FL 250", price: 980000, spd: 1.15, img: 'solo_volvo.jpg'},
+    {cat: 'solo', model: "Mercedes-Benz Atego", price: 1050000, spd: 1.2, img: 'solo_mb.jpg'},
+    {cat: 'solo', model: "Tatra Phoenix (Agro)", price: 1150000, spd: 1.1, img: 'solo_tatra.jpg'},
+    {cat: 'semi', model: "Scania R450 (Ojetá)", price: 1500000, spd: 1.2, img: 'semi_scania_old.jpg'},
+    {cat: 'semi', model: "Iveco S-Way", price: 2100000, spd: 1.25, img: 'semi_iveco.jpg'},
+    {cat: 'semi', model: "Volvo FH 460", price: 2200000, spd: 1.35, img: 'semi_volvo460.jpg'},
+    {cat: 'semi', model: "Renault T-High", price: 2700000, spd: 1.3, img: 'semi_renault.jpg'},
+    {cat: 'semi', model: "Mercedes Actros MP5", price: 2900000, spd: 1.3, img: 'semi_mb.jpg'},
+    {cat: 'semi', model: "MAN TGX Individual", price: 3000000, spd: 1.4, img: 'semi_man.jpg'},
+    {cat: 'semi', model: "DAF XG+", price: 3200000, spd: 1.45, img: 'semi_daf.jpg'},
+    {cat: 'semi', model: "Volvo FH16 750", price: 3400000, spd: 1.6, img: 'semi_volvo.jpg'},
+    {cat: 'semi', model: "Scania S770 V8", price: 3500000, spd: 1.6, img: 'semi_scania.jpg'},
+    {cat: 'semi', model: "Kenworth W900", price: 3800000, spd: 1.3, img: 'semi_kenworth.jpg'},
+    {cat: 'semi', model: "Tesla Semi (Elektro)", price: 4500000, spd: 1.7, img: 'semi_tesla.jpg'},
+    {cat: 'semi', model: "Goliath TITAN 8x8", price: 8500000, spd: 2.0, img: 'semi_titan.jpg'}
+];
+
+const FLIP_CAR_DB = [
+    {id:'hatch', n:'Hatchback', basePrice:150000, img:'car_hatch.jpg'},
+    {id:'sedan', n:'Sedan', basePrice:400000, img:'car_sedan.jpg'},
+    {id:'suv', n:'SUV', basePrice:800000, img:'car_suv.jpg'},
+    {id:'sport', n:'Sport', basePrice:2000000, img:'car_sport.jpg'},
+];
+
+const BUS_DB = [    {cat: 'bus', model: "Městský autobus", price: 4000000, spd: 0.9, capacity: 50, luxury: 1, img: 'bus_city.jpg'},
+    {cat: 'bus', model: "Expresní microbus", price: 5500000, spd: 1.1, capacity: 32, luxury: 2, img: 'bus_express.jpg'},
+    {cat: 'bus', model: "Dálkový autobus", price: 7500000, spd: 1.2, capacity: 55, luxury: 3, img: 'bus_coach.jpg'},
+    {cat: 'bus', model: "Kloubový autobus (Patrový)", price: 10000000, spd: 1.15, capacity: 70, luxury: 4, img: 'bus_double.jpg'},
+    {cat: 'bus', model: "Luxusní zájezdový autobus", price: 12000000, spd: 1.3, capacity: 40, luxury: 5, img: 'bus_luxury.jpg'},
+    {cat: 'bus', model: "Super Luxusní Autobus", price: 20000000, spd: 1.5, capacity: 35, luxury: 7, img: 'bus_superlux.jpg'}
+];
+
+const BUS_ROUTES = [
+    {id:'city', name:'Městská linka', dailyIncome: 30000, fuelCost: 10, condLoss: 7, desc:'Krátké oběhy napříč městem, stabilní výnosy.'},
+    {id:'intercity', name:'Meziměstská linka', dailyIncome: 80000, fuelCost: 25, condLoss: 12, desc:'Spojení hlavních měst, výnosnější ale náročnější na údržbu.'},
+    {id:'tour', name:'Zájezdová linka', dailyIncome: 150000, fuelCost: 45, condLoss: 18, desc:'Luxusní turistické trasy s vysokou marží.'}
+];
+
+// NOVÉ DATABÁZE PRO V4.0 (Zámoří)
+const SHIP_DB = [
+    {cat: 'ship', model: "Pobřežní trajekt", price: 10000000, spd: 0.2, fuelReq: 5, img: 'ship_ferry.jpg'},
+    {cat: 'ship', model: "Střední kontejnerová loď", price: 35000000, spd: 0.3, fuelReq: 10, img: 'ship_container.jpg'},
+    {cat: 'ship', model: "Oceánský ropný tanker", price: 75000000, spd: 0.25, fuelReq: 15, img: 'ship_tanker.jpg'},
+    {cat: 'ship', model: "Giga-Třída Jirstan Leviathan", price: 150000000, spd: 0.4, fuelReq: 25, img: 'ship_leviathan.jpg'}
+];
+
+const PLANE_DB = [
+    {cat: 'plane', model: "Cessna 208 Caravan", price: 15000000, spd: 3.5, fuelReq: 8, img: 'plane_cessna.jpg'},
+    {cat: 'plane', model: "Airbus A330F", price: 85000000, spd: 5.5, fuelReq: 30, img: 'plane_a330.jpg'},
+    {cat: 'plane', model: "Boeing 747-8 Freighter", price: 150000000, spd: 6.5, fuelReq: 50, img: 'plane_747.jpg'},
+    {cat: 'plane', model: "Antonov An-225 Mriya II", price: 300000000, spd: 7.0, fuelReq: 100, img: 'plane_antonov.jpg'}
+];
+
+const TRAILERS_DB = [ 
+    {id: 'plachta', n: 'RADIMRD PLACHTA', price: 300000, bonus: 1.05, img: 'trailer_curtain.jpg'}, 
+    {id: 'mega', n: 'MEGA NÁVĚS', price: 450000, bonus: 1.10, img: 'trailer_mega.jpg'}, 
+    {id: 'klanicovy', n: 'KLANICOVÝ (Dřevo)', price: 500000, bonus: 1.12, img: 'trailer_wood.jpg'},
+    {id: 'sklopka', n: 'SKLOPKA (Sypké)', price: 600000, bonus: 1.15, img: 'trailer_tipper.jpg'}, 
+    {id: 'frigo', n: 'CHLADÍRNSKÝ (Frigo)', price: 800000, bonus: 1.20, img: 'trailer_reefer.jpg'}, 
+    {id: 'autoprepravnik', n: 'AUTOPŘEPRAVNÍK', price: 900000, bonus: 1.25, img: 'trailer_cars.jpg'},
+    {id: 'cisterna', n: 'CISTERNA (ADR)', price: 1000000, bonus: 1.30, img: 'trailer_tanker.jpg'}, 
+    {id: 'podval', n: 'HLUBINNÝ PODVALNÍK', price: 1500000, bonus: 1.35, img: 'trailer_lowbed.jpg'},
+    {id: 'nadrozmer_pro', n: 'NADROZMĚR PRO', price: 2500000, bonus: 1.45, img: 'trailer_heavypro.jpg'},
+    {id: 'road_train', n: 'SILNIČNÍ VLAK (AU)', price: 4000000, bonus: 1.60, img: 'trailer_roadtrain.jpg'}
+];
+
+const MACHINES_DB = [ 
+    {id: 'desta', n: 'Vysokozdvižný vozík', c: 150000, inc: 1500, img: 'mach_forklift.jpg'}, 
+    {id: 'bagr', n: 'Bagr CAT 320', c: 850000, inc: 9000, img: 'mach_excavator.jpg'}, 
+    {id: 'nakladac', n: 'Kolový nakladač', c: 1200000, inc: 14000, img: 'mach_loader.jpg'}, 
+    {id: 'jerab', n: 'Autojeřáb Liebherr', c: 3500000, inc: 45000, img: 'mach_crane.jpg'},
+    {id: 'drtic', n: 'Mobilní drtič kamene', c: 5000000, inc: 70000, img: 'mach_crusher.jpg'},
+    {id: 'tezebni', n: 'Těžební rypadlo', c: 15000000, inc: 250000, img: 'mach_mining.jpg'},
+    {id: 'server', n: 'Kryptoměnová farma (Server)', c: 2500000, inc: 0, incCrypto: 30, img: 'mach_server.jpg'}
+];
+
+
+const WEATHER_TYPES = [ 
+    {id: 'sun', n: '☀️ Slunečno', speed: 1.0, speedMod: 1.0, desc: 'Ideální podmínky pro rychlou přepravu.'}, 
+    {id: 'rain', n: '🌧️ Déšť', speed: 0.8, speedMod: 0.8, desc: 'Mokrá vozovka (-20% rychlost přepravy).'}, 
+    {id: 'storm', n: '⛈️ Bouřka', speed: 0.6, speedMod: 0.6, desc: 'Hustá bouřka a kroupy (-40% rychlost přepravy).'}, 
+    {id: 'snow', n: '❄️ Sníh', speed: 0.65, speedMod: 0.65, desc: 'Zasněžené dálnice a náledí (-35% rychlost přepravy).'} 
+];
+const TRAINING_DB = [ {id: 'basic', n: 'Základní kurz', cost: 10000, xp: 300, icon: '📚'}, {id: 'specialist', n: 'Pokročilá jízda', cost: 40000, xp: 1500, icon: '🏎️'}, {id: 'premium', n: 'Premium Academia', cost: 80000, xp: 3000, icon: '🎓'} ];
+const ACH_DB = [ 
+    {id: 'first_mil', n: 'První milionář', desc: 'Měj 1 000 000 Kč na účtu', reward: 100000, icon: '💰', check: s => s.money >= 1000000}, 
+    {id: 'multi_mil', n: 'Multimilionář', desc: 'Měj 10 000 000 Kč na účtu', reward: 1000000, icon: '💎', check: s => s.money >= 10000000},
+    {id: 'veteran', n: 'Veterán silnic', desc: 'Dosáhni Dne 100', reward: 150000, icon: '🎖️', check: s => s.day >= 100}, 
+    {id: 'buyout', n: 'Monopol', desc: 'Odkupej první konkurenci', reward: 2000000, icon: '📈', check: s => Object.values(s.competitors).some(c => c.boughtOut)},
+    {id: 'fleet_boss', n: 'Boss flotily', desc: 'Měj alespoň 5 kamionů', reward: 300000, icon: '🚛', check: s => s.vehicles.length >= 5},
+    {id: 'collector', n: 'Sběratel Aut', desc: 'Měj alespoň 15 kamionů', reward: 2000000, icon: '🚛', check: s => s.vehicles.length >= 15},
+    {id: 'tech_guru', n: 'Tech Guru', desc: 'Vyzkoumej všechny dostupné technologie', reward: 1500000, icon: '🔬', check: s => s.tech.length >= TECH_DB.length},
+    {id: 'global_empire', n: 'Globální Impérium', desc: 'Vlastni alespoň jednu loď a jedno letadlo', reward: 5000000, icon: '🌍', check: s => s.ships.length > 0 && s.planes.length > 0}
+];
+
+const cargoToLicenseMap = {};
+Object.keys(CARGO_TYPES).forEach(lic => {
+    if (lic !== 'none' && lic !== 'sea' && lic !== 'air') {
+        CARGO_TYPES[lic].forEach(car => cargoToLicenseMap[car] = lic);
+    }
+});
+
+const allLandCargoes = Object.keys(CARGO_TYPES)
+    .filter(k => k !== 'sea' && k !== 'air')
+    .flatMap(k => CARGO_TYPES[k]);
+
+const mapBgImage = new Image();
+mapBgImage.src = 'mapa_pozadi.jpg';
+mapBgImage.onload = () => {
+    if (document.getElementById('tab-dispatch').classList.contains('active')) {
+        renderMap();
+    }
+};
+
+let fuelHistory = [35.5, 35.8, 36.1, 35.9, 36.0, 35.5];
+
+let mgTimer = 0, mgInterval = null, mgSpawnInterval = null, mgScore = 0;
+
+function closeMinigame() {
+    const m = document.getElementById('minigame-container');
+    if (m) m.style.display = 'none';
+    const field = document.getElementById('minigame-playfield');
+    if (field) field.innerHTML = '';
+    if (mgInterval) clearInterval(mgInterval);
+    if (mgSpawnInterval) clearInterval(mgSpawnInterval);
+    mgInterval = null;
+    mgSpawnInterval = null;
+}
+
+function spawnBox() {
+    const field = document.getElementById('minigame-playfield');
+    if (!field) return;
+    const box = document.createElement('div');
+    const colors = ['red', 'blue', 'green'];
+    const col = colors[Math.floor(Math.random() * colors.length)];
+    const size = 40 + Math.floor(Math.random() * 30);
+    const maxTop = field.clientHeight - size;
+    const maxLeft = field.clientWidth - size;
+    box.className = 'minigame-item';
+    box.style.top = `${Math.max(0, Math.floor(Math.random() * maxTop))}px`;
+    box.style.left = `${Math.max(0, Math.floor(Math.random() * maxLeft))}px`;
+    box.style.width = `${size}px`;
+    box.style.height = `${size}px`;
+    box.style.background = col;
+    box.style.borderRadius = '8px';
+    box.style.cursor = 'pointer';
+    box.style.boxShadow = `0 0 16px 2px ${col}`;
+    box.onclick = function () { boxClicked(this, col); };
+    field.appendChild(box);
+
+    setTimeout(() => { if (box.parentNode) box.parentNode.removeChild(box); }, 2000);
+}
+
+function boxClicked(element, color) {
+    if (!element || !element.parentElement) return;
+    mgScore++;
+    const scoreEl = document.getElementById('mg-score');
+    if (scoreEl) scoreEl.innerText = mgScore;
+
+    if (color === 'red') { addMoney(1000); } else if (color === 'blue') { addMoney(500); } else if (color === 'green') { addMoney(200); }
+
+    element.classList.add('box-pop');
+    setTimeout(() => { if (element.parentNode) element.parentNode.removeChild(element); }, 180);
+}
+
+function mgTick() {
+    mgTimer -= 1;
+    const timeEl = document.getElementById('mg-time');
+    if (timeEl) timeEl.innerText = mgTimer;
+    if (mgTimer <= 0) {
+        endMinigame();
+    }
+}
+
+function startMinigame() {
+    if (state.minigamePlayedToday) {
+        return notify('MINIGAME', 'Minigame již dnes byl hraný. Vrať se zítra.', 'warning');
+    }
+    if (mgInterval || mgSpawnInterval) closeMinigame();
+
+    mgTimer = 15;
+    mgScore = 0;
+    const m = document.getElementById('minigame-container');
+    if (!m) return;
+    m.style.display = 'flex';
+    const scoreEl = document.getElementById('mg-score'); if (scoreEl) scoreEl.innerText = mgScore;
+    const timeEl = document.getElementById('mg-time'); if (timeEl) timeEl.innerText = mgTimer;
+
+    mgInterval = setInterval(mgTick, 1000);
+    mgSpawnInterval = setInterval(spawnBox, 800);
+}
+
+function endMinigame(skip) {
+    if (skip === true) {
+        mgTimer = 0;
+        mgTick();
+        return;
+    }
+    if (mgInterval) clearInterval(mgInterval);
+    if (mgSpawnInterval) clearInterval(mgSpawnInterval);
+    mgInterval = null;
+    mgSpawnInterval = null;
+
+    if (mgScore >= 15) {
+        state.economyBuff = 24;
+        state.minigamePlayedToday = true;
+        notify('VÝHRA!', 'Firma má +20% boost na 24h!', 'success');
+    } else {
+        notify('PROHRA', `Minigame skončila s ${mgScore} body. Potřebuješ 15+ pro buff.`, 'warning');
+    }
+    closeMinigame();
+    saveGame();
+    renderAll();
+}
+
+const defaultState = {
+    version: "V4.0", money: 300000, debt: 0, day: 1, hour: 8, minute: 0, reputation: 100, bankDeposit: 0,
+    fuelPrice: 35.50, fuelTank: 0, fuelHedge: null, weather: 'sun', auctionFilter: 'all',
+    contracts: [], availableContracts: [], termDeposits: [],
+    factions: { nexus: 0, stavba: 0, fresh: 0 },
+    staff: { dispatcher: {active: false, days: 0, level: 1, xp: 0, skills: {}}, mechanic: {active: false, days: 0, level: 1, xp: 0, skills: {}}, accountant: {active: false, days: 0, level: 1, xp: 0, skills: {}, lastAudit: 0} },
+    vehicles: [ {id: 1, type: 'van', model: 'Fiat Ducato', driverId: 1, loc: 'Zájezd', job: null, queue: [], progress: 0, cond: 80, fuel: 100, spd: 1.4, upgrades: [], trailer: null, cleanliness: 90, wear: 20} ],
+    drivers: [ 
+        {id: 1, name: "Radim Hradil", level: 1, xp: 0, req: 100, skills: {spd: 0}, energy: 100, tacho: 0, restUntil: 0, lic: ['express', 'stehovani'], bio: "Zakladatel", trait: 'iron', deliveries: 0, morale: 90},
+        {id: 2, name: "Vojtěch Lipan", level: 50, xp: 0, req: 9999, skills: {spd: 5}, energy: 100, tacho: 0, restUntil: 0, lic: ['adr','frigo','heavy','express','leky','ceniny','stehovani','sypky','wood','cars'], bio: "Spoluzakladatel, CTO", trait: 'racer', deliveries: 0, morale: 90},
+        {id: 3, name: "Oldřich K.", level: 10, xp: 0, req: 1000, skills: {spd: 1}, energy: 100, tacho: 0, restUntil: 0, lic: ['stehovani','sypky','wood'], bio: "Zkušený mazák", trait: 'normal', deliveries: 0, morale: 80},
+        {id: 4, name: "Ríša", level: 5, xp: 0, req: 500, skills: {spd: 0}, energy: 100, tacho: 0, restUntil: 0, lic: ['express'], bio: "Mladé ucho", trait: 'eco', deliveries: 0, morale: 75}
+    ],
+    // NOVÉ POLE PRO V4.0
+    ships: [], planes: [],
+    // NOVÉ POLE PRO AUTOBUSY A IPO
+    buses: [], busRoutes: [], vipTours: [],
+    ipo: { active: false, sharesOwned: 100 },
+    // NOVÁ AUTOMYČKA
+    carwash: { level: 1, autoWashStaff: false, incomeMultiplier: 1.0, waxActivated: false, waxUntil: 0, publicAccess: false, recycleWater: false },
+    trailers: [], machines: [], offers: [], tempOfferIdx: null, garageCapacity: 5, hq: {garage: 0, office: 0, workshop: 0, logistics_center: 0, fuel_depot: 0, relax_zone: 0, port_hub: 0, airport_hangar: 0, bus_terminal: 0},
+    competitors: { fastex: {power: 1.2, reputation: 80, boughtOut: false}, greenroad: {power: .9, reputation: 60, boughtOut: false}, atlas: {power: 1.1, reputation: 90, boughtOut: false}, premium: {power: 1.3, reputation: 120, boughtOut: false}, jirstan: {power: 5.0, reputation: 150, boughtOut: false} },
+    activeChallenges: [], 
+    stats: {totalEarned: 0, totalSpent: 0, deliveries: 0, distance: 0, fuelUsed: 0, loansTaken: 0, routes: {}, events: 0, trainings: 0, contractsDone: 0, maxMoney: 0, nightDeliveries: 0, challengesWon: 0}, 
+    tech: [], researching: null, achievements: [], currentSaveSlot: 1,
+    market: { conservative: {price: 100, history: [100]}, stock: {price: 500, history: [500]}, crypto: {price: 50, history: [50]}, realestate: {price: 1000, history: [1000]}, techstocks: {price: 200, history: [200]} },
+    investments: { conservative: 0, stock: 0, crypto: 0, realestate: 0, techstocks: 0 },
+    usedCars: [],
+    bazaarMarket: [],
+    bazaarInventory: [],
+    warehouse: { level: 1, capacity: 500, stock: { electronics: 0, food: 0, parts: 0, fresh_food: 0 }, cold_storage: 0, b2bContracts: [] },
+    marketPrices: { electronics: 1000, food: 200, parts: 500, fresh_food: 300 },
+    marketHistory: { electronics: [1000], food: [200], parts: [500], fresh_food: [300] },
+    economyBuff: 0,
+    minigamePlayedToday: false,
+    insurance: { active: false, days: 0 },
+    gasNetwork: { level: 0, hasDiner: false, hasShop: false, hasBistro: false },
+    tower: { floors: [] },
+    synergyBonus: { active: false, endDay: 0, multiplier: 1.0 },
+    planeBonus: { active: false, endDay: 0, multiplier: 1.0 },
+    fuelDiscount: { active: false, endDay: 0, discount: 0.0 },
+    shipPenalty: { active: false, endDay: 0, multiplier: 1.0 },
+    weatherPenalty: { active: false, endDay: 0, multiplier: 1.0 },
+    insurancePenalty: { active: false, endDay: 0, multiplier: 1.0 },
+    jirstanPressure: { eventType: null, daysLeft: 0, targetCity: null, originalFuelPrice: null },
+    jirstanJointVenture: false,
+    loans: { overdraft: 0, dev: [], shark: null },
+    marketingCampaigns: { paper: 0, radio: 0, tv: 0 },
+    securityDog: { level: 1 }
+};
+let state = JSON.parse(JSON.stringify(defaultState));
+window.gameState = state;
+window.state = state;
+

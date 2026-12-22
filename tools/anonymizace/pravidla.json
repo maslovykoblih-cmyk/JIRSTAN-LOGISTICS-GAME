@@ -1,0 +1,222 @@
+{
+ "popis": "Pravidla pro nahrazení osobních údajů v klonu v66. Pořadí je důležité: delší výrazy první. Po převzetí v66 do vlastního repozitáře celou složku tools/anonymizace smaž.",
+ "text": [
+  [
+   "JIŘÍ ČEČÁK",
+   "VOJTĚCH LIPAN"
+  ],
+  [
+   ", přítelkyně CEO a bráchova oblíbená teta.",
+   ". Hlídá každou korunu i každou fakturu."
+  ],
+  [
+   "S Kateřinou",
+   "Se Simonou"
+  ],
+  [
+   "Stanislav Starosta",
+   "Radim Hradil"
+  ],
+  [
+   "STANISLAV STAROSTA",
+   "RADIM HRADIL"
+  ],
+  [
+   "Starosta Global Express",
+   "Hradil Global Express"
+  ],
+  [
+   "Jiří Čečák",
+   "Vojtěch Lipan"
+  ],
+  [
+   "Čečák Trans",
+   "Lipan Trans"
+  ],
+  [
+   "Jiří Češík",
+   "Vojtěch Lipan"
+  ],
+  [
+   "Kateřina Futerová",
+   "Simona Vránová"
+  ],
+  [
+   "KATEŘINA FUTEROVÁ",
+   "SIMONA VRÁNOVÁ"
+  ],
+  [
+   "Kateřina Nováková",
+   "Simona Vránová"
+  ],
+  [
+   "hlavního mechanika Jiří st.",
+   "hlavního mechanika Bohumila K."
+  ],
+  [
+   "Jiří st. (55 let)",
+   "Bohumil K. (58 let)"
+  ],
+  [
+   "dvou bratrů",
+   "dvou společníků"
+  ],
+  [
+   "bratrskou sílu",
+   "společnou sílu"
+  ],
+  [
+   "U BRATRŮ",
+   "U VOLANTU"
+  ],
+  [
+   "U Bratrů",
+   "U Volantu"
+  ],
+  [
+   "Brácha",
+   "Vojtěch Lipan"
+  ],
+  [
+   "Karel N.",
+   "Oldřich K."
+  ],
+  [
+   "Karlos Heavy Cargo",
+   "Olda Heavy Cargo"
+  ],
+  [
+   "Čenda",
+   "Ríša"
+  ],
+  [
+   "JA.jpg",
+   "ceo.jpg"
+  ],
+  [
+   "BRACHA.jpg",
+   "coo.jpg"
+  ],
+  [
+   "SHEYLA.jpg",
+   "security_dog.jpg"
+  ],
+  [
+   "katerina.jpg",
+   "cfo.jpg"
+  ],
+  [
+   "founders.jpg",
+   "hq_building.jpg"
+  ],
+  [
+   "stanislav1.jpg",
+   "rival_monolith.jpg"
+  ],
+  [
+   "Stanislav",
+   "Radim"
+  ],
+  [
+   "STANDA",
+   "RADIM"
+  ],
+  [
+   "Standa",
+   "Radim"
+  ],
+  [
+   "Jiří",
+   "Vojtěch"
+  ],
+  [
+   "Kateřinou",
+   "Simonou"
+  ],
+  [
+   "Kateřinu",
+   "Simonu"
+  ],
+  [
+   "Kateřiny",
+   "Simony"
+  ],
+  [
+   "Kateřina",
+   "Simona"
+  ],
+  [
+   "KATEŘINA",
+   "SIMONA"
+  ],
+  [
+   "KATEŘINU",
+   "SIMONU"
+  ],
+  [
+   "KAČÍ",
+   "SIMONA"
+  ],
+  [
+   "Jirkou",
+   "Vojtou"
+  ],
+  [
+   "Jirku",
+   "Vojtu"
+  ],
+  [
+   "Jirka",
+   "Vojta"
+  ],
+  [
+   "JIRKA",
+   "VOJTA"
+  ],
+  [
+   "jirka",
+   "vojta"
+  ],
+  [
+   "Sheylou",
+   "Astrou"
+  ],
+  [
+   "Sheylu",
+   "Astru"
+  ],
+  [
+   "SHEYLU",
+   "ASTRU"
+  ],
+  [
+   "Sheyly",
+   "Astry"
+  ],
+  [
+   "Sheyla",
+   "Astra"
+  ],
+  [
+   "SHEYLA",
+   "ASTRA"
+  ],
+  [
+   "sheyla",
+   "astra"
+  ],
+  [
+   "jirstan_beta_v1_slot",
+   "jirstan_v66_slot"
+  ],
+  [
+   "jirstan_save\"",
+   "jirstan_v66_save\""
+  ],
+  [
+   "jirstan_save'",
+   "jirstan_v66_save'"
+  ]
+ ],
+ "kontrola": "stanislav|starost[ay]\\b|čečák|češík|kateřin|futer|jirk[aou]|jiří|jiřího|sheyl|\\bstanda\\b|kačí|brách|bracha|bratr|karel n|čenda|přítelkyn|xiaomi"
+}

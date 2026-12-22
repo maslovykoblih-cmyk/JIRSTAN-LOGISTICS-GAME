@@ -1,0 +1,26 @@
+# www/js – moduly původního app.js (V65)
+
+`app.js` (~11 000 řádků) byl rozdělen na klasické skripty bez změny chování.
+Spojením souborů v pořadí níže vznikne původní `app.js` byte-for-byte
+(sdílený globální scope, žádné `import`/`export`). **Pořadí `<script>` v `index.html` nesmí být změněno.**
+
+| Soubor | Obsah |
+|---|---|
+| core.js | SysLog, audio, DB konstanty, minihra, `defaultState` |
+| state.js | `init`, `deepMerge`, `loadGame`, `saveGame`, `renderAll` |
+| ui.js | banka, pojištění, `updateUI`, personál (HR nábor) |
+| map.js | Leaflet mapa, počasí |
+| visualizers.js | canvas HQ / Tower / Mega HQ |
+| economy.js | HQ upgrady, trhy, investice, grafy, úvěry, kontokorent, lichvář |
+| engine.js | `autoDispatch`, `processMovement`, `completeJob`, `tick`, události |
+| bazaar.js | bazar ojetin |
+| simulation.js | `hourly`, `daily` |
+| fleet.js | přehled, dispečink, flotila, zámoří, přívěsy, `genOffers`, aukce zakázek |
+| contracts.js | dodavatelské řetězce, smlouvy, frakce, stroje |
+| workshop.js | dílna, autosalon, bazar UI, živá aukce |
+| warehouse.js | velkosklad, B2B |
+| hq_tower.js | `renderHQ`, `renderTower`, Tower patra |
+| assets.js | benzínky, IPO, autobusy, automyčka |
+| management.js | výzkum, úspěchy, HR, marketing, palivo |
+| competition.js | rivalové, Jirstan dashboard, výzvy |
+| main.js | modaly, `switchTab`, sloty, multiplayer, `window.onload = init` |

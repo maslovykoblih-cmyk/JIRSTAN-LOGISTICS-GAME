@@ -1,0 +1,795 @@
+// --- VYKRESLOVACÍ FUNKCE A AKCE ---
+
+function renderOverview() { 
+    const container = document.getElementById('overview-body'); 
+    const containerOv = document.getElementById('overview-overseas-body');
+    if(!container || !containerOv) return; 
+    
+    container.innerHTML = state.vehicles.map(v => { 
+        const d = (state.drivers && Array.isArray(state.drivers)) ? state.drivers.find(x => x.id == v.driverId) : null; 
+        
+        let prog = (typeof v.progress === 'number' && !isNaN(v.progress)) ? Math.floor(Math.max(0, Math.min(100, v.progress))) : 0;
+        let fuelVal = (typeof v.fuel === 'number' && !isNaN(v.fuel)) ? Math.floor(Math.max(0, Math.min(100, v.fuel))) : 100;
+        let energyVal = d ? ((typeof d.energy === 'number' && !isNaN(d.energy)) ? Math.floor(Math.max(0, Math.min(100, d.energy))) : 100) : 0;
+        let moraleVal = d ? ((typeof d.morale === 'number' && !isNaN(d.morale)) ? Math.floor(Math.max(0, Math.min(100, d.morale))) : 100) : 0;
+
+        let acts = ''; 
+        if (d && !v.job) acts += `<button class="vcard-btn vcard-btn-sleep" onclick="forceRest(${d.id})">💤 SPÁT</button>`; 
+        if (d && !v.job && d.energy < 100) acts += `<button class="vcard-btn vcard-btn-coffee" onclick="giveCoffee(${d.id})">☕ KÁVA (5k)</button>`;
+        if (v.queue && v.queue.length > 0) acts += `<button class="vcard-btn vcard-btn-cancel" onclick="clearQueue(${v.id}, 'truck')">✖ ZRUŠIT FRONTU</button>`;
+
+        let dTitle = "";
+        if(d) {
+            if(d.level >= 20) dTitle = '<span class="driver-badge badge-master">MISTR</span>';
+            else if (d.level >= 10) dTitle = '<span class="driver-badge badge-elite">ELITA</span>';
+            else dTitle = `<span class="driver-badge badge-lvl">Lvl ${d.level}</span>`;
+        }
+
+        let typeLabel = (v.type || 'van').toUpperCase();
+        let dbCar = (typeof CAR_DB !== 'undefined') ? (CAR_DB.find(x => x.model === v.model) || CAR_DB.find(x => x.cat === v.type)) : null;
+        let fallbackImg = v.type === 'semi' ? 'semi_scania.jpg' : (v.type === 'solo' ? 'solo_iveco.jpg' : 'van_fiat.jpg');
+        let imgSrc = v.img || (dbCar ? dbCar.img : fallbackImg);
+
+        let isAutoDisp = v.autoDispatch !== false;
+        let autoDispBtn = `<button class="${isAutoDisp ? 'vcard-btn-disp-on' : 'vcard-btn-disp-off'}" onclick="toggleVehicleAutoDispatch(${v.id})" title="Přepnout automatický dispečink pro toto vozidlo">${isAutoDisp ? '🤖 AUTO-DISP: ZAP' : '🛑 AUTO-DISP: VYP'}</button>`;
+
+        return `
+        <div class="vehicle-glass-card">
+          <!-- 1. LEVÁ ČÁST: Obrázek, model, řidič, auto-disp toggle -->
+          <div class="vcard-left">
+            <div class="vcard-img-wrap">
+              <img src="${imgSrc}" class="vehicle-img" onerror="this.onerror=null; this.src='${fallbackImg}';">
+              <span class="vcard-type-tag">${typeLabel}${v.trailer ? ' + NÁVĚS' : ''}</span>
+            </div>
+            <div class="vcard-identity">
+              <div class="vcard-model">${v.model}</div>
+              <div class="vcard-driver">
+                <span class="driver-icon">👤</span>
+                ${d ? `<span class="driver-name">${d.name}</span> ${dTitle}` : '<span class="no-driver-alert">Bez řidiče</span>'}
+              </div>
+              ${autoDispBtn}
+            </div>
+          </div>
+
+          <!-- 2. STŘEDNÍ ČÁST: Trasa a Masivní zaoblený Progress Bar -->
+          <div class="vcard-center">
+            <div class="vcard-route-header">
+              ${v.job ? `
+                <div class="route-path">
+                  <span class="route-city">🚩 ${v.job.from || v.loc || 'Depo'}</span>
+                  <span class="route-arrow">➔</span>
+                  <span class="route-city dest">🏁 ${v.job.dest}</span>
+                </div>
+                <div class="route-details">
+                  <span class="route-cargo">${v.job.isBlackMarket ? '☠️ ILLEGÁLNÍ NÁKLAD' : '📦 ' + (v.job.cargo || 'Zakázka')}</span>
+                  <span class="route-reward">+${(v.job.pay || 0).toLocaleString()} Kč</span>
+                </div>
+              ` : `
+                <div class="route-idle">
+                  <span class="pulse-dot-green"></span>
+                  <span class="idle-text">Čeká v depu na zakázku (${v.loc || 'Praha'})</span>
+                </div>
+              `}
+            </div>
+
+            <!-- Masivní zakulacený Progress bar -->
+            <div class="vcard-progress-box">
+              <div class="vcard-progress-bar">
+                <div class="vcard-progress-fill ${v.job ? (v.job.isBlackMarket ? 'fill-bm' : 'fill-route') : 'fill-empty'}" style="width:${prog}%">
+                  ${v.job ? '<span class="progress-tip-glow"></span>' : ''}
+                </div>
+              </div>
+              <div class="vcard-progress-meta">
+                <span>${v.job ? 'Postup přepravy' : 'Status vozu: Volné'}</span>
+                <b>${prog}%</b>
+              </div>
+            </div>
+
+            ${(v.queue && v.queue.length > 0) ? `
+              <div class="vcard-queue-badge">
+                <span>📋 Ve frontě: <b>${v.queue.length} zakáz${v.queue.length === 1 ? 'ka' : v.queue.length < 5 ? 'ky' : 'ek'}</b></span>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- 3. PRAVÁ ČÁST: Kompaktní pill-bary (Nádrž, Energie, Morálka) -->
+          <div class="vcard-right">
+            <!-- Nádrž -->
+            <div class="stat-pill-item">
+              <div class="pill-title-row">
+                <span class="pill-label">⛽ NÁDRŽ</span>
+                <span class="pill-val">${fuelVal}%</span>
+              </div>
+              <div class="pill-track">
+                <div class="pill-fill fill-fuel" style="width:${fuelVal}%"></div>
+              </div>
+            </div>
+
+            <!-- Energie -->
+            <div class="stat-pill-item">
+              <div class="pill-title-row">
+                <span class="pill-label">⚡ ENERGIE</span>
+                <span class="pill-val" style="color:${d && energyVal > 50 ? 'var(--green)' : 'var(--red)'}">${d ? energyVal + '%' : '-'}</span>
+              </div>
+              <div class="pill-track">
+                <div class="pill-fill ${energyVal > 50 ? 'fill-energy' : 'fill-danger'}" style="width:${d ? energyVal : 0}%"></div>
+              </div>
+            </div>
+
+            <!-- Morálka -->
+            <div class="stat-pill-item">
+              <div class="pill-title-row">
+                <span class="pill-label">😊 MORÁLKA</span>
+                <span class="pill-val">${d ? moraleVal + '%' : '-'}</span>
+              </div>
+              <div class="pill-track">
+                <div class="pill-fill fill-morale" style="width:${d ? moraleVal : 0}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. KRAJNÍ PRAVÁ ČÁST: Akce -->
+          <div class="vcard-actions">
+            ${acts || '<div class="vcard-status-badge">AKTIVNÍ V PROVOZU</div>'}
+          </div>
+        </div>
+        `;
+    }).join(''); 
+    
+    // ZÁMOŘÍ V OVERVIEW
+    let ovHtml = '';
+    const renderOvCard = (v, isShip) => {
+        let prog = (typeof v.progress === 'number' && !isNaN(v.progress)) ? Math.floor(Math.max(0, Math.min(100, v.progress))) : 0;
+        let fuelVal = (typeof v.fuel === 'number' && !isNaN(v.fuel)) ? Math.floor(Math.max(0, Math.min(100, v.fuel))) : 100;
+        let condVal = (typeof v.cond === 'number' && !isNaN(v.cond)) ? Math.floor(Math.max(0, Math.min(100, v.cond))) : 100;
+        
+        let dbShip = (typeof SHIP_DB !== 'undefined') ? SHIP_DB.find(x => x.model === v.model) : null;
+        let dbPlane = (typeof PLANE_DB !== 'undefined') ? PLANE_DB.find(x => x.model === v.model) : null;
+        let fallbackOvImg = isShip ? 'ship_container.jpg' : 'plane_747.jpg';
+        let ovImg = v.img || (isShip ? (dbShip ? dbShip.img : fallbackOvImg) : (dbPlane ? dbPlane.img : fallbackOvImg));
+
+        let acts = (v.queue && v.queue.length > 0) ? `<button class="vcard-btn vcard-btn-cancel" onclick="clearQueue(${v.id}, '${isShip?'ship':'plane'}')">✖ ZRUŠIT FRONTU</button>` : '';
+        
+        return `
+        <div class="vehicle-glass-card overseas-glass-card">
+          <!-- 1. LEVÁ ČÁST -->
+          <div class="vcard-left">
+            <div class="vcard-img-wrap">
+              <img src="${ovImg}" class="vehicle-img" onerror="this.onerror=null; this.src='${fallbackOvImg}';">
+              <span class="vcard-type-tag" style="background:rgba(0,212,255,0.7); color:#ffffff">${isShip ? 'NÁMOŘNÍ' : 'LETECKÁ'}</span>
+            </div>
+            <div class="vcard-identity">
+              <div class="vcard-model" style="color:${isShip ? '#00d4ff' : '#ffffff'}">${v.model}</div>
+              <div class="vcard-driver">
+                <span class="driver-name" style="color:var(--text-muted)">🛡️ Automatická Posádka</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. STŘEDNÍ ČÁST -->
+          <div class="vcard-center">
+            <div class="vcard-route-header">
+              ${v.job ? `
+                <div class="route-path">
+                  <span class="route-city">🚩 ${v.job.from || (isShip ? 'Rotterdam' : 'Praha')}</span>
+                  <span class="route-arrow">➔</span>
+                  <span class="route-city dest">🏁 ${v.job.dest}</span>
+                </div>
+                <div class="route-details">
+                  <span class="route-cargo">📦 ${v.job.cargo || (isShip ? 'Zámořský kontejner' : 'Expresní letecký náklad')}</span>
+                  <span class="route-reward" style="color:var(--cyan)">+${(v.job.pay || 0).toLocaleString()} Kč</span>
+                </div>
+              ` : `
+                <div class="route-idle">
+                  <span class="pulse-dot-cyan"></span>
+                  <span class="idle-text">V ${isShip ? 'přístavu' : 'hangáru'} připraven k plavbě/letu</span>
+                </div>
+              `}
+            </div>
+
+            <!-- Masivní zaoblený Progress Bar -->
+            <div class="vcard-progress-box">
+              <div class="vcard-progress-bar">
+                <div class="vcard-progress-fill ${v.job ? 'fill-overseas' : 'fill-empty'}" style="width:${prog}%">
+                  ${v.job ? '<span class="progress-tip-glow" style="background:#00e5ff; box-shadow:0 0 10px #00e5ff"></span>' : ''}
+                </div>
+              </div>
+              <div class="vcard-progress-meta">
+                <span>${v.job ? (isShip ? 'Průběh plavby' : 'Průběh letu') : 'Status: Kotví / V hangáru'}</span>
+                <b>${prog}%</b>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. PRAVÁ ČÁST -->
+          <div class="vcard-right">
+            <div class="stat-pill-item">
+              <div class="pill-title-row">
+                <span class="pill-label">⛽ PALIVO</span>
+                <span class="pill-val">${fuelVal}%</span>
+              </div>
+              <div class="pill-track">
+                <div class="pill-fill fill-fuel" style="width:${fuelVal}%"></div>
+              </div>
+            </div>
+
+            <div class="stat-pill-item">
+              <div class="pill-title-row">
+                <span class="pill-label">🛠️ KONDICE</span>
+                <span class="pill-val" style="color:${condVal < 50 ? 'var(--red)' : 'var(--green)'}">${condVal}%</span>
+              </div>
+              <div class="pill-track">
+                <div class="pill-fill ${condVal > 50 ? 'fill-morale' : 'fill-danger'}" style="width:${condVal}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. KRAJNÍ PRAVÁ ČÁST -->
+          <div class="vcard-actions">
+            ${acts || '<div class="vcard-status-badge">PLAVBA / LET</div>'}
+          </div>
+        </div>
+        `;
+    };
+    state.ships.forEach(s => ovHtml += renderOvCard(s, true));
+    state.planes.forEach(p => ovHtml += renderOvCard(p, false));
+    containerOv.innerHTML = ovHtml || '<div style="text-align:center; padding:30px; color:var(--text-muted); font-style:italic; background:rgba(30,35,45,0.4); border-radius:16px; border:1px solid rgba(255,255,255,0.06)">Zámořská divize zatím nevlastní žádné lodě ani letadla.</div>';
+}
+
+function clearQueue(vid, type) {
+    let arr = state.vehicles;
+    if(type === 'ship') arr = state.ships;
+    if(type === 'plane') arr = state.planes;
+    
+    const v = arr.find(x => x.id == vid);
+    if (v && v.queue && v.queue.length > 0) {
+        state.offers.push(...v.queue);
+        v.queue = [];
+        notify("PLÁNOVAČ", `Fronta pro ${v.model} byla zrušena. Zakázky jsou zpět na burze.`, "info");
+        renderOverview(); renderDispatch(); renderAuction(); saveGame();
+    }
+}
+
+function forceRest(did) { const d = state.drivers.find(x=>x.id==did); if(d) { const absTime = state.day * 1440 + state.hour * 60 + state.minute; let hours = 8; if(state.factions.fresh >= 1000) hours = 6; d.restUntil = absTime + (hours * 60); d.energy = 100; notify("ODPOČINEK", `${d.name} poslán spát na ${hours} hodin.`, "info"); renderOverview(); renderHR(); saveGame(); } }
+
+function giveCoffee(did) {
+    if(state.money >= 5000) {
+        addMoney(-5000);
+        let d = state.drivers.find(x=>x.id==did);
+        if(d) {
+            d.energy = Math.min(100, d.energy + 30);
+            notify("KÁVA", `${d.name} doplnil energii energetickým drinkem!`, "info");
+            renderOverview(); renderHR(); saveGame();
+        }
+    } else {
+        notify("CHYBA", "Na kávu chybí peníze.", "warning");
+    }
+}
+
+function renderDispatch() { 
+    const el = document.getElementById('dispatch-grid'); if (!el) return; 
+    let active = [];
+    state.vehicles.forEach(v => { if(v.job) active.push({...v, vCat: 'truck'}) });
+    state.ships.forEach(s => { if(s.job) active.push({...s, vCat: 'ship'}) });
+    state.planes.forEach(p => { if(p.job) active.push({...p, vCat: 'plane'}) });
+    
+    el.innerHTML = active.length ? active.map(v => {
+        let qText = (v.queue && v.queue.length > 0) ? `<span style="color:var(--gold); font-size:12px; margin-left:10px;">(Další: ${v.queue[0].dest} + ${v.queue.length - 1})</span>` : '';
+        let bColor = v.job.isBlackMarket ? 'var(--red)' : 'var(--blue)';
+        let driverName = state.drivers.find(x=>x.id==v.driverId)?.name || 'Neznámý';
+        if(v.vCat === 'ship') { bColor = '#0072ff'; driverName = 'Lodní posádka'; }
+        if(v.vCat === 'plane') { bColor = '#ffffff'; driverName = 'Piloti a obsluha'; }
+        
+        let prog = (typeof v.progress === 'number' && !isNaN(v.progress)) ? Math.max(0, Math.min(100, v.progress)) : 0;
+        return `<div class="card" style="border-left:4px solid ${bColor}; ${v.job.isBlackMarket ? 'animation: pulseGlow 2s infinite;' : ''}">
+            <div class="card-body">
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                    <b style="font-size:16px; color:${bColor}">${v.vCat==='ship'?'🚢':v.vCat==='plane'?'✈️':''} ${v.model}</b>
+                    <b style="color:white; font-size:15px">→ ${v.job.dest} ${qText}</b>
+                </div>
+                <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px">
+                    Náklad: <span style="color:${v.job.isBlackMarket ? 'var(--red)' : 'var(--orange)'}; font-weight:bold">${v.job.cargo || 'Zboží'} ${v.job.isBlackMarket ? '☠️' : ''}</span><br>
+                    Posádka: <span style="color:white">${driverName}</span>
+                </div>
+                <div class="xp-bar-bg"><div class="xp-bar-fill" style="width:${prog}%; background:${bColor}; transition:width 1s linear"></div></div>
+            </div>
+        </div>`;
+    }).join('') : '<div style="color:var(--text-muted); font-style:italic">Nikdo není momentálně na cestě.</div>'; 
+}
+
+function renderFleet() {
+    const el = document.getElementById('fleet-grid');
+    if (!el) return;
+    el.innerHTML = state.vehicles.map(v => {
+        const drOpts = state.drivers.map(dr => `<option value="${dr.id}" ${dr.id == v.driverId ? 'selected' : ''}>${dr.name}</option>`).join('');
+        
+        let wearColor = v.wear > 80 ? 'var(--red)' : (v.wear > 50 ? 'var(--orange)' : 'var(--green)');
+        let wearText = `Opotřebení: <b style="color:${wearColor}">${Math.floor(v.wear)}%</b>`;
+        
+        let cleanliness = v.cleanliness !== undefined ? v.cleanliness : 100;
+        let cleanlinessColor = cleanliness > 65 ? 'var(--green)' : (cleanliness > 35 ? 'var(--orange)' : 'var(--red)');
+        let cleanlinessText = `Čistota: <b style="color:${cleanlinessColor}">${Math.floor(cleanliness)}%</b>`;
+        
+        let partsText = v.partQuality === 'cheap' ? '<span style="color:var(--red)">Levné (Druhovýroba)</span>' : (v.partQuality === 'premium' ? '<span style="color:var(--green)">Prémiové</span>' : 'Radimrdní');
+        
+        let statusHtml = '';
+        if (v.isBroken) {
+            statusHtml = `<div style="color:var(--red); font-weight:bold; margin-bottom:10px; animation:blink 1.5s infinite">🔴 NEPOJÍZDNÉ (PORUCHA NA TRASE)</div>
+                          <button class="btn btn-red btn-sm" onclick="towToZajezd(${v.id})" style="width:100%; margin-bottom:10px; font-family:'Orbitron'">ODTAHNOUT DO ZÁJEZDU (15k Kč)</button>`;
+        }
+        
+        let washBtn = `<button class="btn btn-sm btn-teal btn-wash-action" data-id="${v.id}" style="margin-top:10px; width:100%;">🧽 MÝT V MYČCE (2 400 Kč)</button>`;
+        
+        const dbCar = CAR_DB.find(x => x.model === v.model) || { img: '' };
+        const imgHtml = dbCar.img ? `<img src="${dbCar.img}" class="card-img" onerror="this.src='https://via.placeholder.com/400x240/111/ff9d00?text=${v.model.replace(/\\s/g,'+')}'">` : `<div class="card-img" style="background:#111; display:flex; align-items:center; justify-content:center; color:#555;">🚗 Bez obrázku</div>`;
+        
+        return `<div class="card" style="${v.isBroken ? 'border: 2px solid var(--red);' : ''}">
+                    ${imgHtml}
+                    <div class="card-body">
+                        <h3 style="margin:0; color:var(--blue)">${v.model}</h3>
+                        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px; margin-top:5px">Typ podvozku: ${v.type.toUpperCase()}</div>
+                        <div style="font-size:12px; margin-bottom:6px">${cleanlinessText} | Díly: <b>${partsText}</b></div>
+                        <div style="font-size:12px; margin-bottom:10px">${wearText}</div>
+                        ${statusHtml}
+                        <select style="width:100%; padding:10px; background:rgba(0,0,0,0.5); color:white; border:1px solid var(--border-light); border-radius:6px; font-family:'Inter'; margin-bottom:10px;" onchange="assignDriver(${v.id}, this.value)" ${v.isBroken ? 'disabled' : ''}>
+                            <option value="">- Vyber řidiče -</option>
+                            ${drOpts}
+                        </select>
+                        ${washBtn}
+                        <button class="btn btn-red" style="margin-top:10px; width:100%;" onclick="sellCar(${v.id})" ${v.job || v.isBroken ? 'disabled' : ''}>PRODAT DO BAZARU</button>
+                    </div>
+                </div>`;
+    }).join('');
+}
+function assignDriver(vid, did) { const v = state.vehicles.find(x => String(x.id) === String(vid)); if(v) v.driverId = did ? parseInt(did) : null; saveGame(); renderOverview(); renderFleet(); }
+function sellCar(vid) { const v = state.vehicles.find(x => String(x.id) === String(vid)); if(v && !v.job) { state.vehicles = state.vehicles.filter(x => String(x.id) !== String(vid)); addMoney(150000); renderAll(); saveGame(); } else notify("CHYBA", "Auto je na cestě!", "warning"); }
+
+function towToZajezd(vid) {
+    let v = state.vehicles.find(x => x.id == vid);
+    if (!v) return;
+    
+    const cost = 15000;
+    if (state.money >= cost) {
+        addMoney(-cost);
+        state.reputation = Math.max(0, state.reputation - 5); // Nedoručená zakázka kvůli poruše
+        v.isBroken = false;
+        v.wear = 0;
+        v.cond = 30; // low cond, must be repaired in Workshop
+        v.loc = 'Praha';
+        v.job = null;
+        v.progress = 0;
+        notify("ODTAHOVKA", `Vozidlo ${v.model} odtaženo do Autodílny Zájezd. Opotřebení resetováno. Proveď opravu stavu!`, "success");
+        pushToTicker(`<b>ODTAHOVKA:</b> ${v.model} odtaženo do Zájezdu (-15 000 Kč).`, "success");
+        renderFleet();
+        renderWorkshop();
+        saveGame();
+    } else {
+        notify("FINANCE", "Nemáš 15 000 Kč na odtahovou službu!", "warning");
+    }
+}
+
+// --- ZÁMOŘÍ RENDERING (V4.0) ---
+function renderOverseas() {
+    const elMy = document.getElementById('overseas-my-grid');
+    const elShop = document.getElementById('overseas-shop-grid');
+    if (!elMy || !elShop) return;
+
+    elMy.innerHTML = [
+        ...state.ships.map(s => `<div class="card" style="border-top:3px solid #0072ff"><div class="card-body"><h3 style="color:#0072ff;margin-top:0">🚢 ${s.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Stav: ${Math.floor(s.cond)}% | Palivo: ${Math.floor(s.fuel)}%</div><div class="xp-bar-bg" style="margin-bottom:10px"><div class="xp-bar-fill" style="width:${s.cond}%;background:${s.cond<50?'red':'green'}"></div></div></div></div>`),
+        ...state.planes.map(p => `<div class="card" style="border-top:3px solid #ffffff"><div class="card-body"><h3 style="color:white;margin-top:0">✈️ ${p.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Stav: ${Math.floor(p.cond)}% | Palivo: ${Math.floor(p.fuel)}%</div><div class="xp-bar-bg" style="margin-bottom:10px"><div class="xp-bar-fill" style="width:${p.cond}%;background:${p.cond<50?'red':'green'}"></div></div></div></div>`)
+    ].join('') || '<div style="color:var(--text-muted); grid-column: span 3;">Zatím nevlastníš žádné zámořské stroje. Vylepši HQ a zakup je v sekci níže.</div>';
+
+    elShop.innerHTML = [
+        ...SHIP_DB.map((s,i) => `<div class="card"><img src="${s.img}" class="card-img" onerror="this.src='https://via.placeholder.com/400x240/111/0072ff?text=${s.model.replace(/\s/g,'+')}'"><div class="card-body"><h3 style="margin-top:0">🚢 ${s.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Rychlost: ${s.spd} | Spotřeba: ${s.fuelReq}</div><b style="color:var(--orange);font-size:18px">${s.price.toLocaleString()} Kč</b><button class="btn btn-blue" onclick="buyOverseas('ship', ${i})">KOUPIT</button></div></div>`),
+        ...PLANE_DB.map((p,i) => `<div class="card"><img src="${p.img}" class="card-img" onerror="this.src='https://via.placeholder.com/400x240/111/fff?text=${p.model.replace(/\s/g,'+')}'"><div class="card-body"><h3 style="margin-top:0">✈️ ${p.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Rychlost: ${p.spd} | Spotřeba: ${p.fuelReq}</div><b style="color:var(--orange);font-size:18px">${p.price.toLocaleString()} Kč</b><button class="btn btn-dark" onclick="buyOverseas('plane', ${i})">KOUPIT</button></div></div>`)
+    ].join('');
+}
+
+function buyOverseas(type, idx) {
+    let db = type === 'ship' ? SHIP_DB : PLANE_DB;
+    let item = db[idx];
+    let reqLvl = type === 'ship' ? state.hq.port_hub : state.hq.airport_hangar;
+    let amt = type === 'ship' ? state.ships.length : state.planes.length;
+
+    if (reqLvl <= amt) return notify("KAPACITA", `Vylepši v HQ ${type==='ship'?'Přístav':'Hangár'}!`, "warning");
+    if (state.money < item.price) return notify("FINANCE", "Nemáš dostatek peněz!", "warning");
+
+    addMoney(-item.price);
+    let newItem = {...item, type: item.cat, id: Date.now(), progress: 0, fuel: 100, cond: 100, job: null, queue: []};
+    if(type === 'ship') state.ships.push(newItem); else state.planes.push(newItem);
+    notify("NÁKUP", `Zakoupen ${item.model}`, "success");
+    renderOverseas(); saveGame();
+}
+
+function renderTrailers() {
+    const my = document.getElementById('trailers-my');
+    const shop = document.getElementById('trailers-shop');
+    if(!my || !shop) return;
+    my.innerHTML = state.trailers.map((t,i) => {
+        let opts = state.vehicles.filter(v=>v.type!=='van').map(v=>`<option value="${v.id}" ${v.trailer&&v.trailer.id===t.id?'selected':''}>${v.model}</option>`).join('');
+        return `<div class="card"><div class="card-body"><h3>🔗 ${t.n}</h3><div style="color:var(--green); margin-bottom:15px">Bonus k výdělku: +${Math.round((t.bonus-1)*100)}%</div><select class="btn-dark" style="width:100%;padding:8px" onchange="assignTrailer(${i}, this.value)"><option value="">-- Bez tahače --</option>${opts}</select></div></div>`;
+    }).join('') || '<div style="color:#555">Nemáš žádné návěsy.</div>';
+    
+    shop.innerHTML = TRAILERS_DB.map((t,i) => `<div class="card"><img src="${t.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${t.n}</h3><div style="font-size:12px;margin-bottom:10px">+${Math.round((t.bonus-1)*100)}% k výdělku</div><b style="color:var(--orange)">${t.price.toLocaleString()} Kč</b><button class="btn btn-teal" onclick="buyTrailer(${i})">KOUPIT</button></div></div>`).join('');
+}
+
+function buyTrailer(idx) {
+    let t = TRAILERS_DB[idx];
+    if(state.money >= t.price) { addMoney(-t.price); state.trailers.push({...t, id: Date.now()}); notify("NÁKUP", `Zakoupen návěs ${t.n}`, "success"); renderTrailers(); saveGame(); }
+    else notify("FINANCE", "Nemáš dost peněz!", "warning");
+}
+
+function assignTrailer(tIdx, vId) {
+    let t = state.trailers[tIdx];
+    state.vehicles.forEach(v => { if(v.trailer && v.trailer.id===t.id) v.trailer = null; });
+    if(vId) { let v = state.vehicles.find(x=>x.id==vId); if(v) v.trailer = t; }
+    notify("LOGISTIKA", "Návěs přiřazen.", "info"); renderTrailers(); renderOverview(); saveGame();
+}
+
+// BURZA A SMLOUVY
+function filterAuction(type, btn) {
+    state.auctionFilter = type;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderAuction();
+}
+
+const findCity = (name) => {
+    if (!name || typeof CITIES === 'undefined') return null;
+    if (CITIES[name]) return CITIES[name];
+    const key = Object.keys(CITIES).find(k => k.toLowerCase() === String(name).trim().toLowerCase());
+    return key ? CITIES[key] : null;
+};
+
+const getEligibility = (vehicle, offer) => {
+    // 1. Vehicle category matching
+    if (offer.type === 'van' && vehicle.type !== 'van') return { eligible: false, reason: 'Tuto zakázku může vzít jen dodávka.' };
+    if (offer.type === 'solo' && vehicle.type !== 'solo') return { eligible: false, reason: 'Tuto zakázku může vzít jen sólo náklaďák.' };
+    if (offer.type === 'semi' && vehicle.type !== 'semi') return { eligible: false, reason: 'Tuto zakázku může vzít jen kamion (tahač).' };
+    if (offer.type === 'ship' && vehicle.type !== 'ship') return { eligible: false, reason: 'Tuto zámořskou zakázku může vézt pouze nákladní loď.' };
+    if (offer.type === 'plane' && vehicle.type !== 'plane') return { eligible: false, reason: 'Tuto expresní zakázku může přepravit pouze letadlo.' };
+
+    const destCity = findCity(offer.dest);
+    let startCity = findCity(vehicle.loc) || findCity('Praha') || { isOverseas: false, continent: 'Europe' };
+
+    // Automatická repatriace pozemního vozidla do Evropy, pokud má v datech omylem zámořské město
+    if (vehicle.type !== 'ship' && vehicle.type !== 'plane' && startCity.isOverseas) {
+        vehicle.loc = 'Praha';
+        startCity = findCity('Praha');
+    }
+
+    // 2. Geographic & Infrastructure Checks
+    if (vehicle.type === 'ship') {
+        if (destCity && !destCity.isPort) {
+            return { eligible: false, reason: 'Cílové město nemá námořní přístav.' };
+        }
+    } else if (vehicle.type === 'plane') {
+        if (destCity && !destCity.isAirport) {
+            return { eligible: false, reason: 'Cílové město nemá letiště pro nákladní letadla.' };
+        }
+    } else {
+        // Pozemní vozidla (van, solo, semi)
+        if (destCity && destCity.isOverseas) {
+            return { eligible: false, reason: 'Pozemní vozidla nemohou přes oceán (vyžaduje loď nebo letadlo).' };
+        }
+
+        const driver = state.drivers.find(d => d.id === vehicle.driverId);
+        if (!driver) return { eligible: false, reason: 'Vozidlo nemá přiřazeného řidiče.' };
+
+        // License check (Běžný náklad a dodávky bez specifické licence jsou vždy volné)
+        if (offer.reqLic && offer.reqLic !== 'none') {
+            const hasLic = driver.lic && Array.isArray(driver.lic) && driver.lic.includes(offer.reqLic);
+            if (!hasLic) {
+                const licenseName = (typeof LICENSES !== 'undefined' ? LICENSES.find(l => l.id === offer.reqLic)?.n : null) || offer.reqLic.toUpperCase();
+                return { eligible: false, reason: `Řidič nemá licenci: ${licenseName}.` };
+            }
+        }
+
+        // Trailer check for semi
+        if (vehicle.type === 'semi' && offer.type === 'semi') {
+            if (!vehicle.trailer) {
+                return { eligible: false, reason: 'Kamion musí mít připojený návěs.' };
+            }
+        }
+    }
+
+    return { eligible: true, reason: '' };
+};
+
+function toggleVehicleAutoDispatch(vid) {
+    let v = state.vehicles.find(x => x.id == vid);
+    if (!v) return;
+    v.autoDispatch = v.autoDispatch === false ? true : false;
+    notify("AUTO-DISPEČINK", `Vozidlo ${v.model}: Auto-dispečink ${v.autoDispatch ? 'POVOLEN' : 'ZAKÁZÁN'}.`, v.autoDispatch ? "success" : "info");
+    SysLog('DISPEČINK', `⚙️ Auto-dispečink pro ${v.model} nastaven na: ${v.autoDispatch ? 'ZAP' : 'VYP'}.`);
+    renderOverview();
+    saveGame();
+}
+
+function genOffers(force = false) {
+    if (!force) {
+        if (state.money < 5000) {
+            notify("BURZA", "Dispečer nemůže obnovit burzu zakázek (rezerva pod 5 000 Kč).", "warning");
+            return;
+        }
+        addMoney(-500);
+    }
+    state.offers = [];
+    let num = 15 + Math.floor(state.reputation / 10) + (state.hq.office * 2);
+    const dests = Object.keys(CITIES);
+
+    for (let i = 0; i < num; i++) {
+        let type;
+        const wantsShip = Math.random() < 0.3 && state.hq.port_hub > 0;
+        const wantsPlane = Math.random() < 0.3 && state.hq.airport_hangar > 0;
+
+        if (wantsShip && wantsPlane) {
+            type = Math.random() < 0.5 ? 'ship' : 'plane';
+        } else if (wantsShip) {
+            type = 'ship';
+        } else if (wantsPlane) {
+            type = 'plane';
+        } else {
+            type = (Math.random() < 0.5 ? 'semi' : (Math.random() < 0.5 ? 'solo' : 'van'));
+        }
+
+        let dList = [...dests];
+        if (type === 'ship') {
+            dList = dests.filter(k => CITIES[k].isPort);
+        } else if (type === 'plane') {
+            dList = dests.filter(k => CITIES[k].isAirport);
+        } else {
+            // Pozemní vozidla (van, solo, semi) operují na evropském kontinentu
+            dList = dests.filter(k => !CITIES[k].isOverseas && (CITIES[k].continent === 'Europe' || CITIES[k].region === 'Europe'));
+        }
+
+        if (dList.length === 0) continue;
+        let dest = dList[Math.floor(Math.random() * dList.length)];
+        
+        // Reálný výpočet vzdálenosti (km) z centrály do cílového města
+        let baseCity = CITIES['Zájezd'] || CITIES['Praha'] || { lat: 50.08, lng: 14.43 };
+        let destCity = CITIES[dest] || { lat: 50.08, lng: 14.43 };
+        let dist = 350;
+        if (destCity && baseCity && typeof destCity.lat === 'number' && typeof baseCity.lat === 'number') {
+            let dLat = (destCity.lat - baseCity.lat) * 111.0;
+            let dLng = (destCity.lng - baseCity.lng) * 71.0;
+            let directKm = Math.sqrt(dLat * dLat + dLng * dLng);
+            dist = Math.max(60, Math.floor(directKm * 1.3)); // 1.3 silniční faktor
+        }
+        if (type === 'ship') dist = Math.max(1200, dist * 3);
+        if (type === 'plane') dist = Math.max(1500, dist * 2);
+
+        // Reálné sazby za kilometr (Kč/km) a základní paušál (+15% balanc pro plynulejší grind)
+        let baseFee = 1400;
+        let ratePerKm = 14;
+
+        if (type === 'van') {
+            baseFee = 1200 + Math.floor(Math.random() * 900);
+            ratePerKm = 12 + Math.floor(Math.random() * 3); // 12 - 15 Kč/km
+        } else if (type === 'solo') {
+            baseFee = 2400 + Math.floor(Math.random() * 1200);
+            ratePerKm = 18 + Math.floor(Math.random() * 4); // 18 - 22 Kč/km
+        } else if (type === 'semi') {
+            baseFee = 3800 + Math.floor(Math.random() * 1800);
+            ratePerKm = 24 + Math.floor(Math.random() * 6); // 24 - 30 Kč/km
+        } else if (type === 'ship') {
+            baseFee = 35000 + Math.floor(Math.random() * 18000);
+            ratePerKm = 35 + Math.floor(Math.random() * 14); // 35 - 49 Kč/km
+        } else if (type === 'plane') {
+            baseFee = 58000 + Math.floor(Math.random() * 28000);
+            ratePerKm = 58 + Math.floor(Math.random() * 22); // 58 - 80 Kč/km
+        }
+
+        let pay = Math.floor(baseFee + (dist * ratePerKm));
+
+        let reqLic = null;
+        let cargo;
+        let isBM = false;
+
+        if (type === 'ship' || type === 'plane') {
+            const cargoKey = type === 'ship' ? 'sea' : 'air';
+            const cList = CARGO_TYPES[cargoKey];
+            cargo = cList[Math.floor(Math.random() * cList.length)];
+        } else if (type === 'van') {
+            // Dodávky: 70% běžný náklad bez licence (Early game přístupnost), 30% lehký expres
+            if (Math.random() < 0.70) {
+                const commonList = CARGO_TYPES['none'] || ['Palety papíru', 'Minerální voda', 'Elektronika', 'Díly pro Škoda Auto', 'Hračky'];
+                cargo = commonList[Math.floor(Math.random() * commonList.length)];
+                reqLic = null;
+            } else {
+                const vanLicList = ['express', 'stehovani'];
+                const chosenLic = vanLicList[Math.floor(Math.random() * vanLicList.length)];
+                const vList = CARGO_TYPES[chosenLic];
+                cargo = vList[Math.floor(Math.random() * vList.length)];
+                reqLic = chosenLic;
+                pay = Math.floor(pay * 1.15);
+            }
+        } else {
+            isBM = state.tech.includes('darkweb') && Math.random() < 0.1;
+            if (isBM) {
+                cargo = BLACK_MARKET_CARGO[Math.floor(Math.random() * BLACK_MARKET_CARGO.length)];
+                pay = Math.floor(pay * 1.4); // +40% za černej trh
+            } else {
+                cargo = allLandCargoes[Math.floor(Math.random() * allLandCargoes.length)];
+                reqLic = cargoToLicenseMap[cargo] || null;
+                if (reqLic) pay = Math.floor(pay * 1.15); // +15% za specializovanou licenci
+            }
+        }
+        
+        // Jirstan dumping
+        if (state.jirstanPressure && state.jirstanPressure.eventType === 'dumping' && dest === state.jirstanPressure.targetCity) {
+            pay = Math.floor(pay * 0.75);
+        }
+        
+        let isVIP = false;
+        if (state.reputation >= 100 && Math.random() < 0.20) {
+            isVIP = true;
+            pay = Math.floor(pay * 1.25); // +25% za VIP
+            cargo = `⭐ VIP ${cargo}`;
+        }
+        
+        state.offers.push({ id: Date.now() + i, type, dest, pay, cargo, reqLic, isBlackMarket: isBM, isVIP, dist });
+    }
+
+    state.auctionFilter = 'all';
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    const allBtn = document.querySelector('.filter-btn[onclick*="\'all\'"]');
+    if (allBtn) allBtn.classList.add('active');
+
+    renderAuction();
+    saveGame();
+}
+
+function renderAuction() {
+    const el = document.getElementById('auction-list'); if(!el) return;
+    let offers = state.offers.filter(o => state.auctionFilter === 'all' || o.type === state.auctionFilter || (state.auctionFilter==='blackmarket' && o.isBlackMarket));
+    
+    if (offers.length === 0) {
+        let msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Žádné dostupné zakázky pro tento filtr. Zkuste obnovit nabídku.</div>';
+        if (state.auctionFilter === 'ship') {
+            if (state.hq.port_hub === 0) {
+                msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Pro odemčení lodních zakázek musíš vylepšit <b>Přístavní překladiště</b> v sekci Sídlo firmy (HQ).</div>';
+            } else {
+                msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Momentálně žádné lodní zakázky. Zkus obnovit nabídku.</div>';
+            }
+        }
+        if (state.auctionFilter === 'plane') {
+             if (state.hq.airport_hangar === 0) {
+                msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Pro odemčení leteckých zakázek musíš vylepšit <b>Letištní hangár</b> v sekci Sídlo firmy (HQ).</div>';
+            } else {
+                msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Momentálně žádné letecké zakázky. Zkus obnovit nabídku.</div>';
+            }
+        }
+        el.innerHTML = msg;
+    } else {
+        el.innerHTML = offers.map(o => {
+            let cardClass = o.isBlackMarket ? 'bm-card' : (o.isVIP ? 'vip-card' : '');
+            let titleColor = o.isBlackMarket ? 'var(--red)' : (o.isVIP ? 'var(--gold)' : 'var(--orange)');
+            let badgeHtml = o.isVIP ? '<span class="lic-badge" style="background:var(--gold);color:black">⭐ VIP ZAKÁZKA</span>' : (o.reqLic ? '<span class="lic-badge">'+LICENSES.find(l=>l.id===o.reqLic).n+'</span>' : '<span style="color:var(--text-muted); font-size:11px;">📦 Běžný náklad</span>');
+            let borderStyle = o.isVIP ? 'border-top: 3px solid var(--gold);' : (o.isBlackMarket ? 'border-left: 3px solid var(--red);' : '');
+            let distKm = o.dist || Math.floor(Math.random() * 400 + 200);
+
+            return `
+            <div class="card ${cardClass}" style="${borderStyle}; animation: slideIn .3s ease-out;">
+                <div class="card-body" style="display:flex; flex-direction:column; gap:12px; padding:18px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                        <div>
+                            <div style="font-size:10px; color:var(--text-muted); font-family:'Rajdhani'; letter-spacing:1.5px; font-weight:700;">CÍLOVÁ DESTINACE</div>
+                            <h3 style="margin:2px 0 0 0; color:${titleColor}; font-size:17px; display:flex; align-items:center; gap:6px;">🏁 ${o.dest}</h3>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:10px; color:var(--text-muted); font-family:'Rajdhani'; letter-spacing:1px; font-weight:700;">ODMĚNA</div>
+                            <div style="color:var(--green); font-family:'Orbitron'; font-size:16px; font-weight:800; text-shadow:0 0 10px rgba(0,242,96,0.3);">+${o.pay.toLocaleString()} Kč</div>
+                        </div>
+                    </div>
+                    
+                    <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                        <span style="color:#e2e8f0; font-weight:600;">📦 ${o.cargo || 'Zboží'}</span>
+                        <span style="color:var(--blue); font-family:'Rajdhani'; font-weight:700;">🛣️ ~${distKm} km</span>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto;">
+                        <div>${badgeHtml}</div>
+                        <span class="vcard-type-tag" style="position:static; padding:3px 8px; border-radius:6px; font-size:9.5px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,212,255,0.12); color:#00d4ff;">${o.type.toUpperCase()}</span>
+                    </div>
+
+                    <button class="btn btn-blue" style="width:100%; border-radius:8px; font-size:12px; font-weight:700; padding:9px; letter-spacing:1px;" onclick="takeJobModal(${o.id})">🚀 PŘEVZÍT ZAKÁZKU</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+}
+
+function takeJobModal(offerId) {
+    const o = state.offers.find(x => x.id === offerId);
+    if (!o) return;
+
+    let availableVehicles = [];
+    if (o.type === 'ship') {
+        availableVehicles = state.ships;
+    } else if (o.type === 'plane') {
+        availableVehicles = state.planes;
+    } else {
+        availableVehicles = state.vehicles;
+    }
+
+    let html = `<h2 style="color:var(--orange)">VYBER STROJ PRO ZAKÁZKU</h2>
+                <p style="font-size:14px;color:var(--text-muted)">Cíl: <b>${o.dest}</b> | Odměna: <b>${o.pay.toLocaleString()} Kč</b> | Náklad: <b>${o.cargo}</b></p>
+                <div style="display:flex;flex-direction:column;gap:10px; max-height: 60vh; overflow-y: auto; padding-right: 10px;">`;
+
+    let suitableVehicles = availableVehicles.filter(v => {
+        if (o.type === 'van') return v.type === 'van';
+        if (o.type === 'solo') return v.type === 'solo';
+        if (o.type === 'semi') return v.type === 'semi';
+        if (o.type === 'ship') return v.type === 'ship';
+        if (o.type === 'plane') return v.type === 'plane';
+        return false;
+    });
+
+    if (suitableVehicles.length === 0) {
+        html += `<div style="color:var(--red); text-align: center; padding: 20px 0;">Pro tento typ zakázky (${o.type.toUpperCase()}) nevlastníš žádné vozidlo.</div>`;
+    } else {
+        suitableVehicles.forEach(v => {
+            const eligibility = getEligibility(v, o);
+            let dName = 'Automatická posádka';
+            if (v.driverId) {
+                const driver = state.drivers.find(d => d.id === v.driverId);
+                if (driver) dName = driver.name;
+            }
+
+            if (eligibility.eligible) {
+                html += `<button class="btn btn-dark" style="text-align:left; justify-content:space-between" onclick="assignJobToVehicle(${v.id}, ${o.id}, '${v.type}')">
+                            <span>
+                                <b>${v.model}</b> 
+                                <span style="font-size:11px;color:#888">(${dName})</span>
+                                ${v.trailer ? `<span style="font-size:11px; color:var(--gold)"> + ${v.trailer.n}</span>` : ''}
+                            </span>
+                            <span style="color:var(--blue)">${v.job ? 'Fronta: ' + (v.queue?.length || 0) : 'Připraven'}</span>
+                         </button>`;
+            } else {
+                html += `<div class="btn btn-dark" style="text-align:left; justify-content:space-between; opacity:0.5; cursor:not-allowed;">
+                            <span>
+                                <b>${v.model}</b>
+                                <span style="font-size:11px;color:#888">(${dName})</span>
+                                ${v.trailer ? `<span style="font-size:11px; color:var(--gold)"> + ${v.trailer.n}</span>` : ''}
+                            </span>
+                            <span style="color:var(--red); font-size:11px;">${eligibility.reason}</span>
+                         </div>`;
+            }
+        });
+    }
+
+    html += `</div><button class="btn btn-dark" style="margin-top:20px" onclick="closeModal()">ZAVŘÍT</button>`;
+    document.getElementById('modal-content').innerHTML = html;
+    document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+function assignJobToVehicle(vid, offerId, type) {
+    const o = state.offers.find(x => x.id === offerId);
+    if (!o) return;
+
+    let v;
+    if (type === 'ship') v = state.ships.find(x => x.id === vid);
+    else if (type === 'plane') v = state.planes.find(x => x.id === vid);
+    else v = state.vehicles.find(x => x.id === vid);
+
+    if (!v) return;
+
+    const eligibility = getEligibility(v, o);
+    if (!eligibility.eligible) {
+        notify("CHYBA PŘIŘAZENÍ", eligibility.reason, "danger");
+        return;
+    }
+    
+    if(!v.job) v.job = o; else v.queue.push(o);
+    state.offers = state.offers.filter(x=>x.id!==offerId);
+    
+    if (state.weather && state.weather !== 'sun') {
+        const wObj = WEATHER_TYPES.find(x => x.id === state.weather);
+        const ident = v.spz || v.plate || v.model;
+        pushToTicker(`<b>[METEO]</b> Zhoršené podmínky na trase (${wObj?.n || state.weather}), doručení zakázky pro vůz ${ident} se prodlužuje.`, 'warning');
+    }
+
+    closeModal(); renderAuction(); renderOverview(); renderDispatch(); saveGame();
+}
+
