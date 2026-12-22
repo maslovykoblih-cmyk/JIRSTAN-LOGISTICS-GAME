@@ -42,7 +42,9 @@ Hotovo, když: každé pravidlo hlídá automatický test včetně odehraných 3
 | Čerpací stanice ↔ flotila | Stanice stojí v konkrétních městech a mají zásobu. Vlastní vozy tam tankují levněji, cizí nechávají zisk. |
 | Podíly a převzetí | Akcie soupeřů se kupují po procentech. Od 51 % získáš jejich vozy, trasy i dluhy. Soupeř může totéž zkusit u tebe. |
 
-### Krok 5: nový vzhled
+### Krok 5: nový vzhled (slupka hotová ve `v66`)
+Hotové: 6 sekcí, mapa jako hlavní plocha, barvy podle loga, telefon i počítač. Je v `v66/www/theme.css` a `v66/www/js/shell.js`. Zbývá: velké fotky na obrazovce Vozy a šablony podle promptů.
+
 Tmavě modrá a zlatá podle loga JS, velké fotky vozů a budov JIRSTAN, které už ve hře jsou. 23 záložek se spojí do 6 sekcí, viz ukázka. Žádná funkce nezmizí.
 
 | Sekce | Dnešní záložky |
