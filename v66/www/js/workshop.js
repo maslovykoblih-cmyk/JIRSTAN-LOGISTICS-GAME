@@ -117,7 +117,7 @@ function renderDealer() {
 function buyCar(idx) {
     let c = CAR_DB[idx];
     if(state.vehicles.length >= (state.garageCapacity || 5)) return notify("GARÁŽ", "Tvá garáž je plná! Přikup nová stání.", "warning");
-    if(state.money >= c.price) { addMoney(-c.price); state.vehicles.push({id: Date.now(), type: c.cat, model: c.model, driverId: null, loc: 'Praha', job: null, queue: [], progress: 0, cond: 100, fuel: 100, spd: c.spd, upgrades: [], trailer: null}); notify("NÁKUP", "Auto úspěšně zakoupeno!", "success"); checkAchievements(); renderDealer(); renderFleet(); saveGame(); }
+    if(state.money >= c.price) { addMoney(-c.price); state.vehicles.push({id: Date.now(), type: c.cat, model: c.model, driverId: null, loc: 'Praha', job: null, queue: [], progress: 0, cond: 100, wear: 0, cleanliness: 100, fuel: 100, spd: c.spd, upgrades: [], trailer: null, buyPrice: c.price}); notify("NÁKUP", "Auto úspěšně zakoupeno!", "success"); checkAchievements(); renderDealer(); renderFleet(); saveGame(); }
     else notify("FINANCE", "Nemáš peníze!", "warning");
 }
 
@@ -148,7 +148,8 @@ function buyUsedCar(id) {
             fuel: 100, 
             spd: c.spd, 
             upgrades: [], 
-            trailer: null
+            trailer: null,
+            buyPrice: c.price
         }); 
         
         state.usedCars = state.usedCars.filter(x=>x.id!==id); 
@@ -161,9 +162,15 @@ function buyUsedCar(id) {
     else notify("FINANCE", "Nemáš peníze!", "warning");
 }
 
+// Další parkovací místo zdražuje podle počtu míst dokoupených zvlášť (místa z úrovní sídla se nepočítají)
+function getGarageSlotCost() {
+    const bought = Math.max(0, (state.garageCapacity || 5) - 5 - (state.hq.garage || 0) * 2);
+    return Math.floor(50000 * Math.pow(1.5, bought));
+}
+
 function buyGarageSlot() {
     state.garageCapacity = state.garageCapacity || 5;
-    let cost = Math.floor(50000 * Math.pow(1.5, state.garageCapacity - 5));
+    let cost = getGarageSlotCost();
     if (state.money >= cost) {
         addMoney(-cost);
         state.garageCapacity++;
@@ -239,7 +246,7 @@ function renderBazaar() {
                 <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
                    <button class="btn btn-dark btn-sm" onclick="repairBazaarCar(${index})">🔧 OPRAVIT</button>
                    <button class="btn btn-dark btn-sm" onclick="washBazaarCar(${index})">🧽 UMÝT</button>
-                   <button class="btn btn-green btn-sm" onclick="sellBazaarCar(${index})">💰 PRODAT</button>
+                   <button class="btn btn-green btn-sm" onclick="sellBazaarCar(${index})">💰 PRODAT HNED (${getBazaarSellPrice(car).toLocaleString()} Kč)</button>
                    ${car.isListed ? `<button class="btn btn-cyan btn-sm" onclick="testDriveBazaarCar(${index})" ${car.testDriveUsed ? 'disabled' : ''}>🧪 Testovací jízda</button>` : `<button class="btn btn-blue btn-sm" onclick="listBazaarCar(${index})">🏷️ Vystavit</button>`}
                    ${progress >= 90 ? `<button class="btn btn-orange btn-sm" onclick="transferBazaarCarToFleet(${index})">🚛 FLOTILA</button>` : ''}
                 </div>
@@ -254,7 +261,7 @@ function renderBazaar() {
 const LUXURY_AUCTION_VEHICLES = [
     { model: "Scania 770S V8 Black Edition", price: 3200000, startBid: 450000, spd: 1.65, img: 'semi_scania.jpg', desc: 'Exekučně zabavený vlajkový tahač zkrachovalého přepravce. Motor V8 770 HP, plná výbava.', seller: 'Exekutorský úřad Praha' },
     { model: "Volvo FH16 750 Globetrotter XXL", price: 3400000, startBid: 480000, spd: 1.70, img: 'semi_volvo.jpg', desc: 'Zabavený dálkový tahač s prodlouženou kabinou XXL a 750 koňmi. Perfektní stav!', seller: 'Insolvenční správce Brno' },
-    { model: "Mercedes Actros Edition 2 630HP", price: 3100000, startBid: 420000, spd: 1.60, img: 'semi_mercedes.jpg', desc: 'Limitovaná edice luxusního tahače s MirrorCam a prémiovou výbavou kabiny.', seller: 'Exekuce Ostrava' },
+    { model: "Mercedes Actros Edition 2 630HP", price: 3100000, startBid: 420000, spd: 1.60, img: 'semi_mb.jpg', desc: 'Limitovaná edice luxusního tahače s MirrorCam a prémiovou výbavou kabiny.', seller: 'Exekuce Ostrava' },
     { model: "MAN TGX 640 Individual Lion", price: 2950000, startBid: 390000, spd: 1.55, img: 'semi_man.jpg', desc: 'Prémiová edice Individual Lion z insolvenční podstaty. Nízký nájezd.', seller: 'Dražební komora Plzeň' },
     { model: "DAF XG+ 530 Exclusive", price: 2800000, startBid: 360000, spd: 1.50, img: 'semi_daf.jpg', desc: 'Největší kabina na evropském trhu, kožená sedadla, top audio a radarový systém.', seller: 'Exekuční sklad Zdiby' }
 ];
@@ -371,7 +378,8 @@ function liveAuctionTick() {
                     trailer: null,
                     cleanliness: 100,
                     wear: 5,
-                    partQuality: 'premium'
+                    partQuality: 'premium',
+                    buyPrice: state.liveAuction.currentBid
                 });
                 pushToTicker(`<b>[AUKCE]</b> 🏆 Vyhrál jsi exekutorskou aukci vozu ${v.model} za ${state.liveAuction.currentBid.toLocaleString()} Kč!`, 'gold');
                 notify("AUKCE VYHRÁNA", `Vůz ${v.model} byl zařazen do tvé flotily!`, "gold");

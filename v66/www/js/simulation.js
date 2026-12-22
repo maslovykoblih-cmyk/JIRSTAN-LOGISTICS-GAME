@@ -55,7 +55,7 @@ function hourly() {
         state.vehicles.forEach(v => {
             // Servis při poruše nebo opotřebení
             if (v.isBroken || v.cond < 40 || v.wear > 60) {
-                let repairCost = Math.floor((100 - (v.cond || 100)) * 300 + (v.wear || 0) * 200);
+                let repairCost = Math.floor((100 - numOr(v.cond, 100)) * 300 + (v.wear || 0) * 200);
                 if (v.isBroken) repairCost += 10000;
                 if (state.staff && state.staff.mechanic && state.staff.mechanic.active) {
                     repairCost = Math.floor(repairCost * 0.7);
@@ -90,6 +90,17 @@ function hourly() {
                     let buyLiters = Math.floor(state.money / (state.fuelPrice || 35.5));
                     addMoney(-(buyLiters * state.fuelPrice));
                     v.fuel = Math.min(100, v.fuel + buyLiters);
+                } else if (v.fuel <= 0 && v.job && v.emergencyFuelDay !== state.day) {
+                    // Bez paliva i peněz: 1x denně přijede nouzová cisterna na dluh, aby se firma mohla odrazit ode dna
+                    const litres = 30;
+                    const emergencyCost = Math.ceil(litres * (state.fuelPrice || 35.5) * 1.5);
+                    v.fuel = litres;
+                    v.emergencyFuelDay = state.day;
+                    state.loans = state.loans || { overdraft: 0, dev: [], shark: null };
+                    state.loans.overdraft += emergencyCost;
+                    updateDebtSum();
+                    notify("NOUZOVÁ CISTERNA", `${v.model} stál bez paliva. Dostal ${litres} l na dluh (+${emergencyCost.toLocaleString()} Kč na kontokorent).`, "warning");
+                    SysLog('FLOTILA', `⛽ Nouzová cisterna pro ${v.model}: ${litres} l na dluh (${emergencyCost.toLocaleString()} Kč).`);
                 }
             }
         });
@@ -272,7 +283,9 @@ function daily() {
         const cfoDriver = state.drivers.find(d => d.id === 3 || d.name?.includes("Simona"));
         const cfoRateBonus = cfoDriver && cfoDriver.level > 0 ? (cfoDriver.level * 0.001) : 0;
         const currentRate = 0.015 + cfoRateBonus;
-        const interest = Math.floor(state.bankDeposit * currentRate);
+        // Úrok nesou jen vlastní peníze, půjčené (dluhy) se odečítají
+        const ownShare = getOwnSavingsShare();
+        const interest = Math.floor(state.bankDeposit * ownShare * currentRate);
         state.bankDeposit += interest;
         const ratePercent = (currentRate * 100).toFixed(1);
         SysLog('BANKA', `🏦 Spořicí účet: připsán denní úrok ${ratePercent}% (+${interest.toLocaleString()} Kč).`);
@@ -291,37 +304,47 @@ function daily() {
     
     // 2. Rozvojový úvěr
     if (state.loans.dev && state.loans.dev.length > 0) {
-        for (let i = state.loans.dev.length - 1; i >= 0; i--) {
-            let loan = state.loans.dev[i];
-            if (state.money >= loan.dailyRepayment) {
-                addMoney(-loan.dailyRepayment);
-                loan.amount = Math.max(0, loan.amount - (loan.initialAmount / 10));
+        for (const loan of [...state.loans.dev].reverse()) {
+            if (!state.loans.dev.includes(loan)) continue; // už ho splatila exekuce jiného vozu
+            // Strhne se jen to, co opravdu zbývá (předčasná splátka úvěr zkrátí, poslední den se dorovná zbytek)
+            const due = loan.daysRemaining <= 1 ? Math.ceil(loan.amount) : Math.min(loan.dailyRepayment, Math.ceil(loan.amount));
+            if (state.money >= due) {
+                if (due > 0) addMoney(-due);
+                loan.amount = Math.max(0, loan.amount - due);
                 loan.daysRemaining--;
-                pushToTicker(`<b>BANKA:</b> Splátka rozvojového úvěru -${loan.dailyRepayment.toLocaleString()} Kč. Zbývá ${loan.daysRemaining} dní.`, "info");
-                SysLog('BANKA', `Splacena anuitní splátka úvěru -${loan.dailyRepayment.toLocaleString()} Kč.`);
-                if (loan.daysRemaining <= 0) {
-                    state.loans.dev.splice(i, 1);
+                pushToTicker(`<b>BANKA:</b> Splátka rozvojového úvěru -${due.toLocaleString()} Kč. Zbývá doplatit ${Math.ceil(loan.amount).toLocaleString()} Kč.`, "info");
+                SysLog('BANKA', `Splacena anuitní splátka úvěru -${due.toLocaleString()} Kč.`);
+                if (loan.amount <= 0 || loan.daysRemaining <= 0) {
+                    state.loans.dev = state.loans.dev.filter(l => l !== loan);
                     pushToTicker(`<b>BANKA:</b> Rozvojový úvěr s ručením ${loan.collateralVehicleModel} byl plně splacen! Uvolněno ručení.`, "success");
                     SysLog('BANKA', `✅ Úvěr s ručením ${loan.collateralVehicleModel} kompletně splacen!`);
                 }
             } else {
                 let vIndex = (state.vehicles||[]).findIndex(x => String(x.id) === String(loan.collateralVehicleId));
-                let totalFleetCount = (state.vehicles?.length || 0) + (state.ships?.length || 0) + (state.planes?.length || 0) + (state.buses?.length || 0);
                 
-                // OCHRANA POSLEDNÍHO AUTA: Pokud má firma jen 1 auto, banka ho nezabaví!
-                if (vIndex !== -1 && totalFleetCount > 1) {
+                // OCHRANA POSLEDNÍHO AUTA: Pokud má firma jen 1 auto, banka ho nezabaví! (lodě a letadla ho nenahradí)
+                if (vIndex !== -1 && state.vehicles.length > 1) {
                     let model = state.vehicles[vIndex].model;
+                    const seizedValue = getVehicleSellPrice(state.vehicles[vIndex]);
+                    const seizedId = state.vehicles[vIndex].id;
                     state.vehicles.splice(vIndex, 1);
-                    notify("BANKOVNÍ EXEKUCE", `Z důvodu nesplácení rozvojového úvěru banka zabavila ručené vozidlo ${model}!`, "danger");
+                    let used = settleWithSeizure(seizedValue, seizedId);
+                    // Co cena vozu nepokryla, zůstává jako dluh na kontokorentu
+                    const left = Math.max(0, Math.ceil(loan.amount));
+                    if (left > 0) {
+                        state.loans.overdraft += left;
+                        used += ` Zbylých ${left.toLocaleString()} Kč přešlo na kontokorent.`;
+                    }
+                    notify("BANKOVNÍ EXEKUCE", `Z důvodu nesplácení rozvojového úvěru banka zabavila ručené vozidlo ${model} a prodala ho za ${seizedValue.toLocaleString()} Kč. ${used}`, "danger");
                     pushToTicker(`<b>EXEKUCE MAJETKU:</b> Zabaveno ručené vozidlo ${model} pro nesplácení rozvojového úvěru.`, "danger");
                     SysLog('BANKA', `🚨 EXEKUCE: Banka zabavila vozidlo ${model}.`);
                 } else {
                     notify("BANKOVNÍ EXEKUCE", `Poslední vozidlo ve flotile bylo ušetřeno exekuce! Byla udělena finanční pokuta a pokles reputace.`, "warning");
-                    addMoney(-loan.amount);
+                    addMoney(-Math.ceil(loan.amount));
                     state.reputation = Math.max(0, state.reputation - 20);
                     SysLog('BANKA', `⚠️ Ochrana flotily: Poslední vozidlo nebylo zabaveno.`);
                 }
-                state.loans.dev.splice(i, 1);
+                state.loans.dev = state.loans.dev.filter(l => l !== loan);
             }
         }
     }
@@ -370,8 +393,8 @@ function daily() {
             // Pokud má firma více než 1 vozidlo, banka jedno zabaví
             if (totalVehicles > 1) {
                 let allOwned = [];
-                // Pozemní vozidla přidat jen pokud jich je více než 1, nebo pokud má firma lodě/letadla
-                if (state.vehicles && (state.vehicles.length > 1 || totalVehicles > state.vehicles.length)) {
+                // Pozemní vozidla přidat jen pokud jich je více než 1 (poslední vůz se nikdy nezabavuje)
+                if (state.vehicles && state.vehicles.length > 1) {
                     state.vehicles.forEach(v => allOwned.push({ref: v, type: 'truck', db: CAR_DB}));
                 }
                 if (state.ships) state.ships.forEach(s => allOwned.push({ref: s, type: 'ship', db: SHIP_DB}));
@@ -382,28 +405,32 @@ function daily() {
                     let target = allOwned[Math.floor(Math.random() * allOwned.length)];
                     let dbRef = target.db.find(x => x.model === target.ref.model);
                     let price = dbRef ? dbRef.price : 500000;
-                    let debtReduction = Math.floor(price * 0.75);
+                    // Vůz se prodá za skutečnou výkupní cenu (stav, nákupní cena), lodě, letadla a autobusy za 75 % ceníku
+                    let debtReduction = target.type === 'truck' ? getVehicleSellPrice(target.ref) : Math.floor(price * 0.75);
                     
                     if (target.type === 'truck') {
-                        state.vehicles = state.vehicles.filter(x => x.id !== target.ref.id);
+                        state.vehicles = state.vehicles.filter(x => String(x.id) !== String(target.ref.id));
                     } else if (target.type === 'ship') {
-                        state.ships = state.ships.filter(x => x.id !== target.ref.id);
+                        state.ships = state.ships.filter(x => String(x.id) !== String(target.ref.id));
                     } else if (target.type === 'plane') {
-                        state.planes = state.planes.filter(x => x.id !== target.ref.id);
+                        state.planes = state.planes.filter(x => String(x.id) !== String(target.ref.id));
                     } else if (target.type === 'bus') {
-                        state.buses = state.buses.filter(x => x.id !== target.ref.id);
+                        state.buses = state.buses.filter(x => String(x.id) !== String(target.ref.id));
                     }
                     
-                    state.debt = Math.max(0, state.debt - debtReduction);
+                    const used = settleWithSeizure(debtReduction, target.ref.id);
                     state.bankruptDays = 0;
-                    notify("BANKOVNÍ EXEKUCE", `Banka exekuovala vozidlo ${target.ref.model}! Tvůj dluh byl snížen o ${debtReduction.toLocaleString()} Kč.`, "danger");
+                    notify("BANKOVNÍ EXEKUCE", `Banka exekuovala vozidlo ${target.ref.model} a prodala ho za ${debtReduction.toLocaleString()} Kč. ${used}`, "danger");
                     pushToTicker(`<b>EXEKUCE MAJETKU:</b> Zabaveno vozidlo ${target.ref.model} pro splacení dluhu.`, "danger");
                     SysLog('BANKA', `🚨 EXEKUCE BANKROTU: Zabaveno ${target.ref.model}.`);
                 }
             } else if (state.machines && state.machines.length > 0) {
                 let m = state.machines.pop();
+                const machineDb = (typeof MACHINES_DB !== 'undefined') ? MACHINES_DB.find(x => x.id === m.typeId || x.id === m.id) : null;
+                const machineValue = Math.floor(((machineDb && machineDb.price) || m.price || 0) * 0.75);
+                const used = settleWithSeizure(machineValue, null);
                 state.bankruptDays = 0;
-                notify("BANKOVNÍ EXEKUCE", `Banka exekuovala tvůj stroj ${m.n}!`, "danger");
+                notify("BANKOVNÍ EXEKUCE", `Banka exekuovala tvůj stroj ${m.n} a prodala ho za ${machineValue.toLocaleString()} Kč. ${used}`, "danger");
                 pushToTicker(`<b>EXEKUCE MAJETKU:</b> Zabaven stroj ${m.n}.`, "danger");
             } else {
                 // POSLEDNÍ VOZIDLO UŠETŘENO
@@ -424,7 +451,7 @@ function daily() {
             let d = state.termDeposits[i];
             d.daysLeft--;
             if(d.daysLeft <= 0) {
-                let payout = Math.floor(d.initialAmount * d.rate);
+                let payout = getTermDepositPayout(d);
                 addMoney(payout);
                 pushToTicker(`<b>BANKA:</b> Termínovaný vklad vypršel. Na účet připsáno +${payout.toLocaleString()} Kč!`, "success");
                 SysLog('BANKA', `💰 Termínovaný vklad vyplacen: +${payout.toLocaleString()} Kč.`);
@@ -578,7 +605,7 @@ function daily() {
         const route = (typeof BUS_ROUTES !== 'undefined') ? BUS_ROUTES.find(r => r.id === bus.routeId) : null;
         if(!route) return;
 
-        bus.cleanliness = Math.max(0, (bus.cleanliness || 100) - 5);
+        bus.cleanliness = Math.max(0, numOr(bus.cleanliness, 100) - 5);
 
         let economyMultiplier = state.economyBuff > 0 ? 1.2 : 1.0;
         let incomeMultiplier = (1 + ((state.hq.logistics_center||0) * 0.03)) * economyMultiplier;
@@ -594,8 +621,8 @@ function daily() {
         addMoney(revenue);
         state.stats.totalEarned += revenue;
 
-        bus.fuel = Math.max(0, (bus.fuel || 100) - route.fuelCost);
-        bus.cond = Math.max(0, (bus.cond || 100) - route.condLoss);
+        bus.fuel = Math.max(0, numOr(bus.fuel, 100) - route.fuelCost);
+        bus.cond = Math.max(0, numOr(bus.cond, 100) - route.condLoss);
 
         SysLog('FLOTILA', `🚌 Autobus ${bus.model} na lince ${route.name}: tržba +${revenue.toLocaleString()} Kč, palivo ${bus.fuel}%.`);
 
@@ -624,11 +651,11 @@ function daily() {
 
     // Cleanliness decay for active jobs
     (state.vehicles || []).forEach(v => {
-        if(v.job) v.cleanliness = Math.max(0, (v.cleanliness || 100) - 5);
+        if(v.job) v.cleanliness = Math.max(0, numOr(v.cleanliness, 100) - 5);
     });
     
     (state.ships || []).forEach(s => {
-        if(s.job) s.cleanliness = Math.max(0, (s.cleanliness || 100) - 8);
+        if(s.job) s.cleanliness = Math.max(0, numOr(s.cleanliness, 100) - 8);
     });
     
     // Auto wash staff
@@ -636,7 +663,7 @@ function daily() {
     if (state.carwash.autoWashStaff) {
         let autoWashCost = 0;
         (state.vehicles || []).forEach(v => {
-            if ((v.cleanliness || 100) < 40) {
+            if (numOr(v.cleanliness, 100) < 40) {
                 let washCost = state.carwash.recycleWater ? 0 : Math.max(100000, 200000 - ((state.carwash.level || 1) * 20000));
                 if (state.money >= washCost) {
                     if (washCost > 0) addMoney(-washCost);
@@ -650,7 +677,7 @@ function daily() {
         });
         
         (state.ships || []).forEach(s => {
-            if ((s.cleanliness || 100) < 40) {
+            if (numOr(s.cleanliness, 100) < 40) {
                 let washCost = state.carwash.recycleWater ? 0 : Math.max(100000, 200000 - ((state.carwash.level || 1) * 20000));
                 if (state.money >= washCost) {
                     if (washCost > 0) addMoney(-washCost);
@@ -694,6 +721,9 @@ function daily() {
         pushToTicker(`<b>NEWS FLASH:</b> ${event.msg}`, color);
         SysLog('SYSTÉM', `📰 Náhodná událost: ${event.msg}`);
     }
+
+    // Akciová společnost: denní dividendy ze zisku
+    payDividends();
 
     // Update finance and warehouse history
     state.financeHistory = state.financeHistory || { money: [state.money], crypto: [state.investments.crypto || 0], day: [state.day] };

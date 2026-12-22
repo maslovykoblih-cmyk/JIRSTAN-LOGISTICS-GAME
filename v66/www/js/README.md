@@ -1,8 +1,8 @@
 # www/js – moduly původního app.js (V65)
 
 `app.js` (~11 000 řádků) byl rozdělen na klasické skripty bez změny chování.
-Spojením souborů v pořadí níže vznikne původní `app.js` byte-for-byte
-(sdílený globální scope, žádné `import`/`export`). **Pořadí `<script>` v `index.html` nesmí být změněno.**
+Ve `v66` už soubory obsahují opravy, takže se s původním `app.js` neshodují (rozdělení bez změn je ve `v65`).
+Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<script>` v `index.html` nesmí být změněno.**
 
 | Soubor | Obsah |
 |---|---|

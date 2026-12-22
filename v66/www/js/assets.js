@@ -132,10 +132,44 @@ function renderIPO() {
                 <button class="btn btn-gold" style="margin-top:15px" onclick="goPublic()">VSTOUPIT NA BURZU (50M Kč)</button>`;
     } else {
         html = `<p style="font-size:13px;color:var(--text-muted)">Tvá firma je nyní veřejně obchodovaná. Vlastníš <b>${ipo.sharesOwned.toFixed(2)}%</b> akcií.</p>
-                <p style="font-size:12px;color:var(--red)">Denně musíš vyplácet 5% ze zisku jako dividendy.</p>
+                <p style="font-size:12px;color:var(--red)">Akcionářům denně vyplácíš ${(getDividendRate() * 100).toFixed(2)} % ze zisku. Čím víc akcií odkoupíš zpět, tím míň platíš.${ipo.lastDividend ? ` Naposledy: ${ipo.lastDividend.toLocaleString()} Kč.` : ''}</p>
                 <button class="btn btn-dark" style="margin-top:15px" onclick="buyBackShares()">Odkoupit 1% akcií zpět (25M Kč)</button>`;
     }
     el.innerHTML = html;
+}
+
+// Zisk se měří na celém finančním majetku (hotovost, vklady, investice, mínus dluhy)
+function getFinancialWealth() {
+    updateDebtSum();
+    let w = state.money + (state.bankDeposit || 0) - (state.debt || 0);
+    (state.termDeposits || []).forEach(d => { w += d.initialAmount || 0; });
+    Object.keys(state.investments || {}).forEach(id => {
+        const m = state.market && state.market[id];
+        if (m) w += (state.investments[id] || 0) * (m.price || 0);
+    });
+    return w;
+}
+
+// Po vstupu na burzu 5 % ze zisku (při 60 % akcií u investorů), s každou odkoupenou akcií míň
+function getDividendRate() {
+    const outside = Math.max(0, 100 - numOr(state.ipo.sharesOwned, 100));
+    return 0.05 * outside / 60;
+}
+
+function payDividends() {
+    if (!state.ipo || !state.ipo.active) return;
+    const wealth = getFinancialWealth();
+    const last = state.ipo.lastWealth;
+    state.ipo.lastWealth = wealth;
+    if (typeof last !== 'number' || isNaN(last)) return; // stará hra: první den se jen změří základ
+    const dividend = Math.floor(Math.max(0, wealth - last) * getDividendRate());
+    state.ipo.lastDividend = dividend;
+    if (dividend <= 0) return;
+    addMoney(-dividend);
+    state.ipo.lastWealth = wealth - dividend;
+    pushToTicker(`<b>AKCIONÁŘI:</b> Vyplaceny dividendy -${dividend.toLocaleString()} Kč z denního zisku.`, "warning");
+    SysLog('EKONOMIKA', `📉 Dividendy akcionářům: -${dividend.toLocaleString()} Kč.`);
+    renderIPO();
 }
 
 function goPublic() {
@@ -145,6 +179,7 @@ function goPublic() {
         addMoney(250000000);
         state.ipo.active = true;
         state.ipo.sharesOwned = 40; // Player sells 60% of the company
+        state.ipo.lastWealth = getFinancialWealth(); // získaný kapitál není zisk, dividenda se z něj neplatí
         notify("IPO", "Vstup na burzu byl úspěšný! Na účet přiteklo 250,000,000 Kč kapitálu.", "gold");
         pushToTicker(`<b>JIRSTAN, a.s.</b> je nyní na burze! Cena akcií raketově roste!`, "gold");
         renderIPO();
@@ -158,6 +193,7 @@ function buyBackShares() {
     
     addMoney(-25000000);
     state.ipo.sharesOwned = Math.min(100, state.ipo.sharesOwned + 1);
+    if (typeof state.ipo.lastWealth === 'number') state.ipo.lastWealth -= 25000000; // odkup akcií není ztráta
     notify("AKCIE", `Úspěšně jsi odkoupil 1% akcií. Nyní vlastníš ${state.ipo.sharesOwned.toFixed(2)}%.`, "success");
     renderIPO();
     saveGame();
@@ -335,9 +371,9 @@ function renderCarwash() {
     // Compute average cleanliness
     let totalClean = 0;
     let activeVehicles = state.vehicles.length + state.ships.length + state.buses.length;
-    state.vehicles.forEach(v => { totalClean += v.cleanliness || 100; });
-    state.ships.forEach(s => { totalClean += s.cleanliness || 100; });
-    state.buses.forEach(b => { totalClean += b.cleanliness || 100; });
+    state.vehicles.forEach(v => { totalClean += numOr(v.cleanliness, 100); });
+    state.ships.forEach(s => { totalClean += numOr(s.cleanliness, 100); });
+    state.buses.forEach(b => { totalClean += numOr(b.cleanliness, 100); });
     let avgClean = activeVehicles > 0 ? Math.floor(totalClean / activeVehicles) : 100;
 
     // Update status section
@@ -372,7 +408,7 @@ function renderCarwash() {
     state.ships.forEach(s => { allVehicles.push({...s, vType: 'ship'}); });
     state.buses.forEach(b => { allVehicles.push({...b, vType: 'bus'}); });
     
-    allVehicles.sort((a, b) => (a.cleanliness || 100) - (b.cleanliness || 100)); // Nejšpinavěji nahoře
+    allVehicles.sort((a, b) => numOr(a.cleanliness, 100) - numOr(b.cleanliness, 100)); // Nejšpinavěji nahoře
 
     const manualList = document.getElementById('carwash-manual-list');
     manualList.innerHTML = allVehicles.map(v => {
@@ -381,8 +417,8 @@ function renderCarwash() {
         return `
             <div style="background:var(--surface-1); border:1px solid var(--border-light); border-radius:8px; padding:12px; display:flex; justify-content:space-between; align-items:center">
                 <div style="flex:1">
-                    <h4 style="margin:0; color:${(v.cleanliness || 100) < 50 ? 'var(--red)' : 'white'}">${icon} ${v.model}</h4>
-                    <div style="font-size:12px; color:var(--text-muted); margin:5px 0">Čistota: <b style="color:${(v.cleanliness || 100) < 50 ? 'var(--red)' : 'var(--green)'}">${Math.floor(v.cleanliness || 100)}%</b></div>
+                    <h4 style="margin:0; color:${numOr(v.cleanliness, 100) < 50 ? 'var(--red)' : 'white'}">${icon} ${v.model}</h4>
+                    <div style="font-size:12px; color:var(--text-muted); margin:5px 0">Čistota: <b style="color:${numOr(v.cleanliness, 100) < 50 ? 'var(--red)' : 'var(--green)'}">${Math.floor(numOr(v.cleanliness, 100))}%</b></div>
                 </div>
                 <button class="btn btn-sm btn-teal" onclick="manualWashVehicle(${v.id}, '${v.vType}', ${washCost})">UMÝT (${washCost.toLocaleString()} Kč)</button>
             </div>

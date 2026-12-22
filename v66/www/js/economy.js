@@ -37,7 +37,7 @@ function renderHqFloorDetails() {
     if (key === 'garage_workshop') {
         let garageLvl = state.hq.garage || 1;
         let maxCars = state.garageCapacity || 5;
-        let garageCost = Math.floor(50000 * Math.pow(1.5, maxCars - 5));
+        let garageCost = getGarageSlotCost();
         
         let workshopLvl = state.hq.workshop || 0;
         let workshopUpgrade = HQ_DB.find(x => x.id === 'workshop');
@@ -754,6 +754,48 @@ function updateDebtSum() {
     state.debt = Math.floor(state.loans.overdraft + devSum + sharkSum);
 }
 
+// Jaká část uložených peněz je opravdu tvoje (zbytek je krytý dluhem a úrok nenese).
+function getOwnSavingsShare() {
+    updateDebtSum();
+    const saved = (state.bankDeposit || 0) + (state.termDeposits || []).reduce((sum, d) => sum + (d.initialAmount || 0), 0);
+    if (saved <= 0) return 1;
+    return Math.max(0, Math.min(1, 1 - (state.debt || 0) / saved));
+}
+
+function getTermDepositPayout(d) {
+    return Math.floor(d.initialAmount + d.initialAmount * (d.rate - 1) * getOwnSavingsShare());
+}
+
+// Výtěžek exekuce: nejdřív srovná mínus na účtu, pak úvěr, za který věc ručila, a potom ostatní dluhy. Zbytek dostane firma.
+function settleWithSeizure(value, seizedId) {
+    state.loans = state.loans || { overdraft: 0, dev: [], shark: null };
+    let rest = Math.max(0, Math.floor(value || 0));
+    let paidDebt = 0;
+    const cover = (owed) => { const p = Math.min(rest, Math.max(0, owed)); rest -= p; paidDebt += p; return p; };
+
+    if (state.money < 0) {
+        const p = Math.min(rest, Math.ceil(-state.money));
+        rest -= p;
+        state.money += p;
+    }
+    const loans = state.loans.dev || [];
+    const isCollateral = l => seizedId !== null && seizedId !== undefined && String(l.collateralVehicleId) === String(seizedId);
+    loans.filter(isCollateral).forEach(l => { l.amount -= cover(l.amount); });
+    if (state.loans.overdraft > 0) state.loans.overdraft -= cover(state.loans.overdraft);
+    if (state.loans.shark) {
+        state.loans.shark.amount -= cover(state.loans.shark.amount);
+        if (state.loans.shark.amount <= 0) state.loans.shark = null;
+    }
+    loans.forEach(l => { l.amount -= cover(l.amount); });
+    state.loans.dev = loans.filter(l => l.amount > 0);
+    if (rest > 0) state.money += rest;
+    updateDebtSum();
+    updateUI();
+    let text = paidDebt > 0 ? `Dluhy klesly o ${Math.floor(paidDebt).toLocaleString()} Kč.` : 'Výtěžek šel na srovnání účtu.';
+    if (rest > 0) text += ` Zbytek ${rest.toLocaleString()} Kč ti zůstal.`;
+    return text;
+}
+
 function payLoan(amount) {
     state.loans = state.loans || { overdraft: 0, dev: [], shark: null };
     let totalPaid = 0;
@@ -973,12 +1015,12 @@ function createDevLoan() {
     // Add loan
     state.loans.dev.push({
         id: Date.now(),
-        amount: amt * 1.05, // 5% flat interest added
-        initialAmount: amt * 1.05,
+        amount: Math.round(amt * 1.05), // 5% flat interest added
+        initialAmount: Math.round(amt * 1.05),
         collateralVehicleId: v.id,
         collateralVehicleModel: `${v.model} (${v.loc})`,
         daysRemaining: 10,
-        dailyRepayment: Math.floor((amt * 1.05) / 10)
+        dailyRepayment: Math.floor(Math.round(amt * 1.05) / 10)
     });
     
     addMoney(amt);

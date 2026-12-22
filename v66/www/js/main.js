@@ -96,10 +96,10 @@ function openSaveManager() {
                 info = `Den ${d.day} | ${Math.floor(d.money).toLocaleString()} Kč | Auta: ${d.vehicles?.length || 0}`;
             } catch(e) {}
         }
-        slotsHtml += `<div style="background:rgba(0,0,0,0.5); padding:15px; border:1px solid var(--border-light); border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center">
-            <div><h3 style="margin:0; color:var(--orange)">💾 SLOT ${i}</h3><div style="font-size:12px; color:var(--text-muted); margin-top:5px">${info}</div></div>
-            <div style="display:flex; gap:10px">
-                <button class="btn btn-sm btn-green" onclick="saveToSlot(${i})">ULOŽIT ZDE</button>
+        slotsHtml += `<div style="background:rgba(0,0,0,0.5); padding:15px; border:1px solid var(--border-light); border-radius:8px; margin-bottom:10px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center">
+            <div style="flex:1 1 180px"><h3 style="margin:0; color:var(--orange)">💾 SLOT ${i}</h3><div style="font-size:12px; color:var(--text-muted); margin-top:5px">${info}</div>${Number(state.currentSaveSlot) === i ? '<div style="font-size:12px; color:var(--green); margin-top:3px">● tady právě hraješ</div>' : ''}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px">
+                <button class="btn btn-sm btn-green" onclick="saveToSlot(${i})">ULOŽIT ZDE</button>
                 ${sData ? `<button class="btn btn-sm btn-blue" onclick="loadFromSlot(${i})">NAČÍST</button> <button class="btn btn-sm btn-red" onclick="deleteSlot(${i})">SMAZAT</button>` : ''}
             </div>
         </div>`;
@@ -110,15 +110,19 @@ function openSaveManager() {
 }
 
 function saveToSlot(slot) { state.currentSaveSlot = slot; saveGame(); notify("ULOŽENO", `Hra byla manuálně uložena do slotu ${slot}.`, "success"); openSaveManager(); }
-function loadFromSlot(slot) { state.currentSaveSlot = slot; loadGame(); notify("NAČTENO", `Hra načtena ze slotu ${slot}.`, "success"); closeModal(); renderAll(); }
+function loadFromSlot(slot) { if (!loadGame(slot)) { notify("CHYBA", `Slot ${slot} se nepodařilo načíst. Ostatní uložené hry jsou v pořádku.`, "danger"); return; } notify("NAČTENO", `Hra načtena ze slotu ${slot}.`, "success"); closeModal(); renderAll(); }
 function deleteSlot(slot) { if(confirm(`Smazat slot ${slot}?`)) { localStorage.removeItem(`jirstan_v66_slot${slot}`); openSaveManager(); notify("SMAZÁNO", `Slot ${slot} byl smazán.`, "info"); } }
 
 function resetGame() {
     if(confirm('OPRAVDU RESETOVAT CELOU HRU? Přijdeš o všechen postup!')) {
-        localStorage.removeItem(`jirstan_v66_slot${state.currentSaveSlot}`);
-        localStorage.removeItem('jirstan_v66_save');
-        state = JSON.parse(JSON.stringify(defaultState));
-        saveGame();
+        const slot = Number(state.currentSaveSlot) || 1;
+        localStorage.removeItem(`jirstan_v66_slot${slot}`);
+        if (slot === 1) localStorage.removeItem('jirstan_v66_save');
+        state = JSON.parse(JSON.stringify(defaultState));
+        state.currentSaveSlot = slot; // reset se týká jen právě hrané pozice
+        window.gameState = state;
+        window.state = state;
+        saveGame();
         window.location.reload();
     }
 }
@@ -408,7 +412,7 @@ function runWorldSimulation(days = 30, options = {}) {
         // Oprava a údržba všech vozidel (Priorita #1 - zamezení uváznutí)
         state.vehicles.forEach(v => {
             if (v.isBroken || (v.cond !== undefined && v.cond < 60) || (v.wear !== undefined && v.wear > 40)) {
-                let repairCost = Math.floor((100 - (v.cond || 100)) * 300 + (v.wear || 0) * 200);
+                let repairCost = Math.floor((100 - numOr(v.cond, 100)) * 300 + (v.wear || 0) * 200);
                 if (v.isBroken) repairCost += 10000;
                 
                 if (state.money >= repairCost) {
@@ -637,7 +641,7 @@ function runWorldSimulation(days = 30, options = {}) {
         // 2. Lodě (Auto-Unload)
         (state.ships || []).forEach(s => {
             if (s.awaitingUnload || (s.progress >= 100 && s.job)) {
-                sellShipCargo(s.id, s.job ? s.job.pay : 50000);
+                sellShipCargo(s.id, s.job ? s.job.pay : 0);
                 telemetry.events.jobsCompleted++;
             }
 

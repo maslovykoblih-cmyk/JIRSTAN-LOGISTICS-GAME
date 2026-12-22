@@ -7,6 +7,13 @@ window.onerror = function(message, source, lineno, colno, error) {
 // ============================================================
 // SYSTEM TELEMETRY & LOGGING (DEV CONSOLE F12)
 // ============================================================
+// Číslo, nebo náhradní hodnota. Na rozdíl od `x || 100` nechá nulu nulou.
+function numOr(value, def) {
+    if (value === null || value === undefined || value === '') return def;
+    const n = Number(value);
+    return isNaN(n) ? def : n;
+}
+
 function SysLog(tag, msg, extra = null) {
     if (window.__IS_SIMULATION__) return;
     const colors = {
@@ -287,11 +294,11 @@ const FLIP_CAR_DB = [
 ];
 
 const BUS_DB = [    {cat: 'bus', model: "Městský autobus", price: 4000000, spd: 0.9, capacity: 50, luxury: 1, img: 'bus_city.jpg'},
-    {cat: 'bus', model: "Expresní microbus", price: 5500000, spd: 1.1, capacity: 32, luxury: 2, img: 'bus_express.jpg'},
+    {cat: 'bus', model: "Expresní microbus", price: 5500000, spd: 1.1, capacity: 32, luxury: 2, img: 'bus_micro.jpg'},
     {cat: 'bus', model: "Dálkový autobus", price: 7500000, spd: 1.2, capacity: 55, luxury: 3, img: 'bus_coach.jpg'},
     {cat: 'bus', model: "Kloubový autobus (Patrový)", price: 10000000, spd: 1.15, capacity: 70, luxury: 4, img: 'bus_double.jpg'},
-    {cat: 'bus', model: "Luxusní zájezdový autobus", price: 12000000, spd: 1.3, capacity: 40, luxury: 5, img: 'bus_luxury.jpg'},
-    {cat: 'bus', model: "Super Luxusní Autobus", price: 20000000, spd: 1.5, capacity: 35, luxury: 7, img: 'bus_superlux.jpg'}
+    {cat: 'bus', model: "Luxusní zájezdový autobus", price: 12000000, spd: 1.3, capacity: 40, luxury: 5, img: 'bus_coach.jpg'},
+    {cat: 'bus', model: "Super Luxusní Autobus", price: 20000000, spd: 1.5, capacity: 35, luxury: 7, img: 'bus_double.jpg'}
 ];
 
 const BUS_ROUTES = [
@@ -497,7 +504,7 @@ const defaultState = {
     ipo: { active: false, sharesOwned: 100 },
     // NOVÁ AUTOMYČKA
     carwash: { level: 1, autoWashStaff: false, incomeMultiplier: 1.0, waxActivated: false, waxUntil: 0, publicAccess: false, recycleWater: false },
-    trailers: [], machines: [], offers: [], tempOfferIdx: null, garageCapacity: 5, hq: {garage: 0, office: 0, workshop: 0, logistics_center: 0, fuel_depot: 0, relax_zone: 0, port_hub: 0, airport_hangar: 0, bus_terminal: 0},
+    trailers: [], machines: [], offers: [], tempOfferIdx: null, garageCapacity: 5, hqGarageCounted: true, hq: {garage: 0, office: 0, workshop: 0, logistics_center: 0, fuel_depot: 0, relax_zone: 0, port_hub: 0, airport_hangar: 0, bus_terminal: 0},
     competitors: { fastex: {power: 1.2, reputation: 80, boughtOut: false}, greenroad: {power: .9, reputation: 60, boughtOut: false}, atlas: {power: 1.1, reputation: 90, boughtOut: false}, premium: {power: 1.3, reputation: 120, boughtOut: false}, jirstan: {power: 5.0, reputation: 150, boughtOut: false} },
     activeChallenges: [], 
     stats: {totalEarned: 0, totalSpent: 0, deliveries: 0, distance: 0, fuelUsed: 0, loansTaken: 0, routes: {}, events: 0, trainings: 0, contractsDone: 0, maxMoney: 0, nightDeliveries: 0, challengesWon: 0}, 

@@ -13,9 +13,9 @@ Doporučuju nejdřív opravit pravidla, potom přidat nové mechaniky a nakonec 
 
 ## Pořadí prací
 
-Každý krok je samostatný commit a hra po něm zůstane hratelná. Staré uložené hry `v65` se dál načtou.
+Každý krok je samostatný commit a hra po něm zůstane hratelná. Uložené hry z `v66` se dál načtou. Hry z `v65` se nepřenášejí, protože jsou v nich původní jména.
 
-### Krok 1: opravy
+### Krok 1: opravy (hotovo ve `v66`)
 Osm vážných chyb z revize, šest peněžních triků a chybějící obrázky.
 Hotovo, když: každá chyba má automatický test, který před opravou selže a po ní projde.
 
@@ -24,9 +24,9 @@ Každé vylepšení začne dělat to, co slibuje. Rychlost se projeví, i když 
 
 ### Krok 3: vyvážení
 - reputace klesá jen při zpoždění nebo stížnosti, ne každý den o 3
-- spoření má vždy nižší úrok než kontokorent
+- spoření má vždy nižší úrok než kontokorent (na půjčených penězích už se ve `v66` vydělat nedá)
+- vstup na burzu podle skutečné hodnoty firmy, dnes vždy 250 milionů
 - ceny komodit se vracejí k průměru a každé město má vlastní
-- cena ojetého vozu podle stáří, stavu a nájezdu
 - aktivní hráč má po 30 dnech 3–5 vozů, pasivní nezkrachuje
 
 ### Krok 4: tři úkoly ze zadání
@@ -68,5 +68,6 @@ Mapa bez internetu bude vlastní kreslená jako v ukázce, protože mapové podk
 
 ## Co je potřeba od tebe
 
-- 12 šablon podle [PODKLADY_PROMPTY.md](PODKLADY_PROMPTY.md).
-- Rozhodnutí, jestli má další vývoj běžet ve `v66/` (doporučuju) a `v65/` zůstat jako záloha.
+- 12 šablon podle [PODKLADY_PROMPTY.md](PODKLADY_PROMPTY.md), odložené na později. Kroky 2 až 4 na nich nestojí.
+
+Další vývoj běží ve `v66/`, `v65/` zůstává jako nedotčená záloha.

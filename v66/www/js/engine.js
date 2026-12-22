@@ -259,19 +259,19 @@ function processMovement(v, type, w, absTime) {
         const cleanliness = (typeof v.cleanliness === 'number' && !isNaN(v.cleanliness)) ? v.cleanliness : 100;
         if (cleanliness < 50) {
             fuelRate *= 1.15;
-            d.morale = Math.max(0, (Number(d.morale) || 100) - 0.05);
+            d.morale = Math.max(0, numOr(d.morale, 100) - 0.05);
         }
         
         if (v.partQuality === 'cheap') {
             fuelRate *= 1.25;
             condRate *= 1.5;
             wearRate = 0.10;
-            d.morale = Math.max(0, (Number(d.morale) || 100) - 0.05);
+            d.morale = Math.max(0, numOr(d.morale, 100) - 0.05);
         } else if (v.partQuality === 'premium') {
             fuelRate *= 0.90;
             condRate *= 0.70;
             wearRate = 0.035;
-            d.morale = Math.min(100, (Number(d.morale) || 100) + 0.02);
+            d.morale = Math.min(100, numOr(d.morale, 100) + 0.02);
         }
 
         // Spotřeba energie řidiče: 100 energie = ~540 minut (9 hodin jízdy)
@@ -284,7 +284,7 @@ function processMovement(v, type, w, absTime) {
         if (state.hq && state.hq.relax_zone > 0) _eLoss *= (1 - (state.hq.relax_zone * 0.05));
         if (state.factions && state.factions.fresh >= 250) _eLoss *= 0.9;
         
-        d.energy = Math.max(0, (Number(d.energy) || 100) - _eLoss);
+        d.energy = Math.max(0, numOr(d.energy, 100) - _eLoss);
         
         if (d.energy <= 0) {
             d.energy = 0;
@@ -340,8 +340,8 @@ function processMovement(v, type, w, absTime) {
 
     let currentProgress = (typeof v.progress === 'number' && !isNaN(v.progress)) ? v.progress : 0;
     v.progress = Math.min(100, Math.max(0, currentProgress + progressGain)); 
-    v.fuel = Math.max(0, (Number(v.fuel) || 100) - (fuelRate * (kmPerMinute / 1.3333333333333333))); 
-    v.cond = Math.max(0, (Number(v.cond) || 100) - condRate); 
+    v.fuel = Math.max(0, numOr(v.fuel, 100) - (fuelRate * (kmPerMinute / 1.3333333333333333))); 
+    v.cond = Math.max(0, numOr(v.cond, 100) - condRate); 
     v.wear = Math.min(100, (Number(v.wear) || 0) + (wearRate * (kmPerMinute / 1.3333333333333333)));
     state.stats.fuelUsed = (Number(state.stats.fuelUsed) || 0) + fuelRate;
     
@@ -379,6 +379,9 @@ function processMovement(v, type, w, absTime) {
 }
 
 function completeJob(v, type) {
+    if (!v.job) return;
+    // Loď, která už čeká na rozhodnutí o nákladu, se podruhé nezapočítává
+    if (type === 'ship' && v.awaitingUnload && !window.__IS_SIMULATION__) return;
     let pay = v.job.pay || 0;
     
     if (v.job.isCustomCommodity) {
@@ -447,7 +450,7 @@ function completeJob(v, type) {
 
     state.reputation = Math.min(200, state.reputation + ((type === 'plane' || type === 'ship') ? 0.5 : 0.2));
 
-    if (v.cleanliness && v.cleanliness < 50) {
+    if (numOr(v.cleanliness, 100) < 50) {
         let cleanDiff = 50 - v.cleanliness;
         let penaltyPercent = Math.floor(cleanDiff / 10) * 10;
         pay = Math.floor(pay * (1 - (penaltyPercent / 100)));
@@ -485,20 +488,14 @@ function completeJob(v, type) {
             return;
         }
 
-        if (v.awaitingUnload) return;
         v.awaitingUnload = true;
-
-        showModal(`
-            <h2>🚢 Loď ${v.model} dorazila do přístavu</h2>
-            <p>Cílový přístav: <b>${v.job.dest}</b></p>
-            <p>Náklad: <b>${cargoName}</b></p>
-            <p>Odměna za okamžitý prodej: <b style="color:var(--green)">${pay.toLocaleString()} Kč</b></p>
-            <p><i>Pokud uložíte do skladu, můžete ho později rozvést do sítě motorestů a čerpaček pro synergický bonus.</i></p>
-            <div style="display:flex; gap:10px; margin-top:20px;">
-                <button class="btn btn-green" onclick="sellShipCargo('${v.id}', ${pay})">💰 PRODAT IHNED</button>
-                <button class="btn btn-blue" onclick="storeShipCargo('${v.id}', '${cargoType}', '${cargoName}', ${pay})">📦 ULOŽIT DO SKLADU</button>
-            </div>
-        `);
+        v.unloadOffer = { pay: pay, cargoType: cargoType, cargoName: cargoName, since: state.day * 1440 + state.hour * 60 + state.minute };
+        notify("ZÁMOŘÍ", `Loď ${v.model} čeká v přístavu ${v.job.dest} na vyložení. Najdeš ji v záložce Zámoří.`, "info");
+        renderOverseas();
+        saveGame();
+        // Otevřené okno (událost, jiná loď) nepřepisovat, loď počká
+        const overlay = document.getElementById('modal-overlay');
+        if (!overlay || getComputedStyle(overlay).display === 'none') showShipUnloadModal(v.id);
         return;
     }
 
@@ -561,9 +558,48 @@ function completeJob(v, type) {
     }
 }
 
+const SHIP_UNLOAD_HOURS = 6; // po kolika herních hodinách se náklad prodá sám
+
+// Nabídka na vyložení je uložená u lodi, takže přežije zavření okna i načtení hry.
+function getShipOffer(v) {
+    if (!v.unloadOffer) {
+        const cargoType = (v.job && v.job.cargoType) || 'sea';
+        const items = (typeof CARGO_TYPES !== 'undefined' && CARGO_TYPES[cargoType]) ? CARGO_TYPES[cargoType] : ['Kontejnerový náklad'];
+        v.unloadOffer = { pay: Math.floor((v.job && v.job.pay) || 0), cargoType: cargoType, cargoName: items[0], since: state.day * 1440 + state.hour * 60 + state.minute };
+    }
+    return v.unloadOffer;
+}
+
+function getShipHoursLeft(v, absTime) {
+    const now = absTime !== undefined ? absTime : state.day * 1440 + state.hour * 60 + state.minute;
+    return Math.max(0, Math.ceil((getShipOffer(v).since + SHIP_UNLOAD_HOURS * 60 - now) / 60));
+}
+
+function showShipUnloadModal(vid) {
+    const v = state.ships.find(s => String(s.id) === String(vid));
+    if (!v || !v.job || !v.awaitingUnload) return;
+    const offer = getShipOffer(v);
+    showModal(`
+        <h2>🚢 Loď ${v.model} dorazila do přístavu</h2>
+        <p>Cílový přístav: <b>${v.job.dest}</b></p>
+        <p>Náklad: <b>${offer.cargoName}</b></p>
+        <p>Odměna za okamžitý prodej: <b style="color:var(--green)">${offer.pay.toLocaleString()} Kč</b></p>
+        <p><i>Uložený náklad můžeš do 7 dní rozvézt do vlastní sítě čerpaček s motorestem (+30 % příjem ze zakázek na 2 dny), nebo ho později prodat se srážkou.</i></p>
+        <p style="font-size:12px; color:var(--text-muted)">Když se nerozhodneš, náklad se za ${getShipHoursLeft(v)} h prodá sám.</p>
+        <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap">
+            <button class="btn btn-green" onclick="sellShipCargo('${v.id}', ${offer.pay})">💰 PRODAT IHNED</button>
+            <button class="btn btn-blue" onclick="storeShipCargo('${v.id}')">📦 ULOŽIT DO SKLADU</button>
+            <button class="btn btn-dark" onclick="closeModal()">ROZHODNU SE POZDĚJI</button>
+        </div>
+    `);
+}
+
 function sellShipCargo(vid, pay) {
-    const v = state.ships.find(s => s.id == vid);
-    if (!v) return;
+    const v = state.ships.find(s => String(s.id) === String(vid));
+    if (!v || !v.job) return;
+    if (!v.awaitingUnload && !(v.progress >= 100)) return; // náklad už je prodaný (dvojklik)
+    if (v.unloadOffer) pay = v.unloadOffer.pay;
+    pay = Math.max(0, Math.floor(Number(pay) || 0));
     
     addMoney(pay);
     if (typeof playCashSound === 'function') playCashSound();
@@ -582,13 +618,19 @@ function sellShipCargo(vid, pay) {
     
     // Pokračovat v dokončení jobu
     finishShipJob(v);
-    closeModal();
+    if (!window.__IS_SIMULATION__) {
+        closeModal();
+        renderOverseas();
+        saveGame();
+    }
     notify("PRODEJ NÁKLADU", `Náklad z lodi ${v.model} prodán za ${pay.toLocaleString()} Kč.`, "success");
 }
 
 function storeShipCargo(vid, cargoType, cargoName, pay) {
-    const v = state.ships.find(s => s.id == vid);
-    if (!v) return;
+    const v = state.ships.find(s => String(s.id) === String(vid));
+    if (!v || !v.job || !v.awaitingUnload) return;
+    const offer = getShipOffer(v);
+    cargoType = offer.cargoType; cargoName = offer.cargoName; pay = offer.pay;
     
     // Uložit do skladu
     if (!state.warehouse.shipCargo) state.warehouse.shipCargo = [];
@@ -604,14 +646,18 @@ function storeShipCargo(vid, cargoType, cargoName, pay) {
     closeModal();
     notify("ULOŽENÍ NÁKLADU", `Náklad z lodi ${v.model} uložen do skladu.`, "info");
     renderWarehouse(); // Aktualizovat zobrazení skladu
+    renderOverseas();
+    saveGame();
 }
 
 function finishShipJob(v) {
     v.awaitingUnload = false;
+    delete v.unloadOffer;
+    if (!v.job) return;
     v.loc = v.job.dest;
     
     if (v.job.factionId && !v.job.isBlackMarket) {
-        state.factions[v.job.factionId] += Math.floor(Math.random() * 5) + 5;
+        state.factions[v.job.factionId] = (state.factions[v.job.factionId] || 0) + Math.floor(Math.random() * 5) + 5;
         if(state.factions[v.job.factionId] > 1000) state.factions[v.job.factionId] = 1000;
         renderFactions();
     }
@@ -728,6 +774,17 @@ function tick() {
     // Lodě
     state.ships.forEach(s => {
         if(!s.job) return;
+        if (s.awaitingUnload) {
+            // Loď kotví: nejede, nespotřebovává palivo a po několika hodinách prodá náklad sama
+            if (getShipHoursLeft(s, absTime) <= 0) {
+                const modalOpen = document.getElementById('modal-overlay')?.style.display === 'flex';
+                const isMine = modalOpen && document.getElementById('modal-content')?.innerHTML.includes(`sellShipCargo('${s.id}'`);
+                const keepModal = modalOpen && !isMine;
+                sellShipCargo(s.id, getShipOffer(s).pay);
+                if (keepModal) document.getElementById('modal-overlay').style.display = 'flex';
+            }
+            return;
+        }
         if(processMovement(s, 'ship', w, absTime)) {
             mapUpdate = true;
             if(s.progress >= 100) completeJob(s, 'ship');

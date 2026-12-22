@@ -72,6 +72,29 @@ function generateBazaarMarket() {
     renderBazaar();
 }
 
+// Hodnota auta v bazaru. Stejný výpočet používá rychlý prodej, nabídky zákazníků i testovací jízda.
+function getBazaarCarValue(car) {
+    const base = car.basePrice || car.buyPrice || 10000;
+    let k = 0.25 + (numOr(car.condition, 50) / 100) * 0.55 + (numOr(car.cleanliness, 50) / 100) * 0.06;
+    if (car.partQuality === 'cheap') k *= 0.80;   // Penalizace za nekvalitní díly
+    if (car.partQuality === 'premium') k *= 1.08; // Prémiový bonus
+    if (car.mods && car.mods.includes('PRÉMIOVÝ LAK')) k *= 1.05;
+    if (car.mods && car.mods.includes('ALU KOLA')) k *= 1.04;
+    return Math.floor(base * k);
+}
+
+// Auto, které jsi od koupě neopravil, se neprodá dráž, než za kolik jsi ho koupil.
+function capUnimprovedPrice(car, price) {
+    if (car.boughtCondition === undefined || !car.buyPrice) return price;
+    if (numOr(car.condition, 0) > car.boughtCondition) return price;
+    return Math.min(price, Math.floor(car.buyPrice * 0.95));
+}
+
+function getBazaarSellPrice(car) {
+    if (car.isVeteran && car.condition >= 100) return Math.floor(car.basePrice * 1.75); // Veterán max 1.75x
+    return capUnimprovedPrice(car, getBazaarCarValue(car));
+}
+
 function buyBazaarCar(idx) {
     let car = state.bazaarMarket[idx];
     if (!car) { notify('CHYBA', 'Neplatné auto k zakoupení.', 'danger'); return; }
@@ -86,7 +109,7 @@ function buyBazaarCar(idx) {
         ? `v lepším stavu (+${difference}%) než se zdálo!` 
         : (difference < 0 ? `v horším stavu (${difference}%) kvůli skryté vadě!` : `přesně v očekávaném stavu (${actual}%).`);
 
-    state.bazaarInventory.push({ ...car, mods: [], isListed: false, offers: [] });
+    state.bazaarInventory.push({ ...car, boughtCondition: car.condition, mods: [], isListed: false, offers: [] });
     state.bazaarMarket.splice(idx, 1);
 
     notify('KOUPI OJETINY', `Koupili jste ${car.model}. Po důkladné prohlídce na zvedáku je auto ${diffText}`, difference >= 0 ? 'success' : 'warning');
@@ -229,8 +252,9 @@ function transferBazaarCarToFleet(idx) {
         spd: car.spd || base.spd || 1.0,
         upgrades: car.mods || [],
         trailer: null,
-        cleanliness: car.cleanliness || 100,
-        partQuality: car.partQuality || 'standard'
+        cleanliness: numOr(car.cleanliness, 100),
+        partQuality: car.partQuality || 'standard',
+        buyPrice: car.buyPrice
     });
     
     state.bazaarInventory.splice(idx, 1);
@@ -272,7 +296,7 @@ function sellBazaarCar(idx) {
     let car = state.bazaarInventory[idx];
     if (!car) { notify('CHYBA', 'Auto nenalezeno v inventáři.', 'warning'); return; }
     if (car.isVeteran && car.condition >= 100) {
-        let sellPrice = Math.floor(car.basePrice * 1.75); // Veterán max 1.75x
+        let sellPrice = getBazaarSellPrice(car);
         addMoney(sellPrice);
         checkBazaarSalePR(car);
         state.bazaarInventory.splice(idx, 1);
@@ -281,15 +305,8 @@ function sellBazaarCar(idx) {
         saveGame(); renderBazaar(); updateUI(); return;
     }
     
-    let base = car.basePrice || car.buyPrice || 10000;
-    // Vyvážený výpočet prodejní ceny: Maximální marže 10 - 20 %
-    let multiplier = 0.70 + ((car.condition || 50) / 100) * 0.30 + ((car.cleanliness || 50) / 100) * 0.08;
-    if (car.partQuality === 'cheap') multiplier *= 0.80; // Penalizace za nekvalitní díly
-    if (car.partQuality === 'premium') multiplier *= 1.08; // Prémiový bonus
-    if (car.mods && car.mods.includes('PRÉMIOVÝ LAK')) multiplier *= 1.05;
-    if (car.mods && car.mods.includes('ALU KOLA')) multiplier *= 1.04;
-    
-    let sellPrice = Math.floor(base * multiplier);
+    // Rychlý prodej je jistý, zákazníci z nabídek obvykle dají víc
+    let sellPrice = getBazaarSellPrice(car);
     addMoney(sellPrice);
     checkBazaarSalePR(car);
     state.bazaarInventory.splice(idx, 1);
@@ -321,15 +338,15 @@ function testDriveBazaarCar(idx) {
     car.testDriveUsed = true;
     if (Math.random() < 0.8) {
         let bestOffer = (car.offers || []).reduce((acc, o) => o.amount > (acc?.amount||0) ? o : acc, null);
-        let offerPrice = bestOffer ? bestOffer.amount : Math.floor((car.basePrice || car.buyPrice || 10000) * 1.05);
-        let finalPrice = Math.floor(offerPrice * 1.10);
+        let offerPrice = bestOffer ? bestOffer.amount : getBazaarCarValue(car);
+        let finalPrice = capUnimprovedPrice(car, Math.floor(offerPrice * 1.10));
         addMoney(finalPrice);
         state.bazaarInventory.splice(idx, 1);
         notify('TESTOVACÍ JÍZDA', `${car.model} byl prodán po testovací jízdě za ${finalPrice.toLocaleString()} Kč!`, 'success');
         pushToTicker(`<b>AUTOBAZAR:</b> Testovací jízda měla úspěch. ${car.model} prodán.`, 'success');
     } else {
         car.offers = [];
-        car.condition = Math.max(0, (car.condition || 100) - 15);
+        car.condition = Math.max(0, numOr(car.condition, 100) - 15);
         notify('TESTOVACÍ JÍZDA', `Zákazník odřel auto. Kondice -15%, nabídky odstraněny.`, 'warning');
     }
     saveGame();
@@ -344,11 +361,8 @@ function generateBazaarOffers() {
         let offerCount = Math.floor(Math.random() * 3); // 0-2
         car.offers = [];
         for (let i = 0; i < offerCount; i++) {
-            let qualityMod = car.partQuality === 'cheap' ? 0.80 : (car.partQuality === 'premium' ? 1.08 : 1.0);
-            let conditionMod = 0.70 + ((car.condition || 50) / 100) * 0.30 + ((car.cleanliness || 50) / 100) * 0.08;
-            let randomNoise = 0.95 + (Math.random() * 0.15); // 0.95 až 1.10
-            let base = car.basePrice || car.buyPrice || 10000;
-            let amount = Math.floor(base * conditionMod * qualityMod * randomNoise);
+            let randomNoise = 1.00 + (Math.random() * 0.20); // zákazník dá o 0 až 20 % víc než rychlý prodej
+            let amount = capUnimprovedPrice(car, Math.floor(getBazaarCarValue(car) * randomNoise));
             car.offers.push({ id: `${car.id}_${i}_${Math.floor(Math.random()*10000)}`, name: `Zákazník ${NAMES_F[Math.floor(Math.random()*NAMES_F.length)]}`, amount: amount });
         }
     });

@@ -80,8 +80,8 @@ function renderHR() {
     updateAstraUI();
     const el = document.getElementById('hr-grid'); if(!el) return;
     el.innerHTML = state.drivers.map(d => {
-        let energyVal = Math.floor(d.energy || 100);
-        let moraleVal = Math.floor(d.morale || 100);
+        let energyVal = Math.floor(numOr(d.energy, 100));
+        let moraleVal = Math.floor(numOr(d.morale, 100));
         let traitObj = (typeof TRAITS !== 'undefined' ? TRAITS.find(t => t.id === d.trait) : null) || { n: 'Radimrdní' };
         
         let driverImg = d.img || (d.gender === 'f' ? 'cfo.jpg' : (d.trait === 'racer' ? 'ceo.jpg' : (d.trait === 'iron' ? 'coo.jpg' : 'staff_dispatcher.jpg')));
@@ -331,7 +331,7 @@ function boostMorale(cost, amount) {
     if (state.money >= cost) {
         addMoney(-cost);
         state.drivers.forEach(d => {
-            d.morale = Math.min(100, (d.morale || 100) + amount);
+            d.morale = Math.min(100, numOr(d.morale, 100) + amount);
         });
         notify("CENTRUM POHODY", `Morálka řidičů byla zvýšena o ${amount}%.`, "success");
         closeModal();

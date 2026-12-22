@@ -58,9 +58,48 @@ function deepMerge(target, source) {
     return target;
 }
 
-function loadGame() {
-    let s = localStorage.getItem("jirstan_v66_slot1") || localStorage.getItem("jirstan_v66_save");
+const LAST_SLOT_KEY = 'jirstan_v66_last_slot';
+
+// Pozice, ve které se hrálo naposledy (výchozí je 1).
+function getLastSlot() {
+    try {
+        const n = parseInt(localStorage.getItem(LAST_SLOT_KEY), 10);
+        if (n >= 1 && n <= 3) return n;
+    } catch(e) {}
+    return 1;
+}
+
+function readSlot(slot) {
+    let s = localStorage.getItem(`jirstan_v66_slot${slot}`);
+    if (!s && Number(slot) === 1) s = localStorage.getItem("jirstan_v66_save");
+    return s;
+}
+
+// Doplní fondy a akcie, které v uložené (nebo nové) hře chybí.
+function ensureMarkets() {
+    state.market = state.market || {};
+    state.investments = state.investments || {};
+    Object.keys(MARKET_DB).forEach(id => {
+        if (!state.market[id]) {
+            state.market[id] = { price: MARKET_DB[id].base, history: [MARKET_DB[id].base] };
+        }
+        if (state.investments[id] === undefined) {
+            state.investments[id] = 0;
+        }
+    });
+}
+
+// Bez parametru načte naposledy hranou pozici, s parametrem přesně tu zvolenou.
+// Vrací true, když se uložená hra opravdu načetla.
+function loadGame(slot) {
+    let useSlot = Number(slot) || getLastSlot();
+    let s = readSlot(useSlot);
+    if (!s && !slot && useSlot !== 1) {
+        useSlot = 1;
+        s = readSlot(1);
+    }
     if (!s) {
+        ensureMarkets();
         if (!state.financeHistory) {
             state.financeHistory = {
                 money: [state.money],
@@ -76,8 +115,9 @@ function loadGame() {
                 day: [state.day]
             };
         }
-        return;
+        return false;
     }
+    const rawSave = s;
     let ld;
     try {
         // Sanitize mojibake patterns from old browser saves using pure ASCII escape sequences
@@ -92,7 +132,7 @@ function loadGame() {
              .replace(/ZAM\u00C4\u013A\u0161ENO|ZAM\u00C4\u015AENO|ZAM\u010CENO/g, "ZAM\u010CENO")
              .replace(/ODEM\u00C4\u013A\u0161ENO|ODEM\u00C4\u015AENO|ODEM\u010CENO/g, "ODEM\u010CENO");
         ld = JSON.parse(s);
-        if (!ld || !ld.version) { localStorage.clear(); state = JSON.parse(JSON.stringify(defaultState)); return; }
+        if (!ld || !ld.version) throw new Error(`Pozice ${useSlot} neobsahuje platnou uloženou hru.`);
         
         if(ld.investments && typeof ld.investments.conservative === 'number' && !ld.market) {
             ld.market = JSON.parse(JSON.stringify(defaultState.market));
@@ -104,12 +144,21 @@ function loadGame() {
         state = JSON.parse(JSON.stringify(defaultState));
         deepMerge(state, ld);
         state.version = "V4.0";
+        state.currentSaveSlot = useSlot;
         window.gameState = state;
         window.state = state;
     } catch(e) {
+        // Vadnou pozici jen odložíme stranou, ostatní uložené hry zůstanou netknuté.
         console.error("Chyba načítání:", e);
-        return;
+        try { localStorage.setItem(`jirstan_v66_vadna_pozice${useSlot}`, rawSave); } catch(e2) {}
+        if (!slot) { state.currentSaveSlot = useSlot; ensureMarkets(); }
+        return false;
     }
+    // Úrovně garáže v sídle dřív nepřidávaly slíbená místa. Zaplacené úrovně se započítají, a to jen jednou.
+    if (!ld.hqGarageCounted) {
+        state.garageCapacity = numOr(state.garageCapacity, 5) + (state.hq.garage || 0) * 2;
+    }
+    state.hqGarageCounted = true;
     state.trailers = state.trailers || []; state.machines = state.machines || [];
     
     // Zajištění startovní licence pro řidiče #1 (Early game fix)
@@ -120,16 +169,7 @@ function loadGame() {
     }
     
     if (state.bankDeposit === undefined) state.bankDeposit = 0;
-    state.market = state.market || {};
-    state.investments = state.investments || {};
-    Object.keys(MARKET_DB).forEach(id => {
-        if (!state.market[id]) {
-            state.market[id] = { price: MARKET_DB[id].base, history: [MARKET_DB[id].base] };
-        }
-        if (state.investments[id] === undefined) {
-            state.investments[id] = 0;
-        }
-    });
+    ensureMarkets();
     if (!state.competitors) {
         state.competitors = JSON.parse(JSON.stringify(defaultState.competitors));
     } else {
@@ -232,6 +272,7 @@ function loadGame() {
         if (s.isBroken === undefined) s.isBroken = false;
         if (s.progress === undefined || isNaN(s.progress)) s.progress = 0;
         if (!s.loc) s.loc = 'Hamburk';
+        if (!s.job) { s.awaitingUnload = false; delete s.unloadOffer; }
         if (s.job && (!s.job.dest || isNaN(s.job.pay))) {
             if (!s.job.dest) s.job.dest = 'New York';
             if (isNaN(s.job.pay)) s.job.pay = 500000;
@@ -305,11 +346,14 @@ function loadGame() {
     state.jirstanPressure = state.jirstanPressure || { eventType: null, daysLeft: 0, targetCity: null, originalFuelPrice: null };
     state.loans = state.loans || { overdraft: 0, dev: [], shark: null };
     state.marketingCampaigns = state.marketingCampaigns || { paper: 0, radio: 0, tv: 0 };
+    try { localStorage.setItem(LAST_SLOT_KEY, String(useSlot)); } catch(e) {}
+    return true;
 }
 function saveGame() { 
     if (window.__IS_SIMULATION__) return;
     try {
         localStorage.setItem(`jirstan_v66_slot${state.currentSaveSlot}`, JSON.stringify(state)); 
+        localStorage.setItem(LAST_SLOT_KEY, String(state.currentSaveSlot));
     } catch(e) {} 
     
     let sb = window.supabaseClient || window.supabase;

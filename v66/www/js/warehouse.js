@@ -229,18 +229,21 @@ function renderWarehouse() {
             supplyEl.innerHTML = shipCargo.map((cargo, idx) => {
                 const daysStored = state.day - cargo.storedDay;
                 const isExpired = daysStored > 7;
-                const canDistribute = !isExpired && (state.warehouse.stock.motorest || 0) > 0 && (state.warehouse.stock.gas || 0) > 0;
+                const hasStations = !!state.gasNetwork && state.gasNetwork.level > 0;
+                const hasDiner = !!state.gasNetwork && !!state.gasNetwork.hasDiner;
+                const canDistribute = !isExpired && hasStations && hasDiner;
                 return `
                 <div class="card" style="margin-bottom:10px; border-left:4px solid ${isExpired ? 'var(--red)' : 'var(--blue)'}">
                     <div class="card-body">
                         <h4 style="margin:0;color:${isExpired ? 'var(--red)' : 'var(--blue)'}">📦 ${cargo.name}</h4>
                         <p style="font-size:12px; color:var(--text-muted); margin:8px 0">Hodnota: ${cargo.value.toLocaleString()} Kč | Uloženo: ${daysStored} dní</p>
                         <p style="font-size:12px; color:${canDistribute ? 'var(--green)' : 'var(--red)'}">
-                            Motorest: ${state.warehouse.stock.motorest || 0} | Čerpačky: ${state.warehouse.stock.gas || 0}
+                            Vlastní čerpačky: ${hasStations ? '✅' : '❌'} | Motorest: ${hasDiner ? '✅' : '❌'}
                         </p>
                         <button class="btn ${canDistribute ? 'btn-blue' : 'btn-disabled'} btn-sm" ${canDistribute ? `onclick="distributeCargo(${idx})"` : 'disabled'}>
-                            ${isExpired ? 'ZKAŽENO' : canDistribute ? 'ROZVÉST DO SÍTĚ (+30% příjem 48h)' : 'Potřeba motorest/čerpačky'}
+                            ${isExpired ? 'ZKAŽENO' : canDistribute ? 'ROZVÉST DO SÍTĚ (+30% příjem 48h)' : 'K rozvozu chybí vlastní čerpačky s motorestem'}
                         </button>
+                        <button class="btn btn-green btn-sm" onclick="sellStoredCargo(${idx})">💰 PRODAT (${getStoredCargoPrice(cargo).toLocaleString()} Kč)</button>
                     </div>
                 </div>`;
             }).join('');
@@ -430,6 +433,25 @@ function fulfillB2BContract(idx) {
     renderAll();
 }
 
+// Prodej uloženého nákladu: čerstvý za 85 % hodnoty, po 7 dnech už jen za 20 %
+function getStoredCargoPrice(cargo) {
+    const isExpired = state.day - cargo.storedDay > 7;
+    return Math.floor((cargo.value || 0) * (isExpired ? 0.20 : 0.85));
+}
+
+function sellStoredCargo(idx) {
+    const shipCargo = state.warehouse.shipCargo || [];
+    const cargo = shipCargo[idx];
+    if (!cargo) return;
+    const price = getStoredCargoPrice(cargo);
+    shipCargo.splice(idx, 1);
+    addMoney(price);
+    state.stats.totalEarned += price;
+    notify('SKLAD', `Náklad ${cargo.name} prodán ze skladu za ${price.toLocaleString()} Kč.`, 'success');
+    renderWarehouse();
+    saveGame();
+}
+
 // INTERMODALNÍ SYNERGIE: Rozvody nákladu z lodí do sítě motorest/čerpaček
 function distributeCargo(idx) {
     const shipCargo = state.warehouse.shipCargo || [];
@@ -439,13 +461,10 @@ function distributeCargo(idx) {
     const daysStored = state.day - cargo.storedDay;
     if (daysStored > 7) return notify('ZÁSOBOVÁNÍ', 'Náklad se zkazil.', 'danger');
     
-    // Spotřebovat 1 motorest a 1 čerpačku
-    if ((state.warehouse.stock.motorest || 0) < 1 || (state.warehouse.stock.gas || 0) < 1) {
-        return notify('ZÁSOBOVÁNÍ', 'Potřebuješ motorest a čerpačku pro rozvody.', 'warning');
+    // K rozvozu je potřeba vlastní síť čerpaček s motorestem (kupuje se v záložce Benzínky)
+    if (!state.gasNetwork || !(state.gasNetwork.level > 0) || !state.gasNetwork.hasDiner) {
+        return notify('ZÁSOBOVÁNÍ', 'K rozvozu potřebuješ vlastní čerpačky s motorestem.', 'warning');
     }
-    
-    state.warehouse.stock.motorest -= 1;
-    state.warehouse.stock.gas -= 1;
     
     // Přidat synergický bonus na 48 hodin
     state.synergyBonus = {

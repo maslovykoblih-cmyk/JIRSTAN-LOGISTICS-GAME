@@ -42,7 +42,7 @@
     <div class="brand-title">
       <span class="brand-name">JIRSTAN</span>
       <span class="brand-light">LOGISTICS</span>
-      <span class="brand-badge">OS v65</span>
+      <span class="brand-badge">OS v66</span>
     </div>
   </div>
   
@@ -807,7 +807,7 @@
         <!-- Savings -->
         <div class="card" style="padding:25px; grid-column:span 2; border-top:4px solid var(--green)">
           <h3 style="color:var(--green); margin-top:0">💰 SPOŘICÍ ÚČET (1.5% denně)</h3>
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px">Ulož si volné peníze na termínovaný účet. Peníze se každý den pasivně zhodnocují úrokem a můžeš je kdykoliv bez poplatku vybrat.</p>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px">Ulož si volné peníze na termínovaný účet. Peníze se každý den pasivně zhodnocují úrokem a můžeš je kdykoliv bez poplatku vybrat. Úrok nesou jen vlastní peníze: výše tvých dluhů se od vkladů odečítá.</p>
           <div style="font-size:36px; font-weight:bold; margin-bottom:20px; font-family:'Rajdhani'; color:white; text-shadow:0 0 15px rgba(255,255,255,0.2)"><span id="bank-deposit-val">0</span> <span style="font-size:18px; color:var(--text-muted)">Kč</span></div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
             <button class="btn btn-green" onclick="depositMoney(100000)">VLOŽIT 100k</button>
@@ -820,13 +820,13 @@
         <!-- TERMÍNOVANÉ VKLADY (NOVÉ) -->
         <div class="card" style="padding:25px; grid-column:span 2; border-top:4px solid var(--teal)">
           <h3 style="color:var(--teal); margin-top:0">🔒 TERMÍNOVANÉ VKLADY</h3>
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px">Ulož hotovost na fixní dobu s garantovaným úrokem. Během této doby peníze nelze vybrat.</p>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px">Ulož hotovost na fixní dobu s vyšším úrokem (z vlastních, ne půjčených peněz). Během této doby peníze nelze vybrat.</p>
           <div style="display:flex; gap:10px; margin-bottom:15px;">
               <input type="number" id="term-amount" placeholder="Částka (Kč)" class="input-dark" style="flex:1">
               <select id="term-days" class="input-dark" style="width:140px;">
-                  <option value="3">3 dny (+3%)</option>
-                  <option value="7">7 dní (+10%)</option>
-                  <option value="14">14 dní (+25%)</option>
+                  <option value="3">3 dny (+1,5 %)</option>
+                  <option value="7">7 dní (+4 %)</option>
+                  <option value="14">14 dní (+10 %)</option>
               </select>
               <button class="btn btn-teal" onclick="createTermDeposit()">ULOŽIT</button>
           </div>
@@ -930,7 +930,7 @@
       <span class="livefeed-title">LIVE FEED</span>
     </div>
     <div class="livefeed-container" id="ticker-track">
-      <div class="ticker-item info"><span class="ticker-time">[START]</span> <span class="ticker-text">🌐 JIRSTAN OS V65 ONLINE — Systém připraven k provozu.</span></div>
+      <div class="ticker-item info"><span class="ticker-time">[START]</span> <span class="ticker-text">🌐 JIRSTAN OS V66 ONLINE — Systém připraven k provozu.</span></div>
       <div class="ticker-item success"><span class="ticker-time">[START]</span> <span class="ticker-text">✅ DISPEČINK: Satelitní sledování flotily aktivní.</span></div>
       <div class="ticker-item steel"><span class="ticker-time">[START]</span> <span class="ticker-text">📊 TRH: Ceny pohonných hmot a zakázek aktualizovány.</span></div>
     </div>

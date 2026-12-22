@@ -8,9 +8,16 @@ function renderHQ() {
 }
 
 function upgradeHQ(id, cost) {
+    const def = HQ_DB.find(h => h.id === id);
+    const lvl = state.hq[id] || 0;
+    if (def) {
+        if (lvl >= def.maxLvl) return notify("HQ", "Tahle budova už má nejvyšší úroveň.", "info");
+        cost = def.baseCost * (lvl + 1);
+    }
     if(state.money >= cost) {
         addMoney(-cost);
-        state.hq[id] = (state.hq[id] || 0) + 1;
+        state.hq[id] = lvl + 1;
+        if (id === 'garage') state.garageCapacity = numOr(state.garageCapacity, 5) + 2;
         notify("HQ", "Infrastruktura vylepšena!", "success");
         if (id === 'fuel_depot') updateFuelUI();
         renderHQ();
@@ -156,7 +163,7 @@ function renderTower() {
                 <div class="tower-card-stats">
                     <div style="display:flex; justify-content:space-between">
                         <span style="color:#94a3b8">Reputace firmy:</span>
-                        <b style="color:#ffc300">${Math.floor(state.reputation || 100)}% (Audit aktivní)</b>
+                        <b style="color:#ffc300">${Math.floor(numOr(state.reputation, 100))}%</b>
                     </div>
                     <div style="display:flex; justify-content:space-between">
                         <span style="color:#94a3b8">Bonus kanceláře:</span>
@@ -212,11 +219,11 @@ function renderTower() {
                 <div class="tower-card-stats">
                     <div style="display:flex; justify-content:space-between">
                         <span style="color:#94a3b8">Držený Bitcoin:</span>
-                        <b style="color:var(--gold)">${(state.investments?.crypto || 0).toLocaleString()} BTC</b>
+                        <b style="color:var(--gold)">${(state.investments?.bitcoin || 0).toLocaleString(undefined, {maximumFractionDigits: 4})} BTC</b>
                     </div>
                     <div style="display:flex; justify-content:space-between">
                         <span style="color:#94a3b8">JirstanCoin:</span>
-                        <b style="color:var(--cyan)">Plně zabezpečeno</b>
+                        <b style="color:var(--cyan)">${(state.investments?.crypto || 0).toLocaleString(undefined, {maximumFractionDigits: 2})} JC</b>
                     </div>
                 </div>
                 <button class="btn btn-sm btn-purple tower-card-btn">
@@ -1291,7 +1298,9 @@ function showTowerFloorModal(floorId) {
     
     let actionBtn = '';
     if (isUnlocked) {
-        if (state.tower.energy >= 10) {
+        if (isTowerFloorUsedToday(floor.id)) {
+            actionBtn = `<button class="btn btn-dark" disabled>✅ DNES VYUŽITO, ZNOVU ZÍTRA</button>`;
+        } else if (state.tower.energy >= 10) {
             switch(floor.id) {
                 case 2: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">⚡ AI OPTIMALIZACE (+${(50000 * lvl).toLocaleString()} Kč | 10 E)</button>`; break;
                 case 3: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🎓 INTENZIVNÍ ŠKOLENÍ (+${50 * lvl} XP řidičům | 10 E)</button>`; break;
@@ -1368,13 +1377,24 @@ function upgradeTowerFloor(floorId, cost) {
     }
 }
 
+function isTowerFloorUsedToday(floorId) {
+    return !!(state.tower && state.tower.usedDay && state.tower.usedDay[floorId] === state.day);
+}
+
 function useTowerFloor(floorId) {
     state.tower = state.tower || { floors: [], levels: {}, happiness: 80, energy: 80 };
+    state.tower.levels = state.tower.levels || {};
+    if (isTowerFloorUsedToday(floorId)) {
+        notify("VĚŽ", "Schopnost tohoto patra už dnes byla využitá. Další den půjde znovu.", "warning");
+        return;
+    }
     if (state.tower.energy < 10) {
         notify("ENERGIE", "Zaměstnanci potřebují kávu nebo odpočinek!", "warning");
         return;
     }
     state.tower.energy -= 10;
+    state.tower.usedDay = state.tower.usedDay || {};
+    state.tower.usedDay[floorId] = state.day;
     const lvl = state.tower.levels[floorId] || 1;
     switch(floorId) {
         case 2: addMoney(50000 * lvl); notify("AI OPTIMALIZACE", `Získáno +${(50000*lvl).toLocaleString()} Kč!`, "success"); break;
@@ -1435,6 +1455,9 @@ function showGarageModal() {
     const fuelCost = fuelUpgrade.baseCost * (fuelLvl + 1);
     const fuelCap = typeof getFuelTankCapacity === 'function' ? getFuelTankCapacity() : (fuelLvl === 1 ? 10000 : (fuelLvl === 2 ? 25000 : (fuelLvl >= 3 ? 50000 : 5000)));
 
+    const garageDef = HQ_DB.find(x => x.id === 'garage');
+    const garageLvl = state.hq.garage || 0;
+
     let h = `
         <h2 style="color:var(--orange); margin-top:0; font-family:'Orbitron'">🚛 SERVISNÍ DÍLNA & DEPO FLOTILY (PŘÍZEMÍ)</h2>
         <p style="color:var(--text-muted)">Správa servisních stání, heverů a kapacity firemní nádrže nafty.</p>
@@ -1444,7 +1467,8 @@ function showGarageModal() {
             <div>Kapacita firemní nádrže: <b style="color:var(--cyan)">${fuelCap.toLocaleString()} L (Level ${fuelLvl}/5)</b></div>
         </div>
         <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap">
-            <button class="btn btn-green" onclick="buyGarageSlot(); setTimeout(showGarageModal, 100);">➕ Rozšířit garáž (+2 místa / 200 000 Kč)</button>
+            <button class="btn btn-green" onclick="buyGarageSlot(); setTimeout(showGarageModal, 100);">➕ Přikoupit stání (+1 místo / ${getGarageSlotCost().toLocaleString()} Kč)</button>
+            <button class="btn btn-green" onclick="upgradeHQ('garage'); setTimeout(showGarageModal, 100);" ${garageLvl >= garageDef.maxLvl ? 'disabled' : ''}>🏗️ Vyšší úroveň garáže (+2 místa / ${(garageDef.baseCost * (garageLvl + 1)).toLocaleString()} Kč)</button>
             <button class="btn btn-orange" onclick="upgradeHQ('fuel_depot', ${fuelCost}); updateFuelUI(); setTimeout(showGarageModal, 100);" ${fuelLvl >= 5 ? 'disabled' : ''}>⛽ Vylepšit nádrž (${fuelCost.toLocaleString()} Kč)</button>
             <button class="btn btn-blue" onclick="closeModal(); switchTab('workshop');">🔧 Přejít do Dílny</button>
         </div>
@@ -1459,8 +1483,8 @@ function showCryptoModal() {
         <h2 style="color:var(--purple); margin-top:0; font-family:'Orbitron'">🪙 KRYPTO-SERVEROVNA & HLAVNÍ TREZOR (SUTERÉN -1)</h2>
         <p style="color:var(--text-muted)">Podzemní serverová farma a bezpečný trezor.</p>
         <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border:1px solid var(--border-light); margin-bottom:20px; font-size:13px; line-height:1.6">
-            <div>Aktuální cena Bitcoinu: <b style="color:var(--gold)">${(state.market.crypto.price || 50).toLocaleString()} Kč</b></div>
-            <div>Vlastněné krypto: <b style="color:var(--cyan)">${(state.investments.crypto || 0).toLocaleString()} BTC</b></div>
+            <div>JirstanCoin: <b style="color:var(--gold)">${(state.market.crypto?.price || 50).toLocaleString(undefined, {maximumFractionDigits: 2})} Kč</b> | vlastníš <b style="color:var(--cyan)">${(state.investments.crypto || 0).toLocaleString(undefined, {maximumFractionDigits: 2})} JC</b></div>
+            <div>Bitcoin: <b style="color:var(--gold)">${(state.market.bitcoin?.price || 0).toLocaleString(undefined, {maximumFractionDigits: 0})} Kč</b> | vlastníš <b style="color:var(--cyan)">${(state.investments.bitcoin || 0).toLocaleString(undefined, {maximumFractionDigits: 4})} BTC</b></div>
         </div>
         <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap">
             <button class="btn btn-purple" onclick="closeModal(); switchTab('bank');">🏦 Přejít na Burzu & Investice</button>

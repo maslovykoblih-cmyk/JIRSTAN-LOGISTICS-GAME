@@ -2,6 +2,8 @@
 
 **Závěr:** hra je technicky stabilní, ale ekonomika nedrží pohromadě. Otevřel jsem všech 23 záložek a nechal proklikat asi 420 tlačítek: žádná chyba JavaScriptu, žádná neplatná čísla. Našel jsem ale 8 vážných chyb, 6 způsobů, jak vydělat prakticky neomezeně, a 19 placených nebo slibovaných věcí, které nedělají nic.
 
+> **Stav ve `v66`:** chyby z kapitoly 1, triky z kapitoly 2 i 4 chybějící obrázky jsou opravené, viz [kapitola 9](#9-co-je-ve-v66-opravené). Zbytek revize platí pro obě verze. `v65` se nezměnila.
+
 Jak číst zdroj: **běh** znamená, že jsem to spustil a změřil. **Kód** znamená, že to plyne ze čtení kódu, ale nezkoušel jsem to ve hře. Čísla řádků platí pro `v65/www/js/`.
 
 ## 1. Vážné chyby
@@ -148,3 +150,26 @@ Hodinový cyklus: energie řidičů, cena nafty, věž, nové nabídky, automati
 ## 8. Co jsem netestoval
 
 Sestavení APK, běh na skutečném telefonu, dlouhé ruční hraní a zvuk.
+
+## 9. Co je ve `v66` opravené
+
+Každou opravu hlídá automatický test. Spuštění: `node tools/testy/opravy.cjs` (potřebuje balíček `playwright`). Ve `v66` projde 40 testů ze 40. Na původní `v65` jich projde jen 6, a to ty, které hlídají, co fungovalo už předtím.
+
+| Chyba nebo trik | Jak to funguje teď |
+|---|---|
+| Uložené pozice | Načte se zvolená pozice, po otevření hry naposledy hraná. Vadná pozice se odloží stranou a ostatní zůstanou. Reset smaže jen právě hranou. |
+| Prodej vozu | Nejvýš 60 % ceníku, míň podle stavu a opotřebení, nikdy víc než 90 % ceny, za kterou jsi vůz koupil. Poslední vůz a vůz ručící za úvěr prodat nejdou. Cena je na tlačítku. |
+| Loď v přístavu | Nabídka zůstane uložená u lodi a otevře se ze záložky Zámoří. Po 6 herních hodinách se náklad prodá sám. |
+| Lodní náklad ve skladu | Rozveze se do vlastní sítě čerpaček s motorestem. Jde ho i prodat za 85 % hodnoty, po 7 dnech za 20 %. |
+| Předčasná splátka | Strhne se jen to, co opravdu zbývá. |
+| Exekuce | Cena zabaveného vozu srovná účet a dluhy, zbytek dostane firma. Co nepokryje, zůstává jako dluh. Poslední vůz zůstane, i když firma má lodě. |
+| Nula braná jako plná | Nula je nula. Aby se firma bez peněz nezasekla, přijede jednou denně nouzová cisterna na dluh. |
+| Garáž v sídle | Každá úroveň přidá 2 místa. Dříve zaplacené úrovně se po načtení doplní. |
+| Penthouse a káva | Každé patro jde použít jednou za herní den. |
+| Spoření z půjčených peněz | Úrok nesou jen vlastní peníze, dluh se od vkladů odečítá. Platí i pro termínované vklady, které teď ukazují skutečný úrok 1,5 / 4 / 10 %. |
+| Autobazar | Všechny prodeje používají jeden výpočet podle stavu. Neopravený vůz se neprodá nad nákupní cenu. Opravený vydělá v průměru do 12 % ceny při rychlém prodeji a 10–30 % od zájemců. |
+| Vstup na burzu | Denně se platí 5 % ze zisku, s odkoupenými akciemi míň. |
+| Audit | Nejvýš 250 000 Kč za úroveň účetní, s dovedností dvojnásobek. |
+| Bitcoin a obrázky | Nákup funguje i v nové hře. Chybějící obrázky nahradily fotky, které už ve hře jsou. |
+
+**Co se tím nezměnilo:** start je pro pasivního hráče pořád ztrátový (jedna simulace: 30 dní 276 tisíc, 90 dní 91 tisíc, pořád 1 vůz) a vstup na burzu dál přinese 200 milionů najednou. To řeší krok 3.
