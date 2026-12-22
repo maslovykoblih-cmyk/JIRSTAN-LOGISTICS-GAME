@@ -706,14 +706,14 @@ function renderAuction() {
         let msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Žádné dostupné zakázky pro tento filtr. Zkuste obnovit nabídku.</div>';
         if (state.auctionFilter === 'ship') {
             if (state.hq.port_hub === 0) {
-                msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Pro odemčení lodních zakázek musíš vylepšit <b>Přístavní překladiště</b> v sekci Sídlo firmy (HQ).</div>';
+                msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Pro odemčení lodních zakázek musíš postavit <b>Přístavní překladiště</b>.<br><button class="btn btn-sm btn-green" style="margin-top:12px" onclick="showHqModal(\'port_hub\')">Postavit přístav</button></div>';
             } else {
                 msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Momentálně žádné lodní zakázky. Zkus obnovit nabídku.</div>';
             }
         }
         if (state.auctionFilter === 'plane') {
              if (state.hq.airport_hangar === 0) {
-                msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Pro odemčení leteckých zakázek musíš vylepšit <b>Letištní hangár</b> v sekci Sídlo firmy (HQ).</div>';
+                msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Pro odemčení leteckých zakázek musíš postavit <b>Letištní hangár</b>.<br><button class="btn btn-sm btn-green" style="margin-top:12px" onclick="showHqModal(\'airport_hangar\')">Postavit hangár</button></div>';
             } else {
                 msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Momentálně žádné letecké zakázky. Zkus obnovit nabídku.</div>';
             }

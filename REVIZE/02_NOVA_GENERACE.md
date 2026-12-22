@@ -61,7 +61,7 @@ Původní návrh: tmavě modrá a zlatá podle loga JS, velké fotky vozů a bud
 | Lidé | Personál |
 | Firma | Finance a banka, Statistiky, Konkurence, Multiplayer, Síň slávy, O korporaci |
 
-**3D základna a věž.** Nahradí dnešní plochý obrázek věže.
+**3D základna a věž (hotovo ve `v66`).** Podrobnosti jsou v `01_REVIZE_FUNKCI.md`, kapitola 14.
 - Věž ukazuje každé postavené patro, rozestavěné má jeřáb a lešení. Klepnutím na patro se otevře jeho okno.
 - Pod ní stojí základna: garáž, dílna, nádrž, myčka a sklad podle toho, co máš koupené. Vozy, které zrovna nejedou, parkují na dvoře.
 - Otáčí se prstem nebo myší, v noci svítí okna.

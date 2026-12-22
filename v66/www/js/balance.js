@@ -73,6 +73,7 @@ const CARWASH_COST = { level: 50000, wax: 25000, staff: 2000000, publicAccess: 1
 const CARWASH_INCOME = 25000;
 const AUTO_WASH_BELOW = 45;            // myčkový tým umyje vůz dřív, než za špínu začne platit pokuta
 const TOWER_DAILY = { 2: 10000, 8: 200000 }; // denní akce pater věže
+const TOWER_BUILD_MINUTES = 50; // jak dlouho jeřáb staví jedno patro (herní čas)
 const JOINT_VENTURE_COST = 15000000, JOINT_VENTURE_DAILY = 150000; // společný podnik s Jirstanem
 
 // --- Čerpací stanice: každá úroveň sítě je jedna stanice ve vybraném městě ---

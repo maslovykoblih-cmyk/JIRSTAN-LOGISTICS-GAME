@@ -215,8 +215,8 @@ function renderBuses() {
     if (state.hq.bus_terminal === 0) {
         el.innerHTML = `<div style="text-align:center; padding: 50px 20px; background: var(--surface-1); border-radius:12px;">
             <h2 style="color:var(--green)">🚌 DIVIZE OSOBNÍ DOPRAVY JE ZAMČENÁ</h2>
-            <p style="color:var(--text-muted)">Pro odemčení této funkce musíš nejprve postavit "Autobusový terminál" v sekci Sídlo firmy (HQ).</p>
-            <button class="btn btn-green" onclick="switchTab('hq', document.querySelector('[onclick*=\\'hq\\']'))">Přejít do HQ</button>
+            <p style="color:var(--text-muted)">Pro odemčení této funkce musíš nejprve postavit "Autobusový terminál" v záložce Jirstan Tower & HQ.</p>
+            <button class="btn btn-green" onclick="showHqModal('bus_terminal')">Postavit terminál</button>
         </div>`;
         return;
     }

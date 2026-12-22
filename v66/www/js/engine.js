@@ -679,10 +679,11 @@ function tick() {
 
     // Progresivní stavba patra Jirstan Tower
     if (state.tower && state.tower.underConstruction) {
-        state.tower.underConstruction.progress += 2.0; // 50 sekund stavby
+        state.tower.underConstruction.progress += 100 / TOWER_BUILD_MINUTES;
         if (state.tower.underConstruction.progress >= 100) {
             let buildId = state.tower.underConstruction.floorId;
             state.tower.floors.push(buildId);
+            state.tower.levels = state.tower.levels || {};
             state.tower.levels[buildId] = 1;
             state.tower.underConstruction = null;
             const floorObj = TOWER_FLOORS_DB.find(f => f.id === buildId);

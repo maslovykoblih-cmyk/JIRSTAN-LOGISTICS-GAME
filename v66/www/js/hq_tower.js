@@ -3,7 +3,7 @@ function renderHQ() {
     const el = document.getElementById('hq-grid'); if(!el) return;
     el.innerHTML = HQ_DB.map(h => {
         let lvl = state.hq[h.id] || 0; let cost = h.baseCost * (lvl + 1); let isMax = lvl >= h.maxLvl;
-        return `<div class="hq-building ${isMax?'hq-maxed':''}" onclick="${isMax?'':`upgradeHQ('${h.id}', ${cost})`}"><div style="font-size:32px;margin-bottom:10px">${h.icon}</div><h3 style="margin:0">${h.n}</h3><div style="font-size:12px;color:var(--text-muted);margin:5px 0">${h.desc}</div><div style="font-size:11px;color:var(--teal);margin-bottom:10px">${h.bonus}</div><div style="display:flex;justify-content:space-between;align-items:center"><b>Level ${lvl}/${h.maxLvl}</b> ${isMax?'<span style="color:var(--green)">MAX</span>':`<span style="color:var(--orange)">${cost.toLocaleString()} Kč</span>`}</div><div class="hq-lvl-bar"><div class="hq-lvl-fill" style="width:${(lvl/h.maxLvl)*100}%"></div></div></div>`;
+        return `<div class="hq-building ${isMax?'hq-maxed':''}" onclick="showHqModal('${h.id}')"><div style="font-size:32px;margin-bottom:10px">${h.icon}</div><h3 style="margin:0">${h.n}</h3><div style="font-size:12px;color:var(--text-muted);margin:5px 0">${h.desc}</div><div style="font-size:11px;color:var(--teal);margin-bottom:10px">${h.bonus}</div><div style="display:flex;justify-content:space-between;align-items:center"><b>Level ${lvl}/${h.maxLvl}</b> ${isMax?'<span style="color:var(--green)">MAX</span>':`<span style="color:var(--orange)">${cost.toLocaleString()} Kč</span>`}</div><div class="hq-lvl-bar"><div class="hq-lvl-fill" style="width:${(lvl/h.maxLvl)*100}%"></div></div></div>`;
     }).join('');
 }
 
@@ -33,6 +33,34 @@ function upgradeHQ(id, cost) {
 // ============================================================
 
 let tycoonCanvasEngine = null;
+
+// Kam patří která budova: záložka, kde se její přínos používá
+const HQ_TABS = { workshop: ['workshop', '🔧 Přejít do dílny'], logistics_center: ['auction', '📦 Přejít na burzu zakázek'], office: ['auction', '📋 Přejít na burzu zakázek'], relax_zone: ['hr', '☕ Přejít k řidičům'], port_hub: ['overseas', '🚢 Přejít do Zámoří'], airport_hangar: ['overseas', '✈️ Přejít do Zámoří'], bus_terminal: ['buses', '🚌 Přejít k autobusům'], garage: ['fleet', '🚛 Přejít k vozům'], fuel_depot: ['bank', '⛽ Koupit naftu do nádrže'] };
+
+const HQ_FROM_START = ['garage', 'office', 'workshop', 'fuel_depot']; // stojí od prvního dne, dají se jen vylepšit
+
+function openTab(id) { switchTab(id, document.querySelector(`.nav-btn[onclick*="'${id}'"]`)); }
+
+// Okno jedné budovy sídla: co dělá, na jaké je úrovni a kolik stojí další
+function showHqModal(id) {
+    const def = HQ_DB.find(h => h.id === id);
+    if (!def) return;
+    const lvl = numOr(state.hq[id], 0), isMax = lvl >= def.maxLvl, cost = def.baseCost * (lvl + 1), tab = HQ_TABS[id], stands = lvl > 0 || HQ_FROM_START.includes(id);
+    document.getElementById('modal-content').innerHTML = `
+        <h2 style="color:var(--gold); margin-top:0">${def.n}</h2>
+        <p style="color:var(--text-muted)">${def.desc}</p>
+        <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border:1px solid var(--border-light); margin-bottom:20px; font-size:13px; line-height:1.6">
+            <div>Úroveň: <b>${lvl} / ${def.maxLvl}</b>${stands ? '' : ' (zatím nepostaveno)'}</div>
+            ${def.bonus ? `<div>${def.bonus}</div>` : ''}
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px">
+            ${isMax ? '<div style="color:var(--green); font-weight:bold">✅ Nejvyšší úroveň</div>'
+                : `<button class="btn btn-green" ${state.money >= cost ? '' : 'disabled'} onclick="upgradeHQ('${id}'); showHqModal('${id}')">${stands ? '⬆️ VYLEPŠIT' : '🏗️ POSTAVIT'} (${kc(cost)})</button>`}
+            ${tab ? `<button class="btn btn-blue" onclick="closeModal(); openTab('${tab[0]}')">${tab[1]}</button>` : ''}
+        </div>
+        <button class="btn btn-dark" onclick="closeModal()">ZAVŘÍT</button>`;
+    document.getElementById('modal-overlay').style.display = 'flex';
+}
 
 function renderTower() {
     const container = document.getElementById('shelter-tower-container');
@@ -283,6 +311,7 @@ function renderTower() {
     </div>`;
 
     container.innerHTML = layoutHtml;
+    if (typeof renderBase3d === 'function') renderBase3d();
 }
 
 // ============================================================
@@ -1350,14 +1379,14 @@ function showTowerFloorModal(floorId) {
 
 function buyTowerFloor(floorId) {
     const floor = TOWER_FLOORS_DB.find(f => f.id === floorId);
-    if (!floor) return;
+    if (!floor || state.tower.floors.includes(floorId)) return;
+    if (state.tower.underConstruction) return notify("VĚŽ", "Jeřáb má práci. Další patro začne, až bude tohle hotové.", "warning");
     if (state.money >= floor.cost) {
         addMoney(-floor.cost);
-        state.tower.floors.push(floorId);
-        state.tower.levels[floorId] = 1;
-        notify("VÝSTAVBA PATRA", `Patro ${floorId} (${floor.name}) bylo úspěšně postaveno!`, "success");
-        pushToTicker(`<b>JIRSTAN TOWER:</b> Dokončena výstavba: ${floor.name}.`, "success");
-        SysLog('VĚŽ', `🏗️ Dokončena výstavba patra ${floorId}: ${floor.name} (-${floor.cost.toLocaleString()} Kč).`);
+        state.tower.underConstruction = { floorId: floorId, progress: 0 };
+        notify("VÝSTAVBA PATRA", `Začala stavba: ${floor.name}. Hotovo bude za ${TOWER_BUILD_MINUTES} herních minut.`, "success");
+        pushToTicker(`<b>JIRSTAN TOWER:</b> Jeřáb začal stavět patro ${floor.name}.`, "info");
+        SysLog('VĚŽ', `🏗️ Zahájena výstavba patra ${floorId}: ${floor.name} (-${floor.cost.toLocaleString()} Kč).`);
         saveGame();
         renderTower();
     } else {
@@ -1460,6 +1489,7 @@ function showOfficeModal() {
         </div>
         <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap">
             <button class="btn btn-orange" onclick="buyCoffeeVojta(); closeModal();">☕ Koupit kávu pro dispečera (5 000 Kč / +20 XP)</button>
+            <button class="btn btn-green" onclick="showHqModal('office')">📋 Vylepšit kancelář</button>
             <button class="btn btn-pink" onclick="buyChocolate(); renderTower();">🍫 Čokoláda pro Simonu (5 000 Kč / +${CHOCOLATE_MOOD} % spokojenost týmu)</button>
         </div>
         <button class="btn btn-dark" onclick="closeModal()">ZAVŘÍT</button>

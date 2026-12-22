@@ -313,3 +313,21 @@ Tři úkoly ze zadání. Čísla jsou v `v66/www/js/balance.js`, pravidla v `qua
 Dřív se firma soupeře koupila jedním tlačítkem a hráč dostal jen denní výnos. Kdo to ve staré hře udělal, má teď 100 % a výnos mu zůstal. Staré sítě stanic dostanou města a plné nádrže.
 
 **Co zůstává:** simulace bohatého hráče převzala Vanguard kolem 170. dne a poslední Apex Monolith kolem 310. dne. Potom vydělává přes 160 milionů denně (bez převzetí asi 74 milionů) a už si nemá co velkého koupit. Další cíl pro konec hry zatím chybí.
+
+## 14. 3D základna a věž ve `v66`
+
+Záložka Jirstan Tower má nahoře 3D model celé základny. Kód je v `v66/www/js/base3d.js`, vzhled v `v66/www/base3d.css`. Model stav hry jen čte, nic v něm nemění.
+
+- Věž má 9 pater. Hotové svítí, rozestavěné má jeřáb a lešení, vynechané pod vyšším patrem je hrubá stavba a zbytek je jen obrys.
+- Kolem stojí garáž, dílna, nádrž s ukazatelem nafty, myčka, velkosklad, hromada štěrku, serverovna, relax zóna, logistické centrum, přístav s loděmi, hangár s letadly a autobusový terminál. Co hráč nemá, je prázdný pozemek s plusem.
+- Na dvoře parkují vozy, které zrovna nejedou, nejvýš 27. Když vůz dostane zakázku, vyjede branou.
+- Den, noc, déšť a sníh jsou stejné jako ve hře.
+- Tah otáčí, dva prsty nebo pravé tlačítko posouvají, `+` a `−` přibližují. Klepnutí na patro nebo budovu otevře její okno.
+- Tlačítko 2D zapne plochou verzi. Když se 3D trhá nebo ho telefon neumí, přepne se samo. Volba hráče se pamatuje.
+- Kreslí se jen, když je základna na obrazovce, nejvýš 30 snímků za vteřinu.
+
+**Nalezená chyba: 7 budov sídla nešlo koupit.** Seznam budov ležel na záložce Sídlo, která se přesměrovala na věž. Kancelář, dílna, logistické centrum, relax zóna, přístav, hangár a autobusový terminál tak neměly žádné dostupné tlačítko, a to ani v původní `v65`. Hráč si proto nemohl postavit přístav, hangár ani terminál. Teď je seznam přímo pod 3D modelem a nabídky lodí, letadel a autobusů na stavbu odkazují.
+
+**Stavba patra trvá 50 herních minut** (asi 2,5 minuty skutečného času). Hra to měla napsané, ale nikdy to nezapnula a patro bylo hotové hned. Staví se vždy jen jedno a zaplatit dvakrát za stejné patro už nejde.
+
+Knihovna three.js 0.160.1 (licence MIT) je uložená v `v66/www/lib/`, takže 3D funguje i bez internetu. Načte se až při otevření záložky.
