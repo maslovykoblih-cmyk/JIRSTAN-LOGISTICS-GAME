@@ -30,3 +30,5 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | management.js | výzkum, úspěchy, HR, marketing, palivo |
 | competition.js | rivalové, Jirstan dashboard, výzvy |
 | main.js | modaly, `switchTab`, sloty, multiplayer, `window.onload = init` |
+| shell.js | nový vzhled: 6 sekcí a podzáložky, původní tlačítka jen přesouvá |
+| vozy.js | nový vzhled: velká karta vozu a pás náhledů nad flotilou |

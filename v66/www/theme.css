@@ -1,0 +1,288 @@
+/* Nový vzhled: moderní dispečink v barvách loga JS. Přebíjí styles.css, ten zůstává beze změny. */
+:root {
+  --bg-main:#0f0e1a; --bg-rail:#0a0913; --bg-sub:#141325;
+  --surface-1:#1a1830; --surface-2:#242142; --surface-hover:#302c55;
+  --border-light:#2e2a50; --border-glow:#464075;
+  --accent:#ffa463; --accent-ink:#120a04;
+  --orange:#ffab4a; --og:rgba(255,171,74,.25); --gold:#ffd166;
+  --green:#62e08a; --gg:rgba(98,224,138,.25); --red:#ff5c6c; --blue:#8fa8ff; --cyan:#7fdbe8; --teal:#6ee7c8;
+  --text-main:#f4f5f7; --text-muted:#a9a6c4;
+  --ui:'Inter','Segoe UI',system-ui,Arial,sans-serif;
+}
+
+body.shell { background:var(--bg-main); font-family:var(--ui); height:100dvh; }
+body.shell::before { display:none; }
+body.shell h1, body.shell h2, body.shell h3, body.shell h4 { font-family:var(--ui) !important; text-transform:none; letter-spacing:-.01em; text-shadow:none; font-weight:700; }
+body.shell .content h2 { font-size:22px; color:var(--text-main) !important; }
+body.shell .content h3 { font-size:16px; }
+body.shell button, body.shell select, body.shell input { font-family:var(--ui) !important; letter-spacing:0; }
+body.shell button:focus-visible, body.shell select:focus-visible, body.shell input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+body.shell [style*="Orbitron"], body.shell [style*="Rajdhani"] { font-family:var(--ui) !important; }
+
+/* Levý pruh se sekcemi */
+body.shell .sidebar { width:96px !important; min-width:0 !important; max-width:none !important; padding:14px 8px !important; gap:14px; background:var(--bg-rail); backdrop-filter:none; box-shadow:none; align-items:stretch; }
+.rail-logo { width:52px; height:52px; object-fit:cover; border-radius:12px; align-self:center; flex:none; }
+.rail { display:flex; flex-direction:column; gap:4px; }
+.rail-btn { display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 2px; border:0; border-radius:10px; background:none; color:var(--text-muted); font-size:12px; font-weight:600; cursor:pointer; position:relative; }
+.rail-btn svg { width:24px; height:24px; }
+.rail-btn:hover { background:var(--surface-1); color:var(--text-main); }
+.rail-btn.on { background:var(--surface-2); color:var(--accent); }
+.rail-btn.on::before { content:''; position:absolute; left:-8px; top:12px; bottom:12px; width:3px; border-radius:0 3px 3px 0; background:var(--accent); }
+
+/* Podzáložky */
+.subbar { display:flex; align-items:center; gap:16px; padding:0 20px; background:var(--bg-sub); border-bottom:1px solid var(--border-light); min-height:48px; flex:none; }
+.subbar .sidebar-nav { flex:1; min-width:0; flex-direction:row; }
+.subbar .subgroup { display:none; gap:2px; overflow-x:auto; scrollbar-width:none; }
+.subbar .subgroup.on { display:flex; flex:1; }
+body.shell .nav-btn, body.shell .nav-btn:hover { width:auto; flex:none; height:auto !important; min-height:44px !important; font-size:13px !important; padding:14px 12px 12px !important; margin:0 !important; border:0 !important; border-bottom:2px solid transparent !important; border-radius:0 !important; background:none; color:var(--text-muted) !important; font-weight:600; text-transform:none; transform:none !important; box-shadow:none; animation:none; white-space:nowrap; }
+body.shell .nav-btn:hover { color:var(--text-main) !important; }
+body.shell .nav-btn.active { color:var(--text-main) !important; border-bottom-color:var(--accent) !important; background:none !important; box-shadow:none; animation:none; }
+body.shell .nav-btn::before, body.shell .nav-btn::after { display:none; }
+body.shell .nav-icon { display:none !important; }
+.subbar .sidebar-footer { display:flex; gap:14px; margin:0; padding:0; border:0; background:none; font-size:12px; white-space:nowrap; }
+.subbar .sidebar-footer-title { display:none; }
+.subbar .status-row { display:flex; gap:5px; margin:0; }
+
+/* Horní lišta s čísly */
+body.shell .top-bar { padding:8px 16px; gap:12px; background:var(--bg-main); border-bottom:1px solid var(--border-light); box-shadow:none; backdrop-filter:none; flex-wrap:nowrap; align-items:center; min-height:0; }
+body.shell .hud-stats-container { gap:0; min-width:0; overflow-x:auto; scrollbar-width:none; }
+body.shell .hud-stat-box { flex:0 0 auto; min-width:0; min-height:0; padding:2px 18px; background:none; border:0; border-right:1px solid var(--border-light); border-radius:0; box-shadow:none; backdrop-filter:none; transform:none; }
+body.shell .hud-stat-box:last-child { border-right:0; }
+body.shell .hud-stat-header { font-size:11px; font-family:var(--ui); letter-spacing:0; text-transform:none; font-weight:500; margin:0; white-space:nowrap; }
+body.shell .hud-stat-icon { display:none; }
+body.shell .hud-stat-value, body.shell .hud-stat-value span { font-family:var(--ui); text-shadow:none; font-variant-numeric:tabular-nums; white-space:nowrap; }
+body.shell .hud-stat-value { font-size:18px; font-weight:700; color:var(--text-main); line-height:1.3; }
+body.shell .money-glow, body.shell .money-glow span { color:var(--accent); font-size:20px; padding:0; }
+body.shell .time-clock { color:var(--text-main); font-size:18px; }
+body.shell .top-bar-actions { margin:0 0 0 auto !important; padding:0 !important; min-height:0 !important; gap:6px; background:none; border:0; box-shadow:none; backdrop-filter:none; }
+body.shell .hud-btn { padding:0 14px; height:36px; border-radius:8px; font-size:12px; font-weight:600; text-transform:none; background:var(--surface-1); border:1px solid var(--border-light); color:var(--text-main); box-shadow:none; white-space:nowrap; }
+body.shell .hud-btn:hover { background:var(--surface-hover); color:var(--text-main); box-shadow:none; }
+body.shell .hud-btn-primary-blue { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+body.shell .hud-btn-primary-blue:hover { background:color-mix(in srgb, var(--accent) 75%, white); color:var(--accent-ink); }
+body.shell .hud-btn-danger-subtle { color:var(--red); background:none; }
+
+/* Obsah, karty, tlačítka */
+body.shell .content { padding:20px 22px 40px !important; }
+body.shell .card, body.shell .vehicle-glass-card, body.shell .stat-card, body.shell .modal-box, body.shell .toast { background:var(--surface-1); border:1px solid var(--border-light); border-radius:12px; box-shadow:none; backdrop-filter:none; }
+body.shell .card:hover, body.shell .vehicle-glass-card:hover, body.shell .stat-card:hover { background:var(--surface-2); border-color:var(--border-glow); box-shadow:0 8px 24px #0006; transform:none; }
+body.shell .card.active { animation:none; box-shadow:none; border-color:var(--accent); }
+body.shell .vehicle-glass-card { gap:20px; padding:14px 18px; }
+body.shell .overview-cards-list { gap:10px; }
+body.shell .card-img { height:200px; border-radius:0; }
+body.shell .btn { border-radius:8px; text-transform:none; box-shadow:none; text-shadow:none; font-weight:600; }
+body.shell .banner { min-height:0; height:240px; border-color:var(--border-light); box-shadow:none; margin-bottom:20px; }
+body.shell .banner:hover img { transform:none; }
+body.shell .banner-overlay { padding:18px 22px; background:linear-gradient(to top,#0f0e1af2,#0f0e1a00); }
+body.shell .banner-overlay h2 { font-size:24px; }
+body.shell .stat-card::before { display:none; }
+body.shell .stat-value, body.shell .stat-label { font-family:var(--ui); text-shadow:none; }
+body.shell .modal-box { background:var(--surface-1); }
+body.shell .toast { border-left:3px solid var(--accent); box-shadow:0 10px 30px #0008; }
+body.shell #toast-box { top:auto; bottom:52px; right:16px; }
+
+/* Jednotná tlačítka: barvu nese jen hlavní akce a mazání */
+body.shell .btn, body.shell .vcard-btn, body.shell .filter-btn, body.shell .market-tab-btn { background:var(--surface-2); border:1px solid var(--border-glow); color:var(--text-main); box-shadow:none; }
+body.shell .btn:hover:not(:disabled), body.shell .vcard-btn:hover:not(:disabled) { background:var(--surface-hover); border-color:var(--accent); color:var(--text-main); }
+body.shell .btn-green, body.shell .btn-orange, body.shell .btn-gold { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+body.shell .btn-green:hover:not(:disabled), body.shell .btn-orange:hover:not(:disabled), body.shell .btn-gold:hover:not(:disabled) { background:color-mix(in srgb, var(--accent) 75%, white); color:var(--accent-ink); }
+body.shell .btn-red { background:transparent; border-color:#ff5c6c80; color:var(--red); }
+body.shell .btn-red:hover:not(:disabled) { background:#ff5c6c1f; color:var(--red); }
+body.shell .btn:disabled { opacity:.45; }
+body.shell .filter-btn.active, body.shell .market-tab-btn.active { background:var(--accent); border-color:var(--accent); color:var(--accent-ink) !important; }
+body.shell .card h3, body.shell .card h4 { color:var(--text-main) !important; }
+body.shell .progress-fill, body.shell .xp-bar-fill { box-shadow:none !important; }
+
+/* Obrazovka Vozy */
+.vz { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); background:var(--surface-1); border:1px solid var(--border-light); border-radius:18px; overflow:hidden; margin-bottom:12px; }
+.vz-info { padding:26px 28px; display:flex; flex-direction:column; gap:18px; }
+.vz-stav { align-self:flex-start; padding:4px 12px; border-radius:99px; font-size:12px; font-weight:700; background:var(--accent); color:var(--accent-ink); }
+.vz-stav.jede { background:var(--blue); color:#0b1030; }
+.vz-stav.porucha { background:var(--red); color:#200; }
+body.shell .content .vz h2 { font-size:clamp(28px,3.4vw,46px); line-height:1.05; margin:0; }
+.vz-pod { color:var(--text-muted); font-size:14px; margin-top:6px; }
+.vz-cisla { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.vz-cisla span { display:block; font-size:12px; color:var(--text-muted); }
+.vz-cisla b { font-size:28px; font-variant-numeric:tabular-nums; }
+.vz-cisla i { display:block; height:5px; border-radius:3px; background:var(--surface-hover); overflow:hidden; }
+.vz-cisla i::after { content:''; display:block; height:100%; width:var(--v); background:var(--c); }
+.vz-akce { display:flex; gap:10px; flex-wrap:wrap; margin-top:auto; }
+.vz-akce button { min-height:44px; padding:0 20px; border-radius:10px; font-weight:700; cursor:pointer; border:1px solid var(--border-glow); background:var(--surface-2); color:var(--text-main); }
+.vz-akce button:first-child { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.vz-foto { min-height:340px; position:relative; background:#000; }
+.vz-foto img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.vz-pas { display:flex; gap:10px; overflow-x:auto; padding:3px; margin-bottom:24px; }
+.vz-pas button { flex:0 0 150px; padding:0; border:2px solid transparent; border-radius:12px; overflow:hidden; background:var(--surface-1); color:var(--text-muted); cursor:pointer; text-align:left; font-size:12px; font-weight:600; }
+.vz-pas img { display:block; width:100%; height:78px; object-fit:cover; }
+.vz-pas span { display:block; padding:6px 9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.vz-pas button[aria-pressed=true] { border-color:var(--accent); color:var(--text-main); }
+.vz-pas .vz-plus { display:flex; align-items:center; justify-content:center; min-height:108px; border:2px dashed var(--border-glow); }
+@media (max-width:900px) { .vz { grid-template-columns:1fr; } .vz-foto { order:-1; min-height:220px; } .vz-info { padding:18px; } }
+
+/* Barva podle sekce: přepíná hlavní akce, záložky i nadpisy */
+body.shell[data-sekce="Vozy"] { --accent:#ffa463; }
+body.shell[data-sekce="Mapa"] { --accent:#63dcd2; }
+body.shell[data-sekce="Zakázky"] { --accent:#f7d373; }
+body.shell[data-sekce="Základna"] { --accent:#b4a0f8; }
+body.shell[data-sekce="Lidé"] { --accent:#f794bf; }
+body.shell[data-sekce="Firma"] { --accent:#85dba0; }
+.rail-btn[data-s="Vozy"] { --s:#ffa463; } .rail-btn[data-s="Mapa"] { --s:#63dcd2; } .rail-btn[data-s="Zakázky"] { --s:#f7d373; }
+.rail-btn[data-s="Základna"] { --s:#b4a0f8; } .rail-btn[data-s="Lidé"] { --s:#f794bf; } .rail-btn[data-s="Firma"] { --s:#85dba0; }
+body.shell .rail-btn svg { color:var(--s); }
+body.shell .rail-btn.on { color:var(--s); background:color-mix(in srgb, var(--s) 18%, transparent); }
+.rail-btn.on::before { background:var(--s) !important; }
+body.shell .subbar { border-bottom:2px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+body.shell .content h2 { border-left:4px solid var(--accent); padding-left:10px; }
+body.shell .content .vz h2, body.shell .content .banner h2 { border:0; padding:0; }
+body.shell .content .card { border-top:3px solid var(--accent); }
+body.shell .money-glow, body.shell .money-glow span { color:#85dba0; }
+body.shell .fuel-val, body.shell .fuel-val span { color:#ffa463; }
+body.shell .time-val, body.shell .time-val span { color:#63dcd2; }
+body.shell .rep-val, body.shell .rep-val span { color:#f794bf; }
+body.shell .weather-val { color:#f7d373; }
+body.shell .vz { background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 24%, var(--surface-1)), var(--surface-1) 45%); border-color:color-mix(in srgb, var(--accent) 45%, transparent); }
+.vz-cisla > div:nth-child(1) b { color:#63dcd2; } .vz-cisla > div:nth-child(2) b { color:#f7d373; } .vz-cisla > div:nth-child(3) b { color:#b4a0f8; }
+
+body.shell .stat-card:nth-child(4n+1) { --c:#63dcd2; } body.shell .stat-card:nth-child(4n+2) { --c:#f7d373; } body.shell .stat-card:nth-child(4n+3) { --c:#b4a0f8; } body.shell .stat-card:nth-child(4n) { --c:#f794bf; }
+body.shell .stat-card { border-top:3px solid var(--c,var(--accent)); } body.shell .stat-card .stat-value { color:var(--c,var(--accent)); }
+
+/* Živý přenos jako tenký řádek */
+body.shell #ticker-bar { min-height:0; height:36px; overflow:hidden; background:var(--bg-rail); box-shadow:none; flex:none; }
+body.shell #ticker-bar .ticker-item:nth-child(n+2) { display:none; }
+
+/* Dispečink: mapa je hlavní plocha, vpravo události a jízdy */
+@media (min-width:1100px) {
+  body.shell #tab-dispatch.active { display:grid !important; height:100%; grid-template-columns:minmax(0,1fr) 340px; grid-template-rows:auto minmax(300px,1fr) auto minmax(0,.9fr); gap:10px 16px; }
+  body.shell #tab-dispatch > div:first-child { display:contents !important; }
+  body.shell #tab-dispatch > div:first-child > h2 { grid-area:1/1/2/3; margin:0 !important; }
+  body.shell #tab-dispatch #map-box { grid-area:2/1/5/2; height:auto !important; min-height:0; }
+  body.shell #tab-dispatch > div:first-child > div:last-child { grid-area:2/2; height:auto !important; min-height:0; }
+  body.shell #tab-dispatch > h3 { grid-area:3/2; margin:0 !important; }
+  body.shell #tab-dispatch > #dispatch-grid { grid-area:4/2; overflow-y:auto; min-height:0; grid-template-columns:1fr; align-content:start; }
+  body.shell[data-tab="dispatch"] .content { padding-bottom:16px !important; }
+}
+body.shell #map-box, body.shell #dispatch-terminal { box-shadow:none !important; border-color:var(--border-light) !important; background:var(--bg-sub) !important; }
+body.shell #dispatch-terminal { min-height:140px; }
+body.shell #tab-dispatch .btn-xs { width:auto; flex:none; }
+
+/* Menší počítač a tablet */
+@media (max-width:1200px) { .subbar .sidebar-footer { display:none; } body.shell .hud-stat-box { padding:2px 11px; } }
+@media (max-width:980px) { body.shell .top-bar { flex-wrap:wrap; } body.shell .top-bar-actions { width:100%; justify-content:flex-end; } }
+
+/* Telefon: sekce jsou dole */
+@media (max-width:768px) {
+  body.shell .app-body { flex-direction:column; }
+  body.shell .main { order:1; flex:1; min-height:0; }
+  body.shell .sidebar { order:2; width:100% !important; padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px)) !important; border:0; border-top:1px solid var(--border-light); overflow:visible !important; }
+  .rail-logo { display:none; }
+  .rail { flex-direction:row; }
+  .rail-btn { flex:1 1 0; min-width:0; gap:2px; padding:7px 0; font-size:11px; }
+  .rail-btn svg { width:22px; height:22px; }
+  .rail-btn.on { background:none; }
+  .rail-btn.on::before { display:none; }
+  body.shell .top-bar { padding:8px 10px !important; gap:8px; flex-direction:column; align-items:stretch !important; flex-wrap:nowrap; }
+  body.shell .hud-stats-container { flex-wrap:nowrap !important; }
+  body.shell .hud-stat-box { flex:0 0 auto !important; min-width:0 !important; min-height:0 !important; padding:0 12px !important; }
+  body.shell .hud-stat-box:first-child { padding-left:2px !important; }
+  body.shell .top-bar-actions { justify-content:space-between; }
+  body.shell .hud-btn { flex:1; padding:0 6px; height:34px; }
+  .subbar { padding:0 6px; min-height:44px; }
+  .subbar .sidebar-footer { display:none; }
+  body.shell .content { padding:14px 12px 32px !important; }
+  body.shell .content .grid, body.shell .content [style*="grid-template-columns"] { grid-template-columns:minmax(0,1fr) !important; }
+  body.shell .content .grid[id="dispatch-grid"] { gap:10px; }
+  body.shell #map-box { height:52vh !important; }
+  body.shell .banner { height:170px; }
+  body.shell .banner-overlay h2 { font-size:19px; }
+  body.shell #tab-warehouse > div:has(> #warehouse-market) { flex-direction:column; }
+  body.shell #tab-competition [style*="min-width: 450px"] { min-width:0 !important; flex-basis:100% !important; }
+  body.shell #tab-hr div:has(> .vcard-btn-cancel) { flex-wrap:wrap; }
+  body.shell .hr-section-header, body.shell .hr-section-header > div { flex-wrap:wrap; gap:8px; }
+  body.shell #ticker-bar { display:none; }
+  body.shell #toast-box { left:10px; right:10px; bottom:72px; }
+  body.shell .toast { width:auto; }
+}
+/* Telefon naležato: nižší pruh, ať se vejde všech 6 sekcí */
+@media (min-width:769px) and (max-height:500px) {
+  .rail-logo { display:none; }
+  body.shell .sidebar { padding:4px 6px !important; }
+  .rail { gap:2px; }
+  .rail-btn { padding:5px 2px; gap:2px; font-size:11px; }
+  .rail-btn svg { width:20px; height:20px; }
+  body.shell #ticker-bar { display:none; }
+}
+@media (prefers-reduced-motion:reduce) { body.shell * { animation:none !important; transition:none !important; } }
+
+/* ===== Zjemnění: zaoblení, měkké stíny a plynulé přechody ===== */
+:root { --r-s:12px; --r-m:18px; --r-l:24px; --ease:cubic-bezier(.22,.8,.28,1); --stin:0 10px 30px #05041040, 0 2px 8px #05041033; }
+body.shell .main { background:radial-gradient(900px 420px at 85% -80px, color-mix(in srgb, var(--accent) 11%, transparent), transparent 70%), var(--bg-main); }
+body.shell .top-bar, body.shell .content { background:transparent; }
+body.shell .subbar { border-bottom:1px solid var(--border-light); background:color-mix(in srgb, var(--bg-sub) 80%, transparent); }
+
+body.shell .card, body.shell .vehicle-glass-card, body.shell .stat-card, body.shell .tycoon-top-hud, body.shell .vault-hud-bar,
+body.shell #tab-tower [style*="border-radius"]:not(button):not([class*="track"]):not([class*="fill"]),
+body.shell #tab-auction > div > div, body.shell #tab-warehouse > div > div { border-radius:var(--r-m) !important; }
+body.shell .card, body.shell .vehicle-glass-card, body.shell .stat-card { border:1px solid color-mix(in srgb, var(--border-light) 70%, transparent); box-shadow:var(--stin); background:linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 55%, var(--surface-1)), var(--surface-1)); }
+body.shell .content .card { border-top:1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+body.shell .stat-card { border-top:1px solid color-mix(in srgb, var(--c,var(--accent)) 55%, transparent); }
+body.shell .card:hover, body.shell .vehicle-glass-card:hover, body.shell .stat-card:hover { transform:translateY(-2px); border-color:color-mix(in srgb, var(--accent) 45%, transparent); box-shadow:0 16px 40px #0504105c; }
+body.shell .vz, body.shell .banner, body.shell #map-box, body.shell #gameMap, body.shell .modal-box { border-radius:var(--r-l) !important; }
+body.shell .vz { box-shadow:var(--stin); }
+body.shell #dispatch-terminal, body.shell .toast, body.shell .vz-pas button { border-radius:var(--r-m) !important; }
+body.shell .select-row, body.shell .vcard-img-wrap, body.shell select, body.shell input:not([type=range]):not([type=checkbox]), body.shell .bazaar-card-img-wrapper { border-radius:var(--r-s) !important; }
+body.shell .btn, body.shell .hud-btn, body.shell .vcard-btn, body.shell .filter-btn, body.shell .market-tab-btn, body.shell .vz-akce button, body.shell [class*="tower-"][class*="btn"] { border-radius:999px !important; }
+body.shell .rail-btn { border-radius:16px; }
+body.shell .nav-btn.active { border-bottom-width:3px !important; }
+body.shell .content h2 { border:0; padding:0; }
+body.shell .content .tab-pane > h2::after, body.shell #tab-dispatch > div:first-child > h2::after { content:''; display:block; width:44px; height:4px; margin-top:8px; border-radius:4px; background:linear-gradient(90deg, var(--accent), transparent); }
+body.shell .filter-group { border-radius:999px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+body.shell .filter-group .filter-btn { flex:1 0 auto; }
+body.shell .vz-cisla i, body.shell .vz-cisla i::after { border-radius:99px; }
+
+/* Plynulé přechody: barva sekce se přelije, prvky reagují měkce */
+body.shell .rail-btn, body.shell .nav-btn, body.shell .btn, body.shell .hud-btn, body.shell .vcard-btn, body.shell .filter-btn, body.shell .vz-akce button, body.shell .vz-pas button, body.shell .subbar
+  { transition:background-color .28s var(--ease), border-color .28s var(--ease), color .28s var(--ease), box-shadow .28s var(--ease), transform .18s var(--ease) !important; }
+body.shell .card, body.shell .vehicle-glass-card, body.shell .stat-card { transition:border-color .3s var(--ease), box-shadow .3s var(--ease), transform .3s var(--ease); }
+body.shell .btn:hover:not(:disabled), body.shell .hud-btn:hover, body.shell .vz-akce button:hover { transform:translateY(-1px); }
+body.shell .btn:active:not(:disabled), body.shell .vz-akce button:active { transform:scale(.97); }
+body.shell .tab-pane.active { animation:nabeh .32s var(--ease) both; }
+@keyframes nabeh { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) { body.shell .tab-pane.active { animation:none; } body.shell * { transition:none !important; } }
+body.shell .content .card * { text-shadow:none !important; }
+body.shell .card .btn, body.shell .card .badge-lvl { box-shadow:none; }
+body.shell #tab-auction > div > div { min-width:0; }
+@media (max-width:1000px) { body.shell #tab-auction > div { flex-direction:column; } body.shell #tab-auction > div > div { width:100%; min-width:0 !important; } }
+
+/* ===== Sklo: barevná záře v pozadí a průsvitné plochy nad ní ===== */
+:root { --sklo:linear-gradient(145deg, #ffffff17, #ffffff08 45%, #ffffff05); --hrana:#ffffff1f; --lesk:inset 0 1px 0 #ffffff24; }
+/* Rozostřuje se jen pár velkých ploch, dlouhé seznamy karet jen prosvítají, ať telefon neškube */
+body.shell { background:
+    radial-gradient(60vmax 45vmax at 88% -8%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 62%),
+    radial-gradient(50vmax 45vmax at -8% 105%, #6b4dff45, transparent 62%),
+    radial-gradient(40vmax 35vmax at 55% 115%, #1fc7b530, transparent 65%),
+    var(--bg-main); }
+body.shell .main, body.shell .content { background:transparent; }
+body.shell .sidebar, body.shell .top-bar, body.shell .subbar, body.shell #ticker-bar {
+  background:#0d0b1c66; backdrop-filter:blur(22px) saturate(160%); -webkit-backdrop-filter:blur(22px) saturate(160%); border-color:var(--hrana); }
+body.shell .card, body.shell .vehicle-glass-card, body.shell .stat-card { background:var(--sklo); border-color:var(--hrana); box-shadow:var(--lesk), var(--stin); }
+body.shell .card:hover, body.shell .vehicle-glass-card:hover, body.shell .stat-card:hover { background:linear-gradient(145deg, #ffffff22, #ffffff0d); box-shadow:var(--lesk), 0 18px 44px #05041066, 0 0 34px color-mix(in srgb, var(--accent) 18%, transparent); }
+body.shell #tab-auction > div > div:last-child, body.shell #warehouse-market, body.shell #warehouse-storage, body.shell #dispatch-terminal { background:var(--sklo) !important; border-color:var(--hrana) !important; box-shadow:var(--lesk) !important; }
+body.shell .hud-stat-box { background:var(--sklo); border:1px solid var(--hrana); border-radius:14px; box-shadow:var(--lesk); padding:4px 16px; }
+body.shell .hud-stat-box:last-child { border-right:1px solid var(--hrana); }
+body.shell .hud-stats-container { gap:8px; }
+body.shell .btn:not(.btn-green):not(.btn-orange):not(.btn-gold):not(.btn-red), body.shell .hud-btn:not(.hud-btn-primary-blue), body.shell .vz-akce button:not(:first-child), body.shell .filter-btn:not(.active) { background:#ffffff0f; border-color:var(--hrana); box-shadow:var(--lesk); }
+body.shell .hud-btn-primary-blue, body.shell .vz-akce button:first-child, body.shell .btn-green, body.shell .btn-orange, body.shell .btn-gold, body.shell .filter-btn.active {
+  background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 70%, white), var(--accent)); box-shadow:0 6px 22px color-mix(in srgb, var(--accent) 38%, transparent); }
+body.shell .rail-btn.on { box-shadow:var(--lesk), 0 0 24px color-mix(in srgb, var(--s) 28%, transparent); }
+body.shell #modal-overlay { background:#07061099; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+body.shell .modal-box, body.shell .toast { background:#1b1836b8; backdrop-filter:blur(28px) saturate(170%); -webkit-backdrop-filter:blur(28px) saturate(170%); border-color:var(--hrana); box-shadow:var(--lesk), 0 24px 60px #000a; }
+
+/* Karta vozu: rozmazaná fotka vozu pod skleněným panelem */
+body.shell .vz { position:relative; isolation:isolate; background:var(--surface-1); border-color:var(--hrana); }
+body.shell .vz::before { content:''; position:absolute; inset:-40px; z-index:-1; background:var(--foto) center/cover; filter:blur(38px) saturate(170%) brightness(.55); }
+body.shell .vz-info { margin:14px; border:1px solid var(--hrana); border-radius:var(--r-m); background:linear-gradient(145deg, #15122acc, #15122a8c); box-shadow:var(--lesk); }
+body.shell .vz-foto { margin:14px 14px 14px 0; border-radius:var(--r-m); overflow:hidden; box-shadow:0 14px 34px #0007; }
+body.shell .vz-pas button { background:var(--sklo); }
+@media (max-width:900px) { body.shell .vz-foto { margin:12px 12px 0; } body.shell .vz-info { margin:12px; } }
+/* Bez podpory rozostření zůstanou plochy neprůsvitné, ať je text čitelný */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { body.shell .sidebar, body.shell .top-bar, body.shell .subbar, body.shell .modal-box, body.shell .toast { background:var(--surface-1); } }
+body.shell #auction-list > *, body.shell #tab-workshop .card { background:var(--sklo) !important; border-color:var(--hrana) !important; box-shadow:var(--lesk), var(--stin); }
