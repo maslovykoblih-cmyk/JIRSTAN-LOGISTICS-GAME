@@ -26,8 +26,8 @@ function renderGasNetwork() {
                 <div class="card-body">
                     <div style="font-size:32px;margin-bottom:10px">⛽</div>
                     <h3>ROZŠÍŘENÍ SÍTĚ</h3>
-                    <p style="font-size:12px; color:var(--text-muted);min-height:40px;">Zvyšuje denní zisk a slevu na palivo pro tvou flotilu.</p>
-                    <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Příjem: +15,000 Kč/den | Sleva na palivo: +2%</div>
+                    <p style="font-size:12px; color:var(--text-muted);min-height:40px;">Zvyšuje denní zisk a tvoje kamiony na vlastních stanicích ušetří palivo.</p>
+                    <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Příjem +15 000 Kč/den | ${fxSentence(GAS_FX.level)} za úroveň</div>
                     <div style="display:flex;justify-content:space-between;align-items:center; margin-top: auto;">
                         <b>Level ${gn.level}/5</b> 
                         ${gn.level >= 5 ? '<span style="color:var(--green)">MAX</span>' : `<span style="color:var(--orange)">${Math.floor(levelUpCost).toLocaleString()} Kč</span>`}
@@ -42,7 +42,7 @@ function renderGasNetwork() {
                     <div style="font-size:32px;margin-bottom:10px">🍔</div>
                     <h3>MOTOREST U VOLANTU</h3>
                     <p style="font-size:12px; color:var(--text-muted);min-height:40px;">Řidiči se mají kde najíst. Zpomaluje jejich únavu a generuje extra zisk.</p>
-                    <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Zisk: +35,000 Kč/den | Únava řidičů: -10%</div>
+                    <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Zisk +35 000 Kč/den | ${fxSentence(GAS_FX.diner)}</div>
                     <div style="display:flex;justify-content:space-between;align-items:center; margin-top: auto;">
                         <b>Jednorázový nákup</b>
                         ${gn.hasDiner ? '<span style="color:var(--green)">VLASTNĚNO</span>' : `<span style="color:var(--orange)">${dinerCost.toLocaleString()} Kč</span>`}
@@ -82,7 +82,7 @@ function renderGasNetwork() {
         <div class="stat-card" style="margin-top: 30px; text-align:left; padding: 25px; border-left: 4px solid var(--orange);">
             <h3 style="margin-top:0; color:var(--orange)">SOUHRNNÉ STATISTIKY SÍTĚ</h3>
             <p style="margin:0; font-size:14px; color:var(--text-main)">Celkový denní příjem: <b style="color:var(--green); font-size: 18px;">+${Math.floor(income).toLocaleString()} Kč</b></p>
-            <p style="margin:5px 0 0 0; font-size:14px; color:var(--text-main)">Globální sleva na palivo pro flotilu: <b style="color:var(--teal); font-size: 18px;">-${gn.level * 2}%</b></p>
+            <p style="margin:5px 0 0 0; font-size:14px; color:var(--text-main)">Spotřeba flotily díky síti: <b style="color:var(--teal); font-size: 18px;">${gn.level ? fxNumber(GAS_FX.level.fuel * gn.level, true) : 'zatím beze změny'}</b></p>
         </div>
     `;
     el.innerHTML = html;
@@ -243,7 +243,7 @@ function renderBuses() {
                         <button class="btn btn-sm btn-blue" onclick="assignBusRoute(${b.id}, document.getElementById('bus-route-${b.id}').value)">Přiřadit linku</button>
                     </div>
                     <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-                        <button class="btn btn-sm btn-green" onclick="repairBus(${b.id})">Opravit (+20% stav)</button>
+                        <button class="btn btn-sm btn-green" onclick="repairBus(${b.id})">Opravit (+20 % stav, ${getBusRepairPrice().toLocaleString()} Kč)</button>
                         <button class="btn btn-sm btn-orange" onclick="refuelBus(${b.id})">Doplnit palivo (100)</button>
                         <button class="btn btn-sm btn-blue" onclick="washBus(${b.id})">Umyť (100% čistota)</button>
                     </div>
@@ -264,7 +264,7 @@ function renderBuses() {
                 <div class="card-body">
                     <h3>${b.model}</h3>
                     <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Kapacita: ${b.capacity} | Luxus: ${'⭐'.repeat(b.luxury)}</div>
-                    <b style="color:var(--orange);font-size:18px">${b.price.toLocaleString()} Kč</b>
+                    <b style="color:var(--orange);font-size:18px">${getBuyPrice(b.price).toLocaleString()} Kč</b>
                     <button class="btn btn-green" onclick="buyBus('${b.model}')">KOUPIT</button>
                 </div>
             </div>
@@ -281,8 +281,9 @@ function buyBus(model) {
         return notify("KAPACITA", `Autobusový terminál je plný! Vylepši ho v HQ pro více míst.`, "warning");
     }
 
-    if (state.money >= busData.price) {
-        addMoney(-busData.price);
+    const price = getBuyPrice(busData.price);
+    if (state.money >= price) {
+        addMoney(-price);
         state.buses.push({
             id: Date.now(),
             ...busData,
@@ -315,11 +316,14 @@ function assignBusRoute(busId, routeId) {
     saveGame();
 }
 
+function getBusRepairPrice() { return Math.floor(250000 * getGlobalFx().service); }
+
 function repairBus(busId) {
     const bus = state.buses.find(b => b.id === busId);
     if (!bus) return;
-    if (state.money < 250000) return notify("AUTOBUSY", "Potřebuješ 250 000 Kč na servis.", "warning");
-    addMoney(-250000);
+    const cost = getBusRepairPrice();
+    if (state.money < cost) return notify("AUTOBUSY", `Potřebuješ ${cost.toLocaleString()} Kč na servis.`, "warning");
+    addMoney(-cost);
     bus.cond = Math.min(100, bus.cond + 20);
     notify("SERVIS", `${bus.model} opraven na ${Math.floor(bus.cond)}%.`, "success");
     renderBuses(); saveGame();
@@ -328,7 +332,7 @@ function repairBus(busId) {
 function refuelBus(busId) {
     const bus = state.buses.find(b => b.id === busId);
     if (!bus) return;
-    const cost = Math.floor(state.fuelPrice * 50);
+    const cost = Math.floor(getFuelUnitPrice() * 50);
     if (state.money < cost) return notify("AUTOBUSY", "Nemáš peníze na natankování autobusu.", "warning");
     addMoney(-cost);
     bus.fuel = Math.min(100, bus.fuel + 50);
@@ -339,7 +343,7 @@ function refuelBus(busId) {
 function washBus(busId) {
     const bus = state.buses.find(b => b.id === busId);
     if (!bus) return;
-    const cost = 2400;
+    const cost = getWashPrice();
     if (state.money < cost) return notify("AUTOBUSY", `Potřebuješ ${cost.toLocaleString()} Kč na umytí autobusu.`, "warning");
     addMoney(-cost);
     bus.cleanliness = 100;
@@ -382,9 +386,10 @@ function renderCarwash() {
     document.getElementById('cw-wax-status').innerText = state.carwash.waxActivated ? ('✅ AKTIVNÍ (' + (state.carwash.waxUntil - state.day) + ' dní)') : '❌ NE';
     document.getElementById('cw-auto-staff-status').innerText = state.carwash.autoWashStaff ? '✅ AKTIVNÍ' : '❌ NENÍ';
 
-    const baseCost = 2400;
     const washCostDisplay = document.getElementById('cw-wash-cost');
-    if (washCostDisplay) washCostDisplay.innerText = '2 400';
+    if (washCostDisplay) washCostDisplay.innerText = getWashPrice().toLocaleString();
+    const washInfo = document.getElementById('cw-level-info');
+    if (washInfo) washInfo.innerText = `Každá úroveň zlevní mytí o ${WASH_DISCOUNT.toLocaleString()} Kč.`;
 
     // Upgradable buttons
     document.getElementById('cw-upgrade-level-btn').innerText = state.carwash.level >= 5 ? '✅ MAX ÚROVEŇ' : `Koupit upgrade (+1 level) (${500000 * state.carwash.level} Kč)`;
@@ -412,7 +417,7 @@ function renderCarwash() {
 
     const manualList = document.getElementById('carwash-manual-list');
     manualList.innerHTML = allVehicles.map(v => {
-        const washCost = state.carwash.recycleWater ? 0 : 2400;
+        const washCost = getWashPrice();
         let icon = v.vType === 'truck' ? '🚛' : (v.vType === 'ship' ? '🚢' : '🚌');
         return `
             <div style="background:var(--surface-1); border:1px solid var(--border-light); border-radius:8px; padding:12px; display:flex; justify-content:space-between; align-items:center">

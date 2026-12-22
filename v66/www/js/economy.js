@@ -110,9 +110,9 @@ function renderHqFloorDetails() {
             <p style="font-size:11px; color:#aaa; margin-bottom:12px;">Zde pracují CEO Radim, Vojtěch a Simona.</p>
             
             <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px; margin-bottom:12px; font-size:12px;">
-                <div>Bonus k odměnám: <b>+${logLvl * 3}%</b></div>
-                <div>Únava řidičů: <b>-${relaxLvl * 5}%</b></div>
-                <div>Generování reputace: <b>${officeLvl >= 3 ? 'Aktivní' : 'Neaktivní'}</b></div>
+                <div>Bonus k odměnám: <b>+${getHqBonus('logistics_center')}%</b></div>
+                <div>Únava řidičů: <b>-${getHqBonus('relax_zone')}%</b></div>
+                <div>Generování reputace: <b>${officeLvl >= OFFICE_REP_FROM ? `+${officeLvl - OFFICE_REP_FROM + 1} denně` : `od úrovně ${OFFICE_REP_FROM}`}</b></div>
             </div>
             
             <div style="display:flex; flex-direction:column; gap:8px;">
@@ -169,7 +169,7 @@ function renderHqFloorDetails() {
         
         el.innerHTML = `
             <h3 style="color:var(--gold); margin-top:0; font-size:16px;">${floor.icon} ${floor.name.toUpperCase()}</h3>
-            <p style="font-size:11px; color:#aaa; margin-bottom:12px;">Bonus: <b>${floor.desc}</b></p>
+            <p style="font-size:11px; color:#aaa; margin-bottom:12px;">Bonus: <b>${floor.bonus}</b></p>
             
             ${isUnlocked ? `
                 <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px; margin-bottom:12px; font-size:12px;">
@@ -763,7 +763,7 @@ function getOwnSavingsShare() {
 }
 
 function getTermDepositPayout(d) {
-    return Math.floor(d.initialAmount + d.initialAmount * (d.rate - 1) * getOwnSavingsShare());
+    return Math.floor(d.initialAmount + d.initialAmount * (d.rate - 1) * getOwnSavingsShare() * getGlobalFx().interest);
 }
 
 // Výtěžek exekuce: nejdřív srovná mínus na účtu, pak úvěr, za který věc ručila, a potom ostatní dluhy. Zbytek dostane firma.

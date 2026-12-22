@@ -1,24 +1,7 @@
-// Testy oprav hry. Spuštění: node tools/testy/opravy.cjs [složka s www]   (výchozí je v66/www)
-// Potřebuje balíček playwright. Každý test běží na čerstvé hře, náhoda je pevně nastavená, internet je vypnutý.
-const { chromium } = require('playwright'); const path = require('path');
-const W = path.resolve(process.argv[2] || path.join(__dirname, '../../v66/www')), jen = process.argv[3];
-const testy = [];
-const test = (skupina, nazev, fn, opt = {}) => testy.push({ skupina, nazev, fn, ...opt });
-
-// Pomocníci dostupní uvnitř stránky
-const pomoc = () => {
-  let a = 12345; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
-  window.Chart = class { constructor(c, o) { this.data = o.data; this.options = o.options } update() {} destroy() {} };
-  const nic = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : nic, apply: () => nic, construct: () => nic, set: () => true }); window.L = nic; // mapa se kreslí knihovnou z internetu, tady ji nahrazuje prázdná maketa
-  window.confirm = () => true; window.alert = () => {}; window.prompt = () => null;
-  window.T = {
-    ticho() { clearInterval(window.gameInterval); clearInterval(window.liveAuctionTimer); triggerInteractiveEvent = () => {}; triggerRandomEvent = () => {} },
-    tik(n) { for (let i = 0; i < n; i++) tick() },
-    vuz(model, dalsi = {}) { const c = CAR_DB.find(x => x.model === model) || CAR_DB[0]; const v = { id: Math.floor(Math.random() * 1e12), type: c.cat, model: c.model, driverId: null, loc: 'Praha', job: null, queue: [], progress: 0, cond: 100, wear: 0, cleanliness: 100, fuel: 100, spd: c.spd, upgrades: [], trailer: null, ...dalsi }; state.vehicles.push(v); return v },
-    lod(dalsi = {}) { const s = { ...SHIP_DB[0], type: 'ship', id: 777, loc: 'Hamburk', progress: 99.999, fuel: 100, cond: 100, wear: 0, cleanliness: 100, queue: [], job: { id: 5, dest: 'New York', pay: 500000, dist: 6000, cargo: 'Kontejnery', type: 'ship' }, ...dalsi }; state.ships.push(s); return s },
-    drahy() { return [...CAR_DB].filter(c => c.cat === 'semi').sort((x, y) => y.price - x.price)[0] },
-  };
-};
+// Testy oprav hry. Spuštění: node tools/testy/opravy.cjs [složka s www] [část názvu testu]   (výchozí je v66/www)
+// Potřebuje balíček playwright.
+const path = require('path');
+const { test, spust, W } = require('./spoustec.cjs');
 
 // ---- 1 Uložené pozice
 test('1 Uložené pozice', 'každá pozice vrátí vlastní hru', () => { state.currentSaveSlot = 1; state.money = 111111; saveGame(); state.money = 222222; saveToSlot(2); loadFromSlot(1); const a = state.money; loadFromSlot(2); return a === 111111 && state.money === 222222 && state.currentSaveSlot === 2 || [a, state.money, state.currentSaveSlot] });
@@ -84,13 +67,4 @@ test('11 Celá hra', 'nová hra běží 3 dny od dne 1 bez chyby', () => { T.tic
 test('11 Celá hra', 'všechny záložky se otevřou', () => { const z = [...document.querySelectorAll('.nav-btn')].map(x => (x.getAttribute('onclick') || '').match(/switchTab\('(\w+)'/)?.[1]).filter(Boolean); const ch = []; for (const t of z) { try { switchTab(t, document.querySelector(`.nav-btn[onclick*="'${t}'"]`)); if (!document.getElementById('tab-' + t)?.classList.contains('active')) ch.push(t) } catch (e) { ch.push(t + ': ' + e.message) } } return z.length >= 20 && !ch.length || ch });
 test('11 Celá hra', 'simulace 30 dní bez neplatných čísel', () => { window.__sim = runWorldSimulation(30, { silent: true }); const spatne = []; const jdi = (o, c, h) => { if (h > 6 || !o) return; for (const k in o) { const x = o[k]; if (typeof x === 'number' && !Number.isFinite(x)) spatne.push(c + k); else if (typeof x === 'object') jdi(x, c + k + '.', h + 1) } }; jdi(state, '', 0); console.log('SIM30', Math.round(state.money), state.vehicles.length, 'vozů'); return !spatne.length && state.vehicles.length >= 1 || spatne.slice(0, 5) });
 
-(async () => {
-  const b = await chromium.launch(); let ok = 0; const vadne = []; const fronta = testy.filter(t => !jen || (t.skupina + t.nazev).includes(jen)), vys = new Map();
-  const delnik = async () => { let t; while ((t = fronta.shift())) {
-    const c = await b.newContext(); const p = await c.newPage(); const chyby = []; p.on('pageerror', e => chyby.push(e.message)); p.on('console', m => /^SIM30/.test(m.text()) && console.log('  ', m.text()));
-    let r; try { await p.addInitScript(pomoc); await p.route(/^https?:/, x => x.abort()); await p.goto('file://' + path.join(W, 'index.html')); await p.waitForTimeout(150); r = t.venku ? await t.fn(p) : await p.evaluate(t.fn) } catch (e) { r = 'výjimka: ' + e.message.split('\n')[0] }
-    if (r === true && chyby.length) r = 'chyba skriptu: ' + chyby[0]; vys.set(t, r); await c.close() } };
-  const vse = [...fronta]; await Promise.all(Array.from({ length: 6 }, delnik)); await b.close(); let s = '';
-  for (const t of vse) { const r = vys.get(t); if (t.skupina !== s) console.log('\n' + (s = t.skupina)); r === true ? ok++ : vadne.push(t); console.log(r === true ? '  OK    ' : '  CHYBA ', t.nazev, r === true ? '' : '→ ' + JSON.stringify(r)) }
-  console.log(`\n${ok} z ${vse.length} testů prošlo`); process.exit(vadne.length ? 1 : 0);
-})();
+spust();

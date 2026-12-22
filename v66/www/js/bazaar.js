@@ -180,7 +180,7 @@ function repairBazaarCar(idx) {
                     <span>🔴 LEVNÉ DÍLY (DRUHOVÝROBA)</span>
                     <span>${cheapCost.toLocaleString()} Kč</span>
                 </div>
-                <div style="font-size:11px; color:#aaa; margin-top:4px;">+25 % spotřeba paliva, o 50 % rychlejší opotřebení, snižuje morálku řidiče. <b>Riziko poruchy 25 % při prodeji (PR katastrofa)!</b></div>
+                <div style="font-size:11px; color:#aaa; margin-top:4px;">${fxSentence(PART_FX.cheap)}, snižuje morálku řidiče. <b>Riziko poruchy 25 % při prodeji (PR katastrofa)!</b></div>
             </div>
             
             <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-light); padding:12px; border-radius:6px; cursor:pointer;" onclick="executeBazaarRepair(${idx}, 'standard', ${baseCost})">
@@ -196,7 +196,7 @@ function repairBazaarCar(idx) {
                     <span>🟢 PRÉMIOVÉ DÍLY</span>
                     <span>${premiumCost.toLocaleString()} Kč</span>
                 </div>
-                <div style="font-size:11px; color:#aaa; margin-top:4px;">-10 % spotřeba, o 30 % pomalejší opotřebení, zvyšuje morálku řidiče. <b>+5 reputace při prodeji (Spokojený zákazník)!</b></div>
+                <div style="font-size:11px; color:#aaa; margin-top:4px;">${fxSentence(PART_FX.premium)}, zvyšuje morálku řidiče. <b>+5 reputace při prodeji (Spokojený zákazník)!</b></div>
             </div>
         </div>
         

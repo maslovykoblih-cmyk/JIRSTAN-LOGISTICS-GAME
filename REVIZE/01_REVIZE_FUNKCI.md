@@ -34,6 +34,8 @@ Menší chyby: 4 tlačítka na nákup bitcoinu v bance nic nedělají (běh). Ch
 
 ## 3. Co je zaplacené nebo slíbené a nic nedělá
 
+Popisuje stav v původní `v65`. Ve `v66` je všechno z téhle kapitoly hotové, viz [kapitola 10](#10-sliby-které-ve-v66-platí).
+
 Prošel jsem každé vylepšení, technologii, dovednost i odměnu od partnerů a hledal jejich účinek v kódu.
 
 **Bez jakéhokoli účinku (19)**
@@ -173,3 +175,27 @@ Každou opravu hlídá automatický test. Spuštění: `node tools/testy/opravy.
 | Bitcoin a obrázky | Nákup funguje i v nové hře. Chybějící obrázky nahradily fotky, které už ve hře jsou. |
 
 **Co se tím nezměnilo:** start je pro pasivního hráče pořád ztrátový (jedna simulace: 30 dní 276 tisíc, 90 dní 91 tisíc, pořád 1 vůz) a vstup na burzu dál přinese 200 milionů najednou. To řeší krok 3.
+
+## 10. Sliby, které ve `v66` platí
+
+Čísla účinků jsou jen jednou, v poli `fx` u každého vylepšení. Hra z nich počítá a stejná čísla vypisuje hráči (`v66/www/js/effects.js`). Každý slib měří automatický test na skutečné jízdě, výplatě nebo nákupu: `node tools/testy/ucinky.cjs`. Ve `v66` projde 108 testů ze 108, před krokem 2 jich ze 107 prošlo 24.
+
+**Jak funguje rychlost.** Vůz dál jede nejvýš 80 km/h a 800 km za den. Rychlost navíc zkrátí nakládku a zdržení, takže je zakázka dřív hotová. Nafta a opotřebení na jednu zakázku zůstávají stejné.
+
+Při psaní testů se našly další sliby, které revize v kapitole 3 přehlédla:
+
+| Co neplatilo | Jak je to teď |
+|---|---|
+| Popisy 7 pater věže byly zpřeházené, dělala něco jiného, než slibovala | Zůstal dosavadní účinek a přibyl slíbený, popis uvádí oba |
+| Zakázky partnerů (Nexus, Stavba, Fresh) vůbec nevznikaly, vztah s nimi nemohl růst | Odemkne je výzkum Korporátní sítě, na burze mají štítek 🤝 |
+| Hromadný nákup nafty neplatil při automatickém tankování | Jedna cena nafty všude, v bance je vidět „tvoje cena po slevách“ |
+| Dílna a věž nezlevnily automatický servis | Zlevní |
+| Pojištění nekrylo poruchy | Kryje 80 % poruchy i odtahu |
+| Motorest neubíral únavu | −10 % |
+| Morálka řidičů neměla žádný vliv | Pod 70 % se řidiči unaví rychleji, při nule o 30 % |
+| Spokojenost týmu ve věži neměla vliv | Od 90 % dají denní akce o čtvrtinu víc, pod 40 % polovinu |
+| Úroveň myčky neměnila cenu ručního mytí, automatické mytí stálo až 180 000 Kč za vůz | Mytí stojí 2 400 Kč a každá úroveň ho zlevní o 300 Kč |
+| Levné díly se opotřebovávaly o 100 % rychleji místo o 50 % | O 50 % |
+| Obchody neukázaly novou cenu po získání slevy | Přepočítají se při každém otevření |
+
+**Co to udělalo s hrou:** jeden aktivně řízený vůz zvládne za 10 dní průměrně 28 zakázek místo 20 a vydělá asi o třetinu víc (pět běhů). Vestavěná simulace zůstala na stejných číslech (30 dní kolem 235 tisíc, pořád 1 vůz), protože sama skoro nejezdí. Doladění je krok 3.

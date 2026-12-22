@@ -194,13 +194,13 @@ const CHALLENGES = [
 
 // JIRSTAN TOWER & FALLOUT SHELTER PATRA
 const TOWER_FLOORS_DB = [
-    { id: 2, name: "Datové centrum & Satelity",  cost: 500000,   bonus: "+10% rychlost informací a AI dispečinku", icon: "🖥️", bg: "#061324" },
-    { id: 3, name: "Školící akademie řidičů",     cost: 1000000,  bonus: "+15% rychlejší získávání zkušeností řidičů", icon: "🎓", bg: "#1a1205" },
-    { id: 4, name: "Marketingové a PR studio",    cost: 2000000,  bonus: "+20% hodnota prémiových kontraktů", icon: "📢", bg: "#200615" },
-    { id: 5, name: "Bezpečnost & Satelitní radar",cost: 4000000,  bonus: "-50% škody při nehodách a krádežích", icon: "🛡️", bg: "#061a14" },
-    { id: 6, name: "VIP Lounge & Zasedací sál",   cost: 8000000,  bonus: "+25% reputace u mezinárodních korporací", icon: "🍸", bg: "#1f1704" },
-    { id: 7, name: "Vývojové R&D Laboratoře",     cost: 15000000, bonus: "-20% spotřeba paliva celé flotily", icon: "🔬", bg: "#041b1f" },
-    { id: 8, name: "Prezidentský Penthouse & Helipad", cost: 30000000, bonus: "+50% celkový zisk impéria JIRSTAN", icon: "🚁", bg: "#1b0524" }
+    { id: 2, name: "Datové centrum & Satelity",  cost: 500000,   fx: {speed: 0.10, payTruck: 0.05}, icon: "🖥️", bg: "#061324" },
+    { id: 3, name: "Školící akademie řidičů",     cost: 1000000,  fx: {xp: 0.15, service: -0.20}, icon: "🎓", bg: "#1a1205" },
+    { id: 4, name: "Marketingové a PR studio",    cost: 2000000,  fx: {contracts: 0.20}, icon: "📢", bg: "#200615" },
+    { id: 5, name: "Bezpečnost & Satelitní radar",cost: 4000000,  fx: {damage: -0.50, repDaily: 2}, icon: "🛡️", bg: "#061a14" },
+    { id: 6, name: "VIP Lounge & Zasedací sál",   cost: 8000000,  fx: {partnerRep: 0.25, payOverseas: 0.15}, icon: "🍸", bg: "#1f1704" },
+    { id: 7, name: "Vývojové R&D Laboratoře",     cost: 15000000, fx: {fuel: -0.20, damage: -0.80}, icon: "🔬", bg: "#041b1f" },
+    { id: 8, name: "Prezidentský Penthouse & Helipad", cost: 30000000, fx: {pay: 0.50, research: 0.50}, icon: "🚁", bg: "#1b0524" }
 ];
 
 const BAZAAR_CAR_DB = [

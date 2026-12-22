@@ -254,7 +254,7 @@
         <div class="card" style="border-left:4px solid var(--orange)">
           <div class="card-body">
             <h4 style="color:var(--orange); margin:0 0 10px 0">🔧 Upgrade Úrovně Myčky (1-5)</h4>
-            <p style="font-size:12px; color:var(--text-muted); margin:0 0 15px 0">Zvyšuje rychlost a zlevňuje mytí.</p>
+            <p style="font-size:12px; color:var(--text-muted); margin:0 0 15px 0" id="cw-level-info">Každá úroveň zlevní mytí.</p>
             <div style="margin-bottom:12px">
               <div style="font-size:12px; color:var(--text-muted); margin-bottom:5px">Cena upgradu: <b style="color:var(--orange)">500k Kč za level</b></div>
               <button class="btn btn-orange" style="width:100%" onclick="upgradeCarwashLevel()" id="cw-upgrade-level-btn">Koupit upgrade (+1 level)</button>
@@ -758,7 +758,7 @@
         <!-- Fuel -->
         <div class="card" style="padding:25px; border-top:4px solid var(--orange)">
           <h3 style="color:var(--orange); margin-top:0">⛽ POHONNÉ HMOTY</h3>
-          <div style="margin-bottom:10px; font-size:13px; color:var(--text-muted)">Aktuální burzovní cena: <b style="font-size:24px; color:white; font-family:'Rajdhani'; margin-left:8px" id="bank-fuel-price">0</b> Kč/l</div>
+          <div style="margin-bottom:10px; font-size:13px; color:var(--text-muted)">Aktuální burzovní cena: <b style="font-size:24px; color:white; font-family:'Rajdhani'; margin-left:8px" id="bank-fuel-price">0</b> Kč/l<br>Tvoje cena po slevách: <b style="color:var(--green)" id="fuel-my-price">0</b> Kč/l</div>
           <div style="height:250px; min-height:250px; position:relative; margin-top:12px; background: rgba(0,0,0,0.3); border:1px solid var(--border-light); border-radius:8px; padding:10px;">
               <canvas id="fuel-chart"></canvas>
           </div>
@@ -836,9 +836,9 @@
         <!-- POJIŠŤOVNA -->
         <div class="card" style="padding:25px; grid-column:span 1; border-top:4px solid var(--cyan)">
           <h3 style="color:var(--cyan); margin-top:0">🛡️ POJIŠŤOVNA</h3>
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px; line-height:1.4">Chrání tě před pokutami a defekty na cestách. Kryje 80 % ztrát.</p>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px; line-height:1.4">Chrání tě před pokutami, škodami a poruchami na cestách. Kryje 80 % ztrát.</p>
           <div id="insurance-status" style="margin-bottom:15px;"></div>
-          <button class="btn btn-cyan" onclick="buyInsurance()">KOUPIT NA 7 DNÍ (150 000 Kč)</button>
+          <button class="btn btn-cyan" id="insurance-buy" onclick="buyInsurance()">KOUPIT NA 7 DNÍ (150 000 Kč)</button>
         </div>
 
         <!-- PR -->
@@ -941,6 +941,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="data.js"></script>
 <script src="js/core.js"></script>
+<script src="js/effects.js"></script>
 <script src="js/state.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/map.js"></script>

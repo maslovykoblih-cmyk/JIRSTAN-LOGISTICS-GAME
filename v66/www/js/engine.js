@@ -188,7 +188,7 @@ function autoDispatch(absTime) {
 }
 
 // --- TICK & ČAS ---
-function processMovement(v, type, w, absTime) {
+function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
     if (!v.job) return false;
     if (v.isBroken) return false;
     
@@ -196,6 +196,7 @@ function processMovement(v, type, w, absTime) {
     let fuelRate = 0;
     let condRate = 0.01;
     let wearRate = 0.05;
+    let breakdownRisk = 1;
 
     if (type === 'truck') {
         const d = (state.drivers && Array.isArray(state.drivers)) ? state.drivers.find(x => x.id == v.driverId) : null;
@@ -215,9 +216,10 @@ function processMovement(v, type, w, absTime) {
         // 3. ZERO ENERGY = STOP (PŘESNĚ 0 KILOMETRŮ, ŽÁDNÝ POSUN)
         if (d.energy <= 0) {
             d.energy = 0;
-            d.restUntil = absTime + 540; // 9 hodin povinný AETR spánek
-            notify("ŘIDIČ VYČERPÁN", `${d.name} zastavil na odpočívadle a spí (AETR pauza).`, "warning");
-            SysLog('HR', `💤 Řidič ${d.name} vyčerpal energii (9h jízdy). Automaticky spí na 9h.`);
+            const sleep = getSleepHours(9); // povinný AETR spánek
+            d.restUntil = absTime + sleep * 60;
+            notify("ŘIDIČ VYČERPÁN", `${d.name} zastavil na odpočívadle a spí (AETR pauza ${sleep} h).`, "warning");
+            SysLog('HR', `💤 Řidič ${d.name} vyčerpal energii (9h jízdy). Automaticky spí na ${sleep}h.`);
             return false;
         }
 
@@ -228,81 +230,41 @@ function processMovement(v, type, w, absTime) {
         }
         
         d.skills = d.skills || { spd: 0 };
-        speedBonus += (Number(d.skills.spd) || 0) * 0.05;
-        if (v.upgrades && v.upgrades.includes('chip')) speedBonus += 0.15;
-        if (v.upgrades && v.upgrades.includes('gps')) speedBonus += 0.05;
-        if (state.tech && state.tech.includes('logistics')) speedBonus += 0.05;
-        if (state.tech && state.tech.includes('gps_fleet')) speedBonus += 0.10;
-        if (state.tech && state.tech.includes('drone_delivery')) speedBonus += 0.05;
-        if (state.staff && state.staff.dispatcher && state.staff.dispatcher.active && state.staff.dispatcher.skills && state.staff.dispatcher.skills.routing) speedBonus += 0.05;
-        if (state.factions && state.factions.nexus >= 250) speedBonus += 0.05;
-        if (state.factions && state.factions.nexus >= 1000) speedBonus += 0.05;
-        if (state.tower && state.tower.floors && state.tower.floors.includes(1)) speedBonus += 0.05;
-        
-        const traitObj = (typeof TRAITS !== 'undefined' ? TRAITS.find(t => t.id === d.trait) : null) || { speed: 1.0, cons: 1.0, fatigue: 1.0 };
-        speedBonus *= (Number(traitObj.speed) || 1.0);
-        
-        fuelRate = 0.03 * (Number(traitObj.cons) || 1.0); 
-        if (state.tech && state.tech.includes('eco_trucks')) fuelRate *= 0.85; 
-        if (v.upgrades && v.upgrades.includes('bigtank')) fuelRate *= 0.5;
-        if (state.factions && state.factions.nexus >= 500) fuelRate *= 0.90;
-        if (state.factions && state.factions.nexus >= 1000) fuelRate *= 0.90;
-        
-        if (state.gasNetwork && state.gasNetwork.level > 0) {
-            fuelRate *= (1 - (state.gasNetwork.level * 0.02));
-        }
-        
-        if (v.upgrades && v.upgrades.includes('frame')) condRate *= 0.5;
-        if (state.factions && state.factions.stavba >= 500) condRate *= 0.8; 
-        if (state.tech && state.tech.includes('aero_design')) condRate *= 0.70;
-        
-        const cleanliness = (typeof v.cleanliness === 'number' && !isNaN(v.cleanliness)) ? v.cleanliness : 100;
-        if (cleanliness < 50) {
-            fuelRate *= 1.15;
-            d.morale = Math.max(0, numOr(d.morale, 100) - 0.05);
-        }
-        
-        if (v.partQuality === 'cheap') {
-            fuelRate *= 1.25;
-            condRate *= 1.5;
-            wearRate = 0.10;
-            d.morale = Math.max(0, numOr(d.morale, 100) - 0.05);
-        } else if (v.partQuality === 'premium') {
-            fuelRate *= 0.90;
-            condRate *= 0.70;
-            wearRate = 0.035;
-            d.morale = Math.min(100, numOr(d.morale, 100) + 0.02);
-        }
+        // Všechny bonusy a postihy jsou v effects.js, stejná čísla vidí hráč v popisech
+        const stats = getTruckStats(v, d, fx);
+        speedBonus = stats.speed;
+        fuelRate = 0.03 * stats.fuel;
+        condRate *= stats.wear;
+        wearRate *= stats.wear;
+        breakdownRisk = stats.breakdown;
+
+        if (numOr(v.cleanliness, 100) < 50) d.morale = Math.max(0, numOr(d.morale, 100) - 0.05);
+        if (v.partQuality === 'cheap') d.morale = Math.max(0, numOr(d.morale, 100) - 0.05);
+        else if (v.partQuality === 'premium') d.morale = Math.min(100, numOr(d.morale, 100) + 0.02);
 
         // Spotřeba energie řidiče: 100 energie = ~540 minut (9 hodin jízdy)
-        let _eLoss = (0.185 * (Number(traitObj.fatigue) || 1.0));
-        if (v.upgrades && v.upgrades.includes('seats')) _eLoss *= 0.9;
-        if (v.upgrades && v.upgrades.includes('bed')) _eLoss *= 0.9;
-        if (v.upgrades && v.upgrades.includes('ac')) _eLoss *= 0.85;
-        if (v.upgrades && v.upgrades.includes('coffee')) _eLoss *= 0.95;
-        if (v.upgrades && v.upgrades.includes('fridge')) _eLoss *= 0.97;
-        if (state.hq && state.hq.relax_zone > 0) _eLoss *= (1 - (state.hq.relax_zone * 0.05));
-        if (state.factions && state.factions.fresh >= 250) _eLoss *= 0.9;
+        const _eLoss = 0.185 * stats.fatigue;
         
         d.energy = Math.max(0, numOr(d.energy, 100) - _eLoss);
         
         if (d.energy <= 0) {
             d.energy = 0;
-            d.restUntil = absTime + 540; // 9 hodin povinný AETR spánek
-            notify("ŘIDIČ VYČERPÁN", `${d.name} zastavil na odpočívadle a spí 9 hodin.`, "warning");
-            SysLog('HR', `💤 Řidič ${d.name} vyčerpal energii (9h jízdy). Automaticky spí na 9h.`);
+            const sleep = getSleepHours(9); // povinný AETR spánek
+            d.restUntil = absTime + sleep * 60;
+            notify("ŘIDIČ VYČERPÁN", `${d.name} zastavil na odpočívadle a spí ${sleep} hodin.`, "warning");
+            SysLog('HR', `💤 Řidič ${d.name} vyčerpal energii (9h jízdy). Automaticky spí na ${sleep}h.`);
         }
 
     } else if (type === 'ship') {
         fuelRate = 0.20;
         condRate = 0.02;
         wearRate = 0.08;
-        if (state.tech && state.tech.includes('quantum_gps')) speedBonus += 0.20;
+        speedBonus += fx.overseasSpeed;
     } else if (type === 'plane') {
         fuelRate = 0.50;
         condRate = 0.03;
         wearRate = 0.12;
-        if (state.tech && state.tech.includes('quantum_gps')) speedBonus += 0.20;
+        speedBonus += fx.overseasSpeed;
     }
 
     let speedMod = (w && typeof w.speedMod === 'number') ? w.speedMod : 1.0;
@@ -319,7 +281,11 @@ function processMovement(v, type, w, absTime) {
     }
 
     let rawKmPerMinute = (baseSpeedKmH / 60.0) * vehicleSpeed * (speedBonus || 1.0) * speedMod;
+    // Události: zácpa v přístavu zdrží lodě, nepřízeň počasí všechny trasy
+    if (type === 'ship' && state.shipPenalty && state.shipPenalty.active && state.day <= state.shipPenalty.endDay) rawKmPerMinute /= state.shipPenalty.multiplier;
+    if (state.weatherPenalty && state.weatherPenalty.active && state.day <= state.weatherPenalty.endDay) rawKmPerMinute /= state.weatherPenalty.multiplier;
     let kmPerMinute = rawKmPerMinute;
+    let routeKm = rawKmPerMinute; // o kolik se posune zakázka
 
     // TVRDÝ MATEMATICKÝ LIMIT (CLAMP) PRO NÁKLAĎÁKY:
     // 1. Minutový strop: max 1.3333333333333333 km / minutu (odpovídá 80 km/h)
@@ -332,20 +298,25 @@ function processMovement(v, type, w, absTime) {
         kmPerMinute = Math.min(remainingDayKm, kmPerMinute);
         if (kmPerMinute <= 0) return false;
         v.dayKm = (v.dayKm || 0) + kmPerMinute;
+        // Vůz jede nejvýš 80 km/h, na tom se nic nemění. Rychlost navíc zkrátí nakládku, čekání a zdržení,
+        // takže zakázka je hotová dřív, i když najeté kilometry za den zůstanou v limitu.
+        routeKm = rawKmPerMinute * (kmPerMinute / Math.min(MAX_KM_PER_MINUTE, rawKmPerMinute));
     }
 
+    // Spotřeba a opotřebení se počítají z trasy, takže rychlejší zakázka stojí stejně, jen je dřív hotová
+    const wearKm = (type === 'truck' ? routeKm : kmPerMinute) / (80.0 / 60.0);
     let routeDist = (v.job && typeof v.job.dist === 'number' && v.job.dist > 0) ? v.job.dist : 500;
-    let progressGain = (kmPerMinute / routeDist) * 100.0;
+    let progressGain = (routeKm / routeDist) * 100.0;
     if (isNaN(progressGain) || progressGain <= 0) progressGain = 0;
 
     let currentProgress = (typeof v.progress === 'number' && !isNaN(v.progress)) ? v.progress : 0;
     v.progress = Math.min(100, Math.max(0, currentProgress + progressGain)); 
-    v.fuel = Math.max(0, numOr(v.fuel, 100) - (fuelRate * (kmPerMinute / 1.3333333333333333))); 
+    v.fuel = Math.max(0, numOr(v.fuel, 100) - (fuelRate * wearKm)); 
     v.cond = Math.max(0, numOr(v.cond, 100) - condRate); 
-    v.wear = Math.min(100, (Number(v.wear) || 0) + (wearRate * (kmPerMinute / 1.3333333333333333)));
+    v.wear = Math.min(100, (Number(v.wear) || 0) + (wearRate * wearKm));
     state.stats.fuelUsed = (Number(state.stats.fuelUsed) || 0) + fuelRate;
     
-    if (v.wear > 80 && Math.random() < 0.0005 * (v.wear - 75)) {
+    if (v.wear > 80 && Math.random() < 0.0005 * (v.wear - 75) * breakdownRisk) {
         v.isBroken = true;
         notify("PORUCHA STROJE", `Vozidlo ${v.model} se porouchalo na trase! Odtáhni jej do Autodílny Zájezd.`, "danger");
         pushToTicker(`<b>PORUCHA:</b> Vozidlo ${v.model} se porouchalo na trase! Vyžaduje odtah.`, "danger");
@@ -354,8 +325,7 @@ function processMovement(v, type, w, absTime) {
 
     if (v.fuel <= 0) {
         v.fuel = 0; 
-        let pCost = state.fuelHedge ? state.fuelHedge : state.fuelPrice;
-        if (state.tech.includes('bulk_buy')) pCost *= 0.9;
+        let pCost = getFuelUnitPrice();
         
         let refillAmt = 100;
         if(type === 'ship') refillAmt = 1000;
@@ -414,41 +384,13 @@ function completeJob(v, type) {
         pay = Math.floor(pay * 0.6);
     }
     
-    if (v.trailer && type === 'truck') {
-        let tb = (typeof v.trailer.bonus === 'number') ? v.trailer.bonus : 1.05;
-        if (state.tech.includes('mega_trailers')) tb += 0.05;
-        pay = Math.floor(pay * tb);
-    }
-    if (state.hq.logistics_center > 0) pay += Math.floor(pay * (state.hq.logistics_center * 0.02));
-    if (state.staff.dispatcher && state.staff.dispatcher.active && state.staff.dispatcher.skills && state.staff.dispatcher.skills.negotiator) pay += Math.floor(pay * 0.05);
-    
-    if(type === 'truck') {
-        const d = state.drivers.find(x => x.id == v.driverId);
-        if (d && d.level >= 10) pay += Math.floor(pay * 0.03); 
-        if (d && d.level >= 20) pay += Math.floor(pay * 0.05); 
-        if (state.factions.stavba >= 250 && (v.job.reqLic === 'adr' || v.job.reqLic === 'sypky')) pay = Math.floor(pay * 1.05);
-        if (state.factions.stavba >= 1000 && (v.job.reqLic === 'heavy' || v.job.reqLic === 'cars')) pay = Math.floor(pay * 1.10);
-        if (state.factions.fresh >= 500 && (v.job.reqLic === 'frigo' || v.job.reqLic === 'express')) pay = Math.floor(pay * 1.08);
-        if (state.economyBuff > 0) pay = Math.floor(pay * 1.10);
-        if (state.tower.floors.includes(2)) pay = Math.floor(pay * 1.05);
-    }
-
-    // VIP Pasivní bonus: Radim (CEO) +1% odměna za každý level
-    const ceoDriver = state.drivers.find(d => d.id === 1 || d.name?.includes("Radim"));
-    if (ceoDriver && ceoDriver.level > 0) {
-        let ceoBonus = 1 + (ceoDriver.level * 0.01);
-        pay = Math.floor(pay * ceoBonus);
-    }
-
-    if (state.tech.includes('global_lic')) pay = Math.floor(pay * 1.05);
-    if (state.tech.includes('ai_disp')) pay = Math.floor(pay * 1.10);
-    if ((type === 'ship' || type === 'plane') && state.tower.floors.includes(6)) pay = Math.floor(pay * 1.15);
+    // Návěs, vylepšení, výzkum, partneři, věž, vedení a dočasné bonusy (čísla v effects.js)
+    pay = Math.floor(pay * getJobPayMultiplier(v, type));
     if (state.tech.includes('nightshift') && (state.hour >= 20 || state.hour < 6)) {
-        pay = Math.floor(pay * 1.15);
         state.stats.nightDeliveries = (state.stats.nightDeliveries || 0) + 1;
     }
 
-    state.reputation = Math.min(200, state.reputation + ((type === 'plane' || type === 'ship') ? 0.5 : 0.2));
+    addReputation((type === 'plane' || type === 'ship') ? 0.5 : 0.2);
 
     if (numOr(v.cleanliness, 100) < 50) {
         let cleanDiff = 50 - v.cleanliness;
@@ -522,7 +464,7 @@ function completeJob(v, type) {
     SysLog('DISPEČINK', `📦 ${icon} ${v.model} doručil zakázku do ${v.job.dest}. Výdělek: +${pay.toLocaleString()} Kč.`);
 
     if (v.job.factionId && !v.job.isBlackMarket) {
-        state.factions[v.job.factionId] = (state.factions[v.job.factionId] || 0) + Math.floor(Math.random() * 5) + 5;
+        state.factions[v.job.factionId] = (state.factions[v.job.factionId] || 0) + Math.round((Math.floor(Math.random() * 5) + 5) * getGlobalFx().partnerRep);
         if(state.factions[v.job.factionId] > 1000) state.factions[v.job.factionId] = 1000;
         renderFactions();
     }
@@ -530,7 +472,7 @@ function completeJob(v, type) {
     if (type === 'truck') {
         const d = state.drivers.find(x => x.id == v.driverId);
         if (d) {
-            let xpGain = state.tech.includes('sim') ? 200 : 100; 
+            let xpGain = Math.round(100 * (1 + getGlobalFx().xp));
             d.xp += xpGain; 
             if(d.xp >= d.req) { 
                 d.level++; 
@@ -657,7 +599,7 @@ function finishShipJob(v) {
     v.loc = v.job.dest;
     
     if (v.job.factionId && !v.job.isBlackMarket) {
-        state.factions[v.job.factionId] = (state.factions[v.job.factionId] || 0) + Math.floor(Math.random() * 5) + 5;
+        state.factions[v.job.factionId] = (state.factions[v.job.factionId] || 0) + Math.round((Math.floor(Math.random() * 5) + 5) * getGlobalFx().partnerRep);
         if(state.factions[v.job.factionId] > 1000) state.factions[v.job.factionId] = 1000;
         renderFactions();
     }
@@ -711,11 +653,13 @@ function tick() {
     const absTime = state.day * 1440 + state.hour * 60 + state.minute;
     const w = WEATHER_TYPES.find(x => x.id === state.weather) || WEATHER_TYPES[0];
     let mapUpdate = false;
+    const fx = getGlobalFx(); // pro všechny vozy v této minutě stejné
+    const patrol = getPatrolProtection();
 
     if (state.money > state.stats.maxMoney) { state.stats.maxMoney = state.money; renderStats(); }
     
     if (state.researching) {
-        state.researching.progress += state.tower.floors.includes(8) ? 1.5 : 1;
+        state.researching.progress += 1 + fx.research;
         if (state.researching.progress >= state.researching.duration) { 
             state.researching.progress = state.researching.duration; // cap it 
             state.tech.push(state.researching.id); 
@@ -750,14 +694,13 @@ function tick() {
     state.vehicles.forEach(v => {
         if(!v.job) return;
         // Black Market
-        if (v.job.isBlackMarket && Math.random() < 0.005) { 
-            let fine = v.job.pay * 1.5;
-            if (state.insurance.active || state.tower.floors.includes(7)) {
-                fine = Math.floor(fine * 0.2);
+        if (v.job.isBlackMarket && Math.random() < 0.005 * (1 - patrol)) { 
+            let fine = Math.floor(v.job.pay * 1.5 * fx.damage);
+            if (fx.damage < 0.45) {
                 notify("POLICIE ZASAHUJE!", `Auto ${v.model} chyceno! Pojištění nebo Bezpečnostní oddělení uhradilo většinu pokuty. Stálo tě to jen ${fine.toLocaleString()} Kč!`, "warning");
             } else {
                 notify("POLICIE ZASAHUJE!", `Vozidlo ${v.model} chyceno! Pokuta ${fine.toLocaleString()} Kč a obří pokles reputace!`, "danger");
-                state.reputation -= 15;
+                addReputation(-Math.round(15 * fx.damage));
             }
             addMoney(-fine);
             v.job = null; v.progress = 0;
@@ -765,7 +708,7 @@ function tick() {
             updateUI(); return; 
         }
 
-        if(processMovement(v, 'truck', w, absTime)) {
+        if(processMovement(v, 'truck', w, absTime, fx)) {
             mapUpdate = true;
             if(v.progress >= 100) completeJob(v, 'truck');
         }
@@ -785,7 +728,7 @@ function tick() {
             }
             return;
         }
-        if(processMovement(s, 'ship', w, absTime)) {
+        if(processMovement(s, 'ship', w, absTime, fx)) {
             mapUpdate = true;
             if(s.progress >= 100) completeJob(s, 'ship');
         }
@@ -794,7 +737,7 @@ function tick() {
     // Letadla
     state.planes.forEach(p => {
         if(!p.job) return;
-        if(processMovement(p, 'plane', w, absTime)) {
+        if(processMovement(p, 'plane', w, absTime, fx)) {
             mapUpdate = true;
             if(p.progress >= 100) completeJob(p, 'plane');
         }
@@ -855,7 +798,7 @@ function triggerInteractiveEvent() {
                     if(Math.random() > 0.4) {
                         addMoney(50000); notify("STOPAŘ", "Chlápek zaplatil a zmizel. +50 000 Kč!", "success"); pushToTicker("<b>BOKOVKA:</b> Řidič vzal stopaře a získal tučnou odměnu v hotovosti.", "success");
                     } else {
-                        addMoney(-20000); state.reputation -= 10; notify("POLICIE!", "Chlápek byl hledaný zločinec! Pokuta a vyšetřování.", "danger"); pushToTicker("<b>SKANDÁL:</b> Jirstan Logistics vyšetřován za napomáhání zločinci. Reputace klesá.", "danger");
+                        const fine = Math.floor(20000 * getGlobalFx().damage); addMoney(-fine); addReputation(-10); notify("POLICIE!", `Chlápek byl hledaný zločinec! Pokuta ${fine.toLocaleString()} Kč a vyšetřování.`, "danger"); pushToTicker("<b>SKANDÁL:</b> Jirstan Logistics vyšetřován za napomáhání zločinci. Reputace klesá.", "danger");
                     }
                 }},
                 { text: "IGNOROVAT (Bezpečí)", action: () => {
@@ -926,6 +869,12 @@ function triggerRandomEvent() {
     ];
     let ev = JSON.parse(JSON.stringify(events[Math.floor(Math.random() * events.length)]));
     
+    // Satelitní patrola z 5. patra věže
+    if (ev.type === "bad" && Math.random() < getPatrolProtection()) {
+        pushToTicker('<b>[BEZPEČNOST]</b> 🛡️ Satelitní patrola problém odhalila včas, firma nepřišla o nic.', 'cyan');
+        return;
+    }
+
     // Ochranná mechanika: Astra (Šéf bezpečnosti)
     if (ev.type === "bad") {
         const astraLvl = (state.securityDog && state.securityDog.level) ? state.securityDog.level : 1;
@@ -940,14 +889,15 @@ function triggerRandomEvent() {
 
     state.stats.events++;
 
-    if (ev.cost && ev.cost < 0 && (state.insurance.active || state.tower.floors.includes(7))) {
-        ev.cost = Math.floor(ev.cost * 0.2); 
-        ev.msg += " (Pojištění/Bezpečnostní oddělení uhradilo 80% škody!)";
+    const damage = getGlobalFx().damage;
+    if (ev.cost && ev.cost < 0 && damage < 1) {
+        ev.cost = -Math.floor(-ev.cost * damage);
+        ev.msg += ` (Pojištění a bezpečnost uhradily ${Math.round((1 - damage) * 100)} % škody!)`;
     }
 
     if (ev.cost) addMoney(ev.cost);
     if (ev.reward) addMoney(ev.reward);
-    if (ev.rep) state.reputation += ev.rep;
+    if (ev.rep) addReputation(ev.rep);
     if (ev.energy || ev.morale) {
         state.drivers.forEach(d => {
             if (ev.energy) d.energy = Math.min(100, Math.max(0, d.energy + ev.energy));

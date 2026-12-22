@@ -1,24 +1,21 @@
 // WORKSHOP & TUNING
+// Cena opravy v dílně po všech slevách (dílna, mechanik, věž, vedení)
+function getRepairPrice(v, type, fx = getGlobalFx()) {
+    if (v.cond >= 100) return 0;
+    return Math.floor((100 - v.cond) * (type === 'ship' ? 10000 : type === 'plane' ? 25000 : 1000) * fx.service * fx.repair);
+}
+
 function renderWorkshop() {
     const el = document.getElementById('workshop-grid'); if(!el) return;
     let html = '';
+    const fx = getGlobalFx();
     const renderItem = (v, type) => {
         if(v.cond >= 100 && type !== 'truck') return ''; // Auta ukazujeme vždy kvůli tuningu
-        let cost = Math.floor((100 - v.cond) * (type==='ship'?10000:type==='plane'?25000:1000));
-        if(state.hq.workshop > 0) cost = Math.floor(cost * (1 - (state.hq.workshop * 0.1)));
-        if(state.staff.mechanic.active) cost = Math.floor(cost * 0.7);
-        if(state.tower.floors.includes(3)) cost = Math.floor(cost * 0.8);
-        
-        // VIP Pasivní bonus: Vojtěch (COO) -2% z ceny opravy za každý level
-        const cooDriver = state.drivers.find(d => d.id === 2 || d.name?.includes("Vojtěch"));
-        if(cooDriver && cooDriver.level > 0) {
-            let cooDiscount = Math.min(0.80, cooDriver.level * 0.02);
-            cost = Math.floor(cost * (1 - cooDiscount));
-        }
+        const cost = getRepairPrice(v, type, fx);
 
         let icon = type==='ship'?'🚢':type==='plane'?'✈️':'🚛';
         
-        return `<div class="card"><div class="card-body"><div style="display:flex;justify-content:space-between"><h3>${icon} ${v.model}</h3><b style="color:${v.cond<50?'var(--red)':'var(--green)'}">Stav: ${Math.floor(v.cond)}%</b></div>${v.cond<100 ? `<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center"><span>Oprava: <b>${cost.toLocaleString()} Kč</b></span><button class="btn btn-sm btn-green" onclick="repairVehicle(${v.id}, '${type}', ${cost})">OPRAVIT</button></div>` : '<div style="margin-top:10px;color:var(--text-muted);font-size:12px">V perfektním stavu</div>'} ${type==='truck' ? renderUpgrades(v) : ''}</div></div>`;
+        return `<div class="card"><div class="card-body"><div style="display:flex;justify-content:space-between"><h3>${icon} ${v.model}</h3><b style="color:${v.cond<50?'var(--red)':'var(--green)'}">Stav: ${Math.floor(v.cond)}%</b></div>${v.cond<100 ? `<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center"><span>Oprava: <b>${cost.toLocaleString()} Kč</b></span><button class="btn btn-sm btn-green" onclick="repairVehicle(${v.id}, '${type}', ${cost})">OPRAVIT</button></div>` : '<div style="margin-top:10px;color:var(--text-muted);font-size:12px">V perfektním stavu</div>'} ${type==='truck' ? renderTruckStats(v, fx) + renderUpgrades(v) : ''}</div></div>`;
     };
     state.vehicles.forEach(v => html += renderItem(v, 'truck'));
     state.ships.forEach(v => html += renderItem(v, 'ship'));
@@ -26,11 +23,22 @@ function renderWorkshop() {
     el.innerHTML = html || '<div style="color:#555">Flotila je plně opravena.</div>';
 }
 
+// Výsledek všech bonusů na jednom voze: 100 % = vůz a řidič bez vylepšení
+function renderTruckStats(v, fx) {
+    const d = state.drivers.find(x => x.id == v.driverId);
+    const s = getTruckStats(v, d, fx);
+    const pct = x => Math.round(x * 100) + '\u00A0%';
+    return `<div style="margin-top:12px;font-size:12px;line-height:1.7;color:var(--text-muted)" title="Bonusy vozu, řidiče, výzkumu, věže a partnerů dohromady. Vůz jede nejvýš 80 km/h, rychlost navíc zkracuje nakládku a zdržení.">
+        Rychlost zakázek <b style="color:var(--green)">${pct(s.speed * (v.spd || 1))}</b> · Spotřeba <b style="color:var(--teal)">${pct(s.fuel)}</b> · Opotřebení <b style="color:var(--teal)">${pct(s.wear)}</b>${d ? ` · Únava <b style="color:var(--teal)">${pct(s.fatigue)}</b>` : ''}</div>`;
+}
+
 function renderUpgrades(v) {
     if(!v.upgrades) v.upgrades = [];
-    return `<div style="margin-top:15px;padding-top:10px;border-top:1px solid var(--border-light)"><div style="font-size:11px;color:#888;margin-bottom:5px">TUNING:</div><div style="display:flex;flex-wrap:wrap;gap:5px">` + UPGRADES_DB.map(u => {
-        let has = v.upgrades.includes(u.id);
-        return `<button class="btn btn-sm ${has?'btn-dark':'btn-purple'}" ${has?'disabled':''} onclick="upgradeVehicle(${v.id}, '${u.id}', ${u.cost})" title="${u.desc}">${u.n} ${has?'(Koupeno)':'('+u.cost.toLocaleString()+')'}</button>`;
+    return `<div style="margin-top:15px;padding-top:10px;border-top:1px solid var(--border-light)"><div style="font-size:11px;color:#888;margin-bottom:5px">TUNING:</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px">` + UPGRADES_DB.map(u => {
+        const has = v.upgrades.includes(u.id);
+        const missing = !has && u.requires && !v.upgrades.includes(u.requires) ? UPGRADES_DB.find(x => x.id === u.requires).n : '';
+        const price = has ? '✅ Koupeno' : (missing ? `🔒 Nejdřív ${missing}` : getBuyPrice(u.cost).toLocaleString() + ' Kč');
+        return `<button class="btn btn-sm tuning-btn ${has||missing?'btn-dark':'btn-purple'}" ${has||missing?'disabled':''} onclick="upgradeVehicle(${v.id}, '${u.id}')"><b>${u.n}</b><span>${u.desc}</span><span class="tuning-price">${price}</span></button>`;
     }).join('') + `</div></div>`;
 }
 
@@ -44,19 +52,8 @@ function repairVehicle(vid, type, cost) {
 
 function repairAll() {
     let totalCost = 0;
-    const calcCost = (v, t) => { 
-        if(v.cond>=100)return 0; 
-        let c=Math.floor((100-v.cond)*(t==='ship'?10000:t==='plane'?25000:1000)); 
-        if(state.hq.workshop>0)c*=1-(state.hq.workshop*0.1); 
-        if(state.staff.mechanic.active)c*=0.7; 
-        if(state.tower.floors.includes(3))c*=0.8; 
-        const cooDriver = state.drivers.find(d => d.id === 2 || d.name?.includes("Vojtěch"));
-        if(cooDriver && cooDriver.level > 0) {
-            let cooDiscount = Math.min(0.80, cooDriver.level * 0.02);
-            c = Math.floor(c * (1 - cooDiscount));
-        }
-        return Math.floor(c); 
-    };
+    const fx = getGlobalFx();
+    const calcCost = (v, t) => getRepairPrice(v, t, fx);
     state.vehicles.forEach(v => totalCost += calcCost(v, 'truck'));
     state.ships.forEach(v => totalCost += calcCost(v, 'ship'));
     state.planes.forEach(v => totalCost += calcCost(v, 'plane'));
@@ -70,12 +67,16 @@ function repairAll() {
     } else notify("FINANCE", "Nemáš dost peněz na kompletní servis!", "warning");
 }
 
-function upgradeVehicle(vid, upId, cost) {
+function upgradeVehicle(vid, upId) {
+    const def = UPGRADES_DB.find(u => u.id === upId);
+    const v = state.vehicles.find(x => String(x.id) === String(vid));
+    if (!def || !v) return;
+    v.upgrades = v.upgrades || [];
+    if (v.upgrades.includes(upId)) return;
+    if (def.requires && !v.upgrades.includes(def.requires)) return notify("TUNING", `Nejdřív potřebuješ ${UPGRADES_DB.find(u => u.id === def.requires).n}.`, "warning");
+    const cost = getBuyPrice(def.cost);
     if(state.money >= cost) {
-        let v = state.vehicles.find(x=>x.id===vid);
-        if(v && !v.upgrades.includes(upId)) {
-            addMoney(-cost); v.upgrades.push(upId); notify("TUNING", "Díl úspěšně nainstalován!", "success"); renderWorkshop(); saveGame();
-        }
+        addMoney(-cost); v.upgrades.push(upId); notify("TUNING", `${def.n} je namontovaný. ${def.desc}`, "success"); renderWorkshop(); saveGame();
     } else notify("FINANCE", "Nemáš peníze!", "warning");
 }
 
@@ -83,7 +84,7 @@ function upgradeVehicle(vid, upId, cost) {
 function renderDealer() {
     const el = document.getElementById('dealer-grid'); const elU = document.getElementById('used-dealer-grid');
     if(!el || !elU) return;
-    el.innerHTML = CAR_DB.map((c,i) => `<div class="card"><img src="${c.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${c.model}</h3><div style="font-size:12px;margin-bottom:10px">Typ: ${c.cat.toUpperCase()} | Rychlostní index: ${c.spd}</div><b style="color:var(--orange)">${c.price.toLocaleString()} Kč</b><button class="btn btn-blue" onclick="buyCar(${i})">KOUPIT NOVÉ</button></div></div>`).join('');
+    el.innerHTML = CAR_DB.map((c,i) => `<div class="card"><img src="${c.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${c.model}</h3><div style="font-size:12px;margin-bottom:10px">Typ: ${c.cat.toUpperCase()} | Rychlostní index: ${c.spd}</div><b style="color:var(--orange)">${getBuyPrice(c.price).toLocaleString()} Kč</b><button class="btn btn-blue" onclick="buyCar(${i})">KOUPIT NOVÉ</button></div></div>`).join('');
     elU.innerHTML = state.usedCars.map(c => {
         if (c.estimatedCond === undefined) c.estimatedCond = c.cond;
         if (c.deviation === undefined) c.deviation = 15;
@@ -106,7 +107,7 @@ function renderDealer() {
                 </div>
                 <div style="font-size:12px; margin-bottom:12px; color:${progressColor};">Odhadovaný stav: <b>${estProgress}%</b> (${conditionText})</div>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto;">
-                    <b style="color:var(--orange); font-size:18px;">${c.price.toLocaleString()} Kč</b>
+                    <b style="color:var(--orange); font-size:18px;">${getBuyPrice(c.price).toLocaleString()} Kč</b>
                     <button class="btn btn-dark" onclick="buyUsedCar(${c.id})">Koupit</button>
                 </div>
             </div>
@@ -117,7 +118,8 @@ function renderDealer() {
 function buyCar(idx) {
     let c = CAR_DB[idx];
     if(state.vehicles.length >= (state.garageCapacity || 5)) return notify("GARÁŽ", "Tvá garáž je plná! Přikup nová stání.", "warning");
-    if(state.money >= c.price) { addMoney(-c.price); state.vehicles.push({id: Date.now(), type: c.cat, model: c.model, driverId: null, loc: 'Praha', job: null, queue: [], progress: 0, cond: 100, wear: 0, cleanliness: 100, fuel: 100, spd: c.spd, upgrades: [], trailer: null, buyPrice: c.price}); notify("NÁKUP", "Auto úspěšně zakoupeno!", "success"); checkAchievements(); renderDealer(); renderFleet(); saveGame(); }
+    const price = getBuyPrice(c.price);
+    if(state.money >= price) { addMoney(-price); state.vehicles.push({id: Date.now(), type: c.cat, model: c.model, driverId: null, loc: 'Praha', job: null, queue: [], progress: 0, cond: 100, wear: 0, cleanliness: 100, fuel: 100, spd: c.spd, upgrades: [], trailer: null, buyPrice: price}); notify("NÁKUP", "Auto úspěšně zakoupeno!", "success"); checkAchievements(); renderDealer(); renderFleet(); saveGame(); }
     else notify("FINANCE", "Nemáš peníze!", "warning");
 }
 
@@ -125,8 +127,9 @@ function buyUsedCar(id) {
     let c = state.usedCars.find(x=>x.id===id); if(!c) return;
     if(state.vehicles.length >= (state.garageCapacity || 5)) return notify("GARÁŽ", "Tvá garáž je plná! Přikup nová stání.", "warning");
     
-    if(state.money >= c.price) { 
-        addMoney(-c.price); 
+    const price = getBuyPrice(c.price);
+    if(state.money >= price) { 
+        addMoney(-price); 
         
         let est = c.estimatedCond !== undefined ? c.estimatedCond : c.cond;
         let actual = c.cond;
@@ -149,7 +152,7 @@ function buyUsedCar(id) {
             spd: c.spd, 
             upgrades: [], 
             trailer: null,
-            buyPrice: c.price
+            buyPrice: price
         }); 
         
         state.usedCars = state.usedCars.filter(x=>x.id!==id); 

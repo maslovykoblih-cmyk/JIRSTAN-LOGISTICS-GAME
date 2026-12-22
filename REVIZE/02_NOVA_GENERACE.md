@@ -19,10 +19,13 @@ Každý krok je samostatný commit a hra po něm zůstane hratelná. Uložené h
 Osm vážných chyb z revize, šest peněžních triků a chybějící obrázky.
 Hotovo, když: každá chyba má automatický test, který před opravou selže a po ní projde.
 
-### Krok 2: popis odpovídá skutečnosti
-Každé vylepšení začne dělat to, co slibuje. Rychlost se projeví, i když strop 80 km/h zůstane: například kratší nakládkou, menším zdržením a rychlejším rozjezdem. Popisy se budou vypisovat ze stejných čísel, se kterými počítá hra, takže se nemůžou znovu rozejít.
+### Krok 2: popis odpovídá skutečnosti (hotovo ve `v66`)
+Každé vylepšení dělá to, co slibuje. Rychlost zkracuje zakázky, i když strop 80 km/h zůstal. Popisy se vypisují ze stejných čísel, se kterými počítá hra, takže se nemůžou znovu rozejít. Podrobnosti jsou v [revizi, kapitola 10](01_REVIZE_FUNKCI.md#10-sliby-které-ve-v66-platí).
+Hotovo, když: každý slib má automatický test, který měří skutečnou hru.
 
 ### Krok 3: vyvážení
+- po kroku 2 vydělávají vozy asi o třetinu víc, ceny a odměny se podle toho srovnají
+- COO Vojtěch začíná na úrovni 50, takže ruční opravy jsou od prvního dne o 80 % levnější
 - reputace klesá jen při zpoždění nebo stížnosti, ne každý den o 3
 - spoření má vždy nižší úrok než kontokorent (na půjčených penězích už se ve `v66` vydělat nedá)
 - vstup na burzu podle skutečné hodnoty firmy, dnes vždy 250 milionů
@@ -47,6 +50,12 @@ Tmavě modrá a zlatá podle loga JS, velké fotky vozů a budov JIRSTAN, které
 | Základna | Dílna, Automyčka, Velkosklad, Čerpací stanice, Zámoří, Autobusy, Stroje, Výzkum, Jirstan Tower |
 | Lidé | Personál |
 | Firma | Finance a banka, Statistiky, Konkurence, Multiplayer, Síň slávy, O korporaci |
+
+**3D základna a věž.** Nahradí dnešní plochý obrázek věže.
+- Věž ukazuje každé postavené patro, rozestavěné má jeřáb a lešení. Klepnutím na patro se otevře jeho okno.
+- Pod ní stojí základna: garáž, dílna, nádrž, myčka a sklad podle toho, co máš koupené. Vozy, které zrovna nejedou, parkují na dvoře.
+- Otáčí se prstem nebo myší, v noci svítí okna.
+- Tvary se skládají přímo ve hře, takže nejsou potřeba žádné další obrázky. Na slabém telefonu se zapne jednodušší plochá verze.
 
 ### Krok 6: instalovatelná aplikace (PWA)
 Jedna verze pro telefon i počítač, instaluje se z webu a běží i bez internetu. APK z ní půjde dál sestavit.

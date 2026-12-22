@@ -58,15 +58,18 @@ function renderBank() {
 function renderInsurance() {
     const el = document.getElementById('insurance-status');
     if(!el) return;
+    const buyBtn = document.getElementById('insurance-buy');
+    if (buyBtn) buyBtn.innerText = `KOUPIT NA 7 DNÍ (${getInsurancePrice().toLocaleString()} Kč)`;
     if(state.insurance && state.insurance.active) {
-        el.innerHTML = `<div style="background:rgba(0,212,255,0.1); border-left:4px solid var(--blue); padding:10px; border-radius:6px; color:white; font-size:13px"><b style="color:var(--blue)">✅ POJIŠTĚNÍ AKTIVNÍ</b><br>Kryje 80% všech pokut a oprav na cestách.<br><span style="color:var(--orange); font-size:12px; margin-top:4px; display:inline-block">Platnost zbývá: ${state.insurance.days || 0} dní</span></div>`;
+        el.innerHTML = `<div style="background:rgba(0,212,255,0.1); border-left:4px solid var(--blue); padding:10px; border-radius:6px; color:white; font-size:13px"><b style="color:var(--blue)">✅ POJIŠTĚNÍ AKTIVNÍ</b><br>Kryje ${Math.round(-INSURANCE_FX.damage * 100)} % pokut, škod a poruch na cestách.<br><span style="color:var(--orange); font-size:12px; margin-top:4px; display:inline-block">Platnost zbývá: ${state.insurance.days || 0} dní</span></div>`;
     } else {
         el.innerHTML = `<div style="background:rgba(255,42,85,0.1); border-left:4px solid var(--red); padding:10px; border-radius:6px; color:white; font-size:13px"><b style="color:var(--red)">❌ FLOTILA NENÍ POJIŠTĚNA</b><br>Veškeré defekty a pokuty platíš v plné výši.</div>`;
     }
 }
 function buyInsurance() {
-    if (state.money >= 150000) {
-        addMoney(-150000);
+    const price = getInsurancePrice();
+    if (state.money >= price) {
+        addMoney(-price);
         state.insurance = state.insurance || { active: false, days: 0 };
         state.insurance.active = true;
         state.insurance.days += 7;
@@ -312,7 +315,7 @@ function renderStaffHire() {
             const skHtml = s.skills.map(sk => {
                 const has = st.skills[sk.id];
                 return `<div class="skill-btn ${has?'sk-owned':''}" ${has?'':`onclick="learnStaffSkill('${k}', '${sk.id}', ${sk.cost})"`}>
-                    <span class="sk-name">${sk.n}</span><span class="sk-cost">${has ? '✅ AKTIVNÍ' : sk.cost.toLocaleString() + ' Kč'}</span>
+                    <span class="sk-name">${sk.n}<span class="sk-desc">${sk.desc}</span></span><span class="sk-cost">${has ? '✅ AKTIVNÍ' : sk.cost.toLocaleString() + ' Kč'}</span>
                 </div>`;
             }).join('');
             
@@ -327,7 +330,7 @@ function renderStaffHire() {
                     <p style="font-size:12px; color:var(--text-muted); margin:4px 0 8px 0; line-height:1.4;">${s.desc}</p>
                     ${extHtml}
                     ${k === 'accountant' ? `<div style="display:flex;gap:8px; margin-bottom:8px"><button class="btn btn-pink btn-sm" onclick="runAudit()" title="Jednou denně najde pár procent hotovosti, nejvýš ${getAuditCap().toLocaleString()} Kč">🔎 AUDIT (max ${getAuditCap().toLocaleString()} Kč)</button><button class="btn btn-orange btn-sm" onclick="buyChocolate()">🍫 KOUPIT ČOKOLÁDU (5k)</button></div>` : ''}
-                    <div style="margin-top:auto"><div style="font-size:11px; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:1px">Speciální dovednosti:</div><div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">${skHtml}</div></div>
+                    <div style="margin-top:auto"><div style="font-size:11px; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:1px">Speciální dovednosti:</div><div class="staff-skills" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">${skHtml}</div></div>
                 </div></div>`;
         } else {
             return `<div class="card staff-card" style="opacity:0.85; border:1px dashed var(--border-light)"><img src="${s.img}" class="staff-img" style="filter:grayscale(1)" onerror="this.src=DEFAULT_SILHOUETTE">
@@ -344,8 +347,16 @@ function learnStaffSkill(role, skillId, cost) { if (state.money >= cost) { addMo
 // Nejvyšší nález auditu: 250 000 Kč za každou úroveň účetní, s dovedností Audit dvojnásobek
 function getAuditCap() {
     const a = state.staff.accountant;
-    return 250000 * (a.level || 1) * (a.skills && a.skills.audit ? 2 : 1);
+    return 250000 * (a.level || 1) * (1 + getGlobalFx().audit);
 }
-function runAudit() { if (!state.staff.accountant.active) return; const now = state.day * 1440 + state.hour * 60 + state.minute; if (now - (state.staff.accountant.lastAudit || 0) < 1440) { notify("AUDIT", "Audit lze provést 1x denně.", "warning"); return; } let pct = 0.03 + (state.staff.accountant.level * 0.005); if (state.staff.accountant.skills.audit) pct *= 2; if (state.money <= 0) { notify("AUDIT", "Účet je v mínusu, není co auditovat.", "warning"); return; } let bonus = Math.min(Math.floor(state.money * pct), getAuditCap()); addMoney(bonus); state.stats.totalEarned += bonus; state.staff.accountant.lastAudit = now; notify("AUDIT", `Nalezeno ${bonus.toLocaleString()} Kč!`, "gold"); state.staff.accountant.xp += 50; renderStaffHire(); }
-function buyChocolate() { if (state.money >= 5000) { addMoney(-5000); notify("SIMONA", "Účetní je potěšena.", "pink"); } }
+function runAudit() { if (!state.staff.accountant.active) return; const now = state.day * 1440 + state.hour * 60 + state.minute; if (now - (state.staff.accountant.lastAudit || 0) < 1440) { notify("AUDIT", "Audit lze provést 1x denně.", "warning"); return; } let pct = (0.03 + (state.staff.accountant.level * 0.005)) * (1 + getGlobalFx().audit); if (state.money <= 0) { notify("AUDIT", "Účet je v mínusu, není co auditovat.", "warning"); return; } let bonus = Math.min(Math.floor(state.money * pct), getAuditCap()); addMoney(bonus); state.stats.totalEarned += bonus; state.staff.accountant.lastAudit = now; notify("AUDIT", `Nalezeno ${bonus.toLocaleString()} Kč!`, "gold"); state.staff.accountant.xp += 50; renderStaffHire(); }
+// Čokoláda pro Simonu zlepší náladu celého týmu ve věži
+const CHOCOLATE_MOOD = 5;
+function buyChocolate() {
+    if (state.money < 5000) return notify("FINANCE", "Nemáš peníze!", "warning");
+    addMoney(-5000);
+    state.tower.happiness = Math.min(100, numOr(state.tower.happiness, 80) + CHOCOLATE_MOOD);
+    notify("SIMONA", `Simona dostala čokoládu, spokojenost týmu věže +${CHOCOLATE_MOOD} %.`, "pink");
+    saveGame();
+}
 

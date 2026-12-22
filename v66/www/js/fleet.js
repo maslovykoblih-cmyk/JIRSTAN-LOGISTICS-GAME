@@ -251,7 +251,7 @@ function clearQueue(vid, type) {
     }
 }
 
-function forceRest(did) { const d = state.drivers.find(x=>x.id==did); if(d) { const absTime = state.day * 1440 + state.hour * 60 + state.minute; let hours = 8; if(state.factions.fresh >= 1000) hours = 6; d.restUntil = absTime + (hours * 60); d.energy = 100; notify("ODPOČINEK", `${d.name} poslán spát na ${hours} hodin.`, "info"); renderOverview(); renderHR(); saveGame(); } }
+function forceRest(did) { const d = state.drivers.find(x=>x.id==did); if(d) { const absTime = state.day * 1440 + state.hour * 60 + state.minute; const hours = getSleepHours(8); d.restUntil = absTime + (hours * 60); d.energy = 100; notify("ODPOČINEK", `${d.name} poslán spát na ${hours} hodin.`, "info"); renderOverview(); renderHR(); saveGame(); } }
 
 function giveCoffee(did) {
     if(state.money >= 5000) {
@@ -316,10 +316,10 @@ function renderFleet() {
         let statusHtml = '';
         if (v.isBroken) {
             statusHtml = `<div style="color:var(--red); font-weight:bold; margin-bottom:10px; animation:blink 1.5s infinite">🔴 NEPOJÍZDNÉ (PORUCHA NA TRASE)</div>
-                          <button class="btn btn-red btn-sm" onclick="towToZajezd(${v.id})" style="width:100%; margin-bottom:10px; font-family:'Orbitron'">ODTAHNOUT DO ZÁJEZDU (15k Kč)</button>`;
+                          <button class="btn btn-red btn-sm" onclick="towToZajezd(${v.id})" style="width:100%; margin-bottom:10px; font-family:'Orbitron'">ODTÁHNOUT DO ZÁJEZDU (${getTowPrice().toLocaleString()} Kč)</button>`;
         }
         
-        let washBtn = `<button class="btn btn-sm btn-teal btn-wash-action" data-id="${v.id}" style="margin-top:10px; width:100%;">🧽 MÝT V MYČCE (2 400 Kč)</button>`;
+        let washBtn = `<button class="btn btn-sm btn-teal btn-wash-action" data-id="${v.id}" style="margin-top:10px; width:100%;">🧽 MÝT V MYČCE (${getWashPrice().toLocaleString()} Kč)</button>`;
         
         const dbCar = CAR_DB.find(x => x.model === v.model) || { img: '' };
         const imgHtml = dbCar.img ? `<img src="${dbCar.img}" class="card-img" onerror="this.src='https://via.placeholder.com/400x240/111/ff9d00?text=${v.model.replace(/\\s/g,'+')}'">` : `<div class="card-img" style="background:#111; display:flex; align-items:center; justify-content:center; color:#555;">🚗 Bez obrázku</div>`;
@@ -376,7 +376,7 @@ function towToZajezd(vid) {
     let v = state.vehicles.find(x => x.id == vid);
     if (!v) return;
     
-    const cost = 15000;
+    const cost = getTowPrice();
     if (state.money >= cost) {
         addMoney(-cost);
         state.reputation = Math.max(0, state.reputation - 5); // Nedoručená zakázka kvůli poruše
@@ -387,12 +387,12 @@ function towToZajezd(vid) {
         v.job = null;
         v.progress = 0;
         notify("ODTAHOVKA", `Vozidlo ${v.model} odtaženo do Autodílny Zájezd. Opotřebení resetováno. Proveď opravu stavu!`, "success");
-        pushToTicker(`<b>ODTAHOVKA:</b> ${v.model} odtaženo do Zájezdu (-15 000 Kč).`, "success");
+        pushToTicker(`<b>ODTAHOVKA:</b> ${v.model} odtaženo do Zájezdu (-${cost.toLocaleString()} Kč).`, "success");
         renderFleet();
         renderWorkshop();
         saveGame();
     } else {
-        notify("FINANCE", "Nemáš 15 000 Kč na odtahovou službu!", "warning");
+        notify("FINANCE", `Nemáš ${cost.toLocaleString()} Kč na odtahovou službu!`, "warning");
     }
 }
 
@@ -408,8 +408,8 @@ function renderOverseas() {
     ].join('') || '<div style="color:var(--text-muted); grid-column: span 3;">Zatím nevlastníš žádné zámořské stroje. Vylepši HQ a zakup je v sekci níže.</div>';
 
     elShop.innerHTML = [
-        ...SHIP_DB.map((s,i) => `<div class="card"><img src="${s.img}" class="card-img" onerror="this.src='https://via.placeholder.com/400x240/111/0072ff?text=${s.model.replace(/\s/g,'+')}'"><div class="card-body"><h3 style="margin-top:0">🚢 ${s.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Rychlost: ${s.spd} | Spotřeba: ${s.fuelReq}</div><b style="color:var(--orange);font-size:18px">${s.price.toLocaleString()} Kč</b><button class="btn btn-blue" onclick="buyOverseas('ship', ${i})">KOUPIT</button></div></div>`),
-        ...PLANE_DB.map((p,i) => `<div class="card"><img src="${p.img}" class="card-img" onerror="this.src='https://via.placeholder.com/400x240/111/fff?text=${p.model.replace(/\s/g,'+')}'"><div class="card-body"><h3 style="margin-top:0">✈️ ${p.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Rychlost: ${p.spd} | Spotřeba: ${p.fuelReq}</div><b style="color:var(--orange);font-size:18px">${p.price.toLocaleString()} Kč</b><button class="btn btn-dark" onclick="buyOverseas('plane', ${i})">KOUPIT</button></div></div>`)
+        ...SHIP_DB.map((s,i) => `<div class="card"><img src="${s.img}" class="card-img" onerror="this.src='https://via.placeholder.com/400x240/111/0072ff?text=${s.model.replace(/\s/g,'+')}'"><div class="card-body"><h3 style="margin-top:0">🚢 ${s.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Rychlost: ${s.spd} | Spotřeba: ${s.fuelReq}</div><b style="color:var(--orange);font-size:18px">${getBuyPrice(s.price).toLocaleString()} Kč</b><button class="btn btn-blue" onclick="buyOverseas('ship', ${i})">KOUPIT</button></div></div>`),
+        ...PLANE_DB.map((p,i) => `<div class="card"><img src="${p.img}" class="card-img" onerror="this.src='https://via.placeholder.com/400x240/111/fff?text=${p.model.replace(/\s/g,'+')}'"><div class="card-body"><h3 style="margin-top:0">✈️ ${p.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Rychlost: ${p.spd} | Spotřeba: ${p.fuelReq}</div><b style="color:var(--orange);font-size:18px">${getBuyPrice(p.price).toLocaleString()} Kč</b><button class="btn btn-dark" onclick="buyOverseas('plane', ${i})">KOUPIT</button></div></div>`)
     ].join('');
 }
 
@@ -420,9 +420,10 @@ function buyOverseas(type, idx) {
     let amt = type === 'ship' ? state.ships.length : state.planes.length;
 
     if (reqLvl <= amt) return notify("KAPACITA", `Vylepši v HQ ${type==='ship'?'Přístav':'Hangár'}!`, "warning");
-    if (state.money < item.price) return notify("FINANCE", "Nemáš dostatek peněz!", "warning");
+    const price = getBuyPrice(item.price);
+    if (state.money < price) return notify("FINANCE", "Nemáš dostatek peněz!", "warning");
 
-    addMoney(-item.price);
+    addMoney(-price);
     let newItem = {...item, type: item.cat, id: Date.now(), progress: 0, fuel: 100, cond: 100, job: null, queue: []};
     if(type === 'ship') state.ships.push(newItem); else state.planes.push(newItem);
     notify("NÁKUP", `Zakoupen ${item.model}`, "success");
@@ -438,12 +439,13 @@ function renderTrailers() {
         return `<div class="card"><div class="card-body"><h3>🔗 ${t.n}</h3><div style="color:var(--green); margin-bottom:15px">Bonus k výdělku: +${Math.round((t.bonus-1)*100)}%</div><select class="btn-dark" style="width:100%;padding:8px" onchange="assignTrailer(${i}, this.value)"><option value="">-- Bez tahače --</option>${opts}</select></div></div>`;
     }).join('') || '<div style="color:#555">Nemáš žádné návěsy.</div>';
     
-    shop.innerHTML = TRAILERS_DB.map((t,i) => `<div class="card"><img src="${t.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${t.n}</h3><div style="font-size:12px;margin-bottom:10px">+${Math.round((t.bonus-1)*100)}% k výdělku</div><b style="color:var(--orange)">${t.price.toLocaleString()} Kč</b><button class="btn btn-teal" onclick="buyTrailer(${i})">KOUPIT</button></div></div>`).join('');
+    shop.innerHTML = TRAILERS_DB.map((t,i) => `<div class="card"><img src="${t.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${t.n}</h3><div style="font-size:12px;margin-bottom:10px">+${Math.round((t.bonus-1)*100)}% k výdělku</div><b style="color:var(--orange)">${getBuyPrice(t.price).toLocaleString()} Kč</b><button class="btn btn-teal" onclick="buyTrailer(${i})">KOUPIT</button></div></div>`).join('');
 }
 
 function buyTrailer(idx) {
     let t = TRAILERS_DB[idx];
-    if(state.money >= t.price) { addMoney(-t.price); state.trailers.push({...t, id: Date.now()}); notify("NÁKUP", `Zakoupen návěs ${t.n}`, "success"); renderTrailers(); saveGame(); }
+    const price = getBuyPrice(t.price);
+    if(state.money >= price) { addMoney(-price); state.trailers.push({...t, id: Date.now()}); notify("NÁKUP", `Zakoupen návěs ${t.n}`, "success"); renderTrailers(); saveGame(); }
     else notify("FINANCE", "Nemáš dost peněz!", "warning");
 }
 
@@ -545,6 +547,7 @@ function genOffers(force = false) {
     state.offers = [];
     let num = 15 + Math.floor(state.reputation / 10) + (state.hq.office * 2);
     const dests = Object.keys(CITIES);
+    const partnerPay = getGlobalFx().partnerPay;
 
     for (let i = 0; i < num; i++) {
         let type;
@@ -656,7 +659,10 @@ function genOffers(force = false) {
             cargo = `⭐ VIP ${cargo}`;
         }
         
-        state.offers.push({ id: Date.now() + i, type, dest, pay, cargo, reqLic, isBlackMarket: isBM, isVIP, dist });
+        const factionId = isBM ? null : getPartnerFor(cargo, reqLic);
+        if (factionId) pay = Math.floor(pay * partnerPay);
+        
+        state.offers.push({ id: Date.now() + i, type, dest, pay, cargo, reqLic, isBlackMarket: isBM, isVIP, dist, factionId });
     }
 
     state.auctionFilter = 'all';
@@ -717,7 +723,7 @@ function renderAuction() {
                     </div>
 
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto;">
-                        <div>${badgeHtml}</div>
+                        <div>${badgeHtml}${o.factionId && FACTIONS_DB[o.factionId] ? ` <span class="lic-badge" style="background:${FACTIONS_DB[o.factionId].color};color:#000">🤝 ${FACTIONS_DB[o.factionId].n}</span>` : ''}</div>
                         <span class="vcard-type-tag" style="position:static; padding:3px 8px; border-radius:6px; font-size:9.5px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,212,255,0.12); color:#00d4ff;">${o.type.toUpperCase()}</span>
                     </div>
 

@@ -139,7 +139,7 @@ function renderTower() {
                     </div>
                     <div style="display:flex; justify-content:space-between">
                         <span style="color:#94a3b8">Servisní dílna:</span>
-                        <b style="color:var(--teal)">Level ${state.hq.workshop || 0} (Sleva ${(state.hq.workshop || 0) * 10}%)</b>
+                        <b style="color:var(--teal)">Level ${state.hq.workshop || 0} (Sleva ${getHqBonus('workshop')}%)</b>
                     </div>
                 </div>
                 <button class="btn btn-sm btn-green tower-card-btn">
@@ -167,7 +167,7 @@ function renderTower() {
                     </div>
                     <div style="display:flex; justify-content:space-between">
                         <span style="color:#94a3b8">Bonus kanceláře:</span>
-                        <b style="color:#00ff88">+${(state.hq.logistics_center || 0) * 3}% zisk ze zakázek</b>
+                        <b style="color:#00ff88">+${getHqBonus('logistics_center')}% odměny za zakázky</b>
                     </div>
                 </div>
                 <button class="btn btn-sm btn-gold tower-card-btn">
@@ -1301,14 +1301,15 @@ function showTowerFloorModal(floorId) {
         if (isTowerFloorUsedToday(floor.id)) {
             actionBtn = `<button class="btn btn-dark" disabled>✅ DNES VYUŽITO, ZNOVU ZÍTRA</button>`;
         } else if (state.tower.energy >= 10) {
+            const y = base => getTowerYield(floor.id, base);
             switch(floor.id) {
-                case 2: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">⚡ AI OPTIMALIZACE (+${(50000 * lvl).toLocaleString()} Kč | 10 E)</button>`; break;
-                case 3: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🎓 INTENZIVNÍ ŠKOLENÍ (+${50 * lvl} XP řidičům | 10 E)</button>`; break;
-                case 4: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">📢 PR KAMPAŇ (+${2 * lvl} Reputace | 10 E)</button>`; break;
-                case 5: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🛡️ SATELITNÍ PATROLA (-50% riziko škod | 10 E)</button>`; break;
-                case 6: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🍸 VIP RECEPCE (+${10 * lvl} Morálka týmu | 10 E)</button>`; break;
-                case 7: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🔬 R&D VÝZKUM (+${100 * lvl} Body výzkumu | 10 E)</button>`; break;
-                case 8: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🚁 PREZIDENTSKÝ LET (+${(200000 * lvl).toLocaleString()} Kč VIP zisk | 10 E)</button>`; break;
+                case 2: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">⚡ AI OPTIMALIZACE (+${y(50000).toLocaleString()} Kč | 10 E)</button>`; break;
+                case 3: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🎓 INTENZIVNÍ ŠKOLENÍ (+${y(50)} XP řidičům | 10 E)</button>`; break;
+                case 4: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">📢 PR KAMPAŇ (+${y(2)} Reputace | 10 E)</button>`; break;
+                case 5: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🛡️ SATELITNÍ PATROLA (dnes −${40 + 10 * lvl} % riziko škod | 10 E)</button>`; break;
+                case 6: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🍸 VIP RECEPCE (+${10 * lvl} % spokojenost týmu a morálka řidičů | 10 E)</button>`; break;
+                case 7: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🔬 R&D VÝZKUM (+${y(100)} bodů výzkumu | 10 E)</button>`; break;
+                case 8: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🚁 PREZIDENTSKÝ LET (+${y(200000).toLocaleString()} Kč VIP zisk | 10 E)</button>`; break;
                 default: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">⚡ AKTIVOVAT FUNKCI PATRA (10 E)</button>`; break;
             }
         } else {
@@ -1381,6 +1382,11 @@ function isTowerFloorUsedToday(floorId) {
     return !!(state.tower && state.tower.usedDay && state.tower.usedDay[floorId] === state.day);
 }
 
+// Výnos denní akce patra podle jeho úrovně a nálady týmu ve věži
+function getTowerYield(floorId, base) {
+    return Math.round(base * (state.tower.levels[floorId] || 1) * getTowerMood());
+}
+
 function useTowerFloor(floorId) {
     state.tower = state.tower || { floors: [], levels: {}, happiness: 80, energy: 80 };
     state.tower.levels = state.tower.levels || {};
@@ -1396,18 +1402,31 @@ function useTowerFloor(floorId) {
     state.tower.usedDay = state.tower.usedDay || {};
     state.tower.usedDay[floorId] = state.day;
     const lvl = state.tower.levels[floorId] || 1;
+    const y = base => getTowerYield(floorId, base);
     switch(floorId) {
-        case 2: addMoney(50000 * lvl); notify("AI OPTIMALIZACE", `Získáno +${(50000*lvl).toLocaleString()} Kč!`, "success"); break;
-        case 3: state.drivers.forEach(d => d.xp += 50 * lvl); notify("ŠKOLENÍ", `Řidiči získali +${50*lvl} XP!`, "success"); break;
-        case 4: state.reputation += 2 * lvl; notify("PR KAMPAŇ", `Reputace zvýšena o +${2*lvl}!`, "success"); break;
-        case 5: notify("BEZPEČNOST", "Flotila je pod satelitní ochranou!", "info"); break;
-        case 6: state.tower.happiness = Math.min(100, state.tower.happiness + 10 * lvl); notify("VIP LOUNGE", "Morálka týmu stoupla!", "pink"); break;
-        case 7: notify("R&D LAB", "Výzkumné laboratoře pracují na plný výkon!", "cyan"); break;
-        case 8: addMoney(200000 * lvl); notify("PREZIDENTSKÝ PENTHOUSE", `Získáno +${(200000*lvl).toLocaleString()} Kč!`, "gold"); break;
+        case 2: addMoney(y(50000)); notify("AI OPTIMALIZACE", `Získáno +${y(50000).toLocaleString()} Kč!`, "success"); break;
+        case 3: state.drivers.forEach(d => d.xp += y(50)); notify("ŠKOLENÍ", `Řidiči získali +${y(50)} XP!`, "success"); break;
+        case 4: addReputation(y(2)); notify("PR KAMPAŇ", `Reputace zvýšena o +${y(2)}!`, "success"); break;
+        case 5: notify("BEZPEČNOST", `Flotila je dnes pod satelitní ochranou, riziko škod −${Math.round(getPatrolProtection() * 100)} %.`, "info"); break;
+        case 6: state.tower.happiness = Math.min(100, state.tower.happiness + 10 * lvl); state.drivers.forEach(d => { d.morale = Math.min(100, numOr(d.morale, 100) + 10 * lvl); }); notify("VIP LOUNGE", `Spokojenost týmu a morálka řidičů +${10 * lvl} %.`, "pink"); break;
+        case 7: addResearchPoints(y(100)); break;
+        case 8: addMoney(y(200000)); notify("PREZIDENTSKÝ PENTHOUSE", `Získáno +${y(200000).toLocaleString()} Kč!`, "gold"); break;
     }
     SysLog('VĚŽ', `⚡ Použita schopnost patra ${floorId} (Spotřebováno 10% energie týmu).`);
     saveGame();
     renderTower();
+}
+
+// Body z laboratoře posunou běžící výzkum. Když žádný neběží, počkají na další.
+function addResearchPoints(points) {
+    const r = state.researching;
+    if (r) {
+        r.progress = Math.min(r.duration, r.progress + points);
+        notify("R&D LAB", `Výzkum ${r.n} poskočil o ${points} bodů.`, "cyan");
+    } else {
+        state.tower.researchPoints = numOr(state.tower.researchPoints, 0) + points;
+        notify("R&D LAB", `Nastřádáno ${state.tower.researchPoints} bodů, použijí se na příští výzkum.`, "cyan");
+    }
 }
 
 function interactTowerStat(type, cost) {
@@ -1441,7 +1460,7 @@ function showOfficeModal() {
         </div>
         <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap">
             <button class="btn btn-orange" onclick="buyCoffeeVojta(); closeModal();">☕ Koupit kávu pro dispečera (5 000 Kč / +20 XP)</button>
-            <button class="btn btn-pink" onclick="if(state.money>=5000){addMoney(-5000); notify('SIMONA', 'Simona dostala čokoládu a má radost!', 'pink'); saveGame();}else{notify('FINANCE','Nemáš peníze!','warning');}">🍫 Čokoláda pro Simonu (5 000 Kč)</button>
+            <button class="btn btn-pink" onclick="buyChocolate(); renderTower();">🍫 Čokoláda pro Simonu (5 000 Kč / +${CHOCOLATE_MOOD} % spokojenost týmu)</button>
         </div>
         <button class="btn btn-dark" onclick="closeModal()">ZAVŘÍT</button>
     `;
@@ -1463,7 +1482,7 @@ function showGarageModal() {
         <p style="color:var(--text-muted)">Správa servisních stání, heverů a kapacity firemní nádrže nafty.</p>
         <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border:1px solid var(--border-light); margin-bottom:20px; font-size:13px; line-height:1.6">
             <div>Aktuální kapacita garáže: <b style="color:white">${state.vehicles.length} / ${state.garageCapacity || 5} vozidel</b></div>
-            <div>Úroveň dílny: <b style="color:var(--gold)">Level ${state.hq.workshop || 0} (Sleva ${(state.hq.workshop || 0) * 10}%)</b></div>
+            <div>Úroveň dílny: <b style="color:var(--gold)">Level ${state.hq.workshop || 0} (Sleva ${getHqBonus('workshop')}%)</b></div>
             <div>Kapacita firemní nádrže: <b style="color:var(--cyan)">${fuelCap.toLocaleString()} L (Level ${fuelLvl}/5)</b></div>
         </div>
         <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap">

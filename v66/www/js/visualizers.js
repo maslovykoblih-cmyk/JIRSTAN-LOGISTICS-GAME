@@ -30,9 +30,8 @@ class HQVisualizer {
         if (x >= 35 && x <= 75 && y >= 40 && y <= 90) {
             this.kateSmile = 60; // Smile for 60 frames (1 second)
             if (state.money >= 5000) {
-                addMoney(-5000);
+                buyChocolate();
                 this.addFloatingText("+💖 Simona", x, y - 10, "#f72585");
-                notify("SIMONA", "Účetní Simona má radost z čokolády!", "pink");
             } else {
                 this.addFloatingText("Chybí peníze!", x, y - 10, "var(--red)");
             }
@@ -371,10 +370,7 @@ class MegaHqVisualizer {
             state.selectedHqFloor = 'office';
             if (x >= 40 && x <= 70) {
                 this.kateSmile = 60;
-                if (state.money >= 5000) {
-                    addMoney(-5000);
-                    notify("SIMONA", "Účetní Simona dostala čokoládu!", "pink");
-                }
+                buyChocolate();
             } else if (x >= 90 && x <= 120) {
                 this.vojtaDrink = 60;
                 buyCoffeeVojtaSilent();

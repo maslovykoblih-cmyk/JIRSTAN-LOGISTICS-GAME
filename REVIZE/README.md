@@ -7,6 +7,7 @@
 | Klon bez osobních údajů a co ještě rozhodnout | [03_ANONYMIZACE.md](03_ANONYMIZACE.md) |
 | Prompty pro ChatGPT na 12 šablon | [PODKLADY_PROMPTY.md](PODKLADY_PROMPTY.md) |
 | Automatické testy oprav | `node tools/testy/opravy.cjs` |
+| Automatické testy slibů (popis = skutečnost) | `node tools/testy/ucinky.cjs` |
 | Klikací ukázka aplikace | `navrh_pwa.html` (otevřít v prohlížeči) |
 
-Složky: `v65/` je originál a revize v něm nic nezměnila. `v66/` je klon s fiktivními jmény a ilustracemi místo portrétů. Vážné chyby a peněžní triky z revize jsou ve `v66/` opravené, další vývoj běží tam.
+Složky: `v65/` je originál a revize v něm nic nezměnila. `v66/` je klon s fiktivními jmény a ilustracemi místo portrétů. Vážné chyby a peněžní triky z revize jsou ve `v66/` opravené a vylepšení dělají to, co slibují. Další vývoj běží tam.

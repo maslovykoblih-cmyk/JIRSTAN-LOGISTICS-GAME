@@ -90,7 +90,7 @@ function renderContracts() {
                         <h4 style="margin:0; color:var(--gold)">${title}</h4>
                         <div style="font-size:12px; margin:5px 0">${route}<br>Pokrok: ${c.progress}/${c.count} zásilek | Limit do Dne: ${c.deadlineDay}</div>
                         <div class="xp-bar-bg"><div class="xp-bar-fill" style="width:${(c.progress/c.count)*100}%; background:var(--gold)"></div></div>
-                        <b style="color:white; display:block; margin-top:5px">Celková odměna: ${c.reward.toLocaleString()} Kč</b>
+                        <b style="color:white; display:block; margin-top:5px">Celková odměna: ${getContractReward(c).toLocaleString()} Kč</b>
                     </div>
                 </div>`;
     }).join('') || '<div style="color:#555">Nemáš aktivní smlouvy.</div>';
@@ -110,7 +110,7 @@ function renderContracts() {
                             </div>
                             <button class="btn btn-sm btn-gold" onclick="signContract(${i})">PODEPSAT</button>
                         </div>
-                        <div style="font-size:12px; margin-top:5px">Odměna: ${c.reward.toLocaleString()} Kč | Limit do Dne: ${c.deadlineDay}</div>
+                        <div style="font-size:12px; margin-top:5px">Odměna: ${getContractReward(c).toLocaleString()} Kč | Limit do Dne: ${c.deadlineDay}</div>
                     </div>
                 </div>`;
     }).join('');
@@ -127,10 +127,11 @@ function progressContracts(dest) {
         if (c.dest === dest && c.progress < c.count) {
             c.progress++;
             if (c.progress >= c.count) {
-                addMoney(c.reward);
-                state.stats.totalEarned += c.reward;
+                const reward = getContractReward(c);
+                addMoney(reward);
+                state.stats.totalEarned += reward;
                 state.stats.contractsDone = (state.stats.contractsDone || 0) + 1;
-                notify("SMLOUVA SPLNĚNA", `Doručen poslední náklad pro ${c.dest}. Odměna: ${c.reward.toLocaleString()} Kč!`, "gold");
+                notify("SMLOUVA SPLNĚNA", `Doručen poslední náklad pro ${c.dest}. Odměna: ${reward.toLocaleString()} Kč!`, "gold");
                 pushToTicker(`<b>SMLOUVA SPLNĚNA:</b> Trasa do ${c.dest} byla dokončena.`, "gold");
                 
                 // Odemčení další fáze logistického řetězce
@@ -140,7 +141,7 @@ function progressContracts(dest) {
                         const nextStage = chain.stages.find(st => st.stage === c.stageNum + 1);
                         if (nextStage) {
                             let newCount = c.count + 2;
-                            let reward = newCount * nextStage.basePay;
+                            let nextReward = newCount * nextStage.basePay;
                             let deadline = state.day + Math.floor(newCount * 1.5) + 5;
                             
                             let newContract = {
@@ -149,7 +150,7 @@ function progressContracts(dest) {
                                 from: nextStage.from,
                                 count: newCount,
                                 progress: 0,
-                                reward: reward,
+                                reward: nextReward,
                                 deadlineDay: deadline,
                                 chainName: chain.name,
                                 stageNum: nextStage.stage,
@@ -174,7 +175,8 @@ function progressContracts(dest) {
 // FACTIONS
 function renderFactions() {
     const el = document.getElementById('factions-grid'); if(!el) return;
-    el.innerHTML = Object.keys(FACTIONS_DB).map(k => {
+    const partnersOpen = state.tech.includes('corp_network');
+    el.innerHTML = `<p style="font-size:12px;color:var(--text-muted);margin:0">${partnersOpen ? 'Vztah roste s každou doručenou zakázkou partnera. Na burze ji poznáš podle štítku 🤝.' : '🔒 Zakázky partnerů odemkne výzkum Korporátní sítě. Za ně roste vztah a s ním bonusy.'}</p>` + Object.keys(FACTIONS_DB).map(k => {
         const f = FACTIONS_DB[k]; const rep = state.factions[k];
         const pks = f.perks.map(p => `<div class="faction-perk ${rep>=p.req?'unlocked':''}">${p.desc}<span>${rep>=p.req?'✅':'🔒'}</span></div>`).join('');
         return `<div class="faction-card"><div class="faction-header"><img src="${f.img}" class="faction-img" onerror="this.style.display='none'"><div class="faction-logo">${f.icon}</div></div><div class="faction-body"><h2 style="color:${f.color};margin:0">${f.n}</h2><p style="font-size:12px;color:var(--text-muted)">${f.desc}</p><div class="faction-rep-bar"><div class="faction-rep-fill" style="width:${(rep/1000)*100}%;background:${f.color}"></div></div><div style="font-size:12px;margin-bottom:15px">Reputace: <b>${rep} / 1000</b></div>${pks}</div></div>`;
@@ -192,13 +194,14 @@ function renderMachines() {
         (sellPrice > 0 ? `<button class="btn btn-red btn-sm" onclick="sellMachine('${m.id}', ${sellPrice})">PRODAT STROJ (${sellPrice.toLocaleString()} Kč)</button>` : '') +
         `</div></div>`
     }).join('') || '<div style="color:#555">Zatím žádné stroje.</div>';
-    shop.innerHTML = MACHINES_DB.map((m,i) => `<div class="card"><img src="${m.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${m.n}</h3><div style="font-size:12px;margin-bottom:10px">Pasivní příjem: ${m.inc>0 ? m.inc.toLocaleString() + ' Kč/den' : m.incCrypto + ' JC/den'}</div><b style="color:var(--orange)">${m.c.toLocaleString()} Kč</b><button class="btn btn-orange" onclick="buyMachine(${i})">KOUPIT</button></div></div>`).join('');
+    shop.innerHTML = MACHINES_DB.map((m,i) => `<div class="card"><img src="${m.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${m.n}</h3><div style="font-size:12px;margin-bottom:10px">Pasivní příjem: ${m.inc>0 ? m.inc.toLocaleString() + ' Kč/den' : m.incCrypto + ' JC/den'}</div><b style="color:var(--orange)">${getBuyPrice(m.c).toLocaleString()} Kč</b><button class="btn btn-orange" onclick="buyMachine(${i})">KOUPIT</button></div></div>`).join('');
 }
 
 function buyMachine(idx) {
     let m = MACHINES_DB[idx];
-    if(state.money >= m.c) { 
-        addMoney(-m.c); 
+    const price = getBuyPrice(m.c);
+    if(state.money >= price) { 
+        addMoney(-price); 
         state.machines.push({...m, typeId: m.id, id: Date.now()}); 
         notify("NÁKUP", `Zakoupen stroj ${m.n}`, "success"); 
         renderMachines(); 

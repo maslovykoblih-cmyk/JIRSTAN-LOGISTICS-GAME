@@ -131,25 +131,25 @@ document.addEventListener('click', function(e) {
 
 
 const FACTIONS_DB = {
-    nexus: { id: 'nexus', n: 'NEXUS TECH', icon: '💻', img: 'faction_nexus.jpg', color: '#00f5d4', desc: 'Gigant v elektronice. Zvyšuje efektivitu tvé flotily.',
+    nexus: { id: 'nexus', n: 'NEXUS TECH', icon: '💻', img: 'faction_nexus.jpg', color: '#00f5d4', lics: [], goods: /elektronik|server|součástky|e-shop/i, desc: 'Gigant v elektronice. Vozíš mu elektroniku, servery a součástky.',
         perks: [
-            { req: 250, desc: 'Tier 1: Rychlost všech aut +5%' },
-            { req: 500, desc: 'Tier 2: Spotřeba paliva -10%' },
-            { req: 1000, desc: 'Tier 3 (MAX): Rychlost +15%, Spotřeba -20%' }
+            { req: 250, fx: {speed: 0.05} },
+            { req: 500, fx: {fuel: -0.10} },
+            { req: 1000, fx: {speed: 0.15, fuel: -0.20} }
         ]
     },
-    stavba: { id: 'stavba', n: 'GLOBAL STAVBA', icon: '🏗️', img: 'faction_stavba.jpg', color: '#f57c00', desc: 'Mezinárodní stavební holding. Zaměření na nadrozměr a těžké váhy.',
+    stavba: { id: 'stavba', n: 'GLOBAL STAVBA', icon: '🏗️', img: 'faction_stavba.jpg', color: '#f57c00', lics: ['adr', 'sypky', 'heavy', 'cars'], goods: /surovin/i, desc: 'Mezinárodní stavební holding. Vozíš mu sypké náklady, ADR, nadrozměr a auta.',
         perks: [
-            { req: 250, desc: 'Tier 1: Odměny za ADR a Sypké +10%' },
-            { req: 500, desc: 'Tier 2: Opotřebení vozidel klesá o 20% pomaleji' },
-            { req: 1000, desc: 'Tier 3 (MAX): Odměny za Nadrozměr a Auta +30%' }
+            { req: 250, fx: {payLic: {lics: ['adr', 'sypky'], label: 'ADR a sypké', value: 0.10}} },
+            { req: 500, fx: {wear: -0.20} },
+            { req: 1000, fx: {payLic: {lics: ['heavy', 'cars'], label: 'nadrozměr a auta', value: 0.30}} }
         ]
     },
-    fresh: { id: 'fresh', n: 'FRESH FOODS', icon: '🍎', img: 'faction_fresh.jpg', color: '#00f260', desc: 'Zásobuje řetězce po celé Evropě. Klade důraz na odpočinek a rychlost.',
+    fresh: { id: 'fresh', n: 'FRESH FOODS', icon: '🍎', img: 'faction_fresh.jpg', color: '#00f260', lics: ['frigo', 'express'], goods: /minerální voda/i, desc: 'Zásobuje řetězce po celé Evropě. Vozíš mu chlazené zboží, expres a nápoje.',
         perks: [
-            { req: 250, desc: 'Tier 1: Únava řidičů klesá o 10% pomaleji' },
-            { req: 500, desc: 'Tier 2: Odměny za Frigo a Expres +20%' },
-            { req: 1000, desc: 'Tier 3 (MAX): Řidiči nepotřebují spát tak dlouho (-2h spánku)' }
+            { req: 250, fx: {fatigue: -0.10} },
+            { req: 500, fx: {payLic: {lics: ['frigo', 'express'], label: 'frigo a expres', value: 0.20}} },
+            { req: 1000, fx: {restHours: -2} }
         ]
     }
 };
@@ -178,46 +178,46 @@ const TRAITS = [
 
 // 2. KOMPLETNÍ DATABÁZE VYLEPŠENÍ, VÝZKUMŮ A BUDOV
 const UPGRADES_DB = [
-    {id: 'chip', n: 'CHIP ST.1', cost: 50000, desc: 'Rychlost vozidla +25%'}, 
-    {id: 'chip2', n: 'CHIP ST.2', cost: 120000, desc: 'Rychlost vozidla +40% (Vyžaduje ST.1)'},
-    {id: 'ecotires', n: 'ÉKO PNEU', cost: 40000, desc: 'Spotřeba paliva -10%'}, 
-    {id: 'aero', n: 'AEROKYT', cost: 60000, desc: 'Spotřeba paliva -15%'},
-    {id: 'seats', n: 'MASÁŽNÍ SED.', cost: 30000, desc: 'Únava řidiče -10%'}, 
-    {id: 'bed', n: 'MATRACE', cost: 25000, desc: 'Únava řidiče -10%'},
-    {id: 'ac', n: 'KLIMATIZACE', cost: 40000, desc: 'Únava řidiče -15%'}, 
-    {id: 'coffee', n: 'KÁVOVAR', cost: 15000, desc: 'Únava řidiče -5%'},
-    {id: 'fridge', n: 'LEDNICE', cost: 18000, desc: 'Únava řidiče -3%'},
-    {id: 'gps', n: 'SMART GPS', cost: 45000, desc: 'Rychlost vozidla +10%'},
-    {id: 'frame', n: 'ZESÍLENÝ RÁM', cost: 150000, desc: 'Opotřebení klesá o 50% pomaleji'},
-    {id: 'bigtank', n: 'MEGA NÁDRŽ', cost: 85000, desc: 'Dvojnásobný dojezd (Spotřeba -50%)'}
+    {id: 'chip', n: 'CHIP ST.1', cost: 50000, fx: {speed: 0.25}},
+    {id: 'chip2', n: 'CHIP ST.2', cost: 120000, fx: {speed: 0.40}, requires: 'chip', replaces: 'chip', note: 'Nahradí ST.1.'},
+    {id: 'ecotires', n: 'ÉKO PNEU', cost: 40000, fx: {fuel: -0.10}},
+    {id: 'aero', n: 'AEROKYT', cost: 60000, fx: {fuel: -0.15}},
+    {id: 'seats', n: 'MASÁŽNÍ SED.', cost: 30000, fx: {fatigue: -0.10}},
+    {id: 'bed', n: 'MATRACE', cost: 25000, fx: {fatigue: -0.10}},
+    {id: 'ac', n: 'KLIMATIZACE', cost: 40000, fx: {fatigue: -0.15}},
+    {id: 'coffee', n: 'KÁVOVAR', cost: 15000, fx: {fatigue: -0.05}},
+    {id: 'fridge', n: 'LEDNICE', cost: 18000, fx: {fatigue: -0.03}},
+    {id: 'gps', n: 'SMART GPS', cost: 45000, fx: {speed: 0.10}},
+    {id: 'frame', n: 'ZESÍLENÝ RÁM', cost: 150000, fx: {wear: -0.50}},
+    {id: 'bigtank', n: 'MEGA NÁDRŽ', cost: 85000, fx: {fuel: -0.50}}
 ];
 
 const TECH_DB = [
-    {id: 'bulk_buy', n: 'Hromadný nákup paliva', cost: 100000, desc: 'Nafta bude trvale o 10% levnější', req: null, time: 120, minRep: 0},
-    {id: 'recruit', n: 'HR Oddělení', cost: 150000, desc: 'Nábor nových řidičů bude o 50% levnější', req: null, time: 180, minRep: 100},
-    {id: 'logistics', n: 'Pokročilá logistika', cost: 250000, desc: 'Rychlost všech aut se zvýší o 5%', req: 'bulk_buy', time: 300, minRep: 110},
-    {id: 'branding', n: 'Firemní branding', cost: 500000, desc: 'Odběratelé budou platit o 5% více', req: 'logistics', time: 480, minRep: 120},
-    {id: 'eco_trucks', n: 'Eko Dotace', cost: 600000, desc: 'Nižší spotřeba paliva o 15%', req: 'branding', time: 400, minRep: 130},
-    {id: 'sim', n: 'Simulátor jízdy', cost: 300000, desc: 'Řidiči budou získávat zkušenosti 2x rychleji', req: 'recruit', time: 360, minRep: 115},
-    {id: 'global_lic', n: 'Globální licence', cost: 1000000, desc: 'Výdělky ze všech zakázek se zvednou o 10%', req: 'branding', time: 720, minRep: 150},
-    {id: 'gps_fleet', n: 'Satelitní flotila', cost: 800000, desc: 'Plošné zrychlení všech aut o 15%', req: 'logistics', time: 600, minRep: 140},
-    {id: 'ai_disp', n: 'AI Dispečink', cost: 2000000, desc: 'Příjmy narostou plošně o 20%', req: 'sim', time: 1000, minRep: 200},
-    {id: 'nightshift', n: 'Noční provoz', cost: 400000, desc: 'Noční zakázky (20:00-06:00) platí o +40% víc.', req: 'logistics', time: 300, minRep: 120},
-    {id: 'corp_network', n: 'Korporátní sítě', cost: 750000, desc: 'Odemyká přístup k Frakcím a VIP korporátním klientům.', req: 'branding', time: 400, minRep: 130},
-    {id: 'darkweb', n: 'Přístup na Dark Web', cost: 1500000, desc: 'Odemyká přístup k Černému trhu. Brutální odměny, ale riskantní.', req: 'logistics', time: 600, minRep: 80},
-    {id: 'mega_trailers', n: 'Vývoj Mega-Návěsů', cost: 1000000, desc: 'Zvýší výdělky všech návěsů o 20%.', req: 'logistics', time: 500, minRep: 120},
-    {id: 'aero_design', n: 'Aero Dynamika', cost: 1500000, desc: 'Opotřebení všech vozidel na cestách klesá o 30% pomaleji.', req: 'eco_trucks', time: 600, minRep: 140},
-    {id: 'drone_delivery', n: 'Dronové trasování', cost: 3000000, desc: 'Díky dronům se auta vyhnou zácpám. Rychlost +10%.', req: 'ai_disp', time: 800, minRep: 180},
-    {id: 'quantum_gps', n: 'Satelity Jirstan', cost: 4000000, desc: 'Vlastní síť satelitů. +20% Rychlost pro Zámořskou divizi (Lodě a Letadla).', req: 'gps_fleet', time: 1000, minRep: 200}
+    {id: 'bulk_buy', n: 'Hromadný nákup paliva', cost: 100000, fx: {fuelPrice: -0.10}, req: null, time: 120, minRep: 0},
+    {id: 'recruit', n: 'HR Oddělení', cost: 150000, fx: {hire: -0.50}, req: null, time: 180, minRep: 100},
+    {id: 'logistics', n: 'Pokročilá logistika', cost: 250000, fx: {speed: 0.05}, req: 'bulk_buy', time: 300, minRep: 110},
+    {id: 'branding', n: 'Firemní branding', cost: 500000, fx: {pay: 0.05}, req: 'logistics', time: 480, minRep: 120},
+    {id: 'eco_trucks', n: 'Eko Dotace', cost: 600000, fx: {fuel: -0.15}, req: 'branding', time: 400, minRep: 130},
+    {id: 'sim', n: 'Simulátor jízdy', cost: 300000, fx: {xp: 1}, req: 'recruit', time: 360, minRep: 115},
+    {id: 'global_lic', n: 'Globální licence', cost: 1000000, fx: {pay: 0.10}, req: 'branding', time: 720, minRep: 150},
+    {id: 'gps_fleet', n: 'Satelitní flotila', cost: 800000, fx: {speed: 0.15}, req: 'logistics', time: 600, minRep: 140},
+    {id: 'ai_disp', n: 'AI Dispečink', cost: 2000000, fx: {pay: 0.20}, req: 'sim', time: 1000, minRep: 200},
+    {id: 'nightshift', n: 'Noční provoz', cost: 400000, fx: {payNight: 0.40}, req: 'logistics', time: 300, minRep: 120},
+    {id: 'corp_network', n: 'Korporátní sítě', cost: 750000, note: 'Odemkne zakázky partnerů (frakcí). Roste s nimi vztah a ten dává další bonusy.', fx: {partnerPay: 0.15}, req: 'branding', time: 400, minRep: 130},
+    {id: 'darkweb', n: 'Přístup na Dark Web', cost: 1500000, note: 'Odemyká přístup k Černému trhu. Brutální odměny, ale riskantní.', req: 'logistics', time: 600, minRep: 80},
+    {id: 'mega_trailers', n: 'Vývoj Mega-Návěsů', cost: 1000000, fx: {payTrailer: 0.20}, req: 'logistics', time: 500, minRep: 120},
+    {id: 'aero_design', n: 'Aero Dynamika', cost: 1500000, fx: {wear: -0.30}, req: 'eco_trucks', time: 600, minRep: 140},
+    {id: 'drone_delivery', n: 'Dronové trasování', cost: 3000000, note: 'Díky dronům se auta vyhnou zácpám.', fx: {speed: 0.10}, req: 'ai_disp', time: 800, minRep: 180},
+    {id: 'quantum_gps', n: 'Satelity Jirstan', cost: 4000000, note: 'Vlastní síť satelitů.', fx: {overseasSpeed: 0.20}, req: 'gps_fleet', time: 1000, minRep: 200}
 ];
 
 const HQ_DB = [
     {id: 'garage', n: '🏗️ Garáž', desc: 'Každý level zvyšuje maximální počet aut.', maxLvl: 15, baseCost: 150000, icon: '🚛', bonus: 'Kapacita aut +2/lvl'},
-    {id: 'office', n: '🏢 Kancelář', desc: 'Od Lvl 3 ti kancelář začne pasivně generovat reputaci.', maxLvl: 5, baseCost: 150000, icon: '📋', bonus: 'Reputace +/den od L3'},
-    {id: 'workshop', n: '🔧 Dílna', desc: 'S každým levelem jsou opravy levnější o 10%.', maxLvl: 5, baseCost: 100000, icon: '⚙️', bonus: 'Opravy -10%/lvl'},
-    {id: 'logistics_center', n: '📦 Logistické centrum', desc: 'Zajišťuje ti příplatek ke každé odjeté zakázce.', maxLvl: 5, baseCost: 300000, icon: '📦', bonus: 'Výdělky +3%/lvl'},
-    {id: 'fuel_depot', n: '⛽ Nádrž', desc: 'Zvyšuje maximální kapacitu tvé firemní nádrže na naftu.', maxLvl: 5, baseCost: 120000, icon: '⛽', bonus: 'Kapacita +20k l/lvl'},
-    {id: 'relax_zone', n: '🌴 Relax Zóna', desc: 'Zpomaluje únavu řidičů na cestách o 5% za level.', maxLvl: 5, baseCost: 200000, icon: '☕', bonus: 'Únava -5%/lvl'},
+    {id: 'office', n: '🏢 Kancelář', desc: 'Každá úroveň přidá 2 nabídky na burzu. Od 3. úrovně kancelář sama buduje reputaci.', maxLvl: 5, baseCost: 150000, icon: '📋'},
+    {id: 'workshop', n: '🔧 Dílna', desc: 'Zlevní ruční i automatické opravy.', maxLvl: 5, baseCost: 100000, icon: '⚙️', fx: {service: -0.10}},
+    {id: 'logistics_center', n: '📦 Logistické centrum', desc: 'Zajišťuje ti příplatek ke každé odjeté zakázce.', maxLvl: 5, baseCost: 300000, icon: '📦', fx: {pay: 0.03}},
+    {id: 'fuel_depot', n: '⛽ Nádrž', desc: 'Zvyšuje maximální kapacitu tvé firemní nádrže na naftu.', maxLvl: 5, baseCost: 120000, icon: '⛽'},
+    {id: 'relax_zone', n: '🌴 Relax Zóna', desc: 'Řidiči si líp odpočinou a na cestách vydrží déle.', maxLvl: 5, baseCost: 200000, icon: '☕', fx: {fatigue: -0.05}},
     // Nové HQ budovy V4.0
     {id: 'port_hub', n: '⚓ Přístavní překladiště', desc: 'Odemyká možnost vlastnit nákladní lodě a přijímat lodní kontejnery. Každý lvl = +1 loď.', maxLvl: 5, baseCost: 2000000, icon: '🚢', bonus: 'Kapacita lodí +1/lvl'},
     {id: 'airport_hangar', n: '✈️ Letištní hangár', desc: 'Odemyká možnost vlastnit nákladní letadla. Každý lvl = +1 letadlo.', maxLvl: 5, baseCost: 5000000, icon: '🛫', bonus: 'Kapacita letadel +1/lvl'},
@@ -245,9 +245,9 @@ const DEFAULT_CEO_SILHOUETTE = "data:image/svg+xml;utf8,<svg xmlns='http://www.w
 const DEFAULT_CTO_SILHOUETTE = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='200' viewBox='0 0 160 200' style='background:%23060a16;'><rect x='30' y='50' width='100' height='100' fill='%23d09585'/><rect x='20' y='140' width='120' height='60' fill='%232b6cb0'/><rect x='45' y='80' width='18' height='12' fill='%2300ff66' opacity='0.8'/><rect x='97' y='80' width='18' height='12' fill='%2300ff66' opacity='0.8'/><rect x='30' y='25' width='100' height='35' fill='%23222222'/></svg>";
 
 const STAFF_DEFS = {
-    dispatcher: { id: 'dispatcher', n: 'HLAVNÍ DISPEČER', cost: 20000, img: 'staff_dispatcher.jpg', desc: 'Zajišťuje chod burzy, automatizuje fronty zakázek a hlídá únavu řidičů.', xpPerLevel: 200, skills: [{id: 'negotiator', n: 'Vyjednávač (+10% platba)', cost: 80000}, {id: 'routing', n: 'Efektivní trasy (+10% Rychlost)', cost: 80000}] },
-    mechanic: { id: 'mechanic', n: 'HLAVNÍ MECHANIK', cost: 75000, img: 'staff_mechanic.jpg', desc: 'Udržuje flotilu v kondici a snižuje náklady na servis.', xpPerLevel: 200, skills: [{id: 'preventive', n: 'Prevence (-25% rozbití)', cost: 80000}, {id: 'quickfix', n: 'Rychloservis', cost: 100000}] },
-    accountant: { id: 'accountant', n: 'SIMONA VRÁNOVÁ (CFO)', cost: 150000, img: 'cfo.jpg', desc: 'Optimalizuje firemní cashflow, pasivní výnosy ze spoření a hlídá daně.', xpPerLevel: 150, skills: [{id: 'tax', n: 'Daňové ráje (-20% poplatky)', cost: 80000}, {id: 'audit', n: 'Auditní profík', cost: 100000}, {id: 'investment', n: 'Investiční guru', cost: 120000}, {id: 'costcutter', n: 'Šetřitel (-10% na nákupy)', cost: 150000}, {id: 'payroll', n: 'Mzdová (Slevy na školení)', cost: 100000}, {id: 'hedging', n: 'Palivový Hedging', cost: 80000}] }
+    dispatcher: { id: 'dispatcher', n: 'HLAVNÍ DISPEČER', cost: 20000, img: 'staff_dispatcher.jpg', desc: 'Zajišťuje chod burzy, automatizuje fronty zakázek a hlídá únavu řidičů.', xpPerLevel: 200, skills: [{id: 'negotiator', n: 'Vyjednávač', fx: {pay: 0.10}, cost: 80000}, {id: 'routing', n: 'Efektivní trasy', fx: {speed: 0.10}, cost: 80000}] },
+    mechanic: { id: 'mechanic', n: 'HLAVNÍ MECHANIK', cost: 75000, img: 'staff_mechanic.jpg', desc: 'Udržuje flotilu v kondici.', fx: {service: -0.30}, xpPerLevel: 200, skills: [{id: 'preventive', n: 'Prevence', fx: {wear: -0.25, breakdown: -0.25}, cost: 80000}, {id: 'quickfix', n: 'Rychloservis', note: 'Porucha bez odtahu.', fx: {service: -0.20}, cost: 100000}] },
+    accountant: { id: 'accountant', n: 'SIMONA VRÁNOVÁ (CFO)', cost: 150000, img: 'cfo.jpg', desc: 'Optimalizuje firemní cashflow, pasivní výnosy ze spoření a hlídá daně.', xpPerLevel: 150, skills: [{id: 'tax', n: 'Daňové ráje', fx: {dailyCost: -0.20}, cost: 80000}, {id: 'audit', n: 'Auditní profík', fx: {audit: 1}, cost: 100000}, {id: 'investment', n: 'Investiční guru', fx: {interest: 0.20}, cost: 120000}, {id: 'costcutter', n: 'Šetřitel', fx: {buy: -0.10}, cost: 150000}, {id: 'payroll', n: 'Mzdová', fx: {training: -0.25}, cost: 100000}, {id: 'hedging', n: 'Palivový Hedging', fx: {fuelPrice: -0.10}, cost: 80000}] }
 };
 
 const MARKET_DB = { 
@@ -348,9 +348,9 @@ const MACHINES_DB = [
 
 const WEATHER_TYPES = [ 
     {id: 'sun', n: '☀️ Slunečno', speed: 1.0, speedMod: 1.0, desc: 'Ideální podmínky pro rychlou přepravu.'}, 
-    {id: 'rain', n: '🌧️ Déšť', speed: 0.8, speedMod: 0.8, desc: 'Mokrá vozovka (-20% rychlost přepravy).'}, 
-    {id: 'storm', n: '⛈️ Bouřka', speed: 0.6, speedMod: 0.6, desc: 'Hustá bouřka a kroupy (-40% rychlost přepravy).'}, 
-    {id: 'snow', n: '❄️ Sníh', speed: 0.65, speedMod: 0.65, desc: 'Zasněžené dálnice a náledí (-35% rychlost přepravy).'} 
+    {id: 'rain', n: '🌧️ Déšť', speed: 0.8, speedMod: 0.8, desc: 'Mokrá vozovka.'}, 
+    {id: 'storm', n: '⛈️ Bouřka', speed: 0.6, speedMod: 0.6, desc: 'Hustá bouřka a kroupy.'}, 
+    {id: 'snow', n: '❄️ Sníh', speed: 0.65, speedMod: 0.65, desc: 'Zasněžené dálnice a náledí.'} 
 ];
 const TRAINING_DB = [ {id: 'basic', n: 'Základní kurz', cost: 10000, xp: 300, icon: '📚'}, {id: 'specialist', n: 'Pokročilá jízda', cost: 40000, xp: 1500, icon: '🏎️'}, {id: 'premium', n: 'Premium Academia', cost: 80000, xp: 3000, icon: '🎓'} ];
 const ACH_DB = [ 
@@ -385,6 +385,7 @@ mapBgImage.onload = () => {
 
 let fuelHistory = [35.5, 35.8, 36.1, 35.9, 36.0, 35.5];
 
+const MINIGAME_BUFF = 0.20; // bonus k odměnám za vyhranou minihru
 let mgTimer = 0, mgInterval = null, mgSpawnInterval = null, mgScore = 0;
 
 function closeMinigame() {
@@ -473,9 +474,9 @@ function endMinigame(skip) {
     mgSpawnInterval = null;
 
     if (mgScore >= 15) {
-        state.economyBuff = 24;
+        setOrderBuff(MINIGAME_BUFF, 24);
         state.minigamePlayedToday = true;
-        notify('VÝHRA!', 'Firma má +20% boost na 24h!', 'success');
+        notify('VÝHRA!', `Odměny za zakázky a tržby autobusů ${fxNumber(MINIGAME_BUFF, true)} na 24 herních hodin!`, 'success');
     } else {
         notify('PROHRA', `Minigame skončila s ${mgScore} body. Potřebuješ 15+ pro buff.`, 'warning');
     }
@@ -518,6 +519,7 @@ const defaultState = {
     marketPrices: { electronics: 1000, food: 200, parts: 500, fresh_food: 300 },
     marketHistory: { electronics: [1000], food: [200], parts: [500], fresh_food: [300] },
     economyBuff: 0,
+    orderBuff: { pct: 0, until: 0 },
     minigamePlayedToday: false,
     insurance: { active: false, days: 0 },
     gasNetwork: { level: 0, hasDiner: false, hasShop: false, hasBistro: false },
@@ -526,6 +528,7 @@ const defaultState = {
     planeBonus: { active: false, endDay: 0, multiplier: 1.0 },
     fuelDiscount: { active: false, endDay: 0, discount: 0.0 },
     shipPenalty: { active: false, endDay: 0, multiplier: 1.0 },
+    roadPenalty: { active: false, endDay: 0, costIncrease: 0.0 },
     weatherPenalty: { active: false, endDay: 0, multiplier: 1.0 },
     insurancePenalty: { active: false, endDay: 0, multiplier: 1.0 },
     jirstanPressure: { eventType: null, daysLeft: 0, targetCity: null, originalFuelPrice: null },

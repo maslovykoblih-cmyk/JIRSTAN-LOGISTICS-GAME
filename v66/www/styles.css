@@ -1161,6 +1161,26 @@ h1, h2, h3, h4 {
     filter: contrast(1.05); 
 }
 .staff-content { flex: 1; padding: 22px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+@media (max-width: 768px) {
+    /* Na telefonu je fotka zaměstnance nad textem, jinak na popis nezbývá místo */
+    #staff-hire-grid { grid-template-columns: 1fr !important; }
+    .staff-card { flex-direction: column !important; grid-column: auto; }
+    .staff-img { width: 100%; height: 150px; border-right: 0; border-radius: 15px 15px 0 0; }
+    .staff-content { padding: 16px; }
+    .staff-skills { grid-template-columns: 1fr !important; }
+    /* Banka, myčka a burza pod sebou, vedle sebe se na telefon nevejdou */
+    #tab-bank .finance-grid, #tab-carwash > div[style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+    #tab-auction > div { flex-direction: column; }
+    #tab-auction > div > div { width: 100%; }
+    #tab-bank .finance-grid > * { grid-column: auto !important; }
+}
+
+/* Tuning v dílně: název, účinek a cena přímo na tlačítku */
+.btn.tuning-btn { margin: 0; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; justify-content: flex-start; text-align: left; height: auto; white-space: normal; }
+.btn.tuning-btn b { color: #fff; }
+.btn.tuning-btn span { font-size: 11px; letter-spacing: 0; text-transform: none; line-height: 1.35; font-weight: 500; color: #cbd5e1; }
+.btn.tuning-btn .tuning-price { font-weight: 700; color: var(--gold); }
+.btn.tuning-btn:disabled .tuning-price { color: var(--text-muted); }
 
 /* Factions Styling */
 .faction-card { background: var(--surface-1); border: 1px solid var(--border-light); border-radius: 12px; text-align: center; position: relative; overflow: hidden; transition: .3s; box-shadow: 0 8px 30px rgba(0,0,0,0.4); display: flex; flex-direction: column; }
@@ -2840,6 +2860,8 @@ select:focus { border-color: var(--orange); box-shadow: 0 0 10px rgba(255,157,0,
     cursor: default !important;
 }
 .sk-name { font-size: 12px; font-weight: 700; color: #e2e8f0; }
+.skill-btn .sk-name { text-align: left; }
+.sk-desc { display: block; font-size: 11px; font-weight: 500; color: var(--text-muted); line-height: 1.35; }
 .sk-cost { font-size: 11px; font-weight: 800; color: var(--orange); }
 .skill-btn.sk-owned .sk-cost { color: #00f260; }
 

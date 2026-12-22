@@ -207,6 +207,11 @@ function loadGame(slot) {
     if (state.carwash.publicAccess === undefined) state.carwash.publicAccess = false;
     if (state.carwash.recycleWater === undefined) state.carwash.recycleWater = false;
     if (state.economyBuff === undefined || state.economyBuff === null) state.economyBuff = 0;
+    // Starý bonus z minihry (+10 % po zbývající dny) se převede na nový dočasný bonus
+    if (state.economyBuff > 0) {
+        setOrderBuff(0.10, state.economyBuff * 24);
+        state.economyBuff = 0;
+    }
     if (state.minigamePlayedToday === undefined || state.minigamePlayedToday === null) state.minigamePlayedToday = false;
     if (!state.insurance) state.insurance = { active: false, days: 0 };
 

@@ -44,10 +44,18 @@ function switchTab(tabId, btn) {
     else if (tabId === 'bazaar') { renderBazaar(); }
     else if (tabId === 'warehouse') { renderWarehouse(); }
     else if (tabId === 'stats') { renderStats(); }
-    else if (tabId === 'hr') { renderHR(); }
+    else if (tabId === 'hr') { renderHR(); renderStaffHire(); }
     else if (tabId === 'gas') { renderGasNetwork(); }
     else if (tabId === 'competition') { renderCompetition(); renderChallenges(); renderFactions(); }
-    else if (tabId === 'bank') { renderBank(); drawMarketChart(); drawFuelChart(); }
+    // Ceny v obchodech závisí na slevách, proto se při otevření vždy přepočítají
+    else if (tabId === 'workshop') { renderWorkshop(); }
+    else if (tabId === 'dealer') { renderDealer(); }
+    else if (tabId === 'fleet') { renderFleet(); }
+    else if (tabId === 'trailers') { renderTrailers(); }
+    else if (tabId === 'machines') { renderMachines(); }
+    else if (tabId === 'buses') { renderBuses(); }
+    else if (tabId === 'carwash') { renderCarwash(); }
+    else if (tabId === 'bank') { renderBank(); renderInsurance(); updateFuelUI(); drawMarketChart(); drawFuelChart(); }
     else if (tabId === 'overseas') { renderOverseas(); }
     else if (tabId === 'achievements') { renderAchievements(); }
     else if (tabId === 'multiplayer') { renderMultiplayer(); }
@@ -412,9 +420,7 @@ function runWorldSimulation(days = 30, options = {}) {
         // Oprava a údržba všech vozidel (Priorita #1 - zamezení uváznutí)
         state.vehicles.forEach(v => {
             if (v.isBroken || (v.cond !== undefined && v.cond < 60) || (v.wear !== undefined && v.wear > 40)) {
-                let repairCost = Math.floor((100 - numOr(v.cond, 100)) * 300 + (v.wear || 0) * 200);
-                if (v.isBroken) repairCost += 10000;
-                
+                const repairCost = getAutoServiceCost(v);
                 if (state.money >= repairCost) {
                     addMoney(-repairCost);
                     v.cond = 100;
@@ -433,7 +439,8 @@ function runWorldSimulation(days = 30, options = {}) {
 
             // Dotankování při nízkém stavu nádrže (< 20%)
             if (v.fuel !== undefined && v.fuel < 20) {
-                let refillCost = Math.floor((100 - v.fuel) * (state.fuelPrice || 35.5));
+                const unitPrice = getFuelUnitPrice();
+                let refillCost = Math.floor((100 - v.fuel) * unitPrice);
                 if (state.fuelTank >= 40) {
                     state.fuelTank -= 40;
                     v.fuel = 100;
@@ -443,8 +450,8 @@ function runWorldSimulation(days = 30, options = {}) {
                     v.fuel = 100;
                     telemetry.events.fuelRefills++;
                 } else if (state.money > 1000) {
-                    let buyLiters = Math.floor(state.money / (state.fuelPrice || 35.5));
-                    addMoney(-(buyLiters * (state.fuelPrice || 35.5)));
+                    let buyLiters = Math.floor(state.money / unitPrice);
+                    addMoney(-(buyLiters * unitPrice));
                     v.fuel = Math.min(100, v.fuel + buyLiters);
                     telemetry.events.fuelRefills++;
                 }
@@ -603,7 +610,7 @@ function runWorldSimulation(days = 30, options = {}) {
                 if (assignedDriver.energy < 15) {
                     telemetry.bottlenecks.idleTrucksFatiguedDriver++;
                     assignedDriver.energy = 0;
-                    assignedDriver.restUntil = absTime + 480;
+                    assignedDriver.restUntil = absTime + getSleepHours(8) * 60;
                     telemetry.events.driverRests++;
                     return;
                 }
@@ -866,7 +873,7 @@ document.body.addEventListener('click', function(e) {
     }
 
     const currentMoney = (window.gameState || state).money || 0;
-    const washCost = 2400;
+    const washCost = getWashPrice();
 
     if (currentMoney >= washCost) {
         if (typeof addMoney === 'function') {

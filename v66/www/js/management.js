@@ -13,7 +13,13 @@ function renderTech() {
 }
 
 function startResearch(id, cost, time, n) {
-    if(state.money >= cost) { addMoney(-cost); state.researching = {id, n, duration: time, progress: 0}; notify("VÝZKUM", "Technologický výzkum zahájen!", "info"); renderTech(); saveGame(); }
+    if(state.money >= cost) {
+        addMoney(-cost);
+        // Body nastřádané v laboratoři věže výzkum rovnou posunou
+        const saved = numOr(state.tower && state.tower.researchPoints, 0);
+        state.researching = {id, n, duration: time, progress: Math.min(saved, time)};
+        if (saved > 0) state.tower.researchPoints = saved - state.researching.progress;
+        notify("VÝZKUM", "Technologický výzkum zahájen!", "info"); renderTech(); saveGame(); }
     else notify("FINANCE", "Nemáš dost peněz na tento výzkum!", "warning");
 }
 
@@ -99,7 +105,7 @@ function renderHR() {
                             <span class="driver-badge badge-lvl">Lvl ${d.level}</span>
                         </div>
                         <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
-                            Vlastnost: <b style="color:var(--orange);">${traitObj.n}</b>
+                            Vlastnost: <b style="color:var(--orange);">${traitObj.n}</b>${traitObj.desc ? ` (${traitObj.desc})` : ''}
                         </div>
                     </div>
                 </div>
@@ -173,7 +179,7 @@ function upgradeDriver(driverId) {
         if (d.id === 1 || d.name?.includes("Radim")) {
             pushToTicker(`<b>[VIP VEDENÍ]</b> Radim (CEO) Level ${d.level}: Globální odměna ze všech zakázek zvýšena na +${d.level}%!`, 'gold');
         } else if (d.id === 2 || d.name?.includes("Vojtěch")) {
-            pushToTicker(`<b>[VIP VEDENÍ]</b> Vojtěch (COO) Level ${d.level}: Sleva na servis flotily a opravy zvýšena na -${Math.min(80, d.level * 2)}%!`, 'cyan');
+            pushToTicker(`<b>[VIP VEDENÍ]</b> Vojtěch (COO) Level ${d.level}: Sleva na ruční opravy v dílně zvýšena na -${Math.min(80, d.level * 2)}%!`, 'cyan');
         } else if (d.id === 3 || d.name?.includes("Simona")) {
             let totalRate = (1.5 + (d.level * 0.1)).toFixed(1);
             pushToTicker(`<b>[VIP VEDENÍ]</b> Simona (CFO) Level ${d.level}: Denní úrok spořicího účtu zvýšen na ${totalRate}%!`, 'pink');
@@ -228,7 +234,7 @@ function upgradeAstra() {
 }
 
 function hireNewDriver() {
-    let cost = 50000; if(state.tech.includes('recruit')) cost = 25000;
+    const cost = getHirePrice();
     if(state.money >= cost) {
         addMoney(-cost);
         let n = (typeof NAMES_F !== 'undefined' && typeof NAMES_L !== 'undefined') ? (NAMES_F[Math.floor(Math.random()*NAMES_F.length)] + " " + NAMES_L[Math.floor(Math.random()*NAMES_L.length)]) : "Nový Řidič";
@@ -270,8 +276,8 @@ function openTrainingCenter() {
                 </div>
             </div>
             <div style="font-size:11px; color:var(--text-muted);">Aktuální licence: ${d.lic && d.lic.length > 0 ? d.lic.map(l => (typeof LICENSES !== 'undefined' ? LICENSES.find(x=>x.id===l)?.n : l) || l).join(', ') : 'Žádné'}</div>
-            <div style="display:flex;gap:5px;flex-wrap:wrap">` + TRAINING_DB.map(t => `<button class="btn btn-sm btn-dark" onclick="trainDriver(${d.id}, '${t.id}', ${t.cost}, ${t.xp})">${t.icon} ${t.n} (${t.cost.toLocaleString()} Kč)</button>`).join('') + `</div>
-            <div style="display:flex;gap:5px;flex-wrap:wrap">` + LICENSES.map(l => `<button class="btn btn-sm ${d.lic.includes(l.id)?'btn-green':'btn-dark'}" ${d.lic.includes(l.id)||d.level<l.minLvl?'disabled':''} onclick="assignLicence(${d.id}, '${l.id}', ${l.cost})">${l.n} (L${l.minLvl} / ${(l.cost/1000).toFixed(0)}k)</button>`).join('') + `</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">` + TRAINING_DB.map(t => `<button class="btn btn-sm btn-dark" onclick="trainDriver(${d.id}, '${t.id}', ${t.cost}, ${t.xp})">${t.icon} ${t.n} (${getTrainingPrice(t.cost).toLocaleString()} Kč)</button>`).join('') + `</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">` + LICENSES.map(l => `<button class="btn btn-sm ${d.lic.includes(l.id)?'btn-green':'btn-dark'}" ${d.lic.includes(l.id)||d.level<l.minLvl?'disabled':''} onclick="assignLicence(${d.id}, '${l.id}', ${l.cost})">${l.n} (L${l.minLvl} / ${(getTrainingPrice(l.cost)/1000).toLocaleString('cs-CZ')}k)</button>`).join('') + `</div>
         </div>`;
     });
     h += `</div>
@@ -283,6 +289,7 @@ function openTrainingCenter() {
 }
 
 function trainDriver(did, tid, cost, xp) {
+    cost = getTrainingPrice(cost);
     if(state.money >= cost) { 
         addMoney(-cost); 
         let d = state.drivers.find(x=>x.id===did); 
@@ -298,6 +305,7 @@ function trainDriver(did, tid, cost, xp) {
 }
 
 function assignLicence(did, lid, cost) {
+    cost = getTrainingPrice(cost);
     if(state.money >= cost) { 
         addMoney(-cost); 
         let d = state.drivers.find(x=>x.id===did); 
@@ -314,7 +322,7 @@ function openMoraleCenter() {
             <h2 style="color:var(--cyan); margin:0">😊 CENTRUM POHODY</h2>
             <button class="btn btn-sm btn-dark" onclick="closeModal()" style="font-size:16px; padding:4px 10px; cursor:pointer;">&times;</button>
         </div>
-        <p style="color:var(--text-muted); font-size:13px">Doplň morálku a motivaci celému svému týmu řidičů.</p>
+        <p style="color:var(--text-muted); font-size:13px">Doplň morálku celému týmu řidičů. Pod ${MORALE_LIMIT} % se řidiči unaví rychleji, při nulové morálce o ${Math.round(MORALE_FATIGUE * 100)} %.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap; margin-bottom:15px">
             <button class="btn btn-dark" onclick="boostMorale(20000, 20)">🍺 Pivo a Gril (20k / +20%)</button>
             <button class="btn btn-cyan" onclick="boostMorale(50000, 50)">🎉 Firemní večírek (50k / +50%)</button>
@@ -377,7 +385,7 @@ function buyMarketing(type) {
 
     if (state.money >= cost) {
         addMoney(-cost);
-        state.reputation = Math.min(150, state.reputation + repBonus);
+        addReputation(repBonus);
         
         if (type === 'paper') {
             notify("MARKETING", `Spuštěna kampaň v lokálním tisku! Reputace +${repBonus}% a na 3 dny je denní úpadek PR snížen o 0.5.`, "success");
@@ -400,12 +408,7 @@ function buyMarketing(type) {
 // ==========================================
 function getFuelTankCapacity() {
     const lvl = (state.hq && state.hq.fuel_depot !== undefined) ? Number(state.hq.fuel_depot) : 0;
-    if (lvl <= 0) return 5000;
-    if (lvl === 1) return 10000;
-    if (lvl === 2) return 25000;
-    if (lvl === 3) return 50000;
-    if (lvl === 4) return 75000;
-    return 100000;
+    return FUEL_TANK_LITRES[Math.max(0, Math.min(FUEL_TANK_LITRES.length - 1, lvl || 0))];
 }
 
 function buyFuelToTank(amt) {
@@ -420,13 +423,7 @@ function buyFuelToTank(amt) {
     if (amt > maxCanBuy) amt = maxCanBuy;
     if (amt <= 0) return;
 
-    let pCost = state.fuelHedge ? state.fuelHedge : (state.fuelPrice || 35.50);
-    if (state.tech && state.tech.includes('bulk_buy')) pCost *= 0.9;
-    if (state.fuelDiscount && state.fuelDiscount.active && state.day <= state.fuelDiscount.endDay) {
-        pCost *= (1 - state.fuelDiscount.discount);
-    }
-    
-    let cost = amt * pCost;
+    let cost = amt * getFuelUnitPrice();
     if (state.money >= cost) {
         addMoney(-cost);
         state.fuelTank += amt;
@@ -470,6 +467,8 @@ function updateFuelUI() {
     
     let pct = maxTank > 0 ? Math.min(100, (state.fuelTank / maxTank) * 100) : 0;
     if (barEl) barEl.style.width = `${pct}%`;
+    const myPriceEl = document.getElementById('fuel-my-price');
+    if (myPriceEl) myPriceEl.innerText = getFuelUnitPrice().toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     // Zablokování / odblokování tlačítek nákupu pokud je nádrž plná
     const isFull = state.fuelTank >= maxTank;
