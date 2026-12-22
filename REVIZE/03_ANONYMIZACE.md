@@ -35,6 +35,18 @@ node tools/anonymizace/anonymizuj.mjs --kontrola
 | Domovské město Zájezd | je v desítkách míst v kódu | rozhodni, jestli má zůstat |
 | ID aplikace `com.jirstan.logistics` | stejné jako u originálu, na telefonu by se aplikace přepsaly | změnit před sestavením APK |
 
+## Srovnání s demem na webu
+
+| | Demo na webu | Klon v66 |
+|---|---|---|
+| Verze hry | starší V4.0, 20 záložek | aktuální v65, 23 záložek |
+| Portréty | žádné | kreslené fiktivní |
+| Jména na začátku | u 4 řidičů zůstaly původní přezdívky | všechna fiktivní |
+| Fotky skutečných vozů | vynechané | zatím zůstávají |
+| Obrázky | 29 souborů WebP, asi 0,9 MB | 100 souborů, asi 26 MB |
+
+Z dema se vyplatí převzít dvě věci: vynechat cizí fotky vozů a převést obrázky do WebP. Obojí přijde na řadu s novými obrázky. V demu naopak doporučuju přepsat zbylé přezdívky.
+
 ## Pozor: historie repozitáře
 
 `v66/` je čistá složka, ale repozitář je veřejný a `v65/` i starší commity obsahují původní jména a fotky. Smazání souboru je z historie neodstraní.
