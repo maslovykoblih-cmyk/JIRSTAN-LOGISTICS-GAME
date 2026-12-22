@@ -37,15 +37,36 @@ Každé vylepšení začne dělat to, co slibuje. Rychlost se projeví, i když 
 | Podíly a převzetí | Akcie soupeřů se kupují po procentech. Od 51 % získáš jejich vozy, trasy i dluhy. Soupeř může totéž zkusit u tebe. |
 
 ### Krok 5: nový vzhled
-23 záložek se spojí do 6 sekcí, viz ukázka. Žádná funkce nezmizí.
+Tmavě modrá a zlatá podle loga JS, velké fotky vozů a budov JIRSTAN, které už ve hře jsou. 23 záložek se spojí do 6 sekcí, viz ukázka. Žádná funkce nezmizí.
 
-### Krok 6: technika
-- mapa, grafy a písma uvnitř aplikace, aby APK běželo offline
+| Sekce | Dnešní záložky |
+|---|---|
+| Vozy | Přehled, Flotila, Návěsy, Autosalon, Autobazar |
+| Mapa | Dispečink |
+| Zakázky | Burza a smlouvy |
+| Základna | Dílna, Automyčka, Velkosklad, Čerpací stanice, Zámoří, Autobusy, Stroje, Výzkum, Jirstan Tower |
+| Lidé | Personál |
+| Firma | Finance a banka, Statistiky, Konkurence, Multiplayer, Síň slávy, O korporaci |
+
+### Krok 6: instalovatelná aplikace (PWA)
+Jedna verze pro telefon i počítač, instaluje se z webu a běží i bez internetu. APK z ní půjde dál sestavit.
+
+| Co chybí | Dnešní stav |
+|---|---|
+| Údaje o aplikaci | v `site.webmanifest` je „MyWebSite“ a bílé barvy |
+| Běh bez internetu | není service worker, mapa, grafy a písma se stahují z internetu |
+| Velikost | obrázky mají asi 26 MB, po převodu do WebP by měly být zlomkem |
+| Uložená hra | jen v prohlížeči, přidat zálohu do souboru a hlídání místa |
+| Aktualizace | hráč uvidí „Je tu nová verze“ a uložená hra zůstane |
+
+Mapa bez internetu bude vlastní kreslená jako v ukázce, protože mapové podklady ze serveru se offline použít nedají.
+
+### Krok 7: technika
 - jedna tabulka dat místo dvou
 - automatické testy při každé změně
 - volitelně účet hráče, záloha do cloudu a skutečný žebříček
 
 ## Co je potřeba od tebe
 
-- První várka 22 obrázků podle [PODKLADY_PROMPTY.md](PODKLADY_PROMPTY.md).
+- 12 šablon podle [PODKLADY_PROMPTY.md](PODKLADY_PROMPTY.md).
 - Rozhodnutí, jestli má další vývoj běžet ve `v66/` (doporučuju) a `v65/` zůstat jako záloha.

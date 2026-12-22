@@ -29,9 +29,8 @@ node tools/anonymizace/anonymizuj.mjs --kontrola
 
 | Co | Proč to tam je | Návrh |
 |---|---|---|
-| Skutečné značky vozidel | jméno a fotka se musí vyměnit zároveň | fiktivní názvy jsou připravené u každého obrázku v promptech |
-| Fotky vozů z internetu, některé s vodoznakem prodejce nebo cizím logem | hra by bez nich neměla obrázky | nahradit první; jejich zveřejnění může porušovat autorská práva |
-| Název Jirstan a logo | je to značka hry | rozhodni, jestli má zůstat |
+| Vozy a budovy s nápisem JIRSTAN | patří ke hře | zůstávají |
+| Fotky vozů z internetu, některé s vodoznakem prodejce nebo cizím logem | hra by bez nich neměla obrázky | použít místo nich stávající obrázky JIRSTAN; zveřejnění cizích fotek může porušovat autorská práva |
 | Domovské město Zájezd | je v desítkách míst v kódu | rozhodni, jestli má zůstat |
 | ID aplikace `com.jirstan.logistics` | stejné jako u originálu, na telefonu by se aplikace přepsaly | změnit před sestavením APK |
 
@@ -45,7 +44,7 @@ node tools/anonymizace/anonymizuj.mjs --kontrola
 | Fotky skutečných vozů | vynechané | zatím zůstávají |
 | Obrázky | 29 souborů WebP, asi 0,9 MB | 100 souborů, asi 26 MB |
 
-Z dema se vyplatí převzít dvě věci: vynechat cizí fotky vozů a převést obrázky do WebP. Obojí přijde na řadu s novými obrázky. V demu naopak doporučuju přepsat zbylé přezdívky.
+Z dema se vyplatí převzít dvě věci: vynechat cizí fotky vozů a převést obrázky do WebP. Obojí přijde na řadu s novým vzhledem. V demu naopak doporučuju přepsat zbylé přezdívky.
 
 ## Pozor: historie repozitáře
 
