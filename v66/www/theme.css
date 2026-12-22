@@ -1,12 +1,12 @@
 /* Nový vzhled: moderní dispečink v barvách loga JS. Přebíjí styles.css, ten zůstává beze změny. */
 :root {
-  --bg-main:#0c0d10; --bg-rail:#08090b; --bg-sub:#101216;
-  --surface-1:#171a20; --surface-2:#20242c; --surface-hover:#2a2f39;
-  --border-light:#2a2e37; --border-glow:#3b414d;
-  --accent:#c6f24e; --accent-ink:#141a02;
+  --bg-main:#0f0e1a; --bg-rail:#0a0913; --bg-sub:#141325;
+  --surface-1:#1a1830; --surface-2:#242142; --surface-hover:#302c55;
+  --border-light:#2e2a50; --border-glow:#464075;
+  --accent:#ff8a3d; --accent-ink:#120a04;
   --orange:#ffab4a; --og:rgba(255,171,74,.25); --gold:#ffd166;
   --green:#62e08a; --gg:rgba(98,224,138,.25); --red:#ff5c6c; --blue:#8fa8ff; --cyan:#7fdbe8; --teal:#6ee7c8;
-  --text-main:#f4f5f7; --text-muted:#9aa1ad;
+  --text-main:#f4f5f7; --text-muted:#a9a6c4;
   --ui:'Inter','Segoe UI',system-ui,Arial,sans-serif;
 }
 
@@ -58,7 +58,7 @@ body.shell .top-bar-actions { margin:0 0 0 auto !important; padding:0 !important
 body.shell .hud-btn { padding:0 14px; height:36px; border-radius:8px; font-size:12px; font-weight:600; text-transform:none; background:var(--surface-1); border:1px solid var(--border-light); color:var(--text-main); box-shadow:none; white-space:nowrap; }
 body.shell .hud-btn:hover { background:var(--surface-hover); color:var(--text-main); box-shadow:none; }
 body.shell .hud-btn-primary-blue { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
-body.shell .hud-btn-primary-blue:hover { background:#d8ff6b; color:var(--accent-ink); }
+body.shell .hud-btn-primary-blue:hover { background:color-mix(in srgb, var(--accent) 75%, white); color:var(--accent-ink); }
 body.shell .hud-btn-danger-subtle { color:var(--red); background:none; }
 
 /* Obsah, karty, tlačítka */
@@ -72,7 +72,7 @@ body.shell .card-img { height:200px; border-radius:0; }
 body.shell .btn { border-radius:8px; text-transform:none; box-shadow:none; text-shadow:none; font-weight:600; }
 body.shell .banner { min-height:0; height:240px; border-color:var(--border-light); box-shadow:none; margin-bottom:20px; }
 body.shell .banner:hover img { transform:none; }
-body.shell .banner-overlay { padding:18px 22px; background:linear-gradient(to top,#0c0d10f2,#0c0d1000); }
+body.shell .banner-overlay { padding:18px 22px; background:linear-gradient(to top,#0f0e1af2,#0f0e1a00); }
 body.shell .banner-overlay h2 { font-size:24px; }
 body.shell .stat-card::before { display:none; }
 body.shell .stat-value, body.shell .stat-label { font-family:var(--ui); text-shadow:none; }
@@ -84,7 +84,7 @@ body.shell #toast-box { top:auto; bottom:52px; right:16px; }
 body.shell .btn, body.shell .vcard-btn, body.shell .filter-btn, body.shell .market-tab-btn { background:var(--surface-2); border:1px solid var(--border-glow); color:var(--text-main); box-shadow:none; }
 body.shell .btn:hover:not(:disabled), body.shell .vcard-btn:hover:not(:disabled) { background:var(--surface-hover); border-color:var(--accent); color:var(--text-main); }
 body.shell .btn-green, body.shell .btn-orange, body.shell .btn-gold { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
-body.shell .btn-green:hover:not(:disabled), body.shell .btn-orange:hover:not(:disabled), body.shell .btn-gold:hover:not(:disabled) { background:#d8ff6b; color:var(--accent-ink); }
+body.shell .btn-green:hover:not(:disabled), body.shell .btn-orange:hover:not(:disabled), body.shell .btn-gold:hover:not(:disabled) { background:color-mix(in srgb, var(--accent) 75%, white); color:var(--accent-ink); }
 body.shell .btn-red { background:transparent; border-color:#ff5c6c80; color:var(--red); }
 body.shell .btn-red:hover:not(:disabled) { background:#ff5c6c1f; color:var(--red); }
 body.shell .btn:disabled { opacity:.45; }
@@ -117,6 +117,33 @@ body.shell .content .vz h2 { font-size:clamp(28px,3.4vw,46px); line-height:1.05;
 .vz-pas button[aria-pressed=true] { border-color:var(--accent); color:var(--text-main); }
 .vz-pas .vz-plus { display:flex; align-items:center; justify-content:center; min-height:108px; border:2px dashed var(--border-glow); }
 @media (max-width:900px) { .vz { grid-template-columns:1fr; } .vz-foto { order:-1; min-height:220px; } .vz-info { padding:18px; } }
+
+/* Barva podle sekce: přepíná hlavní akce, záložky i nadpisy */
+body.shell[data-sekce="Vozy"] { --accent:#ff8a3d; }
+body.shell[data-sekce="Mapa"] { --accent:#2ee6d6; }
+body.shell[data-sekce="Zakázky"] { --accent:#ffd23f; }
+body.shell[data-sekce="Základna"] { --accent:#a98bff; }
+body.shell[data-sekce="Lidé"] { --accent:#ff6fae; }
+body.shell[data-sekce="Firma"] { --accent:#5be37d; }
+.rail-btn[data-s="Vozy"] { --s:#ff8a3d; } .rail-btn[data-s="Mapa"] { --s:#2ee6d6; } .rail-btn[data-s="Zakázky"] { --s:#ffd23f; }
+.rail-btn[data-s="Základna"] { --s:#a98bff; } .rail-btn[data-s="Lidé"] { --s:#ff6fae; } .rail-btn[data-s="Firma"] { --s:#5be37d; }
+body.shell .rail-btn svg { color:var(--s); }
+body.shell .rail-btn.on { color:var(--s); background:color-mix(in srgb, var(--s) 18%, transparent); }
+.rail-btn.on::before { background:var(--s) !important; }
+body.shell .subbar { border-bottom:2px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+body.shell .content h2 { border-left:4px solid var(--accent); padding-left:10px; }
+body.shell .content .vz h2, body.shell .content .banner h2 { border:0; padding:0; }
+body.shell .content .card { border-top:3px solid var(--accent); }
+body.shell .money-glow, body.shell .money-glow span { color:#5be37d; }
+body.shell .fuel-val, body.shell .fuel-val span { color:#ff8a3d; }
+body.shell .time-val, body.shell .time-val span { color:#2ee6d6; }
+body.shell .rep-val, body.shell .rep-val span { color:#ff6fae; }
+body.shell .weather-val { color:#ffd23f; }
+body.shell .vz { background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 24%, var(--surface-1)), var(--surface-1) 45%); border-color:color-mix(in srgb, var(--accent) 45%, transparent); }
+.vz-cisla > div:nth-child(1) b { color:#2ee6d6; } .vz-cisla > div:nth-child(2) b { color:#ffd23f; } .vz-cisla > div:nth-child(3) b { color:#a98bff; }
+
+body.shell .stat-card:nth-child(4n+1) { --c:#2ee6d6; } body.shell .stat-card:nth-child(4n+2) { --c:#ffd23f; } body.shell .stat-card:nth-child(4n+3) { --c:#a98bff; } body.shell .stat-card:nth-child(4n) { --c:#ff6fae; }
+body.shell .stat-card { border-top:3px solid var(--c,var(--accent)); } body.shell .stat-card .stat-value { color:var(--c,var(--accent)); }
 
 /* Živý přenos jako tenký řádek */
 body.shell #ticker-bar { min-height:0; height:36px; overflow:hidden; background:var(--bg-rail); box-shadow:none; flex:none; }

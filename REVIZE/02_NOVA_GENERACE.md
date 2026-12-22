@@ -43,7 +43,7 @@ Hotovo, když: každé pravidlo hlídá automatický test včetně odehraných 3
 | Podíly a převzetí | Akcie soupeřů se kupují po procentech. Od 51 % získáš jejich vozy, trasy i dluhy. Soupeř může totéž zkusit u tebe. |
 
 ### Krok 5: nový vzhled (slupka hotová ve `v66`)
-Hotové: 6 sekcí, mapa jako hlavní plocha, barvy podle loga, telefon i počítač. Je v `v66/www/theme.css` a `v66/www/js/shell.js`. Hotová je i obrazovka Vozy (`v66/www/js/vozy.js`) a nová paleta grafit a limetková místo modré a zlaté. Zbývá: šablony podle promptů.
+Hotové: 6 sekcí, mapa jako hlavní plocha, barvy podle loga, telefon i počítač. Je v `v66/www/theme.css` a `v66/www/js/shell.js`. Hotová je i obrazovka Vozy (`v66/www/js/vozy.js`) a pestrá paleta (vlastní barva pro každou sekci) místo modré a zlaté. Zbývá: šablony podle promptů.
 
 Původní návrh: tmavě modrá a zlatá podle loga JS, velké fotky vozů a budov JIRSTAN, které už ve hře jsou. 23 záložek se spojí do 6 sekcí, viz ukázka. Žádná funkce nezmizí.
 

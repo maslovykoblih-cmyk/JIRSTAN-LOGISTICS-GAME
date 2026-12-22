@@ -31,8 +31,9 @@
     const r = document.createElement('button');
     r.type = 'button';
     r.className = 'rail-btn';
+    r.dataset.s = nazev;
     r.innerHTML = svg(ikona) + `<span>${nazev}</span>`;
-    const s = { g, r, posledni: g.querySelector('.nav-btn') };
+    const s = { nazev, g, r, posledni: g.querySelector('.nav-btn') };
     r.onclick = () => s.posledni.click();
     rail.appendChild(r);
     return s;
@@ -59,7 +60,7 @@
       const on = !!b && s.g.contains(b);
       s.g.classList.toggle('on', on);
       s.r.classList.toggle('on', on);
-      if (on) { s.r.setAttribute('aria-current', 'page'); s.posledni = b; b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+      if (on) { document.body.dataset.sekce = s.nazev; s.r.setAttribute('aria-current', 'page'); s.posledni = b; b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
       else s.r.removeAttribute('aria-current');
     });
     document.body.dataset.tab = id;
