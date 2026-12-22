@@ -3,7 +3,7 @@
 (function () {
   const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const SEKCE = [
-    ['Vozy', '<path d="M2 7h11v9H2zM13 10h4l4 3v3h-8"/><circle cx="6" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>', ['overview', 'fleet', 'trailers', 'dealer', 'bazaar']],
+    ['Vozy', '<path d="M2 7h11v9H2zM13 10h4l4 3v3h-8"/><circle cx="6" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>', ['fleet', 'overview', 'trailers', 'dealer', 'bazaar']],
     ['Mapa', '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', ['dispatch']],
     ['Zakázky', '<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>', ['auction']],
     ['Základna', '<path d="M3 20V9l9-5 9 5v11M7 20v-7h10v7M7 16.500h10"/>', ['tower', 'workshop', 'carwash', 'warehouse', 'gas', 'overseas', 'buses', 'machines', 'tech']],

@@ -1,0 +1,61 @@
+// Obrazovka Vozy: velká karta vybraného vozu a pás náhledů nad seznamem flotily.
+// Jen zobrazuje stav hry, akce (řidič, mytí, prodej) zůstávají na kartách pod ní.
+(function () {
+  const tab = document.getElementById('tab-fleet'), grid = document.getElementById('fleet-grid');
+  const box = document.createElement('div');
+  box.id = 'vozy-hero';
+  tab.insertBefore(box, grid);
+  const banner = tab.querySelector('.banner');
+  if (banner) banner.style.display = 'none';
+  let vybrany = null, posledni = '';
+
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const obrazek = v => v.img || (CAR_DB.find(c => c.model === v.model) || CAR_DB.find(c => c.cat === v.type) || {}).img || 'fleet_base.jpg';
+  const procenta = x => Math.round(Math.max(0, Math.min(100, typeof x === 'number' && !isNaN(x) ? x : 100)));
+  const barva = x => x > 65 ? 'var(--green)' : x > 35 ? 'var(--orange)' : 'var(--red)';
+
+  function kresli() {
+    const vozy = state.vehicles || [];
+    const v = vozy.find(x => x.id === vybrany) || vozy[0];
+    let html = '';
+    if (v) {
+      const ridic = (state.drivers || []).find(d => d.id == v.driverId);
+      const [trida, stav] = v.isBroken ? ['porucha', 'Porucha'] : v.job ? ['jede', `Na cestě ${Math.floor(v.progress || 0)} %`] : ['', 'Volný'];
+      const cisla = [['Technický stav', procenta(100 - (v.wear || 0))], ['Palivo', procenta(v.fuel)], ['Čistota', procenta(v.cleanliness)]];
+      html = `<div class="vz">
+        <div class="vz-info">
+          <span class="vz-stav ${trida}">${stav}</span>
+          <div><h2>${esc(v.model)}</h2>
+            <div class="vz-pod">${ridic ? 'Řidič ' + esc(ridic.name) : 'Bez řidiče'} · ${esc(v.job ? (v.job.cargo || 'Náklad') + ' → ' + v.job.dest : v.loc || '')}</div></div>
+          <div class="vz-cisla">${cisla.map(([n, x]) => `<div><span>${n}</span><b>${x} %</b><i style="--v:${x}%;--c:${barva(x)}"></i></div>`).join('')}</div>
+          <div class="vz-akce">
+            <button type="button" data-jdi="auction">Najít zakázku</button>
+            <button type="button" data-jdi="${v.job ? 'dispatch' : 'workshop'}">${v.job ? 'Sledovat na mapě' : 'Do dílny'}</button>
+          </div>
+        </div>
+        <div class="vz-foto"><img src="${esc(obrazek(v))}" alt="${esc(v.model)}"></div>
+      </div>`;
+    }
+    html += `<div class="vz-pas">${vozy.map(x => `<button type="button" data-vuz="${x.id}" aria-pressed="${x === v}"><img src="${esc(obrazek(x))}" alt=""><span>${esc(x.model)}</span></button>`).join('')}<button type="button" class="vz-plus" data-jdi="dealer">+ Koupit vůz</button></div>`;
+    if (html === posledni) return; // beze změny se nepřekresluje, ať obraz nebliká
+    const posun = box.querySelector('.vz-pas')?.scrollLeft || 0;
+    box.innerHTML = posledni = html;
+    box.querySelector('.vz-pas').scrollLeft = posun;
+  }
+
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.jdi) return switchTab(b.dataset.jdi, document.querySelector(`.nav-btn[onclick*="'${b.dataset.jdi}'"]`));
+    vybrany = vozy_id(b.dataset.vuz);
+    kresli();
+  });
+  const vozy_id = id => (state.vehicles.find(x => String(x.id) === id) || {}).id;
+
+  const puvodni = window.renderFleet;
+  window.renderFleet = function () { puvodni.apply(this, arguments); kresli(); };
+  kresli();
+  // Hra začíná na obrazovce Vozy
+  renderFleet();
+  switchTab('fleet', document.querySelector(`.nav-btn[onclick*="'fleet'"]`));
+})();
