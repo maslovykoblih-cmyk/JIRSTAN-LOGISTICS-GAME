@@ -273,7 +273,7 @@ function checkBazaarSalePR(car) {
         notify('PR KATASTROFA!', `Zákazník reklamoval vůz ${car.model}! Levné druhovýrobové díly selhaly hned druhý den. Ztráta 15 reputace!`, 'danger');
         pushToTicker(`<b>REKLAMACE BAZARU:</b> Vůz ${car.model} s levnými díly se rozbil. Zákazník požaduje penále. Ztráta 15 reputace.`, 'danger');
     } else if (car.partQuality === 'premium') {
-        state.reputation = (state.reputation || 0) + 5;
+        addReputation(5);
         notify('SPOKOJENÝ ZÁKAZNÍK', `Zákazník oceňuje prémiové náhradní díly a doporučuje tvůj bazar dále. +5 reputace!`, 'success');
         pushToTicker(`<b>BOP BONUS:</b> Vynikající pověst bazaru díky prémiové opravě vozu ${car.model}. +5 reputace.`, 'success');
     }

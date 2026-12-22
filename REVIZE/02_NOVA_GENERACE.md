@@ -23,14 +23,17 @@ Hotovo, když: každá chyba má automatický test, který před opravou selže 
 Každé vylepšení dělá to, co slibuje. Rychlost zkracuje zakázky, i když strop 80 km/h zůstal. Popisy se vypisují ze stejných čísel, se kterými počítá hra, takže se nemůžou znovu rozejít. Podrobnosti jsou v [revizi, kapitola 10](01_REVIZE_FUNKCI.md#10-sliby-které-ve-v66-platí).
 Hotovo, když: každý slib má automatický test, který měří skutečnou hru.
 
-### Krok 3: vyvážení
-- po kroku 2 vydělávají vozy asi o třetinu víc, ceny a odměny se podle toho srovnají
-- COO Vojtěch začíná na úrovni 50, takže ruční opravy jsou od prvního dne o 80 % levnější
-- reputace klesá jen při zpoždění nebo stížnosti, ne každý den o 3
-- spoření má vždy nižší úrok než kontokorent (na půjčených penězích už se ve `v66` vydělat nedá)
-- vstup na burzu podle skutečné hodnoty firmy, dnes vždy 250 milionů
+### Krok 3: vyvážení (hotovo ve `v66`)
+- každý stroj se zaplatí za rozumnou dobu: dodávky 25–30 dní, sóla 40–47, tahače 45–82, lodě, letadla a autobusy 55–74
+- COO Vojtěch na úrovni 50 zlevní ruční opravy o 25 %, dřív o 80 %
+- reputace klesá jen za zpoždění, špinavý vůz, nedoručenou zakázku nebo nesplněnou smlouvu, ne každý den
+- spoření a vklady nesou vždy míň, než stojí kontokorent
+- vstup na burzu podle skutečné hodnoty firmy, dřív vždy 250 milionů
 - ceny komodit se vracejí k průměru a každé město má vlastní
-- aktivní hráč má po 30 dnech 3–5 vozů, pasivní nezkrachuje
+- aktivní hráč má po 30 dnech 3–5 vozů, pasivní nezkrachuje ani za 90 dní
+
+Všechna čísla jsou v jednom souboru `v66/www/js/balance.js` a hra z nich skládá i texty. Podrobnosti jsou v [revizi, kapitola 11](01_REVIZE_FUNKCI.md#11-vyvážení-ve-v66).
+Hotovo, když: každé pravidlo hlídá automatický test včetně odehraných 30 a 90 dní.
 
 ### Krok 4: tři úkoly ze zadání
 | Úkol | Návrh |

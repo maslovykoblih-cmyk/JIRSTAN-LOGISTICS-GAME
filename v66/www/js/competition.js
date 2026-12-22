@@ -67,7 +67,7 @@ function renderJirstanDashboard() {
             desc = 'Cena paliva zmrazena na 45 Kč/l!';
         } else if (state.jirstanPressure.eventType === 'pr_sabotage') {
             label = 'DISKREDITAČNÍ KAMPAŇ';
-            desc = 'Útok na reputaci hráče, dvojnásobný úpadek PR!';
+            desc = `Útok na reputaci: doručené zakázky nepřidávají body a stížnosti bolí ${SABOTAGE_FACTOR}×!`;
         }
         pressureInfo = `
             <div style="background:rgba(255,42,85,0.1); border:1px solid var(--red); padding:12px; border-radius:6px; margin-top:15px; animation:blink 2s infinite; display:flex; align-items:center; gap:12px;">
@@ -179,7 +179,7 @@ function sabotageCompetitor(id) {
             notify("SABOTÁŽ", "Úspěch! Konkurence utrpěla masivní ztráty a jejich tržní hodnota klesla.", "success");
             pushToTicker(`<b>PR ODDĚLENÍ:</b> Konkurent ${COMPETITORS_DB.find(x=>x.id===id).n} utrpěl mediální skandál.`, "success");
         } else {
-            state.reputation -= 20;
+            addReputation(-20);
             notify("KATASTROFA", "Sabotáž byla odhalena! Ztrácíš obrovské množství reputace a klienti odchází.", "danger");
             pushToTicker(`<b>POLICIE:</b> Jirstan Logistics vyšetřován za nekalé praktiky!`, "danger");
         }
@@ -238,8 +238,8 @@ function claimChallenge(id, reward, repReward) {
     if (state.activeChallenges.includes(id)) return;
     state.activeChallenges.push(id);
     addMoney(reward);
-    state.reputation += repReward;
-    notify("VÝZVA SPLNĚNA", `Gratulujeme! Získáváš ${reward.toLocaleString()} Kč a +${repReward}% reputace!`, "gold");
+    addReputation(repReward);
+    notify("VÝZVA SPLNĚNA", `Gratulujeme! Získáváš ${reward.toLocaleString()} Kč a +${repReward} reputace!`, "gold");
     renderChallenges(); updateUI(); saveGame();
 }
 

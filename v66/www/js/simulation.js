@@ -52,7 +52,8 @@ function hourly() {
 
     // 5. Automatická údržba a tankování vozidel (Zamezení uvíznutí flotily)
     if (state.vehicles && Array.isArray(state.vehicles)) {
-        state.vehicles.forEach(v => {
+        const machines = [...state.vehicles.map(v => [v, 'truck']), ...(state.ships || []).map(v => [v, 'ship']), ...(state.planes || []).map(v => [v, 'plane'])];
+        machines.forEach(([v, kind]) => {
             // Servis při poruše nebo opotřebení
             if (v.isBroken || v.cond < 40 || v.wear > 60) {
                 const repairCost = getAutoServiceCost(v);
@@ -61,10 +62,12 @@ function hourly() {
                     v.cond = 100;
                     v.wear = 0;
                     v.isBroken = false;
-                    SysLog('DÍLNA', `🔧 Proveden servis vozu ${v.model} za ${repairCost.toLocaleString()} Kč.`);
+                    gainStaffXP('mechanic', 5);
+                    SysLog('DÍLNA', `🔧 Proveden servis stroje ${v.model} za ${repairCost.toLocaleString()} Kč.`);
                 } else if (state.money > 1000) {
                     let partial = Math.min(state.money, 5000);
                     addMoney(-partial);
+                    if (typeof v.wear !== 'number') v.wear = 0;
                     v.cond = Math.max(v.cond, 70);
                     v.wear = Math.min(v.wear, 30);
                     v.isBroken = false;
@@ -74,24 +77,13 @@ function hourly() {
 
             // Dotankování při nízké hladině paliva
             if (v.fuel < 15) {
-                const unitPrice = getFuelUnitPrice();
-                let refillCost = Math.floor((100 - v.fuel) * unitPrice);
-                if (state.fuelTank >= 40) {
-                    state.fuelTank -= 40;
-                    v.fuel = 100;
-                    updateFuelUI();
-                } else if (state.money >= refillCost) {
-                    addMoney(-refillCost);
-                    v.fuel = 100;
-                } else if (state.money > 1000) {
-                    let buyLiters = Math.floor(state.money / unitPrice);
-                    addMoney(-(buyLiters * unitPrice));
-                    v.fuel = Math.min(100, v.fuel + buyLiters);
-                } else if (v.fuel <= 0 && v.job && v.emergencyFuelDay !== state.day) {
+                if (refuelVehicle(v, kind)) {
+                    SysLog('FLOTILA', `⛽ ${v.model} dotankoval, v nádrži má ${Math.floor(v.fuel)} %.`);
+                } else if (kind === 'truck' && v.fuel <= 0 && v.job && v.emergencyFuelDay !== state.day) {
                     // Bez paliva i peněz: 1x denně přijede nouzová cisterna na dluh, aby se firma mohla odrazit ode dna
                     const litres = 30;
-                    const emergencyCost = Math.ceil(litres * unitPrice * 1.5);
-                    v.fuel = litres;
+                    const emergencyCost = Math.ceil(litres * getFuelUnitPrice() * 1.5);
+                    v.fuel = Math.min(100, litres / getTankLitres(v) * 100);
                     v.emergencyFuelDay = state.day;
                     state.loans = state.loans || { overdraft: 0, dev: [], shark: null };
                     state.loans.overdraft += emergencyCost;
@@ -150,47 +142,8 @@ function daily() {
     }
 
     // --- VELKOSKLAD / EKONOMIKA ---
-    state.marketPrices = state.marketPrices || { electronics: 1200, food: 150, parts: 400, fresh_food: 350 };
-    Object.keys(state.marketPrices).forEach(key => {
-        state.marketHistory = state.marketHistory || { electronics: [], food: [], parts: [] };
-        state.marketHistory[key] = state.marketHistory[key] || [];
-        state.marketHistory[key].push(state.marketPrices[key]);
-        if (state.marketHistory[key].length > 30) state.marketHistory[key].shift();
-
-        let change = (Math.random() * 0.3) - 0.15; // -15% až +15%
-        state.marketPrices[key] = Math.max(10, Math.floor(state.marketPrices[key] * (1 + change)));
-    });
-    SysLog('SKLAD', `Aktualizovány globální tržní ceny komodit. Obilí: ${state.marketPrices.food} Kč, Ocel: ${state.marketPrices.parts} Kč, El: ${state.marketPrices.electronics} Kč.`);
-
-    // --- LOKÁLNÍ TRHY VE MĚSTECH (FÁZE 6) ---
-    state.cityPrices = state.cityPrices || {};
-    for (let cityName in CITIES) {
-        if (!state.cityPrices[cityName]) {
-            state.cityPrices[cityName] = {
-                food: 120 + Math.floor(Math.random() * 100),
-                parts: 300 + Math.floor(Math.random() * 250),
-                electronics: 900 + Math.floor(Math.random() * 600)
-            };
-        }
-        
-        let prices = state.cityPrices[cityName];
-        let basePrices = { food: 150, parts: 400, electronics: 1200 };
-        
-        for (let commodity in basePrices) {
-            let base = basePrices[commodity];
-            let current = prices[commodity] || base;
-            
-            // Drift k ekvilibriu (10% denně)
-            let diff = base - current;
-            current += diff * 0.10;
-            
-            // Náhodný šum (+/- 3%)
-            let noise = (Math.random() * 0.06) - 0.03;
-            current *= (1 + noise);
-            
-            prices[commodity] = Math.max(10, Math.floor(current));
-        }
-    }
+    // Ceny se posouvají v simulateMarkets(): vracejí se k průměru a každé město má vlastní hladinu
+    ensureCityPrices();
 
     // Simulace Jirstan dodávek do 2 náhodných měst
     let cityKeys = Object.keys(CITIES);
@@ -210,23 +163,23 @@ function daily() {
     if (Math.random() < 0.05) {
         let event = Math.random();
         if (event < 0.5) {
-            state.marketPrices.electronics = Math.floor(state.marketPrices.electronics * 4);
-            notify('EKONOMIKA', 'Krize: Nedostatek čipů! Elektronika +300%.', 'warning');
+            shiftCommodity('electronics', CHIP_CRISIS);
+            notify('EKONOMIKA', `Krize: Nedostatek čipů! Elektronika +${pct(CHIP_CRISIS - 1)}, cena se bude postupně vracet.`, 'warning');
             pushToTicker('<b>EKONOMICKÁ UDÁLOST:</b> Nedostatek čipů! Ceny elektroniky vyletěly.', 'danger');
-            SysLog('EKONOMIKA', '⚡ Globální krize čipů: ceny elektroniky vyletěly na 4x.');
+            SysLog('EKONOMIKA', '⚡ Globální krize čipů: ceny elektroniky vyletěly.');
         } else {
-            state.marketPrices.food = Math.floor(state.marketPrices.food * 0.7);
-            notify('EKONOMIKA', 'Nadbytek potravin! Cena jídla -30%.', 'success');
+            shiftCommodity('food', FOOD_GLUT);
+            notify('EKONOMIKA', `Nadbytek potravin! Cena obilí −${pct(1 - FOOD_GLUT)}.`, 'success');
             pushToTicker('<b>EKONOMICKÁ UDÁLOST:</b> Přebytek potravin, ceny klesají.', 'info');
-            SysLog('EKONOMIKA', '🌾 Přebytek úrody: ceny potravin klesly o 30%.');
+            SysLog('EKONOMIKA', '🌾 Přebytek úrody: ceny potravin klesly.');
         }
     }
 
     if (state.carwash && state.carwash.publicAccess) {
-        addMoney(25000);
+        addMoney(CARWASH_INCOME);
         if (typeof playCashSound === 'function') playCashSound();
-        pushToTicker('<b>AUTOMYČKA:</b> Veřejný provoz přinesl +25 000 Kč.', 'success');
-        SysLog('MYČKA', '💰 Veřejný provoz myčky vygeneroval +25 000 Kč.');
+        pushToTicker(`<b>AUTOMYČKA:</b> Veřejný provoz přinesl +${kc(CARWASH_INCOME)}.`, 'success');
+        SysLog('MYČKA', `💰 Veřejný provoz myčky vygeneroval +${kc(CARWASH_INCOME)}.`);
     }
 
     if (state.jirstanJointVenture) {
@@ -256,7 +209,7 @@ function daily() {
         const types = ['electronics', 'food', 'parts', 'fresh_food'];
         let itemType = types[Math.floor(Math.random() * types.length)];
         let qty = 200 + Math.floor(Math.random() * 301);
-        let multiplier = 1.5;
+        let multiplier = B2B_BONUS;
         let id = `b2b_${Date.now()}_${Math.floor(Math.random()*10000)}`;
         state.warehouse.b2bContracts = state.warehouse.b2bContracts || [];
         state.warehouse.b2bContracts.push({ id, company: corpNames[Math.floor(Math.random() * corpNames.length)], itemType, qty, multiplier, expiresDay: state.day + 7 });
@@ -268,32 +221,27 @@ function daily() {
     state.minigamePlayedToday = false;
 
     // Daily Maintenance Costs
-    let cost = 2000 + ((state.vehicles||[]).length * 500) + ((state.ships||[]).length * 50000) + ((state.planes||[]).length * 100000); 
-    cost = Math.floor(cost * getGlobalFx().dailyCost);
+    const cost = getDailyUpkeep();
     addMoney(-cost);
     SysLog('EKONOMIKA', `📉 Denní fixní provozní náklady flotily: -${cost.toLocaleString()} Kč.`);
     
     if (state.bankDeposit > 0) {
-        // VIP Pasivní bonus: Simona (CFO) +0.1% denní úrok za každý level
-        const cfoDriver = state.drivers.find(d => d.id === 3 || d.name?.includes("Simona"));
-        const cfoRateBonus = cfoDriver && cfoDriver.level > 0 ? (cfoDriver.level * 0.001) : 0;
-        const currentRate = (0.015 + cfoRateBonus) * getGlobalFx().interest;
+        const currentRate = getSavingsRate(); // základ + bonus Simony, vždy pod kontokorentem
         // Úrok nesou jen vlastní peníze, půjčené (dluhy) se odečítají
         const ownShare = getOwnSavingsShare();
         const interest = Math.floor(state.bankDeposit * ownShare * currentRate);
         state.bankDeposit += interest;
-        const ratePercent = (currentRate * 100).toFixed(1);
-        SysLog('BANKA', `🏦 Spořicí účet: připsán denní úrok ${ratePercent}% (+${interest.toLocaleString()} Kč).`);
+        SysLog('BANKA', `🏦 Spořicí účet: připsán denní úrok ${pct(currentRate)} (+${interest.toLocaleString()} Kč).`);
     }
     
     // --- STRATEGICKÉ BANKOVNÍ DLUHY ---
     state.loans = state.loans || { overdraft: 0, dev: [], shark: null };
     
-    // 1. Kontokorent: 0.5% denní úrok
+    // 1. Kontokorent
     if (state.loans.overdraft > 0) {
-        let interest = Math.floor(state.loans.overdraft * 0.005);
+        let interest = Math.floor(state.loans.overdraft * OVERDRAFT_RATE);
         state.loans.overdraft += interest;
-        pushToTicker(`<b>KONTOKORENT:</b> Připočten denní úrok 0.5% (+${interest.toLocaleString()} Kč) k čerpané částce.`, "warning");
+        pushToTicker(`<b>KONTOKORENT:</b> Připočten denní úrok ${pct(OVERDRAFT_RATE)} (+${interest.toLocaleString()} Kč) k čerpané částce.`, "warning");
         SysLog('BANKA', `⚠️ Kontokorent: úrok +${interest.toLocaleString()} Kč.`);
     }
     
@@ -476,7 +424,7 @@ function daily() {
             let surplus = state.money - threshold;
             let investAmount = Math.floor(surplus * percent);
             if (investAmount >= 50000) {
-                let rate = depositDays === 3 ? 1.015 : (depositDays === 7 ? 1.04 : 1.10);
+                let rate = getTermRate(depositDays);
                 addMoney(-investAmount);
                 state.termDeposits = state.termDeposits || [];
                 state.termDeposits.push({
@@ -486,7 +434,7 @@ function daily() {
                     rate: rate,
                     initialAmount: investAmount
                 });
-                pushToTicker(`<b>ÚČETNÍ SIMONA:</b> Automaticky uložila nadbytečnou hotovost ${investAmount.toLocaleString()} Kč na ${depositDays} dní s úrokem ${(rate * 100 - 100).toFixed(0)}%.`, "success");
+                pushToTicker(`<b>ÚČETNÍ SIMONA:</b> Automaticky uložila nadbytečnou hotovost ${investAmount.toLocaleString()} Kč na ${depositDays} dní s úrokem ${pct(rate - 1)}.`, "success");
                 SysLog('BANKA', `Simona reinvestovala ${investAmount.toLocaleString()} Kč do termínovaného vkladu.`);
                 if (typeof renderTermDeposits === 'function') renderTermDeposits();
             }
@@ -517,7 +465,7 @@ function daily() {
         (m.n && m.n.toLowerCase().includes('krypto')) ||
         (m.incCrypto && m.incCrypto > 0)
     );
-    let totalMiningPower = activeServers.length * 30;
+    let totalMiningPower = activeServers.length * getServerCoins();
     if (totalMiningPower > 0) { 
         state.investments = state.investments || {};
         state.investments.crypto = (state.investments.crypto || 0) + totalMiningPower;
@@ -536,6 +484,7 @@ function daily() {
     Object.keys(state.staff).forEach(k => {
         if(state.staff[k] && state.staff[k].active) {
             state.staff[k].days--;
+            if (k !== 'dispatcher') gainStaffXP(k, STAFF_XP_DAILY); // dispečer se učí doručenými zakázkami
             if(state.staff[k].days <= 0) { 
                 const sDef = typeof STAFF_DEFS !== 'undefined' ? STAFF_DEFS[k] : null;
                 const roleName = sDef ? sDef.n : k;
@@ -578,13 +527,9 @@ function daily() {
     
     // Gas Network Income
     if (state.gasNetwork && state.gasNetwork.level > 0) {
-        let gasIncome = state.gasNetwork.level * 15000;
-        if (state.gasNetwork.hasShop) gasIncome *= 1.2;
-        if (state.gasNetwork.hasDiner) gasIncome += 35000;
-        if (state.gasNetwork.hasBistro) gasIncome += 25000;
+        const gasIncome = getGasIncome();
         
         if (gasIncome > 0) {
-            gasIncome = Math.floor(gasIncome);
             addMoney(gasIncome);
             if (typeof playCashSound === 'function') playCashSound();
             state.stats.totalEarned += gasIncome;
@@ -603,7 +548,7 @@ function daily() {
         bus.cleanliness = Math.max(0, numOr(bus.cleanliness, 100) - 5);
 
         let economyMultiplier = 1 + getOrderBuff(getGameMinute() - 1); // tržby za právě skončený den
-        let incomeMultiplier = (1 + getHqBonus('logistics_center') / 100) * economyMultiplier;
+        let incomeMultiplier = (1 + getHqBonus('logistics_center') / 100) * economyMultiplier * getMachineLoad(bus);
         
         if (bus.cleanliness < 50) {
             incomeMultiplier *= 0.8;
@@ -643,7 +588,12 @@ function daily() {
 
     const beforeCount = (state.contracts || []).length;
     state.contracts = (state.contracts || []).filter(c => c.deadlineDay > state.day);
-    if(state.contracts.length < beforeCount) notify("PENÁLE", "Některé firemní smlouvy expirovaly!", "warning");
+    const expired = beforeCount - state.contracts.length;
+    if (expired > 0) {
+        const loss = complain(REP_CONTRACT_FAIL * expired);
+        notify("PENÁLE", `Nesplněné smlouvy: ${expired}. Reputace −${loss}.`, "warning");
+        pushToTicker(`<b>STÍŽNOST:</b> Firma nesplnila smlouvu v termínu (−${loss} reputace).`, "danger");
+    }
 
     // Cleanliness decay for active jobs
     (state.vehicles || []).forEach(v => {
@@ -708,8 +658,8 @@ function daily() {
             { msg: "Weather Delay! Všechny trasy trvají do zítřka o 20% déle.", type: "bad", effect: () => { state.weatherPenalty = { active: true, endDay: state.day + 1, multiplier: 1.2 }; } },
             { msg: "Driver Bonus Program! Řidiči mají +20 energie.", type: "good", effect: () => { state.drivers.forEach(d => d.energy = Math.min(100, d.energy + 20)); } },
             { msg: "Insurance Premium Rise! Nové pojištění stojí 5 dní o 50% více.", type: "bad", effect: () => { state.insurancePenalty = { active: true, endDay: state.day + 5, multiplier: 1.5 }; } },
-            { msg: "Market Surplus! Ceny komodit klesly o 15%.", type: "good", effect: () => { Object.keys(state.marketPrices).forEach(k => state.marketPrices[k] = Math.floor(state.marketPrices[k] * 0.85)); } },
-            { msg: "Supply Chain Disruption! Skladovací kapacita snížena o 20%.", type: "bad", effect: () => { state.warehouse.capacity = Math.floor(state.warehouse.capacity * 0.8); } }
+            { msg: "Market Surplus! Ceny komodit klesly o 15%.", type: "good", effect: () => { Object.keys(COMMODITY_BASE).forEach(k => shiftCommodity(k, 0.85)); } },
+            { msg: `Supply Chain Disruption! Skladovací kapacita je ${daysText(STORAGE_PENALTY_DAYS)} o ${pct(STORAGE_PENALTY)} nižší.`, type: "bad", effect: () => { state.warehouse.penalty = { endDay: state.day + STORAGE_PENALTY_DAYS }; } }
         ];
         
         const event = dailyEvents[Math.floor(Math.random() * dailyEvents.length)];
@@ -737,7 +687,7 @@ function daily() {
 
     state.warehouseHistory = state.warehouseHistory || { capacity: [state.warehouse.capacity], stock: [0], day: [state.day] };
     let totalStock = (state.warehouse.stock.electronics || 0) + (state.warehouse.stock.food || 0) + (state.warehouse.stock.parts || 0) + (state.warehouse.stock.fresh_food || 0);
-    state.warehouseHistory.capacity.push(state.warehouse.capacity);
+    state.warehouseHistory.capacity.push(getWarehouseCapacity());
     state.warehouseHistory.stock.push(totalStock);
     state.warehouseHistory.day.push(state.day);
     if (state.warehouseHistory.capacity.length > 30) {
@@ -754,20 +704,22 @@ function daily() {
         SysLog('VĚŽ', `🏢 Kancelář a věž vygenerovaly +${repDaily} reputace.`);
     }
 
-    // PR Decay & marketing campaigns
+    // Běžící kampaně přidávají reputaci každý den. Sama od sebe reputace neklesá.
     state.marketingCampaigns = state.marketingCampaigns || { paper: 0, radio: 0, tv: 0 };
-    let decayReduction = 0;
-    if (state.marketingCampaigns.paper > 0) { state.marketingCampaigns.paper--; decayReduction += 0.5; }
-    if (state.marketingCampaigns.radio > 0) { state.marketingCampaigns.radio--; decayReduction += 1.0; }
-    if (state.marketingCampaigns.tv > 0) { state.marketingCampaigns.tv--; decayReduction += 2.0; }
-    if (state.billboardUntil && state.billboardUntil > state.day) decayReduction += 1.5;
-    
-    let baseDecay = 3.0;
-    let prDecay = Math.max(0.5, baseDecay - decayReduction);
-    if (state.jirstanPressure && state.jirstanPressure.eventType === 'pr_sabotage') prDecay *= 2;
-    
-    state.reputation = Math.max(0, state.reputation - prDecay);
-    pushToTicker(`<b>PR AGENTURA:</b> Přirozený denní úpadek PR: -${prDecay} reputace. (Kampaně utlumily decay o -${decayReduction})`, "warning");
+    const campaignRep = getCampaignRep();
+    Object.keys(state.marketingCampaigns).forEach(k => { if (state.marketingCampaigns[k] > 0) state.marketingCampaigns[k]--; });
+    if (campaignRep > 0) {
+        addReputation(campaignRep);
+        pushToTicker(`<b>PR AGENTURA:</b> Kampaně dnes přidaly +${campaignRep.toLocaleString('cs-CZ')} reputace.`, "success");
+    }
+
+    // Fixace nafty platí jen po sjednanou dobu
+    if (state.fuelHedge && state.fuelHedgeUntil && state.day >= state.fuelHedgeUntil) {
+        state.fuelHedge = null;
+        state.fuelHedgeUntil = 0;
+        notify("BURZA", "Zajištěná cena nafty skončila, tankuje se zase za tržní cenu.", "info");
+        updateFuelUI();
+    }
 
     // Ekonomický tlak Jirstan Corp
     state.jirstanPressure = state.jirstanPressure || { eventType: null, daysLeft: 0, targetCity: null, originalFuelPrice: null };
@@ -827,14 +779,13 @@ function daily() {
                 notify("JIRSTAN CORP - MONOPOL", `Jirstan skoupil palivové rezervy! Globální cena nafty zvýšena na 45.00 Kč/l!`, "danger");
                 pushToTicker(`<b>JIRSTAN CORP:</b> Monopolní nákup nafty! Cena zmrazena na 45.00 Kč/l na 2 dny.`, "danger");
             } else if (chosen === 'pr_sabotage') {
-                state.jirstanPressure.daysLeft = 2;
-                state.reputation = Math.max(0, state.reputation - 15);
-                notify("JIRSTAN CORP - ANTIKAMPAŇ", `Jirstan spustil diskreditační kampaň! Naše reputace okamžitě klesla o 15 a úpadek PR je dvojnásobný!`, "danger");
-                pushToTicker(`<b>JIRSTAN CORP:</b> Diskreditační kampaň. Reputace -15 a dvojnásobný PR Decay.`, "danger");
+                state.jirstanPressure.daysLeft = SABOTAGE_DAYS;
+                notify("JIRSTAN CORP - ANTIKAMPAŇ", `Jirstan spustil diskreditační kampaň! ${daysText(SABOTAGE_DAYS)} doručené zakázky nepřidají reputaci a každá stížnost bolí ${SABOTAGE_FACTOR}×!`, "danger");
+                pushToTicker(`<b>JIRSTAN CORP:</b> Diskreditační kampaň. ${daysText(SABOTAGE_DAYS)} bez bodů za doručení, stížnosti bolí ${SABOTAGE_FACTOR}×.`, "danger");
             }
         }
     }
 
-    checkAchievements(); renderInvestments(); renderStaffHire(); drawMarketChart(); drawWarehouseChart(); renderStats(); renderContracts(); saveGame();
+    checkAchievements(); renderInvestments(); renderIPO(); renderStaffHire(); drawMarketChart(); drawWarehouseChart(); renderStats(); renderContracts(); saveGame();
 }
 

@@ -153,6 +153,19 @@ function renderHR() {
     }).join('');
 }
 
+// Simona (CFO) je v personálu, ne mezi řidiči. Každá její úroveň přidá k úroku spořicího účtu.
+function getCfoTrainingPrice() { return 20000 * ((state.staff.accountant && state.staff.accountant.level) || 1); }
+function trainCfo() {
+    const a = state.staff.accountant, cost = getCfoTrainingPrice();
+    if (!a || !a.active) return notify("SIMONA", "Nejdřív Simonu najmi v záložce Personál.", "info");
+    if (state.money < cost) return notify("FINANCE", `Školení stojí ${kc(cost)}.`, "warning");
+    addMoney(-cost);
+    a.level = (a.level || 1) + 1;
+    state.stats.trainings = (state.stats.trainings || 0) + 1;
+    notify("LEVEL UP", `Simona (CFO) je na Levelu ${a.level}. Spořicí účet teď nese ${pct(getSavingsRate())} denně.`, "gold");
+    renderStaffHire(); updateUI(); saveGame();
+}
+
 function upgradeDriver(driverId) {
     const d = state.drivers.find(x => x.id === driverId);
     if (!d) return;
@@ -179,10 +192,7 @@ function upgradeDriver(driverId) {
         if (d.id === 1 || d.name?.includes("Radim")) {
             pushToTicker(`<b>[VIP VEDENÍ]</b> Radim (CEO) Level ${d.level}: Globální odměna ze všech zakázek zvýšena na +${d.level}%!`, 'gold');
         } else if (d.id === 2 || d.name?.includes("Vojtěch")) {
-            pushToTicker(`<b>[VIP VEDENÍ]</b> Vojtěch (COO) Level ${d.level}: Sleva na ruční opravy v dílně zvýšena na -${Math.min(80, d.level * 2)}%!`, 'cyan');
-        } else if (d.id === 3 || d.name?.includes("Simona")) {
-            let totalRate = (1.5 + (d.level * 0.1)).toFixed(1);
-            pushToTicker(`<b>[VIP VEDENÍ]</b> Simona (CFO) Level ${d.level}: Denní úrok spořicího účtu zvýšen na ${totalRate}%!`, 'pink');
+            pushToTicker(`<b>[VIP VEDENÍ]</b> Vojtěch (COO) Level ${d.level}: Sleva na ruční opravy v dílně zvýšena na −${pct(getCooDiscount(d.level))}!`, 'cyan');
         }
 
         renderHR();
@@ -354,48 +364,26 @@ function boostMorale(cost, amount) {
 // MARKETING A PR AGENTURA
 // ==========================================
 function buyMarketing(type) {
-    let cost = 0; let repBonus = 0;
+    const c = CAMPAIGNS[type];
+    if (!c) return;
     state.marketingCampaigns = state.marketingCampaigns || { paper: 0, radio: 0, tv: 0 };
     
-    if (type === 'paper') { 
-        cost = 15000; repBonus = 2; 
-        state.marketingCampaigns.paper = 3; 
-    }
-    if (type === 'radio') { 
-        cost = 45000; repBonus = 5; 
-        state.marketingCampaigns.radio = 5; 
-    }
-    if (type === 'social') { cost = 100000; repBonus = 8; }
-    if (type === 'tv') { 
-        cost = 180000; repBonus = 15; 
-        state.marketingCampaigns.tv = 7; 
-    }
-    if (type === 'esport') { cost = 500000; repBonus = 30; }
-    if (type === 'viral') { cost = 1500000; repBonus = 60; }
-    
     if (type === 'crisis') {
-        if (state.money >= 250000) {
-            addMoney(-250000);
+        if (numOr(state.reputation, 100) >= 100) return notify("PR AGENTURA", "Reputace je v pořádku, krizový management není potřeba.", "info");
+        if (state.money >= c.cost) {
+            addMoney(-c.cost);
             state.reputation = 100;
-            notify("PR AGENTURA", "Krizový management úspěšně obnovil reputaci firmy na 100%.", "success");
+            notify("PR AGENTURA", "Krizový management vrátil reputaci firmy na 100.", "success");
             updateUI(); saveGame();
             return;
         } else return notify("FINANCE", "Na krizový management nemáš prostředky.", "warning");
     }
 
-    if (state.money >= cost) {
-        addMoney(-cost);
-        addReputation(repBonus);
-        
-        if (type === 'paper') {
-            notify("MARKETING", `Spuštěna kampaň v lokálním tisku! Reputace +${repBonus}% a na 3 dny je denní úpadek PR snížen o 0.5.`, "success");
-        } else if (type === 'radio') {
-            notify("MARKETING", `Spuštěna kampaň v rádiu! Reputace +${repBonus}% a na 5 dní je denní úpadek PR snížen o 1.0.`, "success");
-        } else if (type === 'tv') {
-            notify("MARKETING", `Spuštěna televizní kampaň! Reputace +${repBonus}% a na 7 dní je denní úpadek PR snížen o 2.0.`, "success");
-        } else {
-            notify("MARKETING", `Reklamní kampaň spuštěna! Reputace vzrostla o ${repBonus}%.`, "success");
-        }
+    if (state.money >= c.cost) {
+        addMoney(-c.cost);
+        addReputation(c.rep);
+        if (c.days) state.marketingCampaigns[type] = Math.max(state.marketingCampaigns[type] || 0, c.days);
+        notify("MARKETING", `${c.n}: reputace +${c.rep}` + (c.daily ? ` a k tomu +${c.daily.toLocaleString('cs-CZ')} denně, ${daysText(c.days)}.` : '.'), "success");
         
         updateUI(); saveGame();
     } else {
@@ -442,14 +430,15 @@ function buyFuel(amt) {
 
 function hedgeFuel() {
     if (state.fuelHedge) return notify("BURZA", "Už máš zafixovanou cenu nafty!", "info");
-    if (state.money >= 50000) {
-        addMoney(-50000);
+    if (state.money >= HEDGE_PRICE) {
+        addMoney(-HEDGE_PRICE);
         state.fuelHedge = state.fuelPrice || 35.50;
-        notify("ZAJIŠTĚNÍ", `Cena nafty byla zafixována na ${state.fuelHedge.toFixed(2)} Kč/l.`, "success");
+        state.fuelHedgeUntil = state.day + HEDGE_DAYS;
+        notify("ZAJIŠTĚNÍ", `Cena nafty je ${daysText(HEDGE_DAYS)} pevná: ${state.fuelHedge.toFixed(2)} Kč/l.`, "success");
         updateFuelUI();
         saveGame();
     } else {
-        notify("FINANCE", "Nemáš peníze na fixaci ceny nafty na burze (50 000 Kč).", "warning");
+        notify("FINANCE", `Nemáš peníze na fixaci ceny nafty na burze (${kc(HEDGE_PRICE)}).`, "warning");
     }
 }
 
@@ -488,11 +477,11 @@ function updateFuelUI() {
     let hb = document.getElementById('hedge-btn');
     if (hb) {
         if (state.fuelHedge) {
-            hb.innerText = `CENA FIXOVÁNA (${state.fuelHedge.toFixed(2)} Kč/l)`;
+            hb.innerText = `CENA FIXOVÁNA (${state.fuelHedge.toFixed(2)} Kč/l, ještě ${daysText(Math.max(1, (state.fuelHedgeUntil || state.day + 1) - state.day))})`;
             hb.classList.replace('btn-orange', 'btn-green');
             hb.onclick = null;
         } else {
-            hb.innerText = "⚡ ZAJISTIT CENU (50k)";
+            hb.innerText = `⚡ ZAJISTIT CENU NA ${daysText(HEDGE_DAYS).toUpperCase()} (${kc(HEDGE_PRICE)})`;
             hb.classList.replace('btn-green', 'btn-orange');
             hb.onclick = hedgeFuel;
         }

@@ -2,40 +2,46 @@ const SUPPLY_CHAINS = [
     {
         name: "Dřevařský průmysl Jirstan",
         stages: [
-            { stage: 1, label: "Fáze 1: Těžba dřeva (Pila)", cargo: "Dřevo", from: "Brno", to: "Ostrava", basePay: 25000 },
-            { stage: 2, label: "Fáze 2: Zpracování (Nábytkárna)", cargo: "Desky", from: "Ostrava", to: "Plzeň", basePay: 45000 },
-            { stage: 3, label: "Fáze 3: Distribuce (Nábytek Jirstan)", cargo: "Nábytek", from: "Plzeň", to: "Praha", basePay: 95000 }
+            { stage: 1, label: "Fáze 1: Těžba dřeva (Pila)", cargo: "Dřevo", from: "Brno", to: "Ostrava" },
+            { stage: 2, label: "Fáze 2: Zpracování (Nábytkárna)", cargo: "Desky", from: "Ostrava", to: "Plzeň" },
+            { stage: 3, label: "Fáze 3: Distribuce (Nábytek Jirstan)", cargo: "Nábytek", from: "Plzeň", to: "Praha" }
         ]
     },
     {
         name: "Automobilový koncern Jirstan",
         stages: [
-            { stage: 1, label: "Fáze 1: Surová ocel (Slévárna)", cargo: "Ocel", from: "Ostrava", to: "Mladá Boleslav", basePay: 30000 },
-            { stage: 2, label: "Fáze 2: Výroba karoserií (Škoda)", cargo: "Díly", from: "Mladá Boleslav", to: "Kolín", basePay: 55000 },
-            { stage: 3, label: "Fáze 3: Distribuce vozů (Autosalon)", cargo: "Auta", from: "Kolín", to: "Praha", basePay: 120000 }
+            { stage: 1, label: "Fáze 1: Surová ocel (Slévárna)", cargo: "Ocel", from: "Ostrava", to: "Mladá Boleslav" },
+            { stage: 2, label: "Fáze 2: Výroba karoserií (Škoda)", cargo: "Díly", from: "Mladá Boleslav", to: "Kolín" },
+            { stage: 3, label: "Fáze 3: Distribuce vozů (Autosalon)", cargo: "Auta", from: "Kolín", to: "Praha" }
         ]
     },
     {
         name: "Potravinový řetězec Jirstan",
         stages: [
-            { stage: 1, label: "Fáze 1: Sběr mléka (Mlékárna)", cargo: "Mléko", from: "České Budějovice", to: "Hradec Králové", basePay: 20000 },
-            { stage: 2, label: "Fáze 2: Výroba sýrů (Balírna)", cargo: "Sýry", from: "Hradec Králové", to: "Ústí nad Labem", basePay: 38000 },
-            { stage: 3, label: "Fáze 3: Zásobování supermarketu (Fresh)", cargo: "Delikatesy", from: "Ústí nad Labem", to: "Praha", basePay: 80000 }
+            { stage: 1, label: "Fáze 1: Sběr mléka (Mlékárna)", cargo: "Mléko", from: "České Budějovice", to: "Hradec Králové" },
+            { stage: 2, label: "Fáze 2: Výroba sýrů (Balírna)", cargo: "Sýry", from: "Hradec Králové", to: "Ústí nad Labem" },
+            { stage: 3, label: "Fáze 3: Zásobování supermarketu (Fresh)", cargo: "Delikatesy", from: "Ústí nad Labem", to: "Praha" }
         ]
     }
 ];
 
+// Příplatek za jednu zásilku v řetězci vychází z délky trasy, vyšší fáze platí líp (balance.js)
+function getStagePay(stage) {
+    return Math.round(getContractBase(stage.from, stage.to) * (CONTRACT_STAGE[stage.stage] || 1) / 100) * 100;
+}
+
 function genContracts() {
     state.availableContracts = [];
-    const dests = Object.keys(CITIES);
+    // Do zámoří jen tehdy, když tam firma má čím doručit
+    const dests = Object.keys(CITIES).filter(k => !CITIES[k].isOverseas || (CITIES[k].isPort && state.ships.length) || (CITIES[k].isAirport && state.planes.length));
     
     // 1 standardní kontrakt
     let dest = dests[Math.floor(Math.random() * dests.length)];
     let count = Math.floor(Math.random() * 8) + 4;
-    let reward = count * 60000;
+    let reward = count * getContractBase('Zájezd', dest);
     let isVip1 = Math.random() < (state.reputation / 150);
     if (isVip1) {
-        let vipMult = 1 + (state.reputation * 0.015);
+        let vipMult = getVipMultiplier();
         reward = Math.floor(reward * vipMult);
     }
     let time = state.day + Math.floor(count * 1.5) + 5;
@@ -46,10 +52,10 @@ function genContracts() {
         let chain = SUPPLY_CHAINS[Math.floor(Math.random() * SUPPLY_CHAINS.length)];
         let stage = chain.stages[0];
         let cCount = Math.floor(Math.random() * 5) + 4;
-        let cReward = cCount * stage.basePay;
+        let cReward = cCount * getStagePay(stage);
         let isVip2 = Math.random() < (state.reputation / 150);
         if (isVip2) {
-            let vipMult = 1 + (state.reputation * 0.015);
+            let vipMult = getVipMultiplier();
             cReward = Math.floor(cReward * vipMult);
         }
         let cTime = state.day + Math.floor(cCount * 1.5) + 8;
@@ -66,7 +72,7 @@ function genContracts() {
             stageNum: stage.stage,
             cargo: stage.cargo,
             label: stage.label,
-            basePay: stage.basePay,
+            basePay: getStagePay(stage),
             isVip: isVip2
         });
     }
@@ -88,7 +94,7 @@ function renderContracts() {
                     <div class="card-body">
                         ${vipLabel}
                         <h4 style="margin:0; color:var(--gold)">${title}</h4>
-                        <div style="font-size:12px; margin:5px 0">${route}<br>Pokrok: ${c.progress}/${c.count} zásilek | Limit do Dne: ${c.deadlineDay}</div>
+                        <div style="font-size:12px; margin:5px 0">${route}<br>Pokrok: ${c.progress}/${c.count} zásilek | Limit do Dne: ${c.deadlineDay} (nesplnění: −${REP_CONTRACT_FAIL} reputace)</div>
                         <div class="xp-bar-bg"><div class="xp-bar-fill" style="width:${(c.progress/c.count)*100}%; background:var(--gold)"></div></div>
                         <b style="color:white; display:block; margin-top:5px">Celková odměna: ${getContractReward(c).toLocaleString()} Kč</b>
                     </div>
@@ -110,7 +116,7 @@ function renderContracts() {
                             </div>
                             <button class="btn btn-sm btn-gold" onclick="signContract(${i})">PODEPSAT</button>
                         </div>
-                        <div style="font-size:12px; margin-top:5px">Odměna: ${getContractReward(c).toLocaleString()} Kč | Limit do Dne: ${c.deadlineDay}</div>
+                        <div style="font-size:12px; margin-top:5px">Odměna: ${getContractReward(c).toLocaleString()} Kč | Limit do Dne: ${c.deadlineDay} (nesplnění: −${REP_CONTRACT_FAIL} reputace)</div>
                     </div>
                 </div>`;
     }).join('');
@@ -141,7 +147,7 @@ function progressContracts(dest) {
                         const nextStage = chain.stages.find(st => st.stage === c.stageNum + 1);
                         if (nextStage) {
                             let newCount = c.count + 2;
-                            let nextReward = newCount * nextStage.basePay;
+                            let nextReward = newCount * getStagePay(nextStage);
                             let deadline = state.day + Math.floor(newCount * 1.5) + 5;
                             
                             let newContract = {
@@ -156,7 +162,7 @@ function progressContracts(dest) {
                                 stageNum: nextStage.stage,
                                 cargo: nextStage.cargo,
                                 label: nextStage.label,
-                                basePay: nextStage.basePay
+                                basePay: getStagePay(nextStage)
                             };
                             
                             state.contracts.push(newContract);
@@ -189,12 +195,12 @@ function renderMachines() {
     if(!my || !shop) return;
     my.innerHTML = (state.machines || []).map(m => {
         const sellPrice = m.c ? Math.floor(m.c / 2) : 0;
-        const income = m.inc > 0 ? `${m.inc.toLocaleString()} Kč/den` : (m.incCrypto ? `${m.incCrypto} JC/den` : 'z akvizice');
+        const income = m.inc > 0 ? `${m.inc.toLocaleString()} Kč/den` : (m.incCrypto ? `${getServerCoins()} JC/den` : 'z akvizice');
         return `<div class="card"><div class="card-body"><h3>${m.n}</h3><div style="color:var(--green); margin-bottom:15px">Výnos: +${income}</div>` + 
         (sellPrice > 0 ? `<button class="btn btn-red btn-sm" onclick="sellMachine('${m.id}', ${sellPrice})">PRODAT STROJ (${sellPrice.toLocaleString()} Kč)</button>` : '') +
         `</div></div>`
     }).join('') || '<div style="color:#555">Zatím žádné stroje.</div>';
-    shop.innerHTML = MACHINES_DB.map((m,i) => `<div class="card"><img src="${m.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${m.n}</h3><div style="font-size:12px;margin-bottom:10px">Pasivní příjem: ${m.inc>0 ? m.inc.toLocaleString() + ' Kč/den' : m.incCrypto + ' JC/den'}</div><b style="color:var(--orange)">${getBuyPrice(m.c).toLocaleString()} Kč</b><button class="btn btn-orange" onclick="buyMachine(${i})">KOUPIT</button></div></div>`).join('');
+    shop.innerHTML = MACHINES_DB.map((m,i) => `<div class="card"><img src="${m.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${m.n}</h3><div style="font-size:12px;margin-bottom:10px">Pasivní příjem: ${m.inc>0 ? m.inc.toLocaleString() + ' Kč/den' : '≈ ' + kc(SERVER_DAILY_VALUE) + '/den v JirstanCoinech (dnes ' + getServerCoins() + ' JC)'}</div><b style="color:var(--orange)">${getBuyPrice(m.c).toLocaleString()} Kč</b><button class="btn btn-orange" onclick="buyMachine(${i})">KOUPIT</button></div></div>`).join('');
 }
 
 function buyMachine(idx) {

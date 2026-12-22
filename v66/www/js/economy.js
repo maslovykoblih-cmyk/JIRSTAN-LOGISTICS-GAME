@@ -253,25 +253,16 @@ function simulateMarkets() {
 
     // 2. Komoditní trhy (Velkosklad & Města)
     const commKeys = ['food', 'parts', 'electronics', 'fresh_food'];
-    const commVols = { food: 0.05, parts: 0.05, electronics: 0.08, fresh_food: 0.06 };
     const commNames = { food: 'obilí', parts: 'ocel', electronics: 'elektronika', fresh_food: 'čerstvé potraviny' };
 
+    ensureCityPrices();
+    const before = { ...state.marketPrices };
+    if (isGlobalCrash) commKeys.forEach(ck => shiftCommodity(ck, 0.80));
+    if (isBullMarket) commKeys.forEach(ck => shiftCommodity(ck, 1.20));
+    moveCommodityPrices(); // návrat k průměru, denní výkyv a vlastní ceny měst (balance.js)
+
     commKeys.forEach(ck => {
-        let oldP = state.marketPrices[ck] || (ck === 'electronics' ? 1000 : (ck === 'parts' ? 500 : (ck === 'fresh_food' ? 300 : 200)));
-        let vol = commVols[ck] || 0.05;
-        let change = 1 + (Math.random() - 0.5) * (vol * 2);
-
-        if (isGlobalCrash) change *= 0.80;
-        if (isBullMarket) change *= 1.20;
-
-        let newP = Math.max(10, Math.round(oldP * change));
-        state.marketPrices[ck] = newP;
-        
-        state.marketHistory = state.marketHistory || {};
-        state.marketHistory[ck] = state.marketHistory[ck] || [];
-        state.marketHistory[ck].push(newP);
-        if (state.marketHistory[ck].length > 30) state.marketHistory[ck].shift();
-
+        const oldP = before[ck], newP = state.marketPrices[ck];
         let pctDiff = Math.round(((newP - oldP) / oldP) * 100);
         if (!isGlobalCrash && !isBullMarket) {
             if (pctDiff >= 10) {
@@ -285,22 +276,6 @@ function simulateMarkets() {
             }
         }
     });
-
-    // Lokální ceny v městech s jemným driftem
-    if (state.cityPrices) {
-        Object.keys(state.cityPrices).forEach(city => {
-            let cp = state.cityPrices[city];
-            if (cp) {
-                ['food', 'parts', 'electronics'].forEach(ck => {
-                    if (cp[ck]) {
-                        let base = state.marketPrices[ck] || cp[ck];
-                        let cityRand = 1 + (Math.random() - 0.5) * 0.06;
-                        cp[ck] = Math.max(10, Math.round(base * cityRand));
-                    }
-                });
-            }
-        });
-    }
 
     renderInvestments();
     if (document.getElementById('tab-warehouse')?.classList.contains('active')) {

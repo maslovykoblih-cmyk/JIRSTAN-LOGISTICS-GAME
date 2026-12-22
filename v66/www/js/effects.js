@@ -84,6 +84,8 @@ TOWER_FLOORS_DB.forEach(f => { f.bonus = fxSentence(f.fx); });
 Object.values(FACTIONS_DB).forEach(f => f.perks.forEach((p, i) => { p.desc = `Stupeň ${i + 1}: ${fxText(p.fx)}`; }));
 Object.values(STAFF_DEFS).forEach(s => {
     if (s.fx) s.desc += ' ' + fxSentence(s.fx) + '.';
+    if (s.id === 'mechanic') s.desc += ` Za každou další úroveň ${fxText({ service: MECHANIC_LEVEL_FX })}, nejvýš ${fxNumber(MECHANIC_LEVEL_FX * MECHANIC_LEVEL_MAX, true)}.`;
+    if (s.id === 'accountant') s.desc += ` Úrok spořicího účtu ${fxNumber(SAVINGS_CFO_BONUS, true)} denně za každou úroveň.`;
     s.skills.forEach(sk => { sk.desc = fxDescription(sk); });
 });
 TRAITS.forEach(t => { t.fx = { speed: t.speed - 1, fuel: t.cons - 1, fatigue: t.fatigue - 1 }; t.desc = fxText(t.fx) || 'bez vlivu na jízdu'; });
@@ -166,16 +168,19 @@ function getGlobalFx() {
     }
     if (state.insurance && state.insurance.active) list.push(INSURANCE_FX);
 
-    // Vedení: Radim (CEO) +1 % k odměnám a Vojtěch (COO) -2 % z ručních oprav v dílně za každou úroveň, nejvýš -80 %
+    list.push(getMechanicLevelFx());
+    // Vedení: Radim (CEO) +1 % k odměnám a Vojtěch (COO) sleva na ruční opravy v dílně za každou úroveň (čísla v balance.js)
     const ceo = (state.drivers || []).find(d => d.id === 1 || d.name?.includes("Radim"));
     if (ceo && ceo.level > 0) list.push({ pay: ceo.level * 0.01 });
     const coo = (state.drivers || []).find(d => d.id === 2 || d.name?.includes("Vojtěch"));
-    if (coo && coo.level > 0) list.push({ repair: -Math.min(0.80, coo.level * 0.02) });
+    if (coo && coo.level > 0) list.push({ repair: -getCooDiscount(coo.level) });
 
     const buff = getOrderBuff();
     if (buff > 0) list.push({ pay: buff });
     return combineFx(list);
 }
+
+function getCooDiscount(level) { return Math.min(COO_REPAIR_MAX, (level || 0) * COO_REPAIR); }
 
 // Tuning jednoho vozu. Silnější chip nahrazuje slabší, jejich účinky se nesčítají.
 function getVehicleFx(v) {
@@ -213,14 +218,14 @@ function getTruckStats(v, d, g = getGlobalFx()) {
 function getJobPayMultiplier(v, type, g = getGlobalFx()) {
     let m = g.pay;
     if (type === 'truck') {
-        m *= g.payTruck;
+        m *= g.payTruck * getMachineLoad(v);
         const d = state.drivers.find(x => x.id == v.driverId);
         if (d && d.level >= 10) m *= 1.03;
         if (d && d.level >= 20) m *= 1.05;
         if (v.trailer) m *= ((typeof v.trailer.bonus === 'number') ? v.trailer.bonus : 1.05) * g.payTrailer;
         if (v.job && g.payLic[v.job.reqLic]) m *= g.payLic[v.job.reqLic];
     } else {
-        m *= g.payOverseas;
+        m *= g.payOverseas * getMachineLoad(v);
     }
     if (state.hour >= 20 || state.hour < 6) m *= g.payNight;
     return m;
@@ -247,10 +252,15 @@ function hasQuickfix() {
     return !!(m && m.active && m.skills && m.skills.quickfix);
 }
 
+// Cena servisu podle stavu, opotřebení a velikosti stroje, ještě bez slev
+function getServiceBase(v) {
+    return ((100 - numOr(v.cond, 100)) * SERVICE_COND + (v.wear || 0) * SERVICE_WEAR) * getServiceSize(v);
+}
+
 // Automatický servis v terénu. Porucha stojí navíc odtah (rychloservis ho nepotřebuje) a celou ji kryje pojištění.
 function getAutoServiceCost(v) {
     const g = getGlobalFx();
-    const repair = ((100 - numOr(v.cond, 100)) * 300 + (v.wear || 0) * 200) * g.service;
+    const repair = getServiceBase(v) * g.service;
     if (!v.isBroken) return Math.floor(repair);
     return Math.floor((repair + (hasQuickfix() ? 0 : AUTO_TOW_PRICE)) * g.damage);
 }

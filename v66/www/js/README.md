@@ -7,6 +7,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | Soubor | Obsah |
 |---|---|
 | core.js | SysLog, audio, DB konstanty, minihra, `defaultState` |
+| balance.js | vyvážení: všechny sazby, ceny, lhůty a odměny na jednom místě a texty, které se z nich skládají |
 | effects.js | účinky všech vylepšení: skládání popisů z čísel `fx`, výsledné násobitele vozu a odměn, slevy a ceny |
 | state.js | `init`, `deepMerge`, `loadGame`, `saveGame`, `renderAll` |
 | ui.js | banka, pojištění, `updateUI`, personál (HR nábor) |

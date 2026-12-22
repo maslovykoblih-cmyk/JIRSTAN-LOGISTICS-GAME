@@ -1,13 +1,10 @@
 function buyCommodity(type, amount) {
     if (!state.warehouse) return;
-    state.cityPrices = state.cityPrices || {};
-    if (!state.cityPrices["Zájezd"]) {
-        state.cityPrices["Zájezd"] = { food: 150, parts: 400, electronics: 1200 };
-    }
+    ensureCityPrices();
     let localPrice = state.cityPrices["Zájezd"][type] || state.marketPrices[type] || 200;
     let total = localPrice * amount;
     if (state.money < total) return notify('Sklad', 'Nemáš dost peněz na nákup.', 'danger');
-    let space = state.warehouse.capacity - ((state.warehouse.stock.electronics || 0) + (state.warehouse.stock.food || 0) + (state.warehouse.stock.parts || 0) + (state.warehouse.stock.fresh_food || 0));
+    let space = getWarehouseCapacity() - ((state.warehouse.stock.electronics || 0) + (state.warehouse.stock.food || 0) + (state.warehouse.stock.parts || 0) + (state.warehouse.stock.fresh_food || 0));
     if (space < amount) return notify('Sklad', 'Není dost místa ve skladu.', 'warning');
     addMoney(-total);
     state.warehouse.stock[type] = (state.warehouse.stock[type] || 0) + amount;
@@ -22,10 +19,7 @@ function sellCommodity(type, amount) {
     state.warehouse.stock[type] = state.warehouse.stock[type] || 0;
     if (amount === 'all') amount = state.warehouse.stock[type];
     if (state.warehouse.stock[type] < amount || amount <= 0) return notify('Sklad', 'Není dost zásob k prodeji.', 'warning');
-    state.cityPrices = state.cityPrices || {};
-    if (!state.cityPrices["Zájezd"]) {
-        state.cityPrices["Zájezd"] = { food: 150, parts: 400, electronics: 1200 };
-    }
+    ensureCityPrices();
     let localPrice = state.cityPrices["Zájezd"][type] || state.marketPrices[type] || 200;
     let total = localPrice * amount;
     state.warehouse.stock[type] -= amount;
@@ -43,7 +37,7 @@ function upgradeWarehouse() {
     addMoney(-cost);
     state.warehouse.level = (state.warehouse.level || 1) + 1;
     state.warehouse.capacity += 500;
-    notify('Sklad', `Velkosklad zvýšen na úroveň ${state.warehouse.level}. Kapacita: ${state.warehouse.capacity}.`, 'success');
+    notify('Sklad', `Velkosklad zvýšen na úroveň ${state.warehouse.level}. Kapacita: ${getWarehouseCapacity()}.`, 'success');
     SysLog('SKLAD', `🏗️ Rozšíření skladu na Level ${state.warehouse.level} (Kapacita: ${state.warehouse.capacity}).`);
     renderWarehouse(); renderAll(); saveGame();
 }
@@ -65,10 +59,7 @@ function renderWarehouse() {
     const s = document.getElementById('warehouse-storage');
     if (!m || !s) return;
 
-    state.cityPrices = state.cityPrices || {};
-    if (!state.cityPrices["Zájezd"]) {
-        state.cityPrices["Zájezd"] = { food: 150, parts: 400, electronics: 1200 };
-    }
+    ensureCityPrices();
 
     // 1. City prices table rows
     let cityRowsHtml = Object.keys(CITIES).map(cityName => {
@@ -119,7 +110,7 @@ function renderWarehouse() {
 
     // 2. Storage information
     let totalStock = (state.warehouse.stock.electronics || 0) + (state.warehouse.stock.food || 0) + (state.warehouse.stock.parts || 0) + (state.warehouse.stock.fresh_food || 0);
-    let pct = Math.min(100, Math.round(totalStock / state.warehouse.capacity * 100));
+    let pct = Math.min(100, Math.round(totalStock / getWarehouseCapacity() * 100));
 
     let freeVehicles = state.vehicles.filter(v => !v.job);
     let vehicleSelectOptions = state.vehicles.map(v => {
@@ -137,7 +128,7 @@ function renderWarehouse() {
     }).join('');
 
     s.innerHTML = `
-        <h3 style="margin-top:0; font-family:'Rajdhani',sans-serif; letter-spacing:1px">Tvůj sklad (${totalStock}/${state.warehouse.capacity})</h3>
+        <h3 style="margin-top:0; font-family:'Rajdhani',sans-serif; letter-spacing:1px">Tvůj sklad (${totalStock}/${getWarehouseCapacity()})</h3>
         <div style="height:14px; background: rgba(0,0,0,0.6); border-radius:8px; overflow:hidden; margin-bottom:18px; border: 1px solid rgba(255,255,255,0.08); box-shadow: inset 0 2px 5px rgba(0,0,0,0.5)">
            <div style="height:100%; width:${pct}%; background: linear-gradient(90deg, var(--blue), var(--orange)); transition: width 0.3s ease; box-shadow: 0 0 10px rgba(0,212,255,0.5)"></div>
         </div>

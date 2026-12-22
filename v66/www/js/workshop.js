@@ -1,8 +1,8 @@
 // WORKSHOP & TUNING
 // Cena opravy v dílně po všech slevách (dílna, mechanik, věž, vedení)
 function getRepairPrice(v, type, fx = getGlobalFx()) {
-    if (v.cond >= 100) return 0;
-    return Math.floor((100 - v.cond) * (type === 'ship' ? 10000 : type === 'plane' ? 25000 : 1000) * fx.service * fx.repair);
+    if (v.cond >= 100 && !(v.wear > 0) && !v.isBroken) return 0;
+    return Math.floor(getServiceBase(v) * fx.service * fx.repair);
 }
 
 function renderWorkshop() {
@@ -10,7 +10,7 @@ function renderWorkshop() {
     let html = '';
     const fx = getGlobalFx();
     const renderItem = (v, type) => {
-        if(v.cond >= 100 && type !== 'truck') return ''; // Auta ukazujeme vždy kvůli tuningu
+        if(getRepairPrice(v, type, fx) === 0 && type !== 'truck') return ''; // Auta ukazujeme vždy kvůli tuningu
         const cost = getRepairPrice(v, type, fx);
 
         let icon = type==='ship'?'🚢':type==='plane'?'✈️':'🚛';
@@ -42,11 +42,14 @@ function renderUpgrades(v) {
     }).join('') + `</div></div>`;
 }
 
+// Ruční oprava srovná stav i opotřebení a zprovozní porouchaný stroj
+function fixMachine(v) { v.cond = 100; v.wear = 0; v.isBroken = false; }
+
 function repairVehicle(vid, type, cost) {
     if(state.money >= cost) {
         addMoney(-cost);
         let v = type==='ship' ? state.ships.find(x=>x.id===vid) : (type==='plane' ? state.planes.find(x=>x.id===vid) : state.vehicles.find(x=>x.id===vid));
-        if(v) { v.cond = 100; notify("OPRAVA", "Stroj kompletně opraven!", "success"); renderWorkshop(); saveGame(); }
+        if(v) { fixMachine(v); notify("OPRAVA", "Stroj kompletně opraven!", "success"); renderWorkshop(); saveGame(); }
     } else notify("FINANCE", "Nemáš dost peněz!", "warning");
 }
 
@@ -62,7 +65,7 @@ function repairAll() {
     
     if(state.money >= totalCost) {
         addMoney(-totalCost);
-        state.vehicles.forEach(v => v.cond = 100); state.ships.forEach(v => v.cond = 100); state.planes.forEach(v => v.cond = 100);
+        [...state.vehicles, ...state.ships, ...state.planes].forEach(fixMachine);
         notify("DÍLNA", `Celá flotila hromadně opravena za ${totalCost.toLocaleString()} Kč.`, "success"); renderWorkshop(); saveGame();
     } else notify("FINANCE", "Nemáš dost peněz na kompletní servis!", "warning");
 }
@@ -84,7 +87,7 @@ function upgradeVehicle(vid, upId) {
 function renderDealer() {
     const el = document.getElementById('dealer-grid'); const elU = document.getElementById('used-dealer-grid');
     if(!el || !elU) return;
-    el.innerHTML = CAR_DB.map((c,i) => `<div class="card"><img src="${c.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${c.model}</h3><div style="font-size:12px;margin-bottom:10px">Typ: ${c.cat.toUpperCase()} | Rychlostní index: ${c.spd}</div><b style="color:var(--orange)">${getBuyPrice(c.price).toLocaleString()} Kč</b><button class="btn btn-blue" onclick="buyCar(${i})">KOUPIT NOVÉ</button></div></div>`).join('');
+    el.innerHTML = CAR_DB.map((c,i) => `<div class="card"><img src="${c.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${c.model}</h3><div style="font-size:12px;margin-bottom:10px">Typ: ${c.cat.toUpperCase()} | Rychlostní index: ${c.spd} | Nosnost ×${c.load.toLocaleString('cs-CZ')}</div><b style="color:var(--orange)">${getBuyPrice(c.price).toLocaleString()} Kč</b><button class="btn btn-blue" onclick="buyCar(${i})">KOUPIT NOVÉ</button></div></div>`).join('');
     elU.innerHTML = state.usedCars.map(c => {
         if (c.estimatedCond === undefined) c.estimatedCond = c.cond;
         if (c.deviation === undefined) c.deviation = 15;
@@ -101,7 +104,7 @@ function renderDealer() {
             <img src="${c.img}" class="card-img" onerror="this.style.display='none'">
             <div class="card-body">
                 <h3>${c.model}</h3>
-                <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Typ: ${c.cat.toUpperCase()} | Risk odhadu: ±${c.deviation}%</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Typ: ${c.cat.toUpperCase()} | Nosnost ×${getMachineLoad(c).toLocaleString('cs-CZ')} | Risk odhadu: ±${c.deviation}%</div>
                 <div class="progress-track" style="height:12px; margin-bottom:6px; border-radius:6px; background:rgba(255,255,255,0.08);">
                     <div style="width:${estProgress}%; height:100%; border-radius:6px; background:${progressColor}; transition: width .25s ease;"></div>
                 </div>

@@ -251,39 +251,39 @@ const STAFF_DEFS = {
 };
 
 const MARKET_DB = { 
-    crypto: { n: '🪙 JirstanCoin (JC)', risk: 0.25, drift: 0.01, base: 50, color: '#ffc300', desc: 'Firemní kryptoměna s vysokou volatilitou.' },
-    bitcoin: { n: '₿ Bitcoin (BTC)', risk: 0.18, drift: 0.007, base: 1250000, color: '#f7931a', desc: 'Globální digitální rezervní aktivum.' },
-    techstocks: { n: '🌐 Global Tech Index', risk: 0.12, drift: 0.006, base: 2800, color: '#00f5d4', desc: 'Index předních technologických a AI společností.' },
-    stock: { n: '🚛 Logistics ETF', risk: 0.07, drift: 0.004, base: 650, color: '#00d4ff', desc: 'Diverzifikovaný fond mezinárodní nákladní dopravy.' },
-    realestate: { n: '🏢 Nemovitostní fond', risk: 0.03, drift: 0.003, base: 12500, color: '#f72585', desc: 'Prémiová logistická centra a mrakodrapy.' },
-    conservative: { n: '🛡️ Státní dluhopisy', risk: 0.015, drift: 0.002, base: 100, color: '#00f260', desc: 'Garantované státní dluhopisy s nízkým rizikem.' }
+    crypto: { n: '🪙 JirstanCoin (JC)', risk: 0.25, drift: 0.004, base: 50, color: '#ffc300', desc: 'Firemní kryptoměna s vysokou volatilitou.' },
+    bitcoin: { n: '₿ Bitcoin (BTC)', risk: 0.18, drift: 0.004, base: 1250000, color: '#f7931a', desc: 'Globální digitální rezervní aktivum.' },
+    techstocks: { n: '🌐 Global Tech Index', risk: 0.12, drift: 0.0035, base: 2800, color: '#00f5d4', desc: 'Index předních technologických a AI společností.' },
+    stock: { n: '🚛 Logistics ETF', risk: 0.07, drift: 0.003, base: 650, color: '#00d4ff', desc: 'Diverzifikovaný fond mezinárodní nákladní dopravy.' },
+    realestate: { n: '🏢 Nemovitostní fond', risk: 0.03, drift: 0.0025, base: 12500, color: '#f72585', desc: 'Prémiová logistická centra a mrakodrapy.' },
+    conservative: { n: '🛡️ Státní dluhopisy', risk: 0.015, drift: 0.0018, base: 100, color: '#00f260', desc: 'Garantované státní dluhopisy s nízkým rizikem.' }
 };
 
 // 3. KOMPLETNÍ SEZNAM VŠECH VOZIDEL (vč. LODÍ A LETADEL V4.0)
 const CAR_DB = [
-    {cat: 'van', model: "Fiat Ducato", price: 250000, spd: 1.4, img: 'van_fiat.jpg'},
-    {cat: 'van', model: "Ford Transit Custom", price: 280000, spd: 1.3, img: 'van_ford.jpg'},
-    {cat: 'van', model: "Renault Master", price: 290000, spd: 1.35, img: 'van_renault.jpg'},
-    {cat: 'van', model: "VW Crafter 35", price: 320000, spd: 1.4, img: 'van_vw.jpg'},
-    {cat: 'van', model: "MB Sprinter 319", price: 350000, spd: 1.5, img: 'van_mb.jpg'},
-    {cat: 'solo', model: "Iveco Eurocargo", price: 850000, spd: 1.0, img: 'solo_iveco.jpg'},
-    {cat: 'solo', model: "DAF LF 210", price: 890000, spd: 1.1, img: 'solo_daf.jpg'},
-    {cat: 'solo', model: "MAN TGL 12.250", price: 950000, spd: 1.15, img: 'solo_man.jpg'},
-    {cat: 'solo', model: "Volvo FL 250", price: 980000, spd: 1.15, img: 'solo_volvo.jpg'},
-    {cat: 'solo', model: "Mercedes-Benz Atego", price: 1050000, spd: 1.2, img: 'solo_mb.jpg'},
-    {cat: 'solo', model: "Tatra Phoenix (Agro)", price: 1150000, spd: 1.1, img: 'solo_tatra.jpg'},
-    {cat: 'semi', model: "Scania R450 (Ojetá)", price: 1500000, spd: 1.2, img: 'semi_scania_old.jpg'},
-    {cat: 'semi', model: "Iveco S-Way", price: 2100000, spd: 1.25, img: 'semi_iveco.jpg'},
-    {cat: 'semi', model: "Volvo FH 460", price: 2200000, spd: 1.35, img: 'semi_volvo460.jpg'},
-    {cat: 'semi', model: "Renault T-High", price: 2700000, spd: 1.3, img: 'semi_renault.jpg'},
-    {cat: 'semi', model: "Mercedes Actros MP5", price: 2900000, spd: 1.3, img: 'semi_mb.jpg'},
-    {cat: 'semi', model: "MAN TGX Individual", price: 3000000, spd: 1.4, img: 'semi_man.jpg'},
-    {cat: 'semi', model: "DAF XG+", price: 3200000, spd: 1.45, img: 'semi_daf.jpg'},
-    {cat: 'semi', model: "Volvo FH16 750", price: 3400000, spd: 1.6, img: 'semi_volvo.jpg'},
-    {cat: 'semi', model: "Scania S770 V8", price: 3500000, spd: 1.6, img: 'semi_scania.jpg'},
-    {cat: 'semi', model: "Kenworth W900", price: 3800000, spd: 1.3, img: 'semi_kenworth.jpg'},
-    {cat: 'semi', model: "Tesla Semi (Elektro)", price: 4500000, spd: 1.7, img: 'semi_tesla.jpg'},
-    {cat: 'semi', model: "Goliath TITAN 8x8", price: 8500000, spd: 2.0, img: 'semi_titan.jpg'}
+    {cat: 'van', model: "Fiat Ducato", price: 250000, load: 1, spd: 1.4, img: 'van_fiat.jpg'},
+    {cat: 'van', model: "Ford Transit Custom", price: 280000, load: 1, spd: 1.3, img: 'van_ford.jpg'},
+    {cat: 'van', model: "Renault Master", price: 290000, load: 1, spd: 1.35, img: 'van_renault.jpg'},
+    {cat: 'van', model: "VW Crafter 35", price: 320000, load: 1.05, spd: 1.4, img: 'van_vw.jpg'},
+    {cat: 'van', model: "MB Sprinter 319", price: 350000, load: 1.1, spd: 1.5, img: 'van_mb.jpg'},
+    {cat: 'solo', model: "Iveco Eurocargo", price: 850000, load: 1, spd: 1.0, img: 'solo_iveco.jpg'},
+    {cat: 'solo', model: "DAF LF 210", price: 890000, load: 1, spd: 1.1, img: 'solo_daf.jpg'},
+    {cat: 'solo', model: "MAN TGL 12.250", price: 950000, load: 1, spd: 1.15, img: 'solo_man.jpg'},
+    {cat: 'solo', model: "Volvo FL 250", price: 980000, load: 1.03, spd: 1.15, img: 'solo_volvo.jpg'},
+    {cat: 'solo', model: "Mercedes-Benz Atego", price: 1050000, load: 1.05, spd: 1.2, img: 'solo_mb.jpg'},
+    {cat: 'solo', model: "Tatra Phoenix (Agro)", price: 1150000, load: 1.2, spd: 1.1, img: 'solo_tatra.jpg'},
+    {cat: 'semi', model: "Scania R450 (Ojetá)", price: 1500000, load: 1, spd: 1.2, img: 'semi_scania_old.jpg'},
+    {cat: 'semi', model: "Iveco S-Way", price: 2100000, load: 1.2, spd: 1.25, img: 'semi_iveco.jpg'},
+    {cat: 'semi', model: "Volvo FH 460", price: 2200000, load: 1.2, spd: 1.35, img: 'semi_volvo460.jpg'},
+    {cat: 'semi', model: "Renault T-High", price: 2700000, load: 1.35, spd: 1.3, img: 'semi_renault.jpg'},
+    {cat: 'semi', model: "Mercedes Actros MP5", price: 2900000, load: 1.4, spd: 1.3, img: 'semi_mb.jpg'},
+    {cat: 'semi', model: "MAN TGX Individual", price: 3000000, load: 1.3, spd: 1.4, img: 'semi_man.jpg'},
+    {cat: 'semi', model: "DAF XG+", price: 3200000, load: 1.32, spd: 1.45, img: 'semi_daf.jpg'},
+    {cat: 'semi', model: "Volvo FH16 750", price: 3400000, load: 1.36, spd: 1.6, img: 'semi_volvo.jpg'},
+    {cat: 'semi', model: "Scania S770 V8", price: 3500000, load: 1.38, spd: 1.6, img: 'semi_scania.jpg'},
+    {cat: 'semi', model: "Kenworth W900", price: 3800000, load: 1.6, spd: 1.3, img: 'semi_kenworth.jpg'},
+    {cat: 'semi', model: "Tesla Semi (Elektro)", price: 4500000, load: 1.4, spd: 1.7, img: 'semi_tesla.jpg'},
+    {cat: 'semi', model: "Goliath TITAN 8x8", price: 8500000, load: 1.7, spd: 2.0, img: 'semi_titan.jpg'}
 ];
 
 const FLIP_CAR_DB = [
@@ -293,33 +293,33 @@ const FLIP_CAR_DB = [
     {id:'sport', n:'Sport', basePrice:2000000, img:'car_sport.jpg'},
 ];
 
-const BUS_DB = [    {cat: 'bus', model: "Městský autobus", price: 4000000, spd: 0.9, capacity: 50, luxury: 1, img: 'bus_city.jpg'},
-    {cat: 'bus', model: "Expresní microbus", price: 5500000, spd: 1.1, capacity: 32, luxury: 2, img: 'bus_micro.jpg'},
-    {cat: 'bus', model: "Dálkový autobus", price: 7500000, spd: 1.2, capacity: 55, luxury: 3, img: 'bus_coach.jpg'},
-    {cat: 'bus', model: "Kloubový autobus (Patrový)", price: 10000000, spd: 1.15, capacity: 70, luxury: 4, img: 'bus_double.jpg'},
-    {cat: 'bus', model: "Luxusní zájezdový autobus", price: 12000000, spd: 1.3, capacity: 40, luxury: 5, img: 'bus_coach.jpg'},
-    {cat: 'bus', model: "Super Luxusní Autobus", price: 20000000, spd: 1.5, capacity: 35, luxury: 7, img: 'bus_double.jpg'}
+const BUS_DB = [    {cat: 'bus', model: "Městský autobus", price: 4000000, load: 1, spd: 0.9, capacity: 50, luxury: 1, img: 'bus_city.jpg'},
+    {cat: 'bus', model: "Expresní microbus", price: 5500000, load: 1.3, spd: 1.1, capacity: 32, luxury: 2, img: 'bus_micro.jpg'},
+    {cat: 'bus', model: "Dálkový autobus", price: 7500000, load: 1.7, spd: 1.2, capacity: 55, luxury: 3, img: 'bus_coach.jpg'},
+    {cat: 'bus', model: "Kloubový autobus (Patrový)", price: 10000000, load: 2.2, spd: 1.15, capacity: 70, luxury: 4, img: 'bus_double.jpg'},
+    {cat: 'bus', model: "Luxusní zájezdový autobus", price: 12000000, load: 2.6, spd: 1.3, capacity: 40, luxury: 5, img: 'bus_coach.jpg'},
+    {cat: 'bus', model: "Super Luxusní Autobus", price: 20000000, load: 4.2, spd: 1.5, capacity: 35, luxury: 7, img: 'bus_double.jpg'}
 ];
 
 const BUS_ROUTES = [
-    {id:'city', name:'Městská linka', dailyIncome: 30000, fuelCost: 10, condLoss: 7, desc:'Krátké oběhy napříč městem, stabilní výnosy.'},
-    {id:'intercity', name:'Meziměstská linka', dailyIncome: 80000, fuelCost: 25, condLoss: 12, desc:'Spojení hlavních měst, výnosnější ale náročnější na údržbu.'},
-    {id:'tour', name:'Zájezdová linka', dailyIncome: 150000, fuelCost: 45, condLoss: 18, desc:'Luxusní turistické trasy s vysokou marží.'}
+    {id:'city', name:'Městská linka', dailyIncome: 45000, fuelCost: 10, condLoss: 7, desc:'Krátké oběhy napříč městem, stabilní výnosy.'},
+    {id:'intercity', name:'Meziměstská linka', dailyIncome: 85000, fuelCost: 25, condLoss: 12, desc:'Spojení hlavních měst, výnosnější ale náročnější na údržbu.'},
+    {id:'tour', name:'Zájezdová linka', dailyIncome: 110000, fuelCost: 45, condLoss: 18, desc:'Luxusní turistické trasy s vysokou marží.'}
 ];
 
 // NOVÉ DATABÁZE PRO V4.0 (Zámoří)
 const SHIP_DB = [
-    {cat: 'ship', model: "Pobřežní trajekt", price: 10000000, spd: 0.2, fuelReq: 5, img: 'ship_ferry.jpg'},
-    {cat: 'ship', model: "Střední kontejnerová loď", price: 35000000, spd: 0.3, fuelReq: 10, img: 'ship_container.jpg'},
-    {cat: 'ship', model: "Oceánský ropný tanker", price: 75000000, spd: 0.25, fuelReq: 15, img: 'ship_tanker.jpg'},
-    {cat: 'ship', model: "Giga-Třída Jirstan Leviathan", price: 150000000, spd: 0.4, fuelReq: 25, img: 'ship_leviathan.jpg'}
+    {cat: 'ship', model: "Pobřežní trajekt", price: 10000000, load: 1, spd: 1.0, fuelReq: 5, img: 'ship_ferry.jpg'},
+    {cat: 'ship', model: "Střední kontejnerová loď", price: 35000000, load: 3.2, spd: 1.1, fuelReq: 10, img: 'ship_container.jpg'},
+    {cat: 'ship', model: "Oceánský ropný tanker", price: 75000000, load: 6.6, spd: 1.0, fuelReq: 15, img: 'ship_tanker.jpg'},
+    {cat: 'ship', model: "Giga-Třída Jirstan Leviathan", price: 150000000, load: 12, spd: 1.2, fuelReq: 25, img: 'ship_leviathan.jpg'}
 ];
 
 const PLANE_DB = [
-    {cat: 'plane', model: "Cessna 208 Caravan", price: 15000000, spd: 3.5, fuelReq: 8, img: 'plane_cessna.jpg'},
-    {cat: 'plane', model: "Airbus A330F", price: 85000000, spd: 5.5, fuelReq: 30, img: 'plane_a330.jpg'},
-    {cat: 'plane', model: "Boeing 747-8 Freighter", price: 150000000, spd: 6.5, fuelReq: 50, img: 'plane_747.jpg'},
-    {cat: 'plane', model: "Antonov An-225 Mriya II", price: 300000000, spd: 7.0, fuelReq: 100, img: 'plane_antonov.jpg'}
+    {cat: 'plane', model: "Cessna 208 Caravan", price: 15000000, load: 1, spd: 0.5, fuelReq: 8, img: 'plane_cessna.jpg'},
+    {cat: 'plane', model: "Airbus A330F", price: 85000000, load: 3.8, spd: 1.3, fuelReq: 30, img: 'plane_a330.jpg'},
+    {cat: 'plane', model: "Boeing 747-8 Freighter", price: 150000000, load: 6, spd: 1.4, fuelReq: 50, img: 'plane_747.jpg'},
+    {cat: 'plane', model: "Antonov An-225 Mriya II", price: 300000000, load: 12, spd: 1.25, fuelReq: 100, img: 'plane_antonov.jpg'}
 ];
 
 const TRAILERS_DB = [ 
@@ -487,7 +487,7 @@ function endMinigame(skip) {
 
 const defaultState = {
     version: "V4.0", money: 300000, debt: 0, day: 1, hour: 8, minute: 0, reputation: 100, bankDeposit: 0,
-    fuelPrice: 35.50, fuelTank: 0, fuelHedge: null, weather: 'sun', auctionFilter: 'all',
+    fuelPrice: 35.50, fuelTank: 0, fuelHedge: null, fuelHedgeUntil: 0, weather: 'sun', auctionFilter: 'all',
     contracts: [], availableContracts: [], termDeposits: [],
     factions: { nexus: 0, stavba: 0, fresh: 0 },
     staff: { dispatcher: {active: false, days: 0, level: 1, xp: 0, skills: {}}, mechanic: {active: false, days: 0, level: 1, xp: 0, skills: {}}, accountant: {active: false, days: 0, level: 1, xp: 0, skills: {}, lastAudit: 0} },

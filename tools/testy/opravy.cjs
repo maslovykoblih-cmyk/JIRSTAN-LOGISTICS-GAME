@@ -20,7 +20,7 @@ test('2 Prodej vozu', 'na ojetině z bazaru se nedá vydělat přeprodejem', () 
 test('3 Loď v přístavu', 'zavřené okno loď nezasekne, zaplaceno přesně jednou', () => { T.ticho(); T.lod(); T.tik(3); closeModal(); T.tik(1440); const s = state.ships[0]; return !s.job && !s.awaitingUnload && state.stats.byDivision?.ships.deliveries === 1 || [s.awaitingUnload, state.stats.byDivision?.ships] });
 test('3 Loď v přístavu', 'zaseklá loď ze starého uložení se uvolní', () => { T.ticho(); T.lod({ progress: 100, awaitingUnload: true }); saveGame(); loadFromSlot(1); T.tik(1440); return !state.ships[0].job || state.ships[0] });
 test('3 Loď v přístavu', 'dvojklik na prodej nezaplatí dvakrát', () => { T.ticho(); T.lod({ queue: [{ id: 6, dest: 'Hamburk', pay: 500000, dist: 6000, type: 'ship' }] }); T.tik(1); const m = state.money; try { sellShipCargo('777', 500000); sellShipCargo('777', 500000) } catch (e) {} const g = state.money - m; return g > 400000 && g < 900000 || g });
-test('3 Loď v přístavu', 'čekající loď nezvedá reputaci každou minutu', () => { T.ticho(); T.lod(); state.reputation = 50; T.tik(120); return state.reputation <= 51 || state.reputation });
+test('3 Loď v přístavu', 'čekající loď nezvedá reputaci každou minutu', () => { T.ticho(); T.lod(); state.reputation = 50; T.tik(120); return state.reputation <= 51.5 || state.reputation });
 
 // ---- 4 Náklad z lodi
 const naklad = () => { state.warehouse.shipCargo = [{ type: 'sea', name: 'Kontejner', value: 500000, storedDay: state.day }] };
@@ -38,7 +38,7 @@ test('6 Exekuce', 'na ojetině se nedá vydělat ani přes exekuci', () => { T.t
 // ---- 7 Nula není sto
 test('7 Nula není sto', 'prázdná nádrž bez peněz vůz zastaví', () => { T.ticho(); const v = state.vehicles[0]; v.job = { id: 1, dest: 'Brno', pay: 1000, dist: 500, type: 'van', cargo: 'x' }; v.progress = 10; v.fuel = 0; state.fuelTank = 0; state.money = 0; T.tik(5); return v.fuel === 0 && v.progress <= 10 || [v.fuel, v.progress] });
 test('7 Nula není sto', 'úplně špinavý vůz se sám neumyje', () => { T.ticho(); const v = state.vehicles[0]; v.job = { id: 1, dest: 'Brno', pay: 1000, dist: 1e9, type: 'van', cargo: 'x' }; v.cleanliness = 0; daily(); return v.cleanliness === 0 || v.cleanliness });
-test('7 Nula není sto', 'zničený vůz se neopraví zdarma', () => { T.ticho(); const v = state.vehicles[0]; v.cond = 0; v.wear = 0; const m = state.money; hourly(); return m - state.money >= 20000 && v.cond === 100 || [m - state.money, v.cond] });
+test('7 Nula není sto', 'zničený vůz se neopraví zdarma', () => { T.ticho(); const v = state.vehicles[0]; v.cond = 0; v.wear = 0; const m = state.money; hourly(); return m - state.money >= 100 * SERVICE_COND * SERVICE_SIZE.van && v.cond === 100 || [m - state.money, v.cond] });
 
 test('7 Nula není sto', 'firma bez paliva i peněz se odrazí díky nouzové cisterně na dluh', () => { T.ticho(); const v = state.vehicles[0]; v.job = { id: 1, dest: 'Brno', pay: 1000, dist: 500, type: 'van', cargo: 'x' }; v.fuel = 0; state.fuelTank = 0; state.money = 0; hourly(); const f = v.fuel, d = state.loans.overdraft; v.fuel = 0; hourly(); return f > 0 && f < 100 && d > 0 && v.fuel === 0 && state.loans.overdraft === d || [f, d, v.fuel, state.loans.overdraft] });
 

@@ -48,6 +48,7 @@ function renderBank() {
         renderInsurance();
         renderTermDeposits();
         renderInvestments();
+        renderIPO();
         updateFuelUI();
         updateBankThreatVisuals();
     } catch(err) {
@@ -120,19 +121,20 @@ function updateUI() {
                 activeHTML += `
                     <div style="display:flex; justify-content:space-between; margin-bottom:4px; background:rgba(255,255,255,0.05); padding:4px 8px; border-radius:4px; border-left:3px solid ${campaignKeys[k].color}; font-size:11px;">
                         <span>${campaignKeys[k].n}</span>
-                        <b style="color:${campaignKeys[k].color}">Aktivní (${days} dní)</b>
+                        <b style="color:${campaignKeys[k].color}">+${CAMPAIGNS[k].daily.toLocaleString('cs-CZ')} denně (${daysText(days)})</b>
                     </div>
                 `;
             }
         });
         
         if (!activeHTML) {
-            activeHTML = '<div style="text-align:center; font-style:italic; font-size:11px; color:#555;">Žádné aktivní kampaně (Decay zvýšený)</div>';
+            activeHTML = '<div style="text-align:center; font-style:italic; font-size:11px; color:#555;">Žádné aktivní kampaně. Reputace sama neklesá, jen za zpoždění a stížnosti.</div>';
         }
         document.getElementById('pr-active-campaigns').innerHTML = activeHTML;
     }
     
     updateBankThreatVisuals();
+    renderBalanceTexts();
     
     const fuelPriceStr = Number(state.fuelPrice || 35.5).toFixed(2);
     if (document.getElementById('ui-fuel-price')) document.getElementById('ui-fuel-price').innerText = fuelPriceStr;
@@ -173,7 +175,7 @@ function updateUI() {
             } else if (state.jirstanPressure.eventType === 'fuel_monopoly') {
                 desc = `Jirstan skoupil palivové rezervy! Globální cena nafty je uměle navýšena a zmrazena na <b>45.00 Kč/l</b>!`;
             } else if (state.jirstanPressure.eventType === 'pr_sabotage') {
-                desc = `Jirstan spustil diskreditační kampaň! Naše denní ztráta reputace (PR Decay) je dvojnásobná!`;
+                desc = `Jirstan spustil diskreditační kampaň! Dokud trvá, doručené zakázky nepřidávají reputaci a stížnosti bolí ${SABOTAGE_FACTOR}×!`;
             }
             document.getElementById('jirstan-pressure-desc').innerHTML = desc;
             document.getElementById('jirstan-pressure-timer').innerText = `ZBYVÁ: ${state.jirstanPressure.daysLeft} D${state.jirstanPressure.daysLeft === 1 ? 'EN' : state.jirstanPressure.daysLeft < 5 ? 'NY' : 'NÍ'}`;
@@ -213,7 +215,7 @@ function depositMoney(amount) {
     }
     state.money -= amount;
     state.bankDeposit += amount;
-    notify("SPOŘICÍ ÚČET", `Vloženo ${amount.toLocaleString()} Kč na spořicí účet (úrok 1.5% denně z vlastních peněz).`, "success");
+    notify("SPOŘICÍ ÚČET", `Vloženo ${amount.toLocaleString()} Kč na spořicí účet (úrok ${pct(getSavingsRate())} denně z vlastních peněz).`, "success");
     pushToTicker(`<b>SPOŘICÍ ÚČET:</b> Vložen vklad +${amount.toLocaleString()} Kč.`, "success");
     updateUI();
     renderBank();
@@ -258,7 +260,7 @@ function createTermDeposit() {
         return;
     }
     
-    let rate = days === 3 ? 1.015 : (days === 7 ? 1.04 : 1.10);
+    let rate = getTermRate(days);
     addMoney(-amount);
     
     state.termDeposits.push({ 
@@ -329,7 +331,7 @@ function renderStaffHire() {
                 <div class="staff-content"><h3 style="margin:0; color:var(--orange)">${s.n} <span style="color:var(--green); float:right; font-size:14px; background:rgba(0,242,96,0.1); padding:4px 10px; border-radius:12px">Level ${st.level}</span></h3>
                     <p style="font-size:12px; color:var(--text-muted); margin:4px 0 8px 0; line-height:1.4;">${s.desc}</p>
                     ${extHtml}
-                    ${k === 'accountant' ? `<div style="display:flex;gap:8px; margin-bottom:8px"><button class="btn btn-pink btn-sm" onclick="runAudit()" title="Jednou denně najde pár procent hotovosti, nejvýš ${getAuditCap().toLocaleString()} Kč">🔎 AUDIT (max ${getAuditCap().toLocaleString()} Kč)</button><button class="btn btn-orange btn-sm" onclick="buyChocolate()">🍫 KOUPIT ČOKOLÁDU (5k)</button></div>` : ''}
+                    ${k === 'accountant' ? `<div style="display:flex;gap:8px; margin-bottom:8px"><button class="btn btn-pink btn-sm" onclick="runAudit()" title="Jednou denně najde malou část vlastní hotovosti, nejvýš ${getAuditCap().toLocaleString()} Kč">🔎 AUDIT (max ${getAuditCap().toLocaleString()} Kč)</button><button class="btn btn-orange btn-sm" onclick="buyChocolate()">🍫 KOUPIT ČOKOLÁDU (5k)</button></div>` : ''}
                     <div style="margin-top:auto"><div style="font-size:11px; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:1px">Speciální dovednosti:</div><div class="staff-skills" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">${skHtml}</div></div>
                 </div></div>`;
         } else {
@@ -344,12 +346,18 @@ function renderStaffHire() {
 function hireStaff(role) { const sDef = STAFF_DEFS[role]; if (state.money >= sDef.cost) { addMoney(-sDef.cost); state.staff[role].active = true; state.staff[role].days = 7; notify("HR", `${sDef.n} najat na 7 dní.`, "success"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nedostatek peněz", "warning"); }
 function extendStaff(role, days, cost) { if (state.money >= cost) { addMoney(-cost); state.staff[role].days += days; notify("HR", `Smlouva prodloužena o ${days} dní.`, "success"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nemáš peníze na prodloužení!", "warning"); }
 function learnStaffSkill(role, skillId, cost) { if (state.money >= cost) { addMoney(-cost); state.stats.totalSpent += cost; state.staff[role].skills[skillId] = true; notify("HR", `Dovednost naučena!`, "pink"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nemáš dost peněz!", "warning"); }
-// Nejvyšší nález auditu: 250 000 Kč za každou úroveň účetní, s dovedností Audit dvojnásobek
+// Audit najde jednou denně malou část vlastní hotovosti (půjčené peníze se nepočítají), nejvýš do stropu za úroveň účetní
 function getAuditCap() {
     const a = state.staff.accountant;
-    return 250000 * (a.level || 1) * (1 + getGlobalFx().audit);
+    return AUDIT_CAP * (a.level || 1) * (1 + getGlobalFx().audit);
 }
-function runAudit() { if (!state.staff.accountant.active) return; const now = state.day * 1440 + state.hour * 60 + state.minute; if (now - (state.staff.accountant.lastAudit || 0) < 1440) { notify("AUDIT", "Audit lze provést 1x denně.", "warning"); return; } let pct = (0.03 + (state.staff.accountant.level * 0.005)) * (1 + getGlobalFx().audit); if (state.money <= 0) { notify("AUDIT", "Účet je v mínusu, není co auditovat.", "warning"); return; } let bonus = Math.min(Math.floor(state.money * pct), getAuditCap()); addMoney(bonus); state.stats.totalEarned += bonus; state.staff.accountant.lastAudit = now; notify("AUDIT", `Nalezeno ${bonus.toLocaleString()} Kč!`, "gold"); state.staff.accountant.xp += 50; renderStaffHire(); }
+function getAuditFind() {
+    updateDebtSum();
+    const own = Math.max(0, state.money - (state.debt || 0));
+    const share = (AUDIT_RATE + (state.staff.accountant.level || 1) * AUDIT_LEVEL_RATE) * (1 + getGlobalFx().audit);
+    return Math.min(Math.floor(own * share), getAuditCap());
+}
+function runAudit() { if (!state.staff.accountant.active) return; const now = state.day * 1440 + state.hour * 60 + state.minute; if (now - (state.staff.accountant.lastAudit || 0) < 1440) { notify("AUDIT", "Audit lze provést 1x denně.", "warning"); return; } if (state.money <= 0) { notify("AUDIT", "Účet je v mínusu, není co auditovat.", "warning"); return; } let bonus = getAuditFind(); addMoney(bonus); state.stats.totalEarned += bonus; state.staff.accountant.lastAudit = now; notify("AUDIT", `Nalezeno ${bonus.toLocaleString()} Kč!`, "gold"); gainStaffXP('accountant', 10); renderStaffHire(); }
 // Čokoláda pro Simonu zlepší náladu celého týmu ve věži
 const CHOCOLATE_MOOD = 5;
 function buyChocolate() {

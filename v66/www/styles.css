@@ -928,6 +928,16 @@ h1, h2, h3, h4 {
     border-radius: 50%;
     box-shadow: 0 0 10px #00f260;
 }
+/* Popisek kampaně: název a cena, pod tím účinek */
+[id^="camp-"]::first-line { font-weight: 800; }
+[id^="camp-"] { font-weight: 500; letter-spacing: 0.3px; text-transform: none; line-height: 1.45; }
+
+/* Rozbalovací seznamy měly černé písmo na černém pozadí */
+select { color: #e2e8f0; }
+select option { color: #e2e8f0; background: #0f172a; }
+
+.job-deadline { display: block; margin-top: 4px; font-size: 11px; color: var(--text-muted); }
+.job-deadline.late { color: var(--red); font-weight: 700; }
 .vcard-progress-meta {
     display: flex;
     justify-content: space-between;

@@ -439,22 +439,7 @@ function runWorldSimulation(days = 30, options = {}) {
 
             // Dotankování při nízkém stavu nádrže (< 20%)
             if (v.fuel !== undefined && v.fuel < 20) {
-                const unitPrice = getFuelUnitPrice();
-                let refillCost = Math.floor((100 - v.fuel) * unitPrice);
-                if (state.fuelTank >= 40) {
-                    state.fuelTank -= 40;
-                    v.fuel = 100;
-                    telemetry.events.fuelRefills++;
-                } else if (state.money >= refillCost) {
-                    addMoney(-refillCost);
-                    v.fuel = 100;
-                    telemetry.events.fuelRefills++;
-                } else if (state.money > 1000) {
-                    let buyLiters = Math.floor(state.money / unitPrice);
-                    addMoney(-(buyLiters * unitPrice));
-                    v.fuel = Math.min(100, v.fuel + buyLiters);
-                    telemetry.events.fuelRefills++;
-                }
+                if (refuelVehicle(v)) telemetry.events.fuelRefills++;
             }
         });
 
@@ -618,13 +603,12 @@ function runWorldSimulation(days = 30, options = {}) {
 
             // Dotankování před vyjetím
             if (v.fuel !== undefined && v.fuel < 20) {
-                if (state.fuelTank >= 40) {
-                    state.fuelTank -= 40;
-                    v.fuel = 100;
-                } else if (state.money >= 2000) {
-                    addMoney(-2000);
-                    v.fuel = 100;
-                }
+                refuelVehicle(v);
+            }
+            // Běžný hráč špinavý vůz před další jízdou umyje
+            if (!v.job && numOr(v.cleanliness, 100) < 50 && state.money > 20000) {
+                addMoney(-getWashPrice());
+                v.cleanliness = 100;
             }
 
             if (!v.job && (!v.queue || v.queue.length === 0)) {
@@ -685,8 +669,9 @@ function runWorldSimulation(days = 30, options = {}) {
             }
         });
 
-        // Regenerovat nabídky pouze pokud máme alespoň 5 000 Kč rezervu
-        if (state.offers.length < 12) {
+        // Nové nabídky, když burza dochází nebo na ní volný stroj nemá co vézt (jen s rezervou aspoň 5 000 Kč)
+        const idle = [...state.vehicles.filter(v => v.driverId), ...(state.ships || []), ...(state.planes || [])].some(v => !v.job && !v.isBroken && v.autoDispatch !== false && !state.offers.some(o => o.type === v.type && getEligibility(v, o).eligible));
+        if (state.offers.length < 12 || (idle && state.minute === 0)) {
             if (state.money >= 5000) {
                 genOffers(true);
             }

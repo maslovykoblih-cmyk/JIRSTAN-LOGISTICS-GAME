@@ -1303,13 +1303,13 @@ function showTowerFloorModal(floorId) {
         } else if (state.tower.energy >= 10) {
             const y = base => getTowerYield(floor.id, base);
             switch(floor.id) {
-                case 2: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">⚡ AI OPTIMALIZACE (+${y(50000).toLocaleString()} Kč | 10 E)</button>`; break;
+                case 2: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">⚡ AI OPTIMALIZACE (+${y(TOWER_DAILY[2]).toLocaleString()} Kč | 10 E)</button>`; break;
                 case 3: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🎓 INTENZIVNÍ ŠKOLENÍ (+${y(50)} XP řidičům | 10 E)</button>`; break;
                 case 4: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">📢 PR KAMPAŇ (+${y(2)} Reputace | 10 E)</button>`; break;
                 case 5: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🛡️ SATELITNÍ PATROLA (dnes −${40 + 10 * lvl} % riziko škod | 10 E)</button>`; break;
                 case 6: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🍸 VIP RECEPCE (+${10 * lvl} % spokojenost týmu a morálka řidičů | 10 E)</button>`; break;
                 case 7: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🔬 R&D VÝZKUM (+${y(100)} bodů výzkumu | 10 E)</button>`; break;
-                case 8: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🚁 PREZIDENTSKÝ LET (+${y(200000).toLocaleString()} Kč VIP zisk | 10 E)</button>`; break;
+                case 8: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🚁 PREZIDENTSKÝ LET (+${y(TOWER_DAILY[8]).toLocaleString()} Kč VIP zisk | 10 E)</button>`; break;
                 default: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">⚡ AKTIVOVAT FUNKCI PATRA (10 E)</button>`; break;
             }
         } else {
@@ -1404,13 +1404,13 @@ function useTowerFloor(floorId) {
     const lvl = state.tower.levels[floorId] || 1;
     const y = base => getTowerYield(floorId, base);
     switch(floorId) {
-        case 2: addMoney(y(50000)); notify("AI OPTIMALIZACE", `Získáno +${y(50000).toLocaleString()} Kč!`, "success"); break;
+        case 2: addMoney(y(TOWER_DAILY[2])); notify("AI OPTIMALIZACE", `Získáno +${y(TOWER_DAILY[2]).toLocaleString()} Kč!`, "success"); break;
         case 3: state.drivers.forEach(d => d.xp += y(50)); notify("ŠKOLENÍ", `Řidiči získali +${y(50)} XP!`, "success"); break;
         case 4: addReputation(y(2)); notify("PR KAMPAŇ", `Reputace zvýšena o +${y(2)}!`, "success"); break;
         case 5: notify("BEZPEČNOST", `Flotila je dnes pod satelitní ochranou, riziko škod −${Math.round(getPatrolProtection() * 100)} %.`, "info"); break;
         case 6: state.tower.happiness = Math.min(100, state.tower.happiness + 10 * lvl); state.drivers.forEach(d => { d.morale = Math.min(100, numOr(d.morale, 100) + 10 * lvl); }); notify("VIP LOUNGE", `Spokojenost týmu a morálka řidičů +${10 * lvl} %.`, "pink"); break;
         case 7: addResearchPoints(y(100)); break;
-        case 8: addMoney(y(200000)); notify("PREZIDENTSKÝ PENTHOUSE", `Získáno +${y(200000).toLocaleString()} Kč!`, "gold"); break;
+        case 8: addMoney(y(TOWER_DAILY[8])); notify("PREZIDENTSKÝ PENTHOUSE", `Získáno +${y(TOWER_DAILY[8]).toLocaleString()} Kč!`, "gold"); break;
     }
     SysLog('VĚŽ', `⚡ Použita schopnost patra ${floorId} (Spotřebováno 10% energie týmu).`);
     saveGame();

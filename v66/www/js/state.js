@@ -170,6 +170,7 @@ function loadGame(slot) {
     
     if (state.bankDeposit === undefined) state.bankDeposit = 0;
     ensureMarkets();
+    state.reputation = Math.min(MAX_REPUTATION, numOr(state.reputation, 100));
     if (!state.competitors) {
         state.competitors = JSON.parse(JSON.stringify(defaultState.competitors));
     } else {
@@ -242,6 +243,12 @@ function loadGame(slot) {
     if (state.machines) {
         state.machines = state.machines.filter(m => m && m.id && m.n);
     }
+
+    // Vyvážení: rychlost lodí a letadel platí podle aktuálního ceníku, zásoby skladu a fixace nafty se srovnají
+    [...(state.ships || []), ...(state.planes || [])].forEach(v => { const spec = getMachineSpec(v); if (spec.spd) v.spd = spec.spd; });
+    state.warehouse.capacity = Math.max(numOr(state.warehouse.capacity, 500), 500 * (state.warehouse.level || 1)); // dřív ji události snižovaly natrvalo
+    if (state.fuelHedge && !state.fuelHedgeUntil) state.fuelHedgeUntil = state.day + HEDGE_DAYS;
+    ensureCityPrices();
 
     // Migration for V4.0 ships/planes missing the 'type' property from 'cat'
     if (state.ships) state.ships.forEach(s => { if (!s.type && s.cat) s.type = s.cat; });
@@ -386,6 +393,6 @@ function renderAll() {
     updateUI(); renderStats(); renderOverview(); renderDispatch(); renderFleet(); renderTrailers(); 
     renderMachines(); renderAuction(); renderContracts(); renderWorkshop(); renderDealer(); renderHQ();
     renderTech(); renderAchievements(); renderHR(); renderStaffHire(); renderCompetition();
-    renderBuses(); renderCarwash(); renderChallenges(); renderBank(); renderInvestments(); updateFuelUI(); drawFuelChart(); drawMarketChart();
+    renderBuses(); renderCarwash(); renderChallenges(); renderBank(); renderInvestments(); renderIPO(); updateFuelUI(); drawFuelChart(); drawMarketChart();
     renderFactions(); renderInsurance(); renderOverseas(); renderGasNetwork(); renderBazaar(); renderTower(); renderWarehouse(); renderMultiplayer();
 }

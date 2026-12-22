@@ -174,7 +174,7 @@ Každou opravu hlídá automatický test. Spuštění: `node tools/testy/opravy.
 | Audit | Nejvýš 250 000 Kč za úroveň účetní, s dovedností dvojnásobek. |
 | Bitcoin a obrázky | Nákup funguje i v nové hře. Chybějící obrázky nahradily fotky, které už ve hře jsou. |
 
-**Co se tím nezměnilo:** start je pro pasivního hráče pořád ztrátový (jedna simulace: 30 dní 276 tisíc, 90 dní 91 tisíc, pořád 1 vůz) a vstup na burzu dál přinese 200 milionů najednou. To řeší krok 3.
+**Co se tím nezměnilo:** start je pro pasivního hráče pořád ztrátový (jedna simulace: 30 dní 276 tisíc, 90 dní 91 tisíc, pořád 1 vůz) a vstup na burzu dál přinese 200 milionů najednou. Obojí vyřešil krok 3 (kapitola 11). Ten také snížil úroky vkladů a strop auditu z tabulky výše.
 
 ## 10. Sliby, které ve `v66` platí
 
@@ -198,4 +198,54 @@ Při psaní testů se našly další sliby, které revize v kapitole 3 přehléd
 | Levné díly se opotřebovávaly o 100 % rychleji místo o 50 % | O 50 % |
 | Obchody neukázaly novou cenu po získání slevy | Přepočítají se při každém otevření |
 
-**Co to udělalo s hrou:** jeden aktivně řízený vůz zvládne za 10 dní průměrně 28 zakázek místo 20 a vydělá asi o třetinu víc (pět běhů). Vestavěná simulace zůstala na stejných číslech (30 dní kolem 235 tisíc, pořád 1 vůz), protože sama skoro nejezdí. Doladění je krok 3.
+**Co to udělalo s hrou:** jeden aktivně řízený vůz zvládne za 10 dní průměrně 28 zakázek místo 20 a vydělá asi o třetinu víc (pět běhů). Vestavěná simulace zůstala na stejných číslech (30 dní kolem 235 tisíc, pořád 1 vůz), protože sama skoro nejezdí. Doladění je v kapitole 11.
+
+## 11. Vyvážení ve `v66`
+
+Sazby, ceny a lhůty jsou na jednom místě v `v66/www/js/balance.js`. Hra z nich počítá a stejná čísla vypisuje v bance, myčce, reklamní agentuře i obchodech. Testy: `node tools/testy/vyvazeni.cjs`, projde 50 z 50.
+
+**Průběh hry** (automatický hráč, tři hry od každého typu):
+
+| Kdo hraje | Před krokem 3 | Teď |
+|---|---|---|
+| Aktivní hráč, 30 dní | 2 vozy, 269–466 tisíc | 3–4 vozy, 0,5–1 milion |
+| Aktivní hráč se smlouvami, 30 dní | 2–3 vozy | 4–5 vozů |
+| Jen najatý dispečer, 90 dní | 1 vůz, 59–459 tisíc | 1 vůz, 0,4–0,9 milionu, reputace 62–82 |
+| Hráč nedělá nic, 90 dní | 75 tisíc, reputace 0 | 120 tisíc, reputace 100 |
+
+**Za kolik dní se stroj zaplatí** (čistý zisk bez vylepšení):
+
+| Stroje | Před krokem 3 | Teď |
+|---|---|---|
+| Dodávky | 51–65 | 25–30 |
+| Sóla | 62–87 | 40–47 |
+| Tahače (cena bez návěsu) | neměřeno | 45–82 |
+| Lodě | neměřeno, porouchanou nešlo opravit | 59–74 |
+| Letadla | neměřeno, porouchala se asi po půl hodině letu | 58–64 |
+| Autobusy | nikdy, každý prodělával | 55–67 |
+
+**Co se změnilo:**
+
+| Oblast | Dřív | Teď |
+|---|---|---|
+| Dražší vůz | vydělal stejně jako levný | má vyšší nosnost a o tolik vyšší odměnu, v obchodě je to napsané |
+| Nafta | podle procent nádrže, u lodí a letadel jen na papíře | podle ujetých kilometrů a velikosti stroje |
+| Lhůty | žádné | každá zakázka má lhůtu, vůz ji ukazuje. Pozdní doručení stojí 10 % odměny a 2 body reputace |
+| Reputace | −3 každý den | sama neklesá. Stížnost na špinavý vůz nejvýš jednou denně, nesplněná smlouva −5 |
+| Reklama | jen zpomalila denní pokles | přidá body hned, tisk, rádio a TV pak i každý den |
+| Antikampaň soupeře | hned −15 bodů a dvojnásobný denní pokles | 3 dny bez nových bodů a stížnosti bolí dvakrát |
+| Spořicí účet | 1,5 % denně | 0,15 % denně, se Simonou nejvýš 0,4 %. Kontokorent stojí 0,5 % |
+| Termínované vklady | 1,5 / 4 / 10 % | 0,6 / 1,75 / 4,2 % za 3 / 7 / 14 dní |
+| Audit | asi 3 % hotovosti denně, i z půjčených peněz | kolem 0,5 % vlastní hotovosti, strop 40 000 Kč za úroveň |
+| Vstup na burzu | vždy 250 milionů, tlačítko ve hře chybělo | 60 % skutečné hodnoty firmy bez 3% poplatku, od hodnoty 50 milionů. Panel je zpátky v bance |
+| Komodity | mohly bez konce růst i klesat | vracejí se k průměru, města se liší až o 20 % |
+| Vlastní zboží | cena se násobila bonusy k přepravě | prodá se přesně za cenu ve městě |
+| Vojtěch (COO) | ruční opravy −80 % | −0,5 % za úroveň, nejvýš −40 % |
+| Trénink CFO | zvedl úroveň řidiči Oldřichovi | zvedne úroveň Simoně a s ní úrok spoření |
+| Událost ve skladu | snížila kapacitu natrvalo | na 3 dny |
+| Fixace nafty | 50 000 Kč, platila navždy | 20 000 Kč, platí 14 dní |
+| Myčka a benzínky | tým myčky 100 milionů | tým 2 miliony, veřejný provoz 1,5 milionu, benzínky srovnané na podobnou návratnost |
+
+Staré uložené hry z `v66` se načtou. Běžící vklady si nechají původní úrok a běžící fixace nafty doběhne za 14 dní.
+
+**Co zůstává:** se všemi vylepšeními najednou (věž, výzkum, partneři, personál, tuning) vydělá jeden tahač kolem milionu denně a zaplatí se za pár dní. Konec hry je tedy hodně rychlý. Smysl těm penězům dá krok 4, hlavně podíly a převzetí soupeřů.

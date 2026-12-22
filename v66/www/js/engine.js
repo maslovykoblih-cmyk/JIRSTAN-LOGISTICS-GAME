@@ -190,7 +190,9 @@ function autoDispatch(absTime) {
 // --- TICK & ČAS ---
 function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
     if (!v.job) return false;
+    startJobClock(v, type, absTime); // lhůta běží i při poruše nebo spánku řidiče
     if (v.isBroken) return false;
+    if (v.handlingUntil && absTime < v.handlingUntil) return false; // loď se vykládá, letadlo se připravuje
     
     let speedBonus = 1;
     let fuelRate = 0;
@@ -233,7 +235,7 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
         // Všechny bonusy a postihy jsou v effects.js, stejná čísla vidí hráč v popisech
         const stats = getTruckStats(v, d, fx);
         speedBonus = stats.speed;
-        fuelRate = 0.03 * stats.fuel;
+        fuelRate = stats.fuel; // násobek spotřeby daného typu vozu (balance.js)
         condRate *= stats.wear;
         wearRate *= stats.wear;
         breakdownRisk = stats.breakdown;
@@ -256,14 +258,14 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
         }
 
     } else if (type === 'ship') {
-        fuelRate = 0.20;
-        condRate = 0.02;
-        wearRate = 0.08;
+        fuelRate = 1;
+        condRate = 0.0015;
+        wearRate = 0.0042;
         speedBonus += fx.overseasSpeed;
     } else if (type === 'plane') {
-        fuelRate = 0.50;
-        condRate = 0.03;
-        wearRate = 0.12;
+        fuelRate = 1;
+        condRate = 0.004;
+        wearRate = 0.012;
         speedBonus += fx.overseasSpeed;
     }
 
@@ -271,14 +273,8 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
     let vehicleSpeed = (typeof v.spd === 'number' && !isNaN(v.spd)) ? v.spd : 1.0;
 
     // FYZIKÁLNÍ MODEL RYCHLOSTÍ (km/h) A MATEMATICKÝ CLAMP
-    let baseSpeedKmH = 80.0; // Náklaďáky strop 80 km/h (1.333 km/min)
-    if (type === 'truck') {
-        baseSpeedKmH = 80.0; // Pevný fyzikální limit dle předpisů
-    } else if (type === 'ship') {
-        baseSpeedKmH = 35.0; // Lodě ~35 km/h
-    } else if (type === 'plane') {
-        baseSpeedKmH = 650.0; // Letadla ~650 km/h
-    }
+    // Náklaďáky mají pevný strop 80 km/h, lodě plují kolem 35 km/h, letadla létají kolem 650 km/h (násobí je rychlost stroje)
+    const baseSpeedKmH = BASE_KMH[type];
 
     let rawKmPerMinute = (baseSpeedKmH / 60.0) * vehicleSpeed * (speedBonus || 1.0) * speedMod;
     // Události: zácpa v přístavu zdrží lodě, nepřízeň počasí všechny trasy
@@ -303,18 +299,20 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
         routeKm = rawKmPerMinute * (kmPerMinute / Math.min(MAX_KM_PER_MINUTE, rawKmPerMinute));
     }
 
-    // Spotřeba a opotřebení se počítají z trasy, takže rychlejší zakázka stojí stejně, jen je dřív hotová
-    const wearKm = (type === 'truck' ? routeKm : kmPerMinute) / (80.0 / 60.0);
+    // Spotřeba a opotřebení kamionu se počítají z trasy, takže rychlejší zakázka stojí stejně, jen je dřív hotová.
+    // Lodě a letadla se opotřebují podle hodin v provozu.
+    const wearKm = type === 'truck' ? routeKm / (80.0 / 60.0) : 1;
     let routeDist = (v.job && typeof v.job.dist === 'number' && v.job.dist > 0) ? v.job.dist : 500;
     let progressGain = (routeKm / routeDist) * 100.0;
     if (isNaN(progressGain) || progressGain <= 0) progressGain = 0;
 
     let currentProgress = (typeof v.progress === 'number' && !isNaN(v.progress)) ? v.progress : 0;
     v.progress = Math.min(100, Math.max(0, currentProgress + progressGain)); 
-    v.fuel = Math.max(0, numOr(v.fuel, 100) - (fuelRate * wearKm)); 
+    const fuelLoss = fuelRate * routeKm * getFuelPercentPerKm(v, type);
+    v.fuel = Math.max(0, numOr(v.fuel, 100) - fuelLoss); 
     v.cond = Math.max(0, numOr(v.cond, 100) - condRate); 
     v.wear = Math.min(100, (Number(v.wear) || 0) + (wearRate * wearKm));
-    state.stats.fuelUsed = (Number(state.stats.fuelUsed) || 0) + fuelRate;
+    state.stats.fuelUsed = (Number(state.stats.fuelUsed) || 0) + fuelLoss / 100 * getTankLitres(v, type);
     
     if (v.wear > 80 && Math.random() < 0.0005 * (v.wear - 75) * breakdownRisk) {
         v.isBroken = true;
@@ -325,21 +323,8 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
 
     if (v.fuel <= 0) {
         v.fuel = 0; 
-        let pCost = getFuelUnitPrice();
-        
-        let refillAmt = 100;
-        if(type === 'ship') refillAmt = 1000;
-        if(type === 'plane') refillAmt = 500;
-
-        if (state.fuelTank >= refillAmt) { 
-            state.fuelTank -= refillAmt; 
-            v.fuel = 100; 
-            updateFuelUI(); 
-            SysLog('EKONOMIKA', `⛽ ${v.model} dotankoval ${refillAmt} l z firemní nádrže.`);
-        } else if (state.money >= refillAmt * pCost) { 
-            addMoney(-(refillAmt*pCost)); 
-            v.fuel = 100; 
-            SysLog('EKONOMIKA', `⛽ ${v.model} dotankoval ${refillAmt} l z trhu za -${(refillAmt*pCost).toLocaleString()} Kč.`);
+        if (refuelVehicle(v, type)) {
+            SysLog('EKONOMIKA', `⛽ ${v.model} dotankoval, v nádrži má ${Math.floor(v.fuel)} %.`);
         } else { 
             v.progress = Math.max(0, v.progress - progressGain);
         }
@@ -356,8 +341,9 @@ function completeJob(v, type) {
     
     if (v.job.isCustomCommodity) {
         state.cityPrices = state.cityPrices || {};
-        let destPrices = state.cityPrices[v.job.dest] || { food: 150, parts: 400, electronics: 1200 };
-        let localPrice = destPrices[v.job.commodityType] || 150;
+        ensureCityPrices();
+        let destPrices = state.cityPrices[v.job.dest] || state.marketPrices;
+        let localPrice = destPrices[v.job.commodityType] || COMMODITY_BASE[v.job.commodityType] || 150;
         pay = localPrice * v.job.qty;
     }
     
@@ -385,21 +371,30 @@ function completeJob(v, type) {
     }
     
     // Návěs, vylepšení, výzkum, partneři, věž, vedení a dočasné bonusy (čísla v effects.js)
-    pay = Math.floor(pay * getJobPayMultiplier(v, type));
+    // Vlastní zboží se prodá za cenu ve městě, bonusy k odměnám platí jen pro přepravu cizího nákladu
+    if (!v.job.isCustomCommodity) pay = Math.floor(pay * getJobPayMultiplier(v, type));
     if (state.tech.includes('nightshift') && (state.hour >= 20 || state.hour < 6)) {
         state.stats.nightDeliveries = (state.stats.nightDeliveries || 0) + 1;
     }
 
-    addReputation((type === 'plane' || type === 'ship') ? 0.5 : 0.2);
+    // Reputace roste za doručení včas a čistým vozem. Klesá jen za zpoždění nebo stížnost.
+    const dirtyPenalty = Math.max(0, Math.floor((50 - numOr(v.cleanliness, 100)) / 10) * 10);
+    if (isJobLate(v.job)) {
+        pay = Math.floor(pay * (1 - LATE_PAY_CUT));
+        const lateLoss = complain(REP_LATE);
+        state.stats.lateDeliveries = (state.stats.lateDeliveries || 0) + 1;
+        notify("ZPOŽDĚNÍ", `${v.model} doručil do ${v.job.dest} po termínu: −${pct(LATE_PAY_CUT)} odměny, −${lateLoss} reputace.`, "warning");
+        pushToTicker(`<b>STÍŽNOST:</b> Zákazník z města ${v.job.dest} čekal déle, než bylo domluveno (−${lateLoss} reputace).`, "warning");
+    } else if (!isPrSabotage() && !dirtyPenalty) {
+        addReputation(getDeliveryRep(type));
+    }
 
-    if (numOr(v.cleanliness, 100) < 50) {
-        let cleanDiff = 50 - v.cleanliness;
-        let penaltyPercent = Math.floor(cleanDiff / 10) * 10;
-        pay = Math.floor(pay * (1 - (penaltyPercent / 100)));
-        if (penaltyPercent > 0) {
-            pushToTicker(`<b>REPUTACE:</b> ${v.model} doručeno na cestě špinavé (-${penaltyPercent}% zisk, -1 reputace).`, "warning");
-            state.reputation = Math.max(0, state.reputation - 1);
-        }
+    if (dirtyPenalty) {
+        pay = Math.floor(pay * (1 - dirtyPenalty / 100));
+        // Zákazníci si na jeden vůz stěžují nejvýš jednou denně
+        const loss = v.dirtyComplaintDay === state.day ? 0 : complain(REP_DIRTY);
+        v.dirtyComplaintDay = state.day;
+        pushToTicker(`<b>${loss ? 'STÍŽNOST' : 'ŠPINAVÝ VŮZ'}:</b> ${v.model} přijel špinavý (−${dirtyPenalty} % odměny${loss ? `, −${loss} reputace` : ''}). Pomůže myčka.`, "warning");
     }
     
     if (v.shinyUntil && v.shinyUntil > state.day) {
@@ -440,6 +435,8 @@ function completeJob(v, type) {
         if (!overlay || getComputedStyle(overlay).display === 'none') showShipUnloadModal(v.id);
         return;
     }
+
+    if (type === 'plane') v.handlingUntil = getGameMinute() + HANDLING_HOURS.plane * 60;
 
     // Radimrd Completion for Trucks & Planes
     addMoney(pay);
@@ -596,6 +593,7 @@ function finishShipJob(v) {
     v.awaitingUnload = false;
     delete v.unloadOffer;
     if (!v.job) return;
+    v.handlingUntil = getGameMinute() + HANDLING_HOURS.ship * 60;
     v.loc = v.job.dest;
     
     if (v.job.factionId && !v.job.isBlackMarket) {
