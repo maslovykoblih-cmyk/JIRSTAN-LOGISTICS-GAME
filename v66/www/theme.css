@@ -251,3 +251,38 @@ body.shell .content .card * { text-shadow:none !important; }
 body.shell .card .btn, body.shell .card .badge-lvl { box-shadow:none; }
 body.shell #tab-auction > div > div { min-width:0; }
 @media (max-width:1000px) { body.shell #tab-auction > div { flex-direction:column; } body.shell #tab-auction > div > div { width:100%; min-width:0 !important; } }
+
+/* ===== Sklo: barevná záře v pozadí a průsvitné plochy nad ní ===== */
+:root { --sklo:linear-gradient(145deg, #ffffff17, #ffffff08 45%, #ffffff05); --hrana:#ffffff1f; --lesk:inset 0 1px 0 #ffffff24; }
+/* Rozostřuje se jen pár velkých ploch, dlouhé seznamy karet jen prosvítají, ať telefon neškube */
+body.shell { background:
+    radial-gradient(60vmax 45vmax at 88% -8%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 62%),
+    radial-gradient(50vmax 45vmax at -8% 105%, #6b4dff45, transparent 62%),
+    radial-gradient(40vmax 35vmax at 55% 115%, #1fc7b530, transparent 65%),
+    var(--bg-main); }
+body.shell .main, body.shell .content { background:transparent; }
+body.shell .sidebar, body.shell .top-bar, body.shell .subbar, body.shell #ticker-bar {
+  background:#0d0b1c66; backdrop-filter:blur(22px) saturate(160%); -webkit-backdrop-filter:blur(22px) saturate(160%); border-color:var(--hrana); }
+body.shell .card, body.shell .vehicle-glass-card, body.shell .stat-card { background:var(--sklo); border-color:var(--hrana); box-shadow:var(--lesk), var(--stin); }
+body.shell .card:hover, body.shell .vehicle-glass-card:hover, body.shell .stat-card:hover { background:linear-gradient(145deg, #ffffff22, #ffffff0d); box-shadow:var(--lesk), 0 18px 44px #05041066, 0 0 34px color-mix(in srgb, var(--accent) 18%, transparent); }
+body.shell #tab-auction > div > div:last-child, body.shell #warehouse-market, body.shell #warehouse-storage, body.shell #dispatch-terminal { background:var(--sklo) !important; border-color:var(--hrana) !important; box-shadow:var(--lesk) !important; }
+body.shell .hud-stat-box { background:var(--sklo); border:1px solid var(--hrana); border-radius:14px; box-shadow:var(--lesk); padding:4px 16px; }
+body.shell .hud-stat-box:last-child { border-right:1px solid var(--hrana); }
+body.shell .hud-stats-container { gap:8px; }
+body.shell .btn:not(.btn-green):not(.btn-orange):not(.btn-gold):not(.btn-red), body.shell .hud-btn:not(.hud-btn-primary-blue), body.shell .vz-akce button:not(:first-child), body.shell .filter-btn:not(.active) { background:#ffffff0f; border-color:var(--hrana); box-shadow:var(--lesk); }
+body.shell .hud-btn-primary-blue, body.shell .vz-akce button:first-child, body.shell .btn-green, body.shell .btn-orange, body.shell .btn-gold, body.shell .filter-btn.active {
+  background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 70%, white), var(--accent)); box-shadow:0 6px 22px color-mix(in srgb, var(--accent) 38%, transparent); }
+body.shell .rail-btn.on { box-shadow:var(--lesk), 0 0 24px color-mix(in srgb, var(--s) 28%, transparent); }
+body.shell #modal-overlay { background:#07061099; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+body.shell .modal-box, body.shell .toast { background:#1b1836b8; backdrop-filter:blur(28px) saturate(170%); -webkit-backdrop-filter:blur(28px) saturate(170%); border-color:var(--hrana); box-shadow:var(--lesk), 0 24px 60px #000a; }
+
+/* Karta vozu: rozmazaná fotka vozu pod skleněným panelem */
+body.shell .vz { position:relative; isolation:isolate; background:var(--surface-1); border-color:var(--hrana); }
+body.shell .vz::before { content:''; position:absolute; inset:-40px; z-index:-1; background:var(--foto) center/cover; filter:blur(38px) saturate(170%) brightness(.55); }
+body.shell .vz-info { margin:14px; border:1px solid var(--hrana); border-radius:var(--r-m); background:linear-gradient(145deg, #15122acc, #15122a8c); box-shadow:var(--lesk); }
+body.shell .vz-foto { margin:14px 14px 14px 0; border-radius:var(--r-m); overflow:hidden; box-shadow:0 14px 34px #0007; }
+body.shell .vz-pas button { background:var(--sklo); }
+@media (max-width:900px) { body.shell .vz-foto { margin:12px 12px 0; } body.shell .vz-info { margin:12px; } }
+/* Bez podpory rozostření zůstanou plochy neprůsvitné, ať je text čitelný */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { body.shell .sidebar, body.shell .top-bar, body.shell .subbar, body.shell .modal-box, body.shell .toast { background:var(--surface-1); } }
+body.shell #auction-list > *, body.shell #tab-workshop .card { background:var(--sklo) !important; border-color:var(--hrana) !important; box-shadow:var(--lesk), var(--stin); }

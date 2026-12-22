@@ -22,7 +22,7 @@
       const ridic = (state.drivers || []).find(d => d.id == v.driverId);
       const [trida, stav] = v.isBroken ? ['porucha', 'Porucha'] : v.job ? ['jede', `Na cestě ${Math.floor(v.progress || 0)} %`] : ['', 'Volný'];
       const cisla = [['Technický stav', procenta(100 - (v.wear || 0))], ['Palivo', procenta(v.fuel)], ['Čistota', procenta(v.cleanliness)]];
-      html = `<div class="vz">
+      html = `<div class="vz" style="--foto:url(&quot;${esc(obrazek(v))}&quot;)">
         <div class="vz-info">
           <span class="vz-stav ${trida}">${stav}</span>
           <div><h2>${esc(v.model)}</h2>
