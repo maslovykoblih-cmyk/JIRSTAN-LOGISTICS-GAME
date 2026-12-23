@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maketa: řidiči</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,sans-serif}
+body{min-height:100dvh;background:radial-gradient(900px 600px at 80% 0,#3a2450,#140f2a 70%) fixed #140f2a;color:#f4f6fb;padding:clamp(14px,3vw,36px)}
+main{max-width:1100px;margin:auto;display:grid;gap:16px}
+h1{font-size:26px}h1 small{display:block;font-size:13px;font-weight:400;color:#b9b4d6;margin-top:4px}
+.sklo{background:#ffffff10;border:1px solid #ffffff1f;border-radius:24px;backdrop-filter:blur(16px)}
+.karta{display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:24px;padding:20px}
+.karta>img{width:100%;aspect-ratio:1;border-radius:18px}
+h2{font-size:34px}.povaha{display:inline-block;background:#ff9a52;color:#2a1606;font-weight:700;font-size:13px;border-radius:99px;padding:5px 14px;margin-bottom:10px}
+p{color:#c9c4e4;line-height:1.5;margin:8px 0 18px}
+.stat{display:grid;grid-template-columns:110px 1fr 44px;gap:12px;align-items:center;font-size:13px;margin:10px 0}
+.stat i{height:8px;border-radius:9px;background:#ffffff18;overflow:hidden}.stat i b{display:block;height:100%;width:var(--v);background:var(--c);border-radius:9px}
+.stat span:last-child{text-align:right;font-weight:700}
+.vuz{display:flex;gap:14px;align-items:center;margin-top:18px;padding:10px;border-radius:16px;background:#ffffff0d}
+.vuz img{width:120px;height:78px;object-fit:cover;border-radius:10px}.vuz small,.vuz span{display:block;font-size:12px;color:#b9b4d6}
+button{font:inherit;color:inherit;cursor:pointer}
+.akce{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.akce button{border:1px solid #ffffff22;background:#ffffff12;border-radius:99px;padding:12px 22px;font-weight:700}
+.akce button:first-child{background:linear-gradient(135deg,#ffc085,#ff9a52);color:#2a1606;border:0}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+nav button{border:2px solid transparent;background:#ffffff10;border-radius:18px;padding:8px;font-size:13px;font-weight:700;transition:transform .15s}
+nav button:hover{transform:translateY(-4px)}nav button[aria-pressed=true]{border-color:#ff9a52;background:#ff9a5222}
+nav img{width:100%;aspect-ratio:1;border-radius:12px;display:block;margin-bottom:6px}
+@media(max-width:760px){.karta{grid-template-columns:1fr}.karta>img{max-width:340px;margin:auto}nav{grid-template-columns:repeat(3,1fr)}h2{font-size:28px}}
+</style></head><body>
+<main>
+  <h1>Řidiči<small>Maketa · jména a hodnoty jsou vymyšlené na ukázku</small></h1>
+  <section class="karta sklo">
+    <img id="foto" alt="">
+    <div>
+      <span class="povaha" id="povaha"></span><h2 id="jmeno"></h2><p id="popis"></p>
+      <div id="staty"></div>
+      <div class="vuz"><img id="vuzfoto" alt=""><div><small>Oblíbený vůz</small><b id="vuz"></b><span>+5 % spokojenost, když v něm jede</span></div></div>
+      <div class="akce"><button>Přidělit jízdu</button><button>Poslat odpočinout</button></div>
+    </div>
+  </section>
+  <nav id="seznam"></nav>
+</main>
+<script>
+const R=[
+['Josef Vrána','Veterán, klidný','28 let za volantem. Nespěchá, ale dojede vždycky.',[92,80,70,88],'Volvo FH 460','semi_volvo460'],
+['Kuba Sýkora','Spěchá a riskuje','Zakázku stihne dřív, občas za to zaplatí pokutou.',[45,30,90,95],'Scania R450','semi_scania_old'],
+['Petra Malá','Šetří naftu','Plynulá jízda, nízká spotřeba a čisté záznamy.',[74,95,66,81],'MAN TGL 12.250','solo_man'],
+['Martin Kos','Noční sova','V noci jede nejlíp. Bez termosky nevyrazí.',[81,70,52,60],'Mercedes-Benz Atego','solo_mb'],
+['Jana Liška','Dobrá nálada','Zákazníci ji mají rádi a zvedá morálku celé firmě.',[78,72,97,84],'Fiat Ducato','van_fiat'],
+['Adam Holub','Nováček','Teprve se rozkoukává. Učí se rychle.',[15,40,75,90],'Ford Transit Custom','van_ford']];
+const S=[['Zkušenosti','#5fe0c8'],['Šetrnost','#8be07a'],['Nálada','#ffd66b'],['Energie','#b39bff']];
+const $=i=>document.getElementById(i);
+function ukaz(n){const r=R[n];$('foto').src=`portrety/ridic_${n+1}.jpg`;$('jmeno').textContent=r[0];$('povaha').textContent=r[1];$('popis').textContent=r[2];
+$('staty').innerHTML=S.map((s,i)=>`<div class="stat"><span>${s[0]}</span><i><b style="--v:${r[3][i]}%;--c:${s[1]}"></b></i><span>${r[3][i]}</span></div>`).join('');
+$('vuz').textContent=r[4];$('vuzfoto').src=`../v66/www/${r[5]}.jpg`;[...$('seznam').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n))}
+$('seznam').innerHTML=R.map((r,i)=>`<button onclick="ukaz(${i})"><img src="portrety/ridic_${i+1}.jpg" alt="">${r[0].split(' ')[0]}</button>`).join('');
+ukaz(0);
+</script></body></html>

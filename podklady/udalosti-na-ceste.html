@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maketa: události na cestě</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,sans-serif}
+body{min-height:100dvh;background:radial-gradient(900px 600px at 20% 0,#2b2f5e,#140f2a 70%) #140f2a;color:#f4f6fb;padding:clamp(12px,3vw,32px);display:grid;place-content:center;justify-items:center;gap:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+nav button{border:1px solid #ffffff22;background:#ffffff10;border-radius:99px;padding:9px 18px;font-weight:700;font-size:14px}
+nav button[aria-pressed=true]{background:#ff9a52;border-color:#ff9a52;color:#2a1606}
+article{width:min(640px,calc(100vw - 24px));border-radius:28px;overflow:hidden;background:#221a40;border:1px solid #ffffff1f;box-shadow:0 30px 70px #0008}
+.scena{display:block;width:100%;height:auto}
+.telo{padding:22px}
+.kdo{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.kdo img{width:64px;height:64px;border-radius:50%;border:3px solid var(--c)}
+.kdo small{display:block;color:#b9b4d6;font-size:12px}
+h1{font-size:25px}
+blockquote{background:#ffffff0d;border-radius:4px 18px 18px 18px;padding:14px 18px;line-height:1.5;color:#e4e1f4;margin-bottom:16px}
+.volba{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid #ffffff22;background:#ffffff10;border-radius:16px;padding:14px 18px;margin-top:10px;font-weight:700;transition:transform .15s,border-color .15s}
+.volba:hover:enabled{transform:translateX(5px);border-color:var(--c)}
+.volba:disabled{cursor:default;opacity:.4}.volba.ano{opacity:1;border-color:var(--c);background:#ffffff1c}
+.stitky{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:0 1 auto}
+.stitky i{font-style:normal;font-size:12px;border-radius:99px;padding:4px 10px;background:#ffffff14;white-space:nowrap}
+.stitky i.plus{color:#8be07a}.stitky i.minus{color:#ff8f8f}
+output{display:block;margin-top:16px;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,#ffffff18,#ffffff08);border-left:4px solid var(--c);line-height:1.5}
+output:empty{display:none}
+@media(max-width:520px){.volba{flex-direction:column;align-items:flex-start}.stitky{justify-content:flex-start}h1{font-size:21px}}
+</style></head><body>
+<nav></nav>
+<article>
+  <svg class="scena" viewBox="0 0 640 210" role="img" aria-label="Kamion na silnici">
+    <rect width="640" height="210" id="nebe"/><circle cx="540" cy="48" r="22" fill="#ffd66b" opacity=".9"/>
+    <path d="M0 140 Q110 90 220 130 T440 120 T640 135V210H0Z" fill="#2c3b63"/><rect y="150" width="640" height="60" fill="#2a2e42"/>
+    <path d="M0 182h640" stroke="#f4f6fb" stroke-width="4" stroke-dasharray="34 26" opacity=".7"/>
+    <g transform="translate(150 92)"><rect width="150" height="62" rx="6" fill="#f4f6fa"/><rect y="38" width="150" height="10" fill="#ffc21a"/><path d="M158 12h34l20 26v30h-54Z" fill="var(--c)"/><path d="M182 18h9l13 18h-22Z" fill="#2b3f63"/><rect y="64" width="212" height="6" fill="#171a24"/><g fill="#12141c" stroke="#98a3bd" stroke-width="5"><circle cx="28" cy="72" r="13"/><circle cx="62" cy="72" r="13"/><circle cx="188" cy="72" r="13"/></g></g>
+    <g id="prvek"></g>
+  </svg>
+  <div class="telo">
+    <div class="kdo"><img id="foto" alt=""><div><small id="kde"></small><h1 id="nazev"></h1></div></div>
+    <blockquote id="rec"></blockquote>
+    <div id="volby"></div>
+    <output></output>
+  </div>
+</article>
+<script>
+const U=[
+{tab:'Objížďka',c:'#ffb020',nebe:'#4f6fae',ridic:1,kde:'Josef Vrána · D1, km 112',nazev:'Uzavírka na dálnici',rec:'„Šéfe, před námi stojí kolona. Vypadá to na dvě hodiny. Co s tím?“',
+ prvek:'<g transform="translate(440 130)" fill="#ff7a2f"><path d="M14 0l14 40H0Z"/><path d="M74 0l14 40H60Z"/><path d="M134 0l14 40h-28Z"/><g fill="#fff"><path d="M9 16h10l3 8H6ZM69 16h10l3 8H66ZM129 16h10l3 8h-16Z"/></g></g>',
+ volby:[['Objet to po okreskách',['+40 min','−600 Kč nafta'],'Josef našel cestu přes vesnice. Zpoždění je malé a zákazník je spokojený.'],['Počkat v koloně',['+2 h','pokuta za zpoždění'],'Kolona se rozjela až za dvě hodiny. Zakázka dorazila pozdě.'],['Zavolat zákazníkovi',['−5 % odměna','+ reputace'],'Zákazník ocenil, že o zpoždění ví předem, a posunul vykládku.']]},
+{tab:'Kontrola',c:'#5fa8ff',nebe:'#34406e',ridic:2,kde:'Kuba Sýkora · hraniční přechod Rozvadov',nazev:'Silniční kontrola',rec:'„Policajti mě stahují na odpočívadlo. Tachograf… no, pauzu jsem trochu zkrátil.“',
+ prvek:'<g transform="translate(450 108)"><rect y="18" width="112" height="34" rx="10" fill="#e9edf5"/><path d="M22 18l14-18h40l16 18Z" fill="#e9edf5"/><rect y="32" width="112" height="9" fill="#2a62c9"/><rect x="42" y="-9" width="14" height="9" fill="#3f8cff"/><rect x="56" y="-9" width="14" height="9" fill="#ff4355"/><g fill="#12141c"><circle cx="26" cy="54" r="11"/><circle cx="88" cy="54" r="11"/></g></g>',
+ volby:[['Přiznat to a spolupracovat',['−3 000 Kč','+ reputace'],'Pokuta byla nízká. Kuba si musel odpočinout, ale záznam je čistý.'],['Zkusit to okecat',['riziko 50 %','pokuta až 12 000 Kč'],'Tentokrát to nevyšlo. Pokuta 12 000 Kč a Kuba je nevrlý.'],['Poslat náhradního řidiče',['−2 500 Kč','+1 h'],'Kolega převzal jízdu a Kuba se vyspal. Náklad dorazil jen o hodinu později.']]},
+{tab:'Porucha',c:'#ff5d6c',nebe:'#3a2d55',ridic:4,kde:'Martin Kos · noční úsek u Jihlavy',nazev:'Píchlá pneumatika',rec:'„Rána jak z děla. Zadní kolo je pryč. Naštěstí mám kafe.“',
+ prvek:'<g transform="translate(470 104)"><path d="M30 0l32 54H-2Z" fill="none" stroke="#ff4355" stroke-width="7" stroke-linejoin="round"/><rect x="27" y="18" width="6" height="18" fill="#f4f6fb"/><circle cx="30" cy="44" r="4" fill="#f4f6fb"/></g><g fill="#c9c4e4" opacity=".6"><circle cx="140" cy="150" r="11"/><circle cx="118" cy="142" r="8"/><circle cx="100" cy="150" r="6"/></g>',
+ volby:[['Zavolat odtahovku',['−8 000 Kč','+1 h'],'Kolo vyměnili rychle a odborně. Vůz je v pořádku.'],['Vyměnit kolo sám',['−energie řidiče','+2 h'],'Martin to zvládl, ale je unavený. Potřebuje delší pauzu.'],['Dojet pomalu do servisu',['levnější','riziko poškození'],'Dojel, ale utrpěl i disk. Technický stav vozu klesl.']]}];
+const $=i=>document.getElementById(i),nav=document.querySelector('nav'),out=document.querySelector('output');
+function ukaz(n){const u=U[n];document.documentElement.style.setProperty('--c',u.c);$('nebe').setAttribute('fill',u.nebe);$('prvek').innerHTML=u.prvek;$('foto').src=`portrety/ridic_${u.ridic}.jpg`;
+for(const k of ['kde','nazev','rec'])$(k).textContent=u[k];out.textContent='';
+$('volby').innerHTML=u.volby.map((v,i)=>`<button class="volba" onclick="vyber(${n},${i})">${v[0]}<span class="stitky">${v[1].map(s=>`<i class="${/^\+ /.test(s)||s==='levnější'?'plus':/−|riziko|pokuta|\+\d/.test(s)?'minus':''}">${s}</i>`).join('')}</span></button>`).join('');
+[...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n))}
+function vyber(n,i){[...$('volby').children].forEach((b,j)=>{b.disabled=true;b.classList.toggle('ano',i===j)});out.textContent=U[n].volby[i][2]}
+nav.innerHTML=U.map((u,i)=>`<button onclick="ukaz(${i})">${u.tab}</button>`).join('');
+ukaz(0);
+</script></body></html>

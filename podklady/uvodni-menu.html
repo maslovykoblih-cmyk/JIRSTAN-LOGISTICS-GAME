@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maketa: úvodní menu</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,sans-serif}
+body{height:100dvh;overflow:hidden;background:#140f2a;color:#f4f6fb}
+.bg{position:fixed;inset:-4%;background:url(menu-pozadi.jpg) 55% 50%/cover;animation:plout 30s ease-in-out infinite alternate}
+.stin{position:fixed;inset:0;background:linear-gradient(90deg,#140f2af2 0,#140f2acc 30%,#140f2a00 65%)}
+@keyframes plout{to{transform:scale(1.07) translateX(-1.5%)}}
+main{position:relative;height:100%;width:min(460px,100%);padding:clamp(16px,4vw,48px);display:flex;flex-direction:column;justify-content:center;gap:12px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+header img{width:64px;height:64px;border-radius:16px;object-fit:contain;background:#fff}
+h1{font-size:30px;line-height:1;letter-spacing:.5px}h1 small{display:block;font-size:12px;letter-spacing:5px;color:#ffa45c;margin-top:6px}
+button{font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid #ffffff22;background:#ffffff12;backdrop-filter:blur(16px);border-radius:18px;padding:15px 20px;font-weight:700;display:flex;justify-content:space-between;align-items:center;transition:transform .15s,background .15s}
+button:hover,button:focus-visible{background:#ffffff24;transform:translateX(6px)}
+button span{font-weight:400;font-size:12px;color:#b9b4d6}
+.hlavni{background:linear-gradient(135deg,#ffc085,#ff9a52);color:#2a1606;border:0;padding:19px 20px;font-size:19px}
+.hlavni:hover,.hlavni:focus-visible{background:linear-gradient(135deg,#ffd0a4,#ffab6c)}.hlavni span{color:#5c3010}
+footer{font-size:12px;color:#b9b4d6;margin-top:12px}
+dialog{margin:auto;width:min(380px,92vw);border:1px solid #ffffff22;border-radius:22px;background:#221a40f2;color:inherit;padding:24px}
+dialog::backdrop{background:#0b081899;backdrop-filter:blur(6px)}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff14}
+input{accent-color:#ff9a52;width:20px;height:20px}input[type=range]{width:150px}
+dialog button{margin:16px 0 0 auto}
+@media(max-width:700px){main{justify-content:flex-end;width:100%}.bg{background-position:50% 0;background-size:auto 62%;background-repeat:no-repeat}.stin{background:linear-gradient(0deg,#140f2a 45%,#140f2a00 75%)}}
+@media(max-height:500px){main{justify-content:flex-start;overflow:auto;gap:8px}header{margin:0}button,.hlavni{padding:10px 16px}footer{display:none}}
+@media(prefers-reduced-motion:reduce){.bg{animation:none}}
+</style></head><body>
+<div class="bg"></div><div class="stin"></div>
+<main>
+  <header><img src="../v66/www/ikona-192.png" alt=""><h1>JIRSTAN<small>LOGISTICS</small></h1></header>
+  <button class="hlavni">Pokračovat <span>Den 12 · 845 000 Kč</span></button>
+  <button>Nová hra <span>kariéra, volná hra, výzvy</span></button>
+  <button>Uložené hry <span>3 pozice</span></button>
+  <button onclick="document.querySelector('dialog').showModal()">Nastavení <span>zvuk, vibrace, 3D</span></button>
+  <button>O hře</button>
+  <footer>Maketa · údaje jsou jen na ukázku</footer>
+</main>
+<dialog><h2>Nastavení</h2>
+  <label>Hlasitost <input type="range" value="70"></label>
+  <label>Zvuky kliknutí <input type="checkbox" checked></label>
+  <label>Vibrace <input type="checkbox" checked></label>
+  <label>Méně pohybu <input type="checkbox"></label>
+  <label>Vysoká kvalita 3D <input type="checkbox" checked></label>
+  <form method="dialog"><button>Hotovo</button></form>
+</dialog>
+</body></html>
