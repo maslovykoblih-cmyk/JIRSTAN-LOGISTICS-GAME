@@ -550,4 +550,8 @@ Drobnosti, o kterých se nerozhoduje (dýško, pokuta za rychlost, zácpa), teď
 
 **Opravená chyba:** když auto jelo víckrát za sebou do stejného města (série z burzy), na mapě při druhé a další jízdě celou cestu stálo v cíli. Mapa, karta vozu i obrazovka v dispečinku teď takovou jízdu ukazují od základny (`getTripStart` v `balance.js`). Uložené hry, peníze ani kilometry se tím nemění.
 
+**Opravená chyba:** velká karta vozu na obrazovce Flotila se obnovila jen při přepnutí záložky, takže u jedoucího auta dál svítilo „Volný“ nebo „Na cestě 0 %“. Teď se jednou za sekundu srovná se skutečností, přepíše jen změněné údaje a fotka zůstane na místě. Řekne i to, že řidič volá nebo stojí.
+
+Na telefonu teď odznak bezplatného Netlify nezakryje spodní tlačítka žádného okna.
+
 Situace, texty a účinky jsou v `js/road.js`, nová se přidá jedním zápisem do `ROAD_EVENTS`.

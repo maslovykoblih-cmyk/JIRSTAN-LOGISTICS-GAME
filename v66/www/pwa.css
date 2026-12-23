@@ -25,6 +25,8 @@ body.shell { box-sizing:border-box; padding:env(safe-area-inset-top, 0px) env(sa
   body.shell:has(#nl-badge-frame) .sidebar { padding-bottom:4px !important; }
   body.shell:has(#nl-badge-frame) #toast-box { bottom:134px; }
   body.shell:has(#nl-badge-frame) .app-bar { bottom:140px; }
+  body.shell:has(#nl-badge-frame) #modal-overlay { box-sizing:border-box; padding-bottom:62px; }
+  body.shell:has(#nl-badge-frame) .modal-box { max-height:calc(100dvh - 78px) !important; }
 }
 
 /* Kreslená mapa */
