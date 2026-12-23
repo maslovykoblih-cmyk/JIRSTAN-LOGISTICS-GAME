@@ -607,3 +607,28 @@ Co je zisk: tržby minus běžný provoz (nafta, opravy, zboží, lidé). Nákup
 | `addMoney(castka, 'bank')` | půjčka, splátka, vklad, investice, podíl |
 
 Nová platba ve hře potřebuje správný druh, jinak zkreslí zisk. Vklad a výběr ze spořicího účtu jde mimo `addMoney`, takže se do přehledu nepočítá. Přehled sám s penězi nic nedělá.
+
+## 26. 3D autosalon ve `v66`
+
+Autosalon byl dlouhý seznam fotek a čísel. Nově je nahoře prohlídka: auto stojí na točně v hale, dá se obejít dokola, sednout do něj a teprve pak koupit. Původní seznam i bazar ojetin zůstaly pod ní.
+
+| Co | Jak to funguje |
+|---|---|
+| Točna | Auto se pomalu otáčí samo, první dotyk ho zastaví. Tah otáčí autem, kamera zůstává, takže výhled nikdy nezakryje stěna. Kolečko a dva prsty přibližují, stránka se přitom neposune. |
+| Všech 23 modelů | Stejná auta jako na základně a na mapě (`models3d.js`), jen s lesklejším lakem a odrazem v podlaze. Vedle stojí předchozí a další auto z výběru, klepnutím přijedou na točnu. |
+| Do kabiny | Pohled ze sedadla řidiče: palubní deska, volant, displej se jménem auta, okna do stran. Hlava se otáčí, auto stojí. |
+| Světla, Zatroubit | Světla se rozsvítí plynule. Houkačka zní jen na stisk, dodávka jinak než kamion, a řídí se stejnými vypínači zvuku jako Vrátnice. |
+| Údaje vedle auta | Peníze za zakázku, rychlost, zboží ze skladu, spotřeba a místo v garáži. Všechno se čte z funkcí, se kterými hra opravdu počítá. Srovnává se s nejlepším vlastním autem stejného druhu. |
+| Nákup | Dál přes `buyCar()` a `buyUsedCar()`. Když je garáž plná, tlačítko nabídne další stání. Když chybí peníze, napíše kolik. Po koupi auto rozsvítí, dodávka a sólo dostanou firemní nápis a tlačítko vede k výběru řidiče. |
+| Ojetá auta | Jdou prohlédnout taky, čím horší odhad stavu, tím matnější lak. Skutečný stav se dopředu neprozradí. |
+| Fotka místo 3D | Přepínač vpravo nahoře. Volba se pamatuje (`jirstan_salon`). Na zařízení, které 3D nezvládne, se fotka ukáže sama a napíše proč. |
+
+Opravené chyby, na které se při tom přišlo:
+
+- Karta ojetiny ukazovala nosnost ×1 i u velkých aut, protože přívěsek „(Ojetina)“ v ceníku není. Koupené auto ji mělo správně.
+- Nad bazarem stálo, že se nabídka mění každý den. Mění se každé tři dny.
+- Goliath TITAN měl přední světla schovaná v kapotě. Teď jsou vidět v salonu, na základně i na mapě.
+
+Soubory: `js/salon.js` (výběr, údaje, nákup), `js/salon3d.js` (scéna), `salon.css`. Uložené hry se nemění, salon si do nich nic nepíše. Knihovna 3D se stahuje až po otevření záložky a scéna se kreslí jen když je vidět.
+
+Testy: `node tools/testy/salon.cjs` (54).

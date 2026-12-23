@@ -41,6 +41,8 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | models3d.js | podoba jednotlivých modelů aut ve 3D, sdílí ji základna i mapa |
 | table3d.js | 3D stůl: pevnina, města, silnice, moře pro Evropu, Ameriku a oceán |
 | map3d.js | mapa jako 3D stůl: kamera, vozy na trase, karta vozu a města, přepnutí na kreslenou mapu (stav hry jen čte) |
+| salon.js | autosalon: výběr auta, pravdivé údaje, srovnání s vlastním autem, tlačítko na nákup, fotka místo 3D. Vzhled v `salon.css` |
+| salon3d.js | 3D scéna autosalonu: hala, točna, kabina, světla, ovládání (stav hry jen čte) |
 | journey.js | cesta vozu: přepíná základnu, bránu a mapu do jedné jízdy (`goWithCar`, `followOnMap`, `waitAtGate`), stav hry nemění |
 | drivers.js | řidiči: tváře, jména, tři zájemci o práci, velká karta v záložce Lidé, přesedání mezi auty, oblíbené auto |
 | assets.js | benzínky, IPO, autobusy, automyčka |

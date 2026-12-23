@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="drivers.css">
 <link rel="stylesheet" href="road.css">
 <link rel="stylesheet" href="week.css">
+<link rel="stylesheet" href="salon.css">
 <link rel="stylesheet" href="menu.css">
 <link rel="stylesheet" href="pwa.css">
 </head>
@@ -429,13 +430,13 @@
 
     <!-- DEALER -->
     <div id="tab-dealer" class="tab-pane">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
-        <h2 style="margin:0">💰 AUTOSALON (Kamiony a Dodávky)</h2>
-      </div>
+      <h2 class="sa-title">💰 AUTOSALON</h2>
+      <!-- Prohlídka auta ve 3D se vloží sem (js/salon.js) -->
+      <h3 id="dealer-list">Všechna nová auta</h3>
       <div class="grid" id="dealer-grid" style="margin-bottom:40px"></div>
       
-      <h3 style="color:var(--orange); border-bottom:1px solid var(--border-light); padding-bottom:10px; margin-top:20px;">🛠️ BAZAR OJETIN (Denní nabídka)</h3>
-      <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px">Nabídka se mění každý herní den. Ojetiny jsou levnější, ale mají opotřebovaný motor (nižší rychlost) a vyžadují okamžitý servis.</p>
+      <h3 style="color:var(--orange); border-bottom:1px solid var(--border-light); padding-bottom:10px; margin-top:20px;">🛠️ BAZAR OJETIN</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px">Nabídka se mění každé tři dny. Ojetiny jsou levnější, ale mají opotřebovaný motor (nižší rychlost) a vyžadují okamžitý servis.</p>
       <div class="grid" id="used-dealer-grid"></div>
     </div>
 
@@ -1027,6 +1028,8 @@
 <script src="js/models3d.js"></script>
 <script src="js/table3d.js"></script>
 <script src="js/map3d.js"></script>
+<script src="js/salon.js"></script>
+<script src="js/salon3d.js"></script>
 <script src="js/journey.js"></script>
 <script src="js/assets.js"></script>
 <script src="js/drivers.js"></script>

@@ -141,6 +141,7 @@ function baseSound(kind) {
     try {
         if (kind === 'bell') { tone('sine', 784, 0, 0.5, 0.07); tone('sine', 622, 0.35, 0.8, 0.07); }
         if (kind === 'horn') { tone('sawtooth', 185, 0, 0.9, 0.05); tone('sawtooth', 233, 0, 0.9, 0.04); }
+        if (kind === 'beep') { tone('triangle', 392, 0, 0.45, 0.05); tone('triangle', 494, 0, 0.45, 0.035); }
         if (kind === 'ship') { tone('sawtooth', 92, 0, 1.5, 0.045, 90); tone('triangle', 138, 0, 1.5, 0.05, 136); }
         if (kind === 'plane') { tone('triangle', 105, 0, 3.2, 0.035, 190); tone('triangle', 212, 0.2, 3, 0.012, 380); }
         if (kind === 'motor') { tone('triangle', 82, 0, 2, 0.05, 96); tone('triangle', 164, 0, 2, 0.015, 190); }

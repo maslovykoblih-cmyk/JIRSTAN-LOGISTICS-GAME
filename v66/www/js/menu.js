@@ -31,7 +31,7 @@ function openMenu() {
 function showMenu() {
     menu.open = true; menu.box.hidden = false; document.body.classList.add('menu-open');
     pauseGame(); if (window.speechSynthesis) speechSynthesis.cancel();
-    [base3d.view, map3d.view].forEach(v => v && v.stop());
+    [base3d.view, map3d.view, salon.view].forEach(v => v && v.stop());
     [...document.body.children].filter(e => /^(DIV|SECTION|MAIN)$/.test(e.tagName) && e !== menu.box && !['modal-overlay', 'toast-box'].includes(e.id) && !e.matches('.app-bar')).forEach(e => { e.inert = true; });
     showMenuPage('main');
 }
@@ -45,6 +45,7 @@ function closeMenu() {
     resumeGame();
     if (base3d.view && base3d.box.offsetParent && getBaseMode() !== 'flat') base3d.view.start();
     if (map3d.view && !isMapFlat() && document.getElementById('tab-dispatch').classList.contains('active')) map3d.view.start();
+    if (salon.view) salon.view.wake();
 }
 
 // --- Stránky ---
@@ -135,7 +136,7 @@ menu.box.addEventListener('input', e => {
     if (id === 'volume') { saveSettings({ volume: Number(e.target.value) }); menu.box.querySelector('#mn-vol').textContent = getVolumeText(getSettings().volume); }
     else if (id === 'calm') setCalmMode(e.target.checked);
     else saveSettings({ [id]: e.target.checked });
-    if (id === 'fine3d') [base3d.view, map3d.view].forEach(v => v && v.setFine(e.target.checked));
+    if (id === 'fine3d') [base3d.view, map3d.view, salon.view].forEach(v => v && v.setFine(e.target.checked));
 });
 menu.box.addEventListener('change', e => { if (e.target.dataset.set === 'volume') playClickSound(); }); // na zkoušku, jak je to nahlas
 
@@ -144,6 +145,7 @@ function setCalmMode(on) {
     try { localStorage.setItem('jirstan_pohyb', on ? '0' : '1'); } catch (e) { /* platí jen teď */ }
     document.body.classList.toggle('calm', on);
     if (base3d.view) base3d.view.setCalm(on);
+    if (salon.view) salon.view.setCalm(on);
     if (base3d.box) setBaseHint();
 }
 

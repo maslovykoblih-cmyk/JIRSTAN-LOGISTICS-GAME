@@ -1,0 +1,34 @@
+/* Autosalon: prohlídka auta (js/salon.js, js/salon3d.js) */
+.sa { display:grid; grid-template-columns:minmax(0,1fr) 350px; gap:14px; margin-bottom:34px; scroll-margin-top:12px; }
+.sa-title { margin:0 0 -58px !important; line-height:48px; } .sa-groups { grid-column:1 / -1; justify-self:end; background:var(--surface-1); border:1px solid var(--border-light); }
+.sa-stage { position:relative; min-height:clamp(330px, calc(100vh - 392px), 680px); border:1px solid var(--border-light); border-radius:20px; overflow:hidden; background:#2b2650; user-select:none; -webkit-user-select:none; }
+.sa-scene { position:absolute; inset:0; } .sa-scene[hidden], .sa-photo[hidden], .sa-why[hidden], .sa-say[hidden] { display:none; }
+.sa-scene canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:pan-y; } .sa-scene canvas:active { cursor:grabbing; } .sa-scene canvas:focus-visible { outline:3px solid var(--accent); outline-offset:-3px; border-radius:20px; }
+.sa-photo { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#1a1830; }
+.sa-mode { position:absolute; z-index:2; right:12px; top:12px; }
+.sa-tools { position:absolute; z-index:2; left:12px; right:12px; bottom:12px; display:flex; justify-content:space-between; gap:8px; pointer-events:none; }
+.sa-step { position:absolute; z-index:2; top:50%; width:44px; height:64px; margin-top:-32px; border:0; border-radius:16px; background:#0d0b1c9e; color:#fff; font-size:28px; line-height:1; cursor:pointer; } .sa-step:hover { background:#0d0b1ce0; } .sa-step[data-step="-1"] { left:12px; } .sa-step[data-step="1"] { right:12px; }
+.sa-stage:has(.in-cab) .sa-step, .in-cab .sa-zoom { display:none; }
+.sa-say, .sa-why { position:absolute; z-index:2; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px); margin:0; padding:9px 16px; border-radius:14px; background:#0d0b1ce0; color:#fff; font-size:14px; line-height:1.4; } .sa-say { bottom:68px; } .sa-why { bottom:12px; }
+.sa-panel { display:flex; flex-direction:column; gap:10px; padding:18px 20px; border:1px solid var(--border-light); border-radius:20px; background:var(--surface-1); }
+.sa-panel small { color:var(--accent); font-size:13px; font-weight:600; } body.shell .sa-panel h3 { margin:-6px 0 0; font-size:22px; line-height:1.2; color:var(--text-main); }
+.sa-text { margin:0; color:var(--text-muted); font-size:14px; line-height:1.45; } .sa-text b { color:var(--text-main); white-space:nowrap; }
+.sa-panel dl { display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; margin:0; } .sa-panel dt { color:var(--text-muted); font-size:12.5px; } .sa-panel dd { margin:1px 0 0; color:var(--text-main); font-size:16px; font-weight:700; }
+.sa-row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:0; } .sa-row label { display:flex; align-items:center; gap:8px; min-height:40px; color:var(--text-main); font-size:14px; cursor:pointer; } .sa-row input { width:20px; height:20px; accent-color:var(--accent); }
+.sa-row button, .sa-link { min-height:40px; padding:0 4px; border:0; background:none; color:var(--accent); font:inherit; font-size:14px; text-decoration:underline; cursor:pointer; }
+.sa-buy { margin:2px 0 4px; } .sa-buy p { margin:0 0 8px; color:var(--text-main); font-size:14px; line-height:1.45; } .sa-buy .btn { width:100%; min-height:48px; margin:0; font-size:15px; }
+.sa-buy .btn:disabled { background:var(--surface-2) !important; color:var(--text-main) !important; box-shadow:none !important; opacity:1; cursor:default; }
+.sa-strip { grid-column:1 / -1; position:relative; display:flex; gap:10px; overflow-x:auto; padding:3px 3px 8px; scrollbar-width:thin; }
+.sa-strip button { flex:0 0 218px; display:flex; align-items:center; gap:10px; min-height:62px; padding:6px 12px 6px 6px; border:1px solid var(--border-light); border-radius:14px; background:var(--surface-1); color:var(--gold); font:inherit; font-size:13px; text-align:left; cursor:pointer; } .sa-strip button:hover { background:var(--surface-hover); }
+.sa-strip button[aria-pressed=true] { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); background:var(--surface-2); }
+.sa-strip img { flex:none; width:74px; height:50px; border-radius:9px; object-fit:cover; } .sa-strip b { display:block; color:var(--text-main); font-size:13.5px; line-height:1.25; }
+.sa button:focus-visible, .sa input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+#dealer-list { margin:0 0 14px; }
+
+@media (max-width:1100px) and (min-width:769px) { .sa { grid-template-columns:minmax(0,1fr) 300px; } }
+@media (max-width:768px) {
+  .sa-title { margin:0 0 10px !important; line-height:1.3; } .sa { grid-template-columns:minmax(0,1fr); gap:10px; } .sa-groups { display:flex; justify-self:stretch; } .sa-groups button { flex:1; padding:0 6px; }
+  .sa-stage { min-height:0; height:min(46vh, 340px); } .sa-zoom { display:none; } .sa-tools { left:8px; right:8px; bottom:8px; } .sa-tools .b3-seg { flex:1; } .sa-tools button { flex:1; padding:0 6px; white-space:nowrap; } .sa-mode { right:8px; top:8px; }
+  .sa-step { width:40px; height:56px; margin-top:-34px; } .sa-step[data-step="-1"] { left:6px; } .sa-step[data-step="1"] { right:6px; }
+  .sa-panel { padding:16px; border-radius:16px; } .sa-strip button { flex-basis:200px; }
+}

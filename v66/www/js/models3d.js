@@ -127,6 +127,7 @@ function baseProfile(k, kind, color, points, width) {
         cabOver(k, { ...s, face: 'slats' }, 5.0, 6.75);
         k.box('solid', s.c, 2.0, 1.25, 0.62, 0, 0.75, 7.0).box('solid', dark, 1.6, 0.85, 0.05, 0, 0.95, 7.32);
         for (let i = 0; i < 8; i++) k.box('solid', i % 2 ? '#f4f6fa' : '#d6231c', 0.33, 0.32, 0.12, -1.155 + i * 0.33, 0.42, 7.29);
+        lamps(k, 7.32, 0.76, 0.78);
         k.box('solid', '#f4f6fa', 2.3, 0.5, 1.5, 0, 0.95, 3.0).box('neon', '#ffb020', 1.0, 0.16, 0.3, 0, s.roof + 0.02, 5.9);
         k.tube('solid', chrome, 0.14, 2.9, -0.95, 2.4, 4.6, 'y', 10);
     }
