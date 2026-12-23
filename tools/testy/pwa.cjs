@@ -154,6 +154,14 @@ test('na telefonu se lišta, dotaz i záloha vejdou na šířku', async x => {
     return v.every(z => z === true) || JSON.stringify(v);
   });
 });
+test('odznak Netlify na telefonu nezakryje spodní menu ani lištu', async x => {
+  const p = await otevri(x); await ticho(p); await p.setViewportSize({ width: 390, height: 844 });
+  return p.evaluate(() => {
+    const f = document.createElement('iframe'); f.id = 'nl-badge-frame'; f.style.cssText = 'position:fixed;bottom:0;right:0;border:0;width:216px;height:64px'; document.body.appendChild(f); showAppBar('verze', 'Je tu nová verze hry.', [['Aktualizovat', () => {}, true]]);
+    const o = f.getBoundingClientRect().top + 8, menu = document.querySelector('.rail').getBoundingClientRect(), bar = document.querySelector('.app-bar').getBoundingClientRect();
+    return menu.bottom <= o && bar.bottom <= menu.top && document.documentElement.scrollHeight <= 844 || JSON.stringify([o, menu.bottom, menu.top, bar.bottom]);
+  });
+});
 test('obrázek, který chybí, nahradí popisek bez internetu', async x => { const p = await otevri(x); return p.evaluate(() => new Promise(o => { const i = new Image(); i.alt = 'Zkouška'; i.onload = () => o(i.src.startsWith('data:image/svg')); i.onerror = () => imgFallback(i); i.src = 'neni.jpg'; })); }, { nechat: /404/ });
 
 (async () => {

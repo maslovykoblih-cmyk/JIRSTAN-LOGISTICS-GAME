@@ -19,6 +19,14 @@ body.shell { box-sizing:border-box; padding:env(safe-area-inset-top, 0px) env(sa
 @media (min-width:769px) { body.shell { padding-bottom:env(safe-area-inset-bottom, 0px); } }
 @media (max-width:768px) { body.shell #toast-box { bottom:calc(72px + env(safe-area-inset-bottom, 0px)); } }
 
+/* Bezplatný Netlify dává vpravo dole svůj odznak. Na telefonu by zakryl spodní menu, proto se hra posune nad něj. */
+@media (max-width:768px) {
+  body.shell:has(#nl-badge-frame) { padding-bottom:62px; background-color:var(--bg-rail); }
+  body.shell:has(#nl-badge-frame) .sidebar { padding-bottom:4px !important; }
+  body.shell:has(#nl-badge-frame) #toast-box { bottom:134px; }
+  body.shell:has(#nl-badge-frame) .app-bar { bottom:140px; }
+}
+
 /* Kreslená mapa */
 .map-drawn.leaflet-container { background:#0b1130 !important; }
 .map-night .leaflet-podklad-pane { filter:brightness(.72); }

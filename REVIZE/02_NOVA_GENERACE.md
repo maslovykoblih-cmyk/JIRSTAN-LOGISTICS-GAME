@@ -78,7 +78,7 @@ Jedna verze pro telefon i počítač, instaluje se z webu a běží i bez intern
 | Uložená hra | záloha do souboru a zpět, upozornění, když se uložit nepodaří |
 | Aktualizace | hráč uvidí „Je tu nová verze“ a uložená hra zůstane |
 
-Nasazení na Netlify připravuje `netlify.toml` v kořeni repozitáře.
+**Hra běží na https://jirstan-logistics.netlify.app.** Nová verze se na web nedostane sama po uložení na GitHub, musí se nahrát: `node tools/pwa/sestav.cjs --slozka X` složí jen soubory hry a ty se nahrají na Netlify. Kdyby se repozitář s Netlify propojil, všechno potřebné už je v `netlify.toml`.
 
 ### Krok 7: technika
 - jedna tabulka dat místo dvou
