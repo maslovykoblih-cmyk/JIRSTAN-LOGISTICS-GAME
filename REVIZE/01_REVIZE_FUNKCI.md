@@ -520,3 +520,34 @@ Cena náboru ani ostatní účinky řidičů se nezměnily. Do vozu na cestě se
 **Starší uložené hry** dostanou tváře a oblíbená auta při načtení, jména řidičů zůstanou. Portrétů je šest (čtyři muži, dvě ženy). Noví lidé dostávají přednostně tvář, která ve firmě ještě není, od sedmého řidiče se tváře opakují. Simona ve vedení má dál původní kresbu.
 
 Portréty jsou ve `v66/www/portrety/`, předlohy a zadání v `podklady/`.
+
+## 23. Události na cestě ve `v66`
+
+Podle připravené makety (`podklady/udalosti-na-ceste.html`) teď řidič z cesty zavolá a hráč mu poradí. Situací je osm: uzavírka, silniční kontrola, píchlá pneumatika, podezřelý stopař, zkratka přes hory, zdržení na hranici, kolega u krajnice a balík po cestě. Stopař, hory a celnice ve hře už byly, mají jen nové okno a platí pro jedno auto.
+
+**Průběh:**
+
+1. Vpravo dole (na telefonu nad menu) se objeví lišta s tváří řidiče a tlačítkem Zvednout. Nic nebliká ani nehraje.
+2. Auto zatím stojí a lhůta zakázky neběží. Hráč nikam nespěchá, i otevřené okno počká.
+3. Okno ukáže řidiče, místo na trase, co řidič říká, a dvě nebo tři možnosti. Na štítcích je přesně to, co se započítá, u nejisté volby i šance (`vyjde 6 z 10`).
+4. Kdo telefon nezvedne, nic nepokazí. Po hodině herního času si řidič poradí sám a vybere možnost, která nestojí peníze.
+
+| Oblast | Dřív | Teď |
+|---|---|---|
+| Otevření | okno vyskočilo bez varování a přepsalo jiné otevřené okno | lišta počká, až ji hráč otevře |
+| Dopad | posun, zdržení i poškození dostaly všechny vozy na cestě | jen auto a řidič, kteří volají |
+| Zdržení | auta se na mapě vracela zpátky | auto chvíli stojí a mapa, přehled i karta řidiče řeknou, na jak dlouho |
+| Ceny | stejné pro dodávku i tahač | podle velikosti auta (`ROAD_SIZE`), pojištění a patra věže je dál zlevňují |
+| Silniční kontrola | jen hláška | udržované auto a odpočatý řidič projdou bez pokuty |
+| Opakování | tři situace náhodně | poslední čtyři se neopakují |
+| Tlačítko Test události | rozdávalo skutečné peníze kdykoliv | Ukázka události: projde všechny situace nanečisto |
+
+Drobnosti, o kterých se nerozhoduje (dýško, pokuta za rychlost, zácpa), teď jmenují konkrétního řidiče, platí jen pro něj a částky mají podle velikosti auta.
+
+**Jak často:** první hovor přijde až po dvou doručených zakázkách. Po každém hovoru jsou tři herní hodiny klid, potom má každá hodina šanci 20 % a po deseti hodinách se někdo ozve určitě, když zrovna jede. Firma s jedním autem má zhruba dva hovory za herní den, dřív jich měla asi jeden a někdy čekala i tři dny. Drobností bez rozhodnutí je o něco míň (8 % za hodinu místo 10 %).
+
+**Vyvážení:** zkouška na 24 hrách po deseti dnech: firma, která telefony nikdy nezvedne, má o 3 % menší jmění než před změnou a stejně aut. Všechna čísla jsou v `balance.js` (`ROAD_…`).
+
+**Opravená chyba:** když auto jelo víckrát za sebou do stejného města (série z burzy), na mapě při druhé a další jízdě celou cestu stálo v cíli. Mapa, karta vozu i obrazovka v dispečinku teď takovou jízdu ukazují od základny (`getTripStart` v `balance.js`). Uložené hry, peníze ani kilometry se tím nemění.
+
+Situace, texty a účinky jsou v `js/road.js`, nová se přidá jedním zápisem do `ROAD_EVENTS`.

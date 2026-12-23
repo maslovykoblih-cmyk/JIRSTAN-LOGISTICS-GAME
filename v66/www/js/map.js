@@ -251,7 +251,7 @@ function renderMap() {
     allActive.forEach(v => {
         if (!v || !v.job) return;
         activeIds.add(v.id);
-        let startLoc = v.loc || (v.vCat === 'truck' ? getHomeCity(v) : 'Praha');
+        let startLoc = getTripStart(v, v.vCat);
         let endLoc = v.job.dest || 'Praha';
         let start = (typeof CITIES !== 'undefined' && CITIES[startLoc]) ? CITIES[startLoc] : ((typeof CITIES !== 'undefined' && CITIES['Praha']) ? CITIES['Praha'] : { lat: 50.0755, lng: 14.4378 });
         let end = (typeof CITIES !== 'undefined' && CITIES[endLoc]) ? CITIES[endLoc] : ((typeof CITIES !== 'undefined' && CITIES['Praha']) ? CITIES['Praha'] : { lat: 50.0755, lng: 14.4378 });

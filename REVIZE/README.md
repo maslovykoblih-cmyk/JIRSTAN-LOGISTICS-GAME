@@ -17,6 +17,7 @@
 | Automatické testy mapy jako 3D stolu | `node tools/testy/mapa3d.cjs` |
 | Automatické testy cesty vozu ze dvora přes bránu na mapu a zpět | `node tools/testy/cesta.cjs` |
 | Automatické testy řidičů: tváře, nábor, velká karta, přesedání | `node tools/testy/ridici.cjs` |
+| Automatické testy událostí na cestě: kdo volá, účinky voleb, okno, ukázka | `node tools/testy/udalosti.cjs` |
 | Automatické testy zakázek, obchodu ze skladu a začátku hry | `node tools/testy/obchod.cjs` |
 | Automatické testy aplikace: bez internetu, nová verze, záloha | `node tools/testy/pwa.cjs` |
 | Seznam souborů pro běh bez internetu, spustit po každé změně hry | `node tools/pwa/sestav.cjs` |

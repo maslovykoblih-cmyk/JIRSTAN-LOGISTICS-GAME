@@ -125,10 +125,9 @@ function hourly() {
         }
     }
 
-    let rand = Math.random();
-    if (rand < 0.08) {
+    if (isRoadCallDue()) {
         triggerInteractiveEvent();
-    } else if (rand < 0.18) {
+    } else if (Math.random() < RANDOM_CHANCE) {
         triggerRandomEvent();
     }
 }

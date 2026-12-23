@@ -200,6 +200,7 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
     startJobClock(v, type, absTime); // lhůta běží i při poruše nebo spánku řidiče
     if (v.isBroken) return false;
     if (v.handlingUntil && absTime < v.handlingUntil) return false; // loď se vykládá, letadlo se připravuje
+    if (type === 'truck' && isRoadStop(v, absTime)) return false; // řidič volá, nebo se událost na cestě ještě vyřizuje
     
     let speedBonus = 1;
     let fuelRate = 0;
@@ -701,6 +702,7 @@ function tick() {
 
     if (state.staff.dispatcher.active && state.minute % 15 === 0) autoDispatch(absTime);
     doStartSteps();
+    tickRoad(absTime);
 
     // Kamiony
     state.vehicles.forEach(v => {
@@ -799,89 +801,24 @@ function pushToTicker(msg, type) {
     }
 }
 
-function triggerInteractiveEvent() {
-    if (state.vehicles.filter(v => v.job).length === 0) return; 
-    
-    const scenarios = [
-        {
-            title: "🛑 PODEZŘELÝ STOPAŘ",
-            desc: "Jeden z tvých řidičů hlásí, že u cesty stojí chlap v obleku s kufříkem a nabízí 50 000 Kč v hotovosti za okamžitý odvoz. Vypadá ale dost nervózně...",
-            choices: [
-                { text: "VZÍT HO (Šance na 50k, ale riziko)", action: () => {
-                    if(Math.random() > 0.4) {
-                        addMoney(50000); notify("STOPAŘ", "Chlápek zaplatil a zmizel. +50 000 Kč!", "success"); pushToTicker("<b>BOKOVKA:</b> Řidič vzal stopaře a získal tučnou odměnu v hotovosti.", "success");
-                    } else {
-                        const fine = Math.floor(20000 * getGlobalFx().damage); addMoney(-fine); addReputation(-10); notify("POLICIE!", `Chlápek byl hledaný zločinec! Pokuta ${fine.toLocaleString()} Kč a vyšetřování.`, "danger"); pushToTicker("<b>SKANDÁL:</b> Jirstan Logistics vyšetřován za napomáhání zločinci. Reputace klesá.", "danger");
-                    }
-                }},
-                { text: "IGNOROVAT (Bezpečí)", action: () => {
-                    notify("BEZPEČÍ", "Řidič projel kolem. Jistota je jistota.", "info"); pushToTicker("<b>DISPEČINK:</b> Podezřelý stopař nahlášen policii, jedeme dál bez zdržení.", "info");
-                }}
-            ]
-        },
-        {
-            title: "⛈️ ZKRATKA PŘES HORY",
-            desc: "Kamion s důležitým nákladem uvízl ve strašlivé koloně kvůli nehodě. Dispečer navrhuje riskantní zkratku přes neudržovaný horský průsmyk. Ušetříme čas?",
-            choices: [
-                { text: "RISKNOUT TO (Zrychlení zakázky)", action: () => {
-                    if(Math.random() > 0.4) {
-                        state.vehicles.filter(v=>v.job).forEach(v => v.progress = Math.min(99, v.progress + 15));
-                        notify("ZKRATKA", "Vyšlo to! Kamiony se výrazně posunuly k cíli.", "success"); pushToTicker("<b>LOGISTIKA:</b> Riskantní zkratka ušetřila několik hodin cesty.", "success");
-                    } else {
-                        state.vehicles.filter(v=>v.job).forEach(v => v.cond = Math.max(0, v.cond - 25));
-                        notify("NEHODA", "Špatný nápad. Extrémní poškození podvozků na kamenité cestě (-25% stav).", "warning"); pushToTicker("<b>NEHODA:</b> Pokus o zkratku skončil poškozením flotily.", "warning");
-                    }
-                }},
-                { text: "POČKAT V KOLONĚ", action: () => {
-                    notify("KOLONA", "Čekáme. Zdržíme se, ale auta jsou celá.", "info"); pushToTicker("<b>DOPRAVA:</b> Kamiony stojí v obrovské koloně, nabírají zpoždění.", "warning");
-                }}
-            ]
-        },
-        {
-            title: "🤑 KORUPCE NA CELNICI",
-            desc: "Celník na hranicích zdržuje náš kamion a zjevně očekává 'všimné'. Pokud nezaplatíme 20 000 Kč, prý vozidlo zdrží o půl dne.",
-            choices: [
-                { text: "ZAPLATIT ÚPLATEK (Rychlý průjezd)", action: () => {
-                    addMoney(-20000);
-                    notify("CELNICE", "Zaplaceno. Kamion okamžitě projel.", "success"); pushToTicker("<b>HRANICE:</b> Kamion prošel celnicí nečekaně rychle díky 'všimnému'.", "success");
-                }},
-                { text: "ODMÍTNOUT (Ztráta času)", action: () => {
-                    state.vehicles.filter(v=>v.job).forEach(v => v.progress = Math.max(0, v.progress - 15));
-                    notify("CELNICE", "Celník se naštval a kamion rozebral do šroubku. Obří zdržení.", "danger"); pushToTicker("<b>HRANICE:</b> Dlouhá a nepříjemná celní kontrola masivně zdržuje dodávku.", "danger");
-                }}
-            ]
-        }
-    ];
-    
-    let s = scenarios[Math.floor(Math.random() * scenarios.length)];
-    let h = `<h2 style="color:var(--orange)">${s.title}</h2>
-             <p style="font-size:15px; margin-bottom:25px; line-height:1.5; color:var(--text-main)">${s.desc}</p>
-             <div style="display:flex; gap:15px; flex-wrap:wrap">`;
-    
-    s.choices.forEach((c, idx) => {
-        window[`tempAction${idx}`] = () => { c.action(); closeModal(); updateUI(); saveGame(); };
-        let btnClass = idx === 0 ? 'btn-orange' : 'btn-dark';
-        h += `<button class="btn ${btnClass}" style="flex:1; padding:15px; font-size:13px" onclick="window.tempAction${idx}()"><b>${c.text}</b></button>`;
-    });
-    h += `</div>`;
-    
-    document.getElementById('modal-content').innerHTML = h;
-    document.getElementById('modal-overlay').style.display = 'flex';
-}
+// Řidič zavolá z cesty a hráč mu poradí. Všechny situace a jejich účinky jsou v road.js.
+function triggerInteractiveEvent() { startRoadEvent(); }
 
+// Drobnost, o které se nerozhoduje. Stane se jednomu řidiči na cestě a platí jen pro něj.
 function triggerRandomEvent() {
-    if (state.vehicles.filter(v => v.job).length === 0 && state.ships.filter(s=>s.job).length === 0 && state.planes.filter(p=>p.job).length === 0) return; 
-    const events = [
-        { msg: "Jeden z řidičů dostal pokutu za rychlost!", cost: -15000, rep: -1, type: "bad" },
-        { msg: "Obrovská zácpa na dálnici zdržela dopravu. Řidiči jsou naštvaní.", energy: -10, morale: -15, type: "bad" },
-        { msg: "Pomoc uvízlému vozidlu! Skvělé PR pro Jirstan.", rep: 3, reward: 5000, type: "good" },
-        { msg: "Zákazník ocenil bleskové doručení extrémním dýškem.", reward: 25000, type: "good" },
-        { msg: "Běžná silniční a celní kontrola proběhla bez problému.", type: "neutral" },
-        { msg: "Prasklá pneumatika si vyžádala rychlý a drahý servis na cestě.", cost: -8000, type: "bad" },
-        { msg: "Řidiči našli skvělou zkratku, ušetřili trochu paliva a energie.", energy: 15, type: "good" }
-    ];
-    let ev = JSON.parse(JSON.stringify(events[Math.floor(Math.random() * events.length)]));
-    
+    const pickNo = Math.floor(Math.random() * 7), crew = d => state.drivers.find(x => String(x.id) === String(d));
+    const cars = state.vehicles.filter(v => v.job && crew(v.driverId)); if (!cars.length) return;
+    const v = pickOne(cars), d = crew(v.driverId), who = txt(d.name), k = ROAD_SIZE[v.type] || 0.5;
+    const ev = [
+        { msg: `${who} ${bySex(d, 'dostal', 'dostala')} pokutu za rychlost.`, cost: -15000 * k, rep: -1, type: "bad" },
+        { msg: `${who} ${bySex(d, 'uvízl', 'uvízla')} v dlouhé zácpě. Stálo to síly i náladu.`, energy: -10, morale: -15, type: "bad" },
+        { msg: `${who} ${bySex(d, 'pomohl', 'pomohla')} uvízlému vozidlu. Skvělé PR pro Jirstan.`, rep: 3, reward: 5000 * k, type: "good" },
+        { msg: `Zákazník ocenil bleskové doručení. ${who} veze do firmy extrémní dýško.`, reward: 25000 * k, type: "good" },
+        { msg: `Silniční kontrola proběhla bez problému. ${who} má všechno v pořádku.`, type: "neutral" },
+        { msg: `Od kola odletěl kamínek a rozbil čelní sklo (${txt(v.model)}). Servis přijel rovnou na cestu.`, cost: -8000 * k, type: "bad" },
+        { msg: `${who} ${bySex(d, 'našel', 'našla')} skvělou zkratku a ušetřené síly se hodí.`, energy: 15, type: "good" }
+    ][pickNo];
+
     // Satelitní patrola z 5. patra věže
     if (ev.type === "bad" && Math.random() < getPatrolProtection()) {
         pushToTicker('<b>[BEZPEČNOST]</b> 🛡️ Satelitní patrola problém odhalila včas, firma nepřišla o nic.', 'cyan');
@@ -911,12 +848,8 @@ function triggerRandomEvent() {
     if (ev.cost) addMoney(ev.cost);
     if (ev.reward) addMoney(ev.reward);
     if (ev.rep) addReputation(ev.rep);
-    if (ev.energy || ev.morale) {
-        state.drivers.forEach(d => {
-            if (ev.energy) d.energy = Math.min(100, Math.max(0, d.energy + ev.energy));
-            if (ev.morale) d.morale = Math.min(100, Math.max(0, d.morale + ev.morale));
-        });
-    }
+    if (ev.energy) d.energy = Math.min(100, Math.max(0, numOr(d.energy, 100) + ev.energy));
+    if (ev.morale) d.morale = Math.min(100, Math.max(0, numOr(d.morale, 100) + ev.morale));
 
     let color = ev.type === "good" ? "success" : (ev.type === "bad" ? "warning" : "info");
     notify("UDÁLOST", ev.msg, color);

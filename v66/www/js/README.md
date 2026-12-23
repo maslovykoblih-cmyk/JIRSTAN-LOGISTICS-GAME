@@ -16,6 +16,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | visualizers.js | canvas HQ / Tower / Mega HQ |
 | economy.js | HQ upgrady, trhy, investice, grafy, úvěry, kontokorent, lichvář |
 | engine.js | `autoDispatch`, `processMovement`, `completeJob`, `tick`, události |
+| road.js | události na cestě: řidič zavolá, osm situací s volbami a jejich účinky, lišta s telefonem, okno a obrázky |
 | bazaar.js | bazar ojetin |
 | simulation.js | `hourly`, `daily` |
 | fleet.js | přehled, dispečink, flotila, zámoří, přívěsy, `genOffers`, aukce zakázek |

@@ -70,7 +70,7 @@ function showOnMap(kind, id) {
 function getMapFleet() {
     const now = getGameMinute(), out = [], add = (list, kind) => (list || []).forEach(v => {
         if (!v || (kind === 'truck' && !v.job && v.handlingUntil > now)) return;
-        const from = CITIES[v.loc] ? v.loc : kind === 'ship' ? 'Hamburk' : kind === 'truck' ? getHomeCity(v) : 'Praha', to = v.job && CITIES[v.job.dest] ? v.job.dest : null;
+        const from = getTripStart(v, kind), to = v.job && CITIES[v.job.dest] ? v.job.dest : null;
         out.push({ key: kind + ':' + v.id, kind, id: String(v.id), type: v.type, model: v.model, trailer: kind === 'truck' && v.trailer ? String(v.trailer.n || ' ') : '', from, to, p: Math.max(0, Math.min(100, numOr(v.progress, 0))) / 100, broken: !!v.isBroken, vip: !!(v.job && v.job.isVIP), v });
     });
     add(state.vehicles, 'truck'); add(state.ships, 'ship'); add(state.planes, 'plane');
@@ -83,7 +83,8 @@ function getMapStatus(c) {
     if (v.isBroken) return 'Stojí, má poruchu.';
     if (!v.job) return v.handlingUntil > now ? `Vykládá a chystá se na další cestu, ještě ${hoursLeft(v.handlingUntil)}.` : c.from === 'Zájezd' ? 'Stojí na základně a čeká na zakázku.' : 'Stojí tady a čeká na zakázku.';
     if (v.awaitingUnload) return 'Kotví v přístavu a čeká, co s nákladem.';
-    const pct = Math.floor(c.p * 100) + ' % cesty';
+    const pct = Math.floor(c.p * 100) + ' % cesty', note = kind === 'truck' ? getRoadNote(v) : '';
+    if (note) return `${note.slice(0, -1)} (${pct}).`;
     if (kind === 'truck') {
         const d = state.drivers.find(x => String(x.id) === String(v.driverId));
         if (!d) return `Stojí, nemá řidiče (${pct}).`;
@@ -212,7 +213,7 @@ function createMap3d(T, host) {
     // Hvězda u města, kam je VIP nabídka, a popisek u vozu, který něco potřebuje
     function marks() {
         const stars = new Set((state.offers || []).filter(o => o && o.isVIP).map(o => o.dest)), list = [];
-        fleet.forEach(c => { if (c.v.isBroken) list.push([c, 'Porucha', 'bad']); else if (c.v.awaitingUnload) list.push([c, 'Čeká na vyložení', 'ask']); else if (c.vip && c.path) list.push([c, '★ VIP', 'vip']); });
+        fleet.forEach(c => { if (c.v.isBroken) list.push([c, 'Porucha', 'bad']); else if (c.v.awaitingUnload) list.push([c, 'Čeká na vyložení', 'ask']); else if (c.kind === 'truck' && isCalling(c.v)) list.push([c, 'Volá', 'ask']); else if (c.vip && c.path) list.push([c, '★ VIP', 'vip']); });
         const now = [...stars].join() + '|' + list.map(x => x[0].key + x[1]).join(); if (now === marks.was) return; marks.was = now; marks.stars = stars; special = list; dirty = true; labels.forEach(t => t.e.remove()); labels.clear();
     }
     marks.stars = new Set();
@@ -257,7 +258,8 @@ function createMap3d(T, host) {
         if (pick.key) {
             const c = pick, trip = c.to ? `${c.from} → ${c.to}` : c.from, place = c.path && !homeOf(c), rows = [c.model, `${getMapCrew(c)} · ${trip}`, c.v.job ? 'Náklad: ' + (c.v.job.cargo || 'zboží') : '', getMapStatus(c) + (place ? ' Zrovna je mimo stoly.' : '')], away = c.kind === 'truck' && canSeeDeparture(c.v), now = rows.join('|') + follow + away + Math.floor(c.p * 100) + name; if (now === cardKeys) return; cardKeys = now;
             const bar = el('div', '', 'm3-bar'), keys = el('div', '', 'm3-keys'); bar.append(el('i')); bar.firstChild.style.width = c.p * 100 + '%';
-            if (!place) { const ride = button(c.path ? c.kind === 'truck' ? 'Jet s ním' : c.kind === 'ship' ? 'Plout s ní' : 'Letět s ním' : 'Přiblížit', () => { follow = !follow; if (follow) near(); cardKeys = ''; card(); }, 'big'); ride.setAttribute('aria-pressed', follow); keys.append(ride); }
+            if (c.kind === 'truck' && isCalling(c.v)) keys.append(button('Zvednout telefon', openRoadEvent, 'big rd-answer'));
+            if (!place) { const ride = button(c.path ? c.kind === 'truck' ? 'Jet s ním' : c.kind === 'ship' ? 'Plout s ní' : 'Letět s ním' : 'Přiblížit', () => { follow = !follow; if (follow) near(); cardKeys = ''; card(); }, c.kind === 'truck' && isCalling(c.v) ? '' : 'big'); ride.setAttribute('aria-pressed', follow); keys.append(ride); }
             if (follow && c.path && !c.v.isBroken && !c.v.awaitingUnload) keys.append(button('O hodinu dál', () => { skipTime(1); refresh(); }));
             if (away) keys.append(button('Odjezd ze základny', () => goWithCar(c.id)));
             if (c.v.isBroken) keys.append(button(`Odtáhnout do dílny (${getTowPrice().toLocaleString('cs-CZ')} Kč)`, () => { towToZajezd(c.v.id); refresh(); }));

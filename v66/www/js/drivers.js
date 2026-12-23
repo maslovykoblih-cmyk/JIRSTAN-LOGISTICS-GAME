@@ -69,7 +69,9 @@ function getDriverCar(d) { const all = (state.vehicles || []).filter(v => String
 function getDriverState(d) {
     const v = getDriverCar(d), rest = numOr(d.restUntil, 0) - getGameMinute();
     if (v && v.isBroken) return { id: 'broken', long: 'Auto má poruchu', short: 'Porucha' };
+    if (v && v.job && isCalling(v)) return { id: 'call', long: 'Volá, potřebuje poradit', short: 'Volá' };
     if (rest > 0) return { id: 'rest', long: `Odpočívá, ještě ${Math.ceil(rest / 60)} h`, short: 'Odpočívá' };
+    if (v && v.job && v.holdUntil > getGameMinute()) return { id: 'hold', long: `Stojí, pojede za ${roadTime(v.holdUntil - getGameMinute())}`, short: 'Stojí' };
     if (v && v.job) return numOr(v.dayKm, 0) >= 800 ? { id: 'rest', long: 'Na dnes má najeto, pokračuje ráno', short: 'Jede ráno' } : { id: 'road', long: `Na cestě, ${Math.floor(numOr(v.progress, 0))} %`, short: 'Na cestě' };
     return v ? { id: 'free', long: 'Má volno', short: 'Volno' } : { id: 'nocar', long: 'Nemá auto', short: 'Bez auta' };
 }
@@ -79,6 +81,9 @@ function getDriverWords(d) {
     if (s === 'road') say.push(`Jedu do města ${v.job.dest}. Cesta pěkně ubíhá.`, v.job.cargo ? `V autě mám náklad: ${v.job.cargo}.` : 'Náklad drží, všechno v pořádku.', numOr(v.progress, 0) > 50 ? 'Za mnou už je víc než půlka cesty.' : 'Rádio hraje a silnice je volná.');
     if (s === 'rest') say.push('Potřebuju si odpočinout. Pak zase vyrazím.', 'Pauza patří k práci.');
     if (s === 'broken') say.push('Auto má poruchu. Čekám na odtah do dílny.');
+    if (s === 'call') say.push('Haló? Potřebuju s něčím poradit.');
+    if (s === 'hold') say.push('Chvilku to tu zabere, pak pojedu dál.');
+    if (d.road && ROAD_EVENTS[d.road.id] && state.day - d.road.day <= 2 && (s === 'road' || s === 'free')) say.push(ROAD_EVENTS[d.road.id].after);
     if (s === 'free') say.push('Auto je připravené. Stačí říct, kam pojedu.', 'Zatím si dám kafe a počkám na zakázku.');
     if (s === 'nocar') say.push('Zatím nemám auto. Do kterého si můžu sednout?', 'Těším se, až zase pojedu.');
     if (s !== 'rest' && numOr(d.energy, 100) < 30) say.unshift('Síly docházejí. Hodil by se odpočinek nebo káva.');
@@ -125,7 +130,7 @@ function renderPeople() {
     put('.pe-info', `<div class="pe-bars">${bars.map(([n, x, t, c]) => `<span>${n}</span><i style="--v:${x}%;--c:${c}"></i><b>${t}</b>`).join('')}</div>
         <ul class="pe-perks">${getDriverPerks(d).map(t => `<li>${txt(t)}</li>`).join('')}${d.deliveries > 0 ? `<li>Doručené zakázky: ${d.deliveries}</li>` : ''}${next <= 99 ? `<li>Do další úrovně ještě ${jobs(next)}</li>` : ''}</ul>`);
 
-    const train = Math.floor(20000 * (d.level || 1)), main = { road: ['ride', `Jet s ${bySex(d, 'ním', 'ní')}`], free: ['job', 'Najít zakázku'], nocar: ['seat', 'Posadit do auta'], broken: ['tow', `Odtáhnout do dílny (${kc(getTowPrice())})`], rest: v && v.job ? ['map', 'Ukázat na mapě'] : null }[s.id];
+    const train = Math.floor(20000 * (d.level || 1)), main = { call: ['answer', 'Zvednout telefon'], hold: ['map', 'Ukázat na mapě'], road: ['ride', `Jet s ${bySex(d, 'ním', 'ní')}`], free: ['job', 'Najít zakázku'], nocar: ['seat', 'Posadit do auta'], broken: ['tow', `Odtáhnout do dílny (${kc(getTowPrice())})`], rest: v && v.job ? ['map', 'Ukázat na mapě'] : null }[s.id];
     const keys = [main, s.id !== 'rest' && ['rest', `Odpočinek (${getSleepHours(8)} h)`], d.energy < 100 && ['coffee', `Káva (${kc(5000)})`], ['train', `Vycvičit (${kc(train)})`], ['school', 'Kurzy a licence'], v && !v.job && !v.isBroken && ['seat', 'Jiné auto'], ['fire', 'Propustit']].filter(Boolean);
     put('.pe-keys', keys.map(([id, t], i) => `<button type="button" class="${i === 0 && main ? 'big' : id === 'fire' ? 'quiet' : ''}" data-do="${id}">${t}</button>`).join(''));
     put('.pe-side', `<div class="pe-car"><img src="${txt(v ? v.img || getCarPhoto(v.model) : 'fleet_base.jpg')}" alt="" onerror="imgFallback(this)"><div><small>${v ? 'Jezdí s autem' : 'Auto'}</small><b>${v ? txt(v.model) : 'Zatím žádné'}</b><span>${!v ? `Vyber ${to} ho tlačítkem Posadit do auta.` : v.job ? `${txt(v.job.cargo || 'Náklad')} → ${txt(v.job.dest)}` : `Stojí: ${txt(v.loc || 'Zájezd')}`}</span></div></div>
@@ -149,7 +154,7 @@ document.getElementById('people').addEventListener('click', e => {
     if (b.dataset.who) { people.pick = b.dataset.who; people.talk = 0; renderPeople(); return showPeopleCard(); }
     const d = getPeoplePick(), v = d && getDriverCar(d);
     ({
-        hire: openHireModal, talk: () => { people.talk++; renderPeople(); }, seat: () => openSeatModal(d.id), ride: () => goWithCar(v.id), map: () => showOnMap('truck', String(v.id)),
+        hire: openHireModal, answer: openRoadEvent, talk: () => { people.talk++; renderPeople(); }, seat: () => openSeatModal(d.id), ride: () => goWithCar(v.id), map: () => showOnMap('truck', String(v.id)),
         job: () => { openTab('auction'); showMyOffers(); }, tow: () => { towToZajezd(v.id); renderHR(); }, rest: () => forceRest(d.id), coffee: () => giveCoffee(d.id), train: () => upgradeDriver(d.id), school: openTrainingCenter, fire: () => fireDriver(d.id)
     })[b.dataset.do]();
 });

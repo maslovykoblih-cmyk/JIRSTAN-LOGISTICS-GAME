@@ -49,6 +49,15 @@ const START_STOCK = defaultState.warehouse.stock;     // první zboží, které 
 // --- Lhůta zakázky: dvojnásobek čisté jízdy a k tomu rezerva na spánek a nakládku ---
 const DEADLINE_FACTOR = 2, DEADLINE_RESERVE = 12;
 
+// --- Události na cestě (road.js) ---
+const ROAD_CHANCE = 0.2, ROAD_GAP = 3, ROAD_SURE = 10;       // řidič zavolá: šance za hodinu, kolik hodin je po hovoru klid a po kolika hodinách se někdo ozve určitě
+const ROAD_FROM = 2;                                         // první hovor přijde až po tolika doručených zakázkách
+const RANDOM_CHANCE = 0.08;                                  // šance za hodinu na drobnost, o které se nerozhoduje
+const ROAD_WAIT = 60;                                        // kolik minut auto počká na radu, pak si řidič poradí sám
+const ROAD_SIZE = { van: 0.35, solo: 0.65, semi: 1 };        // malé auto = menší výdaje i odměny
+const ROAD_DETOUR_KM = 40, ROAD_PAY_CUT = 0.05;              // objížďka a sleva zákazníkovi za zpoždění
+const ROAD_COST = { fine: 3000, bigFine: 12000, service: 8000, limp: 3000, suitcase: 50000, wanted: 20000, taxi: 500, bribe: 20000, agent: 6000, parcel: 4000 }; // pro tahač
+
 // --- Servis, nafta a obsluha podle velikosti stroje ---
 const SERVICE_COND = 300, SERVICE_WEAR = 200;                // za 1 % stavu a za 1 % opotřebení
 const SERVICE_SIZE = { van: 0.3, solo: 0.55, semi: 0.8 };    // lodě a letadla podle ceny stroje
@@ -253,9 +262,9 @@ function isJobLate(job, now = getGameMinute()) { return !!(job && job.deadline &
 
 function renderDeadline(v) {
     if (!v.job || !v.job.deadline || v.awaitingUnload) return '';
-    const left = v.job.deadline - getGameMinute();
-    if (left < 0) return `<span class="job-deadline late">⏱️ Po termínu: −${pct(LATE_PAY_CUT)} odměny, −${REP_LATE} reputace</span>`;
-    return `<span class="job-deadline">⏱️ Doručit do ${left < 60 ? 'hodiny' : Math.floor(left / 60) + ' h'}</span>`;
+    const left = v.job.deadline - getGameMinute(), note = getRoadNote(v) ? `<span class="road-note">${getRoadNote(v)}</span>` : '';
+    if (left < 0) return note + `<span class="job-deadline late">⏱️ Po termínu: −${pct(LATE_PAY_CUT)} odměny, −${REP_LATE} reputace</span>`;
+    return note + `<span class="job-deadline">⏱️ Doručit do ${left < 60 ? 'hodiny' : Math.floor(left / 60) + ' h'}</span>`;
 }
 
 // --- Reputace ---
@@ -344,6 +353,11 @@ function isBranchVehicle(v) { return (v.moveTo || v.base) === 'usa'; }
 function getBranchFleet() { return (state.vehicles || []).filter(isBranchVehicle); }
 function getHomeFleetCount() { return (state.vehicles || []).length - getBranchFleet().length; }
 function getHomeCity(v) { return v.base === 'usa' ? BRANCH_HOME : 'Zájezd'; }
+// Odkud stroj jede. Cesta do města, kde už stojí, začíná doma, jinak by se na mapě vůbec nehnul.
+function getTripStart(v, kind = 'truck') {
+    const home = kind === 'ship' ? 'Hamburk' : kind === 'truck' ? getHomeCity(v) : 'Praha';
+    return CITIES[v.loc] && !(v.job && v.job.dest === v.loc) ? v.loc : home;
+}
 function getOverseasCapacity(type) {
     return numOr(type === 'ship' ? state.hq.port_hub : state.hq.airport_hangar, 0) + getBranchLevel() * BRANCH_OVERSEAS + numOr(state.rivalDocks && state.rivalDocks[type], 0);
 }

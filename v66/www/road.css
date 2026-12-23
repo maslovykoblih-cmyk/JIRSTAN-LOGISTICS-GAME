@@ -1,0 +1,30 @@
+/* Události na cestě: telefon od řidiče a okno s volbami (js/road.js) */
+body.shell .modal-box:has(> .rd) { width:640px; padding:0 !important; border-radius:26px; }
+.rd { text-align:left; } .rd-scene { display:block; width:100%; height:auto; }
+.rd-body { padding:20px 24px 24px; }
+.rd-who { display:flex; align-items:center; gap:16px; margin-bottom:14px; } .rd-who img { width:76px; height:76px; flex:none; border:3px solid var(--c); border-radius:50%; object-fit:cover; object-position:50% 15%; background:#1c1a30; }
+.rd-who small { display:block; color:var(--text-muted); font-size:13px; line-height:1.4; } body.shell .rd-who h2 { margin:2px 0; font-size:25px; line-height:1.15; }
+.rd blockquote { margin:0 0 6px; padding:13px 18px; border-radius:4px 18px 18px 18px; background:#ffffff12; font-size:16px; line-height:1.5; }
+.rd-picks button { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:56px; margin-top:10px; padding:11px 18px; border:1px solid #ffffff2b; border-radius:16px; background:#ffffff12; color:var(--text-main); font:inherit; text-align:left; cursor:pointer; }
+.rd-picks b { flex:none; max-width:55%; font-size:15.5px; } .rd-picks button:hover:enabled { border-color:var(--c); background:#ffffff1f; } .rd-picks button:focus-visible { outline:3px solid var(--c); outline-offset:2px; }
+.rd-picks button:disabled { opacity:.45; cursor:default; } .rd-picks button.on { opacity:1; border-color:var(--c); }
+.rd-picks span, .rd-end span { display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; }
+.rd i { padding:4px 10px; border-radius:99px; background:#ffffff17; font-size:12.5px; font-style:normal; font-weight:600; white-space:nowrap; } .rd i.plus { color:#9beb8b; } .rd i.minus { color:#ffa3a3; }
+.rd-end { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:16px; } .rd-end p { flex:1; min-width:200px; margin:0; color:var(--text-muted); font-size:14px; line-height:1.4; } .rd-end .btn { width:auto; min-height:46px; padding:0 22px; }
+.rd-end output { display:block; width:100%; box-sizing:border-box; padding:14px 18px; border-left:4px solid var(--c); border-radius:16px; background:#ffffff14; font-size:16px; line-height:1.45; } .rd-end output b { display:block; margin-bottom:8px; font-weight:600; } .rd-end span { justify-content:flex-start; }
+.rd-keys { display:flex; flex-wrap:wrap; gap:10px; }
+
+body.shell .toast.rd-call { display:flex !important; align-items:center; gap:12px; order:1; width:350px; box-sizing:border-box; padding:10px 8px 10px 12px; border-left:3px solid var(--accent); border-radius:18px; animation:none; }
+/* Karta volajícího auta na mapě má vlastní tlačítko Zvednout */
+body.shell:has(.tab-pane.active .m3-card:not([hidden]) .rd-answer) .toast.rd-call { display:none !important; }
+.rd-call img { width:48px; height:48px; flex:none; border-radius:50%; object-fit:cover; object-position:50% 15%; background:#1c1a30; } .rd-call > div { flex:1; min-width:0; } .rd-call b { display:block; font-size:15px; line-height:1.25; } .rd-call span { color:var(--text-muted); font-size:13.5px; }
+.rd-call .btn { width:auto; min-height:44px; margin:0; padding:0 18px; flex:none; } .rd-quiet { width:44px; height:44px; margin-left:-8px; border:0; background:none; color:var(--text-muted); font-size:22px; cursor:pointer; flex:none; } .rd-quiet:hover { color:var(--text-main); }
+.road-note { display:block; margin-top:4px; color:var(--accent); font-size:13px; font-weight:600; }
+.pe-state.call { background:var(--accent); color:var(--accent-ink); } .pe-state.hold { background:#8f8ad0; color:#0f0c26; } .pe-row span.call { color:var(--accent); }
+
+@media (max-width:768px) {
+  body.shell .toast.rd-call { width:auto; } body.shell .modal-box:has(> .rd) { border-radius:20px; max-height:94dvh; }
+  .rd-body { padding:14px 14px 16px; } .rd-who { gap:12px; margin-bottom:10px; } .rd-who img { width:62px; height:62px; } body.shell .rd-who h2 { font-size:21px; } .rd blockquote { padding:11px 14px; font-size:15px; }
+  .rd-picks button { flex-direction:column; align-items:flex-start; gap:7px; margin-top:8px; padding:10px 14px; } .rd-picks b { max-width:none; } .rd-picks span { justify-content:flex-start; } .rd i { padding:3px 9px; font-size:12px; }
+  .rd-end { margin-top:12px; } .rd-keys { width:100%; } .rd-keys .btn { flex:1; }
+}

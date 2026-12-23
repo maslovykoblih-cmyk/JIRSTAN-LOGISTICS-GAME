@@ -56,7 +56,7 @@ function renderOverview() {
             <div class="vcard-route-header">
               ${v.job ? `
                 <div class="route-path">
-                  <span class="route-city">🚩 ${v.job.from || v.loc || 'Depo'}</span>
+                  <span class="route-city">🚩 ${v.job.from || getTripStart(v)}</span>
                   <span class="route-arrow">➔</span>
                   <span class="route-city dest">🏁 ${v.job.dest}</span>
                 </div>

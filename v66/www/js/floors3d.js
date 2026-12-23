@@ -148,7 +148,7 @@ const ROOM_SCREENS = {
         if (!window.JIRSTAN_MAPA && !roomMap.asked) { roomMap.asked = true; const s = document.createElement('script'); s.src = 'lib/mapa.js'; document.head.appendChild(s); }
         const home = findCity('Zájezd'), all = roomOnRoad();
         all.forEach(v => {
-            const a = findCity(v.loc) || home, b = findCity(v.job.dest) || home, p = Math.max(0, Math.min(1, numOr(v.progress, 0) / 100)), A = at(a.lat, a.lng), B = at(b.lat, b.lng);
+            const a = findCity(getTripStart(v)) || home, b = findCity(v.job.dest) || home, p = Math.max(0, Math.min(1, numOr(v.progress, 0) / 100)), A = at(a.lat, a.lng), B = at(b.lat, b.lng);
             c.strokeStyle = '#ffab4a99'; c.lineWidth = 3; c.setLineDash([9, 7]); c.beginPath(); c.moveTo(...A); c.lineTo(...B); c.stroke(); c.setLineDash([]);
             c.fillStyle = '#ffffff'; c.beginPath(); c.arc(...B, 5, 0, 7); c.fill(); c.fillStyle = '#ffc21a'; c.beginPath(); c.arc(A[0] + (B[0] - A[0]) * p, A[1] + (B[1] - A[1]) * p, 10, 0, 7); c.fill();
         });

@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="map3d.css">
 <link rel="stylesheet" href="trade.css">
 <link rel="stylesheet" href="drivers.css">
+<link rel="stylesheet" href="road.css">
 <link rel="stylesheet" href="pwa.css">
 </head>
 <body>
@@ -169,7 +170,7 @@
           <div style="display:flex; flex-direction:column; height: 180px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                   <h3 style="color:var(--orange); margin:0; font-size:14px; font-family:'Orbitron'">📟 LIVE FEED TERMINÁL DISPEČINKU</h3>
-                  <button class="btn btn-xs btn-orange" onclick="triggerInteractiveEvent()">TEST UDÁLOSTI</button>
+                  <button class="btn btn-xs btn-orange" onclick="tryRoadEvent()">UKÁZKA UDÁLOSTI</button>
               </div>
               <div id="dispatch-terminal" style="flex:1; background:rgba(0,0,0,0.7); border:1px solid var(--border-glow); border-radius:12px; padding:15px; overflow-y:auto; font-family:'Inter', sans-serif; font-size:13px; color:var(--text-main); box-shadow:inset 0 0 30px rgba(0,0,0,0.9); display:flex; flex-direction:column; gap:10px;">
                   <div style="color:var(--text-muted); font-style:italic; text-align:center; margin-top:30px;">Čekám na události...</div>
@@ -987,6 +988,7 @@
 <script src="js/visualizers.js"></script>
 <script src="js/economy.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/road.js"></script>
 <script src="js/bazaar.js"></script>
 <script src="js/simulation.js"></script>
 <script src="js/fleet.js"></script>
