@@ -100,6 +100,16 @@ function setBaseMode(mode) {
     renderBase3d();
 }
 
+// Výška obrazu podle volného místa: záložky nad ním se v užším okně lámou a tlačítko pod ním má zůstat vidět
+function fitBaseHeight() {
+    const box = base3d.box, page = document.querySelector('.content');
+    if (!page || base3d.big || !box.offsetParent) return;
+    let top = 0; for (let e = box; e && e !== page; e = page.contains(e.offsetParent) ? e.offsetParent : null) top += e.offsetTop; // bez posunu, který dělá náběh záložky
+    if (getComputedStyle(page).position === 'static') top -= page.offsetTop;
+    const down = box.querySelector('.b3-down');
+    box.style.setProperty('--b3-h', Math.floor(page.clientHeight - top - (down ? down.offsetHeight : 28) - 16) + 'px');
+}
+
 // Volá se z renderTower() a renderGate(). Scéna je jen jedna a stěhuje se mezi oběma záložkami.
 function renderBase3d() {
     const place = ['tower', 'gate'].find(id => { const e = document.getElementById('tab-' + id); return e && e.classList.contains('active'); });
@@ -113,6 +123,7 @@ function renderBase3d() {
         box.querySelector('.b3-views').onclick = e => { const b = e.target.closest('button'); if (b) goBaseView(b.dataset.do); };
         mountGateHud(box.querySelector('.b3-stage'));
         base3d.box = box;
+        const page = document.querySelector('.content'); if (page && window.ResizeObserver) new ResizeObserver(fitBaseHeight).observe(page);
         // Seznam budov ležel na skryté záložce Sídlo, kam se nedalo dostat
         const grid = document.getElementById('hq-grid'), head = document.createElement('h2');
         head.className = 'b3-head';
@@ -122,6 +133,7 @@ function renderBase3d() {
     }
     const moved = base3d.place !== place;
     if (moved) { base3d.place = place; base3d.box.dataset.place = place; if (!base3d.big) tab.prepend(base3d.box); }
+    fitBaseHeight();
     if (place === 'tower') renderHQ();
     const flat = getBaseMode() === 'flat';
     base3d.box.querySelectorAll('.b3-mode [data-mode]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.mode === 'flat') === flat));
@@ -171,6 +183,7 @@ function setBaseHint() {
     const down = document.createElement('button'); down.type = 'button'; down.className = 'btn btn-sm btn-dark b3-down'; down.textContent = base3d.place === 'gate' ? 'Povídání a vylepšení ↓' : 'Budovy základny ↓';
     down.onclick = () => { const next = base3d.box.nextElementSibling; if (next) next.scrollIntoView({ block: 'start', behavior: isBaseCalm() ? 'instant' : 'smooth' }); };
     p.prepend(down); // první v řádku, aby ho dlouhý text neodsunul pod okraj
+    fitBaseHeight();
 }
 function turnBaseMotionOn() {
     try { localStorage.setItem('jirstan_pohyb', '1'); } catch (e) { /* platí jen teď */ }

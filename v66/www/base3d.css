@@ -7,7 +7,7 @@
 .b3-views { position:absolute; z-index:3; left:12px; bottom:12px; }
 .is-flat .b3-views, .is-flat [data-do=big], .riding .b3-views, .b3-stage:has([data-view=floor]) .b3-views { display:none; }
 @media (min-width:769px) and (min-height:501px) {
-  .b3-scene { height:clamp(350px, calc(100vh - 262px), 1000px); }
+  .b3-scene { height:clamp(350px, var(--b3-h, calc(100vh - 262px)), 1000px); }
   .b3-stage .b3-tools { justify-content:flex-end; }
   .b3-stage [data-view=gate] .b3-tools { display:flex; } [data-view=gate] .b3-tools [data-do=labels], [data-place=gate] .gate-zoom { display:none; }
   .gate-bar .gate-spots { position:absolute; left:50%; bottom:58px; transform:translateX(-50%); }

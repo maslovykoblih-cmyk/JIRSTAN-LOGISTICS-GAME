@@ -424,7 +424,7 @@ Budovy, lodě i letadla stav hry jen čtou. V uložené hře nic nepřibylo.
 
 ## 19. Ovládání myší a podklad mapy ve `v66`
 
-- **Kolečko nad 3D obrazem** jen přibližuje a oddaluje. Stránku neposune nikdy, ani když je základna celá oddálená. Na seznam budov a na nastavení brány vede tlačítko pod obrazem (na počítači).
+- **Kolečko nad 3D obrazem** jen přibližuje a oddaluje. Stránku neposune nikdy, ani když je základna celá oddálená. Na seznam budov a na nastavení brány vede tlačítko pod obrazem (na počítači). Výška obrazu se počítá podle volného místa v okně, aby tlačítko bylo vždy vidět.
 - **Nechtěná kliknutí:** otevře se vždy to, co bylo pod myší ve chvíli stisku, i když se obraz ještě hýbe. Tah začatý na popisku otáčí základnou a nic neotevře. Zvýrazněná je pořád ta budova, na kterou se klikne.
 - **Mapa:** kreslený podklad s pevninou leží i pod satelitní a tmavou mapou. Než se dlaždice stáhnou, je místo prázdných čtverců vidět pevnina.
 - **Nová podoba mapy** je zatím jen návrh ve třech variantách: kreslená mapa, 3D stůl a zeměkoule. Doporučený je 3D stůl, kreslená mapa jako náhrada pro slabší telefon. Do hry se nic z toho ještě nedalo.
