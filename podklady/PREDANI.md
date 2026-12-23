@@ -1,0 +1,44 @@
+# Předání pro programující vlákno
+
+Stav ověřen proti `claude/gracious-davinci-ahymd5` (244f376). Sloučení s `claude/youthful-carson-5o75d1` je čisté.
+3D modely, ostré fotky a starší podklady už máš (be544a7). Po něm přibylo: portréty jsou ve stejné složce, navíc `tydenni-prehled.html`, `ridic-tydne.jpg`, `tydenni-noviny.html`.
+
+Makety jsou jen vzhled. **Jména, čísla, ceny a dopady v nich jsou vymyšlené.** Po každé změně hry `node tools/pwa/sestav.cjs` a testy v `tools/testy/`.
+
+## Pořadí
+1. Řidiči, 2. Události, 3. Úvodní menu, 4. Týdenní přehled. Řidiči a události stavějí na hotovém kódu, proto první.
+
+## 1. Řidiči (`obrazovka-ridice.html`)
+Hra už má `state.drivers`, `TRAITS` (core.js) a `renderHR()` (management.js). **Nezakládej druhý systém.**
+- `renderHR` čte `d.img`: zkopíruj `portrety/` do `v66/www/` a nastav ho.
+- Povahy: portrét 1 `iron`, 2 `racer`, 3 `eco`, 4 `nightowl`, 5 `normal`, 6 `safe`.
+- Ženské portréty jsou 3 a 5. `hireNewDriver` losuje jméno z `NAMES_F` + `NAMES_L`; `NAMES_F` jsou navzdory názvu mužská křestní jména, pro ženy je potřeba vlastní seznam, ať portrét sedí k jménu.
+- Stávající řidiči (Radim, Vojtěch, Oldřich, Ríša) zůstávají, jen dostanou obrázek. Staré uložené hry `img` nemají, doplň ho při načtení.
+- Ukazatele z makety: Energie = `energy`, Nálada = `morale`, Zkušenosti = `level`/`xp`. „Šetrnost“ ve hře není: odvoď ji z `TRAITS.cons`, nebo vynech.
+- Oblíbený vůz je nové pole (např. `favModel`); bonus zatím neexistuje.
+
+## 2. Události na cestě (`udalosti-na-ceste.html`)
+Hra už má `triggerInteractiveEvent()` v engine.js (3 scénáře v modálním okně, volá `tick` v simulation.js).
+- Přidej objížďku, kontrolu a poruchu jako další scénáře a okno oblékni podle makety.
+- Událost navaž na konkrétní jedoucí vůz a jeho řidiče (teď dopady platí pro všechny jedoucí).
+- Peníze `addMoney`, pověst `addReputation`, pokuty násob `getGlobalFx().damage` jako stávající kód.
+- Ceny je potřeba vyvážit (`tools/testy/vyvazeni.cjs`).
+
+## 3. Úvodní menu (`uvodni-menu.html`, `menu-pozadi.jpg`)
+- Pokračovat = `loadGame()`, Uložené hry = stávající správce slotů (main.js), Nová hra = stávající reset se zvoleným slotem.
+- Údaj „Den · peníze“ číst z uloženého slotu.
+- Režimy (kariéra, výzvy) zatím neexistují: tlačítka nepřidávat, dokud nejsou.
+- Nastavení: hlasitost a vypnutí zvuků je nové; `playClickSound`/`playCashSound` v core.js.
+
+## 4. Týdenní přehled (`tydenni-prehled.html`, `ridic-tydne.jpg`)
+Vybraná varianta. `tydenni-noviny.html` je zamítnutý vzhled.
+- Vyvolat z `daily()` po sedmém dni.
+- `state.stats` drží jen celkové součty: ulož si snímek na začátku týdne a zobraz rozdíl.
+- `ridic-tydne.jpg` je jen pro řidiče s portrétem 1. Pro ostatní ukaž jejich portrét.
+
+## Fotky vozů
+- `fotky/van_mb.jpg` a `fotky/solo_volvo.jpg` **do hry nevkládat**, chybí licence (`fotky/zdroje.md`).
+- Ve hře zůstávají původní fotky; u Sprinteru a Volva FL jsou vidět cizí vodoznaky. Majitel o tom ví.
+
+## Majitel chce
+Česky, nic nerozbít a nemazat, `v65/` neměnit. Zvuky zařadit až doprostřed plánu (`rozvoj-prozitek.md`).
