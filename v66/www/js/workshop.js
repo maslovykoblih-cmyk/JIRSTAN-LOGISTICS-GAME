@@ -79,7 +79,7 @@ function upgradeVehicle(vid, upId) {
     if (def.requires && !v.upgrades.includes(def.requires)) return notify("TUNING", `Nejdřív potřebuješ ${UPGRADES_DB.find(u => u.id === def.requires).n}.`, "warning");
     const cost = getBuyPrice(def.cost);
     if(state.money >= cost) {
-        addMoney(-cost); v.upgrades.push(upId); notify("TUNING", `${def.n} je namontovaný. ${def.desc}`, "success"); renderWorkshop(); saveGame();
+        addMoney(-cost, 'asset'); v.upgrades.push(upId); notify("TUNING", `${def.n} je namontovaný. ${def.desc}`, "success"); renderWorkshop(); saveGame();
     } else notify("FINANCE", "Nemáš peníze!", "warning");
 }
 
@@ -122,7 +122,7 @@ function buyCar(idx) {
     let c = CAR_DB[idx];
     if(getHomeFleetCount() >= (state.garageCapacity || 5)) return notify("GARÁŽ", "Tvá garáž je plná! Přikup nová stání.", "warning");
     const price = getBuyPrice(c.price);
-    if(state.money >= price) { addMoney(-price); state.vehicles.push({id: Date.now(), type: c.cat, model: c.model, driverId: null, loc: 'Zájezd', job: null, queue: [], progress: 0, cond: 100, wear: 0, cleanliness: 100, fuel: 100, spd: c.spd, upgrades: [], trailer: null, buyPrice: price}); notify("NÁKUP", "Auto úspěšně zakoupeno!", "success"); checkAchievements(); renderDealer(); renderFleet(); saveGame(); }
+    if(state.money >= price) { addMoney(-price, 'asset'); state.vehicles.push({id: Date.now(), type: c.cat, model: c.model, driverId: null, loc: 'Zájezd', job: null, queue: [], progress: 0, cond: 100, wear: 0, cleanliness: 100, fuel: 100, spd: c.spd, upgrades: [], trailer: null, buyPrice: price}); notify("NÁKUP", "Auto úspěšně zakoupeno!", "success"); checkAchievements(); renderDealer(); renderFleet(); saveGame(); }
     else notify("FINANCE", "Nemáš peníze!", "warning");
 }
 
@@ -132,7 +132,7 @@ function buyUsedCar(id) {
     
     const price = getBuyPrice(c.price);
     if(state.money >= price) { 
-        addMoney(-price); 
+        addMoney(-price, 'asset'); 
         
         let est = c.estimatedCond !== undefined ? c.estimatedCond : c.cond;
         let actual = c.cond;
@@ -178,7 +178,7 @@ function buyGarageSlot() {
     state.garageCapacity = state.garageCapacity || 5;
     let cost = getGarageSlotCost();
     if (state.money >= cost) {
-        addMoney(-cost);
+        addMoney(-cost, 'asset');
         state.garageCapacity++;
         notify("GARÁŽ", `Kapacita garáže úspěšně navýšena na ${state.garageCapacity} míst!`, "success");
         updateUI();
@@ -367,7 +367,7 @@ function liveAuctionTick() {
         
         if (state.liveAuction.isPlayerWinning) {
             if (state.money >= state.liveAuction.currentBid) {
-                addMoney(-state.liveAuction.currentBid);
+                addMoney(-state.liveAuction.currentBid, 'asset');
                 state.vehicles.push({
                     id: Date.now(),
                     type: 'semi',

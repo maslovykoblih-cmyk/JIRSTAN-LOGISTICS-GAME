@@ -256,7 +256,7 @@ function daily() {
             // Strhne se jen to, co opravdu zbývá (předčasná splátka úvěr zkrátí, poslední den se dorovná zbytek)
             const due = loan.daysRemaining <= 1 ? Math.ceil(loan.amount) : Math.min(loan.dailyRepayment, Math.ceil(loan.amount));
             if (state.money >= due) {
-                if (due > 0) addMoney(-due);
+                if (due > 0) addMoney(-due, 'bank');
                 loan.amount = Math.max(0, loan.amount - due);
                 loan.daysRemaining--;
                 pushToTicker(`<b>BANKA:</b> Splátka rozvojového úvěru -${due.toLocaleString()} Kč. Zbývá doplatit ${Math.ceil(loan.amount).toLocaleString()} Kč.`, "info");
@@ -287,7 +287,7 @@ function daily() {
                     SysLog('BANKA', `🚨 EXEKUCE: Banka zabavila vozidlo ${model}.`);
                 } else {
                     notify("BANKOVNÍ EXEKUCE", `Poslední vozidlo ve flotile bylo ušetřeno exekuce! Byla udělena finanční pokuta a pokles reputace.`, "warning");
-                    addMoney(-Math.ceil(loan.amount));
+                    addMoney(-Math.ceil(loan.amount), 'bank');
                     state.reputation = Math.max(0, state.reputation - 20);
                     SysLog('BANKA', `⚠️ Ochrana flotily: Poslední vozidlo nebylo zabaveno.`);
                 }
@@ -399,7 +399,7 @@ function daily() {
             d.daysLeft--;
             if(d.daysLeft <= 0) {
                 let payout = getTermDepositPayout(d);
-                addMoney(payout);
+                addMoney(d.initialAmount || 0, 'bank'); addMoney(payout - (d.initialAmount || 0)); // vklad se vrátil, výnos je výdělek
                 pushToTicker(`<b>BANKA:</b> Termínovaný vklad vypršel. Na účet připsáno +${payout.toLocaleString()} Kč!`, "success");
                 SysLog('BANKA', `💰 Termínovaný vklad vyplacen: +${payout.toLocaleString()} Kč.`);
                 state.termDeposits.splice(i, 1);
@@ -429,7 +429,7 @@ function daily() {
             let investAmount = Math.floor(surplus * percent);
             if (investAmount >= 50000) {
                 let rate = getTermRate(depositDays);
-                addMoney(-investAmount);
+                addMoney(-investAmount, 'bank');
                 state.termDeposits = state.termDeposits || [];
                 state.termDeposits.push({
                     id: Math.random().toString(36).substr(2, 5),
@@ -771,6 +771,7 @@ function daily() {
         }
     }
 
+    weekDaily();
     checkAchievements(); renderInvestments(); renderIPO(); renderStaffHire(); drawMarketChart(); drawWarehouseChart(); renderStats(); renderContracts(); saveGame();
 }
 

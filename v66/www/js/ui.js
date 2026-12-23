@@ -286,7 +286,7 @@ function createTermDeposit() {
     }
     
     let rate = getTermRate(days);
-    addMoney(-amount);
+    addMoney(-amount, 'bank');
     
     state.termDeposits.push({ 
         id: Math.random().toString(36).substr(2, 5),
@@ -330,7 +330,7 @@ function renderStats() {
     document.getElementById('stat-trainings').innerText = state.stats.trainings;
     document.getElementById('stat-contracts-done').innerText = state.stats.contractsDone;
     document.getElementById('stat-max-money').innerText = Math.floor(state.stats.maxMoney).toLocaleString() + ' Kč';
-    drawFinanceChart();
+    drawFinanceChart(); renderWeekNow();
 }
 
 function renderStaffHire() {

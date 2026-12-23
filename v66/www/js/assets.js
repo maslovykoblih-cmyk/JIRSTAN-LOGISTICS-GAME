@@ -92,7 +92,7 @@ function buyGasUpgrade(type, cost, city) {
         return notify("FINANCE", "Nemáš dostatek peněz na toto vylepšení!", "warning");
     }
 
-    addMoney(-cost);
+    addMoney(-cost, 'asset');
     const gn = state.gasNetwork;
 
     if (type === 'level') {
@@ -169,7 +169,7 @@ function payDividends() {
     const dividend = Math.floor(Math.max(0, wealth - last) * getDividendRate());
     state.ipo.lastDividend = dividend;
     if (dividend <= 0) return;
-    addMoney(-dividend);
+    addMoney(-dividend, 'bank');
     state.ipo.lastWealth = wealth - dividend;
     pushToTicker(`<b>AKCIONÁŘI:</b> Vyplaceny dividendy -${dividend.toLocaleString()} Kč z denního zisku.`, "warning");
     SysLog('EKONOMIKA', `📉 Dividendy akcionářům: -${dividend.toLocaleString()} Kč.`);
@@ -182,7 +182,7 @@ function goPublic() {
     if (value < IPO_MIN_VALUE) return notify("FINANCE", `Burza otevře od hodnoty firmy ${kc(IPO_MIN_VALUE)}, teď máš ${kc(value)}.`, "warning");
     askConfirm(`Opravdu chceš vstoupit na burzu? Získáš ${kc(capital)} za ${IPO_SOLD} % firmy, ale budeš muset vyplácet dividendy!`, () => {
         if (state.ipo.active) return;
-        addMoney(capital);
+        addMoney(capital, 'bank');
         state.ipo.active = true;
         state.ipo.sharesOwned = 100 - IPO_SOLD;
         state.ipo.lastWealth = getFinancialWealth(); // získaný kapitál není zisk, dividenda se z něj neplatí
@@ -201,7 +201,7 @@ function buyBackShares(n = 1) {
     const price = getBuybackPrice() * n;
     if (state.money < price) return notify("FINANCE", `Nemáš dostatek hotovosti (${kc(price)}) na odkup akcií.`, "warning");
     
-    addMoney(-price);
+    addMoney(-price, 'bank');
     state.ipo.sharesOwned = Math.min(100, state.ipo.sharesOwned + n);
     if (typeof state.ipo.lastWealth === 'number') state.ipo.lastWealth -= price; // odkup akcií není ztráta
     if (state.raid && !canBeRaided()) raidDaily(); // polovina firmy je zpátky, soupeř to vzdává
@@ -294,7 +294,7 @@ function buyBus(model) {
 
     const price = getBuyPrice(busData.price);
     if (state.money >= price) {
-        addMoney(-price);
+        addMoney(-price, 'asset');
         state.buses.push({
             id: Date.now(),
             ...busData,
@@ -373,7 +373,7 @@ function upgradeBus(busId, type) {
     const cost = costs[type];
     if (state.money < cost) return notify("AUTOBUSY", `Potřebuješ ${cost.toLocaleString()} Kč na upgrade.`, "warning");
     
-    addMoney(-cost);
+    addMoney(-cost, 'asset');
     bus.upgrades[type] = true;
     const names = { engine: "Motor", interior: "Interiér" };
     notify("UPGRADE", `${bus.model} vylepšen: ${names[type]}!`, "success");
@@ -496,7 +496,7 @@ function upgradeCarwashLevel() {
         return notify("AUTOMYČKA", `Nemáš dost peněz! Potřebuješ ${cost.toLocaleString()} Kč.`, "warning");
     }
 
-    addMoney(-cost);
+    addMoney(-cost, 'asset');
     state.carwash.level++;
     notify("AUTOMYČKA", `Úroveň myčky zvýšena na ${state.carwash.level}!`, "success");
     renderCarwash();
@@ -533,7 +533,7 @@ function buyAutoWashStaff() {
         return notify("AUTOMYČKA", `Nemáš dost peněz! Potřebuješ ${cost.toLocaleString()} Kč.`, "warning");
     }
 
-    addMoney(-cost);
+    addMoney(-cost, 'asset');
     state.carwash.autoWashStaff = true;
     notify("AUTOMYČKA", "Automatický personál koupen! Myčka nyní automaticky umyje každé vozidlo, které klesne pod " + AUTO_WASH_BELOW + " % čistoty.", "success");
     renderCarwash();
@@ -547,7 +547,7 @@ function buyPublicAccessCarwash() {
     }
     const cost = CARWASH_COST.publicAccess;
     if (state.money < cost) return notify('AUTOMYČKA', `Nemáš ${cost.toLocaleString()} Kč na veřejný provoz.`, 'warning');
-    addMoney(-cost);
+    addMoney(-cost, 'asset');
     state.carwash.publicAccess = true;
     notify('AUTOMYČKA', `Automyčka nyní přijímá veřejnost a generuje +${kc(CARWASH_INCOME)}/den.`, 'success');
     renderCarwash();
@@ -561,7 +561,7 @@ function buyRecycleWaterUpgrade() {
     }
     const cost = CARWASH_COST.recycle;
     if (state.money < cost) return notify('AUTOMYČKA', `Nemáš ${cost.toLocaleString()} Kč na recyklaci vody.`, 'warning');
-    addMoney(-cost);
+    addMoney(-cost, 'asset');
     state.carwash.recycleWater = true;
     notify('AUTOMYČKA', 'Recyklace vody aktivována! Nyní je mytí zdarma.', 'success');
     renderCarwash();

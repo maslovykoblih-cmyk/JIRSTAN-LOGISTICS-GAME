@@ -74,7 +74,7 @@ function buyGateUp(id) {
     const u = GATE_UP_DB.find(x => x.id === id), g = getGate();
     if (!u || g.up[id]) return;
     if (state.money < u.c) return notify('VRÁTNICE', `Na tohle ještě chybí ${kc(u.c - state.money)}. Nic se neděje, počká to.`, 'info');
-    addMoney(-u.c); g.up[id] = 1; saveGame();
+    addMoney(-u.c, 'asset'); g.up[id] = 1; saveGame();
     gateSound('bell'); gateSay('guard', { flowers: 'Ty květiny voní až sem. Děkuju!', flags: 'Vlajky vlají. To je paráda!', lights: 'To je krásně rozsvícené!', barrier: 'Závora funguje. Děkuju!', beacon: 'Maják se točí. Hned je bránu líp vidět.', horn: 'Houkačka je připravená. Zkus ji!', dog: 'Máme psa! Jmenuje se Brok.', camera: 'Kamera běží. Zkus pohled shora.', booth: 'Mám nové patro! Odtud vidím celý dvůr.' }[id]);
     renderGatePanel(); renderGateShop(); refreshGateView();
 }

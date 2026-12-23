@@ -91,8 +91,9 @@ function old_switchTab(tabId, btn) {} /*
     document.querySelector('.content').scrollTo(0,0);
 */
 
-function addMoney(amt) { 
-    state.money += amt; 
+// kind říká týdennímu přehledu, co je to za peníze: 'asset' = nákup nebo prodej vybavení, 'bank' = půjčky, vklady a podíly, jinak běžný provoz
+function addMoney(amt, kind) { 
+    state.money += amt; countWeekMoney(amt, kind);
     if (amt < 0) state.stats.totalSpent += Math.abs(amt); 
     updateUI(); 
 }
@@ -459,7 +460,7 @@ function runWorldSimulation(days = 30, options = {}) {
                 if (state.money > config.safetyBufferCash + 150000) {
                     state.hq.garage = (state.hq.garage || 0) + 1;
                     state.garageCapacity = (state.garageCapacity || 5) + 2;
-                    addMoney(-100000);
+                    addMoney(-100000, 'asset');
                 }
             }
 
@@ -475,7 +476,7 @@ function runWorldSimulation(days = 30, options = {}) {
                 }
 
                 if (carChoice && state.money > config.safetyBufferCash + carChoice.price) {
-                    addMoney(-carChoice.price);
+                    addMoney(-carChoice.price, 'asset');
                     let newVid = Date.now() + Math.floor(Math.random() * 1000);
                     let newVeh = {
                         id: newVid,

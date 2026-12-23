@@ -34,7 +34,7 @@ function upgradeWarehouse() {
     state.warehouse = state.warehouse || { stock: {}, capacity: 1000, level: 1, cold_storage: 0 };
     const cost = 500000 * (state.warehouse.level || 1);
     if (state.money < cost) return notify('Sklad', 'Nemáš peníze na rozšíření skladu.', 'danger');
-    addMoney(-cost);
+    addMoney(-cost, 'asset');
     state.warehouse.level = (state.warehouse.level || 1) + 1;
     state.warehouse.capacity += 500;
     notify('Sklad', `Velkosklad zvýšen na úroveň ${state.warehouse.level}. Kapacita: ${getWarehouseCapacity()}.`, 'success');
@@ -47,7 +47,7 @@ function upgradeColdStorage() {
     if (state.warehouse.cold_storage >= 3) return notify('Sklad', 'Chladicí systém je na maximu.', 'info');
     const cost = 2000000;
     if (state.money < cost) return notify('Sklad', `Potřebuješ ${cost.toLocaleString()} Kč na upgrade chladicího boxu.`, 'warning');
-    addMoney(-cost);
+    addMoney(-cost, 'asset');
     state.warehouse.cold_storage = (state.warehouse.cold_storage || 0) + 1;
     notify('Sklad', `Chladicí úroveň zvýšena na ${state.warehouse.cold_storage}. Zkažení čerstvého jídla klesá.`, 'success');
     SysLog('SKLAD', `❄️ Upgrade chladicího boxu na úroveň ${state.warehouse.cold_storage}.`);

@@ -482,7 +482,7 @@ function completeJob(v, type) {
         if (d) {
             let xpGain = getDeliveryXp();
             d.xp += xpGain; 
-            d.deliveries = numOr(d.deliveries, 0) + 1;
+            d.deliveries = numOr(d.deliveries, 0) + 1; countWeekTrip(v, d, pay);
             if(d.xp >= d.req) { 
                 d.level++; 
                 d.xp = 0; 
@@ -702,7 +702,7 @@ function tick() {
 
     if (state.staff.dispatcher.active && state.minute % 15 === 0) autoDispatch(absTime);
     doStartSteps();
-    tickRoad(absTime);
+    tickRoad(absTime); tickWeek();
 
     // Kamiony
     state.vehicles.forEach(v => {
@@ -839,7 +839,7 @@ function triggerRandomEvent() {
 
     state.stats.events++;
 
-    const damage = getGlobalFx().damage;
+    const damage = getGlobalFx().damage, story = ev.msg;
     if (ev.cost && ev.cost < 0 && damage < 1) {
         ev.cost = -Math.floor(-ev.cost * damage);
         ev.msg += ` (Pojištění a bezpečnost uhradily ${Math.round((1 - damage) * 100)} % škody!)`;
@@ -847,6 +847,7 @@ function triggerRandomEvent() {
 
     if (ev.cost) addMoney(ev.cost);
     if (ev.reward) addMoney(ev.reward);
+    tellWeek(d, story, { money: ev.cost || ev.reward, rep: ev.rep });
     if (ev.rep) addReputation(ev.rep);
     if (ev.energy) d.energy = Math.min(100, Math.max(0, numOr(d.energy, 100) + ev.energy));
     if (ev.morale) d.morale = Math.min(100, Math.max(0, numOr(d.morale, 100) + ev.morale));

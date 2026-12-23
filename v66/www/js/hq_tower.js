@@ -15,7 +15,7 @@ function upgradeHQ(id, cost) {
         cost = def.baseCost * (lvl + 1);
     }
     if(state.money >= cost) {
-        addMoney(-cost);
+        addMoney(-cost, 'asset');
         state.hq[id] = lvl + 1;
         if (id === 'garage') state.garageCapacity = numOr(state.garageCapacity, 5) + 2;
         notify("HQ", "Infrastruktura vylepšena!", "success");
@@ -1382,7 +1382,7 @@ function buyTowerFloor(floorId) {
     if (!floor || state.tower.floors.includes(floorId)) return;
     if (state.tower.underConstruction) return notify("VĚŽ", "Jeřáb má práci. Další patro začne, až bude tohle hotové.", "warning");
     if (state.money >= floor.cost) {
-        addMoney(-floor.cost);
+        addMoney(-floor.cost, 'asset');
         state.tower.underConstruction = { floorId: floorId, progress: 0 };
         notify("VÝSTAVBA PATRA", `Začala stavba: ${floor.name}. Hotovo bude za ${TOWER_BUILD_MINUTES} herních minut.`, "success");
         pushToTicker(`<b>JIRSTAN TOWER:</b> Jeřáb začal stavět patro ${floor.name}.`, "info");
@@ -1396,7 +1396,7 @@ function buyTowerFloor(floorId) {
 
 function upgradeTowerFloor(floorId, cost) {
     if (state.money >= cost) {
-        addMoney(-cost);
+        addMoney(-cost, 'asset');
         state.tower.levels[floorId] = (state.tower.levels[floorId] || 1) + 1;
         notify("UPGRADE PATRA", `Patro ${floorId} povýšeno na Level ${state.tower.levels[floorId]}!`, "gold");
         SysLog('VĚŽ', `⬆️ Upgrade patra ${floorId} na Level ${state.tower.levels[floorId]} (-${cost.toLocaleString()} Kč).`);

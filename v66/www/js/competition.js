@@ -147,7 +147,7 @@ function renderJirstanDashboard() {
 
 function establishJointVenture() {
     if (state.money >= JOINT_VENTURE_COST && state.reputation >= 60) {
-        addMoney(-JOINT_VENTURE_COST);
+        addMoney(-JOINT_VENTURE_COST, 'asset');
         state.jirstanJointVenture = true;
         notify("SPOLEČNÝ PODNIK", "Byla uzavřena aliance s APEX MONOLITH CORP! Získáváš pasivní příjem +150k Kč/den a sabotáže budou méně časté.", "success");
         pushToTicker("<b>SYSTÉM:</b> Uzavřen Společný Podnik (Joint Venture) s APEX MONOLITH CORP.", "success");

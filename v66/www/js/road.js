@@ -195,7 +195,7 @@ function tickRoad(now) {
 }
 function settleRoad(ev, c) {
     const v = getRoadCar(ev), d = getRoadDriver(ev), n = ROAD_EVENTS[ev.id].n, out = c.p === undefined ? c : Math.random() < c.p ? c.win : c.lose;
-    applyRoadFx(out.fx, v, d, n.toLowerCase());
+    applyRoadFx(out.fx, v, d, n.toLowerCase()); tellWeek(d, `${n}. ${out.say}`, out.fx);
     state.roadEvent = null; d.road = { id: ev.id, day: state.day };
     pushToTicker(`<b>${txt(n.toUpperCase())}:</b> ${txt(c.t)}. ${out.say}`, 'info');
     SysLog('DISPEČINK', `${n} (${d.name}): ${c.t}. ${out.say}`);
@@ -207,7 +207,7 @@ function settleRoad(ev, c) {
 
 function renderRoadCall() {
     const box = document.getElementById('toast-box'); if (!box || window.__IS_SIMULATION__) return;
-    const ev = state.roadEvent, d = getRoadDriver(ev), bar = box.querySelector('.rd-call'), key = ev && d && !ev.quiet && !isRoadOpen() ? ev.id + ev.v + ev.until : '';
+    const ev = state.roadEvent, d = getRoadDriver(ev), bar = box.querySelector('.rd-call:not(.wk-ready)'), key = ev && d && !ev.quiet && !isRoadOpen() ? ev.id + ev.v + ev.until : '';
     if (!key) { if (bar) bar.remove(); return; }
     if (bar && bar.dataset.key === key) return;
     const e = document.createElement('div'); e.className = 'toast rd-call'; e.dataset.key = key; e.setAttribute('role', 'status');

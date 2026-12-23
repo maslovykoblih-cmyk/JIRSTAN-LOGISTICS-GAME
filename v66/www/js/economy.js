@@ -359,7 +359,7 @@ function buyFund(id, amount) {
         let fee = Math.floor(buyAmount * 0.015); // 1.5% poplatek
         let investAmount = buyAmount - fee;
         
-        addMoney(-buyAmount); 
+        addMoney(-buyAmount, 'bank'); 
         
         let priceImpact = 1 + (buyAmount / 25000000); // 1.04 max
         state.market[id].price *= priceImpact;
@@ -399,7 +399,7 @@ function sellFund(id, fraction = 1.0) {
         state.investments[id] = Math.max(0, totalShares - sharesToSell);
         if (id === 'crypto') state.jirstancoin = state.investments.crypto;
 
-        addMoney(netVal); 
+        addMoney(netVal, 'bank'); 
         const assetName = MARKET_DB[id]?.n || id;
         pushToTicker(`<b>[TRH]</b> Prodej ${assetName}: Získáno +${netVal.toLocaleString()} Kč.`, 'gold');
         notify("BURZA PRODEJ", `Prodáno ${sharesToSell.toFixed(2)} ks ${assetName} za +${netVal.toLocaleString()} Kč!`, "gold"); 
@@ -781,7 +781,7 @@ function payLoan(amount) {
         let repayAmt = amount === 'all' ? state.loans.overdraft : Math.min(amount, state.loans.overdraft);
         if (state.money >= repayAmt) {
             state.loans.overdraft -= repayAmt;
-            addMoney(-repayAmt);
+            addMoney(-repayAmt, 'bank');
             totalPaid += repayAmt;
             if (amount !== 'all') amount -= repayAmt;
         }
@@ -792,7 +792,7 @@ function payLoan(amount) {
         let repayAmt = amount === 'all' ? state.loans.shark.amount : Math.min(amount, state.loans.shark.amount);
         if (state.money >= repayAmt) {
             state.loans.shark.amount -= repayAmt;
-            addMoney(-repayAmt);
+            addMoney(-repayAmt, 'bank');
             totalPaid += repayAmt;
             if (state.loans.shark.amount <= 0) state.loans.shark = null;
             if (amount !== 'all') amount -= repayAmt;
@@ -806,7 +806,7 @@ function payLoan(amount) {
             let repayAmt = amount === 'all' ? loan.amount : Math.min(amount, loan.amount);
             if (state.money >= repayAmt) {
                 loan.amount -= repayAmt;
-                addMoney(-repayAmt);
+                addMoney(-repayAmt, 'bank');
                 totalPaid += repayAmt;
                 if (loan.amount <= 0) {
                     state.loans.dev.splice(i, 1);
@@ -877,7 +877,7 @@ function drawOverdraft() {
     }
     
     state.loans.overdraft += amt;
-    addMoney(amt);
+    addMoney(amt, 'bank');
     updateDebtSum();
     updateUI();
     closeModal();
@@ -896,7 +896,7 @@ function repayOverdraft() {
     if (state.money < payAmt) return notify("NEDOSTATEK FINANCÍ", "Nemáš dostatek hotovosti na splacení této částky.", "danger");
     
     state.loans.overdraft -= payAmt;
-    addMoney(-payAmt);
+    addMoney(-payAmt, 'bank');
     updateDebtSum();
     updateUI();
     closeModal();
@@ -999,7 +999,7 @@ function createDevLoan() {
         dailyRepayment: Math.floor(Math.round(amt * 1.05) / 10)
     });
     
-    addMoney(amt);
+    addMoney(amt, 'bank');
     updateDebtSum();
     updateUI();
     closeModal();
@@ -1062,7 +1062,7 @@ function drawShark(amount) {
         daysRemaining: 5
     };
     
-    addMoney(amount);
+    addMoney(amount, 'bank');
     updateDebtSum();
     updateUI();
     closeModal();
@@ -1076,7 +1076,7 @@ function repayShark() {
     if (!active) return;
     
     if (state.money >= active.amount) {
-        addMoney(-active.amount);
+        addMoney(-active.amount, 'bank');
         state.loans.shark = null;
         updateDebtSum();
         updateUI();

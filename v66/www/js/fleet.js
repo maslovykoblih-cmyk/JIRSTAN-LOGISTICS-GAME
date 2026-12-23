@@ -375,7 +375,7 @@ function getSellBlockReason(v) {
 }
 
 function assignDriver(vid, did) { const v = state.vehicles.find(x => String(x.id) === String(vid)); if(v) v.driverId = did ? parseInt(did) : null; saveGame(); renderOverview(); renderFleet(); }
-function sellCar(vid) { const v = state.vehicles.find(x => String(x.id) === String(vid)); if (!v) return; if (v.job) return notify("CHYBA", "Auto je na cestě!", "warning"); const blocked = getSellBlockReason(v); if (blocked) return notify("PRODEJ", blocked === 'VŮZ RUČÍ ZA ÚVĚR' ? "Vůz ručí za rozvojový úvěr. Nejdřív úvěr splať." : "Poslední vůz flotily prodat nejde, firma by neměla čím jezdit.", "warning"); const price = getVehicleSellPrice(v); state.vehicles = state.vehicles.filter(x => String(x.id) !== String(vid)); addMoney(price); notify("PRODEJ", `${v.model} prodán do bazaru za ${price.toLocaleString()} Kč.`, "success"); SysLog('FLOTILA', `💰 Prodán vůz ${v.model} za ${price.toLocaleString()} Kč.`); renderAll(); saveGame(); }
+function sellCar(vid) { const v = state.vehicles.find(x => String(x.id) === String(vid)); if (!v) return; if (v.job) return notify("CHYBA", "Auto je na cestě!", "warning"); const blocked = getSellBlockReason(v); if (blocked) return notify("PRODEJ", blocked === 'VŮZ RUČÍ ZA ÚVĚR' ? "Vůz ručí za rozvojový úvěr. Nejdřív úvěr splať." : "Poslední vůz flotily prodat nejde, firma by neměla čím jezdit.", "warning"); const price = getVehicleSellPrice(v); state.vehicles = state.vehicles.filter(x => String(x.id) !== String(vid)); addMoney(price, 'asset'); notify("PRODEJ", `${v.model} prodán do bazaru za ${price.toLocaleString()} Kč.`, "success"); SysLog('FLOTILA', `💰 Prodán vůz ${v.model} za ${price.toLocaleString()} Kč.`); renderAll(); saveGame(); }
 
 function towToZajezd(vid) {
     let v = state.vehicles.find(x => x.id == vid);
@@ -429,7 +429,7 @@ function buyOverseas(type, idx) {
     const price = getBuyPrice(item.price);
     if (state.money < price) return notify("FINANCE", "Nemáš dostatek peněz!", "warning");
 
-    addMoney(-price);
+    addMoney(-price, 'asset');
     let newItem = {...item, type: item.cat, id: Date.now(), progress: 0, fuel: 100, cond: 100, job: null, queue: []};
     if(type === 'ship') state.ships.push(newItem); else state.planes.push(newItem);
     notify("NÁKUP", `Zakoupen ${item.model}`, "success");
@@ -451,7 +451,7 @@ function renderTrailers() {
 function buyTrailer(idx) {
     let t = TRAILERS_DB[idx];
     const price = getBuyPrice(t.price);
-    if(state.money >= price) { addMoney(-price); state.trailers.push({...t, id: Date.now()}); notify("NÁKUP", `Zakoupen návěs ${t.n}`, "success"); renderTrailers(); saveGame(); }
+    if(state.money >= price) { addMoney(-price, 'asset'); state.trailers.push({...t, id: Date.now()}); notify("NÁKUP", `Zakoupen návěs ${t.n}`, "success"); renderTrailers(); saveGame(); }
     else notify("FINANCE", "Nemáš dost peněz!", "warning");
 }
 

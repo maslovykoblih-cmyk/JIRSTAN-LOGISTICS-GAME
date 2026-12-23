@@ -586,3 +586,24 @@ node tools/menu/pozadi.cjs v66/www/menu-pocitac.jpg 2100 1180 19.7 0.85 0.3 1 -2
 ```bash
 node tools/menu/pozadi.cjs v66/www/menu-telefon.jpg 1200 1240 19.7 0.85 0.3 1.3 0 0
 ```
+
+## 25. Týdenní přehled ve `v66`
+
+Po každých sedmi dnech hra ukáže, co firma vydělala a kdo byl řidič týdne. Vzhled vychází z připraveného podkladu `podklady/tydenni-prehled.html`, všechna čísla a věty jsou ale z opravdové hry.
+
+- **Nic samo nevyskočí.** O půlnoci se objeví klidná lišta s tváří řidiče a tlačítkem Ukázat. Počká, nepřepíše jiné okno a telefon od řidiče má před ní přednost. Křížek ji schová.
+- **Zpětně** jsou přehledy v záložce Firma, Statistiky. Pamatuje se jich posledních osm a dá se v nich listovat. Nahoře tam je i rozjetý týden s průběžnými čísly.
+- **Řidič týdne** je ten, kdo doručil nejvíc zakázek včas, při shodě rozhodnou kilometry. Tlačítkem Poděkovat mu jednou za týden stoupne nálada o 5 %.
+- **Druhá karta** je příhoda týdne (vyřízený hovor nebo událost z cesty), v klidném týdnu nejdelší cesta. Titulek říká jen to, co je z čísel vidět. Nikomu se nic nevyčítá.
+- **Fotka** `ridic-tydne.jpg` patří k první tváři. Ostatní mají svůj portrét a auto, které řídili, týden bez jízd má základnu.
+- **Stará hra** se počítá ode dne načtení. Kratší zbytek než tři dny se přičte k dalšímu týdnu a přehled vždycky píše, které dny obsahuje. O rekordu „poprvé“ mluví jen u firmy sledované od prvního dne.
+
+Co je zisk: tržby minus běžný provoz (nafta, opravy, zboží, lidé). Nákup aut a budov se ukazuje zvlášť a půjčky, vklady a podíly se nepočítají. Proto má `addMoney` druhý údaj:
+
+| Zápis | Kam peníze patří |
+|---|---|
+| `addMoney(castka)` | tržba nebo běžný provoz |
+| `addMoney(castka, 'asset')` | nákup nebo prodej auta, budovy, vybavení |
+| `addMoney(castka, 'bank')` | půjčka, splátka, vklad, investice, podíl |
+
+Nová platba ve hře potřebuje správný druh, jinak zkreslí zisk. Vklad a výběr ze spořicího účtu jde mimo `addMoney`, takže se do přehledu nepočítá. Přehled sám s penězi nic nedělá.

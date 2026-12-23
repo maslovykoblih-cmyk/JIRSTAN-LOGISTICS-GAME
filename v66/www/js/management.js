@@ -14,7 +14,7 @@ function renderTech() {
 
 function startResearch(id, cost, time, n) {
     if(state.money >= cost) {
-        addMoney(-cost);
+        addMoney(-cost, 'asset');
         // Body nastřádané v laboratoři věže výzkum rovnou posunou
         const saved = numOr(state.tower && state.tower.researchPoints, 0);
         state.researching = {id, n, duration: time, progress: Math.min(saved, time)};

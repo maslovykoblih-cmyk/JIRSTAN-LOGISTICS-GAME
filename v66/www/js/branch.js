@@ -10,7 +10,7 @@ function upgradeBranch() {
     if (level >= BRANCH_MAX_LEVEL) return notify("POBOČKA", "Americká pobočka už má nejvyšší úroveň.", "info");
     if (!canCrossOcean()) return notify("POBOČKA", "Nejdřív potřebuješ vlastní loď nebo letadlo.", "warning");
     if (state.money < cost) return notify("FINANCE", `Na pobočku potřebuješ ${kc(cost)}.`, "warning");
-    addMoney(-cost);
+    addMoney(-cost, 'asset');
     state.branches = state.branches || {};
     state.branches.usa = level + 1;
     notify("POBOČKA V AMERICE", level ? `Pobočka má úroveň ${level + 1}.` : `Otevřeno! V Americe máš místo pro ${BRANCH_TRUCKS} aut.`, "gold");

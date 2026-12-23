@@ -53,6 +53,7 @@ const DEADLINE_FACTOR = 2, DEADLINE_RESERVE = 12;
 const ROAD_CHANCE = 0.2, ROAD_GAP = 3, ROAD_SURE = 10;       // řidič zavolá: šance za hodinu, kolik hodin je po hovoru klid a po kolika hodinách se někdo ozve určitě
 const ROAD_FROM = 2;                                         // první hovor přijde až po tolika doručených zakázkách
 const RANDOM_CHANCE = 0.08;                                  // šance za hodinu na drobnost, o které se nerozhoduje
+const WEEK_KEEP = 8, WEEK_THANKS = 5;                        // kolik týdenních přehledů se pamatuje a o kolik poděkování zvedne náladu řidiče týdne
 const ROAD_WAIT = 60;                                        // kolik minut auto počká na radu, pak si řidič poradí sám
 const ROAD_SIZE = { van: 0.35, solo: 0.65, semi: 1 };        // malé auto = menší výdaje i odměny
 const ROAD_DETOUR_KM = 40, ROAD_PAY_CUT = 0.05;              // objížďka a sleva zákazníkovi za zpoždění

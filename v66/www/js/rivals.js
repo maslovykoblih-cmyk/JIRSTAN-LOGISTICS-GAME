@@ -56,7 +56,7 @@ function buyShares(id, n, agreed) {
     const price = getSharePrice(id, n), takes = !c.boughtOut && getRivalShare(id) + n >= RIVAL_CONTROL;
     if (state.money < price) return notify("FINANCE", `Na ${n} % firmy ${db.n} potřebuješ ${kc(price)}.`, "warning");
     if (takes && !agreed) return askConfirm(`Tímhle nákupem firmu ${db.n} převezmeš. Dostaneš ${getRivalGains(id)}, který se splácí ${daysText(RIVAL_DEBT_DAYS)}. Koupit za ${kc(price)}?`, () => buyShares(id, n, true), 'Převzít firmu');
-    addMoney(-price);
+    addMoney(-price, 'bank');
     state.stats.totalSpent = numOr(state.stats.totalSpent, 0) + price;
     c.floatUsed = (c.floatDay === state.day ? numOr(c.floatUsed, 0) : 0) + n;
     c.floatDay = state.day;
@@ -74,7 +74,7 @@ function sellShares(id, agreed) {
     if (!share || c.boughtOut) return;
     if (!agreed) return askConfirm(`Prodat celý podíl ${share} % ve firmě ${db.n} za ${kc(price)}?`, () => sellShares(id, true), 'Prodat podíl');
     c.share = 0;
-    addMoney(price);
+    addMoney(price, 'bank');
     notify("BURZA", `Podíl ${share} % ve firmě ${db.n} prodán za ${kc(price)}.`, "success");
     renderCompetition(); updateUI(); saveGame();
 }
@@ -211,7 +211,7 @@ function raidWin() {
     });
     const ids = taken.map(v => String(v.id));
     state.vehicles = state.vehicles.filter(v => !ids.includes(String(v.id)));
-    if (cash > 0) addMoney(-cash);
+    if (cash > 0) addMoney(-cash, 'bank');
     endRaid();
     notify("NEPŘÁTELSKÉ PŘEVZETÍ", `${db.n} získal většinu tvých akcií. Vybral ${kc(cash)} a odvezl ${taken.length} aut, pak podíl rozprodal. Drž aspoň polovinu firmy a znovu se to nestane.`, "danger");
     pushToTicker(`<b>BURZA:</b> ${db.n} na chvíli ovládl Jirstan Logistics a odnesl si ${kc(cash)}.`, "danger");
@@ -224,7 +224,7 @@ function buyOutRaid() {
     if (!state.raid) return;
     const price = getRaidPrice(), share = state.raid.share, db = getRivalDb(state.raid.by);
     if (state.money < price) return notify("FINANCE", `${db.n} chce za svůj podíl ${kc(price)}.`, "warning");
-    addMoney(-price);
+    addMoney(-price, 'bank');
     state.ipo.sharesOwned = Math.min(100, state.ipo.sharesOwned + share);
     if (typeof state.ipo.lastWealth === 'number') state.ipo.lastWealth -= price; // odkup akcií není ztráta
     endRaid();

@@ -100,7 +100,7 @@ function buyBazaarCar(idx) {
     if (!car) { notify('CHYBA', 'Neplatné auto k zakoupení.', 'danger'); return; }
     if (state.money < car.buyPrice) { notify('CHYBA', 'Nemáš dost peněz na koupi auta.', 'danger'); return; }
 
-    addMoney(-car.buyPrice);
+    addMoney(-car.buyPrice, 'asset');
     
     let est = car.estimatedCondition !== undefined ? car.estimatedCondition : car.condition;
     let actual = car.condition;
@@ -297,7 +297,7 @@ function sellBazaarCar(idx) {
     if (!car) { notify('CHYBA', 'Auto nenalezeno v inventáři.', 'warning'); return; }
     if (car.isVeteran && car.condition >= 100) {
         let sellPrice = getBazaarSellPrice(car);
-        addMoney(sellPrice);
+        addMoney(sellPrice, 'asset');
         checkBazaarSalePR(car);
         state.bazaarInventory.splice(idx, 1);
         notify('PRODEJ', `${car.model} (Veterán) prodáno za ${sellPrice.toLocaleString()} Kč!`, 'success');
@@ -307,7 +307,7 @@ function sellBazaarCar(idx) {
     
     // Rychlý prodej je jistý, zákazníci z nabídek obvykle dají víc
     let sellPrice = getBazaarSellPrice(car);
-    addMoney(sellPrice);
+    addMoney(sellPrice, 'asset');
     checkBazaarSalePR(car);
     state.bazaarInventory.splice(idx, 1);
     notify('PRODEJ', `${car.model} prodáno za ${sellPrice.toLocaleString()} Kč.`, 'success');
@@ -340,7 +340,7 @@ function testDriveBazaarCar(idx) {
         let bestOffer = (car.offers || []).reduce((acc, o) => o.amount > (acc?.amount||0) ? o : acc, null);
         let offerPrice = bestOffer ? bestOffer.amount : getBazaarCarValue(car);
         let finalPrice = capUnimprovedPrice(car, Math.floor(offerPrice * 1.10));
-        addMoney(finalPrice);
+        addMoney(finalPrice, 'asset');
         state.bazaarInventory.splice(idx, 1);
         notify('TESTOVACÍ JÍZDA', `${car.model} byl prodán po testovací jízdě za ${finalPrice.toLocaleString()} Kč!`, 'success');
         pushToTicker(`<b>AUTOBAZAR:</b> Testovací jízda měla úspěch. ${car.model} prodán.`, 'success');
@@ -377,7 +377,7 @@ function acceptBazaarOffer(carIdx, offerId) {
     if (offerIndex === -1) return notify('CHYBA', 'Nabídka neexistuje.', 'danger');
     let offer = car.offers[offerIndex];
 
-    addMoney(offer.amount);
+    addMoney(offer.amount, 'asset');
     checkBazaarSalePR(car);
     state.bazaarInventory.splice(carIdx, 1);
     pushToTicker(`<b>AUTOBAZAR:</b> Auto ${car.model} prodáno za ${offer.amount.toLocaleString()} Kč.`, 'success');

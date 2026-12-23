@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="trade.css">
 <link rel="stylesheet" href="drivers.css">
 <link rel="stylesheet" href="road.css">
+<link rel="stylesheet" href="week.css">
 <link rel="stylesheet" href="menu.css">
 <link rel="stylesheet" href="pwa.css">
 </head>
@@ -582,6 +583,8 @@
     <!-- STATS -->
     <div id="tab-stats" class="tab-pane">
       <h2 style="color:var(--green); margin-bottom:25px">📈 STATISTIKY SPOLEČNOSTI</h2>
+      <!-- Tenhle týden a minulé přehledy (js/week.js) -->
+      <div id="week-now"></div>
       <div class="grid" style="grid-template-columns:repeat(4, 1fr); gap:20px; margin-bottom:30px">
         <div class="stat-card"><div class="stat-value" id="stat-total-earned">0</div><div class="stat-label">Celkový příjem</div></div>
         <div class="stat-card"><div class="stat-value" id="stat-deliveries">0</div><div class="stat-label">Odbaveno zakázek</div></div>
@@ -1001,6 +1004,7 @@
 <script src="js/economy.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/road.js"></script>
+<script src="js/week.js"></script>
 <script src="js/bazaar.js"></script>
 <script src="js/simulation.js"></script>
 <script src="js/fleet.js"></script>

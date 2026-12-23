@@ -233,7 +233,7 @@ function buyMachine(idx) {
     let m = MACHINES_DB[idx];
     const price = getBuyPrice(m.c);
     if(state.money >= price) { 
-        addMoney(-price); 
+        addMoney(-price, 'asset'); 
         state.machines.push({...m, typeId: m.id, id: Date.now()}); 
         notify("NÁKUP", `Zakoupen stroj ${m.n}`, "success"); 
         renderMachines(); 
@@ -247,7 +247,7 @@ function sellMachine(id, sellPrice) {
         const machineIndex = state.machines.findIndex(m => m.id == id);
         if (machineIndex > -1) {
             state.machines.splice(machineIndex, 1);
-            addMoney(sellPrice);
+            addMoney(sellPrice, 'asset');
             notify("PRODEJ", `Položka prodána za ${sellPrice.toLocaleString()} Kč.`, "success");
             renderMachines();
             saveGame();
