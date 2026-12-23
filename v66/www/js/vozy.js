@@ -31,7 +31,7 @@
           <div class="vz-cisla">${cisla.map(([n, x]) => `<div><span>${n}</span><b>${x} %</b><i style="--v:${x}%;--c:${barva(x)}"></i></div>`).join('')}</div>
           <div class="vz-akce">
             <button type="button" data-jdi="auction">Najít zakázku</button>
-            <button type="button" data-jdi="${v.job ? 'dispatch' : 'workshop'}">${v.job ? 'Sledovat na mapě' : 'Do dílny'}</button>
+            ${v.job ? `<button type="button" data-jet="${v.id}">Jet s ním</button>` : '<button type="button" data-jdi="workshop">Do dílny</button>'}
           </div>
         </div>
         <div class="vz-foto"><img src="${esc(obrazek(v))}" alt="${esc(v.model)}"></div>
@@ -47,6 +47,7 @@
   box.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.dataset.jet) return goWithCar(b.dataset.jet);
     if (b.dataset.jdi) return switchTab(b.dataset.jdi, document.querySelector(`.nav-btn[onclick*="'${b.dataset.jdi}'"]`));
     vybrany = vozy_id(b.dataset.vuz);
     kresli();

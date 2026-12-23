@@ -70,17 +70,18 @@ function showOnMap(kind, id) {
 function getMapFleet() {
     const now = getGameMinute(), out = [], add = (list, kind) => (list || []).forEach(v => {
         if (!v || (kind === 'truck' && !v.job && v.handlingUntil > now)) return;
-        const from = CITIES[v.loc] ? v.loc : kind === 'ship' ? 'Hamburk' : kind === 'truck' && v.base === 'usa' ? BRANCH_HOME : 'Praha', to = v.job && CITIES[v.job.dest] ? v.job.dest : null;
+        const from = CITIES[v.loc] ? v.loc : kind === 'ship' ? 'Hamburk' : kind === 'truck' ? getHomeCity(v) : 'Praha', to = v.job && CITIES[v.job.dest] ? v.job.dest : null;
         out.push({ key: kind + ':' + v.id, kind, id: String(v.id), type: v.type, model: v.model, trailer: kind === 'truck' && v.trailer ? String(v.trailer.n || ' ') : '', from, to, p: Math.max(0, Math.min(100, numOr(v.progress, 0))) / 100, broken: !!v.isBroken, vip: !!(v.job && v.job.isVIP), v });
     });
     add(state.vehicles, 'truck'); add(state.ships, 'ship'); add(state.planes, 'plane');
     return out;
 }
+const getTripMark = v => v.lastTrip ? v.lastTrip.to + v.lastTrip.at : ''; // podle toho se pozná nové doručení
 const hoursLeft = until => { const h = Math.max(1, Math.ceil((until - getGameMinute()) / 60)); return h + ' h'; };
 function getMapStatus(c) {
     const { v, kind } = c, now = getGameMinute();
     if (v.isBroken) return 'Stojí, má poruchu.';
-    if (!v.job) return v.handlingUntil > now ? `Vykládá a chystá se na další cestu, ještě ${hoursLeft(v.handlingUntil)}.` : `Stojí tady a čeká na zakázku.`;
+    if (!v.job) return v.handlingUntil > now ? `Vykládá a chystá se na další cestu, ještě ${hoursLeft(v.handlingUntil)}.` : c.from === 'Zájezd' ? 'Stojí na základně a čeká na zakázku.' : 'Stojí tady a čeká na zakázku.';
     if (v.awaitingUnload) return 'Kotví v přístavu a čeká, co s nákladem.';
     const pct = Math.floor(c.p * 100) + ' % cesty';
     if (kind === 'truck') {
@@ -130,16 +131,23 @@ function createMap3d(T, host) {
 
     // --- Vozy: mezi dvěma minutami hry se posouvají plynule ---
     function refresh() {
-        const now = performance.now(), seen = new Set(), groups = {}; cities = {};
+        const now = performance.now(), seen = new Set(), groups = {}; let again = false; cities = {};
         getMapFleet().forEach(n => {
             seen.add(n.key); let c = fleet.get(n.key); const trip = n.to ? n.from + '>' + n.to + '>' + (n.v.job.id || '') : n.from;
-            if (!c || c.trip !== trip) { const fresh = !c; c = c || { shown: 0 }; Object.assign(c, { trip, path: n.to ? mapRoutes.path(n.kind, n.from, n.to) : null, start: n.p, target: n.p, shown: n.p, at: now, took: 1 }); fleet.set(n.key, c); if (!fresh) dirty = true; }
-            else if (n.p !== c.target) { const far = Math.abs(n.p - c.shown) > 0.2; c.took = far ? 1 : Math.min(3500, Math.max(300, now - c.at)); c.start = far ? n.p : c.shown; c.target = n.p; c.at = now; }
+            // Vůz, na který se hráč dívá, dojede až do cíle a chvíli tam počká. Teprve pak ho mapa ukáže tam, kde ho má hra.
+            if (c && !c.end && c.path && c.trip !== trip && pick === c && getTripMark(n.v) !== c.mark && n.v.lastTrip && n.v.lastTrip.to === c.to) { const took = calm ? 1 : Math.max(600, (1 - c.shown) * 3000); Object.assign(c, { end: { ...n.v.lastTrip, until: now + took + 5000 }, start: c.shown, target: 1, p: 1, at: now, took }); }
+            if (c && c.end) {
+                if (pick === c && (!n.to || now < c.end.until)) { c.v = n.v; c.end.next = n.to; c.ahead = null; const x = cities[c.to] = cities[c.to] || { here: [], coming: [] }; x.here.push(c); return; }
+                c.end = null; c.trip = ''; c.shown = 0; c.onward = pick === c && !!n.to;
+            }
+            if (!c || c.trip !== trip) { const fresh = !c, p = c && c.onward ? 0 : n.p; c = c || { shown: 0 }; Object.assign(c, { trip, mark: getTripMark(n.v), path: n.to ? mapRoutes.path(n.kind, n.from, n.to) : null, start: p, target: n.p, shown: p, at: now, took: c.onward ? 2500 : 1, onward: false }); fleet.set(n.key, c); if (!fresh) dirty = true; if (pick === c) again = true; }
+            else if (n.p !== c.target) { const far = Math.abs(n.p - c.shown) > 0.2; c.took = far ? pick === c ? 2500 : 1 : Math.min(3500, Math.max(300, now - c.at)); c.start = far && pick !== c ? n.p : c.shown; c.target = n.p; c.at = now; }
             Object.assign(c, n);
             if (n.to) { const k = c.path.key; (groups[k] = groups[k] || []).push(c); (cities[n.to] = cities[n.to] || { here: [], coming: [] }).coming.push(c); }
             else (cities[n.from] = cities[n.from] || { here: [], coming: [] }).here.push(c);
         });
         fleet.forEach((c, k) => { if (!seen.has(k)) { fleet.delete(k); dirty = true; if (pick && pick.key === k) choose(null); } });
+        if (again) { cardKeys = ''; if (follow && !homeOf(pick)) follow = false; route(); }
         // Víc vozů na stejné cestě jede za sebou, ne v sobě
         Object.values(groups).forEach(g => { g.sort((a, b) => b.p - a.p); g.forEach((c, i) => { c.rank = i; c.ahead = g[i - 1]; }); });
         Object.values(cities).forEach(x => ['truck', 'ship', 'plane'].forEach(kind => x.here.filter(c => c.kind === kind).forEach((c, i) => { c.slot = i; })));
@@ -218,7 +226,7 @@ function createMap3d(T, host) {
             taken.push(R); show.add(id); t.at = R; t.e.style.transform = `translate(${x}px,${y}px)`;
         };
         special.forEach(([c, text, cls]) => put(c.key, text, cls, carAt(c), 14));
-        const rank = n => (n === 'Zájezd' ? 20 : 0) + (marks.stars.has(n) ? 10 : 0) + getMapTown(n)[0];
+        const rank = n => (pick && pick.key && pick.to === n ? 40 : 0) + (n === 'Zájezd' ? 20 : 0) + (marks.stars.has(n) ? 10 : 0) + getMapTown(n)[0];
         table().names.slice().sort((a, b) => rank(b) - rank(a)).forEach(n => put('city:' + n, n === 'Zájezd' ? 'Zájezd · základna' : (marks.stars.has(n) ? '★ ' : '') + n, n === 'Zájezd' ? 'home' : marks.stars.has(n) ? 'vip' : '', screen(table().spotOf(n)), 4));
         labels.forEach((t, id) => { const on = show.has(id); t.on = on; t.e.style.visibility = on ? 'visible' : 'hidden'; });
     }
@@ -235,13 +243,23 @@ function createMap3d(T, host) {
         if (pick && pick.key) { const at = homeOf(pick); if (at && at !== name) goTable(at); if (follow && !at) follow = false; if (follow) near(); }
         route(); card();
     }
+    // Právě projel bránou: obraz začne u základny a vůz od ní plynule dojede tam, kde ho má hra
+    function depart() {
+        const c = pick; if (!c || !c.path || c.end || calm) return;
+        Object.assign(c, { start: 0, shown: 0, at: performance.now(), took: 4000 }); move(c.at);
+        const o = c.on && table().cars.get(c.key); if (o) Object.assign(look[name], { x: o.g.position.x, z: o.g.position.z, zoom: 5.5 });
+        dirty = true;
+    }
     function near() { goal[name].zoom = Math.max(goal[name].zoom, name === 'sea' ? 2.6 : 3.6); }
     function card() {
         host.classList.toggle('has-card', !!pick); cardBox.hidden = !pick; if (!pick) return;
+        if (pick.key && pick.end) return endCard(pick);
         if (pick.key) {
-            const c = pick, trip = c.to ? `${c.from} → ${c.to}` : c.from, place = c.path && !homeOf(c), rows = [c.model, `${getMapCrew(c)} · ${trip}`, c.v.job ? 'Náklad: ' + (c.v.job.cargo || 'zboží') : '', getMapStatus(c) + (place ? ' Zrovna je mimo stoly.' : '')], now = rows.join('|') + follow + Math.floor(c.p * 100) + name; if (now === cardKeys) return; cardKeys = now;
+            const c = pick, trip = c.to ? `${c.from} → ${c.to}` : c.from, place = c.path && !homeOf(c), rows = [c.model, `${getMapCrew(c)} · ${trip}`, c.v.job ? 'Náklad: ' + (c.v.job.cargo || 'zboží') : '', getMapStatus(c) + (place ? ' Zrovna je mimo stoly.' : '')], away = c.kind === 'truck' && canSeeDeparture(c.v), now = rows.join('|') + follow + away + Math.floor(c.p * 100) + name; if (now === cardKeys) return; cardKeys = now;
             const bar = el('div', '', 'm3-bar'), keys = el('div', '', 'm3-keys'); bar.append(el('i')); bar.firstChild.style.width = c.p * 100 + '%';
             if (!place) { const ride = button(c.path ? c.kind === 'truck' ? 'Jet s ním' : c.kind === 'ship' ? 'Plout s ní' : 'Letět s ním' : 'Přiblížit', () => { follow = !follow; if (follow) near(); cardKeys = ''; card(); }, 'big'); ride.setAttribute('aria-pressed', follow); keys.append(ride); }
+            if (follow && c.path && !c.v.isBroken && !c.v.awaitingUnload) keys.append(button('O hodinu dál', () => { skipTime(1); refresh(); }));
+            if (away) keys.append(button('Odjezd ze základny', () => goWithCar(c.id)));
             if (c.v.isBroken) keys.append(button(`Odtáhnout do dílny (${getTowPrice().toLocaleString('cs-CZ')} Kč)`, () => { towToZajezd(c.v.id); refresh(); }));
             if (c.v.awaitingUnload) keys.append(button('Rozhodnout o nákladu', () => showShipUnloadModal(c.v.id)));
             if (!c.v.job && !c.v.isBroken) keys.append(button('Najít zakázku', () => { setMapBig(false); openTab('auction'); }));
@@ -259,6 +277,15 @@ function createMap3d(T, host) {
         offers.forEach(o => keys.append(button(`${String(o.cargo || 'Zakázka').replace('⭐ VIP ', '★ VIP ')} · ${numOr(o.pay, 0).toLocaleString('cs-CZ')} Kč`, () => takeJobModal(o.id), o.isVIP ? 'offer vip' : 'offer')));
         if (n === 'Zájezd') keys.append(button('Na základnu', () => { setMapBig(false); openTab('tower'); }, 'big'), button('Do dílny', () => { setMapBig(false); openTab('workshop'); }));
         cardBox.replaceChildren(shut(), el('b', n === 'Zájezd' ? 'Zájezd · základna JIRSTAN' : n), ...rows.map(t => el('p', t)), ...(offers.length ? [el('span', 'Zakázky, které sem vedou:')] : []), keys);
+    }
+
+    // Dojel do cíle: co přivezl, kolik dostal a co bude dál
+    function endCard(c) {
+        const { to, pay, cargo, next } = c.end, now = ['cíl', c.key, to, next].join('|'); if (now === cardKeys) return; cardKeys = now;
+        const keys = el('div', '', 'm3-keys'), land = c.kind === 'truck', home = land && !next && !isBranchVehicle(c.v);
+        if (home && isBaseMoving()) keys.append(button('Počkat na něj u brány', () => { const id = c.id; choose(null); waitAtGate(id); }, 'big'));
+        if (!next) keys.append(button('Najít zakázku', () => { setMapBig(false); openTab('auction'); }));
+        cardBox.replaceChildren(shut(), el('b', `Doručeno: ${to}`), el('p', `${c.model}${cargo ? ' · ' + cargo : ''}`), el('span', `+${numOr(pay, 0).toLocaleString('cs-CZ')} Kč`), el('p', next ? `Za chvilku jede rovnou dál do města ${next}.` : home ? 'Teď se vrací domů na základnu.' : 'Čeká na další zakázku.'), keys);
     }
 
     // --- Smyčka ---
@@ -323,5 +350,5 @@ function createMap3d(T, host) {
     places.onclick = e => { const b = e.target.closest('button'); if (b) { choose(null); goTable(b.dataset.t); refresh(); } };
 
     goTable('eu');
-    return { start, stop, refresh, draw, choose, goTable, hit, zoom, carAt, screen, fleet, tables, goal, look, labels, gl, snap() { for (const id in goal) Object.assign(look[id], goal[id]); dirty = true; }, get table() { return table(); }, get name() { return name; }, get pick() { return pick; }, get follow() { return follow; }, get running() { return !!raf; } };
+    return { start, stop, refresh, draw, choose, depart, goTable, hit, zoom, carAt, screen, fleet, tables, goal, look, labels, gl, snap() { for (const id in goal) Object.assign(look[id], goal[id]); dirty = true; }, get table() { return table(); }, get name() { return name; }, get pick() { return pick; }, get follow() { return follow; }, get running() { return !!raf; } };
 }

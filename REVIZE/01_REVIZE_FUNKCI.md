@@ -466,3 +466,27 @@ První měsíc aktivního hráče (automatický hráč, tři hry od každé verz
 | 30 | 3–4 vozy, 250–290 jízd | 5 vozů, 510–540 jízd |
 
 Návratnost strojů bez pomoci do začátku zůstala v původních mezích (dodávky kolem 20 dní, sólo 41, tahače 65).
+
+## 21. Cesta vozu: základna, brána a mapa ve `v66`
+
+Základna a mapa byly dva oddělené obrazy. Teď jsou to dvě části jedné jízdy:
+
+1. **Jet s ním.** Tlačítko je v hlášce o přijaté zakázce, na velké kartě vozu a na mapě. Vůz je vidět, jak na dvoře nakládá a jede k bráně.
+2. **Za bránou** se obraz sám přepne na mapu a kamera jede s vozem dál. Karta to u brány řekne předem. Na Vrátnici se obraz sám nepřepíná, cestu tam nabídne vrátný tlačítkem.
+3. **V cíli** vůz plynule dojede do města a karta ukáže, co přivezl a kolik dostal. S další zakázkou ve frontě jede rovnou dál.
+4. **Počkat na něj u brány.** Vůz přijede k bráně, zavolá na vrátnici a hráč mu může otevřít.
+
+Tlačítko „O hodinu dál“ na kartě posune herní čas, když se na vůz nechce čekat.
+
+**Co se srovnalo ve hře:**
+
+| Oblast | Dřív | Teď |
+|---|---|---|
+| Kde stojí volné auto | na základně, ale na mapě v posledním městě | na základně i na mapě v Zájezdu |
+| Odkud auto vyjíždí | na mapě z posledního města nebo z Prahy | ze Zájezdu, s další zakázkou z města vykládky |
+| Auta americké pobočky | zůstala v posledním městě | vracejí se do New Yorku |
+| Útok na ceny ve městě | mohl trefit i město, kde auto jen stálo | míří na města, kam auta jedou, na Zájezd nikdy |
+
+Vzdálenosti a odměny se nezměnily, zakázky se počítaly ze Zájezdu už dřív. Starší uložené hry se srovnají samy při načtení.
+
+**Bez 3D nebo s omezeným pohybem** se dvůr přeskočí a „Jet s ním“ otevře rovnou mapu.

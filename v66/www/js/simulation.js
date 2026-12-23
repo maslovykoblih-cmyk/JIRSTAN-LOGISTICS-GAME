@@ -746,12 +746,12 @@ function daily() {
             
             if (chosen === 'dumping') {
                 // Dumpingové ceny: vybereme město, kde má hráč aktuálně nejvíce aut, nebo náhodné město z CITIES
-                let citiesWithTrucks = state.vehicles.map(v => v.loc).filter(loc => CITIES[loc]);
+                let citiesWithTrucks = state.vehicles.map(v => v.job ? v.job.dest : v.loc).filter(loc => CITIES[loc] && loc !== 'Zájezd'); // domov se neútočí, to by zlevnilo úplně všechno
                 let target = 'Praha';
                 if (citiesWithTrucks.length > 0) {
                     target = citiesWithTrucks[Math.floor(Math.random() * citiesWithTrucks.length)];
                 } else {
-                    let keys = Object.keys(CITIES);
+                    let keys = Object.keys(CITIES).filter(k => k !== 'Zájezd');
                     target = keys[Math.floor(Math.random() * keys.length)];
                 }
                 state.jirstanPressure.daysLeft = 3;

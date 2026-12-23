@@ -105,10 +105,10 @@ function toggleGate() {
 const gateLive = { talk: [], busy: false, waiting: false, spot: 'gate', timer: 0, wave: 0, bark: 0, flat: null, said: {}, shop: false };
 
 // who: guard = vrátný, me = hráč, jinak jméno auta
-function gateSay(who, text) {
+function gateSay(who, text, act) { // act = tlačítko přímo v bublině: { text, run }
     if (!isGateTab()) return;
     const name = who === 'guard' ? getGate().guard : who === 'me' ? 'Ty' : who;
-    gateLive.talk = gateLive.talk.concat({ who: who === 'guard' || who === 'me' ? who : 'car', name, text }).slice(-3);
+    gateLive.talk = gateLive.talk.concat({ who: who === 'guard' || who === 'me' ? who : 'car', name, text, act }).slice(-3);
     if (who === 'guard') gateLive.wave = 2.6;
     renderGateTalk(); gateSpeak(who, text);
 }
@@ -233,7 +233,7 @@ function updateGateHud() {
 }
 function renderGateTalk() {
     const el = base3d.box && base3d.box.querySelector('.gate-talk'); if (!el) return;
-    el.replaceChildren(...gateLive.talk.map(m => { const p = document.createElement('p'), n = document.createElement('b'); p.className = m.who; n.textContent = m.name; p.append(n, m.text); return p; }));
+    el.replaceChildren(...gateLive.talk.map(m => { const p = document.createElement('p'), n = document.createElement('b'); p.className = m.who; n.textContent = m.name; p.append(n, m.text); if (m.act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = m.act.text; b.onclick = m.act.run; p.append(b); } return p; }));
 }
 
 // --- Plochá vrátnice pro zařízení bez 3D ---

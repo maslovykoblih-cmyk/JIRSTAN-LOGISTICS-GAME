@@ -68,7 +68,7 @@ function renderOverview() {
               ` : `
                 <div class="route-idle">
                   <span class="pulse-dot-green"></span>
-                  <span class="idle-text">Čeká v depu na zakázku (${v.loc || 'Praha'})</span>
+                  <span class="idle-text">Čeká v depu na zakázku (${v.loc || getHomeCity(v)})</span>
                 </div>
               `}
             </div>
@@ -486,12 +486,12 @@ const getEligibility = (vehicle, offer) => {
     if (offer.type === 'plane' && vehicle.type !== 'plane') return { eligible: false, reason: 'Tuto expresní zakázku může přepravit pouze letadlo.' };
 
     const destCity = findCity(offer.dest);
-    let startCity = findCity(vehicle.loc) || findCity('Praha') || { isOverseas: false, continent: 'Europe' };
+    let startCity = findCity(vehicle.loc) || findCity('Zájezd') || { isOverseas: false, continent: 'Europe' };
 
     // Automatická repatriace pozemního vozidla do Evropy, pokud má v datech omylem zámořské město
     if (vehicle.type !== 'ship' && vehicle.type !== 'plane' && startCity.isOverseas && vehicle.base !== 'usa') {
-        vehicle.loc = 'Praha';
-        startCity = findCity('Praha');
+        vehicle.loc = 'Zájezd';
+        startCity = findCity('Zájezd');
     }
 
     // 2. Geographic & Infrastructure Checks
@@ -862,8 +862,9 @@ function assignJobToVehicle(vid, offerId, type) {
     }
     
     if(!v.job) v.job = o; else v.queue.push(o);
-    addSeriesRides(v, o);
+    const now = v.job === o; addSeriesRides(v, o);
     state.offers = state.offers.filter(x=>x.id!==offerId);
+    if (now && type !== 'ship' && type !== 'plane') notify('ZAKÁZKA', `${v.model} nakládá a jede do města ${o.dest}.${getRideButton(v)}`, 'success');
     
     if (state.weather && state.weather !== 'sun') {
         const wObj = WEATHER_TYPES.find(x => x.id === state.weather);

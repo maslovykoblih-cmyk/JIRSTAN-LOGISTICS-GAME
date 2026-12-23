@@ -187,7 +187,7 @@ function fitBaseRoute(route, others, now, limit = 150) {
 function createTraffic3d(X) {
     const { T, scene, picks, meshes, drop, make2, sign, glowMat, pickGeo, pickMat, gate } = X;
     const cars = new Map(), slots = { long: [], short: [] }, geos = {}, known = new Set(), shown = new Map();
-    let road = 0, guests = 0, busy = false;
+    let road = 0, guests = 0, busy = false, awaited = '';
 
     // Dopravní světla u ramp a vozík, který k nim vozí palety
     const lamp = { free: new T.MeshBasicMaterial({ color: '#3ddc84' }), busy: new T.MeshBasicMaterial({ color: '#ff5c6c' }) }, lampGeo = new T.BoxGeometry(0.4, 0.4, 0.2);
@@ -263,8 +263,9 @@ function createTraffic3d(X) {
         m.yard.forEach(v => {
             const c = cars.get(v.id), sig = JSON.stringify(v);
             if (c) { if (c.sig !== sig && !c.route) { c.v = v; c.sig = sig; dress(c); busy = true; } return; }
-            add(v, jump || still || known.has(v.id) ? 'slot' : 'out');
+            add(v, v.id === awaited && !still ? 'out' : jump || still || known.has(v.id) ? 'slot' : 'out');
         });
+        awaited = '';
         if (jump && !still) m.fresh.forEach(v => { if (!cars.has(v.id) && shown.get(v.id) !== v.job) { const c = add(v, 'slot'); if (c) c.home = false; } });
         known.clear(); m.home.forEach(id => known.add(id));
         busy = true;
@@ -344,7 +345,15 @@ function createTraffic3d(X) {
         const c = { id: 'host' + ++guests, v: { trailer: '', ...v }, row: 'short', slot: -1, at: 'out', home: true, guest: true, tries: 0, retry: 0 };
         cars.set(c.id, c); dress(c); return true;
     }
-    return { apply, step, invite, cars, moving: () => others(), clock: () => road };
+    // Na tenhle vůz hráč čeká u brány, ať tedy přijede před jeho očima, i když už jinak stojí doma
+    function expect(id) {
+        const c = cars.get(id); if (!c) { awaited = id; return; }
+        if (c.at !== 'slot' || c.route || !c.home) return;
+        slots[c.row][c.slot] = null; c.slot = -1; c.at = 'out'; c.g.visible = false; c.tries = c.retry = 0; busy = true;
+    }
+    // Vůz s touhle zakázkou už bránou projel
+    const hasLeft = v => { const c = cars.get(String(v.id)); return (!c || c.at === 'out') && shown.get(String(v.id)) === getBaseJobKey(v); };
+    return { apply, step, invite, expect, hasLeft, cars, moving: () => others(), clock: () => road };
 }
 
 // Která zakázka to je, ať vůz jednu a tutéž neodjíždí dvakrát

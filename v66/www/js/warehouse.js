@@ -243,7 +243,7 @@ function dispatchCustomCommodity(explicitVid, explicitComm, explicitDest, explic
     v.newlyAssigned = true;
     
     if (typeof closeModal === 'function') closeModal();
-    notify("SKLAD", `${v.model} veze do ${dest} ${qty} ks (${label}).`, "success");
+    notify("SKLAD", `${v.model} veze do ${dest} ${qty} ks (${label}).${v.job === customJob ? getRideButton(v) : ''}`, "success");
     pushToTicker(`<b>SKLAD:</b> ${v.model} veze ${qty} ks (${label}) do ${dest}.`, "info");
     SysLog('SKLAD', `🚚 Vlastní expedice: ${v.model} veze ${qty} ks ${label} do ${dest}.`);
     

@@ -40,7 +40,7 @@ function getBaseYard() {
     const card = v => ({ id: String(v.id), type: v.type, model: v.model, row: v.type === 'semi' ? 'long' : 'short', trailer: v.trailer ? String(v.trailer.n || '') : '', broken: !!v.isBroken });
     const yard = [], n = { long: 0, short: 0 };
     home.forEach(v => { const c = card(v); if (n[c.row] < BASE_YARD_ROWS[c.row]) { n[c.row]++; yard.push(c); } });
-    const fresh = own.filter(v => v.job && !v.isBroken && numOr(v.progress, 0) < 3).slice(0, 3).map(v => ({ ...card(v), job: getBaseJobKey(v) }));
+    const fresh = own.filter(v => v.job && !v.isBroken && isJustStarted(v) && isStartingHome(v)).sort((a, b) => (String(b.id) === base3d.want) - (String(a.id) === base3d.want)).slice(0, 3).map(v => ({ ...card(v), job: getBaseJobKey(v) }));
     return { yard, parked: home.length, home: home.map(v => String(v.id)), fresh };
 }
 
@@ -767,23 +767,25 @@ function createBase3d(T, host) {
     function nextRide(step) { const all = [...cars.values()].filter(c => c.g.visible), i = all.indexOf(riding); if (all.length) ride(all[(i + step + all.length) % all.length].id); }
     // Vůz odjel tunelem: kamera se vrátí a karta řekne, kam jede
     function onGone(c) {
-        if (riding !== c) return;
-        const v = getBaseCar(c.id); endRide(); if (c.guest) return;
-        card.hidden = false; host.classList.add('gone'); card.querySelector('b').textContent = c.v.model; card.querySelector('.now').textContent = v && v.job ? `Je na cestě: ${v.job.dest}` : 'Odjelo'; card.querySelector('.more').textContent = '';
-        card.querySelector('[data-r=go]').textContent = 'Sledovat na mapě'; clearTimeout(goneTimer); goneTimer = setTimeout(() => { host.classList.remove('gone'); if (!riding) card.hidden = true; }, 9000);
+        const v = getBaseCar(c.id);
+        if (riding !== c) { if (v && v.job && !c.guest && view === 'gate') gateSay('guard', `${c.v.model} je na cestě do města ${v.job.dest}.`, { text: 'Jet s ním', run: () => followOnMap(c.id, true) }); return; }
+        endRide(); if (c.guest) return;
+        if (v && v.job && document.getElementById('modal-overlay').style.display !== 'flex') return followOnMap(c.id, true); // za bránou se jede dál po mapě
+        goneId = c.id; card.hidden = false; host.classList.add('gone'); card.querySelector('b').textContent = c.v.model; card.querySelector('.now').textContent = v && v.job ? `Je na cestě: ${v.job.dest}` : v && v.lastTrip ? `Už doručeno: ${v.lastTrip.to}` : 'Odjelo'; card.querySelector('.more').textContent = v && !v.job && v.lastTrip ? `+${numOr(v.lastTrip.pay, 0).toLocaleString('cs-CZ')} Kč · za chvilku je zpátky` : '';
+        card.querySelector('[data-r=go]').textContent = v && !v.job ? 'Najít zakázku' : 'Sledovat na mapě'; clearTimeout(goneTimer); goneTimer = setTimeout(() => { host.classList.remove('gone'); if (!riding) card.hidden = true; }, 9000);
     }
-    let goneTimer = 0;
+    let goneTimer = 0, goneId = '';
     const getBaseCar = id => (state.vehicles || []).find(v => String(v.id) === id);
     function fillCard() {
         const c = riding, v = getBaseCar(c.id), d = v && (state.drivers || []).find(x => String(x.id) === String(v.driverId)), put = (s, text) => { const e = card.querySelector(s); if (e.textContent !== text) e.textContent = text; };
         host.classList.remove('gone'); card.hidden = false; put('b', c.v.model);
-        put('.now', c.phase || (c.v.broken ? 'Má poruchu, čeká na dílnu' : 'Stojí na dvoře') + '');
+        put('.now', (c.phase || (c.v.broken ? 'Má poruchu, čeká na dílnu' : 'Stojí na dvoře')) + (v && v.job && /brán|cestu/.test(c.phase) ? ' · pak pokračuje na mapě' : ''));
         put('.more', !v ? 'Přijeli na návštěvu' : v.job ? `${d ? d.name + ' · ' : ''}${v.job.cargo || 'Náklad'} → ${v.job.dest}` : `${d ? d.name : 'Bez řidiče'} · palivo ${Math.round(numOr(v.fuel, 100))} % · technický stav ${Math.round(100 - numOr(v.wear, 0))} %`);
         put('[data-r=cab]', inCab ? 'Zvenku' : 'Z kabiny'); put('[data-r=go]', !v ? '' : v.job ? 'Na mapu' : c.v.broken ? 'Do dílny' : 'Najít zakázku'); card.querySelector('[data-r=go]').hidden = !v;
     }
     card.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return; const r = b.dataset.r;
-        if (r === 'go') { const v = riding && getBaseCar(riding.id); return openTab(!v || v.job ? 'dispatch' : riding.v.broken ? 'workshop' : 'auction'); }
+        if (r === 'go') { const id = riding ? riding.id : goneId, v = getBaseCar(id); if (v && v.job) return followOnMap(id); return openTab(!v || v.job ? 'dispatch' : riding && riding.v.broken ? 'workshop' : 'auction'); }
         if (r === 'end') { host.classList.remove('gone'); return riding ? endRide() : void (card.hidden = true); }
         if (r === 'cab') { inCab = !inCab; cabTurn = riding.pose.a; peek.a = peek.e = 0; fillCard(); setLens(); dirty = true; return; }
         nextRide(r === 'next' ? 1 : -1);
@@ -983,5 +985,6 @@ function createBase3d(T, host) {
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf && canvas.offsetParent) start(); });
     new ResizeObserver(() => { if (canvas.offsetParent) { resize(); if (calm) draw(0); } }).observe(host);
     setView('base'); Object.assign(look, goal);
-    return { start, stop, setView, refresh, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
+    const expect = id => { traffic.expect(id); modelText = ''; refresh(); };
+    return { start, stop, setView, refresh, expect, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
 }

@@ -150,7 +150,7 @@ function manualRefresh() {
 }
 
 function skipTime(hours) {
-    notify("SYSTÉM", `Simulace zrychlena o ${hours} hodin.`, "info");
+    notify("SYSTÉM", `Simulace zrychlena o ${hours === 1 ? 'hodinu' : hours + ' hodin'}.`, "info");
     for(let i=0; i<hours*60; i++) tick();
 }
 
@@ -174,7 +174,7 @@ function notify(title, msg, type = 'info') {
             toast.style.animation = 'slideInRight 0.4s reverse forwards'; 
             setTimeout(() => toast.remove(), 400); 
         }
-    }, 4000);
+    }, toast.querySelector('button') ? 9000 : 4000); // hláška s tlačítkem počká déle
 }
 
 // ==========================================
@@ -482,7 +482,7 @@ function runWorldSimulation(days = 30, options = {}) {
                         type: carChoice.cat,
                         model: carChoice.model,
                         driverId: null,
-                        loc: 'Praha',
+                        loc: 'Zájezd',
                         job: null,
                         queue: [],
                         progress: 0,

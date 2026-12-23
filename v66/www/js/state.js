@@ -279,7 +279,8 @@ function loadGame(slot) {
         if (v.wear === undefined) v.wear = 0;
         if (v.isBroken === undefined) v.isBroken = false;
         if (v.progress === undefined || isNaN(v.progress)) v.progress = 0;
-        if (!v.loc || (typeof CITIES !== 'undefined' && CITIES[v.loc] && CITIES[v.loc].isOverseas && v.base !== 'usa')) v.loc = 'Praha';
+        if (!v.loc || (typeof CITIES !== 'undefined' && CITIES[v.loc] && CITIES[v.loc].isOverseas && v.base !== 'usa')) v.loc = 'Zájezd';
+        if (!v.job && v.base !== 'usa') v.loc = 'Zájezd'; // auto bez zakázky stojí doma na dvoře, starší hry ho nechávaly ve městě
         if (v.job && (!v.job.dest || isNaN(v.job.pay))) {
             if (!v.job.dest) v.job.dest = 'Brno';
             if (isNaN(v.job.pay)) v.job.pay = 10000;

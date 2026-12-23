@@ -170,3 +170,10 @@
   body #tab-tower .b3-buildings { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; gap:10px; }
   body #tab-tower .b3-buildings .hq-building { padding:12px; }
 }
+
+/* Cesta vozu: tlačítko v bublině vrátného a v hlášce o přijaté zakázce */
+.gate-talk button { display:block; min-height:44px; margin-top:8px; padding:0 18px; border:0; border-radius:99px; background:var(--accent); color:var(--accent-ink); font-size:14px; font-weight:600; cursor:pointer; pointer-events:auto; }
+.toast .toast-ride { display:block; width:auto; min-height:44px; margin-top:10px; }
+/* Když je otevřená karta vozu, hlášky se ukazují nahoře, ať nezakryjí její tlačítka */
+body.shell:has(.tab-pane.active .b3-ride:not([hidden])) #toast-box { top:10px; bottom:auto; }
+@media (max-width:768px) { body.shell:has(.tab-pane.active .m3-card:not([hidden])) #toast-box { top:10px; bottom:auto; } }

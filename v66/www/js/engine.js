@@ -452,6 +452,7 @@ function completeJob(v, type) {
     state.stats.deliveries++;
     state.stats.distance += v.job.dist || 0;
     v.loc = v.job.dest; 
+    v.lastTrip = { to: v.job.dest, pay, cargo: v.job.cargo || '', at: getGameMinute() }; // co a za kolik dovezl naposledy (karta na mapě)
     if (type === 'truck') refuelAtStation(v);
 
     // Telemetrie divize
@@ -502,6 +503,7 @@ function completeJob(v, type) {
     } else {
         v.job = null;
         v.progress = 0;
+        if (type === 'truck') v.loc = getHomeCity(v); // bez další zakázky se vrací na základnu
     }
 }
 

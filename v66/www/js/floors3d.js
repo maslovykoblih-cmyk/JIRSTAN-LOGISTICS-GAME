@@ -146,7 +146,7 @@ const ROOM_SCREENS = {
         }
         if (roomMap.bg) c.drawImage(roomMap.bg, 0, 0, w, h); else { c.fillStyle = '#0b1536'; c.fillRect(0, 0, w, h); }
         if (!window.JIRSTAN_MAPA && !roomMap.asked) { roomMap.asked = true; const s = document.createElement('script'); s.src = 'lib/mapa.js'; document.head.appendChild(s); }
-        const home = findCity('Praha'), all = roomOnRoad();
+        const home = findCity('Zájezd'), all = roomOnRoad();
         all.forEach(v => {
             const a = findCity(v.loc) || home, b = findCity(v.job.dest) || home, p = Math.max(0, Math.min(1, numOr(v.progress, 0) / 100)), A = at(a.lat, a.lng), B = at(b.lat, b.lng);
             c.strokeStyle = '#ffab4a99'; c.lineWidth = 3; c.setLineDash([9, 7]); c.beginPath(); c.moveTo(...A); c.lineTo(...B); c.stroke(); c.setLineDash([]);

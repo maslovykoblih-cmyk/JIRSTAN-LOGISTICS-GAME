@@ -343,7 +343,7 @@ function getBranchCapacity() { return getBranchLevel() * BRANCH_TRUCKS; }
 function isBranchVehicle(v) { return (v.moveTo || v.base) === 'usa'; }
 function getBranchFleet() { return (state.vehicles || []).filter(isBranchVehicle); }
 function getHomeFleetCount() { return (state.vehicles || []).length - getBranchFleet().length; }
-function getHomeCity(v) { return v.base === 'usa' ? BRANCH_HOME : 'Praha'; }
+function getHomeCity(v) { return v.base === 'usa' ? BRANCH_HOME : 'Zájezd'; }
 function getOverseasCapacity(type) {
     return numOr(type === 'ship' ? state.hq.port_hub : state.hq.airport_hangar, 0) + getBranchLevel() * BRANCH_OVERSEAS + numOr(state.rivalDocks && state.rivalDocks[type], 0);
 }
