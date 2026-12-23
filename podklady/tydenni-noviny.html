@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maketa: týdenní noviny</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100dvh;background:#140f2a;padding:clamp(10px,3vw,32px);font-family:Georgia,'Times New Roman',serif;color:#201c14}
+.list{max-width:900px;margin:auto;background:#f3ecdc;border-radius:6px;padding:clamp(16px,4vw,40px);box-shadow:0 30px 70px #000a;animation:hod .7s ease-out}
+@keyframes hod{from{transform:rotate(-200deg) scale(.1);opacity:0}}
+header{text-align:center;border-bottom:4px double #201c14;padding-bottom:10px}
+header h1{font-size:clamp(34px,8vw,68px);letter-spacing:-1px}
+header p{display:flex;justify-content:space-between;gap:8px;font-size:12px;text-transform:uppercase;border-top:1px solid #201c14;padding-top:6px;margin-top:6px}
+h2{font-size:clamp(26px,5vw,44px);line-height:1.05;margin:18px 0 10px}
+h3{font-size:19px;line-height:1.2;margin-bottom:6px}
+p{font-size:15px;line-height:1.55}
+figure img{width:min(100%,620px);margin:auto;display:block;aspect-ratio:16/10;object-fit:cover;filter:sepia(.25) contrast(1.05)}
+figure figcaption{text-align:center}
+figcaption{font-size:12px;font-style:italic;padding:5px 0;border-bottom:1px solid #201c1455}
+.sloupce{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;border-top:2px solid #201c14}
+.sloupce section{padding:14px}.sloupce section+section{border-left:1px solid #201c1455}
+.hrdina{display:flex;gap:10px;align-items:center;margin-bottom:8px}.hrdina img{width:64px;height:64px;border-radius:50%}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 0;border-bottom:1px dotted #201c1477}td+td{text-align:right;font-weight:700}
+.plus{color:#1d6b2a}.minus{color:#a1201c}
+.inzerat{border:2px dashed #201c14;padding:10px;text-align:center;margin-top:12px;font-size:14px}
+button{display:block;margin:20px auto 0;font:700 15px system-ui,sans-serif;cursor:pointer;border:0;border-radius:99px;padding:13px 30px;background:linear-gradient(135deg,#ffc085,#ff9a52);color:#2a1606}
+@media(max-width:640px){.sloupce{grid-template-columns:1fr}.sloupce section+section{border-left:0;border-top:1px solid #201c1455}header p span:nth-child(2){display:none}}
+@media(prefers-reduced-motion:reduce){.list{animation:none}}
+</style></head><body>
+<article class="list">
+  <header><h1>Jirstanský kurýr</h1><p><span>Týden 3</span><span>Noviny vaší firmy</span><span>Cena 0 Kč</span></p></header>
+  <h2>Rekordní týden: firma poprvé vydělala přes půl milionu</h2>
+  <figure><img src="../v66/www/semi_volvo460.jpg" alt="Červený tahač Volvo"><figcaption>Volvo FH 460 najelo za týden nejvíc kilometrů z celé flotily.</figcaption></figure>
+  <p style="margin-top:12px">Dispečink hlásí 27 dokončených zakázek a jen dvě zpoždění. „Takový týden jsme tu ještě neměli,“ nechal se slyšet vrátný, zatímco počtvrté za ráno otevíral bránu.</p>
+  <div class="sloupce">
+    <section><div class="hrdina"><img src="portrety/ridic_1.jpg" alt=""><h3>Řidič týdne: Josef Vrána</h3></div><p>Devět jízd, nula pokut a spotřeba, o které si ostatní nechají jen zdát.</p></section>
+    <section><h3>Týden v číslech</h3><table><tr><td>Tržby</td><td class="plus">+512 000 Kč</td></tr><tr><td>Nafta</td><td class="minus">−138 000 Kč</td></tr><tr><td>Mzdy</td><td class="minus">−96 000 Kč</td></tr><tr><td>Pokuty</td><td class="minus">−12 000 Kč</td></tr><tr><td>Zisk</td><td class="plus">+266 000 Kč</td></tr><tr><td>Reputace</td><td class="plus">+4 %</td></tr></table></section>
+    <section><h3>Černá kronika</h3><p>Kuba Sýkora se na Rozvadově pokusil okecat kontrolu. Nepovedlo se. Kolegové mu do kabiny nalepili budík.</p><div class="inzerat"><b>PRODÁM</b><br>termosku, málo používaná. Zn.: v noci nevolat. M. K.</div></section>
+  </div>
+  <button onclick="this.textContent='Hezký další týden!'">Zavřít noviny</button>
+</article>
+</body></html>
