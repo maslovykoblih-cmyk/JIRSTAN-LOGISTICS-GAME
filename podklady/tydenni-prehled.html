@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maketa: týdenní přehled</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,sans-serif}
+body{min-height:100dvh;background:radial-gradient(900px 600px at 80% 0,#3a2450,#140f2a 70%) #140f2a;color:#f4f6fb;padding:clamp(10px,3vw,32px)}
+main{max-width:900px;margin:auto;display:grid;gap:14px}
+.sklo{background:#ffffff10;border:1px solid #ffffff1f;border-radius:22px;padding:18px}
+.titulka{position:relative;border-radius:26px;overflow:hidden}
+.titulka img{width:100%;display:block;aspect-ratio:16/10;object-fit:cover}
+.titulka div{position:absolute;inset:auto 0 0;padding:60px 22px 20px;background:linear-gradient(#140f2a00,#140f2af2 70%)}
+.stitek{display:inline-block;background:#ff9a52;color:#2a1606;font-weight:700;font-size:12px;border-radius:99px;padding:5px 14px;margin-bottom:8px}
+h1{font-size:clamp(21px,4.4vw,36px);line-height:1.12}h2{font-size:16px;margin-bottom:10px}
+p{color:#c9c4e4;font-size:14px;line-height:1.55}
+.cisla{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cisla div{padding:14px}.cisla small{display:block;color:#b9b4d6;font-size:12px}.cisla b{font-size:clamp(18px,3vw,26px);color:var(--c)}
+.dole{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kdo{display:flex;gap:14px;align-items:center}.kdo img{width:62px;height:62px;border-radius:50%;border:3px solid var(--c);flex:none}
+button{font-weight:700;font-size:15px;justify-self:center;cursor:pointer;border:0;border-radius:99px;padding:13px 32px;background:linear-gradient(135deg,#ffc085,#ff9a52);color:#2a1606}
+@media(max-width:640px){.cisla{grid-template-columns:1fr 1fr}.dole{grid-template-columns:1fr}.titulka img{aspect-ratio:4/3;object-position:35% 50%}.titulka div{position:static;background:#221a40;padding:16px}}
+</style></head><body>
+<main>
+  <article class="titulka sklo" style="padding:0">
+    <img src="ridic-tydne.jpg" alt="Řidič Josef u červeného tahače Volvo">
+    <div><span class="stitek">Týden 3 · Řidič týdne: Josef Vrána</span><h1>Rekordní týden: poprvé přes půl milionu</h1></div>
+  </article>
+  <section class="cisla">
+    <div class="sklo" style="--c:#8be07a"><small>Tržby</small><b>512 000 Kč</b></div>
+    <div class="sklo" style="--c:#8be07a"><small>Zisk</small><b>+266 000 Kč</b></div>
+    <div class="sklo" style="--c:#5fe0c8"><small>Zakázky</small><b>27</b></div>
+    <div class="sklo" style="--c:#ffd66b"><small>Reputace</small><b>+4 %</b></div>
+  </section>
+  <section class="dole">
+    <div class="sklo kdo" style="--c:#ff9a52"><img src="portrety/ridic_1.jpg" alt=""><div><h2>Josef Vrána</h2><p>Devět jízd, nula pokut a spotřeba, o které si ostatní nechají jen zdát.</p></div></div>
+    <div class="sklo kdo" style="--c:#5fa8ff"><img src="portrety/ridic_2.jpg" alt=""><div><h2>Přešlap týdne</h2><p>Kuba se na Rozvadově pokusil okecat kontrolu. Stálo to 12 000 Kč.</p></div></div>
+  </section>
+  <button>Pokračovat</button>
+</main>
+</body></html>
