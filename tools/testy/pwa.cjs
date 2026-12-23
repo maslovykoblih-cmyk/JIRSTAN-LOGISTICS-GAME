@@ -42,7 +42,7 @@ test('ikony a snímky v manifestu existují a mají uvedené rozměry', async x 
   return r.every(v => v === true) || JSON.stringify(r);
 });
 test('při startu se nic nestahuje z cizích adres', async x => { const p = await otevri(x); await cekej(1500); const cizi = x.cizi.filter(u => !/arcgisonline|cartocdn/.test(u)); return !cizi.length || cizi.join(' '); });
-test('po stažení běží celá hra bez internetu, všech 23 záložek i s obrázky', async x => {
+test('po stažení běží celá hra bez internetu, všech 24 záložek i s obrázky', async x => {
   const p = await otevri(x); await stazeno(p); const den = await p.evaluate(() => { state.day = 7; state.money = 123456789; saveGame(); return state.day; });
   x.s.vypnuto = true; await p.goto(x.s.url); await p.waitForFunction(() => window.gameInterval); await ticho(p);
   const r = await p.evaluate(async () => {
@@ -52,7 +52,7 @@ test('po stažení běží celá hra bez internetu, všech 23 záložek i s obr�
     await Promise.all([...document.images].filter(i => i.getAttribute('src')).map(i => { i.loading = 'eager'; return i.decode().catch(() => vadne.push(i.getAttribute('src').slice(0, 60))); }));
     return { zal: zal.length, vadne, den: state.day, penize: state.money, pisma: f.every(Boolean) && f.length, svg: [...document.images].filter(i => i.src.startsWith('data:image/svg')).length };
   });
-  return r.zal === 23 && !r.vadne.length && r.den === den && r.penize >= 100000000 && r.pisma && !r.svg || JSON.stringify(r);
+  return r.zal === 24 && !r.vadne.length && r.den === den && r.penize >= 100000000 && r.pisma && !r.svg || JSON.stringify(r);
 }, { nechat: /Failed to load resource|ERR_/ });
 test('bez internetu se ukáže kreslená mapa s pevninou i mořem', async x => {
   const p = await otevri(x); await stazeno(p); x.s.vypnuto = true; await p.goto(x.s.url); await p.waitForFunction(() => window.gameInterval); await p.evaluate(() => switchTab('dispatch'));

@@ -320,11 +320,15 @@ Záložka Jirstan Tower má nahoře 3D model celé základny. Kód je v `v66/www
 
 - Věž má 9 pater. Hotové svítí, rozestavěné má jeřáb a lešení, vynechané pod vyšším patrem je hrubá stavba a zbytek je jen obrys.
 - Kolem stojí garáž, dílna, nádrž s ukazatelem nafty, myčka, velkosklad, hromada štěrku, serverovna, relax zóna, logistické centrum, přístav s loděmi, hangár s letadly a autobusový terminál. Co hráč nemá, je prázdný pozemek s plusem.
-- Na dvoře parkují vozy, které zrovna nejedou, nejvýš 27. Když vůz dostane zakázku, vyjede branou.
+- Na dvoře parkují vozy, které zrovna nejedou, nejvýš 26. Vůz se zakázkou vyjede z místa, zacouvá k rampě (cisterna jede k nádržím, sklopka ke štěrku), naloží, u brány počká na otevření a odjede přes most do tunelu. Po návratu zase zaparkuje.
+- Klepnutí na auto spustí jízdu s ním: kamera jede za vozem nebo z kabiny, karta ukáže stav, řidiče, náklad a cíl. Šipky přepínají na další vůz.
 - Den, noc, déšť a sníh jsou stejné jako ve hře.
 - Tah otáčí, dva prsty nebo pravé tlačítko posouvají, `+` a `−` přibližují. Klepnutí na patro nebo budovu otevře její okno.
-- Tlačítko 2D zapne plochou verzi. Když se 3D trhá nebo ho telefon neumí, přepne se samo. Volba hráče se pamatuje.
+- Přepínač 2D/3D je nahoře vpravo v obou režimech. Když se 3D trhá nebo ho telefon neumí, přepne se samo. Volba hráče se pamatuje.
 - Kreslí se jen, když je základna na obrazovce, nejvýš 30 snímků za vteřinu.
+- Kdo má v zařízení omezené animace, vidí auta stát a jedním tlačítkem si pohyb zapne.
+
+Trasy počítá `v66/www/js/traffic3d.js` dopředu a před výjezdem zkontroluje, že se vozy nikde nepotkají. Když není volno, vůz počká. Test projde všechny trasy a hlídá budovy, sloupky, sousední vozy i zlomení návěsu.
 
 **Nalezená chyba: 7 budov sídla nešlo koupit.** Seznam budov ležel na záložce Sídlo, která se přesměrovala na věž. Kancelář, dílna, logistické centrum, relax zóna, přístav, hangár a autobusový terminál tak neměly žádné dostupné tlačítko, a to ani v původní `v65`. Hráč si proto nemohl postavit přístav, hangár ani terminál. Teď je seznam přímo pod 3D modelem a nabídky lodí, letadel a autobusů na stavbu odkazují.
 
@@ -332,11 +336,26 @@ Záložka Jirstan Tower má nahoře 3D model celé základny. Kód je v `v66/www
 
 Knihovna three.js 0.160.1 (licence MIT) je uložená v `v66/www/lib/`, takže 3D funguje i bez internetu. Načte se až při otevření záložky.
 
-## 15. Instalovatelná aplikace (PWA) ve `v66`
+## 15. Vrátnice ve `v66`
+
+Vlastní záložka pod Základnou, kód je v `v66/www/js/gate.js`. Je to klidná část hry: nic se tu nedá prohrát, pokazit ani zmeškat.
+
+- Brána se otevírá a zavírá klepnutím nebo tlačítkem. Na projíždějící auto se nikdy nezavře.
+- Auta u brány zavolají na vrátnici a vrátný jim otevře. Hráč si může nastavit, že otevírá sám, a auto pak počká, jak dlouho bude potřeba. Mimo záložku Vrátnice otevírá vždycky vrátný, aby provoz nestál.
+- Vrátnému jde zavolat a zeptat se třeba, kdo přijede nebo kolik aut je doma. Odpovídá podle skutečného stavu hry.
+- Pozvat jde kamion, dodávku, autobus, hasiče a popeláře. Přijedou jen na návštěvu, na peníze nemají vliv.
+- Devět vylepšení za 6 000 až 60 000 Kč: květiny, vlajky, světýlka, závora, maják, houkačka, hlídací pes, kamera a větší vrátnice. Jsou jen pro radost, výdělek nemění.
+- Zdarma se mění barva brány, nápis a jméno vrátného.
+- Zvuky jsou tiché a nic nebliká. Hlas používá češtinu ze zařízení, a když tam není, zůstane text. Obojí jde vypnout.
+- Bez 3D se ukáže kreslená brána se stejným ovládáním.
+
+Stav je v `state.gate`. Starým uloženým hrám se doplní sám.
+
+## 16. Instalovatelná aplikace (PWA) ve `v66`
 
 Jedna verze pro telefon i počítač. Otevře se z webu, jde dát na plochu a po prvním stažení běží bez internetu.
 
-- **Bez internetu:** `v66/www/sw.js` drží v zařízení celou hru, 59 souborů základu (3,2 MB) a 76 obrázků (4,5 MB). Knihovny, písma i grafy jsou teď uložené ve hře.
+- **Bez internetu:** `v66/www/sw.js` drží v zařízení celou hru, 61 souborů základu (3,2 MB) a 76 obrázků (4,5 MB). Knihovny, písma i grafy jsou teď uložené ve hře.
 - **Obrázky** měly 20,4 MB, po zmenšení na nejvýš 1100 bodů mají 4,5 MB. Jména souborů zůstala, protože jsou zapsaná i v uložených hrách. Originály jsou ve `v65/`.
 - **Kreslená mapa** je třetí podklad vedle satelitního a tmavého. Když internet nejde, hra na ni přepne sama a po připojení se vrátí. Volba hráče se pamatuje.
 - **Nová verze:** hráč uvidí lištu „Je tu nová verze hry“. Po klepnutí se hra uloží, stáhnou se jen změněné soubory a hraje se dál. Napůl nahraná verze se nenainstaluje.

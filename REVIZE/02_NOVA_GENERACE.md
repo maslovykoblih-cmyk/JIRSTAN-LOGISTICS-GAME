@@ -65,10 +65,17 @@ Původní návrh: tmavě modrá a zlatá podle loga JS, velké fotky vozů a bud
 - Věž ukazuje každé postavené patro, rozestavěné má jeřáb a lešení. Klepnutím na patro se otevře jeho okno.
 - Pod ní stojí základna: garáž, dílna, nádrž, myčka a sklad podle toho, co máš koupené. Vozy, které zrovna nejedou, parkují na dvoře.
 - Otáčí se prstem nebo myší, v noci svítí okna.
+- Auta opravdu jezdí: k rampě, naložit a branou ven. Klepnutím na auto jede kamera s ním, i z kabiny.
+- Vrátnice je vlastní záložka s bránou, vrátným, voláním, návštěvami a vylepšením (kapitola 15).
 - Tvary se skládají přímo ve hře, takže nejsou potřeba žádné další obrázky. Na slabém telefonu se zapne jednodušší plochá verze.
 
+Další kroky 3D světa:
+1. **Patra věže jako domeček.** Klepnutí na patro ho otevře zepředu: lidé u stolů, dispečink s obrazovkami, řidiči na trenažéru. Čím lepší patro, tím víc života. Kamera přijede k patru stejně, jako teď jede k bráně.
+2. Život v ostatních budovách: jeřáb v přístavu překládá kontejnery, letadla vzlétají, v dílně se opravuje.
+3. Stavění přímo klepnutím na prázdný pozemek.
+
 ### Krok 6: instalovatelná aplikace (PWA) (hotovo ve `v66`)
-Jedna verze pro telefon i počítač, instaluje se z webu a běží i bez internetu. APK se z ní dá dál sestavit. Podrobnosti jsou v kapitole 15 v [01_REVIZE_FUNKCI.md](01_REVIZE_FUNKCI.md).
+Jedna verze pro telefon i počítač, instaluje se z webu a běží i bez internetu. APK se z ní dá dál sestavit. Podrobnosti jsou v kapitole 16 v [01_REVIZE_FUNKCI.md](01_REVIZE_FUNKCI.md).
 
 | Co | Jak to je teď |
 |---|---|

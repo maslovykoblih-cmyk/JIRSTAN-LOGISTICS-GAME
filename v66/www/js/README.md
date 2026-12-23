@@ -26,7 +26,9 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | workshop.js | dílna, autosalon, bazar UI, živá aukce |
 | warehouse.js | velkosklad, B2B |
 | hq_tower.js | `renderHQ`, `showHqModal`, `renderTower`, Tower patra |
-| base3d.js | 3D základna a věž, plochá verze (stav hry jen čte) |
+| traffic3d.js | jízdy po dvoře: trasy, hlídání srážek, vozy ve scéně (stav hry jen čte) |
+| gate.js | Vrátnice: brána, vrátný, volání, návštěvy, vylepšení (`state.gate`) |
+| base3d.js | 3D základna a věž, kamera, jízda s vozem, plochá verze (stav hry jen čte) |
 | assets.js | benzínky, IPO, autobusy, automyčka |
 | management.js | výzkum, úspěchy, HR, marketing, palivo |
 | competition.js | rivalové, Jirstan dashboard, výzvy |

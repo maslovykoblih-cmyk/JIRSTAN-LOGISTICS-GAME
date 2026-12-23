@@ -510,6 +510,8 @@ const defaultState = {
     buses: [], busRoutes: [], vipTours: [],
     ipo: { active: false, sharesOwned: 100 },
     // NOVÁ AUTOMYČKA
+    // Vrátnice: brána, vrátný a jejich vylepšení (jen pro radost, viz gate.js)
+    gate: { open: false, auto: true, sound: true, color: 0, sign: 'JIRSTAN LOGISTICS', guard: 'Karel', up: {} },
     carwash: { level: 1, autoWashStaff: false, incomeMultiplier: 1.0, waxActivated: false, waxUntil: 0, publicAccess: false, recycleWater: false },
     trailers: [], machines: [], offers: [], tempOfferIdx: null, garageCapacity: 5, hqGarageCounted: true, branches: {usa: 0}, hq: {garage: 0, office: 0, workshop: 0, logistics_center: 0, fuel_depot: 0, relax_zone: 0, port_hub: 0, airport_hangar: 0, bus_terminal: 0},
     competitors: { fastex: {power: 1.2, reputation: 80, boughtOut: false}, greenroad: {power: .9, reputation: 60, boughtOut: false}, atlas: {power: 1.1, reputation: 90, boughtOut: false}, premium: {power: 1.3, reputation: 120, boughtOut: false}, jirstan: {power: 5.0, reputation: 150, boughtOut: false} },

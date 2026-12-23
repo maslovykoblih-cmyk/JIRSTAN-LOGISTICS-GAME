@@ -61,6 +61,7 @@ function switchTab(tabId, btn) {
     else if (tabId === 'multiplayer') { renderMultiplayer(); }
     else if (tabId === 'tech') { renderTech(); }
     else if (tabId === 'tower') { renderTower(); }
+    else if (tabId === 'gate') { renderGate(); }
     
     document.querySelector('.content').scrollTo(0,0);
 }

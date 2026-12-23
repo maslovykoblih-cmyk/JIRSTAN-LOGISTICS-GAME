@@ -82,6 +82,7 @@
     <div class="nav-category">
       <div class="nav-category-title">EXPANZE (ENDGAME)</div>
       <button class="nav-btn" onclick="switchTab('tower', this)" style="color:var(--cyan)"><span class="nav-icon">🏢</span> JIRSTAN TOWER & HQ</button>
+      <button class="nav-btn" onclick="switchTab('gate', this)" style="color:var(--gold)"><span class="nav-icon">🚧</span> VRÁTNICE</button>
       <button class="nav-btn" onclick="switchTab('overseas', this)" style="color:var(--cyan)"><span class="nav-icon">🌍</span> ZÁMOŘSKÁ DIVIZE</button>
       <button class="nav-btn" onclick="switchTab('buses', this)" style="color:var(--green)"><span class="nav-icon">🚌</span> OSOBNÍ DOPRAVA</button>
       <button class="nav-btn" onclick="switchTab('gas', this)" style="color:var(--gold)"><span class="nav-icon">⛽</span> SÍŤ BENZÍNEK</button>
@@ -730,6 +731,11 @@
       <div id="shelter-tower-container"></div>
     </div>
 
+    <!-- VRÁTNICE -->
+    <div id="tab-gate" class="tab-pane">
+      <div id="gate-panel"></div>
+    </div>
+
     <!-- BANK -->
     <div id="tab-bank" class="tab-pane">
       <div class="banner">
@@ -979,6 +985,8 @@
 <script src="js/workshop.js"></script>
 <script src="js/warehouse.js"></script>
 <script src="js/hq_tower.js"></script>
+<script src="js/traffic3d.js"></script>
+<script src="js/gate.js"></script>
 <script src="js/base3d.js"></script>
 <script src="js/assets.js"></script>
 <script src="js/management.js"></script>

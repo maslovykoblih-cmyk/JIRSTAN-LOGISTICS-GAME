@@ -1,16 +1,16 @@
 // ============================================================
 // 3D ZÁKLADNA A VĚŽ
-// Kreslí jen to, co říká stav hry (getBaseModel), a nic v něm nemění.
+// Kreslí jen to, co říká stav hry (getBaseModel), a nic v něm nemění. Vozy hýbe traffic3d.js, bránu gate.js.
 // Klepnutí otevírá stejná okna a záložky jako karty pod obrázkem.
 // Knihovna three.js se načte až při prvním otevření záložky.
 // ============================================================
 
-const BASE_YARD_ROWS = { long: 13, short: 14 }; // kolik vozů se vejde na dvůr, zbytek je jen v popisku
+const BASE_YARD_ROWS = { long: 12, short: 14 }; // kolik vozů se vejde na dvůr, zbytek je jen v popisku
 const BASE_FLOOR_H = 3.6, BASE_GROUND_H = 5;
 const BASE_COLORS = ['#ffab4a', '#ffd166', '#38bdf8', '#ff8f4a', '#ff6bb5', '#62e08a', '#ffd166', '#6ee7c8', '#b48cff'];
 const BASE_PLACE = {
-    tower: [-4, -12], garage: [16, -16], workshop: [32.5, -16], fuel_depot: [-44, 9], carwash: [-44, 25], warehouse: [-41, -9],
-    gravel: [-26, -2], relax_zone: [-20.5, -15], logistics_center: [31, -34], crypto: [12.5, -34], port_hub: [48, -14], airport_hangar: [-42, -32], bus_terminal: [34, 33]
+    tower: [-4, -12], garage: [16, -16], workshop: [32.5, -16], fuel_depot: [-51, 8.2], carwash: [-31.5, 35.3], warehouse: [-41, -9],
+    gravel: [-21.5, -5.2], relax_zone: [-20.5, -17], logistics_center: [31, -34], crypto: [12.5, -34], port_hub: [48, -14], airport_hangar: [-42, -32], bus_terminal: [34, 33], gate: [44, 23.6]
 };
 
 // --- Co je na základně vidět ---
@@ -34,21 +34,21 @@ function getNightLevel(hour = state.hour + state.minute / 60) {
 }
 
 // Vozy, které teď nejedou. Auta z americké pobočky a na moři na dvoře nestojí.
+// home = čísla všech doma, fresh = vozy, které právě dostaly zakázku a teprve vyjíždějí.
 function getBaseYard() {
-    const home = (state.vehicles || []).filter(v => !v.job && !isBranchVehicle(v) && !(v.handlingUntil > getGameMinute()));
+    const own = (state.vehicles || []).filter(v => !isBranchVehicle(v) && !(v.handlingUntil > getGameMinute())), home = own.filter(v => !v.job);
+    const card = v => ({ id: String(v.id), type: v.type, model: v.model, row: v.type === 'semi' ? 'long' : 'short', trailer: v.trailer ? String(v.trailer.n || '') : '', broken: !!v.isBroken });
     const yard = [], n = { long: 0, short: 0 };
-    home.forEach(v => {
-        const row = v.type === 'semi' ? 'long' : 'short';
-        if (n[row] < BASE_YARD_ROWS[row]) { n[row]++; yard.push({ id: String(v.id), type: v.type, model: v.model, row, trailer: v.trailer ? String(v.trailer.n || '') : '', broken: !!v.isBroken }); }
-    });
-    return { yard, parked: home.length };
+    home.forEach(v => { const c = card(v); if (n[c.row] < BASE_YARD_ROWS[c.row]) { n[c.row]++; yard.push(c); } });
+    const fresh = own.filter(v => v.job && !v.isBroken && numOr(v.progress, 0) < 3).slice(0, 3).map(v => ({ ...card(v), job: getBaseJobKey(v) }));
+    return { yard, parked: home.length, home: home.map(v => String(v.id)), fresh };
 }
 
 function getBaseModel() {
     const hq = state.hq || {}, w = state.warehouse || {}, stock = w.stock || {}, lvl = id => numOr(hq[id], 0);
     const free = list => (list || []).filter(x => !x.job).length, count = list => (list || []).length;
     const goods = Object.keys(stock).reduce((a, k) => a + (k === 'gravel' ? 0 : numOr(stock[k], 0)), 0);
-    const { yard, parked } = getBaseYard();
+    const { yard, parked, home, fresh } = getBaseYard();
     const site = [
         { id: 'garage', n: 'Garáž', level: lvl('garage') + 1, note: `${getHomeFleetCount()} / ${state.garageCapacity || 5} míst` },
         { id: 'workshop', n: 'Dílna', level: lvl('workshop') + 1, note: `úroveň ${lvl('workshop')}` },
@@ -65,10 +65,12 @@ function getBaseModel() {
     // Loď nebo letadlo z převzaté firmy má svoje místo, i když hráč přístav nepostavil
     site.forEach(s => { if (s.units && !s.level) s.level = 1; });
     if (hasQuarry() || getGravel() > 0) site.push({ id: 'gravel', n: 'Štěrk', level: Math.ceil(getGravel() / getGravelCapacity() * 5) || 1, note: `${getGravel()} / ${getGravelCapacity()} t` });
-    return { floors: getTowerStack(), site, yard, parked, weather: state.weather, night: Math.round(getNightLevel() * 100) / 100, hour: state.hour };
+    return { floors: getTowerStack(), site, yard, parked, home, fresh, weather: state.weather, night: Math.round(getNightLevel() * 100) / 100, hour: state.hour };
 }
 
 function openBaseItem(id) {
+    if (id === 'gate') return openTab('gate');
+    if (/^car:/.test(id)) return base3d.view && base3d.view.ride(id.slice(4));
     const floor = /^floor(\d)$/.exec(id);
     if (floor) return +floor[1] === 0 ? showGarageModal() : +floor[1] === 1 ? showOfficeModal() : showTowerFloorModal(+floor[1]);
     if (id === 'garage' || id === 'fuel_depot') return showGarageModal();
@@ -83,7 +85,7 @@ function getFloorNote(f) {
 
 // --- Panel v záložce ---
 
-const base3d = { box: null, view: null, loading: false, mode: null };
+const base3d = { box: null, view: null, loading: false, mode: null, place: '' };
 
 function getBaseMode() {
     if (base3d.mode) return base3d.mode;
@@ -97,33 +99,41 @@ function setBaseMode(mode) {
     renderBase3d();
 }
 
-// Volá se z renderTower(). Dokud záložka není otevřená, nedělá nic.
+// Volá se z renderTower() a renderGate(). Scéna je jen jedna a stěhuje se mezi oběma záložkami.
 function renderBase3d() {
-    const tab = document.getElementById('tab-tower');
-    if (!tab || !tab.classList.contains('active')) return;
+    const place = ['tower', 'gate'].find(id => { const e = document.getElementById('tab-' + id); return e && e.classList.contains('active'); });
+    if (!place) return;
+    const tab = document.getElementById('tab-' + place);
     if (!base3d.box) {
         const box = document.createElement('section');
         box.className = 'b3';
-        box.innerHTML = '<div class="b3-scene"><div class="b3-wait">Stavím základnu…</div></div><div class="b3-flat" hidden></div>';
-        tab.insertBefore(box, tab.firstChild);
+        box.innerHTML = '<div class="b3-stage"><div class="b3-scene"><div class="b3-wait">Stavím základnu…</div></div><div class="b3-flat" hidden></div><div class="b3-seg b3-mode" role="group" aria-label="Zobrazení"><button type="button" data-mode="3d">3D</button><button type="button" data-do="flat" data-mode="flat">2D</button></div></div><p class="b3-hint"></p>';
+        box.querySelector('.b3-mode').onclick = e => { const b = e.target.closest('button'); if (b) { base3d.why = ''; setBaseMode(b.dataset.mode); } };
+        mountGateHud(box.querySelector('.b3-stage'));
+        base3d.box = box;
         // Seznam budov ležel na skryté záložce Sídlo, kam se nedalo dostat
         const grid = document.getElementById('hq-grid'), head = document.createElement('h2');
         head.className = 'b3-head';
         head.textContent = 'Budovy základny';
-        if (grid) { grid.removeAttribute('style'); grid.classList.add('b3-buildings'); box.after(head, grid); }
-        base3d.box = box;
+        const tower = document.getElementById('tab-tower');
+        if (grid && tower) { grid.removeAttribute('style'); grid.classList.add('b3-buildings'); tower.prepend(head, grid); }
     }
-    renderHQ();
-    if (getBaseMode() === 'flat') return showFlatBase();
+    const moved = base3d.place !== place;
+    if (moved) { base3d.place = place; base3d.box.dataset.place = place; tab.prepend(base3d.box); }
+    if (place === 'tower') renderHQ();
+    const flat = getBaseMode() === 'flat';
+    base3d.box.querySelectorAll('.b3-mode button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.mode === 'flat') === flat));
+    if (flat) return showFlatBase();
     base3d.box.querySelector('.b3-flat').hidden = true;
     base3d.box.querySelector('.b3-scene').hidden = false;
-    if (base3d.view) return base3d.view.start();
+    if (base3d.view) { if (moved) base3d.view.setView(place === 'gate' ? 'gate' : 'base'); setBaseHint(); return base3d.view.start(); }
     if (base3d.loading) return;
     base3d.loading = true;
     const run = () => {
         base3d.loading = false;
-        try { base3d.view = createBase3d(window.THREE, base3d.box.querySelector('.b3-scene')); base3d.view.start(); }
-        catch (e) { console.warn('3D základna:', e); base3d.mode = 'flat'; showFlatBase('Tohle zařízení 3D neumí, ukazuju plochou verzi.'); }
+        try { base3d.view = createBase3d(window.THREE, base3d.box.querySelector('.b3-scene')); if (base3d.place === 'gate') base3d.view.setView('gate'); setBaseHint(); base3d.view.start(); }
+        catch (e) { console.warn('3D základna:', e); base3d.view = null; base3d.mode = 'flat'; showFlatBase('Tohle zařízení 3D neumí, ukazuju plochou verzi.'); }
+        updateGateHud();
     };
     if (window.THREE) return run();
     const s = document.createElement('script');
@@ -133,13 +143,29 @@ function renderBase3d() {
     document.head.appendChild(s);
 }
 
-// Plochá verze pro slabý telefon: stejná patra jako tlačítka
+// Pohyb jde zapnout i tomu, kdo má v zařízení omezené animace
+function isBaseCalm() { try { if (localStorage.getItem('jirstan_pohyb') === '1') return false; } catch (e) { /* bez uložené volby */ } return matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function setBaseHint() {
+    const p = base3d.box.querySelector('.b3-hint');
+    if (isBaseCalm()) p.innerHTML = 'Tvoje zařízení má zapnuté omezení pohybu, proto auta stojí. <button type="button" class="btn btn-sm btn-dark" onclick="turnBaseMotionOn()">Rozhýbat auta</button>';
+    else p.textContent = base3d.place === 'gate' ? 'Klepni na bránu a otevře se. Klepnout jde i na vrátného a na auta. Tahem se rozhlédneš.' : 'Klepni na auto a kamera pojede s ním. Tahem otáčíš, dvěma prsty posouváš a přibližuješ.';
+}
+function turnBaseMotionOn() {
+    try { localStorage.setItem('jirstan_pohyb', '1'); } catch (e) { /* platí jen teď */ }
+    if (base3d.view) base3d.view.setCalm(false);
+    setBaseHint();
+}
+
+// Plochá verze pro slabý telefon: stejná patra jako tlačítka, na vrátnici kreslená brána
 function showFlatBase(why) {
     const flat = base3d.box.querySelector('.b3-flat');
     base3d.box.querySelector('.b3-scene').hidden = true;
+    base3d.box.querySelector('.b3-hint').textContent = '';
+    base3d.box.querySelectorAll('.b3-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === 'flat'));
     if (base3d.view) base3d.view.stop();
     if (why) base3d.why = why;
     flat.hidden = false;
+    if (base3d.place === 'gate') { updateGateHud(); return renderFlatGate(flat); }
     flat.innerHTML = `<div class="b3-tower">${getTowerStack().reverse().map(f => `<button type="button" class="b3-floor ${f.status}" style="--c:${BASE_COLORS[f.id]}" onclick="openBaseItem('floor${f.id}')"><b>${f.id ? f.id + '. patro' : 'Přízemí'} · ${f.n}</b><span>${getFloorNote(f)}</span></button>`).join('')}</div>
         <div class="b3-flat-foot">${base3d.why ? `<span>${base3d.why}</span>` : ''}<button type="button" class="btn btn-sm btn-dark" onclick="base3d.why = ''; setBaseMode('3d')">Zapnout 3D</button></div>`;
 }
@@ -170,6 +196,8 @@ class BaseKit {
 }
 
 const BASE_PAL = { white: '#eef1f7', wall: '#d5dbe8', navy: '#1c2f63', dark: '#262b45', roof: '#39436b', steel: '#98a3bd', concrete: '#9aa0b3', gold: '#ffc21a', orange: '#ff8f3a', black: '#15171f', glass: '#3f6ea8', warm: '#ffd998', grass: '#4f8f63', asphalt: '#474d66' };
+// Barvy návštěv, které jde pozvat na vrátnici
+const BASE_GUEST_LOOK = { fire: { cab: '#d9342b' }, bins: { cab: '#ff8f3a' } };
 // Stejné auto má vždy stejnou barvu
 function baseHash(s) { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
 
@@ -228,8 +256,11 @@ const BASE_BUILD = {
     gravel(k, s) {
         const r = 1.8 + s.level * 0.75;
         k.rock('solid', '#a99b86', r, r * 0.75, 0, 0, 0, 9).rock('solid', '#93866f', r * 0.7, r * 0.5, r * 0.75, 0, r * 0.4, 7).rock('solid', '#b9ac97', r * 0.55, r * 0.4, -r * 0.7, 0, r * 0.5, 7);
-        // bagr
-        k.at(4.6, 0, -3.4, 0.7); k.box('solid', BASE_PAL.black, 0.7, 0.9, 3.4, -1, 0, 0).box('solid', BASE_PAL.black, 0.7, 0.9, 3.4, 1, 0, 0).box('solid', BASE_PAL.gold, 2.3, 1.3, 2.8, 0, 1, -0.2).box('solid', BASE_PAL.gold, 1.1, 1.5, 1.4, -0.5, 2.2, 0.3).box('glass', BASE_PAL.glass, 1.15, 0.9, 1, -0.5, 2.5, 0.55).box('solid', BASE_PAL.gold, 0.45, 0.45, 3.4, 0.6, 2.8, 2.2, 0, -0.55).box('solid', BASE_PAL.gold, 0.4, 2.6, 0.4, 0.6, 1.3, 4).box('solid', BASE_PAL.steel, 1.1, 0.9, 0.8, 0.6, 0.6, 3.9); k.at();
+        k.at(-5.8, 0, 0.6); k.box('solid', BASE_PAL.black, 0.7, 0.9, 3.2, -0.9, 0, 0).box('solid', BASE_PAL.black, 0.7, 0.9, 3.2, 0.9, 0, 0); k.at(); // pásy bagru
+    },
+    // Otočná část bagru. Nakládá, když pod ním stojí sklopka.
+    digger(k) {
+        k.box('solid', BASE_PAL.gold, 2.3, 1.3, 2.8, 0, 1, -0.2).box('solid', BASE_PAL.gold, 1.1, 1.5, 1.4, -0.5, 2.2, 0.3).box('glass', BASE_PAL.glass, 1.15, 0.9, 1, -0.5, 2.5, 0.55).box('solid', BASE_PAL.gold, 0.45, 0.45, 3.4, 0.6, 2.8, 2.2, 0, -0.55).box('solid', BASE_PAL.gold, 0.4, 2.6, 0.4, 0.6, 1.3, 4).box('solid', BASE_PAL.steel, 1.1, 0.9, 0.8, 0.6, 0.6, 3.9);
     },
     relax_zone(k, s) {
         const P = BASE_PAL;
@@ -288,28 +319,50 @@ const BASE_BUILD = {
         k.box('solid', c, 2.5, 2.6, 8.6, 0, 0.5, 0).box('glass', P.glass, 2.56, 1, 7.4, 0, 1.7, -0.1).box('glass', '#2b3f63', 2.2, 1.6, 0.1, 0, 1.2, 4.32).box('lit', '#fff3c9', 1.8, 0.25, 0.1, 0, 0.7, 4.34).box('solid', P.white, 2.52, 0.25, 8.62, 0, 1.2, 0);
         for (const z of [2.7, -2.7]) k.tube('solid', P.black, 0.5, 2.6, 0, 0.5, z, 'x', 12);
     },
-    // Předek vozu míří na +z
-    truck(k, v) {
-        const P = BASE_PAL, c = ['#f4f6fa', '#2456a8', '#d23a2e', '#ffb020', '#2f9e5f', '#2a3040', '#7c9cff', '#e8702a'][baseHash(v.model) % 8];
-        const wheels = (...zs) => zs.forEach(z => { k.tube('solid', P.black, 0.52, 2.55, 0, 0.52, z, 'x', 12); });
-        const lamps = z => k.box('lit', '#fff3c9', 0.5, 0.25, 0.08, -0.8, 0.85, z).box('lit', '#fff3c9', 0.5, 0.25, 0.08, 0.8, 0.85, z);
+    // Předek vozu míří na +z. part: 'cab' je tahač, 'trailer' návěs, který se za ním natáčí. Dodávka a sólo jsou jen 'cab'.
+    truck(k, v, part = 'cab') {
+        const P = BASE_PAL, look = BASE_GUEST_LOOK[v.paint], c = look ? look.cab : ['#f4f6fa', '#2456a8', '#d23a2e', '#ffb020', '#2f9e5f', '#2a3040', '#7c9cff', '#e8702a'][baseHash(v.model) % 8], dark = '#2a3040', win = '#2b3f63';
+        const wheels = (...zs) => zs.forEach(z => { for (const s of [-1, 1]) k.tube('solid', P.black, 0.52, 0.5, s * 1, 0.52, z, 'x', 14).tube('solid', '#c3cad9', 0.27, 0.54, s * 1, 0.52, z, 'x', 8); });
+        const lamps = (z, y = 0.85) => k.box('lit', '#fff3c9', 0.5, 0.25, 0.08, -0.8, y, z).box('lit', '#fff3c9', 0.5, 0.25, 0.08, 0.8, y, z);
+        const tails = (z, y = 0.75) => k.box('neon', '#e0303f', 0.45, 0.2, 0.06, -0.95, y, z).box('neon', '#e0303f', 0.45, 0.2, 0.06, 0.95, y, z);
         if (v.type === 'van') {
-            k.box('solid', c, 2, 1.9, 3.4, 0, 0.45, -0.9).box('solid', c, 2, 1.1, 1.7, 0, 0.45, 1.6).box('glass', '#2b3f63', 1.8, 0.85, 1, 0, 1.45, 1.1, 0, -0.35).box('neon', P.gold, 2.04, 0.12, 3.2, 0, 1.3, -0.9);
-            wheels(1.6, -1.7); return lamps(2.47);
+            k.box('solid', c, 2, 1.9, 3.4, 0, 0.45, -0.9).box('solid', c, 2, 1.1, 1.7, 0, 0.45, 1.6).box('glass', win, 1.8, 0.85, 1, 0, 1.45, 1.1, 0, -0.35).box('neon', P.gold, 2.04, 0.12, 3.2, 0, 1.3, -0.9);
+            k.box('glass', win, 2.04, 0.55, 0.8, 0, 1.55, 0.55).box('solid', dark, 1.7, 0.35, 0.08, 0, 0.55, 2.46).box('solid', dark, 2.06, 0.18, 5, 0, 0.42, 0).box('solid', '#aab2c5', 0.04, 1.7, 0.05, 0, 0.55, -2.62);
+            for (const s of [-1, 1]) k.box('solid', dark, 0.22, 0.32, 0.12, s * 1.13, 1.45, 1.35);
+            for (const z of [1.6, -1.7]) for (const s of [-1, 1]) k.tube('solid', P.black, 0.44, 0.34, s * 0.88, 0.44, z, 'x', 14).tube('solid', '#c3cad9', 0.22, 0.38, s * 0.88, 0.44, z, 'x', 8);
+            tails(-2.62, 1.2); return lamps(2.47);
         }
-        const cab = (z, h) => { k.box('solid', c, 2.4, h, 2.1, 0, 0.6, z).box('glass', '#2b3f63', 2.2, 1.05, 0.12, 0, h - 0.85, z + 1.06).box('glass', '#2b3f63', 2.46, 0.8, 0.9, 0, h - 0.75, z + 0.35).box('solid', '#2a3040', 1.7, 0.8, 0.1, 0, 0.8, z + 1.07); lamps(z + 1.1); };
-        if (v.type === 'solo') { cab(3, 2.4); k.box('solid', '#2a3040', 2, 0.3, 8, 0, 0.6, -0.4).box('solid', P.white, 2.5, 2.6, 5.7, 0, 0.95, -1.4).box('solid', P.navy, 2.54, 0.5, 5.74, 0, 1.4, -1.4).box('neon', P.gold, 2.56, 0.1, 5.76, 0, 1.95, -1.4); return wheels(3, -2.4, -3.5); }
-        cab(6.2, 2.9);
-        k.box('solid', '#2a3040', 1.6, 0.35, 14, 0, 0.75, -0.6); wheels(6.2, 3.4, 2.3, -4.2, -5.4, -6.6);
+        const cab = (z, h) => {
+            k.box('solid', c, 2.4, h, 2.1, 0, 0.6, z).box('glass', win, 2.2, 1.05, 0.12, 0, h - 0.85, z + 1.06).box('glass', win, 2.46, 0.8, 0.9, 0, h - 0.75, z + 0.35).box('solid', dark, 1.7, 0.8, 0.1, 0, 0.8, z + 1.07);
+            for (let i = 0; i < 3; i++) k.box('solid', P.steel, 1.6, 0.07, 0.06, 0, 0.95 + i * 0.24, z + 1.12); // maska
+            k.box('solid', dark, 2.46, 0.3, 0.35, 0, 0.42, z + 0.98).box('solid', c, 2.3, 0.12, 0.4, 0, h + 0.28, z + 1.15).box('solid', '#c3cad9', 0.04, 1.2, 0.04, 1.22, 0.9, z + 0.85);
+            for (const s of [-1, 1]) k.box('solid', dark, 0.16, 0.75, 0.3, s * 1.4, h - 0.7, z + 0.95).box('solid', dark, 0.3, 0.06, 0.06, s * 1.28, h - 0.1, z + 0.95).box('solid', dark, 0.4, 0.12, 0.6, s * 1.08, 0.45, z - 0.4);
+            lamps(z + 1.12, 0.62);
+        };
+        if (v.type === 'solo') {
+            cab(3, 2.4); k.box('solid', dark, 2, 0.3, 8, 0, 0.6, -0.4); wheels(3, -2.4, -3.5); tails(-4.28);
+            if (v.paint === 'fire') { k.box('solid', c, 2.45, 1.9, 5.7, 0, 0.95, -1.4).box('solid', P.white, 2.5, 0.3, 5.74, 0, 1.5, -1.4).box('solid', P.steel, 0.5, 0.25, 6.4, 0, 3, -1); for (let i = 0; i < 6; i++) k.box('solid', P.white, 0.9, 0.1, 0.12, 0, 3.25, -3.8 + i * 1.05); for (const s of [-1, 1]) k.box('solid', P.steel, 0.08, 1.2, 3.8, s * 1.24, 1.2, -1.6); return k.box('neon', '#4f8dff', 1.6, 0.22, 0.35, 0, 3.02, 3.1); }
+            if (v.paint === 'bins') { k.box('solid', P.white, 2.45, 2.4, 4.4, 0, 0.95, -0.8).box('solid', c, 2.5, 0.6, 4.44, 0, 1.6, -0.8).box('solid', c, 2.4, 2, 1.3, 0, 0.75, -3.6).box('solid', dark, 1.9, 1, 0.1, 0, 1, -4.26); return k.box('neon', '#ffb020', 0.5, 0.2, 0.3, 0, 3.02, 3.1); }
+            k.box('solid', P.white, 2.5, 2.6, 5.7, 0, 0.95, -1.4).box('solid', P.navy, 2.54, 0.5, 5.74, 0, 1.4, -1.4).box('neon', P.gold, 2.56, 0.1, 5.76, 0, 1.95, -1.4);
+            return k.box('solid', c, 2.2, 0.55, 1.2, 0, 3, 2.8, 0, 0.25);
+        }
+        if (part === 'cab') {
+            cab(6.2, 2.9); k.box('solid', c, 2.2, 0.75, 1.5, 0, 3.45, 5.9, 0, 0.22).box('solid', '#2a3040', 1, 0.35, 5, 0, 0.75, 4).box('solid', dark, 2.3, 0.1, 1.9, 0, 1.12, 2.85); wheels(6.2, 3.4, 2.3); tails(1.45, 0.8);
+            for (const s of [-1, 1]) k.tube('solid', '#c3cad9', 0.36, 1.1, s * 0.95, 0.72, 4.55, 'z', 12); // nádrže
+            return k.box('solid', '#c3cad9', 0.18, 2.6, 0.18, 1, 0.9, 4.95);
+        }
+        k.box('solid', '#2a3040', 1.3, 0.3, 10.6, 0, 0.8, -2.5); wheels(-4.2, -5.4, -6.6); tails(-8.05, 0.72);
+        k.box('solid', dark, 2.4, 0.16, 0.12, 0, 0.45, -8).box('solid', dark, 0.14, 0.85, 0.14, -0.8, 0.1, 0.6).box('solid', dark, 0.14, 0.85, 0.14, 0.8, 0.1, 0.6);
         const t = v.trailer.toUpperCase();
-        if (!t) return;
-        if (/CISTERNA/.test(t)) return k.tube('solid', '#dfe5ef', 1.25, 11, 0, 2.4, -2).tube('neon', P.orange, 1.28, 0.25, 0, 2.4, -2);
-        if (/SKLOPKA/.test(t)) return k.box('solid', '#c2410c', 2.5, 1.9, 9.6, 0, 1.2, -2.6).box('solid', '#a99b86', 2.2, 0.3, 9.2, 0, 2.95, -2.6);
+        if (/CISTERNA/.test(t)) return k.tube('solid', '#dfe5ef', 1.25, 11, 0, 2.4, -2, 'z', 20).tube('neon', P.orange, 1.28, 0.25, 0, 2.4, -2, 'z', 20).box('solid', P.steel, 0.8, 0.12, 8, 0, 3.62, -2);
+        if (/SKLOPKA/.test(t)) return k.box('solid', '#c2410c', 2.5, 1.9, 9.6, 0, 1.2, -2.6).box('solid', '#9a3412', 2.56, 0.16, 9.7, 0, 2.6, -2.6).box('solid', '#a99b86', 2.2, 0.3, 9.2, 0, 2.95, -2.6);
         if (/PODVAL|NADROZM/.test(t)) return k.box('solid', P.steel, 2.5, 0.35, 11.5, 0, 1, -2).box('solid', P.gold, 2, 1.5, 3.6, 0, 1.35, -3).box('solid', P.gold, 1.2, 1.3, 1.4, 0, 2.8, -3.4).box('solid', P.gold, 0.4, 0.4, 4, 0.6, 2.6, 0, 0, -0.3);
-        if (/AUTOP/.test(t)) { k.box('solid', P.steel, 2.5, 0.2, 11.4, 0, 1.1, -2).box('solid', P.steel, 2.5, 0.2, 11.4, 0, 2.9, -2); for (let i = 0; i < 6; i++) k.box('solid', ['#d23a2e', '#7c9cff', '#f4f6fa', '#ffb020', '#2f9e5f', '#2a3040'][i], 1.8, 0.9, 3, 0, i < 3 ? 1.3 : 3.1, 1.8 - (i % 3) * 3.7); return; }
-        if (/KLANIC|DŘEVO/.test(t)) { for (let i = 0; i < 6; i++) k.tube('solid', i % 2 ? '#a9713f' : '#8f5c31', 0.5, 10.5, -0.75 + (i % 3) * 0.75, 1.6 + Math.floor(i / 3) * 0.95, -2, 'z', 9); return; }
+        if (/AUTOP/.test(t)) { k.box('solid', P.steel, 2.5, 0.2, 11.4, 0, 1.1, -2).box('solid', P.steel, 2.5, 0.2, 11.4, 0, 2.9, -2); for (let i = 0; i < 6; i++) { const y = i < 3 ? 1.3 : 3.1, z = 1.8 - (i % 3) * 3.7; k.box('solid', ['#d23a2e', '#7c9cff', '#f4f6fa', '#ffb020', '#2f9e5f', '#2a3040'][i], 1.8, 0.55, 3, 0, y + 0.1, z).box('glass', win, 1.5, 0.45, 1.5, 0, y + 0.62, z - 0.2); } return; }
+        if (/KLANIC|DŘEVO/.test(t)) { for (let i = 0; i < 6; i++) k.tube('solid', i % 2 ? '#a9713f' : '#8f5c31', 0.5, 10.5, -0.75 + (i % 3) * 0.75, 1.6 + Math.floor(i / 3) * 0.95, -2, 'z', 9); for (const z of [2, -2, -6]) for (const s of [-1, 1]) k.box('solid', dark, 0.12, 2, 0.16, s * 1.25, 1.1, z); return; }
         const cold = /FRIGO|CHLAD/.test(t);
         k.box('solid', cold ? '#f4f8fc' : P.white, 2.5, 2.9, 11.6, 0, 1.1, -2.2).box('solid', cold ? '#2aa8c9' : P.navy, 2.54, 0.7, 11.64, 0, 1.5, -2.2).box('neon', cold ? '#7fdbe8' : P.gold, 2.56, 0.12, 11.66, 0, 2.3, -2.2);
+        k.box('solid', '#aab2c5', 0.05, 2.5, 0.05, 0, 1.3, -8.03).box('solid', '#aab2c5', 2.2, 0.45, 0.06, 0, 0.62, 1.8);
+        for (const s of [-1, 1]) k.box('solid', '#aab2c5', 0.05, 0.5, 3.6, s * 1.2, 0.6, -1.6);
         if (cold) k.box('solid', P.steel, 2, 1.2, 0.5, 0, 2.6, 3.8);
     },
 
@@ -361,14 +414,15 @@ const BASE_BUILD = {
 const BASE_SKY = { night: ['#090a1f', '#221d52'], dusk: ['#3a2a6b', '#ff9d6b'], day: ['#4f93e0', '#cfe5fa'], rain: ['#4d5877', '#98a4bd'] };
 
 function createBase3d(T, host) {
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = matchMedia('(max-width: 768px)').matches;
+    let calm = isBaseCalm(); const phone = matchMedia('(max-width: 768px)').matches;
     host.innerHTML = `<canvas tabindex="0" role="img" aria-label="Základna a věž ve 3D. Šipkami otáčíš, plus a minus přibližuješ. Stejná okna otevřou i tlačítka pod obrázkem."></canvas><div class="b3-labels"></div>
         <div class="b3-info"></div>
         <div class="b3-tools"><div class="b3-seg"><button type="button" data-do="base">Základna</button><button type="button" data-do="tower">Věž</button></div>
-        <div class="b3-seg"><button type="button" data-do="in" aria-label="Přiblížit">+</button><button type="button" data-do="out" aria-label="Oddálit">−</button><button type="button" data-do="labels" aria-pressed="true">Popisky</button><button type="button" data-do="flat" title="Plochá verze" aria-label="Plochá verze">2D</button></div></div>`;
-    const canvas = host.querySelector('canvas'), labelBox = host.querySelector('.b3-labels'), info = host.querySelector('.b3-info');
+        <div class="b3-seg"><button type="button" data-do="in" aria-label="Přiblížit">+</button><button type="button" data-do="out" aria-label="Oddálit">−</button><button type="button" data-do="labels" aria-pressed="true">Popisky</button></div></div>
+        <div class="b3-ride" hidden><div><b></b><span class="now"></span><span class="more"></span></div><div class="b3-ride-keys"><button type="button" data-r="prev" aria-label="Předchozí vůz">‹</button><button type="button" data-r="cab">Z kabiny</button><button type="button" data-r="next" aria-label="Další vůz">›</button><button type="button" data-r="go"></button><button type="button" data-r="end">Zpět</button></div></div>`;
+    const canvas = host.querySelector('canvas'), labelBox = host.querySelector('.b3-labels'), info = host.querySelector('.b3-info'), card = host.querySelector('.b3-ride');
     const gl = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false; gl.localClippingEnabled = true;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 5, 900), ray = new T.Raycaster(), V = (x, y, z) => new T.Vector3(x, y, z);
 
     // Světla
@@ -384,16 +438,26 @@ function createBase3d(T, host) {
         solid: new T.MeshLambertMaterial({ vertexColors: true }), glass: new T.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: '#9fc4ff' }), lit: litMat,
         neon: new T.MeshBasicMaterial({ vertexColors: true }), ghost: new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5 }), ghostfill: new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.05, depthWrite: false })
     };
-    const meshes = geo => { const g = new T.Group(); for (const k in geo) { const m = new T.Mesh(geo[k], mats[k]); m.castShadow = k === 'solid'; m.receiveShadow = k === 'solid' || k === 'glass'; m.renderOrder = k === 'ghostfill' ? 2 : 0; g.add(m); } return g; };
+    // Vozy mají vlastní materiály, které končí v tunelu za mostem, takže auto v něm plynule zmizí
+    const edge = [new T.Plane(new T.Vector3(-1, 0, 0), BASE_ROAD.clip)], carMats = {};
+    for (const k of ['solid', 'glass', 'lit', 'neon']) { carMats[k] = mats[k].clone(); carMats[k].onBeforeCompile = mats[k].onBeforeCompile; carMats[k].clippingPlanes = edge; }
+    const meshes = (geo, car) => { const g = new T.Group(); for (const k in geo) { const m = new T.Mesh(geo[k], (car && carMats[k]) || mats[k]); m.castShadow = k === 'solid'; m.receiveShadow = k === 'solid' || k === 'glass'; m.renderOrder = k === 'ghostfill' ? 2 : 0; g.add(m); } return g; };
     const make = (name, ...a) => { const k = new BaseKit(T); BASE_BUILD[name](k, ...a); return meshes(k.geometry()); };
     const drop = g => { g.parent && g.parent.remove(g); g.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); };
 
     // Nápisy
     const signs = {};
-    function sign(text, w, h, bg, fg) {
-        const key = text + bg;
-        if (!signs[key]) { const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let s = c.height * 0.72; do { x.font = `800 ${s}px Inter, Arial, sans-serif`; s -= 2; } while (x.measureText(text).width > 470); x.fillText(text, 256, c.height * 0.53); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; signs[key] = new T.MeshBasicMaterial({ map: t }); }
-        return new T.Mesh(new T.PlaneGeometry(w, h), signs[key]);
+    function sign(text, w, h, bg, fg, soft) {
+        const key = [text, bg, fg, soft, (w / h).toFixed(2)].join('|');
+        if (!signs[key]) { const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let s = c.height * 0.72; do { x.font = `800 ${s}px Inter, Arial, sans-serif`; s -= 2; } while (x.measureText(text).width > 470); x.fillText(text, 256, c.height * 0.53); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; signs[key] = soft ? new T.MeshLambertMaterial({ map: t, clippingPlanes: edge }) : new T.MeshBasicMaterial({ map: t }); }
+        return new T.Mesh(soft || new T.PlaneGeometry(w, h), signs[key]);
+    }
+    // Nápis na oba boky vozu najednou
+    const sides = {};
+    function sideSign(text, w, h, x, y, z) {
+        const key = [w, h, x, y, z].join();
+        if (!sides[key]) { const a = new T.PlaneGeometry(w, h).toNonIndexed(), b = a.clone(), g = new T.BufferGeometry(); a.rotateY(Math.PI / 2).translate(x, y, z); b.rotateY(-Math.PI / 2).translate(-x, y, z); for (const n of ['position', 'normal', 'uv']) g.setAttribute(n, new T.Float32BufferAttribute([...a.attributes[n].array, ...b.attributes[n].array], n === 'uv' ? 2 : 3)); sides[key] = g; }
+        const m = sign(text, w, h, BASE_PAL.navy, '#ffc21a', sides[key]); m.userData.shared = true; return m;
     }
 
     // Terén, který se nemění
@@ -403,25 +467,25 @@ function createBase3d(T, host) {
         k.add('solid', '#2c2750', new T.ExtrudeGeometry(sh, { depth: 3, bevelEnabled: true, bevelSize: 0.5, bevelThickness: 0.5, bevelSegments: 2, curveSegments: 8 }), 0, -0.72, 0, Math.PI / 2);
         k.add('solid', P.grass, new T.ShapeGeometry(sh, 8), 0, -0.12, 0, -Math.PI / 2);
         const flat = (c, w, d, x, z, y = -0.1) => k.box('solid', c, w, 0.1, d, x, y, z);
-        flat(P.asphalt, 74, 33, 4, 19.5); flat(P.asphalt, 58, 7, 29, 23.5, -0.09); flat(P.asphalt, 26, 30, -45, 17); flat(P.asphalt, 40, 8, 16, -5); flat('#555c78', 46, 9, -17, -35.5); flat('#555c78', 34, 12, -40, -20, -0.11);
+        flat(P.asphalt, 74, 37.4, 4, 18.4); flat(P.asphalt, 58, 10.6, 29, 23.4, -0.09); flat(P.asphalt, 26, 42, -45, 19.4); flat(P.asphalt, 40, 9, 16, -4.6); flat('#5d6072', 17, 11, -24.8, -5.4, -0.1); flat('#555c78', 46, 9, -17, -35.5); flat('#555c78', 34, 12, -40, -20, -0.11);
         flat(P.concrete, 19, 19, -4, -11, -0.06); flat(P.concrete, 9, 56, 38.5, -14, -0.07);
         for (let x = -36; x < 4; x += 5) flat(P.white, 2.6, 0.3, x, -35.5, 0);
-        for (let x = -30; x < 56; x += 5) flat('#dfe5f2', 2.4, 0.25, x, 23.6, -0.03);
-        for (let i = 0; i <= 13; i++) flat('#dfe5f2', 0.16, 15, -22 + i * 3.9, 11.6, -0.03);
-        for (let i = 0; i <= 14; i++) flat('#dfe5f2', 0.16, 7, -22 + i * 3.1, 31.6, -0.03);
+        for (let x = -30; x < 56; x += 5) flat('#dfe5f2', 2.4, 0.25, x, 22.8, -0.03);
+        for (let i = 0; i <= 12; i++) flat('#dfe5f2', 0.16, 15.4, -22.1 + i * 4.25, 8, -0.03);
+        for (let i = 0; i <= 14; i++) flat('#dfe5f2', 0.16, 8, -21.95 + i * 3.1, 32.5, -0.03);
+        for (const d of BASE_DOCKS) if (/ramp/.test(d.id)) for (const s of [-1.9, 1.9]) flat('#ffd166', 0.16, 13, d.x + s, 5, -0.03);
         const sea = new T.Shape(); sea.moveTo(43.1, -14); sea.lineTo(57.7, -14); sea.lineTo(57.7, 35.6); sea.quadraticCurveTo(57.7, 42.7, 50.6, 42.7); sea.lineTo(43.1, 42.7);
         k.add('solid', '#1f6f9e', new T.ShapeGeometry(sea, 8), 0, 0.05, 0, -Math.PI / 2); // voda v přístavu
         for (let i = 0; i < 9; i++) flat('#3a8fbf', 3 + i % 3, 0.2, 46 + (i * 5) % 9, -38 + i * 6, 0.055);
-        for (const [x, z, s] of [[-54, -38, 1.2], [-55, -20, 1], [-55, 4, 1.1], [-54, 38, 1.3], [-46, 39, 1], [-30, 39.5, 1.1], [-18, 40, 0.9], [6, 40, 1.2], [18, 40, 0.9], [52, 38, 1.2], [53, 30, 1], [50, 39.5, 0.8], [25, -41, 1], [2, -40.5, 1.1], [-29, -26, 0.9], [-14, -24, 1.1], [-12.5, -28, 0.8], [5.5, -25, 1]]) BASE_BUILD.tree(k, x, z, s);
-        for (const [x, z] of [[-24, 27], [-8, 27], [8, 27], [24, 27], [-32, 4], [-32, 34], [29, 2], [6, -6], [43.4, -30], [43.4, -4]]) k.cyl('solid', P.dark, 0.12, 0.18, 7, x, 0, z, 6).box('solid', P.dark, 0.3, 0.2, 2, x, 7, z).box('lit', '#ffe6b0', 0.6, 0.16, 1.2, x, 6.85, z - 0.7);
-        k.box('solid', P.navy, 1, 5.4, 1, 44, 0, 18.6).box('solid', P.navy, 1, 5.4, 1, 44, 0, 28.6).box('solid', P.navy, 1.2, 1.6, 11, 44, 5.2, 23.6);
+        for (const [x, z, s] of [[-54, -38, 1.2], [-55, -20, 1], [-55.5, -4, 1.1], [-54.8, 39.6, 1.2], [-46, 41, 1], [-41, 40.8, 0.9], [-18, 40, 0.9], [6, 40, 1.2], [18, 40, 0.9], [52, 38, 1.2], [54.5, 37, 0.9], [50, 39.5, 0.8], [25, -41, 1], [2, -40.5, 1.1], [-29, -26, 0.9], [-13, -25.5, 1], [-12.5, -28.5, 0.8], [5.5, -25, 1]]) BASE_BUILD.tree(k, x, z, s);
+        for (const [x, z] of [[-22, 37.3], [-6.5, 37.3], [9, 37.3], [24.4, 37.3], [-32.1, 4.6], [29, 2], [6, -6], [43.4, -30], [43.4, -4]]) k.cyl('solid', P.dark, 0.12, 0.18, 7, x, 0, z, 6).box('solid', P.dark, 0.3, 0.2, 2, x, 7, z).box('lit', '#ffe6b0', 0.6, 0.16, 1.2, x, 6.85, z - 0.7);
         const g = meshes(k.geometry()); g.children.forEach(m => { if (m.material === mats.solid) m.castShadow = true; }); scene.add(g);
-        for (const s of [-1, 1]) { const m = sign('JIRSTAN LOGISTICS', 10.6, 1.3, '#1c2f63', '#ffc21a'); m.position.set(44 + s * 0.62, 6, 23.6); m.rotation.y = s * Math.PI / 2; scene.add(m); }
     })();
 
     // Kaluže světla pod lampami a hvězdy
     const glowMat = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,214,140,.85)'); g.addColorStop(0.5, 'rgba(255,190,110,.25)'); g.addColorStop(1, 'rgba(255,180,90,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }); })();
-    for (const [x, z, s] of [[-24, 26, 17], [-8, 26, 17], [8, 26, 17], [24, 26, 17], [-32, 3, 16], [-32, 33, 16], [29, 1, 16], [6, -7, 13], [-6.6, 0, 16], [43, -31, 14], [43, -5, 14]]) { const m = new T.Mesh(new T.PlaneGeometry(s, s), glowMat); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.09, z); m.renderOrder = 1; scene.add(m); }
+    for (const [x, z, s] of [[-22, 33, 19], [-6.5, 33, 19], [9, 33, 19], [24.4, 33, 19], [-32, 5, 17], [47, 22, 22], [29, 1, 16], [6, -7, 13], [-6.6, 0, 16], [43, -31, 14], [43, -5, 14]]) { const m = new T.Mesh(new T.PlaneGeometry(s, s), glowMat); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.09, z); m.renderOrder = 1; scene.add(m); }
+    const carGlow = glowMat.clone(); carGlow.clippingPlanes = edge;
     const starMat = new T.PointsMaterial({ color: '#cfd6ff', size: 2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false });
     { const p = []; for (let i = 0; i < 160; i++) { const a = i * 2.399, e = 0.02 + (i * 0.618 % 1) * 0.9; p.push(Math.cos(a) * 420 * Math.cos(e), Math.sin(e) * 420, Math.sin(a) * 420 * Math.cos(e)); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); scene.add(new T.Points(g, starMat)); }
     // Déšť a sníh
@@ -433,7 +497,7 @@ function createBase3d(T, host) {
     const picks = new T.Group(), pickMat = new T.MeshBasicMaterial({ visible: false }), pickGeo = new T.BoxGeometry(1, 1, 1);
     scene.add(picks);
     const hover = new T.Mesh(pickGeo, new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.16, depthWrite: false })); hover.visible = false; hover.renderOrder = 3; scene.add(hover);
-    let model = null, modelText = '', first = true;
+    let model = null, modelText = '', first = true, view = 'base', dirty = true;
 
     function put(id, sig, builder, place, box) {
         const old = things.get(id);
@@ -447,7 +511,7 @@ function createBase3d(T, host) {
         return t;
     }
 
-    const BOX = { garage: [22, 7.5, 13], workshop: [9.5, 8, 12], fuel_depot: [12, 7, 12], carwash: [7.5, 6, 13], warehouse: [21, 11, 16, 2], gravel: [11, 5, 9], relax_zone: [11, 5, 12], logistics_center: [12, 7, 16, 0, 3], crypto: [10, 5, 7], port_hub: [22, 13, 26, -4, 3], airport_hangar: [24, 9, 14, 4], bus_terminal: [19, 6, 13, 0, 2] };
+    const BOX = { garage: [22, 7.5, 13], workshop: [9.5, 8, 12], fuel_depot: [12, 7, 12], carwash: [7.5, 6, 13], warehouse: [21, 11, 16, 2], gravel: [14, 5, 12, -1], relax_zone: [11, 5, 12], logistics_center: [12, 7, 16, 0, 3], crypto: [10, 5, 7], port_hub: [22, 13, 26, -4, 3], airport_hangar: [24, 9, 14, 4], bus_terminal: [19, 6, 13, 0, 2] };
 
     function applySite(m) {
         m.site.forEach(s => {
@@ -464,6 +528,7 @@ function createBase3d(T, host) {
                     g.add(u);
                 }
                 if (s.id === 'carwash') for (const sx of [-1, 1]) { const b = make2(k => { for (let a = 0; a < 6; a++) k.box('solid', a % 2 ? '#ff6bb5' : '#38bdf8', 0.35, 3.8, 1.5, Math.cos(a) * 0.4, 0.3, Math.sin(a) * 0.4, a); }); b.position.set(sx * 1.9, 0, 4); b.userData.spin = sx * 2.4; g.add(b); }
+                if (s.id === 'gravel') { const d = make('digger'); d.position.set(-5.8, 0, 0.6); d.userData.dig = true; d.rotation.y = 1.3; g.add(d); }
                 if (s.id === 'warehouse') { const b = sign('VELKOSKLAD', 8, 1.3, '#1c2f63', '#ffffff'); b.position.set(0, Math.min(12, 6 + s.level * 0.7) - 1.7, 7.65); g.add(b); }
                 if (s.id === 'garage') { const b = sign('JIRSTAN LOGISTICS', 11, 1.3, '#1c2f63', '#ffc21a'); b.position.set(0, 5.35, 6.14); g.add(b); }
                 return g;
@@ -512,67 +577,51 @@ function createBase3d(T, host) {
         towerTop = Math.max(roofY, y);
     }
 
-    // Dvůr: každý vůz drží svoje místo, odjíždí branou a zase se vrací
-    const cars = new Map(), carGeo = {}, slots = { long: [], short: [] }, moving = [];
-    const slotPos = (row, i) => row === 'long' ? { x: -20 + i * 3.9, z: 11.2, a: 0 } : { x: -20.4 + i * 3.1, z: 31.5, a: Math.PI };
-    function carMesh(v) {
-        const key = [v.type, v.model, v.trailer].join('|');
-        if (!carGeo[key]) { const k = new BaseKit(T); BASE_BUILD.truck(k, v); carGeo[key] = k.geometry(); }
-        const g = meshes(carGeo[key]); g.children.forEach(c => { c.userData.shared = true; });
-        if (v.broken) { const w = make2(k => k.rock('neon', '#ff4355', 0.9, 1.5, 0, 0, 0, 3)); w.position.y = v.type === 'semi' ? 5.4 : 4.2; w.userData.blink = true; g.add(w); }
-        return g;
-    }
-    function drive(g, from, to, leaving) {
-        const lane = 23.5, path = leaving ? [[from.x, from.z, from.a], [from.x + 3, lane, Math.PI / 2], [64, lane, Math.PI / 2]] : [[64, lane, -Math.PI / 2], [to.x + 3, lane, -Math.PI / 2], [to.x, to.z, to.a]];
-        moving.push({ g, path, t: 0, leaving });
-    }
-    function applyYard(m) {
-        const here = new Set(m.yard.map(v => v.id));
-        cars.forEach((c, id) => { if (here.has(id)) return; cars.delete(id); slots[c.row][c.slot] = null; const i = moving.findIndex(x => x.g === c.g); if (i >= 0) moving.splice(i, 1); if (calm || first) return drop(c.g); drive(c.g, { ...slotPos(c.row, c.slot) }, null, true); });
-        m.yard.forEach(v => {
-            const sig = JSON.stringify(v), c = cars.get(v.id);
-            if (c && c.sig === sig) return;
-            let slot = c && c.row === v.row ? c.slot : slots[v.row].findIndex(s => !s);
-            if (slot < 0) slot = slots[v.row].length;
-            if (c) { drop(c.g); slots[c.row][c.slot] = null; }
-            const g = carMesh(v), p = slotPos(v.row, slot); slots[v.row][slot] = v.id; scene.add(g);
-            g.position.set(p.x, 0, p.z); g.rotation.y = p.a;
-            cars.set(v.id, { g, sig, row: v.row, slot });
-            if (!c && !first && !calm) drive(g, null, p, false);
-        });
+    // Brána a dvůr. Vozy drží svoje místo, jezdí k rampám a branou ven a zase se vracejí.
+    const X = { T, scene, picks, meshes, drop, make2, sign, sideSign, glowMat: carGlow, pickGeo, pickMat, touch: () => { gl.shadowMap.needsUpdate = true; respin = true; dirty = true; }, riding: () => !!riding, onGone, hasGravel: () => things.has('gravel') };
+    let respin = true, riding = null, busy = false, digging = false;
+    const gate = createGate3d(X); X.gate = gate;
+    const traffic = createTraffic3d(X), cars = traffic.cars;
+    function applyYard(m, jump) {
+        traffic.apply(m, { jump, still: calm });
         gl.shadowMap.needsUpdate = true;
         yardLabel.label.note = m.parked > m.yard.length ? `${m.parked} doma, vidíš ${m.yard.length}` : m.parked ? `${m.parked} doma` : 'všichni jezdí';
     }
     const yardLabel = { label: { id: 'yard', n: 'Vozy', level: 1, note: '' } };
-    { const p = new T.Mesh(pickGeo, pickMat); p.scale.set(52, 4, 31); p.position.set(3, 2, 19); p.userData = { id: 'yard', ghost: true }; p.updateMatrixWorld(); picks.add(p); yardLabel.pick = p; things.set('yard', yardLabel); }
+    { const p = new T.Mesh(pickGeo, pickMat); p.scale.set(56, 1, 38); p.position.set(3, 0.5, 18.5); p.userData = { id: 'yard', ghost: true }; p.updateMatrixWorld(); picks.add(p); yardLabel.pick = p; things.set('yard', yardLabel); }
 
     // --- Popisky: skutečná tlačítka, takže fungují i klávesnicí ---
-    const chips = new Map(); let view = 'base', showLabels = true, dirty = true;
+    const chips = new Map(); let showLabels = true;
     function chip(id, name, note, cls, color) {
         let c = chips.get(id);
-        if (!c) { c = { el: document.createElement('button'), id }; c.el.type = 'button'; c.el.onclick = () => id === 'tower' ? setView('tower') : openBaseItem(id); c.el.onpointerenter = () => mark(id); c.el.onpointerleave = () => mark(null); labelBox.appendChild(c.el); chips.set(id, c); }
+        if (!c) { c = { el: document.createElement('button'), id }; c.el.type = 'button'; c.el.onclick = () => id === 'tower' ? setView('tower') : openBaseItem(id); c.car = /^car:/.test(id) && id.slice(4); c.el.onpointerenter = () => mark(id); c.el.onpointerleave = () => mark(null); labelBox.appendChild(c.el); chips.set(id, c); }
         const text = name + '|' + note + '|' + cls;
         if (c.text !== text) { c.text = text; c.el.className = 'b3-chip ' + cls; c.el.style.setProperty('--c', color || '#8fa8ff'); c.el.innerHTML = `<b></b><span></span>`; c.el.firstChild.textContent = name; c.el.lastChild.textContent = note; c.w = 0; }
         c.used = true; return c;
     }
     function applyLabels(m) {
         chips.forEach(c => { c.used = false; });
+        labelBox.hidden = view === 'gate' || !!riding;
         if (view === 'base') {
             m.site.concat(yardLabel.label).forEach(s => { const c = chip(s.id, s.n, s.level || s.id === 'crypto' ? s.note : 'postavit', s.level || s.id === 'crypto' ? '' : 'empty', '#ffab4a'), p = s.id === 'yard' ? [3, 24] : BASE_PLACE[s.id], b = BOX[s.id] || [0, 5, 0]; c.at = V(p[0] + (s.level ? 0 : s.id === 'port_hub' ? -9.5 : 0), s.level ? b[1] + 1 : s.id === 'crypto' ? 5 : 1.5, p[1]); c.rank = s.id === 'yard' ? 2 : s.level ? 1 : 3; });
+            { const c = chip('gate', 'Vrátnice', getGate().open ? 'brána otevřená' : 'brána zavřená', '', '#ffc21a'); c.at = V(46, 8.4, 23.6); c.rank = 2; }
+            carsOnRoad().slice(0, 4).forEach(c => { const x = chip('car:' + c.id, c.v.model, c.phase, 'car', '#62e08a'); x.at = V(0, 0, 0); x.rank = 9; });
             const done = m.floors.filter(f => f.id > 1 && f.status === 'built').length, uc = m.floors.find(f => f.status === 'building');
             const c = chip('tower', 'Věž', uc ? `staví se ${uc.id}. patro` : `${done} z ${m.floors.length - 2} pater`, 'key', '#ffd166'); c.at = V(BASE_PLACE.tower[0], towerTop + 2, BASE_PLACE.tower[1]); c.rank = 0;
-        } else m.floors.forEach(f => { const c = chip('floor' + f.id, f.n, getFloorNote(f), f.status === 'built' ? '' : f.status === 'building' ? 'key' : 'empty', BASE_COLORS[f.id]); c.floorY = things.get('floor' + f.id).floorY; c.rank = 1; });
+        } else if (view === 'tower') m.floors.forEach(f => { const c = chip('floor' + f.id, f.n, getFloorNote(f), f.status === 'built' ? '' : f.status === 'building' ? 'key' : 'empty', BASE_COLORS[f.id]); c.floorY = things.get('floor' + f.id).floorY; c.rank = 1; });
         chips.forEach((c, id) => { if (!c.used) { c.el.remove(); chips.delete(id); } });
         dirty = true;
     }
+    const carsOnRoad = () => [...cars.values()].filter(c => c.route && c.phase && c.g.visible);
     function layoutLabels() {
-        const w = host.clientWidth, h = host.clientHeight, taken = [], px = p => { p.project(cam); return [(p.x + 1) / 2 * w, (1 - p.y) / 2 * h]; };
+        if (labelBox.hidden) return;
+        const w = host.clientWidth, h = host.clientHeight, taken = [[w - 104, 0, w, 54], [0, 0, 236, 44]], px = p => { p.project(cam); return [(p.x + 1) / 2 * w, (1 - p.y) / 2 * h]; };
         const show = (c, x, y) => { c.el.style.visibility = 'visible'; c.el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; };
         const all = [...chips.values()]; all.forEach(c => { if (!c.w) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; } if (!showLabels) c.el.style.visibility = 'hidden'; });
         if (!showLabels) return;
         if (view === 'tower') { // sloupec: žádný popisek nechybí, jen se rozestoupí
             const [tx, tz] = BASE_PLACE.tower, side = Math.max(...cube(tx, tz, 15, 15, 0, towerTop).map(p => px(p)[0])) + 10, list = all.map(c => ({ c, y: px(V(tx, c.floorY, tz))[1] - c.h / 2 })).sort((a, b) => a.y - b.y);
-            const top = w < 640 ? 50 : 12; let floor = h - 62;
+            const top = 58; let floor = h - 62;
             const tight = list.reduce((a, o) => a + o.c.h + 3, 0) > floor - top; // nízký displej: zbydou jen názvy
             if (tight && !labelBox.classList.contains('tight')) { labelBox.classList.add('tight'); all.forEach(c => { c.w = 0; }); return layoutLabels(); }
             list.forEach((o, i) => { o.y = Math.max(o.y, i ? list[i - 1].y + list[i - 1].c.h + 3 : top); });
@@ -580,7 +629,8 @@ function createBase3d(T, host) {
             return list.forEach(o => show(o.c, Math.max(6, Math.min(side, w - o.c.w - 6)), o.y));
         }
         all.sort((a, b) => a.rank - b.rank).forEach(c => {
-            const [ax, ay] = px(c.at.clone()), spot = [[0, 0], [0, -0.7], [-0.45, 0], [0.45, 0], [0, 0.6], [0, -1.4]].map(([i, j]) => [ax + (i - 0.5) * c.w, ay + (j - 1) * c.h])
+            if (c.car) { const o = cars.get(c.car); if (!o) { c.el.style.visibility = 'hidden'; return; } c.at.set(o.pick.position.x, 5.2, o.pick.position.z); }
+            const [ax, ay] = px(c.at.clone()), spot = (c.car ? [[0, 0], [0, -0.7], [-0.6, 0.4], [0.6, 0.4], [0, 1.9], [0, -1.4]] : [[0, 0], [0, -0.7], [-0.45, 0], [0.45, 0], [0, 0.6], [0, -1.4]]).map(([i, j]) => [ax + (i - 0.5) * c.w, ay + (j - 1) * c.h])
                 .find(([x, y]) => x >= 2 && y >= 2 && x + c.w <= w - 2 && y + c.h <= h - 56 && !taken.some(t => x < t[2] + 3 && x + c.w > t[0] - 3 && y < t[3] + 2 && y + c.h > t[1] - 2));
             if (!spot) { c.el.style.visibility = 'hidden'; return; }
             taken.push([spot[0], spot[1], spot[0] + c.w, spot[1] + c.h]); show(c, ...spot);
@@ -588,7 +638,8 @@ function createBase3d(T, host) {
     }
 
     // --- Kamera ---
-    const look = { a: 0.62, e: 0.52, zoom: 1, v: 0, px: 0, pz: 0 }, goal = { ...look };
+    // v = věž, g = brána, f = jízda s vozem (0 až 1, přechází se plynule)
+    const look = { a: 0.62, e: 0.52, zoom: 1, v: 0, g: 0, f: 0, px: 0, pz: 0 }, goal = { ...look }, aim = V(0, 2, 0), peek = { a: 0, e: 0 }; let inCab = false, cabTurn = 0, ownTilt = false;
     // Najde nejmenší vzdálenost, ze které jsou vidět všechny body. l, r, t, b = jak velká část obrazu je volná na každou stranu.
     function frameOn(points, dir, right, up, l, r, t, b) {
         const ty = Math.tan(cam.fov * Math.PI / 360), tx = ty * cam.aspect, q = points.map(p => [p.dot(right), p.dot(up), p.dot(dir)]); let lo = 20, hi = 800, c = [0, 0];
@@ -600,45 +651,119 @@ function createBase3d(T, host) {
         return { r: hi, at: right.clone().multiplyScalar(c[0]).addScaledVector(up, c[1]) };
     }
     const cube = (x, z, w, d, y0, y1) => [-1, 1].flatMap(a => [-1, 1].flatMap(b => [V(x + a * w / 2, y0, z + b * d / 2), V(x + a * w / 2, y1, z + b * d / 2)]));
+    const gateBox = s => { const o = GATE_SPOTS[s], p = []; for (const x of o.x) for (const y of o.y) for (const z of o.z) p.push(V(x, y, z)); return p; };
     function setView(v) {
-        view = v; labelBox.classList.remove('tight'); chips.forEach(c => { c.w = 0; }); Object.assign(goal, { v: v === 'tower' ? 1 : 0, e: v === 'tower' ? 0.2 : host.clientWidth < 640 ? 0.72 : 0.52, zoom: 1, px: 0, pz: 0 });
+        if (riding) endRide(true);
+        view = v; setLens(); host.dataset.view = v; labelBox.classList.remove('tight'); chips.forEach(c => { c.w = 0; });
+        const o = GATE_SPOTS[gateLive.spot] || GATE_SPOTS.gate;
+        Object.assign(goal, { v: v === 'tower' ? 1 : 0, g: v === 'gate' ? 1 : 0, f: 0, e: v === 'gate' ? o.e : v === 'tower' ? 0.2 : host.clientWidth < 640 ? 0.72 : 0.52, zoom: 1, px: 0, pz: 0 });
+        if (v === 'gate') { look.a = baseWrap(look.a); goal.a = o.a; spotAt = null; }
         host.querySelectorAll('[data-do=base], [data-do=tower]').forEach(b => b.setAttribute('aria-pressed', b.dataset.do === v));
         if (model) applyLabels(model);
+        dirty = true;
     }
+    let spotAt = null;
+    // Pohled z kabiny má širší záběr a vidí i zblízka. Palubní deska končí těsně nad kartou vozu.
+    function setLens() { cam.fov = inCab ? (host.clientWidth < 640 ? 74 : 62) : 30; wheel.position.x = host.clientWidth < 640 ? -0.2 : -0.42; if (inCab) dash.position.y = Math.tan(cam.fov * Math.PI / 360) * (2 * card.offsetHeight / host.clientHeight - 0.86) + 0.53; cam.near = inCab ? 0.25 : view === 'gate' ? 1 : 5; cam.updateProjectionMatrix(); dash.visible = inCab; }
+    const dash = make2(k => { const d = '#1d2130'; k.box('solid', d, 3.4, 0.5, 0.6, 0, -1.02, -1).box('solid', '#2c3247', 3.4, 0.05, 0.62, 0, -0.53, -1); });
+    const wheel = make2(k => k.add('solid', '#10121b', new T.TorusGeometry(0.25, 0.028, 8, 28), 0, 0, 0).box('solid', '#3a415a', 0.46, 0.05, 0.03, 0, -0.025, 0).box('solid', '#3a415a', 0.05, 0.24, 0.03, 0, -0.24, 0).cyl('solid', '#ffc21a', 0.05, 0.05, 0.04, 0, -0.02, 0)); wheel.position.set(-0.42, -0.5, -0.72); wheel.rotation.x = -0.45; wheel.rotation.order = 'XYZ'; const rim = wheel.children[0]; dash.add(wheel); dash.visible = false; dash.traverse(o => { o.castShadow = o.receiveShadow = false; }); cam.add(dash); scene.add(cam);
     function moveCam(dt) {
-        const s = calm ? 1 : 1 - Math.exp(-dt * 7); let moved = false;
-        for (const k in look) { const d = goal[k] - look[k]; if (Math.abs(d) > 0.0004) { look[k] += d * s; moved = true; } }
+        const s = calm ? 1 : 1 - Math.exp(-dt * (view === 'gate' ? 3.5 : 7)); let moved = false;
+        for (const k in look) { const d = goal[k] - look[k]; if (Math.abs(d) > 0.0004) { look[k] += d * s; moved = true; } else look[k] = goal[k]; }
+        if (riding && riding.route) moved = true;
+        // Mezi myčkou a zaparkovanými vozy se kamera zvedne, ať je na auto vidět
+        if (riding && !ownTilt) goal.e = riding.pick.position.x < -16 && riding.pick.position.z > 15 ? 0.7 : 0.5;
         if (!moved && !dirty) return false;
+        if (inCab && riding) {
+            const p = riding.pose, r = riding.rig, d = r.eye[0] + 0.35 - r.ref, turnBy = baseWrap(p.a - cabTurn); cabTurn = p.a; if (dt) wheel.rotation.z += (Math.max(-2.4, Math.min(2.4, turnBy / dt * 3)) * (p.back ? -1 : 1) - wheel.rotation.z) * Math.min(1, dt * 5);
+            cam.position.set(p.x + Math.sin(p.a) * d, r.eye[1], p.z + Math.cos(p.a) * d); cam.rotation.set(peek.e - 0.05, p.a + Math.PI + peek.a, 0, 'YXZ'); cam.updateMatrixWorld();
+            return true;
+        }
         const dir = V(Math.sin(look.a) * Math.cos(look.e), Math.sin(look.e), Math.cos(look.a) * Math.cos(look.e)), right = V(Math.cos(look.a), 0, -Math.sin(look.a)), up = dir.clone().cross(right);
         const w = host.clientWidth, h = host.clientHeight, narrow = w < 640, foot = 1 - 2 * 62 / h, [tx, tz] = BASE_PLACE.tower;
         const size = narrow ? 0.74 : 0.97; // na úzkém telefonu smí kraje pozemku přesahovat, jinak by byly budovy moc malé
         const A = frameOn([...cube(0, 0, 116 * size, 86 * size, -2, 0), ...cube(tx, tz, 14, 14, 0, towerTop + 4)], dir, right, up, 0.98, 0.98, narrow ? 0.8 : 0.95, narrow ? foot : 0.96);
-        const B = frameOn(cube(tx, tz, 15, 15, 0, towerTop + 7), dir, right, up, 0.95, 1 - 2 * (narrow ? 166 : 210) / w, 0.92, foot);
-        const r = (A.r + (B.r - A.r) * look.v) / look.zoom, t = A.at.lerp(B.at, look.v).add(V(look.px, 0, look.pz));
+        let r = A.r; const t = A.at;
+        if (look.v > 0.001) { const B = frameOn(cube(tx, tz, 15, 15, 0, towerTop + 7), dir, right, up, 0.95, 1 - 2 * (narrow ? 166 : 210) / w, 0.92, foot); r += (B.r - r) * look.v; t.lerp(B.at, look.v); }
+        if (look.g > 0.001) {
+            const G = frameOn(gateBox(gateLive.spot), dir, right, up, 0.96, narrow ? 0.96 : 0.9, narrow ? 0.62 : 0.8, foot);
+            // přepnutí mezi pohledy vrátnice taky plynule
+            if (!spotAt || calm) spotAt = { r: G.r, at: G.at.clone() }; else { spotAt.r += (G.r - spotAt.r) * s; spotAt.at.lerp(G.at, s); if (Math.abs(G.r - spotAt.r) > 0.02) dirty = true; }
+            r += (spotAt.r - r) * look.g; t.lerp(spotAt.at, look.g);
+        }
+        r /= look.zoom; t.add(V(look.px, 0, look.pz));
+        if (look.f > 0.001) { if (riding) aim.lerp(V(riding.pick.position.x, 1.6, riding.pick.position.z), calm ? 1 : 1 - Math.exp(-dt * 8)); r += ((narrow ? 46 : 36) / look.zoom - r) * look.f; t.lerp(aim, look.f); }
         cam.position.copy(t).addScaledVector(dir, r); cam.lookAt(t); cam.updateMatrixWorld();
         return true;
     }
-    const turn = (dx, dy) => { goal.a -= dx; goal.e = Math.max(0.06, Math.min(1.35, goal.e + dy)); };
-    const pan = (dx, dy) => { const f = 0.16 / goal.zoom, c = Math.cos(look.a), s = Math.sin(look.a), lim = n => Math.max(-45, Math.min(45, n)); goal.px = lim(goal.px - (dx * c + dy * s) * f); goal.pz = lim(goal.pz - (dy * c - dx * s) * f); };
-    const zoomBy = f => { goal.zoom = Math.max(0.75, Math.min(4, goal.zoom * f)); };
+
+    // --- Jízda s vozem ---
+    function ride(id) {
+        const c = cars.get(id); if (!c || !c.g.visible) return;
+        if (!riding) { aim.set(c.pick.position.x, 1.6, c.pick.position.z); look.a = goal.a = baseWrap(goal.a); if (Math.cos(goal.a) < 0.25) goal.a = 0.62; goal.zoom = 1; goal.px = goal.pz = 0; ownTilt = false; }
+        riding = c; cabTurn = c.pose.a; peek.a = peek.e = 0; goal.f = 1; host.classList.add('riding'); base3d.box.classList.add('riding'); mark(null);
+        fillCard(); applyLabels(model); dirty = true;
+    }
+    function endRide(quiet) {
+        riding = null; inCab = false; setLens(); goal.f = 0; host.classList.remove('riding'); base3d.box.classList.remove('riding'); card.hidden = true; dirty = true;
+        if (!quiet) setView(view);
+    }
+    function nextRide(step) { const all = [...cars.values()].filter(c => c.g.visible), i = all.indexOf(riding); if (all.length) ride(all[(i + step + all.length) % all.length].id); }
+    // Vůz odjel tunelem: kamera se vrátí a karta řekne, kam jede
+    function onGone(c) {
+        if (riding !== c) return;
+        const v = getBaseCar(c.id); endRide(); if (c.guest) return;
+        card.hidden = false; host.classList.add('gone'); card.querySelector('b').textContent = c.v.model; card.querySelector('.now').textContent = v && v.job ? `Je na cestě: ${v.job.dest}` : 'Odjelo'; card.querySelector('.more').textContent = '';
+        card.querySelector('[data-r=go]').textContent = 'Sledovat na mapě'; clearTimeout(goneTimer); goneTimer = setTimeout(() => { host.classList.remove('gone'); if (!riding) card.hidden = true; }, 9000);
+    }
+    let goneTimer = 0;
+    const getBaseCar = id => (state.vehicles || []).find(v => String(v.id) === id);
+    function fillCard() {
+        const c = riding, v = getBaseCar(c.id), d = v && (state.drivers || []).find(x => String(x.id) === String(v.driverId)), put = (s, text) => { const e = card.querySelector(s); if (e.textContent !== text) e.textContent = text; };
+        host.classList.remove('gone'); card.hidden = false; put('b', c.v.model);
+        put('.now', c.phase || (c.v.broken ? 'Má poruchu, čeká na dílnu' : 'Stojí na dvoře') + '');
+        put('.more', !v ? 'Přijeli na návštěvu' : v.job ? `${d ? d.name + ' · ' : ''}${v.job.cargo || 'Náklad'} → ${v.job.dest}` : `${d ? d.name : 'Bez řidiče'} · palivo ${Math.round(numOr(v.fuel, 100))} % · technický stav ${Math.round(100 - numOr(v.wear, 0))} %`);
+        put('[data-r=cab]', inCab ? 'Zvenku' : 'Z kabiny'); put('[data-r=go]', !v ? '' : v.job ? 'Na mapu' : c.v.broken ? 'Do dílny' : 'Najít zakázku'); card.querySelector('[data-r=go]').hidden = !v;
+    }
+    card.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return; const r = b.dataset.r;
+        if (r === 'go') { const v = riding && getBaseCar(riding.id); return openTab(!v || v.job ? 'dispatch' : riding.v.broken ? 'workshop' : 'auction'); }
+        if (r === 'end') { host.classList.remove('gone'); return riding ? endRide() : void (card.hidden = true); }
+        if (r === 'cab') { inCab = !inCab; cabTurn = riding.pose.a; peek.a = peek.e = 0; fillCard(); setLens(); dirty = true; return; }
+        nextRide(r === 'next' ? 1 : -1);
+    });
+    const turn = (dx, dy) => { if (inCab) { peek.a = Math.max(-2.2, Math.min(2.2, peek.a + dx)); peek.e = Math.max(-0.5, Math.min(0.6, peek.e + dy)); dirty = true; return; } if (dy) ownTilt = true; goal.a -= dx; goal.e = Math.max(0.06, Math.min(1.35, goal.e + dy)); };
+    const pan = (dx, dy) => { if (riding || view === 'gate') return; const f = 0.16 / goal.zoom, c = Math.cos(look.a), s = Math.sin(look.a), lim = n => Math.max(-45, Math.min(45, n)); goal.px = lim(goal.px - (dx * c + dy * s) * f); goal.pz = lim(goal.pz - (dy * c - dx * s) * f); };
+    const zoomBy = f => { goal.zoom = Math.max(view === 'gate' && !riding ? 0.45 : 0.75, Math.min(4, goal.zoom * f)); };
 
     // --- Ovládání: tah otáčí, dva prsty nebo pravé tlačítko posouvají. Svislý tah prstem dál posouvá stránku. ---
     const fingers = new Map(); let travel = 0, pinch = 0;
     function pickAt(ev) {
         const r = canvas.getBoundingClientRect();
         ray.setFromCamera({ x: (ev.clientX - r.left) / r.width * 2 - 1, y: 1 - (ev.clientY - r.top) / r.height * 2 }, cam);
-        const hits = ray.intersectObjects(picks.children).map(h => h.object.userData), solid = hits.find(h => view === 'tower' ? h.id !== 'yard' : !h.ghost) || hits[0]; // z dálky má hotová budova přednost před plánem
+        const all = ray.intersectObjects(picks.children).map(h => h.object.userData).filter(h => !h.car || cars.get(h.id.slice(4)).g.visible);
+        const own = h => view === 'gate' ? h.car || /^gate/.test(h.id) && (h.id !== 'gate:dog' || hasGateUp('dog')) : view === 'tower' ? /^floor/.test(h.id) : !/^gate:/.test(h.id);
+        const hits = all.filter(own), solid = hits.find(h => view !== 'base' || !h.ghost) || hits[0] || (view === 'tower' ? all.find(h => h.id !== 'yard' && !h.car) : null); // z dálky má hotová budova přednost před plánem
         if (!solid) return null;
+        // Na malé obrazovce jsou auta drobná, tak stačí klepnout vedle
+        if (solid.id === 'yard') { const p = V(0, 0, 0); let best = 26; let near = null; cars.forEach(c => { if (!c.g.visible) return; p.copy(c.pick.position).project(cam); const d = Math.hypot((p.x + 1) / 2 * r.width - (ev.clientX - r.left), (1 - p.y) / 2 * r.height - (ev.clientY - r.top)); if (d < best) { best = d; near = c; } }); if (near) return 'car:' + near.id; }
         return view === 'base' && /^floor/.test(solid.id) ? 'tower' : solid.id;
+    }
+    function openPick(id) {
+        if (view === 'gate' && id === 'gate') return toggleGate();
+        if (id === 'gate:guard') return callGate();
+        if (id === 'gate:dog') return petGateDog();
+        if (id === 'tower') return setView('tower');
+        if (id) openBaseItem(id);
     }
     let marked = null;
     function mark(id) {
         if (marked === id) return;
         marked = id; dirty = true;
         chips.forEach(c => c.el.classList.toggle('on', c.id === id));
-        const t = id && id !== 'tower' && id !== 'yard' && things.get(id);
+        const t = id && id !== 'tower' && id !== 'yard' && (/^car:/.test(id) ? cars.get(id.slice(4)) : things.get(id));
         hover.visible = !!(t && t.pick);
-        if (hover.visible) { hover.position.copy(t.pick.position); hover.scale.copy(t.pick.scale).multiplyScalar(1.01); }
+        if (hover.visible) { hover.position.copy(t.pick.position); hover.scale.copy(t.pick.scale).multiplyScalar(1.01); hover.rotation.y = t.pick.rotation.y; }
         canvas.style.cursor = id ? 'pointer' : 'grab';
     }
     canvas.addEventListener('pointerdown', e => { fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) travel = 0; else travel = 99; pinch = 0; canvas.setPointerCapture(e.pointerId); });
@@ -650,14 +775,14 @@ function createBase3d(T, host) {
         if (e.buttons === 2 || e.shiftKey) return pan(dx, dy);
         turn(dx * 0.006, e.pointerType === 'mouse' ? dy * 0.005 : 0);
     });
-    const up = e => { const one = fingers.size === 1; fingers.delete(e.pointerId); pinch = 0; if (e.type === 'pointerup' && one && travel < 8) { const id = pickAt(e); if (id === 'tower') setView('tower'); else if (id) openBaseItem(id); } };
+    const up = e => { const one = fingers.size === 1; fingers.delete(e.pointerId); pinch = 0; if (e.type === 'pointerup' && one && travel < 8) { openPick(pickAt(e)); } };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', () => mark(null));
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     canvas.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.12 : 0.9); }, { passive: false }); // bez Ctrl se dál posouvá stránka
     canvas.addEventListener('keydown', e => { const k = { ArrowLeft: () => turn(0.15, 0), ArrowRight: () => turn(-0.15, 0), ArrowUp: () => turn(0, 0.08), ArrowDown: () => turn(0, -0.08), '+': () => zoomBy(1.2), '-': () => zoomBy(1 / 1.2) }[e.key]; if (k) { e.preventDefault(); k(); } });
     host.querySelector('.b3-tools').addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return; const d = b.dataset.do;
-        if (d === 'base' || d === 'tower') setView(d); else if (d === 'in') zoomBy(1.3); else if (d === 'out') zoomBy(1 / 1.3); else if (d === 'flat') setBaseMode('flat');
+        if (d === 'base' || d === 'tower') setView(d); else if (d === 'in') zoomBy(1.3); else if (d === 'out') zoomBy(1 / 1.3);
         else { showLabels = !showLabels; b.setAttribute('aria-pressed', showLabels); dirty = true; }
     });
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stop(); base3d.view = null; base3d.mode = 'flat'; showFlatBase('Telefon 3D vypnul, ukazuju plochou verzi.'); });
@@ -672,40 +797,43 @@ function createBase3d(T, host) {
         const h = Math.max(6, Math.min(20, m.hour)), arc = (h - 6) / 14 * Math.PI;
         sun.position.set(Math.cos(arc) * 80, 40 + Math.sin(arc) * 60, 62); sun.color.set(mix(mix('#fff3df', '#ffb27a', dusk), '#8fa4ff', night)); sun.intensity = (bad ? 1.3 : 2.5) * (1 - night) + 0.7 * night;
         hemi.color.set(mix('#e6efff', '#6f78d8', night)); hemi.groundColor.set(mix('#7a7891', '#2c2a55', night)); hemi.intensity = (bad ? 1.9 : 1.55) * (1 - night) + 0.95 * night;
-        litMat.emissiveIntensity = night * 1.0; litMat.color.set(mix('#5d86b8', '#1d2440', night)); glowMat.opacity = night * 0.75; starMat.opacity = bad ? 0 : night * 0.8;
+        litMat.emissiveIntensity = night * 1.0; litMat.color.set(mix('#5d86b8', '#1d2440', night)); carMats.lit.emissiveIntensity = Math.max(0.25, night); carMats.lit.color.set(mix('#c9d3e6', '#1d2440', night)); glowMat.opacity = night * 0.75; carGlow.opacity = night * 0.9; starMat.opacity = bad ? 0 : night * 0.8;
         drops.visible = bad; drops.material.size = m.weather === 'snow' ? 0.75 : 0.4; drops.userData.v = m.weather === 'snow' ? 7 : 55;
         gl.shadowMap.needsUpdate = true; dirty = true;
         const w = WEATHER_TYPES.find(x => x.id === m.weather) || WEATHER_TYPES[0];
         info.textContent = `Den ${state.day}, ${String(m.hour).padStart(2, '0')} h · ${night > 0.6 && w.id === 'sun' ? '🌙 Jasná noc' : w.n}`;
     }
 
+    let jump = true;
     function refresh() {
-        const m = getBaseModel(), text = JSON.stringify(m);
+        const m = getBaseModel(), text = JSON.stringify(m), skip = jump; jump = false;
+        if (riding) fillCard();
         if (text === modelText) return;
         const sky = !model || model.weather !== m.weather || model.hour !== m.hour || model.night !== m.night;
         modelText = text; model = m;
         things.forEach(t => { t.seen = t === yardLabel; });
-        applySite(m); applyTower(m); applyYard(m);
+        applySite(m); applyTower(m); applyYard(m, skip);
         things.forEach((t, id) => { if (!t.seen) { drop(t.group); if (t.pick) picks.remove(t.pick); things.delete(id); } });
         if (sky) { night = m.night; applySky(m); }
-        applyLabels(m); first = false;
-        spinning = []; scene.traverse(o => { const u = o.userData; if (u.spin || u.blink || u.swing || u.hook || u.float !== undefined) spinning.push(o); });
+        applyLabels(m); first = false; respin = true;
+    }
+    function findSpinning() {
+        respin = false; spinning = []; scene.traverse(o => { const u = o.userData; if (u.spin || u.blink || u.swing || u.hook || u.dig || u.float !== undefined) spinning.push(o); });
     }
 
     // --- Smyčka: kreslí jen když je základna na obrazovce ---
-    let raf = 0, last = 0, clock = 0, poll = 0, spinning = [], onScreen = true, slow = [], low = false;
+    let raf = 0, last = 0, clock = 0, poll = 0, spinning = [], onScreen = true, slow = [], low = false, tested = false;
+    let frameNo = 0, phases = '';
     function animate(dt) {
-        let busy = false;
-        spinning.forEach(o => { const u = o.userData; if (u.spin) o.rotation.y += u.spin * dt; if (u.blink) o.visible = clock % 1.6 < 1; if (u.swing) o.rotation.y = Math.sin(clock * 0.28) * 1.1 - 1.7; if (u.hook) o.position.y = 1.2 + Math.sin(clock * 0.5) * 1.6; if (u.float !== undefined) o.position.y = 0.2 + Math.sin(clock * 1.1 + u.float) * 0.09; });
+        if (respin) findSpinning();
+        const go = traffic.step(dt), swings = gate.step(dt); busy = go.busy || swings; digging = go.digging;
+        const now = carsOnRoad().map(c => c.id + c.phase).join(); if (now !== phases) { phases = now; if (model) applyLabels(model); if (riding) fillCard(); }
+        if (now && !labelBox.hidden) dirty = true;
+        if (hover.visible && /^car:/.test(marked)) { const c = cars.get(marked.slice(4)); if (c) { hover.position.copy(c.pick.position); hover.rotation.y = c.pick.rotation.y; } else hover.visible = false; }
+        spinning.forEach(o => { const u = o.userData; if (u.spin) o.rotation.y += u.spin * dt; if (u.blink) o.visible = clock % 1.6 < 1; if (u.swing) o.rotation.y = Math.sin(clock * 0.28) * 1.1 - 1.7; if (u.dig && digging) o.rotation.y = 0.6 + Math.sin(clock * 1.1) * 1.06; if (u.hook) o.position.y = 1.2 + Math.sin(clock * 0.5) * 1.6; if (u.float !== undefined) o.position.y = 0.2 + Math.sin(clock * 1.1 + u.float) * 0.09; });
         things.forEach(t => { if (!t.born || !t.group) return; const k = Math.min(1, (clock - t.born) / 0.7); t.group.scale.y = k < 1 ? 1 - Math.pow(1 - k, 3) * Math.cos(k * 7) : 1; if (k >= 1) t.born = 0; busy = true; });
-        for (let i = moving.length - 1; i >= 0; i--) {
-            const m = moving[i]; m.t += dt / 5; busy = true;
-            const n = m.path.length - 1, f = Math.min(n - 1e-6, m.t * n), s = Math.floor(f), q = f - s, e = q * q * (3 - 2 * q), a = m.path[s], b = m.path[s + 1], da = Math.atan2(Math.sin(b[2] - a[2]), Math.cos(b[2] - a[2]));
-            m.g.position.set(a[0] + (b[0] - a[0]) * e, 0, a[1] + (b[1] - a[1]) * e); m.g.rotation.y = a[2] + da * Math.min(1, e * 1.4);
-            if (m.t >= 1) { moving.splice(i, 1); if (m.leaving) drop(m.g); }
-        }
         if (drops.visible) { const p = drops.geometry.attributes.position; for (let i = 1; i < p.array.length; i += 3) { p.array[i] -= drops.userData.v * dt * (0.8 + (i % 7) * 0.06); if (p.array[i] < 0) p.array[i] += 50; } p.needsUpdate = true; }
-        if (busy) gl.shadowMap.needsUpdate = true;
+        if (busy && (!phone || ++frameNo % 2)) gl.shadowMap.needsUpdate = true; // na telefonu stačí stíny v každém druhém snímku
     }
     let size = '';
     function resize() {
@@ -713,7 +841,7 @@ function createBase3d(T, host) {
         size = [w, h, dpr].join(); labelBox.classList.remove('tight'); gl.setPixelRatio(dpr); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); chips.forEach(c => { c.w = 0; }); dirty = true;
     }
     function draw(dt) {
-        if (!calm) animate(dt);
+        if (!calm) animate(dt); else { gate.build(); if ((gate.level() > 0.5) !== getGate().open) { gate.settle(); gl.shadowMap.needsUpdate = dirty = true; } }
         const moved = moveCam(dt);
         if (moved || dirty) layoutLabels();
         if (calm && !moved && !dirty) return;
@@ -732,15 +860,16 @@ function createBase3d(T, host) {
         if (getBaseMode() !== 'auto' || slow === null || clock < 1) return;
         slow.push(ms); if (slow.length < 40) return;
         const mid = slow.sort((a, b) => a - b)[20]; slow = [];
-        if (mid < 26) { slow = null; return; }
+        if (mid < 26) { tested = true; if (busy) slow = null; return; } // znovu se změří, až se rozjedou auta
+        if (low && tested) { slow = null; return; }
         if (!low) { low = true; gl.shadowMap.enabled = false; sun.castShadow = false; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); resize(); }
         else { stop(); base3d.mode = 'flat'; showFlatBase('Na tomhle telefonu se 3D trhalo, ukazuju plochou verzi.'); }
     }
-    function start() { resize(); refresh(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    function start() { if (!raf && last && performance.now() - last > 4000) jump = true; resize(); refresh(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
     function stop() { cancelAnimationFrame(raf); raf = 0; }
     new IntersectionObserver(e => { onScreen = e[0].isIntersecting; if (onScreen && !raf && canvas.offsetParent) start(); }).observe(host);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf && canvas.offsetParent) start(); });
     new ResizeObserver(() => { if (canvas.offsetParent) { resize(); if (calm) draw(0); } }).observe(host);
     setView('base'); Object.assign(look, goal);
-    return { start, stop, setView, refresh, pickAt, things, cars, chips, moving, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); dirty = true; draw(0); } };
+    return { start, stop, setView, refresh, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; dirty = true; }, riding: () => riding, cabin: () => inCab, traffic, gate, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; dirty = true; draw(0); } };
 }
