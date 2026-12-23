@@ -20,7 +20,7 @@ const pomoc = () => {
 const spust = async () => {
   const b = await chromium.launch(); let ok = 0; const vadne = []; const fronta = testy.filter(t => !jen || (t.skupina + t.nazev).includes(jen)), vys = new Map();
   const delnik = async () => { let t; while ((t = fronta.shift())) {
-    const c = await b.newContext(); const p = await c.newPage(); const chyby = []; p.on('pageerror', e => chyby.push(e.message)); p.on('console', m => /^SIM30/.test(m.text()) && console.log('  ', m.text()));
+    const c = await b.newContext(t.okno ? { viewport: { width: t.okno[0], height: t.okno[1] } } : {}); const p = await c.newPage(); const chyby = []; p.on('pageerror', e => chyby.push(e.message)); p.on('console', m => /^SIM30/.test(m.text()) && console.log('  ', m.text()));
     let r; try { await p.addInitScript(pomoc); await p.route(/^https?:/, x => x.abort()); await p.goto('file://' + path.join(W, 'index.html')); await p.waitForTimeout(150); if (!t.dotazy) await p.evaluate(() => { askConfirm = (text, then) => then(true) }); /* na dotazy ve hře odpoví ano */ r = t.venku ? await t.fn(p) : await p.evaluate(t.fn, t.data) } catch (e) { r = 'výjimka: ' + e.message.split('\n')[0] }
     if (r === true && chyby.length) r = 'chyba skriptu: ' + chyby[0]; vys.set(t, r); await c.close() } };
   const vse = [...fronta]; await Promise.all(Array.from({ length: 6 }, delnik)); await b.close(); let s = '';

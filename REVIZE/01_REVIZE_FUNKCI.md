@@ -323,7 +323,12 @@ Záložka Jirstan Tower má nahoře 3D model celé základny. Kód je v `v66/www
 - Na dvoře parkují vozy, které zrovna nejedou, nejvýš 26. Vůz se zakázkou vyjede z místa, zacouvá k rampě (cisterna jede k nádržím, sklopka ke štěrku), naloží, u brány počká na otevření a odjede přes most do tunelu. Po návratu zase zaparkuje.
 - Klepnutí na auto spustí jízdu s ním: kamera jede za vozem nebo z kabiny, karta ukáže stav, řidiče, náklad a cíl. Šipky přepínají na další vůz.
 - Den, noc, déšť a sníh jsou stejné jako ve hře.
-- Tah otáčí, dva prsty nebo pravé tlačítko posouvají, `+` a `−` přibližují. Klepnutí na patro nebo budovu otevře její okno.
+- Klepnutí na patro nebo budovu otevře její okno.
+- **Na telefonu** tah otáčí, dva prsty posouvají a přibližují.
+- **Na počítači** kolečko přibližuje k místu, kam míří myš. Tah otáčí, pravé tlačítko posouvá a přepínač Otáčet / Posouvat to prohodí. Při posouvání drží chycené místo přesně pod myší. Klávesy W A S D posouvají, Q a E otáčejí.
+- Když je základna celá vidět, kolečko dolů posune stránku jako jinde.
+- Vlevo dole jsou tři místa: Základna, Věž, Vrátnice. Základna vždycky vrátí obraz tam, kde začínal.
+- Scéna na počítači vyplní okno. Tlačítko Zvětšit ji roztáhne přes celé okno, Escape ji vrátí.
 - Přepínač 2D/3D je nahoře vpravo v obou režimech. Když se 3D trhá nebo ho telefon neumí, přepne se samo. Volba hráče se pamatuje.
 - Kreslí se jen, když je základna na obrazovce, nejvýš 30 snímků za vteřinu.
 - Kdo má v zařízení omezené animace, vidí auta stát a jedním tlačítkem si pohyb zapne.
@@ -341,8 +346,9 @@ Knihovna three.js 0.160.1 (licence MIT) je uložená v `v66/www/lib/`, takže 3D
 Vlastní záložka pod Základnou, kód je v `v66/www/js/gate.js`. Je to klidná část hry: nic se tu nedá prohrát, pokazit ani zmeškat.
 
 - Brána se otevírá a zavírá klepnutím nebo tlačítkem. Na projíždějící auto se nikdy nezavře.
+- Tlačítko Vylepšit otevře obchod přímo v obraze. Brána vedle něj zůstane vidět, takže je hned poznat, co přibylo.
 - Auta u brány zavolají na vrátnici a vrátný jim otevře. Hráč si může nastavit, že otevírá sám, a auto pak počká, jak dlouho bude potřeba. Mimo záložku Vrátnice otevírá vždycky vrátný, aby provoz nestál.
-- Vrátnému jde zavolat a zeptat se třeba, kdo přijede nebo kolik aut je doma. Odpovídá podle skutečného stavu hry.
+- Vrátnému jde zavolat a zeptat se třeba, kdo přijede nebo kolik aut je doma. Odpovídá podle skutečného stavu hry. Umí přes 40 vět podle hodiny, počasí, aut a vylepšení a žádnou nezopakuje, dokud neřekne ostatní.
 - Pozvat jde kamion, dodávku, autobus, hasiče a popeláře. Přijedou jen na návštěvu, na peníze nemají vliv.
 - Devět vylepšení za 6 000 až 60 000 Kč: květiny, vlajky, světýlka, závora, maják, houkačka, hlídací pes, kamera a větší vrátnice. Jsou jen pro radost, výdělek nemění.
 - Zdarma se mění barva brány, nápis a jméno vrátného.

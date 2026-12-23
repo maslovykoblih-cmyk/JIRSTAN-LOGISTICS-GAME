@@ -4,6 +4,18 @@
 .b3-scene[hidden], .b3-flat[hidden], .b3-labels[hidden], .b3-ride[hidden] { display:none; }
 .b3-stage { position:relative; }
 .b3-mode { position:absolute; z-index:3; right:12px; top:10px; }
+.b3-views { position:absolute; z-index:3; left:12px; bottom:12px; }
+.is-flat .b3-views, .is-flat [data-do=big], .riding .b3-views, .b3-stage:has([data-view=floor]) .b3-views { display:none; }
+@media (min-width:769px) and (min-height:501px) {
+  .b3-scene { height:clamp(400px, calc(100vh - 262px), 1000px); }
+  .b3-stage .b3-tools { justify-content:flex-end; }
+  .b3-stage [data-view=gate] .b3-tools { display:flex; } [data-view=gate] .b3-tools [data-do=labels], [data-place=gate] .gate-zoom { display:none; }
+  .gate-bar .gate-spots { position:absolute; left:50%; bottom:58px; transform:translateX(-50%); }
+}
+@media (min-width:1500px) { .b3-chip b { font-size:14px; } .b3-chip span { font-size:13px; } .b3-chip { max-width:220px; } }
+
+/* Základna přes celé okno */
+.b3-big { margin:0; } .b3-big .b3-stage { position:fixed; inset:0; z-index:5000; background:#0f0e1a; } .b3-big .b3-scene { height:100%; border:0; border-radius:0; } .b3-big .b3-hint { display:none; }
 .b3-hint { margin:10px 4px 0; color:var(--text-muted); font-size:14px; line-height:1.5; }
 .b3-hint:empty { display:none; }
 .b3-hint .btn { margin-left:6px; }
@@ -73,6 +85,20 @@
 .gate-keys button { min-height:46px; padding:0 22px; font-size:15px; }
 .gate-keys button.big { min-width:170px; background:var(--accent); color:var(--accent-ink); }
 .gate-keys button.ask { box-shadow:0 0 0 3px #fff; }
+/* Obchod s vylepšením brány přímo v obraze */
+.gate-shop { position:absolute; z-index:4; right:12px; top:64px; bottom:70px; width:352px; display:flex; flex-direction:column; border-radius:18px; background:#0f0d20f2; color:#fff; overflow:hidden; }
+.gate-shop[hidden] { display:none; }
+.gate-shop header { display:flex; justify-content:space-between; align-items:center; padding:14px 10px 10px 18px; }
+.gate-shop header b { display:block; font-size:17px; } .gate-shop header span { color:var(--accent); font-size:13px; font-weight:600; }
+.gate-shop button { min-width:44px; min-height:44px; border:0; border-radius:99px; background:#ffffff1f; color:#fff; font-size:14px; font-weight:600; cursor:pointer; }
+.gate-shop button:hover { background:#ffffff36; }
+.gate-shop ul { flex:1; margin:0; padding:0 10px 10px; overflow-y:auto; overscroll-behavior:contain; list-style:none; }
+.gate-shop li { display:flex; align-items:center; gap:12px; padding:10px 8px; border-top:1px solid #ffffff17; }
+.gate-shop li > i { flex:none; width:34px; font-size:26px; font-style:normal; text-align:center; }
+.gate-shop li > div { flex:1; min-width:0; } .gate-shop li b { display:block; font-size:15px; } .gate-shop li span { color:#c9c6de; font-size:12.5px; line-height:1.35; }
+.gate-shop li button[data-price] { flex:none; padding:0 14px; background:var(--accent); color:var(--accent-ink); white-space:nowrap; } .gate-shop li button.far { background:#ffffff14; color:#a9a5c4; }
+.gate-shop li em { color:#62e08a; font-size:13px; font-style:normal; font-weight:700; }
+.gate-shop li.colors { flex-wrap:wrap; gap:8px; } .gate-shop li.colors > div { flex:1 0 100%; } .gate-shop .gate-color, .gate-shop .gate-color:hover { width:44px; background:var(--c); background-clip:padding-box; }
 .gate-talk { position:absolute; z-index:2; left:12px; top:54px; width:min(330px, 62%); display:flex; flex-direction:column; align-items:flex-start; gap:6px; pointer-events:none; }
 .gate-talk p { margin:0; padding:8px 12px; border-radius:4px 14px 14px 14px; background:#fffffff2; color:#14112a; font-size:15px; line-height:1.35; }
 .gate-talk p b { display:block; color:#5b5675; font-size:12px; }
@@ -121,7 +147,10 @@
 .gf-extra { position:absolute; left:16px; bottom:76px; font-size:26px; }
 
 @media (max-width:768px) {
-  .b3-mode { right:8px; top:8px; }
+  .b3-mode { right:8px; top:8px; } .b3-views { left:8px; bottom:8px; } [data-place=gate] .b3-views, .b3-stage .b3-drag { display:none; } .b3-mode [data-do=big] { font-size:0; } .b3-mode [data-do=big]::before { content:'⛶'; font-size:17px; }
+  .b3-stage .b3-tools { justify-content:flex-end; }
+  .b3-big[data-place=gate] .b3-views { display:flex; top:52px; bottom:auto; } .b3-big .gate-talk { top:106px; }
+  .gate-shop { left:8px; right:8px; top:auto; bottom:8px; width:auto; height:54%; } .shopping .gate-bar, .shopping .gate-talk p:nth-last-child(n+2) { display:none; }
   .b3-ride { left:8px; right:8px; bottom:8px; padding:10px 12px; gap:8px; }
   .b3-ride-keys .wide { display:none; } .b3-say { font-size:14px; }
   .b3-ride-keys { width:100%; } .b3-ride-keys button { flex:1 1 auto; padding:0 8px; font-size:13px; }

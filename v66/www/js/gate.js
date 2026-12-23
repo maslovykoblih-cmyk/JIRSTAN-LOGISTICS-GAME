@@ -17,20 +17,45 @@ const GATE_UP_DB = [
 ];
 const GATE_COLORS = [['Modrá', '#1c2f63'], ['Červená', '#c0392b'], ['Zelená', '#2f8f5b'], ['Oranžová', '#e07a1f'], ['Fialová', '#6a4bc4'], ['Černá', '#2a2d3a']];
 const GATE_GUESTS = [
-    { n: 'Kamion', i: '🚛', hi: 'Dobrý den, tady kamion s nákladem. Otevřete mi bránu, prosím.', v: { type: 'semi', model: 'Návštěva 7', trailer: 'PLACHTA' } },
-    { n: 'Dodávka', i: '🚐', hi: 'Dobrý den, tady dodávka. Vezu balík. Můžu dovnitř?', v: { type: 'van', model: 'Balík 3' } },
-    { n: 'Autobus', i: '🚌', hi: 'Dobrý den, tady autobus. Vezu lidi na prohlídku firmy.', v: { type: 'bus', model: 'Autobus', paint: 1 } },
-    { n: 'Hasiči', i: '🚒', hi: 'Dobrý den, tady hasiči. Nehoří, jedeme jen na návštěvu.', v: { type: 'solo', model: 'Hasiči', paint: 'fire' } },
-    { n: 'Popeláři', i: '🗑️', hi: 'Dobrý den, tady popeláři. Jedeme pro popelnice.', v: { type: 'solo', model: 'Popeláři', paint: 'bins' } }
+    { n: 'Kamion', i: '🚛', hi: ['Dobrý den, tady kamion s nákladem. Otevřete mi bránu, prosím.', 'Haló, tady kamion. Vezu nábytek. Můžu dovnitř?', 'Dobrý den, tady kamion. Jedu z daleka a mám pro vás zboží.'], v: { type: 'semi', model: 'Návštěva 7', trailer: 'PLACHTA' } },
+    { n: 'Dodávka', i: '🚐', hi: ['Dobrý den, tady dodávka. Vezu balík. Můžu dovnitř?', 'Haló, tady dodávka. Dneska mám tři balíky a jeden dopis.', 'Dobrý den, tady dodávka. Otevřete mi, prosím.'], v: { type: 'van', model: 'Balík 3' } },
+    { n: 'Autobus', i: '🚌', hi: ['Dobrý den, tady autobus. Vezu lidi na prohlídku firmy.', 'Haló, tady autobus. Všichni se těší, až uvidí věž.', 'Dobrý den, tady autobus. Mám plno, otevřete nám, prosím.'], v: { type: 'bus', model: 'Autobus', paint: 1 } },
+    { n: 'Hasiči', i: '🚒', hi: ['Dobrý den, tady hasiči. Nehoří, jedeme jen na návštěvu.', 'Haló, tady hasiči. Jedeme zkontrolovat hydranty.', 'Dobrý den, tady hasiči. Auto máme čerstvě umyté.'], v: { type: 'solo', model: 'Hasiči', paint: 'fire' } },
+    { n: 'Popeláři', i: '🗑️', hi: ['Dobrý den, tady popeláři. Jedeme pro popelnice.', 'Haló, tady popeláři. Dneska bereme papír.', 'Dobrý den, tady popeláři. Budeme hned hotovi.'], v: { type: 'solo', model: 'Popeláři', paint: 'bins' } }
 ];
 const GATE_ASKS = [
-    { q: 'Dobrý den!', a: () => `Dobrý den, tady vrátnice. U telefonu ${getGate().guard}.` },
-    { q: 'Otevřete bránu, prosím.', a: () => getGate().open ? 'Brána už je otevřená.' : (setGateOpen(true), 'Jasně, otevírám bránu.') },
-    { q: 'Zavřete bránu, prosím.', a: () => getGate().open ? (setGateOpen(false), 'Dobře, zavírám bránu.') : 'Brána je zavřená.' },
+    { q: 'Dobrý den!', a: () => gateNext('hello', [`Dobrý den, tady vrátnice. U telefonu ${getGate().guard}.`, 'Dobrý den! To mám radost, že voláš.', () => getNightLevel() > 0.6 ? 'Dobrý večer! Na vrátnici je klid.' : 'Dobrý den, dobrý den! Jak se daří?', `Zdravím! ${getGate().guard} je na svém místě.`]) },
+    { q: 'Otevřete bránu, prosím.', a: () => getGate().open ? gateNext('isOpen', ['Brána už je otevřená.', 'Podívej, už je dokořán.']) : (setGateOpen(true), gateNext('open', GATE_OPENING)) },
+    { q: 'Zavřete bránu, prosím.', a: () => getGate().open ? (setGateOpen(false), gateNext('close', GATE_CLOSING)) : gateNext('isShut', ['Brána je zavřená.', 'Už je zavřená, nikdo nečeká.']) },
+    { q: 'Co je nového?', a: () => gateNext('chat', GATE_CHAT) },
     { q: 'Kdo přijede?', a: () => { const v = (state.vehicles || []).filter(x => x.job && !x.isBroken && !isBranchVehicle(x)).sort((a, b) => numOr(b.progress, 0) - numOr(a.progress, 0))[0]; return v ? `Na cestě je ${v.model}. Má za sebou ${Math.floor(numOr(v.progress, 0))} procent cesty.` : 'Teď není na cestě nikdo. Můžeš někoho pozvat.'; } },
     { q: 'Kolik aut je doma?', a: () => { const n = getBaseYard().parked; return n === 0 ? 'Doma teď není žádné auto.' : n === 1 ? 'Doma stojí jedno auto.' : n < 5 ? `Doma stojí ${n} auta.` : `Doma stojí ${n} aut.`; } },
     { q: 'Jaké je počasí?', a: () => ({ rain: 'Prší. Mám zavřené okno.', storm: 'Je bouřka, ale v budce je teplo.', snow: 'Sněží. Všechno je krásně bílé.' }[state.weather] || (getNightLevel() > 0.6 ? 'Je jasná noc a svítí hvězdy.' : 'Je hezky, svítí sluníčko.')) }
 ];
+
+const GATE_OPENING = ['Jasně, otevírám bránu.', 'Otevírám. Za dvě vteřiny je dokořán.', 'Už to jede, otevírám!', 'Mačkám zelené tlačítko a otevírám.'];
+const GATE_CLOSING = ['Dobře, zavírám bránu.', 'Zavírám. Pěkně pomalu.', 'Mačkám červené tlačítko a zavírám.', 'Jasně, bránu zase zavřu.'];
+// Co vrátný vypráví, když mu někdo zavolá. Funkce, která nic nevrátí, se zrovna nehodí a přeskočí se.
+const GATE_CHAT = [
+    'Tady vrátnice. Co pro tebe můžu udělat?', () => `Haló, tady ${getGate().guard}. Rád tě slyším!`, 'Vrátnice, poslouchám!',
+    'Zrovna si vařím čaj. Dáš si taky?', 'Umím poznat kamion jenom podle zvuku motoru.', 'Každé auto, které projede, si zapíšu do sešitu.', 'Brána se otevírá přesně dvě vteřiny. Měřil jsem to.',
+    'Klíče visí na háčku a všechny jsou na svém místě.', 'Kamion s návěsem má dvanáct kol. Spočítal jsem je.', 'Auta od nás jedou přes most a potom do tunelu.', 'Když přijede kamion, nejdřív zavolá a já mu otevřu.', 'Nejradši mám, když řidiči zamávají.',
+    'Před chvílí si na bránu sedl ptáček. Už zase odletěl.', 'Dneska jsem pod budkou zametl. Hned je tu hezky.', 'Hasiči mají nejčervenější auto ze všech.',
+    'Nejdelší auto, co tu projelo, mělo skoro dvacet metrů.', 'Mám tu baterku, sešit a tři propisky. Víc nepotřebuju.', 'Autobus poznám podle toho, jak při brzdění zasyčí.', 'Když brána cvakne, vím, že je pořádně zavřená.', 'Naučil jsem se nazpaměť všechny značky aut u nás na dvoře.', 'Dneska jsem promazal panty. Brána jede potichu.', 'Řidič dodávky mi přivezl pohled od moře.', 'Vždycky se nejdřív podívám doleva, potom doprava.', 'Z budky je vidět jeřáb v přístavu. Ten zvedá těžké věci!', 'Hlásím, že je všechno v pořádku.', 'Mám rád, když auta stojí pěkně v řadě.', 'Zelené tlačítko otevírá a červené zavírá. Jednoduché!',
+    () => state.hour >= 5 && state.hour < 9 && 'Dobré ráno! Brána je připravená na nový den.', () => state.hour >= 11 && state.hour < 13 && 'Je poledne. Mám chleba se sýrem a jablko.', () => state.hour >= 18 && state.hour < 21 && 'Je večer. Na dvoře se rozsvěcejí lampy.', () => (state.hour >= 21 || state.hour < 5) && 'Je noc a všude je ticho. Já hlídám.',
+    () => ({ rain: 'Prší. Kapky mi ťukají na střechu budky.', storm: 'Venku je bouřka, ale v budce je teplo a sucho.', snow: 'Sněží! Cestu k bráně jsem už zametl.', fog: 'Je mlha, tak se dívám dvakrát.', sun: getNightLevel() < 0.3 && 'Svítí sluníčko, mám otevřené okno.' }[state.weather]),
+    () => { const n = getBaseYard().parked; return n > 1 && `Na dvoře teď stojí ${n < 5 ? n + ' auta' : n + ' aut'}. Všechna mám zapsaná.`; }, () => { const n = roomOnRoad().length; return n ? `Na cestě ${n === 1 ? 'je jedno auto' : n < 5 ? `jsou ${n} auta` : `je ${n} aut`}. Čekám, až se vrátí.` : 'Nikdo teď není na cestě. Brána si odpočine.'; },
+    () => { const v = (state.vehicles || []).find(x => x.isBroken); return v && `${v.model} má poruchu. Mechanici to spraví.`; }, () => `Dneska je ${state.day}. den naší firmy.`, () => { const n = (state.tower && state.tower.floors || []).length; return n > 0 && `Z okna vidím věž. Má už ${n + 1}. patro nad přízemím.`; }, () => state.tower && state.tower.underConstruction && 'Na věži se staví. Jeřáb se točí celý den.',
+    () => (state.ships || []).length > 0 && 'Z budky je hezky vidět na lodě v přístavu.', () => (state.planes || []).length > 0 && 'Dneska jsem viděl letadlo. Bylo krásně bílé.',
+    () => hasGateUp('flowers') ? 'Zaléval jsem květiny. Rostou jako z vody.' : 'Kdyby u budky rostly květiny, bylo by tu veselo. Klepni na Vylepšit.', () => hasGateUp('dog') ? 'Brok dostal piškot a vrtí ocasem.' : 'Moc by se mi líbil hlídací pes. Najdeš ho pod tlačítkem Vylepšit.', () => hasGateUp('flags') && 'Vlajky se dneska krásně vlní.', () => hasGateUp('lights') && 'Světýlka na bráně svítí všechna. Zkontroloval jsem je.', () => hasGateUp('barrier') && 'Závora se zvedá spolu s bránou. Ani neskřípe.',
+    () => hasGateUp('beacon') && 'Maják se točí, jen když se brána hýbe.', () => hasGateUp('horn') && 'Houkačka funguje. Dělá pořádné tůůů!', () => hasGateUp('camera') && 'Na kameře vidím celou cestu až k mostu.', () => hasGateUp('booth') ? 'Z horního patra budky vidím až k myčce.' : 'Z většího patra bych viděl celý dvůr. Zkus tlačítko Vylepšit.'
+];
+// Další věta ze seznamu. Žádná se nezopakuje, dokud nezazní všechny ostatní, a první je vždy ta první.
+function gateNext(key, list) {
+    const said = gateLive.said[key] = gateLive.said[key] || [], all = list.map((x, i) => [i, typeof x === 'function' ? x() : x]).filter(x => x[1]); let rest = all.filter(([i]) => !said.includes(i));
+    if (!rest.length) { rest = all.filter(([i]) => i !== said[said.length - 1]); said.length = 0; if (!rest.length) rest = all; }
+    const [i, text] = said.length || gateLive.said[key + '!'] ? rest[Math.floor(Math.random() * rest.length)] : rest[0]; gateLive.said[key + '!'] = true; said.push(i); return text;
+}
 
 const GUARD_FACE = '<svg viewBox="0 0 60 70" aria-hidden="true"><rect x="12" y="44" width="36" height="30" rx="8" fill="#1c2f63"/><rect x="27" y="44" width="6" height="20" fill="#ffc21a"/><circle cx="30" cy="30" r="15" fill="#e8b58c"/><path d="M13 24q17-22 34 0z" fill="#1c2f63"/><rect x="11" y="22" width="38" height="5" rx="2" fill="#15171f"/><circle cx="30" cy="16" r="3" fill="#ffc21a"/><circle cx="25" cy="31" r="2" fill="#222"/><circle cx="35" cy="31" r="2" fill="#222"/><path d="M23 37q7 6 14 0" stroke="#6b4b34" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
 
@@ -51,7 +76,18 @@ function buyGateUp(id) {
     if (state.money < u.c) return notify('VRÁTNICE', `Na tohle ještě chybí ${kc(u.c - state.money)}. Nic se neděje, počká to.`, 'info');
     addMoney(-u.c); g.up[id] = 1; saveGame();
     gateSound('bell'); gateSay('guard', { flowers: 'Ty květiny voní až sem. Děkuju!', flags: 'Vlajky vlají. To je paráda!', lights: 'To je krásně rozsvícené!', barrier: 'Závora funguje. Děkuju!', beacon: 'Maják se točí. Hned je bránu líp vidět.', horn: 'Houkačka je připravená. Zkus ji!', dog: 'Máme psa! Jmenuje se Brok.', camera: 'Kamera běží. Zkus pohled shora.', booth: 'Mám nové patro! Odtud vidím celý dvůr.' }[id]);
-    renderGatePanel(); refreshGateView();
+    renderGatePanel(); renderGateShop(); refreshGateView();
+}
+
+// Obchod s vylepšením přímo v obraze: brána vedle něj zůstane vidět, takže je hned poznat, co přibylo
+function showGateShop(on) { gateLive.shop = on; renderGateShop(); updateGateHud(); if (base3d.view) base3d.view.wake(); }
+function renderGateShop() {
+    const el = base3d.box && base3d.box.querySelector('.gate-shop'), g = getGate(); if (!el) return; el.hidden = !gateLive.shop; if (el.hidden) { el.innerHTML = ''; return; }
+    const top = el.querySelector('ul') ? el.querySelector('ul').scrollTop : 0, left = GATE_UP_DB.filter(u => !g.up[u.id]).length;
+    el.innerHTML = `<header><div><b>Vylepšení brány</b><span>${left ? `Postaveno ${GATE_UP_DB.length - left} z ${GATE_UP_DB.length}` : 'Všechno je postavené. Paráda!'}</span></div><button type="button" data-shop="end" aria-label="Zavřít vylepšení">✕</button></header>
+        <ul>${GATE_UP_DB.map(u => `<li${g.up[u.id] ? ' class="own"' : ''}><i aria-hidden="true">${u.i}</i><div><b>${u.n}</b><span>${u.d}</span></div>${g.up[u.id] ? '<em>Hotovo</em>' : `<button type="button" data-price="${u.c}" data-shop="${u.id}" aria-label="Koupit: ${u.n}, ${kc(u.c)}">${kc(u.c)}</button>`}</li>`).join('')}
+        <li class="colors"><div><b>Barva brány</b></div>${GATE_COLORS.map(([n, c], i) => `<button type="button" class="gate-color" style="--c:${c}" aria-pressed="${g.color === i}" aria-label="${n}" title="${n}" data-color="${i}"></button>`).join('')}</li></ul>`;
+    el.querySelector('ul').scrollTop = top; updateGatePrices();
 }
 
 function setGateOpen(open) {
@@ -61,12 +97,12 @@ function setGateOpen(open) {
 }
 function toggleGate() {
     const g = getGate(), open = !g.open;
-    setGateOpen(open); gateSay('guard', open ? 'Otevírám bránu.' : gateLive.busy ? 'Zavřu, jakmile auto projede.' : 'Zavírám bránu.');
+    setGateOpen(open); gateSay('guard', open ? gateNext('open', GATE_OPENING) : gateLive.busy ? 'Zavřu, jakmile auto projede.' : gateNext('close', GATE_CLOSING));
 }
 
 // --- Povídání a zvuky ---
 
-const gateLive = { talk: [], busy: false, waiting: false, spot: 'gate', timer: 0, wave: 0, bark: 0, flat: null };
+const gateLive = { talk: [], busy: false, waiting: false, spot: 'gate', timer: 0, wave: 0, bark: 0, flat: null, said: {}, shop: false };
 
 // who: guard = vrátný, me = hráč, jinak jméno auta
 function gateSay(who, text) {
@@ -109,9 +145,9 @@ function gateSound(kind) {
 }
 
 function askGate(i) { const x = GATE_ASKS[i]; gateSay('me', x.q); setTimeout(() => gateSay('guard', x.a()), 900); }
-function callGate() { gateSound('bell'); gateSay('me', 'Haló, vrátnice?'); setTimeout(() => gateSay('guard', 'Tady vrátnice. Co pro tebe můžu udělat?'), 1100); }
-function hootGate() { gateSound('horn'); gateSay('guard', 'To je pořádná houkačka!'); }
-function petGateDog() { gateLive.bark = 1.6; gateSound('bark'); gateSay('Brok', 'Haf haf!'); }
+function callGate() { gateSound('bell'); gateSay('me', gateNext('me', ['Haló, vrátnice?', 'Dobrý den, tady já. Co je nového?', 'Haló, slyšíme se?', 'Haló, jak to jde na vrátnici?'])); setTimeout(() => gateSay('guard', gateNext('chat', GATE_CHAT)), 1100); }
+function hootGate() { gateSound('horn'); gateSay('guard', gateNext('horn', ['To je pořádná houkačka!', 'Tůůů! To bylo slyšet až ve věži.', 'Krásný zvuk. Ještě jednou!'])); }
+function petGateDog() { gateLive.bark = 1.6; gateSound('bark'); gateSay('Brok', gateNext('dog', ['Haf haf!', 'Haf! Haf haf!', 'Vrrr… haf!'])); }
 
 function inviteGuest(i) {
     const x = GATE_GUESTS[i], v = { ...x.v, guest: i };
@@ -124,8 +160,8 @@ const gateIn3d = () => !!(base3d.view && getBaseMode() !== 'flat');
 function onGateCall(name, way, guest) {
     const mine = isGateMine(), x = guest >= 0 && GATE_GUESTS[guest];
     gateSound('bell');
-    gateSay(name, way === 'in' ? (x ? x.hi : `Dobrý den, tady ${name}. Otevřete, prosím.`) : (x ? 'Děkujeme za návštěvu. Můžeme ven?' : `Tady ${name}, jedu na cestu. Otevřete, prosím.`));
-    setTimeout(() => { if (isGateTab()) gateSay('guard', getGate().open ? (way === 'in' ? 'Dobrý den, máte otevřeno.' : 'Máte otevřeno. Šťastnou cestu!') : mine ? 'Chviličku, brána se hned otevře.' : way === 'in' ? 'Dobrý den, otevírám.' : 'Otevírám. Šťastnou cestu!'); }, 1000);
+    gateSay(name, way === 'in' ? (x ? gateNext('hi' + guest, x.hi) : gateNext('back', [`Dobrý den, tady ${name}. Otevřete, prosím.`, `Tady ${name}, už jsem zpátky. Můžu dovnitř?`, `Haló, vrátnice, tady ${name}. Vracím se domů.`])) : (x ? gateNext('bye', ['Děkujeme za návštěvu. Můžeme ven?', 'Bylo to tu moc hezké. Pustíte nás ven?', 'Máme hotovo, jedeme domů. Na shledanou!']) : gateNext('leave', [`Tady ${name}, jedu na cestu. Otevřete, prosím.`, `Tady ${name}. Mám naloženo, můžu vyjet?`, `Haló, tady ${name}. Vyrážím na cestu.`])));
+    setTimeout(() => { if (isGateTab()) gateSay('guard', getGate().open ? (way === 'in' ? 'Dobrý den, máte otevřeno.' : 'Máte otevřeno. Šťastnou cestu!') : mine ? 'Chviličku, brána se hned otevře.' : way === 'in' ? gateNext('letIn', ['Dobrý den, otevírám.', 'Dobrý den, vítejte! Hned otevírám.', 'Vidím vás. Už otevírám.']) : gateNext('letOut', ['Otevírám. Šťastnou cestu!', 'Hned otevírám. Jeďte opatrně!', 'Už otevírám. Ať se vám dobře jede!'])); }, 1000);
 }
 
 // --- Záložka ---
@@ -154,7 +190,7 @@ function renderGatePanel() {
         </div>`;
     updateGatePrices();
 }
-function updateGatePrices() { document.querySelectorAll('#gate-panel [data-price]').forEach(b => { b.classList.toggle('far', state.money < +b.dataset.price); }); }
+function updateGatePrices() { document.querySelectorAll('#gate-panel [data-price], .gate-shop [data-price]').forEach(b => { b.classList.toggle('far', state.money < +b.dataset.price); }); }
 
 function setGateLook(key, value) {
     const g = getGate();
@@ -163,18 +199,20 @@ function setGateLook(key, value) {
     if (key === 'sound' && !value && window.speechSynthesis) speechSynthesis.cancel();
     if (key === 'auto') gateSay('guard', value ? 'Dobře, bránu budu otevírat já.' : 'Dobře, bránu teď otevíráš ty.');
     if (key === 'guard') gateSay('guard', `Dobrý den, jmenuju se ${value}.`);
-    renderGatePanel(); refreshGateView();
+    renderGatePanel(); renderGateShop(); refreshGateView();
 }
 
-// Ovládání přímo přes obraz: dvě velká tlačítka, rozhovor a pohledy
+// Ovládání přímo přes obraz: velká tlačítka, rozhovor, pohledy a obchod s vylepšením
 function mountGateHud(box) {
     const hud = document.createElement('div'); hud.className = 'gate-hud';
     hud.innerHTML = `<div class="gate-talk" aria-live="polite"></div><div class="gate-bar"><div class="b3-seg gate-spots" role="group" aria-label="Pohled"></div>
-        <div class="b3-seg gate-keys"><button type="button" class="big" data-g="open"></button><button type="button" data-g="call">Zavolat vrátnému</button></div>
-        <div class="b3-seg gate-zoom"><button type="button" data-zoom="1.25" aria-label="Přiblížit">+</button><button type="button" data-zoom="0.8" aria-label="Oddálit">−</button></div></div>`;
+        <div class="b3-seg gate-keys"><button type="button" class="big" data-g="open"></button><button type="button" data-g="call">Zavolat vrátnému</button><button type="button" data-g="shop" aria-expanded="false">Vylepšit</button></div>
+        <div class="b3-seg gate-zoom"><button type="button" data-zoom="1.25" aria-label="Přiblížit">+</button><button type="button" data-zoom="0.8" aria-label="Oddálit">−</button></div></div><aside class="gate-shop" aria-label="Vylepšení brány" hidden></aside>`;
+    hud.querySelector('.gate-shop').onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); b.dataset.color ? setGateLook('color', +b.dataset.color) : b.dataset.shop === 'end' ? showGateShop(false) : buyGateUp(b.dataset.shop); };
+    hud.addEventListener('keydown', e => { if (e.key === 'Escape' && gateLive.shop) { e.preventDefault(); showGateShop(false); } });
     hud.onclick = e => {
         const b = e.target.closest('button'); if (!b) return;
-        if (b.dataset.g) return b.dataset.g === 'open' ? toggleGate() : callGate();
+        if (b.dataset.g) return b.dataset.g === 'open' ? toggleGate() : b.dataset.g === 'shop' ? showGateShop(!gateLive.shop) : callGate();
         if (!gateIn3d()) return;
         if (b.dataset.zoom) return base3d.view.zoomBy(+b.dataset.zoom);
         gateLive.spot = b.dataset.spot; base3d.view.setView('gate'); updateGateHud();
@@ -185,7 +223,7 @@ function updateGateHud() {
     const hud = base3d.box && base3d.box.querySelector('.gate-hud'); if (!hud) return;
     const g = getGate(), b = hud.querySelector('[data-g=open]'), text = g.open ? 'Zavřít bránu' : 'Otevřít bránu';
     if (b.textContent !== text) b.textContent = text;
-    b.classList.toggle('ask', gateLive.waiting && !g.open);
+    b.classList.toggle('ask', gateLive.waiting && !g.open); hud.querySelector('[data-g=shop]').setAttribute('aria-expanded', gateLive.shop); hud.classList.toggle('shopping', gateLive.shop);
     const spots = [['gate', 'Brána'], ['guard', 'Vrátný'], ...(g.up.camera ? [['top', 'Shora']] : [])].map(([id, n]) => `<button type="button" data-spot="${id}" aria-pressed="${gateLive.spot === id}">${n}</button>`).join(''), s = hud.querySelector('.gate-spots');
     s.hidden = hud.querySelector('.gate-zoom').hidden = !gateIn3d(); if (s.dataset.html !== spots) { s.dataset.html = spots; s.innerHTML = spots; }
 }

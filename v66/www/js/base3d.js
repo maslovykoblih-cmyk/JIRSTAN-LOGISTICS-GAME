@@ -107,8 +107,9 @@ function renderBase3d() {
     if (!base3d.box) {
         const box = document.createElement('section');
         box.className = 'b3';
-        box.innerHTML = '<div class="b3-stage"><div class="b3-scene"><div class="b3-wait">Stavím základnu…</div></div><div class="b3-flat" hidden></div><div class="b3-seg b3-mode" role="group" aria-label="Zobrazení"><button type="button" data-mode="3d">3D</button><button type="button" data-do="flat" data-mode="flat">2D</button></div></div><p class="b3-hint"></p>';
-        box.querySelector('.b3-mode').onclick = e => { const b = e.target.closest('button'); if (b) { base3d.why = ''; setBaseMode(b.dataset.mode); } };
+        box.innerHTML = '<div class="b3-stage"><div class="b3-scene"><div class="b3-wait">Stavím základnu…</div></div><div class="b3-flat" hidden></div><div class="b3-seg b3-views" role="group" aria-label="Kam se dívat"><button type="button" data-do="base">Základna</button><button type="button" data-do="tower">Věž</button><button type="button" data-do="gate">Vrátnice</button></div><div class="b3-seg b3-mode" role="group" aria-label="Zobrazení"><button type="button" data-mode="3d">3D</button><button type="button" data-do="flat" data-mode="flat">2D</button><button type="button" data-do="big" aria-pressed="false">Zvětšit</button></div></div><p class="b3-hint"></p>';
+        box.querySelector('.b3-mode').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.do === 'big') return setBaseBig(!base3d.big); if (b) { base3d.why = ''; setBaseMode(b.dataset.mode); } };
+        box.querySelector('.b3-views').onclick = e => { const b = e.target.closest('button'); if (b) goBaseView(b.dataset.do); };
         mountGateHud(box.querySelector('.b3-stage'));
         base3d.box = box;
         // Seznam budov ležel na skryté záložce Sídlo, kam se nedalo dostat
@@ -119,11 +120,12 @@ function renderBase3d() {
         if (grid && tower) { grid.removeAttribute('style'); grid.classList.add('b3-buildings'); tower.prepend(head, grid); }
     }
     const moved = base3d.place !== place;
-    if (moved) { base3d.place = place; base3d.box.dataset.place = place; tab.prepend(base3d.box); }
+    if (moved) { base3d.place = place; base3d.box.dataset.place = place; if (!base3d.big) tab.prepend(base3d.box); }
     if (place === 'tower') renderHQ();
     const flat = getBaseMode() === 'flat';
-    base3d.box.querySelectorAll('.b3-mode button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.mode === 'flat') === flat));
+    base3d.box.querySelectorAll('.b3-mode [data-mode]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.mode === 'flat') === flat));
     if (flat) return showFlatBase();
+    base3d.box.classList.remove('is-flat');
     base3d.box.querySelector('.b3-flat').hidden = true;
     base3d.box.querySelector('.b3-scene').hidden = false;
     if (base3d.view) { if (moved) base3d.view.setView(place === 'gate' ? 'gate' : 'base'); setBaseHint(); return base3d.view.start(); }
@@ -143,14 +145,26 @@ function renderBase3d() {
     document.head.appendChild(s);
 }
 
+// Přepínač Základna / Věž / Vrátnice: jeden obraz, tři místa
+function goBaseView(v) { const place = v === 'gate' ? 'gate' : 'tower'; if (base3d.place !== place) openTab(place); if (base3d.view) base3d.view.setView(v); }
+
+// Základna přes celé okno. Okna hry a hlášky se otevírají nad ní.
+function setBaseBig(on) {
+    const { box } = base3d; if (!box || !!base3d.big === on) return;
+    base3d.big = on; box.classList.toggle('b3-big', on); on ? document.body.appendChild(box) : document.getElementById('tab-' + base3d.place).prepend(box);
+    const b = box.querySelector('[data-do=big]'); b.textContent = on ? 'Zmenšit' : 'Zvětšit'; b.setAttribute('aria-pressed', on);
+    if (base3d.view && getBaseMode() !== 'flat') base3d.view.start();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && base3d.big && !e.defaultPrevented && document.getElementById('modal-overlay').style.display !== 'flex') setBaseBig(false); });
+
 // Pohyb jde zapnout i tomu, kdo má v zařízení omezené animace
 function isBaseCalm() { try { if (localStorage.getItem('jirstan_pohyb') === '1') return false; } catch (e) { /* bez uložené volby */ } return matchMedia('(prefers-reduced-motion: reduce)').matches; }
 function setBaseHint() {
-    const p = base3d.box.querySelector('.b3-hint'), view = base3d.box.querySelector('.b3-scene').dataset.view;
+    const p = base3d.box.querySelector('.b3-hint'), view = base3d.box.querySelector('.b3-scene').dataset.view, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (isBaseCalm()) p.innerHTML = 'Tvoje zařízení má zapnuté omezení pohybu, proto auta i lidé stojí. <button type="button" class="btn btn-sm btn-dark" onclick="turnBaseMotionOn()">Zapnout pohyb</button>';
-    else if (view === 'floor') p.textContent = 'Klepni na člověka a něco ti řekne. Tahem se rozhlédneš, dvěma prsty přiblížíš.';
-    else if (view === 'tower') p.textContent = 'Klepni na patro a uvidíš, co se děje uvnitř. Tahem věž otáčíš.';
-    else p.textContent = base3d.place === 'gate' ? 'Klepni na bránu a otevře se. Klepnout jde i na vrátného a na auta. Tahem se rozhlédneš.' : 'Klepni na auto a kamera pojede s ním. Tahem otáčíš, dvěma prsty posouváš a přibližuješ.';
+    else if (view === 'floor') p.textContent = 'Klepni na člověka a něco ti řekne. Tahem se rozhlédneš, ' + (mouse ? 'kolečkem' : 'dvěma prsty') + ' přiblížíš.';
+    else if (view === 'tower') p.textContent = 'Klepni na patro a uvidíš, co se děje uvnitř. Tahem věž otáčíš' + (mouse ? ', kolečkem přiblížíš.' : '.');
+    else p.textContent = (base3d.place === 'gate' ? 'Klepni na bránu a otevře se. Klepnout jde i na vrátného a na auta. ' : 'Klepni na auto a kamera pojede s ním. ') + (mouse ? 'Kolečko přibližuje tam, kam míříš myší. Tahem otáčíš, pravým tlačítkem nebo klávesami W A S D se posouváš.' : 'Tahem otáčíš, dvěma prsty posouváš a přibližuješ.');
 }
 function turnBaseMotionOn() {
     try { localStorage.setItem('jirstan_pohyb', '1'); } catch (e) { /* platí jen teď */ }
@@ -161,9 +175,10 @@ function turnBaseMotionOn() {
 // Plochá verze pro slabý telefon: stejná patra jako tlačítka, na vrátnici kreslená brána
 function showFlatBase(why) {
     const flat = base3d.box.querySelector('.b3-flat');
+    setBaseBig(false); base3d.box.classList.add('is-flat');
     base3d.box.querySelector('.b3-scene').hidden = true;
     base3d.box.querySelector('.b3-hint').textContent = '';
-    base3d.box.querySelectorAll('.b3-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === 'flat'));
+    base3d.box.querySelectorAll('.b3-mode [data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === 'flat'));
     if (base3d.view) base3d.view.stop();
     if (why) base3d.why = why;
     flat.hidden = false;
@@ -422,9 +437,9 @@ const BASE_SKY = { night: ['#090a1f', '#221d52'], dusk: ['#3a2a6b', '#ff9d6b'], 
 
 function createBase3d(T, host) {
     let calm = isBaseCalm(); const phone = matchMedia('(max-width: 768px)').matches;
-    host.innerHTML = `<canvas tabindex="0" role="img" aria-label="Základna a věž ve 3D. Šipkami otáčíš, plus a minus přibližuješ. Stejná okna otevřou i tlačítka pod obrázkem."></canvas><div class="b3-labels"></div>
+    host.innerHTML = `<canvas tabindex="0" role="img" aria-label="Základna a věž ve 3D. Šipkami nebo Q a E otáčíš, klávesami W A S D posouváš, plus a minus přibližuješ. Stejná okna otevřou i tlačítka pod obrázkem."></canvas><div class="b3-labels"></div>
         <div class="b3-info"></div>
-        <div class="b3-tools"><div class="b3-seg"><button type="button" data-do="base">Základna</button><button type="button" data-do="tower">Věž</button></div>
+        <div class="b3-tools"><div class="b3-seg b3-drag" role="group" aria-label="Co dělá tah myší"><button type="button" data-do="turn" aria-pressed="true">Otáčet</button><button type="button" data-do="move" aria-pressed="false">Posouvat</button></div>
         <div class="b3-seg"><button type="button" data-do="in" aria-label="Přiblížit">+</button><button type="button" data-do="out" aria-label="Oddálit">−</button><button type="button" data-do="labels" aria-pressed="true">Popisky</button></div></div>
         <div class="b3-ride" hidden><div><b></b><span class="now"></span><span class="more"></span></div><div class="b3-ride-keys"><button type="button" data-r="prev" aria-label="Předchozí vůz">‹</button><button type="button" data-r="cab">Z kabiny</button><button type="button" data-r="next" aria-label="Další vůz">›</button><button type="button" data-r="go"></button><button type="button" data-r="end">Zpět</button></div></div>`;
     const canvas = host.querySelector('canvas'), labelBox = host.querySelector('.b3-labels'), info = host.querySelector('.b3-info'), card = host.querySelector('.b3-ride');
@@ -622,7 +637,7 @@ function createBase3d(T, host) {
     const carsOnRoad = () => [...cars.values()].filter(c => c.route && c.phase && c.g.visible);
     function layoutLabels() {
         if (labelBox.hidden) return;
-        const w = host.clientWidth, h = host.clientHeight, taken = [[w - 104, 0, w, 54], [0, 0, 236, 44]], px = p => { p.project(cam); return [(p.x + 1) / 2 * w, (1 - p.y) / 2 * h]; };
+        const w = host.clientWidth, h = host.clientHeight, taken = [[w - (w < 640 ? 170 : 210), 0, w, 54], [0, 0, 236, 44]], px = p => { p.project(cam); return [(p.x + 1) / 2 * w, (1 - p.y) / 2 * h]; };
         const show = (c, x, y) => { c.el.style.visibility = 'visible'; c.el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; };
         const all = [...chips.values()]; all.forEach(c => { if (!c.w) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; } if (!showLabels) c.el.style.visibility = 'hidden'; });
         if (!showLabels) return;
@@ -646,7 +661,7 @@ function createBase3d(T, host) {
 
     // --- Kamera ---
     // v = věž, g = brána, n = otevřené patro, f = jízda s vozem (0 až 1, přechází se plynule)
-    const look = { a: 0.62, e: 0.52, zoom: 1, v: 0, g: 0, n: 0, f: 0, px: 0, pz: 0 }, goal = { ...look }, aim = V(0, 2, 0), peek = { a: 0, e: 0 }; let inCab = false, cabTurn = 0, ownTilt = false;
+    const look = { a: 0.62, e: 0.52, zoom: 1, v: 0, g: 0, n: 0, f: 0, px: 0, py: 0, pz: 0 }, goal = { ...look }, aim = V(0, 2, 0), peek = { a: 0, e: 0 }; let inCab = false, cabTurn = 0, ownTilt = false, camR = 200, dragMoves = false; const home = V(0, 0, 0);
     // Najde nejmenší vzdálenost, ze které jsou vidět všechny body. l, r, t, b = jak velká část obrazu je volná na každou stranu.
     function frameOn(points, dir, right, up, l, r, t, b) {
         const ty = Math.tan(cam.fov * Math.PI / 360), tx = ty * cam.aspect, q = points.map(p => [p.dot(right), p.dot(up), p.dot(dir)]); let lo = 20, hi = 800, c = [0, 0];
@@ -659,14 +674,16 @@ function createBase3d(T, host) {
     }
     const cube = (x, z, w, d, y0, y1) => [-1, 1].flatMap(a => [-1, 1].flatMap(b => [V(x + a * w / 2, y0, z + b * d / 2), V(x + a * w / 2, y1, z + b * d / 2)]));
     const gateBox = s => { const o = GATE_SPOTS[s], p = []; for (const x of o.x) for (const y of o.y) for (const z of o.z) p.push(V(x, y, z)); return p; };
+    const isWide = () => host.clientWidth > Math.max(900, host.clientHeight * 1.7); // na širokém monitoru je základna víc zepředu, ať obraz vyplní
     function setView(v) {
         if (riding) endRide(true);
         if (v !== 'floor') floors.close();
         view = v; setLens(); host.dataset.view = v; labelBox.classList.remove('tight'); chips.forEach(c => { c.w = 0; });
         const o = GATE_SPOTS[gateLive.spot] || GATE_SPOTS.gate;
-        Object.assign(goal, { v: v === 'tower' ? 1 : 0, g: v === 'gate' ? 1 : 0, n: v === 'floor' ? 1 : 0, f: 0, e: v === 'gate' ? o.e : v === 'floor' ? 0.56 : v === 'tower' ? 0.2 : host.clientWidth < 640 ? 0.72 : 0.52, zoom: 1, px: 0, pz: 0 });
+        Object.assign(goal, { v: v === 'tower' ? 1 : 0, g: v === 'gate' ? 1 : 0, n: v === 'floor' ? 1 : 0, f: 0, e: v === 'gate' ? o.e : v === 'floor' ? 0.56 : v === 'tower' ? 0.2 : host.clientWidth < 640 ? 0.72 : isWide() ? 0.46 : 0.52, zoom: 1, px: 0, py: 0, pz: 0 });
+        if (v === 'base') { look.a = baseWrap(look.a); goal.a = isWide() ? 0.35 : 0.62; } // Základna vždycky vrátí obraz tam, kde začínal
         if (v === 'gate') { look.a = baseWrap(look.a); goal.a = o.a; spotAt = null; }
-        host.querySelectorAll('[data-do=base], [data-do=tower]').forEach(b => b.setAttribute('aria-pressed', b.dataset.do === v));
+        base3d.box.querySelectorAll('.b3-views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.do === v));
         if (model) applyLabels(model);
         if (base3d.view) setBaseHint();
         dirty = true;
@@ -701,7 +718,7 @@ function createBase3d(T, host) {
         let r = A.r; const t = A.at;
         if (look.v > 0.001) { const B = frameOn(cube(tx, tz, 15, 15, 0, towerTop + 7), dir, right, up, 0.95, 1 - 2 * (narrow ? 166 : 210) / w, 0.92, foot); r += (B.r - r) * look.v; t.lerp(B.at, look.v); }
         if (look.g > 0.001) {
-            const G = frameOn(gateBox(gateLive.spot), dir, right, up, 0.96, narrow ? 0.96 : 0.9, narrow ? 0.62 : 0.8, foot);
+            const shop = gateLive.shop, G = frameOn(gateBox(gateLive.spot), dir, right, up, 0.96, narrow ? 0.96 : shop ? 1 - 2 * 384 / w : 0.9, narrow && !shop ? 0.62 : 0.8, narrow && shop ? 1 - 2 * 0.56 : foot); // vedle obchodu zůstane brána vidět
             // přepnutí mezi pohledy vrátnice taky plynule
             if (!spotAt || calm) spotAt = { r: G.r, at: G.at.clone() }; else { spotAt.r += (G.r - spotAt.r) * s; spotAt.at.lerp(G.at, s); if (Math.abs(G.r - spotAt.r) > 0.02) dirty = true; }
             r += (spotAt.r - r) * look.g; t.lerp(spotAt.at, look.g);
@@ -710,7 +727,7 @@ function createBase3d(T, host) {
             const q = floors.box(s), wide = q.w * (narrow ? 0.92 : 1), N = frameOn(cube(tx, tz, wide, wide, q.y + 0.4, q.y + q.h * 0.72), dir, right, up, 0.98, 0.98, 1 - 2 * 30 / h, 1 - 2 * (q.foot + 14) / h);
             r += (N.r - r) * look.n; t.lerp(N.at, look.n); if (q.moving) dirty = true;
         }
-        r /= look.zoom; t.add(V(look.px, 0, look.pz));
+        r /= look.zoom; home.copy(t); t.add(V(look.px, look.py, look.pz)); camR = r;
         if (look.f > 0.001) { if (riding) aim.lerp(V(riding.pick.position.x, 1.6, riding.pick.position.z), calm ? 1 : 1 - Math.exp(-dt * 8)); r += ((narrow ? 46 : 36) / look.zoom - r) * look.f; t.lerp(aim, look.f); }
         cam.position.copy(t).addScaledVector(dir, r); cam.lookAt(t); cam.updateMatrixWorld();
         return true;
@@ -719,7 +736,7 @@ function createBase3d(T, host) {
     // --- Jízda s vozem ---
     function ride(id) {
         const c = cars.get(id); if (!c || !c.g.visible) return;
-        if (!riding) { aim.set(c.pick.position.x, 1.6, c.pick.position.z); look.a = goal.a = baseWrap(goal.a); if (Math.cos(goal.a) < 0.25) goal.a = 0.62; goal.zoom = 1; goal.px = goal.pz = 0; ownTilt = false; }
+        if (!riding) { aim.set(c.pick.position.x, 1.6, c.pick.position.z); look.a = goal.a = baseWrap(goal.a); if (Math.cos(goal.a) < 0.25) goal.a = 0.62; goal.zoom = 1; goal.px = goal.py = goal.pz = 0; ownTilt = false; }
         riding = c; cabTurn = c.pose.a; peek.a = peek.e = 0; goal.f = 1; host.classList.add('riding'); base3d.box.classList.add('riding'); mark(null);
         fillCard(); applyLabels(model); dirty = true;
     }
@@ -752,8 +769,36 @@ function createBase3d(T, host) {
         nextRide(r === 'next' ? 1 : -1);
     });
     const turn = (dx, dy) => { if (inCab) { peek.a = Math.max(-2.2, Math.min(2.2, peek.a + dx)); peek.e = Math.max(-0.5, Math.min(0.6, peek.e + dy)); dirty = true; return; } if (dy) ownTilt = true; goal.a -= dx; goal.e = Math.max(0.06, Math.min(1.35, goal.e + dy)); };
-    const pan = (dx, dy) => { if (riding || view === 'gate') return; const inside = view === 'floor', f = (inside ? 0.05 : 0.16) / goal.zoom, c = Math.cos(look.a), s = Math.sin(look.a), m = inside ? 7 : 45, lim = n => Math.max(-m, Math.min(m, n)); goal.px = lim(goal.px - (dx * c + dy * s) * f); goal.pz = lim(goal.pz - (dy * c - dx * s) * f); };
-    const zoomBy = f => { goal.zoom = Math.max(view === 'gate' && !riding ? 0.45 : 0.75, Math.min(4, goal.zoom * f)); };
+    // Posun drží krok s prstem i myší. Z malé výšky (věž) tah nahoru a dolů posouvá do výšky, jinak po zemi.
+    const holdPan = () => { const m = view === 'floor' ? 7 : 26 + 44 * Math.min(1, Math.max(0, goal.zoom - 1)), lim = (n, k) => Math.max(-k, Math.min(k, n)); goal.px = lim(goal.px, m); goal.pz = lim(goal.pz, m); goal.py = Math.max(-6, Math.min(view === 'floor' ? 3 : 46, goal.py)); };
+    const isHigh = () => view === 'tower' || look.e < 0.3;
+    function pan(dx, dy) {
+        if (riding) return; const u = 2 * camR * Math.tan(cam.fov * Math.PI / 360) / host.clientHeight, c = Math.cos(look.a), s = Math.sin(look.a), high = isHigh(), g = high ? 0 : dy * u / Math.sin(look.e), was = [goal.px, goal.py, goal.pz];
+        goal.px -= dx * u * c + g * s; goal.pz -= g * c - dx * u * s; if (high) goal.py += dy * u / Math.cos(look.e); follow(was);
+    }
+    function follow(was) { holdPan(); look.px += goal.px - was[0]; look.py += goal.py - was[1]; look.pz += goal.pz - was[2]; dirty = true; }
+    // Myš chytí místo a drží ho: kamera se posune přesně tak, aby paprsek z myši zase mířil na něj
+    let grabbed = null;
+    function dragTo(ev, dx, dy) {
+        const r = canvas.getBoundingClientRect(); ray.setFromCamera({ x: (ev.clientX - r.left) / r.width * 2 - 1, y: 1 - (ev.clientY - r.top) / r.height * 2 }, cam);
+        const g = grabbed, D = ray.ray.direction, L = g.p.clone().sub(g.c), n = V(Math.sin(look.a), 0, Math.cos(look.a)), k = isHigh() ? L.dot(n) / D.dot(n) : L.y / D.y; if (!(k > 0 && k < L.length() * 2.5)) return pan(dx, dy);
+        const was = [goal.px, goal.py, goal.pz]; L.addScaledVector(D, -k); goal.px = g.at[0] + L.x; goal.py = g.at[1] + L.y; goal.pz = g.at[2] + L.z; follow(was);
+    }
+    const zoomMin = () => riding ? 0.75 : view === 'gate' ? 0.35 : view === 'floor' ? 0.75 : 0.7;
+    const zoomBy = f => { const was = goal.zoom; goal.zoom = Math.max(zoomMin(), Math.min(6, was * f)); if (goal.zoom < was) { const k = Math.max(0, Math.min(1, (goal.zoom - 0.9) / Math.max(0.1, was - 0.9))); goal.px *= k; goal.py *= k; goal.pz *= k; } holdPan(); }; // při oddálení se základna vrací doprostřed
+    // Místo pod myší: na budově, na zemi, a když míří do nebe, tak v rovině obrazu
+    function spotUnder(ev, G) {
+        const r = canvas.getBoundingClientRect(), p = V(0, 0, 0); ray.setFromCamera({ x: (ev.clientX - r.left) / r.width * 2 - 1, y: 1 - (ev.clientY - r.top) / r.height * 2 }, cam);
+        const hit = ray.intersectObjects(picks.children).find(h => !h.object.userData.ghost); if (hit) return hit.point;
+        if (ray.ray.intersectPlane(new T.Plane(V(0, 1, 0), 0), p) && p.distanceTo(cam.position) < camR * 1.8) return p;
+        return ray.ray.intersectPlane(new T.Plane().setFromNormalAndCoplanarPoint(cam.position.clone().sub(G).normalize(), G), p);
+    }
+    // Kolečko přibližuje k místu pod myší, takže to místo zůstane, kde je
+    function zoomAt(f, ev) {
+        const was = goal.zoom; if (f < 1 || riding) return zoomBy(f); goal.zoom = Math.min(6, was * f); if (goal.zoom === was) return;
+        const G = home.clone().add(V(goal.px, goal.py, goal.pz)), far = spotUnder(ev, G), k = 1 - was / goal.zoom; if (!far) return;
+        goal.px += (far.x - G.x) * k; goal.py += (far.y - G.y) * k; goal.pz += (far.z - G.z) * k; holdPan();
+    }
 
     // --- Ovládání: tah otáčí, dva prsty nebo pravé tlačítko posouvají. Svislý tah prstem dál posouvá stránku. ---
     const fingers = new Map(); let travel = 0, pinch = 0;
@@ -786,25 +831,37 @@ function createBase3d(T, host) {
         const t = id && id !== 'tower' && id !== 'yard' && (/^car:/.test(id) ? cars.get(id.slice(4)) : things.get(id));
         hover.visible = !!(t && t.pick);
         if (hover.visible) { hover.position.copy(t.pick.position); hover.scale.copy(t.pick.scale).multiplyScalar(1.01); hover.rotation.y = t.pick.rotation.y; }
-        canvas.style.cursor = id ? 'pointer' : 'grab';
+        canvas.style.cursor = id ? 'pointer' : dragMoves ? 'move' : 'grab';
     }
-    canvas.addEventListener('pointerdown', e => { fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) travel = 0; else travel = 99; pinch = 0; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointerdown', e => { fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) travel = 0; else travel = 99; pinch = 0; grabbed = null; if (e.pointerType === 'mouse' && !riding) { const p = spotUnder(e, home.clone().add(V(goal.px, goal.py, goal.pz))); if (p) grabbed = { p: p.clone(), c: cam.position.clone(), at: [goal.px, goal.py, goal.pz] }; } canvas.setPointerCapture(e.pointerId); });
     canvas.addEventListener('pointermove', e => {
         const f = fingers.get(e.pointerId);
         if (!f) return e.pointerType === 'mouse' && mark(pickAt(e));
         const dx = e.clientX - f[0], dy = e.clientY - f[1]; f[0] = e.clientX; f[1] = e.clientY; travel += Math.abs(dx) + Math.abs(dy);
         if (fingers.size === 2) { const [p, q] = [...fingers.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (pinch) zoomBy(d / pinch); pinch = d; return pan(dx / 2, dy / 2); }
-        if (e.buttons === 2 || e.shiftKey) return pan(dx, dy);
+        if (e.pointerType === 'mouse' && (e.buttons === 4 || (e.buttons === 2 || e.shiftKey) !== dragMoves) && !riding) return grabbed ? dragTo(e, dx, dy) : pan(dx, dy); // pravé tlačítko dělá vždy to druhé
         turn(dx * 0.006, e.pointerType === 'mouse' ? dy * 0.005 : 0);
     });
-    const up = e => { const one = fingers.size === 1; fingers.delete(e.pointerId); pinch = 0; if (e.type === 'pointerup' && one && travel < 8) { openPick(pickAt(e)); } };
+    const up = e => { const one = fingers.size === 1; fingers.delete(e.pointerId); pinch = 0; if (e.type === 'pointerup' && one && travel < 8 && !e.button) { openPick(pickAt(e)); } };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', () => mark(null));
     canvas.addEventListener('contextmenu', e => e.preventDefault());
-    canvas.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.12 : 0.9); }, { passive: false }); // bez Ctrl se dál posouvá stránka
+    // Kolečko přibližuje. Když je základna celá vidět, kolečko dolů posouvá stránku jako jinde.
+    let wheelAt = 0;
+    host.addEventListener('wheel', e => {
+        const now = performance.now(), px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), idle = now - wheelAt > 350;
+        if (!px || (px > 0 && idle && !e.ctrlKey && !base3d.big && !riding && goal.zoom <= 1.001)) return;
+        e.preventDefault(); wheelAt = now; if (px > 0 && !base3d.big && !riding && !e.ctrlKey && goal.zoom <= 1.001) return;
+        const f = Math.exp(-Math.max(-160, Math.min(160, px)) * (e.ctrlKey ? 0.008 : 0.0018)); zoomAt(px > 0 && !base3d.big && !riding && !e.ctrlKey ? Math.max(f, 1 / goal.zoom) : f, e);
+    }, { passive: false });
     canvas.addEventListener('keydown', e => { const k = { ArrowLeft: () => turn(0.15, 0), ArrowRight: () => turn(-0.15, 0), ArrowUp: () => turn(0, 0.08), ArrowDown: () => turn(0, -0.08), '+': () => zoomBy(1.2), '-': () => zoomBy(1 / 1.2), Escape: view === 'floor' ? () => setView('tower') : null }[e.key]; if (k) { e.preventDefault(); k(); } });
+    // W A S D posouvá a Q E otáčí, plynule po celou dobu držení. Při psaní do políčka a pod otevřeným oknem nedělají nic.
+    const held = new Set(), WALK = { KeyW: [0, 1, 0], KeyS: [0, -1, 0], KeyA: [1, 0, 0], KeyD: [-1, 0, 0], KeyQ: [0, 0, 1], KeyE: [0, 0, -1] };
+    document.addEventListener('keydown', e => { if (!WALK[e.code] || !raf || !canvas.offsetParent || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.getElementById('modal-overlay').style.display === 'flex') return; held.add(e.code); });
+    document.addEventListener('keyup', e => held.delete(e.code)); window.addEventListener('blur', () => held.clear());
+    function walk(dt) { const m = [0, 0, 0]; held.forEach(k => WALK[k].forEach((n, i) => { m[i] += n; })); if (m[0] || m[1]) pan(m[0] * 620 * dt, m[1] * 620 * dt); if (m[2]) turn(m[2] * 1.3 * dt, 0); }
     host.querySelector('.b3-tools').addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return; const d = b.dataset.do;
-        if (d === 'base' || d === 'tower') setView(d); else if (d === 'in') zoomBy(1.3); else if (d === 'out') zoomBy(1 / 1.3);
+        if (d === 'turn' || d === 'move') { dragMoves = d === 'move'; host.querySelectorAll('.b3-drag button').forEach(q => q.setAttribute('aria-pressed', q === b)); canvas.style.cursor = dragMoves ? 'move' : 'grab'; } else if (d === 'in') zoomBy(1.3); else if (d === 'out') zoomBy(1 / 1.3);
         else { showLabels = !showLabels; b.setAttribute('aria-pressed', showLabels); dirty = true; }
     });
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stop(); base3d.view = null; base3d.mode = 'flat'; showFlatBase('Telefon 3D vypnul, ukazuju plochou verzi.'); });
@@ -865,6 +922,8 @@ function createBase3d(T, host) {
     function draw(dt) {
         if (!calm) animate(dt); else { gate.build(); if ((gate.level() > 0.5) !== getGate().open) { gate.settle(); gl.shadowMap.needsUpdate = dirty = true; } }
         if (floors.step(dt, calm)) dirty = true;
+        if (!host.clientHeight) return; // schovaná záložka nemá rozměr, kamera by z něj počítala nesmysly
+        if (held.size) walk(dt);
         const moved = moveCam(dt);
         if (moved || dirty) layoutLabels();
         floors.place();
@@ -890,10 +949,10 @@ function createBase3d(T, host) {
         else { stop(); base3d.mode = 'flat'; showFlatBase('Na tomhle telefonu se 3D trhalo, ukazuju plochou verzi.'); }
     }
     function start() { if (!raf && last && performance.now() - last > 4000) jump = true; resize(); refresh(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
-    function stop() { cancelAnimationFrame(raf); raf = 0; }
+    function stop() { cancelAnimationFrame(raf); raf = 0; held.clear(); }
     new IntersectionObserver(e => { onScreen = e[0].isIntersecting; if (onScreen && !raf && canvas.offsetParent) start(); }).observe(host);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf && canvas.offsetParent) start(); });
     new ResizeObserver(() => { if (canvas.offsetParent) { resize(); if (calm) draw(0); } }).observe(host);
     setView('base'); Object.assign(look, goal);
-    return { start, stop, setView, refresh, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; dirty = true; }, riding: () => riding, cabin: () => inCab, traffic, gate, floors, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
+    return { start, stop, setView, refresh, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; dirty = true; }, wake: () => { dirty = true; }, goal, riding: () => riding, cabin: () => inCab, traffic, gate, floors, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
 }
