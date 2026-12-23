@@ -13,6 +13,7 @@
 | Automatické testy 3D základny, budov a stavby pater | `node tools/testy/vez3d.cjs` |
 | Automatické testy provozu na dvoře a Vrátnice | `node tools/testy/brana.cjs` |
 | Automatické testy pater věže zevnitř | `node tools/testy/patra.cjs` |
+| Automatické testy budov, lodí, letadel a jeřábu | `node tools/testy/zivot.cjs` |
 | Automatické testy aplikace: bez internetu, nová verze, záloha | `node tools/testy/pwa.cjs` |
 | Seznam souborů pro běh bez internetu, spustit po každé změně hry | `node tools/pwa/sestav.cjs` |
 | Klikací ukázka aplikace | `navrh_pwa.html` (otevřít v prohlížeči) |

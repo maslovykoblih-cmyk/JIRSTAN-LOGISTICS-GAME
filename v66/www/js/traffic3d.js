@@ -197,6 +197,7 @@ function createTraffic3d(X) {
     const pallet = make2(k => k.box('solid', '#a67843', 1.1, 0.14, 1.1, 0, 0.18, 1.45).box('solid', '#c99a5f', 1, 0.8, 1, 0, 0.32, 1.45)); lift.add(pallet); scene.add(lift);
     const LIFT = [[-29.6, -8], [-31.6, -4.2], [-31.9, 0]]; let liftAt = 0, liftWay = 1, liftRest = 0;
     function stepLift(dt) {
+        const w = X.things.get('warehouse'), shown = !w || w.group.visible && w.group.position.y < 0.1; lamps.forEach(m => { m.visible = shown; }); // když je sklad otevřený, nesvítí světla ve vzduchu
         if (liftRest > 0) { liftRest -= dt; return; }
         liftAt += liftWay * dt * 0.28; const end = liftAt >= 2 || liftAt <= 0; liftAt = Math.max(0, Math.min(2, liftAt));
         const i = Math.min(1, Math.floor(liftAt)), f = liftAt - i, a = LIFT[i], b = LIFT[i + 1];

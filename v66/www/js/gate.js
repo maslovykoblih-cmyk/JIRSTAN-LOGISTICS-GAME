@@ -127,8 +127,10 @@ function gateSpeak(who, text) {
 }
 
 // Všechny zvuky jsou tiché a začínají pozvolna
-function gateSound(kind) {
-    if (!getGate().sound || !isGateTab()) return;
+function gateSound(kind) { if (isGateTab()) baseSound(kind); }
+// Tiché zvuky základny. Vypínají se jedním přepínačem na záložce Vrátnice.
+function baseSound(kind) {
+    if (!getGate().sound) return;
     const ctx = getAudioContext(); if (!ctx) return;
     const tone = (type, freq, from, len, vol, to = freq) => {
         const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(), t = ctx.currentTime + from;
@@ -139,6 +141,8 @@ function gateSound(kind) {
     try {
         if (kind === 'bell') { tone('sine', 784, 0, 0.5, 0.07); tone('sine', 622, 0.35, 0.8, 0.07); }
         if (kind === 'horn') { tone('sawtooth', 185, 0, 0.9, 0.05); tone('sawtooth', 233, 0, 0.9, 0.04); }
+        if (kind === 'ship') { tone('sawtooth', 92, 0, 1.5, 0.045, 90); tone('triangle', 138, 0, 1.5, 0.05, 136); }
+        if (kind === 'plane') { tone('triangle', 105, 0, 3.2, 0.035, 190); tone('triangle', 212, 0.2, 3, 0.012, 380); }
         if (kind === 'motor') { tone('triangle', 82, 0, 2, 0.05, 96); tone('triangle', 164, 0, 2, 0.015, 190); }
         if (kind === 'bark') { tone('sawtooth', 300, 0, 0.16, 0.05, 190); tone('sawtooth', 300, 0.3, 0.16, 0.05, 180); }
     } catch (e) { /* zvuk není nutný */ }

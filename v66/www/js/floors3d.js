@@ -1,6 +1,7 @@
 // ============================================================
-// PATRA VĚŽE ZEVNITŘ
+// PATRA VĚŽE A BUDOVY ZEVNITŘ
 // Klepnutí na hotové patro ho otevře jako domeček pro panenky: vršek věže odjede nahoru a uvnitř jsou lidi při práci.
+// Stejně se otevírají budovy na dvoře. Co v nich je, má houses3d.js.
 // Klidná část hry: stav hry se tu jen čte, nic se nedá pokazit ani zmeškat. Scénu a kameru drží base3d.js.
 // Kdo chce patro přidělat: ROOMS dole. Nábytek má v Room.*, lidi se přidávají přes r.who().
 // ============================================================
@@ -10,8 +11,8 @@ const ROOM_Y = 0.42, ROOM_LOW = 0.7, ROOM_CELL = 0.4, ROOM_LIFT = 24; // výška
 // --- Místnost: nábytek, místa pro lidi a cesty mezi nimi ---
 
 class Room {
-    constructor(T, half, high, color) {
-        Object.assign(this, { T, half, high, color, k: new BaseKit(T), walls: [0, 1, 2, 3].map(() => new BaseKit(T)), signs: [], blocks: [], spots: [], people: [], screens: [], live: [], extra: [], o: [0, 0, 0] });
+    constructor(T, half, high, color, deep = half) { // half = polovina šířky, deep = polovina hloubky
+        Object.assign(this, { T, half, deep, high, color, k: new BaseKit(T), walls: [0, 1, 2, 3].map(() => new BaseKit(T)), signs: [], blocks: [], spots: [], people: [], screens: [], live: [], extra: [], o: [0, 0, 0] });
     }
     // Další kus nábytku: místo a natočení. Kdo ho používá, je na jeho straně +z.
     set(x, z, ry = 0) { this.o = [x, z, ry]; return this.k.at(x, ROOM_Y, z, ry); }
@@ -23,25 +24,25 @@ class Room {
         this.spots.push(s); return s;
     }
     isFree(x, z, body = 0.26) { // body = kolik místa kolem sebe člověk potřebuje
-        const m = this.half - 0.3; if (Math.abs(x) > m || Math.abs(z) > m) return false;
+        if (Math.abs(x) > this.half - 0.3 || Math.abs(z) > this.deep - 0.3) return false;
         return !this.blocks.some(([bx, bz, w, d, a]) => { const c = Math.cos(a), s = Math.sin(a), dx = x - bx, dz = z - bz; return Math.abs(dx * c - dz * s) < w + body && Math.abs(dx * s + dz * c) < d + body; });
     }
     clear(a, b) { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.06); for (let i = 0; i <= n; i++) if (!this.isFree(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false; return true; }
     finish() {
-        const n = this.n = Math.floor(this.half * 2 / ROOM_CELL) + 1; this.grid = new Uint8Array(n * n);
-        for (let i = 0; i < n * n; i++) this.grid[i] = this.isFree(...this.cell(i)) ? 1 : 0;
+        this.n = Math.floor(this.half * 2 / ROOM_CELL) + 1; this.m = Math.floor(this.deep * 2 / ROOM_CELL) + 1; this.grid = new Uint8Array(this.n * this.m);
+        for (let i = 0; i < this.grid.length; i++) this.grid[i] = this.isFree(...this.cell(i)) ? 1 : 0;
         this.spots.forEach(s => { s.door = s.from.find(p => this.isFree(...p) && this.near(p) >= 0) || this.cell(this.near(s.from[0], 1e9)); });
     }
-    cell(i) { const h = (this.n - 1) / 2; return [(i % this.n - h) * ROOM_CELL, (Math.floor(i / this.n) - h) * ROOM_CELL]; }
+    cell(i) { return [(i % this.n - (this.n - 1) / 2) * ROOM_CELL, (Math.floor(i / this.n) - (this.m - 1) / 2) * ROOM_CELL]; }
     near(p, far = 0.5) { let best = -1, d = far * far; for (let i = 0; i < this.grid.length; i++) if (this.grid[i]) { const c = this.cell(i), q = (c[0] - p[0]) ** 2 + (c[1] - p[1]) ** 2; if (q < d) { d = q; best = i; } } return best; }
     // Nejkratší cesta mezi nábytkem, vyhlazená do rovných úseků
     path(a, b) {
-        const n = this.n, from = this.near(a, 1e9), to = this.near(b, 1e9), dist = new Float32Array(n * n).fill(1e9), prev = new Int32Array(n * n).fill(-1), open = [from], [ex, ez] = this.cell(to), rest = i => { const c = this.cell(i); return Math.hypot(c[0] - ex, c[1] - ez) / ROOM_CELL; };
+        const n = this.n, from = this.near(a, 1e9), to = this.near(b, 1e9), dist = new Float32Array(this.grid.length).fill(1e9), prev = new Int32Array(this.grid.length).fill(-1), open = [from], [ex, ez] = this.cell(to), rest = i => { const c = this.cell(i); return Math.hypot(c[0] - ex, c[1] - ez) / ROOM_CELL; };
         dist[from] = 0;
         while (open.length) {
             let m = 0; for (let j = 1; j < open.length; j++) if (dist[open[j]] + rest(open[j]) < dist[open[m]] + rest(open[m])) m = j;
             const i = open.splice(m, 1)[0]; if (i === to) break;
-            const x = i % n, z = Math.floor(i / n), ok = (u, v) => u >= 0 && v >= 0 && u < n && v < n && this.grid[v * n + u];
+            const x = i % n, z = Math.floor(i / n), ok = (u, v) => u >= 0 && v >= 0 && u < n && v < this.m && this.grid[v * n + u];
             for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) {
                 if ((!u && !v) || !ok(x + u, z + v) || !ok(x + u, z) || !ok(x, z + v)) continue;
                 const j = (z + v) * n + x + u, d = dist[i] + Math.hypot(u, v);
@@ -58,7 +59,7 @@ class Room {
     // --- Stěny. Číslo: 0 přední, 1 pravá, 2 zadní, 3 levá. x podél stěny, y od nízké zdi, z dovnitř. ---
     // Plán má 6 znaků: w okno, s plná zeď.
     panels(i, plan, wall) {
-        const k = this.walls[i], P = BASE_PAL, L = this.half * 2 + 0.3, H = this.high - ROOM_Y - ROOM_LOW, s = L / 6;
+        const k = this.walls[i], P = BASE_PAL, L = (i % 2 ? this.deep : this.half) * 2 + 0.3, H = this.high - ROOM_Y - ROOM_LOW, s = L / 6;
         [...plan].forEach((c, j) => { const x = -L / 2 + s * (j + 0.5); if (c === 's') k.box('solid', wall, s + 0.01, H, 0.16, x, 0, 0); else k.box('pane', '#ffffff', s - 0.1, H - 0.2, 0.05, x, 0, 0).box('solid', P.white, 0.12, H, 0.18, x - s / 2, 0, 0).box('solid', P.white, 0.12, H, 0.18, x + s / 2, 0, 0); });
         k.box('solid', P.white, L + 0.2, 0.2, 0.26, 0, H - 0.2, 0).box('neon', this.color, L + 0.24, 0.09, 0.3, 0, H - 0.3, 0).box('solid', P.white, 0.5, H, 0.5, -L / 2, 0, 0);
     }
@@ -453,26 +454,32 @@ function createFloors3d(X) {
     const card = document.createElement('div'), say = document.createElement('p'); card.className = 'b3-ride b3-room'; card.hidden = true; say.className = 'b3-say'; say.hidden = true; say.setAttribute('aria-live', 'polite');
     card.innerHTML = '<div><b></b><span class="now"></span><span class="more"></span></div><div class="b3-ride-keys"><button type="button" data-p="prev" aria-label="O patro níž">↓</button><button type="button" data-p="next" aria-label="O patro výš">↑</button><button type="button" class="big" data-p="hi">Pozdravit</button><button type="button" data-p="open">Spravovat</button><button type="button" class="wide" data-p="in" aria-label="Přiblížit">+</button><button type="button" class="wide" data-p="out" aria-label="Oddálit">−</button><button type="button" data-p="end">Zpět</button></div>';
     host.append(say, card);
-    let room = null, cur = null, clock = 0, y = 0, poll = 0, talker = 0, saying = null, seen = null, sig = '';
+    let room = null, cur = null, clock = 0, eye = null, bye = 0, poll = 0, talker = 0, saying = null, seen = null, sig = '';
 
     const meshes = (geo, moves) => { const g = new T.Group(); for (const k in geo) { const m = new T.Mesh(geo[k], mats[k]); m.castShadow = k === 'solid' && !moves; m.receiveShadow = k === 'solid'; if (k === 'pane') m.renderOrder = 2; g.add(m); } return g; };
-    const level = id => Math.max(1, Math.min(5, id === 0 ? 1 + numOr(state.hq.workshop, 0) : id === 1 ? 1 + numOr(state.hq.office, 0) : numOr(state.tower.levels && state.tower.levels[id], 1)));
-    const canOpen = id => !!ROOMS[id] && (getTowerStack().find(f => f.id === id) || {}).status === 'built';
-    const list = () => getTowerStack().filter(f => f.status === 'built').map(f => f.id);
+    const level = id => Math.max(1, Math.min(5, isHouse(id) ? HOUSES[id].level ? HOUSES[id].level(X.site(id)) : numOr(X.site(id) && X.site(id).level, 1) : id === 0 ? 1 + numOr(state.hq.workshop, 0) : id === 1 ? 1 + numOr(state.hq.office, 0) : numOr(state.tower.levels && state.tower.levels[id], 1)));
+    // Patro má číslo, budova na dvoře jméno
+    const isHouse = id => typeof id === 'string', defOf = id => isHouse(id) ? HOUSES[id] : ROOMS[id], thing = id => things.get(isHouse(id) ? id : 'floor' + id);
+    const canOpen = id => isHouse(id) ? !!HOUSES[id] && !!X.site(id) && X.site(id).level > 0 : !!ROOMS[id] && (getTowerStack().find(f => f.id === id) || {}).status === 'built';
+    const list = () => isHouse(cur) ? Object.keys(HOUSES).filter(canOpen) : getTowerStack().filter(f => f.status === 'built').map(f => f.id);
+    const sizeOf = id => isHouse(id) ? HOUSES[id].size : [ROOMS[id].half || 6.6, ROOMS[id].half || 6.6];
+    // Kde místnost stojí: x, výška, z
+    function spotOf(id) { if (!isHouse(id)) return [BASE_PLACE.tower[0], 0, BASE_PLACE.tower[1]]; const d = HOUSES[id], [x, z] = BASE_PLACE[id], [dx, dz] = d.at || [0, 0]; return [x + dx, (d.y || 0) - (d.open ? ROOM_Y : 0), z + dz]; }
+    const markOf = id => [id, level(id), isHouse(id) && HOUSES[id].mark ? HOUSES[id].mark() : ''].join();
 
     // --- Stavba místnosti ---
     function build(id) {
-        const def = ROOMS[id], high = id ? BASE_FLOOR_H : BASE_GROUND_H, half = def.half || 6.6, L = level(id), r = new Room(T, half, high, BASE_COLORS[id]), g = new T.Group(), k = r.k, H = high - ROOM_Y - ROOM_LOW, W = half * 2;
-        k.box('solid', P.white, 14.7, 0.4, 14.7, 0, 0, 0).box('solid', def.floor, W + 0.1, 0.03, W + 0.1, 0, ROOM_Y - 0.03, 0).box('neon', r.color, 14.76, 0.08, 14.76, 0, 0.16, 0);
+        const def = defOf(id), house = isHouse(id), high = def.high || (id ? BASE_FLOOR_H : BASE_GROUND_H), [half, deep] = sizeOf(id), L = level(id), r = new Room(T, half, high, def.color || BASE_COLORS[id], deep), g = new T.Group(), k = r.k, H = high - ROOM_Y - ROOM_LOW, W = half * 2, D = deep * 2, [sw, sd] = house ? [W + 0.7, D + 0.7] : [14.7, 14.7];
+        if (!def.open) k.box('solid', P.white, sw, 0.4, sd, 0, 0, 0).box('solid', def.floor, W + 0.1, 0.03, D + 0.1, 0, ROOM_Y - 0.03, 0).box('neon', r.color, sw + 0.06, 0.08, sd + 0.06, 0, 0.16, 0);
         if (def.terrace) BASE_BUILD.terrace(k, id);
-        for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, d = half + 0.1; k.at(Math.sin(a) * d, ROOM_Y, Math.cos(a) * d, a).box('solid', P.white, W + 0.4, ROOM_LOW, 0.2, 0, 0, 0).box('solid', def.wall, W, ROOM_LOW - 0.08, 0.02, 0, 0, -0.11).box('neon', r.color, W + 0.42, 0.06, 0.22, 0, ROOM_LOW, 0); r.panels(i, def.plan[i], def.wall); }
-        def.build(r, L); r.finish();
+        if (!def.open) for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, d = (i % 2 ? half : deep) + 0.1, w = i % 2 ? D : W; k.at(Math.sin(a) * d, ROOM_Y, Math.cos(a) * d, a).box('solid', P.white, w + 0.4, ROOM_LOW, 0.2, 0, 0, 0).box('solid', def.wall, w, ROOM_LOW - 0.08, 0.02, 0, 0, -0.11).box('neon', r.color, w + 0.42, 0.06, 0.22, 0, ROOM_LOW, 0); r.panels(i, def.plan[i], def.wall); }
+        def.build(r, L, X); r.finish();
         const [cw, cx] = def.clock || [2, half - 0.62], cy = H - 0.72;
-        r.walls[cw].add('solid', '#2a3040', new T.CylinderGeometry(0.33, 0.33, 0.05, 24), cx, cy, 0.12, Math.PI / 2).add('solid', '#ffffff', new T.CylinderGeometry(0.29, 0.29, 0.06, 24), cx, cy, 0.125, Math.PI / 2);
+        if (!def.open) r.walls[cw].add('solid', '#2a3040', new T.CylinderGeometry(0.33, 0.33, 0.05, 24), cx, cy, 0.12, Math.PI / 2).add('solid', '#ffffff', new T.CylinderGeometry(0.29, 0.29, 0.06, 24), cx, cy, 0.125, Math.PI / 2);
         g.add(meshes(k.geometry()));
-        const walls = r.walls.map((w, i) => { const q = new T.Group(), a = i * Math.PI / 2, d = half + 0.1; q.add(meshes(w.geometry())); q.position.set(Math.sin(a) * d, ROOM_Y + ROOM_LOW, Math.cos(a) * d); q.rotation.y = a + Math.PI; g.add(q); return { g: q, a, k: 1 }; });
+        const walls = def.open ? [] : r.walls.map((w, i) => { const q = new T.Group(), a = i * Math.PI / 2, d = (i % 2 ? half : deep) + 0.1; q.add(meshes(w.geometry())); q.position.set(Math.sin(a) * d, ROOM_Y + ROOM_LOW, Math.cos(a) * d); q.rotation.y = a + Math.PI; g.add(q); return { g: q, a, k: 1 }; });
         r.signs.forEach(([i, text, w, h, x, sy]) => { const m = sign(text, w, h, '#1c2f63', '#ffc21a'); m.position.set(x, sy, 0.13); walls[i].g.add(m); });
-        const hands = [0.16, 0.24].map((len, i) => { const o = new T.Group(); o.add(new T.Mesh(new T.BoxGeometry(i ? 0.025 : 0.04, len, 0.012).translate(0, len / 2, 0), new T.MeshBasicMaterial({ color: '#1b1b22' }))); o.position.set(cx, cy, 0.165 + i * 0.01); walls[cw].g.add(o); return o; });
+        const hands = def.open ? [] : [0.16, 0.24].map((len, i) => { const o = new T.Group(); o.add(new T.Mesh(new T.BoxGeometry(i ? 0.025 : 0.04, len, 0.012).translate(0, len / 2, 0), new T.MeshBasicMaterial({ color: '#1b1b22' }))); o.position.set(cx, cy, 0.165 + i * 0.01); walls[cw].g.add(o); return o; });
         const screens = r.screens.map(s => {
             const S = ROOM_SCREENS[s.kind], o = { S, last: -1e9 }, m = o.mesh = new T.Mesh(new T.PlaneGeometry(s.w, s.h), null), ph = Math.round(S.size * s.h / s.w);
             if (S.live) { o.rt = new T.WebGLRenderTarget(S.size, ph); o.eye = new T.PerspectiveCamera(46, s.w / s.h, 1, 200); o.eye.position.set(60, 9.5, 11.5); o.eye.lookAt(43, 2.2, 23.6); m.material = new T.MeshBasicMaterial({ map: o.rt.texture }); }
@@ -486,11 +493,11 @@ function createFloors3d(X) {
             at.busy = true; p.pick = new T.Mesh(pickGeo, pickMat); p.pick.scale.set(0.95, 2.2, 0.95); p.pick.userData = { id: 'who:' + i }; picks.add(p.pick); g.add(p.mesh); return p;
         });
         const blobs = new T.InstancedMesh(new T.CircleGeometry(0.36, 16).rotateX(-Math.PI / 2), shade, people.length); blobs.frustumCulled = false; blobs.renderOrder = 1; g.add(blobs);
-        const vac = L > 1 && id ? { obj: meshes((() => { const q = new BaseKit(T); q.cyl('solid', '#2a3040', 0.32, 0.34, 0.12, 0, 0.02, 0, 20).cyl('neon', '#62e08a', 0.09, 0.09, 0.02, 0, 0.14, 0, 12).box('solid', '#d8dde8', 0.34, 0.05, 0.05, 0, 0.09, 0.3); return q.geometry(); })(), true), path: null, x: 0, z: 0, a: 0, n: 3 } : null;
+        const vac = L > 1 && id && !house ? { obj: meshes((() => { const q = new BaseKit(T); q.cyl('solid', '#2a3040', 0.32, 0.34, 0.12, 0, 0.02, 0, 20).cyl('neon', '#62e08a', 0.09, 0.09, 0.02, 0, 0.14, 0, 12).box('solid', '#d8dde8', 0.34, 0.05, 0.05, 0, 0.09, 0.3); return q.geometry(); })(), true), path: null, x: 0, z: 0, a: 0, n: 3 } : null;
         if (vac) { const c = r.cell(r.near([1, half - 1], 1e9)); vac.x = c[0]; vac.z = c[1]; g.add(vac.obj); }
         if (r.pet) { r.petPick = new T.Mesh(pickGeo, pickMat); r.petPick.scale.set(1.7, 1.3, 1.7); r.petPick.userData = { id: 'who:dog' }; picks.add(r.petPick); }
-        const [tx, tz] = BASE_PLACE.tower; g.position.set(tx, 0, tz); scene.add(g);
-        room = { id, r, g, walls, hands, screens, people, blobs, vac, half, high, seed: id * 97 + 13, L }; seen = null; sig = [id, L].join();
+        const at = spotOf(id); g.position.set(...at); scene.add(g);
+        room = { id, def, at, r, g, walls, hands, screens, people, blobs, vac, half, deep, high, seed: (house ? baseHash(id) % 90 : id) * 97 + 13, L }; seen = null; sig = markOf(id);
         X.touch();
     }
     function clear() {
@@ -499,27 +506,36 @@ function createFloors3d(X) {
         room.people.forEach(p => { picks.remove(p.pick); p.mesh.skeleton.dispose(); }); if (room.r.petPick) picks.remove(room.r.petPick);
         room.blobs.dispose(); room.hands.forEach(o => o.children[0].material.dispose()); drop(room.g); room = null; hush(); X.touch();
     }
-    const base = id => { const t = things.get('floor' + id); return t ? t.y0 : 0; };
+    const base = id => { const t = !isHouse(id) && things.get('floor' + id); return t ? t.y0 : isHouse(id) && HOUSES[id].y || 0; };
+    // Co má být vidět v obraze: střed, šířka, hloubka a výška. Vyhlídkové letadlo si kameru veze s sebou.
+    function target() {
+        const s = X.fleet.star; if (cur === 'airport_hangar' && s && s.t > s.run.marks.pushed) return { x: s.at.x, z: s.at.z, y: Math.max(0, s.at.y - 3), w: 27, d: 27, h: 10 };
+        if (!isHouse(cur)) { const [w, d] = sizeOf(cur); return { x: BASE_PLACE.tower[0], z: BASE_PLACE.tower[1], y: base(cur), w: w * 2 + 0.6, d: d * 2 + 0.6, h: cur ? BASE_FLOOR_H : BASE_GROUND_H }; }
+        const d = HOUSES[cur], [x, , z] = spotOf(cur); return d.show ? { ...d.show, y: 0 } : { x, z, y: base(cur), w: d.size[0] * 2 + 0.6, d: d.size[1] * 2 + 0.6, h: d.high || 4 };
+    }
 
     function open(id) {
-        const same = room && room.id === id; if (!same) { clear(); build(id); } if (cur === null) y = base(id);
-        cur = id; talker = 0; card.hidden = false; fill(); room.hello = 1.1; return room;
+        const same = room && room.id === id, first = cur === null; if (!same) { clear(); build(id); }
+        cur = id; if (first) eye = target(); bye = HOUSES[id] && HOUSES[id].open ? 1.2 : 0; talker = 0; card.hidden = false; fill(); room.hello = 1.1; return room;
     }
     function close() { if (cur === null) return; cur = null; card.hidden = true; hush(); if (room) { room.people.forEach(p => picks.remove(p.pick)); if (room.r.petPick) picks.remove(room.r.petPick); } }
 
-    // --- Vršek věže odjede nahoru a zase se vrátí ---
+    // --- Vršek věže nebo celá hala odjede nahoru a zase se vrátí ---
     const floorNo = id => id === 'roof' || id === 'crane' ? 99 : /^floor\d$/.test(id) ? +id.slice(5) : -1;
     const up = new Map();
     function lift(dt, still) {
         let moved = false, busy = false;
         things.forEach((t, id) => {
-            const n = floorNo(id); if (n < 0 || !t.group) return;
-            const to = cur !== null && n > cur ? 1 : 0; let k = up.get(id) || 0; const was = k;
+            const n = floorNo(id), house = HOUSES[id]; if (n < 0 && !house || !t.group) return;
+            const to = cur === null ? 0 : house ? (id === cur && !house.open ? 1 : 0) : !isHouse(cur) && n > cur ? 1 : 0; let k = up.get(id) || 0; const was = k;
             if (k !== to) { k = still ? to : to > k ? Math.min(1, k + dt / 1.1) : Math.max(0, k - dt / 1.1); up.set(id, k); moved = true; }
             if (k) busy = true;
-            t.group.position.y = t.y0 + ease(k) * ROOM_LIFT; const show = k < 1 && !(room && room.id === n); if (t.group.visible !== show || was !== k) { t.group.visible = show; gl.shadowMap.needsUpdate = true; }
+            t.group.position.y = t.y0 + ease(k) * (!house ? ROOM_LIFT : house.sink ? 0 : 11);
+            // Hala se u toho zmenší, ať neletí kameře do očí. Vysoké kontejnery (sink) se jen složí k zemi.
+            if (house && (k || was)) { const s = Math.max(0.001, 1 - ease(house.sink ? Math.min(1, k * 1.8) : Math.max(0, k - 0.35) / 0.65)); t.group.scale.set(house.sink ? 1 : s, s, house.sink ? 1 : s); }
+            const show = k < 1 && !(room && room.id === n); if (t.group.visible !== show || was !== k) { t.group.visible = show; gl.shadowMap.needsUpdate = true; }
         });
-        if (cur === null && room && !busy) { clear(); lift(0, still); moved = true; }
+        if (cur === null && room && !busy && (still || (bye -= dt) <= 0)) { clear(); lift(0, still); moved = true; }
         return moved;
     }
 
@@ -561,11 +577,12 @@ function createFloors3d(X) {
         B[3].rotation.set(q.ra, 0, q.rz); B[4].rotation.set(q.la, 0, q.lz); B[5].rotation.x = -s * 1.52 + w; B[6].rotation.x = -s * 1.52 - w; B[7].rotation.x = s * 1.5 + Math.max(0, -w) * 0.9; B[8].rotation.x = s * 1.5 + Math.max(0, w) * 0.9;
         for (let i = 9; i < 13; i++) B[i].scale.setScalar(g.prop === i ? 1 : 0.0001); B[12].rotation.x = -q.ra - 0.5;
         p.mesh.position.set(p.x, ROOM_Y, p.z); p.mesh.rotation.y = p.a;
-        const [tx, tz] = BASE_PLACE.tower; p.pick.position.set(tx + p.x, room.g.position.y + ROOM_Y + 1.1 + p.y, tz + p.z); p.pick.updateMatrixWorld();
+        p.pick.position.set(room.at[0] + p.x, room.g.position.y + ROOM_Y + 1.1 + p.y, room.at[2] + p.z); p.pick.updateMatrixWorld();
     }
 
     // --- Povídání: bublina nad tím, kdo mluví ---
-    function speak(name, text, at, ms = 7) { const b = document.createElement('b'); b.textContent = name; say.replaceChildren(b, text); say.hidden = false; saying = { at, left: ms }; }
+    const evening = () => numOr(state.hour, 12) >= 18 || numOr(state.hour, 12) < 5;
+    function speak(name, text, at, ms = 7, world = false) { if (evening()) text = text.replace(/^Dobrý den/, 'Dobrý večer'); const b = document.createElement('b'); b.textContent = name; say.replaceChildren(b, text); say.hidden = false; saying = { at, left: ms, world }; }
     function hush() { say.hidden = true; saying = null; }
     function talk(i) {
         if (!room || cur === null) return;
@@ -574,28 +591,33 @@ function createFloors3d(X) {
     }
     const hello = () => room && talk(talker % room.people.length);
     function placeSay() {
-        if (!saying || !room) return; const [x, h, z] = saying.at(), q = new T.Vector3(room.g.position.x + x, room.g.position.y + ROOM_Y + h, room.g.position.z + z), v0 = q.distanceTo(cam.position), v = q.project(cam), w = host.clientWidth, hh = host.clientHeight, sw = say.offsetWidth, sh = say.offsetHeight;
+        if (!saying || !room) return; const [x, h, z] = saying.at(), q = saying.world ? new T.Vector3(x, h, z) : new T.Vector3(room.g.position.x + x, room.g.position.y + ROOM_Y + h, room.g.position.z + z), v0 = q.distanceTo(cam.position), v = q.project(cam), w = host.clientWidth, hh = host.clientHeight, sw = say.offsetWidth, sh = say.offsetHeight;
         const hx = (v.x + 1) / 2 * w, hy = (1 - v.y) / 2 * hh, beside = hy - sh - 8 < 52, gap = 16 + 900 / v0; // když se nad hlavu nevejde, je bublina vedle
         const px = Math.max(8, Math.min(w - sw - 8, beside ? (hx + gap + sw < w - 8 ? hx + gap : hx - gap - sw) : hx - sw / 2)), py = Math.max(beside ? 8 : 52, Math.min(hh - sh - card.offsetHeight - 24, beside ? hy : hy - sh - 8)); say.style.transform = `translate(${Math.round(px)}px, ${Math.round(py)}px)`;
     }
 
     function fill() {
-        const f = getTowerStack().find(q => q.id === cur); if (!f) return; const put = (s, text) => { const e = card.querySelector(s); if (e.textContent !== text) e.textContent = text; }, n = room.people.length;
-        put('b', `${f.id ? f.id + '. patro' : 'Přízemí'} · ${f.n}`); put('.now', `${n} ${n < 5 ? 'lidé' : 'lidí'} v práci · ${f.id ? `úroveň ${f.level}` : `dílna úroveň ${numOr(state.hq.workshop, 0)}`}`); put('.more', tired() ? 'Tým je unavený. Pomůže mu káva.' : ROOMS[cur].note());
+        const house = isHouse(cur), f = house ? X.site(cur) : getTowerStack().find(q => q.id === cur); if (!f) return; const put = (s, text) => { const e = card.querySelector(s); if (e.textContent !== text) e.textContent = text; }, n = room.people.length, crew = `${n} ${n < 5 ? 'lidé' : 'lidí'}`;
+        const go = card.querySelector('[data-p=hi]'), [before, after] = ['prev', 'next'].map(q => card.querySelector(`[data-p=${q}]`)), off = house && HOUSES[cur].hiOff ? HOUSES[cur].hiOff(X) : false;
+        put('[data-p=hi]', house && HOUSES[cur].hi || 'Pozdravit'); go.disabled = off; if (before.textContent !== (house ? '‹' : '↓')) { before.textContent = house ? '‹' : '↓'; after.textContent = house ? '›' : '↑'; before.setAttribute('aria-label', house ? 'Předchozí budova' : 'O patro níž'); after.setAttribute('aria-label', house ? 'Další budova' : 'O patro výš'); }
+        if (house) { put('b', f.n); put('.now', `${n === 1 ? '1 člověk' : crew} · ${f.note}`); put('.more', HOUSES[cur].note(X)); }
+        else put('b', `${f.id ? f.id + '. patro' : 'Přízemí'} · ${f.n}`); if (!house) put('.now', `${crew} v práci · ${f.id ? `úroveň ${f.level}` : `dílna úroveň ${numOr(state.hq.workshop, 0)}`}`); if (!house) put('.more', tired() ? 'Tým je unavený. Pomůže mu káva.' : ROOMS[cur].note());
         const all = list(), i = all.indexOf(cur); card.querySelector('[data-p=prev]').disabled = i <= 0; card.querySelector('[data-p=next]').disabled = i < 0 || i === all.length - 1;
     }
     card.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b || cur === null) return; const d = b.dataset.p, all = list(), i = all.indexOf(cur);
-        if (d === 'end') return X.setView('tower'); if (d === 'open') return openBaseItem('floor' + cur); if (d === 'hi') return hello(); if (d === 'in') return X.zoomBy(1.3); if (d === 'out') return X.zoomBy(1 / 1.3);
+        if (d === 'end') return leave(); if (d === 'open') return openBaseItem(isHouse(cur) ? cur : 'floor' + cur); if (d === 'hi') return isHouse(cur) && HOUSES[cur].act ? HOUSES[cur].act(X, api) : hello(); if (d === 'in') return X.zoomBy(1.3); if (d === 'out') return X.zoomBy(1 / 1.3);
         const to = all[i + (d === 'next' ? 1 : -1)]; if (to !== undefined) X.openFloor(to);
     });
 
-    card.addEventListener('keydown', e => { if (e.key === 'Escape' && cur !== null) { e.stopPropagation(); X.setView('tower'); } });
+    const leave = () => X.setView(isHouse(cur) ? 'base' : 'tower'); // z patra zpátky k věži, z budovy na dvůr
+    card.addEventListener('keydown', e => { if (e.key === 'Escape' && cur !== null) { e.stopPropagation(); leave(); } });
 
-    // Jednou za chvíli: nová úroveň, využité patro, káva
+    // Jednou za chvíli: nová úroveň, jiné auto uvnitř, využité patro, káva
     function watch() {
-        if (cur === null) return; if (!canOpen(cur)) return X.setView('tower');
-        if (sig !== [cur, level(cur)].join()) { const id = cur; clear(); build(id); cheer('Máme to tu větší. Děkujeme!'); }
+        if (cur === null) return; if (!canOpen(cur)) return leave();
+        if (sig !== markOf(cur)) { const id = cur, L = room.L; clear(); build(id); if (room.L > L) cheer('Máme to tu větší. Děkujeme!'); }
+        if (isHouse(cur)) return fill();
         const now = [isTowerFloorUsedToday(cur), numOr(state.tower && state.tower.energy, 0)]; if (seen) { if (now[0] && !seen[0]) cheer('Hotovo, povedlo se!'); else if (now[1] - seen[1] >= 20) cheer('Díky za kávu!'); } seen = now; fill();
     }
     function cheer(text) { room.hello = 0; room.people.forEach(p => { p.wave = 2.8; p.cheer = true; }); const p = room.people[0]; speak(p.name, text, () => [p.x, 2.35 + p.y, p.z], 5); }
@@ -603,19 +625,21 @@ function createFloors3d(X) {
     // Vrací, jestli se něco pohnulo. still = zařízení má omezené animace, všechno rovnou stojí na místě.
     function step(dt, still) {
         if (!room && cur === null && !up.size) return false;
+        // Při vyhlídce je kamera na vnější straně kolečka, takže je za letadlem vidět základna
+        const s = cur === 'airport_hangar' && X.fleet.star; if (s) { X.wake(); const up = s.at.y > 6; X.steer(up ? Math.atan2(s.at.x, s.at.z) : HOUSES[cur].view[0], up ? 0.22 : HOUSES[cur].view[1], dt); }
         clock += dt; let moved = lift(dt, still); if (cur === null && !room) { if (![...up.values()].some(Boolean)) up.clear(); return moved; }
         if (!room) return moved;
-        const t = things.get('floor' + room.id), { r } = room, fresh = !room.ready; room.ready = true; room.g.position.y = t ? t.group.position.y : 0; room.g.visible = !t || (up.get('floor' + room.id) || 0) < 1;
+        const house = isHouse(room.id), t = !house && thing(room.id), { r } = room, fresh = !room.ready; room.ready = true; if (!house) { room.g.position.y = t ? t.group.position.y : 0; room.g.visible = !t || (up.get('floor' + room.id) || 0) < 1; }
         room.walls.forEach(w => { const to = Math.cos(X.angle() - w.a) > 0.2 && cur !== null ? 0 : 1; if (w.k !== to) { w.k = still ? to : to > w.k ? Math.min(1, w.k + dt / 0.5) : Math.max(0, w.k - dt / 0.5); w.g.scale.y = Math.max(0.001, ease(w.k)); w.g.visible = w.k > 0.02; gl.shadowMap.needsUpdate = true; moved = true; } });
         const night = X.night(); solid.emissiveIntensity = skin.emissiveIntensity = 0.12 + night * 0.46; mats.pane.opacity = 0.2 - night * 0.08;
-        const m = numOr(state.hour, 0) * 60 + numOr(state.minute, 0); room.hands[0].rotation.z = -m / 720 * Math.PI * 2; room.hands[1].rotation.z = -m / 60 * Math.PI * 2;
+        const m = numOr(state.hour, 0) * 60 + numOr(state.minute, 0); room.hands.forEach((h, i) => { h.rotation.z = -m / (i ? 60 : 720) * Math.PI * 2; });
         const talked = room.people.some(p => p.wave > 0), run = !still || fresh || talked || room.stirred; room.stirred = talked;
         if (run) {
             r.extra.forEach(o => { if (o.tick) o.tick(o.obj, still ? 0 : clock, still ? 0 : dt); }); r.bark = Math.max(0, (r.bark || 0) - dt);
             room.people.forEach(p => movePerson(p, dt, still));
             const M = new T.Matrix4(); room.people.forEach((p, i) => room.blobs.setMatrixAt(i, M.makeTranslation(p.x, ROOM_Y + 0.045, p.z))); room.blobs.instanceMatrix.needsUpdate = true;
             const v = room.vac; if (v) { v.obj.visible = night > 0.5; if (v.obj.visible && !still) moveVac(v, dt); v.obj.position.set(v.x, ROOM_Y + 0.03, v.z); v.obj.rotation.y = v.a; }
-            if (r.petPick) r.petPick.position.set(BASE_PLACE.tower[0] + r.dogAt[0], room.g.position.y + ROOM_Y + 0.65, BASE_PLACE.tower[1] + r.dogAt[1]), r.petPick.updateMatrixWorld();
+            if (r.petPick) r.petPick.position.set(room.at[0] + r.dogAt[0], room.g.position.y + ROOM_Y + 0.65, room.at[2] + r.dogAt[1]), r.petPick.updateMatrixWorld();
             if (still) moved = true;
         }
         if (!still || fresh) room.screens.forEach((o, i) => { if (clock - o.last < o.S.every) return; o.last = clock + (fresh ? i * 0.03 : 0); if (o.rt) spy(o); else { o.S.draw(o.c, o.c.canvas.width, o.c.canvas.height, clock); o.tex.needsUpdate = true; } });
@@ -632,7 +656,14 @@ function createFloors3d(X) {
     function spy(o) { const was = gl.getRenderTarget(), c = gl.getClearColor(new T.Color()), a = gl.getClearAlpha(); room.g.visible = false; gl.setRenderTarget(o.rt); gl.setClearColor(X.night() > 0.5 ? '#141238' : '#8fbdea', 1); gl.render(scene, o.eye); gl.setRenderTarget(was); gl.setClearColor(c, a); room.g.visible = true; }
 
     // Kam se má kamera dívat
-    function box(s) { if (cur !== null) y += (base(cur) - y) * s; const h = room ? room.high : BASE_FLOOR_H; return { y, h, w: room ? room.half * 2 + 0.6 : 13.8, moving: cur !== null && Math.abs(base(cur) - y) > 0.01, foot: card.offsetHeight }; }
+    function box(s) { let moving = false; if (cur !== null) { const to = target(); if (!eye) eye = to; for (const k in to) { const d = to[k] - eye[k]; eye[k] += d * s; if (Math.abs(d) > 0.01) moving = true; } } return { ...eye, moving, foot: card.offsetHeight }; }
+    const reach = () => eye && isHouse(cur) ? Math.max(7, eye.w * 0.6, eye.d * 0.6) : 7; // jak daleko se dá v budově popojet
 
-    return { open, close, step, box, talk, hello, canOpen, place: placeSay, reset: () => { if (cur !== null) y = base(cur); }, get id() { return cur; }, get room() { return room; }, list };
+    // Loď zahouká, letadlo vzlétne na vyhlídku. Volá se klepnutím i tlačítkem.
+    function horn(id) { const s = X.fleet.horn(id); if (room) room.hello = 0; s ? speak(s.n, 'Túúú!', () => [s.at.x, 9.5, s.at.z], 4, true) : speakFirst('Všechny lodě jsou na moři.'); }
+    function flight(id) { const p = X.fleet.flight(id); speakFirst(p ? `${p.n} letí na vyhlídku. Kamera poletí s ním.` : X.fleet.air ? `Dráha je obsazená. ${X.fleet.air.n} ${X.fleet.what()}.` : X.fleet.planes.length ? 'Letadla teď odpočívají.' : 'Všechna letadla jsou na cestě.'); fill(); }
+    function speakFirst(text) { const p = room && room.people[0]; if (!p) return; p.wave = 2.6; room.hello = 0; speak(p.name, text, () => [p.x, 2.35 + p.y, p.z]); }
+    const api = { horn, flight, say: speakFirst };
+
+    return { open, close, step, box, reach, talk, hello, leave, horn, flight, canOpen, place: placeSay, reset: () => { if (cur !== null) eye = target(); }, get id() { return cur; }, get room() { return room; }, list };
 }

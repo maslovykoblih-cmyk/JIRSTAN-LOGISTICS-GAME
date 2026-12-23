@@ -71,7 +71,7 @@ Původní návrh: tmavě modrá a zlatá podle loga JS, velké fotky vozů a bud
 
 Další kroky 3D světa:
 1. **Patra věže jako domeček** (hotovo ve `v66`). Klepnutí na patro ho otevře a uvnitř jsou lidé při práci. Čím lepší patro, tím víc života. Podrobnosti jsou v kapitole 17 v [01_REVIZE_FUNKCI.md](01_REVIZE_FUNKCI.md).
-2. Život v ostatních budovách: jeřáb v přístavu překládá kontejnery, letadla vzlétají, v dílně se opravuje.
+2. **Život v ostatních budovách** (hotovo ve `v66`). Jeřáb v přístavu překládá kontejnery, letadla vzlétají a v dílně se opravuje. Podrobnosti jsou v kapitole 18 v [01_REVIZE_FUNKCI.md](01_REVIZE_FUNKCI.md).
 3. Stavění přímo klepnutím na prázdný pozemek.
 
 ### Krok 6: instalovatelná aplikace (PWA) (hotovo ve `v66`)

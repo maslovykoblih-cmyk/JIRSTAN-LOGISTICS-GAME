@@ -59,13 +59,14 @@ function getBaseModel() {
         { id: 'relax_zone', n: 'Relax zóna', level: lvl('relax_zone'), note: `úroveň ${lvl('relax_zone')}` },
         { id: 'logistics_center', n: 'Logistické centrum', level: lvl('logistics_center'), note: `úroveň ${lvl('logistics_center')}` },
         { id: 'port_hub', n: 'Přístav', level: lvl('port_hub'), note: `${count(state.ships)} / ${getOverseasCapacity('ship')} lodí`, units: Math.min(3, free(state.ships)) },
-        { id: 'airport_hangar', n: 'Hangár', level: lvl('airport_hangar'), note: `${count(state.planes)} / ${getOverseasCapacity('plane')} letadel`, units: Math.min(3, free(state.planes)) },
+        { id: 'airport_hangar', n: 'Letiště', level: lvl('airport_hangar'), note: `${count(state.planes)} / ${getOverseasCapacity('plane')} letadel`, units: Math.min(3, free(state.planes)) },
         { id: 'bus_terminal', n: 'Autobusy', level: lvl('bus_terminal'), note: `${count(state.buses)} / ${lvl('bus_terminal') * 2}`, units: Math.min(4, count(state.buses)) }
     ];
     // Loď nebo letadlo z převzaté firmy má svoje místo, i když hráč přístav nepostavil
     site.forEach(s => { if (s.units && !s.level) s.level = 1; });
     if (hasQuarry() || getGravel() > 0) site.push({ id: 'gravel', n: 'Štěrk', level: Math.ceil(getGravel() / getGravelCapacity() * 5) || 1, note: `${getGravel()} / ${getGravelCapacity()} t` });
-    return { floors: getTowerStack(), site, yard, parked, home, fresh, weather: state.weather, night: Math.round(getNightLevel() * 100) / 100, hour: state.hour };
+    const near = list => (list || []).filter(x => !x.job).slice(0, 3).map(x => ({ id: String(x.id), n: x.model })); // lodě a letadla, které stojí doma
+    return { floors: getTowerStack(), site, yard, parked, home, fresh, ships: near(state.ships), planes: near(state.planes), weather: state.weather, night: Math.round(getNightLevel() * 100) / 100, hour: state.hour };
 }
 
 function openBaseItem(id) {
@@ -161,10 +162,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && base3d.big
 function isBaseCalm() { try { if (localStorage.getItem('jirstan_pohyb') === '1') return false; } catch (e) { /* bez uložené volby */ } return matchMedia('(prefers-reduced-motion: reduce)').matches; }
 function setBaseHint() {
     const p = base3d.box.querySelector('.b3-hint'), view = base3d.box.querySelector('.b3-scene').dataset.view, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const house = base3d.view && HOUSES[base3d.view.floors.id];
     if (isBaseCalm()) p.innerHTML = 'Tvoje zařízení má zapnuté omezení pohybu, proto auta i lidé stojí. <button type="button" class="btn btn-sm btn-dark" onclick="turnBaseMotionOn()">Zapnout pohyb</button>';
-    else if (view === 'floor') p.textContent = 'Klepni na člověka a něco ti řekne. Tahem se rozhlédneš, ' + (mouse ? 'kolečkem' : 'dvěma prsty') + ' přiblížíš.';
+    else if (view === 'floor') p.textContent = 'Klepni na člověka a něco ti řekne. ' + (house && house.hint || '') + 'Tahem se rozhlédneš, ' + (mouse ? 'kolečkem' : 'dvěma prsty') + ' přiblížíš.';
     else if (view === 'tower') p.textContent = 'Klepni na patro a uvidíš, co se děje uvnitř. Tahem věž otáčíš' + (mouse ? ', kolečkem přiblížíš.' : '.');
-    else p.textContent = (base3d.place === 'gate' ? 'Klepni na bránu a otevře se. Klepnout jde i na vrátného a na auta. ' : 'Klepni na auto a kamera pojede s ním. ') + (mouse ? 'Kolečko přibližuje tam, kam míříš myší. Tahem otáčíš, pravým tlačítkem nebo klávesami W A S D se posouváš.' : 'Tahem otáčíš, dvěma prsty posouváš a přibližuješ.');
+    else p.textContent = (base3d.place === 'gate' ? 'Klepni na bránu a otevře se. Klepnout jde i na vrátného a na auta. ' : 'Klepni na budovu nebo na auto. ') + (mouse ? 'Kolečko přibližuje tam, kam míříš myší. Tahem otáčíš, pravým tlačítkem nebo klávesami W A S D se posouváš.' : 'Tahem otáčíš, dvěma prsty posouváš a přibližuješ.');
 }
 function turnBaseMotionOn() {
     try { localStorage.setItem('jirstan_pohyb', '1'); } catch (e) { /* platí jen teď */ }
@@ -300,15 +302,15 @@ const BASE_BUILD = {
     },
     port_hub(k, s) {
         const P = BASE_PAL;
-        // jeřáb nad hranou mola
-        k.at(-6.5, 0, -2); for (const x of [-1.8, 1.8]) for (const z of [-3, 3]) k.box('solid', P.orange, 0.5, 11, 0.5, x, 0, z);
-        k.box('solid', P.orange, 0.6, 0.7, 7, -1.8, 10.6, 0).box('solid', P.orange, 0.6, 0.7, 7, 1.8, 10.6, 0).box('solid', P.orange, 17, 0.8, 0.8, 4, 11.3, 0).box('solid', P.white, 2, 1.6, 2, 0, 9, 0).box('solid', P.dark, 0.1, 5, 0.1, 7, 6.4, 0); this.crate(k, 2, 7, 4, 0, 0); k.at();
-        for (let i = 0; i < 2 + s.level * 2; i++) this.crate(k, i, -10.6 + Math.floor(i / 3) % 2 * 2.7, (i % 3) * 2.55, 6 + Math.floor(i / 6) * 6.6);
+        // Stojící kontejnery. Jeřáb a kontejnery, které překládá, má fleet3d.js.
+        for (let i = 0; i < Math.min(10, 2 + s.level * 2); i++) { const [x, z, y] = i < 6 ? [i < 3 ? -10.15 : -12.85, 13.5, i % 3] : [i < 8 ? -10.15 : -12.85, 7, i % 2]; this.crate(k, i, x, y * 2.55, z); }
+        for (let z = -27; z < 27; z += 6) k.cyl('solid', P.dark, 0.22, 0.28, 0.55, -4.95, 0, z, 10); // pacholata
+        k.box('solid', '#2f6f8f', 2.4, 2.6, 3.6, -12.6, 0, 20.4).box('lit', P.warm, 0.06, 0.9, 2.2, -11.38, 1.1, 20.4).box('solid', P.white, 2.7, 0.2, 3.9, -12.6, 2.6, 20.4); // kancelář mola
     },
-    ship(k, i) {
+    ship(k, i, bare) { // bare = bez kontejnerů, ty mu dá jeřáb
         const P = BASE_PAL, L = 19, c = ['#b5342c', '#1f4f94', '#2b7a58'][i % 3];
         k.box('solid', c, 5, 2.2, L, 0, -0.9, 0).box('solid', P.white, 5.1, 0.35, L + 0.1, 0, 1.3, 0).add('solid', c, new k.T.ConeGeometry(2.5, 4, 4, 1), 0, 0.3, L / 2 + 0.6, Math.PI / 2, Math.PI / 4, 0);
-        for (let r = 0; r < 3; r++) for (let x = 0; x < 2; x++) for (let y = 0; y < 1 + ((r + i) % 2); y++) k.box('solid', ['#c8452f', '#2f66b8', '#e0a21c', '#2f8f6b', '#dfe4ee'][(r * 2 + x + y + i) % 5], 2.1, 1.7, 3.8, -1.15 + x * 2.3, 1.65 + y * 1.75, 5.6 - r * 4.1);
+        if (!bare) for (let r = 0; r < 3; r++) for (let x = 0; x < 2; x++) for (let y = 0; y < 1 + ((r + i) % 2); y++) k.box('solid', ['#c8452f', '#2f66b8', '#e0a21c', '#2f8f6b', '#dfe4ee'][(r * 2 + x + y + i) % 5], 2.1, 1.7, 3.8, -1.15 + x * 2.3, 1.65 + y * 1.75, 5.6 - r * 4.1);
         k.box('solid', P.white, 4.2, 4.2, 2.8, 0, 1.6, -7.4).box('lit', P.warm, 4.3, 0.7, 2.9, 0, 4.4, -7.4).cyl('solid', c, 0.6, 0.7, 2, 0, 5.8, -8, 10);
     },
     airport_hangar(k, s) {
@@ -443,6 +445,13 @@ function createBase3d(T, host) {
         <div class="b3-seg"><button type="button" data-do="in" aria-label="Přiblížit">+</button><button type="button" data-do="out" aria-label="Oddálit">−</button><button type="button" data-do="labels" aria-pressed="true">Popisky</button></div></div>
         <div class="b3-ride" hidden><div><b></b><span class="now"></span><span class="more"></span></div><div class="b3-ride-keys"><button type="button" data-r="prev" aria-label="Předchozí vůz">‹</button><button type="button" data-r="cab">Z kabiny</button><button type="button" data-r="next" aria-label="Další vůz">›</button><button type="button" data-r="go"></button><button type="button" data-r="end">Zpět</button></div></div>`;
     const canvas = host.querySelector('canvas'), labelBox = host.querySelector('.b3-labels'), info = host.querySelector('.b3-info'), card = host.querySelector('.b3-ride');
+    // Chrome na dotyku připíše klepnutí na malé tlačítko raději velké scéně pod ním (a naopak). Platí to, na co prst opravdu dosedl.
+    let touched = null; const over = host.closest('.b3') || host;
+    over.addEventListener('pointerdown', e => { touched = e.pointerType === 'touch' ? e.target : null; }, true);
+    over.addEventListener('click', e => {
+        const on = touched, key = on && on.closest('button'); touched = null; if (!on || (key ? key.contains(e.target) : on !== canvas || e.target === canvas)) return;
+        e.stopPropagation(); e.preventDefault(); if (key) key.click();
+    }, true);
     const gl = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false; gl.localClippingEnabled = true;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 5, 900), ray = new T.Raycaster(), V = (x, y, z) => new T.Vector3(x, y, z);
@@ -491,22 +500,18 @@ function createBase3d(T, host) {
         const flat = (c, w, d, x, z, y = -0.1) => k.box('solid', c, w, 0.1, d, x, y, z);
         flat(P.asphalt, 74, 37.4, 4, 18.4); flat(P.asphalt, 58, 10.6, 29, 23.4, -0.09); flat(P.asphalt, 26, 42, -45, 19.4); flat(P.asphalt, 40, 9, 16, -4.6); flat('#5d6072', 17, 11, -24.8, -5.4, -0.1); flat('#555c78', 46, 9, -17, -35.5); flat('#555c78', 34, 12, -40, -20, -0.11);
         flat(P.concrete, 19, 19, -4, -11, -0.06); flat(P.concrete, 9, 56, 38.5, -14, -0.07);
-        for (let x = -36; x < 4; x += 5) flat(P.white, 2.6, 0.3, x, -35.5, 0);
         for (let x = -30; x < 56; x += 5) flat('#dfe5f2', 2.4, 0.25, x, 22.8, -0.03);
         for (let i = 0; i <= 12; i++) flat('#dfe5f2', 0.16, 15.4, -22.1 + i * 4.25, 8, -0.03);
         for (let i = 0; i <= 14; i++) flat('#dfe5f2', 0.16, 8, -21.95 + i * 3.1, 32.5, -0.03);
         for (const d of BASE_DOCKS) if (/ramp/.test(d.id)) for (const s of [-1.9, 1.9]) flat('#ffd166', 0.16, 13, d.x + s, 5, -0.03);
-        const sea = new T.Shape(); sea.moveTo(43.1, -14); sea.lineTo(57.7, -14); sea.lineTo(57.7, 35.6); sea.quadraticCurveTo(57.7, 42.7, 50.6, 42.7); sea.lineTo(43.1, 42.7);
-        k.add('solid', '#1f6f9e', new T.ShapeGeometry(sea, 8), 0, 0.05, 0, -Math.PI / 2); // voda v přístavu
-        for (let i = 0; i < 9; i++) flat('#3a8fbf', 3 + i % 3, 0.2, 46 + (i * 5) % 9, -38 + i * 6, 0.055);
-        for (const [x, z, s] of [[-54, -38, 1.2], [-55, -20, 1], [-55.5, -4, 1.1], [-54.8, 39.6, 1.2], [-46, 41, 1], [-41, 40.8, 0.9], [-18, 40, 0.9], [6, 40, 1.2], [18, 40, 0.9], [52, 38, 1.2], [54.5, 37, 0.9], [50, 39.5, 0.8], [25, -41, 1], [2, -40.5, 1.1], [-29, -26, 0.9], [-13, -25.5, 1], [-12.5, -28.5, 0.8], [5.5, -25, 1]]) BASE_BUILD.tree(k, x, z, s);
-        for (const [x, z] of [[-22, 37.3], [-6.5, 37.3], [9, 37.3], [24.4, 37.3], [-32.1, 4.6], [29, 2], [6, -6], [43.4, -30], [43.4, -4]]) k.cyl('solid', P.dark, 0.12, 0.18, 7, x, 0, z, 6).box('solid', P.dark, 0.3, 0.2, 2, x, 7, z).box('lit', '#ffe6b0', 0.6, 0.16, 1.2, x, 6.85, z - 0.7);
+        for (const [x, z, s] of [[-54, -38, 1.2], [-55, -20, 1], [-55.5, -4, 1.1], [-54.8, 39.6, 1.2], [-46, 41, 1], [-41, 40.8, 0.9], [-18, 40, 0.9], [6, 40, 1.2], [18, 40, 0.9], [52, 38, 1.2], [54.5, 37, 0.9], [50, 39.5, 0.8], [25, -41, 1], [12, -41, 1], [-29, -26, 0.9], [-9, -23.4, 0.9], [21.5, -28, 0.8], [5.5, -25, 1]]) BASE_BUILD.tree(k, x, z, s);
+        for (const [x, z] of [[-22, 37.3], [-6.5, 37.3], [9, 37.3], [24.4, 37.3], [-32.1, 4.6], [29, 2], [6, -6], [43.6, -34], [43.6, 12.8]]) k.cyl('solid', P.dark, 0.12, 0.18, 7, x, 0, z, 6).box('solid', P.dark, 0.3, 0.2, 2, x, 7, z).box('lit', '#ffe6b0', 0.6, 0.16, 1.2, x, 6.85, z - 0.7);
         const g = meshes(k.geometry()); g.children.forEach(m => { if (m.material === mats.solid) m.castShadow = true; }); scene.add(g);
     })();
 
     // Kaluže světla pod lampami a hvězdy
     const glowMat = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,214,140,.85)'); g.addColorStop(0.5, 'rgba(255,190,110,.25)'); g.addColorStop(1, 'rgba(255,180,90,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }); })();
-    for (const [x, z, s] of [[-22, 33, 19], [-6.5, 33, 19], [9, 33, 19], [24.4, 33, 19], [-32, 5, 17], [47, 22, 22], [29, 1, 16], [6, -7, 13], [-6.6, 0, 16], [43, -31, 14], [43, -5, 14]]) { const m = new T.Mesh(new T.PlaneGeometry(s, s), glowMat); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.09, z); m.renderOrder = 1; scene.add(m); }
+    for (const [x, z, s] of [[-22, 33, 19], [-6.5, 33, 19], [9, 33, 19], [24.4, 33, 19], [-32, 5, 17], [47, 22, 22], [29, 1, 16], [6, -7, 13], [-6.6, 0, 16], [43, -35, 14], [43, 11.8, 14]]) { const m = new T.Mesh(new T.PlaneGeometry(s, s), glowMat); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.09, z); m.renderOrder = 1; scene.add(m); }
     const carGlow = glowMat.clone(); carGlow.clippingPlanes = edge;
     const starMat = new T.PointsMaterial({ color: '#cfd6ff', size: 2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false });
     { const p = []; for (let i = 0; i < 160; i++) { const a = i * 2.399, e = 0.02 + (i * 0.618 % 1) * 0.9; p.push(Math.cos(a) * 420 * Math.cos(e), Math.sin(e) * 420, Math.sin(a) * 420 * Math.cos(e)); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); scene.add(new T.Points(g, starMat)); }
@@ -533,22 +538,17 @@ function createBase3d(T, host) {
         return t;
     }
 
-    const BOX = { garage: [22, 7.5, 13], workshop: [9.5, 8, 12], fuel_depot: [12, 7, 12], carwash: [7.5, 6, 13], warehouse: [21, 11, 16, 2], gravel: [14, 5, 12, -1], relax_zone: [11, 5, 12], logistics_center: [12, 7, 16, 0, 3], crypto: [10, 5, 7], port_hub: [22, 13, 26, -4, 3], airport_hangar: [24, 9, 14, 4], bus_terminal: [19, 6, 13, 0, 2] };
+    const BOX = { garage: [22, 7.5, 13], workshop: [9.5, 8, 12], fuel_depot: [12, 7, 12], carwash: [7.5, 6, 13], warehouse: [21, 11, 16, 2], gravel: [14, 5, 12, -1], relax_zone: [11, 5, 12], logistics_center: [12, 7, 16, 0, 3], crypto: [10, 5, 7], port_hub: [18, 9, 38, -2, 6], airport_hangar: [24, 9, 14, 4], bus_terminal: [19, 6, 13, 0, 2] };
 
     function applySite(m) {
         m.site.forEach(s => {
             const [x, z] = BASE_PLACE[s.id], empty = !s.level && s.id !== 'crypto';
-            const t = put(s.id, JSON.stringify([s.id, s.level, s.units, s.fill]), () => {
+            const t = put(s.id, JSON.stringify([s.id, s.level, s.id === 'bus_terminal' ? s.units : 0, s.fill]), () => {
                 const g = new T.Group();
                 if (empty) { const k = new BaseKit(T), q = BOX[s.id]; if (s.id === 'port_hub') k.at(-9.5, 0, 0); BASE_BUILD.plot(k, s.id === 'port_hub' ? 7 : Math.min(16, q[0] - 2), s.id === 'port_hub' ? 16 : q[2] - 2); g.add(meshes(k.geometry())); return g; }
                 g.add(make(s.id, s));
-                for (let i = 0; i < (s.units || 0); i++) {
-                    const u = make({ port_hub: 'ship', airport_hangar: 'plane', bus_terminal: 'bus' }[s.id], i);
-                    if (s.id === 'port_hub') { u.position.set(2.2 + (i % 2) * 6, 0.2, i === 2 ? 14 : -13); u.userData.float = i * 2; }
-                    if (s.id === 'airport_hangar') { u.position.set(15 + i * 13.2, 0, -3.5); u.rotation.y = Math.PI / 2; u.scale.setScalar(0.78); }
-                    if (s.id === 'bus_terminal') u.position.set(-1 + i * 3.3, 0.1, 3.4);
-                    g.add(u);
-                }
+                if (s.id === 'bus_terminal') for (let i = 0; i < (s.units || 0); i++) { const u = make('bus', i); u.position.set(-1 + i * 3.3, 0.1, 3.4); g.add(u); }
+                if (s.id === 'airport_hangar') { const d = make2(k => k.box('solid', BASE_PAL.white, 2.6, 1.1, 0.16, 0, 0.5, 0.2, 0, -0.2).box('solid', BASE_PAL.steel, 0.2, 0.7, 0.2, 0, 0, 0)); d.position.set(10.5, 6.9 + s.level * 1.4, 2); d.userData.spin = 0.9; g.add(d); } // radar na řídicí věži
                 if (s.id === 'carwash') for (const sx of [-1, 1]) { const b = make2(k => { for (let a = 0; a < 6; a++) k.box('solid', a % 2 ? '#ff6bb5' : '#38bdf8', 0.35, 3.8, 1.5, Math.cos(a) * 0.4, 0.3, Math.sin(a) * 0.4, a); }); b.position.set(sx * 1.9, 0, 4); b.userData.spin = sx * 2.4; g.add(b); }
                 if (s.id === 'gravel') { const d = make('digger'); d.position.set(-5.8, 0, 0.6); d.userData.dig = true; d.rotation.y = 1.3; g.add(d); }
                 if (s.id === 'warehouse') { const b = sign('VELKOSKLAD', 8, 1.3, '#1c2f63', '#ffffff'); b.position.set(0, Math.min(12, 6 + s.level * 0.7) - 1.7, 7.65); g.add(b); }
@@ -600,12 +600,12 @@ function createBase3d(T, host) {
     }
 
     // Brána a dvůr. Vozy drží svoje místo, jezdí k rampám a branou ven a zase se vracejí.
-    const X = { T, scene, picks, meshes, drop, make2, sign, sideSign, glowMat: carGlow, pickGeo, pickMat, touch: () => { gl.shadowMap.needsUpdate = true; respin = true; dirty = true; }, riding: () => !!riding, onGone, hasGravel: () => things.has('gravel'), host, cam, gl, things, angle: () => look.a, night: () => Math.max(0, night), openFloor: id => openFloor(id), setView: v => setView(v), zoomBy: f => zoomBy(f) };
+    const X = { T, scene, picks, mats, meshes, sound: k => baseSound(k), site: id => model && model.site.find(s => s.id === id), drop, make2, sign, sideSign, glowMat: carGlow, pickGeo, pickMat, touch: () => { gl.shadowMap.needsUpdate = true; respin = true; dirty = true; }, riding: () => !!riding, onGone, hasGravel: () => things.has('gravel'), host, cam, gl, things, angle: () => look.a, night: () => Math.max(0, night), steer: (a, e, dt) => { if (turned) return; const k = Math.min(1, dt * 0.9); goal.a += baseWrap(a - goal.a) * k; goal.e += (e - goal.e) * k; }, wake: () => { dirty = true; }, openFloor: id => openFloor(id), setView: v => setView(v), zoomBy: f => zoomBy(f) };
     let respin = true, riding = null, busy = false, digging = false;
     const gate = createGate3d(X); X.gate = gate;
-    const traffic = createTraffic3d(X), cars = traffic.cars, floors = createFloors3d(X);
+    const traffic = createTraffic3d(X), cars = traffic.cars, fleet = createFleet3d(X); X.fleet = fleet; const floors = createFloors3d(X);
     function applyYard(m, jump) {
-        traffic.apply(m, { jump, still: calm });
+        traffic.apply(m, { jump, still: calm }); fleet.apply(m, { jump, calm });
         gl.shadowMap.needsUpdate = true;
         yardLabel.label.note = m.parked > m.yard.length ? `${m.parked} doma, vidíš ${m.yard.length}` : m.parked ? `${m.parked} doma` : 'všichni jezdí';
     }
@@ -616,7 +616,7 @@ function createBase3d(T, host) {
     const chips = new Map(); let showLabels = true;
     function chip(id, name, note, cls, color) {
         let c = chips.get(id);
-        if (!c) { c = { el: document.createElement('button'), id }; c.el.type = 'button'; c.el.onclick = () => id === 'tower' || /^floor/.test(id) ? openPick(id) : openBaseItem(id); c.car = /^car:/.test(id) && id.slice(4); c.el.onpointerenter = () => mark(id); c.el.onpointerleave = () => mark(null); labelBox.appendChild(c.el); chips.set(id, c); }
+        if (!c) { c = { el: document.createElement('button'), id }; c.el.type = 'button'; c.el.onclick = () => openPick(id); c.car = /^car:/.test(id) && id.slice(4); c.el.onpointerenter = () => mark(id); c.el.onpointerleave = () => mark(null); labelBox.appendChild(c.el); chips.set(id, c); }
         const text = name + '|' + note + '|' + cls;
         if (c.text !== text) { c.text = text; c.el.className = 'b3-chip ' + cls; c.el.style.setProperty('--c', color || '#8fa8ff'); c.el.innerHTML = `<b></b><span></span>`; c.el.firstChild.textContent = name; c.el.lastChild.textContent = note; c.w = 0; }
         c.used = true; return c;
@@ -664,19 +664,19 @@ function createBase3d(T, host) {
     const look = { a: 0.62, e: 0.52, zoom: 1, v: 0, g: 0, n: 0, f: 0, px: 0, py: 0, pz: 0 }, goal = { ...look }, aim = V(0, 2, 0), peek = { a: 0, e: 0 }; let inCab = false, cabTurn = 0, ownTilt = false, camR = 200, dragMoves = false; const home = V(0, 0, 0);
     // Najde nejmenší vzdálenost, ze které jsou vidět všechny body. l, r, t, b = jak velká část obrazu je volná na každou stranu.
     function frameOn(points, dir, right, up, l, r, t, b) {
-        const ty = Math.tan(cam.fov * Math.PI / 360), tx = ty * cam.aspect, q = points.map(p => [p.dot(right), p.dot(up), p.dot(dir)]); let lo = 20, hi = 800, c = [0, 0];
+        const ty = Math.tan(cam.fov * Math.PI / 360), tx = ty * cam.aspect, q = points.map(p => [p.dot(right), p.dot(up), p.dot(dir)]), mid = q.reduce((a, p) => a + p[2], 0) / q.length; let lo = Math.max(...q.map(p => p[2])) + 2, hi = 800, c = [0, 0];
         for (let i = 0; i < 26; i++) {
             const R = (lo + hi) / 2; let u0 = -1e9, u1 = 1e9, v0 = -1e9, v1 = 1e9;
             q.forEach(([u, v, d]) => { const s = Math.max(1, R - d); u0 = Math.max(u0, u - s * tx * r); u1 = Math.min(u1, u + s * tx * l); v0 = Math.max(v0, v - s * ty * t); v1 = Math.min(v1, v + s * ty * b); });
             if (u0 <= u1 && v0 <= v1) { hi = R; c = [(u0 + u1) / 2, (v0 + v1) / 2]; } else lo = R;
         }
-        return { r: hi, at: right.clone().multiplyScalar(c[0]).addScaledVector(up, c[1]) };
+        return { r: hi - mid, at: right.clone().multiplyScalar(c[0]).addScaledVector(up, c[1]).addScaledVector(dir, mid) }; // r je vzdálenost od středu, takže přibližování míří na něj
     }
     const cube = (x, z, w, d, y0, y1) => [-1, 1].flatMap(a => [-1, 1].flatMap(b => [V(x + a * w / 2, y0, z + b * d / 2), V(x + a * w / 2, y1, z + b * d / 2)]));
     const gateBox = s => { const o = GATE_SPOTS[s], p = []; for (const x of o.x) for (const y of o.y) for (const z of o.z) p.push(V(x, y, z)); return p; };
     const isWide = () => host.clientWidth > Math.max(900, host.clientHeight * 1.7); // na širokém monitoru je základna víc zepředu, ať obraz vyplní
     function setView(v) {
-        if (riding) endRide(true);
+        if (riding) endRide(true); turned = false;
         if (v !== 'floor') floors.close();
         view = v; setLens(); host.dataset.view = v; labelBox.classList.remove('tight'); chips.forEach(c => { c.w = 0; });
         const o = GATE_SPOTS[gateLive.spot] || GATE_SPOTS.gate;
@@ -689,10 +689,12 @@ function createBase3d(T, host) {
         dirty = true;
     }
     // Hotové patro se otevře a je vidět dovnitř, u ostatních se nabídne stavba
+    // Hotová budova se otevře zblízka, prázdný pozemek rovnou nabídne stavbu
+    function openHouse(id) { return floors.canOpen(id) ? openFloor(id) : openBaseItem(id); }
     function openFloor(id) {
-        if (!floors.canOpen(id)) return openBaseItem('floor' + id);
+        if (!floors.canOpen(id)) return openBaseItem(HOUSES[id] ? id : 'floor' + id);
         const keys = labelBox.contains(document.activeElement); if (view !== 'floor') { look.a = baseWrap(look.a); goal.a = 0.42; }
-        mark(null); floors.open(id); setView('floor'); if (keys) host.querySelector('.b3-room [data-p=hi]').focus({ preventScroll: true });
+        mark(null); floors.open(id); setView('floor'); if (HOUSES[id]) { const [a, e] = HOUSES[id].view || [0.35, 0.62]; goal.a = look.a + baseWrap(a - look.a); goal.e = e; } if (keys) host.querySelector('.b3-room [data-p=hi]').focus({ preventScroll: true });
     }
     let spotAt = null;
     // Pohled z kabiny má širší záběr a vidí i zblízka. Palubní deska končí těsně nad kartou vozu.
@@ -714,7 +716,7 @@ function createBase3d(T, host) {
         const dir = V(Math.sin(look.a) * Math.cos(look.e), Math.sin(look.e), Math.cos(look.a) * Math.cos(look.e)), right = V(Math.cos(look.a), 0, -Math.sin(look.a)), up = dir.clone().cross(right);
         const w = host.clientWidth, h = host.clientHeight, narrow = w < 640, foot = 1 - 2 * 62 / h, [tx, tz] = BASE_PLACE.tower;
         const size = narrow ? 0.74 : 0.97; // na úzkém telefonu smí kraje pozemku přesahovat, jinak by byly budovy moc malé
-        const A = frameOn([...cube(0, 0, 116 * size, 86 * size, -2, 0), ...cube(tx, tz, 14, 14, 0, towerTop + 4)], dir, right, up, 0.98, 0.98, narrow ? 0.8 : 0.95, narrow ? foot : 0.96);
+        const A = frameOn([...cube(0, 0, 116 * size, 86 * size, -2, 0), ...(narrow && model && model.site.find(q => q.id === 'port_hub').level ? cube(51, -8, 14, 30, 0, 5) : []), ...cube(tx, tz, 14, 14, 0, towerTop + 4)], dir, right, up, 0.98, 0.98, narrow ? 0.8 : 0.95, narrow ? foot : 0.96);
         let r = A.r; const t = A.at;
         if (look.v > 0.001) { const B = frameOn(cube(tx, tz, 15, 15, 0, towerTop + 7), dir, right, up, 0.95, 1 - 2 * (narrow ? 166 : 210) / w, 0.92, foot); r += (B.r - r) * look.v; t.lerp(B.at, look.v); }
         if (look.g > 0.001) {
@@ -724,7 +726,7 @@ function createBase3d(T, host) {
             r += (spotAt.r - r) * look.g; t.lerp(spotAt.at, look.g);
         }
         if (look.n > 0.001) {
-            const q = floors.box(s), wide = q.w * (narrow ? 0.92 : 1), N = frameOn(cube(tx, tz, wide, wide, q.y + 0.4, q.y + q.h * 0.72), dir, right, up, 0.98, 0.98, 1 - 2 * 30 / h, 1 - 2 * (q.foot + 14) / h);
+            const q = floors.box(s), wide = narrow ? 0.92 : 1, N = frameOn(cube(q.x, q.z, q.w * wide, q.d * wide, q.y + 0.4, q.y + q.h * 0.72), dir, right, up, 0.98, 0.98, 1 - 2 * 30 / h, 1 - 2 * (q.foot + 14) / h);
             r += (N.r - r) * look.n; t.lerp(N.at, look.n); if (q.moving) dirty = true;
         }
         r /= look.zoom; home.copy(t); t.add(V(look.px, look.py, look.pz)); camR = r;
@@ -768,9 +770,9 @@ function createBase3d(T, host) {
         if (r === 'cab') { inCab = !inCab; cabTurn = riding.pose.a; peek.a = peek.e = 0; fillCard(); setLens(); dirty = true; return; }
         nextRide(r === 'next' ? 1 : -1);
     });
-    const turn = (dx, dy) => { if (inCab) { peek.a = Math.max(-2.2, Math.min(2.2, peek.a + dx)); peek.e = Math.max(-0.5, Math.min(0.6, peek.e + dy)); dirty = true; return; } if (dy) ownTilt = true; goal.a -= dx; goal.e = Math.max(0.06, Math.min(1.35, goal.e + dy)); };
+    const turn = (dx, dy) => { if (inCab) { peek.a = Math.max(-2.2, Math.min(2.2, peek.a + dx)); peek.e = Math.max(-0.5, Math.min(0.6, peek.e + dy)); dirty = true; return; } if (dy) ownTilt = true; turned = true; goal.a -= dx; goal.e = Math.max(0.06, Math.min(1.35, goal.e + dy)); };
     // Posun drží krok s prstem i myší. Z malé výšky (věž) tah nahoru a dolů posouvá do výšky, jinak po zemi.
-    const holdPan = () => { const m = view === 'floor' ? 7 : 26 + 44 * Math.min(1, Math.max(0, goal.zoom - 1)), lim = (n, k) => Math.max(-k, Math.min(k, n)); goal.px = lim(goal.px, m); goal.pz = lim(goal.pz, m); goal.py = Math.max(-6, Math.min(view === 'floor' ? 3 : 46, goal.py)); };
+    const holdPan = () => { const m = view === 'floor' ? floors.reach() : 26 + 44 * Math.min(1, Math.max(0, goal.zoom - 1)), lim = (n, k) => Math.max(-k, Math.min(k, n)); goal.px = lim(goal.px, m); goal.pz = lim(goal.pz, m); goal.py = Math.max(-6, Math.min(view === 'floor' ? 3 : 46, goal.py)); };
     const isHigh = () => view === 'tower' || look.e < 0.3;
     function pan(dx, dy) {
         if (riding) return; const u = 2 * camR * Math.tan(cam.fov * Math.PI / 360) / host.clientHeight, c = Math.cos(look.a), s = Math.sin(look.a), high = isHigh(), g = high ? 0 : dy * u / Math.sin(look.e), was = [goal.px, goal.py, goal.pz];
@@ -806,7 +808,7 @@ function createBase3d(T, host) {
         const r = canvas.getBoundingClientRect();
         ray.setFromCamera({ x: (ev.clientX - r.left) / r.width * 2 - 1, y: 1 - (ev.clientY - r.top) / r.height * 2 }, cam);
         const all = ray.intersectObjects(picks.children).map(h => h.object.userData).filter(h => !h.car || cars.get(h.id.slice(4)).g.visible);
-        if (view === 'floor') { const h = all.find(h => /^who:/.test(h.id)); return h ? h.id : null; }
+        if (view === 'floor') { const h = all.find(h => /^(who|ship|plane):/.test(h.id)); return h ? h.id : null; }
         const own = h => view === 'gate' ? h.car || /^gate/.test(h.id) && (h.id !== 'gate:dog' || hasGateUp('dog')) : view === 'tower' ? /^floor/.test(h.id) : !/^(gate|who):/.test(h.id);
         const hits = all.filter(own), solid = hits.find(h => view !== 'base' || !h.ghost) || hits[0] || (view === 'tower' ? all.find(h => h.id !== 'yard' && !h.car) : null); // z dálky má hotová budova přednost před plánem
         if (!solid) return null;
@@ -821,14 +823,17 @@ function createBase3d(T, host) {
         if (id === 'tower') return setView('tower');
         if (/^who:/.test(id)) return floors.talk(id === 'who:dog' ? 'dog' : +id.slice(4));
         if (/^floor/.test(id)) return openFloor(+id.slice(5));
+        const sea = /^ship:/.test(id), air = /^plane:/.test(id);
+        if (sea || air) return view === 'floor' ? floors[sea ? 'horn' : 'flight'](id.slice(id.indexOf(':') + 1)) : openHouse(sea ? 'port_hub' : 'airport_hangar');
+        if (HOUSES[id]) return openHouse(id);
         if (id) openBaseItem(id);
     }
-    let marked = null;
+    let marked = null, slowNo = 0, turned = false; // turned = hráč si obraz otočil sám, kamera mu do toho nemluví
     function mark(id) {
         if (marked === id) return;
         marked = id; dirty = true;
         chips.forEach(c => c.el.classList.toggle('on', c.id === id));
-        const t = id && id !== 'tower' && id !== 'yard' && (/^car:/.test(id) ? cars.get(id.slice(4)) : things.get(id));
+        const t = id && id !== 'tower' && id !== 'yard' && (/^car:/.test(id) ? cars.get(id.slice(4)) : /^(ship|plane):/.test(id) ? fleet[id[0] === 's' ? 'ships' : 'planes'].find(o => o.pick.userData.id === id) : things.get(id));
         hover.visible = !!(t && t.pick);
         if (hover.visible) { hover.position.copy(t.pick.position); hover.scale.copy(t.pick.scale).multiplyScalar(1.01); hover.rotation.y = t.pick.rotation.y; }
         canvas.style.cursor = id ? 'pointer' : dragMoves ? 'move' : 'grab';
@@ -853,7 +858,7 @@ function createBase3d(T, host) {
         e.preventDefault(); wheelAt = now; if (px > 0 && !base3d.big && !riding && !e.ctrlKey && goal.zoom <= 1.001) return;
         const f = Math.exp(-Math.max(-160, Math.min(160, px)) * (e.ctrlKey ? 0.008 : 0.0018)); zoomAt(px > 0 && !base3d.big && !riding && !e.ctrlKey ? Math.max(f, 1 / goal.zoom) : f, e);
     }, { passive: false });
-    canvas.addEventListener('keydown', e => { const k = { ArrowLeft: () => turn(0.15, 0), ArrowRight: () => turn(-0.15, 0), ArrowUp: () => turn(0, 0.08), ArrowDown: () => turn(0, -0.08), '+': () => zoomBy(1.2), '-': () => zoomBy(1 / 1.2), Escape: view === 'floor' ? () => setView('tower') : null }[e.key]; if (k) { e.preventDefault(); k(); } });
+    canvas.addEventListener('keydown', e => { const k = { ArrowLeft: () => turn(0.15, 0), ArrowRight: () => turn(-0.15, 0), ArrowUp: () => turn(0, 0.08), ArrowDown: () => turn(0, -0.08), '+': () => zoomBy(1.2), '-': () => zoomBy(1 / 1.2), Escape: view === 'floor' ? floors.leave : null }[e.key]; if (k) { e.preventDefault(); k(); } });
     // W A S D posouvá a Q E otáčí, plynule po celou dobu držení. Při psaní do políčka a pod otevřeným oknem nedělají nic.
     const held = new Set(), WALK = { KeyW: [0, 1, 0], KeyS: [0, -1, 0], KeyA: [1, 0, 0], KeyD: [-1, 0, 0], KeyQ: [0, 0, 1], KeyE: [0, 0, -1] };
     document.addEventListener('keydown', e => { if (!WALK[e.code] || !raf || !canvas.offsetParent || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.getElementById('modal-overlay').style.display === 'flex') return; held.add(e.code); });
@@ -893,7 +898,7 @@ function createBase3d(T, host) {
         things.forEach(t => { t.seen = t === yardLabel; });
         applySite(m); applyTower(m); applyYard(m, skip);
         things.forEach((t, id) => { if (!t.seen) { drop(t.group); if (t.pick) picks.remove(t.pick); things.delete(id); } });
-        if (sky) { night = m.night; applySky(m); }
+        if (sky) { night = m.night; applySky(m); fleet.sky(); }
         applyLabels(m); first = false; respin = true;
     }
     function findSpinning() {
@@ -905,7 +910,7 @@ function createBase3d(T, host) {
     let frameNo = 0, phases = '';
     function animate(dt) {
         if (respin) findSpinning();
-        const go = traffic.step(dt), swings = gate.step(dt); busy = go.busy || swings; digging = go.digging;
+        const go = traffic.step(dt), swings = gate.step(dt), sail = fleet.step(dt); busy = go.busy || swings || sail.busy; digging = go.digging || floors.id === 'gravel'; if (sail.slow && !busy && ++slowNo % (phone ? 8 : 3) === 0) gl.shadowMap.needsUpdate = true;
         const now = carsOnRoad().map(c => c.id + c.phase).join(); if (now !== phases) { phases = now; if (model) applyLabels(model); if (riding) fillCard(); }
         if (now && !labelBox.hidden) dirty = true;
         if (hover.visible && /^car:/.test(marked)) { const c = cars.get(marked.slice(4)); if (c) { hover.position.copy(c.pick.position); hover.rotation.y = c.pick.rotation.y; } else hover.visible = false; }
@@ -954,5 +959,5 @@ function createBase3d(T, host) {
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf && canvas.offsetParent) start(); });
     new ResizeObserver(() => { if (canvas.offsetParent) { resize(); if (calm) draw(0); } }).observe(host);
     setView('base'); Object.assign(look, goal);
-    return { start, stop, setView, refresh, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; dirty = true; }, wake: () => { dirty = true; }, goal, riding: () => riding, cabin: () => inCab, traffic, gate, floors, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
+    return { start, stop, setView, refresh, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
 }

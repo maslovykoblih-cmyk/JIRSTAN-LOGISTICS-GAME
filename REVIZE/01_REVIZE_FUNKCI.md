@@ -396,3 +396,28 @@ Klepnutí na hotové patro ve 3D ho otevře jako domeček pro panenky: vršek v�
 - **Klid:** nic nebliká, nic nejde pokazit ani zmeškat. Se zapnutým omezením pohybu lidé stojí, ale mluví dál.
 
 Patra stav hry jen čtou. V uložené hře nic nepřibylo. V ploché verzi (2D) se patra otevírají jako okna.
+
+## 18. Život v ostatních budovách ve `v66`
+
+Klepnutí na hotovou budovu ve 3D k ní doletí kamera. Halám odjede střecha a je vidět dovnitř, u dvorků a přístavu se kamera jen přiblíží. Prázdný pozemek nabídne stavbu jako dřív.
+
+| Budova | Co je k vidění |
+|---|---|
+| Garáž | skuteční řidiči firmy, zaparkované vozy a veterán majitele |
+| Dílna | na zvedáku stojí vůz, který je ve firmě opravdu rozbitý nebo nejvíc opotřebený |
+| Velkosklad | regály podle toho, kolik je na skladě, balení a pás s krabicemi |
+| Logistické centrum | třídění zásilek a dispečink |
+| Serverovna | servery farmy a obrazovka s kurzem |
+| Myčka | mytí vozu |
+| Nádrž, relax zóna, štěrk, autobusy | lidé při práci nebo na odpočinku, stav nádrže a skládky |
+| Přístav | jeřáb překládá kontejnery mezi loděmi a molem, lodě připlouvají a odplouvají |
+| Letiště | letadla vyjíždějí, vzlétají a přistávají |
+
+- **Lodě a letadla podle skutečnosti:** když dostanou zakázku, odplují nebo odletí. Po návratu se vrátí na své místo. Vidět jsou nejvýš tři lodě a tři letadla, které jsou zrovna doma.
+- **Jeřáb** loď nejdřív doloží, teprve potom může odplout. Kontejnery si veze s sebou.
+- **Tlačítka v kartě:** v přístavu „Zatroubit“, na letišti „Vzlétnout“ (vyhlídkový let okolo základny, kamera letí s ním), jinde „Pozdravit“. „Spravovat“ otevře stejné okno nebo záložku jako dřív. Šipky přepínají mezi budovami, „Zpět“ vede na dvůr.
+- **Klid:** v pohybu je vždy nejvýš jedna loď a jedno letadlo. Zvuky jsou tiché a vypínají se stejným přepínačem jako u brány. Se zapnutým omezením pohybu lodě, letadla i jeřáb stojí.
+
+- **Telefon:** v záběru základny je celý přístav. Klepnutí prstem na popisek nebo tlačítko nad 3D obrazem funguje spolehlivě. Chrome ho dřív často připsal scéně pod ním.
+
+Budovy, lodě i letadla stav hry jen čtou. V uložené hře nic nepřibylo.
