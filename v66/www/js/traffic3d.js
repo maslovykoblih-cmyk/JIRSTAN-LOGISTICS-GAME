@@ -185,7 +185,7 @@ function fitBaseRoute(route, others, now, limit = 150) {
 
 // X = pomůcky ze scény (createBase3d). gate = brána z gate.js, může vozy zdržet.
 function createTraffic3d(X) {
-    const { T, scene, picks, meshes, drop, make2, glowMat, pickGeo, pickMat, gate } = X;
+    const { T, scene, picks, meshes, drop, make2, sign, glowMat, pickGeo, pickMat, gate } = X;
     const cars = new Map(), slots = { long: [], short: [] }, geos = {}, known = new Set(), shown = new Map();
     let road = 0, guests = 0, busy = false;
 
@@ -226,6 +226,8 @@ function createTraffic3d(X) {
             if (c.v.type === 'solo') c.g.add(X.sideSign('JIRSTAN LOGISTICS', 4.8, 0.72, 1.29, 2.7, -1.4));
             if (c.v.type === 'van') c.g.add(X.sideSign('JIRSTAN', 2.2, 0.5, 1.04, 1.82, -0.9));
         }
+        const plate = !c.guest && getTruckPlate(c.v); // značka na masce podle modelu (models3d.js)
+        if (plate) { const m = sign(plate.text, plate.w, plate.h, plate.bg, plate.fg, new T.PlaneGeometry(plate.w, plate.h)); m.position.set(0, plate.y, plate.z); c.g.add(m); }
         if (c.v.broken) { const w = make2(k => k.rock('neon', '#ff4355', 0.9, 1.5, 0, 0, 0, 3)); w.position.y = c.v.type === 'semi' ? 5.4 : 4.2; w.userData.blink = true; c.g.add(w); }
         if (!c.pick) { c.pick = new T.Mesh(pickGeo, pickMat); c.pick.userData = { id: 'car:' + c.id, car: true }; picks.add(c.pick); }
         c.pick.scale.set(2.8, 4, c.rig.front - c.rig.rear);
