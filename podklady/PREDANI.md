@@ -18,7 +18,7 @@ Hra už má `state.drivers`, `TRAITS` (core.js) a `renderHR()` (management.js). 
 - Oblíbený vůz je nové pole (např. `favModel`); bonus zatím neexistuje.
 
 ## 2. Události na cestě (`udalosti-na-ceste.html`)
-Hra už má `triggerInteractiveEvent()` v engine.js (3 scénáře v modálním okně, volá `tick` v simulation.js).
+Hra už má `triggerInteractiveEvent()` v engine.js (3 scénáře v modálním okně, volá se náhodně ze simulation.js).
 - Přidej objížďku, kontrolu a poruchu jako další scénáře a okno oblékni podle makety.
 - Událost navaž na konkrétní jedoucí vůz a jeho řidiče (teď dopady platí pro všechny jedoucí).
 - Peníze `addMoney`, pověst `addReputation`, pokuty násob `getGlobalFx().damage` jako stávající kód.
