@@ -67,18 +67,18 @@ Původní návrh: tmavě modrá a zlatá podle loga JS, velké fotky vozů a bud
 - Otáčí se prstem nebo myší, v noci svítí okna.
 - Tvary se skládají přímo ve hře, takže nejsou potřeba žádné další obrázky. Na slabém telefonu se zapne jednodušší plochá verze.
 
-### Krok 6: instalovatelná aplikace (PWA)
-Jedna verze pro telefon i počítač, instaluje se z webu a běží i bez internetu. APK z ní půjde dál sestavit.
+### Krok 6: instalovatelná aplikace (PWA) (hotovo ve `v66`)
+Jedna verze pro telefon i počítač, instaluje se z webu a běží i bez internetu. APK se z ní dá dál sestavit. Podrobnosti jsou v kapitole 15 v [01_REVIZE_FUNKCI.md](01_REVIZE_FUNKCI.md).
 
-| Co chybí | Dnešní stav |
+| Co | Jak to je teď |
 |---|---|
-| Údaje o aplikaci | v `site.webmanifest` je „MyWebSite“ a bílé barvy |
-| Běh bez internetu | není service worker, mapa, grafy a písma se stahují z internetu |
-| Velikost | obrázky mají asi 26 MB, po převodu do WebP by měly být zlomkem |
-| Uložená hra | jen v prohlížeči, přidat zálohu do souboru a hlídání místa |
+| Údaje o aplikaci | název Jirstan Logistics, tmavé barvy, nové ikony |
+| Běh bez internetu | celá hra se stáhne do zařízení (7,7 MB), mapa se přepne na kreslenou |
+| Velikost | obrázky mají 4,5 MB místo 20,4 MB |
+| Uložená hra | záloha do souboru a zpět, upozornění, když se uložit nepodaří |
 | Aktualizace | hráč uvidí „Je tu nová verze“ a uložená hra zůstane |
 
-Mapa bez internetu bude vlastní kreslená jako v ukázce, protože mapové podklady ze serveru se offline použít nedají.
+Nasazení na Netlify připravuje `netlify.toml` v kořeni repozitáře.
 
 ### Krok 7: technika
 - jedna tabulka dat místo dvou

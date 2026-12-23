@@ -4,6 +4,58 @@ let vehiclePolylines = new Map();
 let vehicleLightCones = new Map();
 let vipOfferMarkers = new Map();
 
+// --- Kreslená mapa: obrysy států uložené ve hře, takže funguje i bez internetu ---
+const DRAWN_MAP = 'Kreslená mapa', MAP_CHOICE_KEY = 'jirstan_mapa';
+
+function createDrawnMap(map) {
+    map.createPane('podklad').style.zIndex = 200;
+    const layer = L.layerGroup([], { attribution: 'Natural Earth' });
+    layer.on('add', () => map.getContainer().classList.add('map-drawn'));
+    layer.on('remove', () => map.getContainer().classList.remove('map-drawn'));
+    layer.once('add', () => {
+        const draw = () => {
+            const { arcs, land } = window.JIRSTAN_MAPA;
+            const points = arcs.map(a => { const p = []; for (let i = 0, x = 0, y = 0; i < a.length; i += 2) p.push([(y += a[i + 1]) / 100, (x += a[i]) / 100]); return p; });
+            const ring = ids => ids.flatMap(i => i < 0 ? points[~i].slice().reverse() : points[i]);
+            L.polygon(land.map(p => p.map(ring)), { renderer: L.canvas({ pane: 'podklad', padding: 0.5 }), pane: 'podklad', interactive: false, color: '#5b6bb0', weight: 1, fillColor: '#222d63', fillOpacity: 1 }).addTo(layer);
+        };
+        if (window.JIRSTAN_MAPA) return draw();
+        const script = document.createElement('script');
+        script.src = 'lib/mapa.js';
+        script.onload = draw;
+        document.head.appendChild(script);
+    });
+    return layer;
+}
+
+// Satelitní podklady jdou z internetu. Když nejsou, hra sama přepne na kreslenou mapu a po připojení se vrátí.
+function startBaseMap(baseMaps) {
+    let choice = null, current = null, failed = 0, switching = false;
+    try { choice = localStorage.getItem(MAP_CHOICE_KEY); } catch(e) {}
+    if (!baseMaps[choice]) choice = Object.keys(baseMaps)[0];
+    const show = name => {
+        if (name === current) return;
+        switching = true;
+        if (current) leafletMap.removeLayer(baseMaps[current]);
+        baseMaps[name].addTo(leafletMap);
+        switching = false;
+        current = name;
+        failed = 0;
+    };
+    Object.keys(baseMaps).filter(n => n !== DRAWN_MAP).forEach(n => baseMaps[n]
+        .on('tileload', () => { failed = -Infinity; })
+        .on('tileerror', () => { if (current === n && ++failed >= 4) show(DRAWN_MAP); }));
+    leafletMap.on('baselayerchange', e => {
+        if (switching) return;
+        current = choice = e.name;
+        failed = 0;
+        try { localStorage.setItem(MAP_CHOICE_KEY, choice); } catch(x) {}
+    });
+    window.addEventListener('offline', () => show(DRAWN_MAP));
+    window.addEventListener('online', () => show(choice));
+    show(navigator.onLine === false ? DRAWN_MAP : choice);
+}
+
 function initMap() {
     if (leafletMap) return;
     const container = document.getElementById('gameMap');
@@ -20,7 +72,9 @@ function initMap() {
         })
     };
     
-    leafletMap = L.map('gameMap', { zoomControl: true, layers: [baseMaps["Satelitní mapa"]] }).setView([50, 10], 4);
+    leafletMap = L.map('gameMap', { zoomControl: true, maxZoom: 18 }).setView([50, 10], 4);
+    baseMaps[DRAWN_MAP] = createDrawnMap(leafletMap);
+    startBaseMap(baseMaps);
     L.control.layers(baseMaps).addTo(leafletMap);
     
     // Center to Europe Control

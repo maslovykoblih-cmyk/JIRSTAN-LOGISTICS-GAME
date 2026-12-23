@@ -11,7 +11,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | effects.js | účinky všech vylepšení: skládání popisů z čísel `fx`, výsledné násobitele vozu a odměn, slevy a ceny |
 | state.js | `init`, `deepMerge`, `loadGame`, `saveGame`, `renderAll` |
 | ui.js | banka, pojištění, `updateUI`, personál (HR nábor) |
-| map.js | Leaflet mapa, počasí |
+| map.js | Leaflet mapa, kreslená mapa bez internetu, počasí |
 | visualizers.js | canvas HQ / Tower / Mega HQ |
 | economy.js | HQ upgrady, trhy, investice, grafy, úvěry, kontokorent, lichvář |
 | engine.js | `autoDispatch`, `processMovement`, `completeJob`, `tick`, události |
@@ -33,3 +33,4 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | main.js | modaly, `switchTab`, sloty, multiplayer, `window.onload = init` |
 | shell.js | nový vzhled: 6 sekcí a podzáložky, původní tlačítka jen přesouvá |
 | vozy.js | nový vzhled: velká karta vozu a pás náhledů nad flotilou |
+| pwa.js | aplikace: instalace, nová verze, záloha a obnova hry, hlídání druhého okna |

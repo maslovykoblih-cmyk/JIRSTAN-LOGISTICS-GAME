@@ -371,7 +371,7 @@ function saveGame() {
     try {
         localStorage.setItem(`jirstan_v66_slot${state.currentSaveSlot}`, JSON.stringify(state)); 
         localStorage.setItem(LAST_SLOT_KEY, String(state.currentSaveSlot));
-    } catch(e) {} 
+    } catch(e) { onSaveFailed(e); } 
     
     let sb = window.supabaseClient || window.supabase;
     if (sb && typeof sb.from === 'function') {

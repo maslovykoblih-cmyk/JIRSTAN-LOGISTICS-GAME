@@ -331,3 +331,19 @@ Záložka Jirstan Tower má nahoře 3D model celé základny. Kód je v `v66/www
 **Stavba patra trvá 50 herních minut** (asi 2,5 minuty skutečného času). Hra to měla napsané, ale nikdy to nezapnula a patro bylo hotové hned. Staví se vždy jen jedno a zaplatit dvakrát za stejné patro už nejde.
 
 Knihovna three.js 0.160.1 (licence MIT) je uložená v `v66/www/lib/`, takže 3D funguje i bez internetu. Načte se až při otevření záložky.
+
+## 15. Instalovatelná aplikace (PWA) ve `v66`
+
+Jedna verze pro telefon i počítač. Otevře se z webu, jde dát na plochu a po prvním stažení běží bez internetu.
+
+- **Bez internetu:** `v66/www/sw.js` drží v zařízení celou hru, 59 souborů základu (3,2 MB) a 76 obrázků (4,5 MB). Knihovny, písma i grafy jsou teď uložené ve hře.
+- **Obrázky** měly 20,4 MB, po zmenšení na nejvýš 1100 bodů mají 4,5 MB. Jména souborů zůstala, protože jsou zapsaná i v uložených hrách. Originály jsou ve `v65/`.
+- **Kreslená mapa** je třetí podklad vedle satelitního a tmavého. Když internet nejde, hra na ni přepne sama a po připojení se vrátí. Volba hráče se pamatuje.
+- **Nová verze:** hráč uvidí lištu „Je tu nová verze hry“. Po klepnutí se hra uloží, stáhnou se jen změněné soubory a hraje se dál. Napůl nahraná verze se nenainstaluje.
+- **Záloha** je v okně ULOŽIT: stáhnout do souboru, načíst ze souboru, vložit jako text a jednou se vrátit před obnovu. V zálohách z cizí ruky hra zneškodní schovaný kód.
+- **Ukládání:** hra se ukládá i při odchodu z aplikace. Když se uložit nepodaří, hráč to uvidí, dřív se to stalo potichu. Dvě otevřená okna se už nepřepisují, hraje se v tom novějším.
+- **Dotazy** (prodat stroj, propustit řidiče, vklad do banky) jsou přímo ve hře místo oken prohlížeče.
+
+**Po každé změně hry** spusť `node tools/pwa/sestav.cjs`. Bez toho hráči novou verzi nedostanou. Zapomenutí najde test.
+
+APK se sestavuje dál ze stejné složky `v66/www`. Service worker se v něm nezapíná, soubory už má v sobě.

@@ -7,9 +7,7 @@ const test = (skupina, nazev, fn, opt = {}) => testy.push({ skupina, nazev, fn, 
 // Pomocníci dostupní uvnitř stránky
 const pomoc = () => {
   let a = 12345; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
-  window.Chart = class { constructor(c, o) { this.data = o.data; this.options = o.options } update() {} destroy() {} };
-  const nic = new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : nic, apply: () => nic, construct: () => nic, set: () => true }); window.L = nic; // mapa se kreslí knihovnou z internetu, tady ji nahrazuje prázdná maketa
-  window.confirm = () => true; window.alert = () => {}; window.prompt = () => null;
+  window.alert = () => {};
   window.T = {
     ticho() { clearInterval(window.gameInterval); clearInterval(window.liveAuctionTimer); triggerInteractiveEvent = () => {}; triggerRandomEvent = () => {} },
     tik(n) { for (let i = 0; i < n; i++) tick() },
@@ -23,7 +21,7 @@ const spust = async () => {
   const b = await chromium.launch(); let ok = 0; const vadne = []; const fronta = testy.filter(t => !jen || (t.skupina + t.nazev).includes(jen)), vys = new Map();
   const delnik = async () => { let t; while ((t = fronta.shift())) {
     const c = await b.newContext(); const p = await c.newPage(); const chyby = []; p.on('pageerror', e => chyby.push(e.message)); p.on('console', m => /^SIM30/.test(m.text()) && console.log('  ', m.text()));
-    let r; try { await p.addInitScript(pomoc); await p.route(/^https?:/, x => x.abort()); await p.goto('file://' + path.join(W, 'index.html')); await p.waitForTimeout(150); r = t.venku ? await t.fn(p) : await p.evaluate(t.fn, t.data) } catch (e) { r = 'výjimka: ' + e.message.split('\n')[0] }
+    let r; try { await p.addInitScript(pomoc); await p.route(/^https?:/, x => x.abort()); await p.goto('file://' + path.join(W, 'index.html')); await p.waitForTimeout(150); if (!t.dotazy) await p.evaluate(() => { askConfirm = (text, then) => then(true) }); /* na dotazy ve hře odpoví ano */ r = t.venku ? await t.fn(p) : await p.evaluate(t.fn, t.data) } catch (e) { r = 'výjimka: ' + e.message.split('\n')[0] }
     if (r === true && chyby.length) r = 'chyba skriptu: ' + chyby[0]; vys.set(t, r); await c.close() } };
   const vse = [...fronta]; await Promise.all(Array.from({ length: 6 }, delnik)); await b.close(); let s = '';
   for (const t of vse) { const r = vys.get(t); if (t.skupina !== s) console.log('\n' + (s = t.skupina)); r === true ? ok++ : vadne.push(t); console.log(r === true ? '  OK    ' : '  CHYBA ', t.nazev, r === true ? '' : '→ ' + JSON.stringify(r)) }

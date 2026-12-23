@@ -1,0 +1,9 @@
+# Netlify: ze složky v66/www složí jen soubory, které hra potřebuje, a obnoví seznam pro běh bez internetu.
+[build]
+  command = "node tools/pwa/sestav.cjs --slozka vydani"
+  publish = "vydani"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

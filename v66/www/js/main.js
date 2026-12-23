@@ -112,17 +112,18 @@ function openSaveManager() {
             </div>
         </div>`;
     }
-    let h = `<h2 style="color:var(--orange)">SPRÁVCE ULOŽENÍ</h2><p>Hra se ukládá automaticky do aktuálního slotu. Zde můžeš spravovat více pozic.</p>${slotsHtml}<button class="btn btn-dark" style="margin-top:20px" onclick="closeModal()">ZAVŘÍT</button>`;
+    let h = `<h2 style="color:var(--orange)">SPRÁVCE ULOŽENÍ</h2><p>Hra se ukládá automaticky do aktuálního slotu. Zde můžeš spravovat více pozic.</p>${slotsHtml}${getAppPanel()}<button class="btn btn-dark" style="margin-top:20px" onclick="closeModal()">ZAVŘÍT</button>`;
     document.getElementById('modal-content').innerHTML = h;
+    refreshAppStatus();
     document.getElementById('modal-overlay').style.display = 'flex';
 }
 
 function saveToSlot(slot) { state.currentSaveSlot = slot; saveGame(); notify("ULOŽENO", `Hra byla manuálně uložena do slotu ${slot}.`, "success"); openSaveManager(); }
 function loadFromSlot(slot) { if (!loadGame(slot)) { notify("CHYBA", `Slot ${slot} se nepodařilo načíst. Ostatní uložené hry jsou v pořádku.`, "danger"); return; } notify("NAČTENO", `Hra načtena ze slotu ${slot}.`, "success"); closeModal(); renderAll(); }
-function deleteSlot(slot) { if(confirm(`Smazat slot ${slot}?`)) { localStorage.removeItem(`jirstan_v66_slot${slot}`); openSaveManager(); notify("SMAZÁNO", `Slot ${slot} byl smazán.`, "info"); } }
+function deleteSlot(slot) { askConfirm(`Smazat slot ${slot}?`, () => { localStorage.removeItem(`jirstan_v66_slot${slot}`); openSaveManager(); notify("SMAZÁNO", `Slot ${slot} byl smazán.`, "info"); }, 'Smazat'); }
 
 function resetGame() {
-    if(confirm('OPRAVDU RESETOVAT CELOU HRU? Přijdeš o všechen postup!')) {
+    askConfirm('OPRAVDU RESETOVAT CELOU HRU? Přijdeš o všechen postup!', () => {
         const slot = Number(state.currentSaveSlot) || 1;
         localStorage.removeItem(`jirstan_v66_slot${slot}`);
         if (slot === 1) localStorage.removeItem('jirstan_v66_save');
@@ -132,7 +133,7 @@ function resetGame() {
         window.state = state;
         saveGame();
         window.location.reload();
-    }
+    }, 'Začít znovu');
 }
 
 function manualRefresh() { 
@@ -304,7 +305,7 @@ function compareCompanyStats() {
         comparisonText += "💪 Ještě ti kousek chybí k dosažení vrcholu. Pokračuj v expanzi!";
     }
     
-    alert(comparisonText);
+    askPlayer({ text: comparisonText, yes: 'Zavřít', no: null });
 }
 
 function refreshLeaderboard() {

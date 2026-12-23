@@ -2,18 +2,23 @@
 <html lang="cs">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>JIRSTAN LOGISTICS</title>
-<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="shortcut icon" href="/favicon.ico" />
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-<link rel="manifest" href="/site.webmanifest" />
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<meta name="description" content="Česká logistická hra: od jedné dodávky po firmu s kamiony, loděmi a letadly.">
+<meta name="theme-color" content="#0f0e1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JIRSTAN">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="ikona-64.png" sizes="64x64">
+<link rel="apple-touch-icon" sizes="180x180" href="ikona-apple-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="stylesheet" href="lib/pisma.css">
+<link rel="stylesheet" href="lib/leaflet.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="base3d.css">
+<link rel="stylesheet" href="pwa.css">
 </head>
 <body>
 
@@ -951,8 +956,8 @@
   </div>
 </div><!-- /main -->
 </div><!-- /app-body -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="lib/leaflet.js"></script>
+<script src="lib/chart.umd.js"></script>
 <script src="data.js"></script>
 <script src="js/core.js"></script>
 <script src="js/balance.js"></script>
@@ -981,5 +986,6 @@
 <script src="js/main.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/vozy.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>

@@ -48,14 +48,14 @@ function getRivalGains(id) {
 }
 
 // --- Nákup a prodej podílu ---
-function buyShares(id, n) {
+function buyShares(id, n, agreed) {
     const c = getRival(id), db = getRivalDb(id);
     n = Math.floor(n);
     if (!c || n < 1 || !canBuyShares(id)) return;
     if (n > getRivalFloat(id)) return notify("BURZA", `Dnes už je na prodej jen ${getRivalFloat(id)} % firmy ${db.n}. Další akcie se objeví zítra.`, "warning");
     const price = getSharePrice(id, n), takes = !c.boughtOut && getRivalShare(id) + n >= RIVAL_CONTROL;
     if (state.money < price) return notify("FINANCE", `Na ${n} % firmy ${db.n} potřebuješ ${kc(price)}.`, "warning");
-    if (takes && !confirm(`Tímhle nákupem firmu ${db.n} převezmeš. Dostaneš ${getRivalGains(id)}, který se splácí ${daysText(RIVAL_DEBT_DAYS)}. Koupit za ${kc(price)}?`)) return;
+    if (takes && !agreed) return askConfirm(`Tímhle nákupem firmu ${db.n} převezmeš. Dostaneš ${getRivalGains(id)}, který se splácí ${daysText(RIVAL_DEBT_DAYS)}. Koupit za ${kc(price)}?`, () => buyShares(id, n, true), 'Převzít firmu');
     addMoney(-price);
     state.stats.totalSpent = numOr(state.stats.totalSpent, 0) + price;
     c.floatUsed = (c.floatDay === state.day ? numOr(c.floatUsed, 0) : 0) + n;
@@ -69,10 +69,10 @@ function buyShares(id, n) {
     renderCompetition(); renderMachines(); updateUI(); saveGame();
 }
 
-function sellShares(id) {
+function sellShares(id, agreed) {
     const c = getRival(id), db = getRivalDb(id), share = getRivalShare(id), price = getShareSale(id);
     if (!share || c.boughtOut) return;
-    if (!confirm(`Prodat celý podíl ${share} % ve firmě ${db.n} za ${kc(price)}?`)) return;
+    if (!agreed) return askConfirm(`Prodat celý podíl ${share} % ve firmě ${db.n} za ${kc(price)}?`, () => sellShares(id, true), 'Prodat podíl');
     c.share = 0;
     addMoney(price);
     notify("BURZA", `Podíl ${share} % ve firmě ${db.n} prodán za ${kc(price)}.`, "success");

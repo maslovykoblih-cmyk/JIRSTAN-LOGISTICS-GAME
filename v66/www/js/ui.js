@@ -200,12 +200,37 @@ function gainDispatcherXP(amount) {
     }
 }
 
+// Obrázek, který se nepodařilo načíst, nahradí popisek. Funguje i bez internetu.
+function imgFallback(img) {
+    img.onerror = null;
+    const text = (img.alt || img.closest('.card')?.querySelector('h3')?.textContent || 'JIRSTAN').trim().slice(0, 28).replace(/[<>&]/g, '');
+    img.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="400" height="240" fill="#1a1830"/><text x="200" y="128" fill="#ffa463" font-family="sans-serif" font-size="24" text-anchor="middle">${text}</text></svg>`);
+}
+
+// Dotaz přímo ve hře. Okna prohlížeče (confirm, prompt) v nainstalované aplikaci vypadají cize a někde je prohlížeč vůbec neukáže.
+function askPlayer({ title = '', text = '', yes = 'Ano', no = 'Zrušit', value }, then) {
+    const box = document.createElement('dialog');
+    box.className = 'ask';
+    box.innerHTML = `<form method="dialog"><h2></h2><p></p>${value === undefined ? '' : '<input type="number" inputmode="numeric" min="1" step="1">'}<div><button class="btn btn-green" value="ano"></button>${no ? '<button class="btn btn-dark" value="ne" type="button"></button>' : ''}</div></form>`;
+    const [h, p, input, ok, cancel] = ['h2', 'p', 'input', '[value=ano]', '[value=ne]'].map(s => box.querySelector(s));
+    h.textContent = title;
+    h.hidden = !title;
+    p.textContent = text;
+    p.hidden = !text;
+    ok.textContent = yes;
+    if (cancel) { cancel.textContent = no; cancel.onclick = () => box.close(); }
+    if (input) input.value = value;
+    box.onclose = () => { box.remove(); if (box.returnValue === 'ano' && then) then(input ? parseInt(input.value, 10) : true); };
+    document.body.appendChild(box);
+    box.showModal();
+    if (input) input.select();
+}
+function askConfirm(text, then, yes = 'Ano') { askPlayer({ text, yes }, then); }
+
 function depositMoney(amount) {
     state.bankDeposit = state.bankDeposit || 0;
     if (amount === undefined || amount === null) {
-        let input = prompt("Zadej částku pro vklad na spořicí účet (Kč):", "100000");
-        if (!input) return;
-        amount = parseInt(input, 10);
+        return askPlayer({ title: 'Vklad na spořicí účet', text: `Kolik korun chceš uložit? K dispozici máš ${kc(Math.floor(state.money))}.`, yes: 'Vložit', value: Math.max(1, Math.min(100000, Math.floor(state.money))) }, n => depositMoney(n));
     }
     if (isNaN(amount) || amount <= 0) {
         notify("CHYBA", "Zadej platnou kladnou částku k uložení.", "warning");
@@ -233,9 +258,7 @@ function withdrawMoney(amount) {
     if (amount === 'all') {
         amount = state.bankDeposit;
     } else if (amount === undefined || amount === null) {
-        let input = prompt(`Zadej částku k výběru (Dostupné: ${state.bankDeposit.toLocaleString()} Kč):`, String(state.bankDeposit));
-        if (!input) return;
-        amount = parseInt(input, 10);
+        return askPlayer({ title: 'Výběr ze spořicího účtu', text: `Kolik korun chceš vybrat? Na účtu máš ${kc(Math.floor(state.bankDeposit))}.`, yes: 'Vybrat', value: Math.floor(state.bankDeposit) }, n => withdrawMoney(n));
     }
     if (isNaN(amount) || amount <= 0) {
         notify("CHYBA", "Zadej platnou kladnou částku k výběru.", "warning");

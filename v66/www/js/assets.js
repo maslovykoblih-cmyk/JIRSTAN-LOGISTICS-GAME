@@ -12,7 +12,7 @@ function renderGasNetwork() {
 
     let html = `
         <div class="banner">
-            <img src="JIRSTAN BENZINKA.jpg" alt="Benzínka" style="width:100%; height:200px; object-fit:cover; border-radius:8px;" onerror="this.src='https://via.placeholder.com/1000x200/111/ff9d00?text=JIRSTAN+GAS'">
+            <img src="JIRSTAN BENZINKA.jpg" alt="Benzínka" style="width:100%; height:200px; object-fit:cover; border-radius:8px;" onerror="imgFallback(this)">
              <div class="banner-overlay"><h2>⛽ SÍŤ ČERPACÍCH STANIC JIRSTAN</h2></div>
         </div>
         <p style="color:var(--text-muted); margin-bottom:30px; font-size:15px">Buduj vlastní impérium čerpacích stanic. Generují pasivní příjem a poskytují slevy a bonusy pro tvou flotilu.</p>
@@ -180,7 +180,8 @@ function goPublic() {
     if (state.ipo.active) return;
     const value = getNetWorth(), capital = getIpoCapital();
     if (value < IPO_MIN_VALUE) return notify("FINANCE", `Burza otevře od hodnoty firmy ${kc(IPO_MIN_VALUE)}, teď máš ${kc(value)}.`, "warning");
-    if (confirm(`Opravdu chceš vstoupit na burzu? Získáš ${kc(capital)} za ${IPO_SOLD} % firmy, ale budeš muset vyplácet dividendy!`)) {
+    askConfirm(`Opravdu chceš vstoupit na burzu? Získáš ${kc(capital)} za ${IPO_SOLD} % firmy, ale budeš muset vyplácet dividendy!`, () => {
+        if (state.ipo.active) return;
         addMoney(capital);
         state.ipo.active = true;
         state.ipo.sharesOwned = 100 - IPO_SOLD;
@@ -189,7 +190,7 @@ function goPublic() {
         pushToTicker(`<b>JIRSTAN, a.s.</b> je nyní na burze! Cena akcií raketově roste!`, "gold");
         renderIPO();
         saveGame();
-    }
+    }, 'Vstoupit na burzu');
 }
 
 function buyBackShares(n = 1) {

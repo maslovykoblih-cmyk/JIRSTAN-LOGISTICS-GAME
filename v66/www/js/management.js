@@ -256,11 +256,11 @@ function hireNewDriver() {
 }
 
 function fireDriver(id) { 
-    if(confirm("Opravdu chceš propustit tohoto řidiče?")) { 
+    askConfirm("Opravdu chceš propustit tohoto řidiče?", () => { 
         state.drivers = state.drivers.filter(d=>d.id!==id); 
         state.vehicles.forEach(v=>{if(v.driverId===id)v.driverId=null;}); 
         renderHR(); renderFleet(); saveGame(); 
-    } 
+    }, 'Propustit'); 
 }
 
 function openTrainingCenter() {

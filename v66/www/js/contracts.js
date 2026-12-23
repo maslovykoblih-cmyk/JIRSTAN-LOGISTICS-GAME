@@ -243,7 +243,7 @@ function buyMachine(idx) {
 }
 
 function sellMachine(id, sellPrice) {
-    if (confirm(`Opravdu chcete prodat tuto položku za ${sellPrice.toLocaleString()} Kč?`)) {
+    askConfirm(`Opravdu chceš prodat tenhle stroj za ${kc(sellPrice)}?`, () => {
         const machineIndex = state.machines.findIndex(m => m.id == id);
         if (machineIndex > -1) {
             state.machines.splice(machineIndex, 1);
@@ -252,6 +252,6 @@ function sellMachine(id, sellPrice) {
             renderMachines();
             saveGame();
         }
-    }
+    }, 'Prodat');
 }
 
