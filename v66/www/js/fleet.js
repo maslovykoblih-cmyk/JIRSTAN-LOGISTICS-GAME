@@ -558,6 +558,7 @@ function genOffers(force = false) {
     state.offers = [];
     let num = 15 + Math.floor(state.reputation / 10) + (state.hq.office * 2);
     const dests = Object.keys(CITIES);
+    const homeDeal = (state.contracts || []).some(c => c.dest === 'Zájezd'); // smlouva ze starší hry musí jít dokončit
     const partnerPay = getGlobalFx().partnerPay;
     const branchOffers = getBranchLevel() * BRANCH_OFFERS;
 
@@ -592,14 +593,14 @@ function genOffers(force = false) {
 
         let dList = [...dests];
         if (usa) {
-            dList = dests.filter(k => CITIES[k].isOverseas);
+            dList = dests.filter(k => CITIES[k].isOverseas && k !== BRANCH_HOME); // z domova domů se nevozí
         } else if (type === 'ship') {
             dList = dests.filter(k => CITIES[k].isPort);
         } else if (type === 'plane') {
             dList = dests.filter(k => CITIES[k].isAirport);
         } else {
             // Pozemní vozidla (van, solo, semi) operují na evropském kontinentu
-            dList = dests.filter(k => !CITIES[k].isOverseas && (CITIES[k].continent === 'Europe' || CITIES[k].region === 'Europe'));
+            dList = dests.filter(k => !CITIES[k].isOverseas && (k !== 'Zájezd' || homeDeal) && (CITIES[k].continent === 'Europe' || CITIES[k].region === 'Europe'));
         }
 
         if (dList.length === 0) continue;

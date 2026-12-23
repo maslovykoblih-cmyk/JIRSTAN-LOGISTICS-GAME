@@ -33,7 +33,7 @@ function getStagePay(stage) {
 function genContracts() {
     state.availableContracts = [];
     // Do zámoří jen tehdy, když tam firma má čím doručit
-    const dests = Object.keys(CITIES).filter(k => !CITIES[k].isOverseas || (CITIES[k].isPort && state.ships.length) || (CITIES[k].isAirport && state.planes.length));
+    const dests = Object.keys(CITIES).filter(k => k !== 'Zájezd').filter(k => !CITIES[k].isOverseas || (CITIES[k].isPort && state.ships.length) || (CITIES[k].isAirport && state.planes.length));
     
     // 1 standardní kontrakt
     let dest = dests[Math.floor(Math.random() * dests.length)];

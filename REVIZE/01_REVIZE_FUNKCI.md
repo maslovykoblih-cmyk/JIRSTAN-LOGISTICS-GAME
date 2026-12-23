@@ -485,6 +485,7 @@ Tlačítko „O hodinu dál“ na kartě posune herní čas, když se na vůz ne
 | Kde stojí volné auto | na základně, ale na mapě v posledním městě | na základně i na mapě v Zájezdu |
 | Odkud auto vyjíždí | na mapě z posledního města nebo z Prahy | ze Zájezdu, s další zakázkou z města vykládky |
 | Auta americké pobočky | zůstala v posledním městě | vracejí se do New Yorku |
+| Zakázky a smlouvy | mohly vést ze Zájezdu do Zájezdu | vedou vždy do jiného města |
 | Útok na ceny ve městě | mohl trefit i město, kde auto jen stálo | míří na města, kam auta jedou, na Zájezd nikdy |
 
 Vzdálenosti a odměny se nezměnily, zakázky se počítaly ze Zájezdu už dřív. Starší uložené hry se srovnají samy při načtení.

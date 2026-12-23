@@ -176,4 +176,8 @@
 .toast .toast-ride { display:block; width:auto; min-height:44px; margin-top:10px; }
 /* Když je otevřená karta vozu, hlášky se ukazují nahoře, ať nezakryjí její tlačítka */
 body.shell:has(.tab-pane.active .b3-ride:not([hidden])) #toast-box { top:10px; bottom:auto; }
-@media (max-width:768px) { body.shell:has(.tab-pane.active .m3-card:not([hidden])) #toast-box { top:10px; bottom:auto; } }
+@media (max-width:768px) {
+  body.shell:has(.tab-pane.active .m3-card:not([hidden])) #toast-box { top:10px; bottom:auto; }
+  /* a jen dvě nejnovější, ať je vidět obraz */
+  body.shell:has(.tab-pane.active :is(.m3-card, .b3-ride):not([hidden])) .toast:nth-last-child(n+3) { display:none; }
+}

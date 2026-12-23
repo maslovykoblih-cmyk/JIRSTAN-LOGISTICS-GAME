@@ -33,6 +33,7 @@ function whenView(tab, ready, go) {
 // „Jet s ním“ z kterékoliv záložky: dokud auto nevyjelo, začíná se na dvoře, jinak rovnou na mapě
 function goWithCar(id) {
     const v = getJourneyCar(id); if (!v || !v.job) return;
+    document.querySelectorAll('#toast-box .toast-ride').forEach(b => b.closest('.toast').remove()); // tlačítko z hlášky už posloužilo
     if (!canSeeDeparture(v)) return followOnMap(id);
     const big = map3d.big; base3d.want = String(id);
     openTab('tower');
