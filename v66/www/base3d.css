@@ -7,7 +7,7 @@
 .b3-hint { margin:10px 4px 0; color:var(--text-muted); font-size:14px; line-height:1.5; }
 .b3-hint:empty { display:none; }
 .b3-hint .btn { margin-left:6px; }
-.riding .b3-tools, .gone .b3-tools, [data-view=gate] .b3-tools { display:none; }
+.riding .b3-tools, .gone .b3-tools, [data-view=gate] .b3-tools, [data-view=floor] .b3-tools { display:none; }
 
 /* Karta vozu, se kterým jede kamera */
 .b3-ride { position:absolute; z-index:2; left:12px; right:12px; bottom:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px 16px; padding:12px 14px; border-radius:16px; background:#0f0d20e0; color:#fff; }
@@ -19,7 +19,14 @@
 .b3-ride-keys button:hover { background:#ffffff36; }
 .b3-ride-keys button[data-r=cab] { background:var(--accent); color:var(--accent-ink); }
 .b3-ride-keys button[hidden], .gone .b3-ride-keys button:is([data-r=cab], [data-r=prev], [data-r=next]) { display:none; }
+.b3-ride-keys button.big { background:var(--accent); color:var(--accent-ink); }
+.b3-ride-keys button:disabled { opacity:.35; cursor:default; }
 .b3-chip.car { background:#0c2a1fe6; }
+
+/* Bublina nad člověkem na otevřeném patře */
+.b3-say { position:absolute; z-index:2; left:0; top:0; max-width:min(280px, 74%); margin:0; padding:8px 12px; border-radius:14px; background:#fffffff2; color:#14112a; font-size:15px; line-height:1.35; pointer-events:none; }
+.b3-say b { display:block; color:#5b5675; font-size:12px; }
+.b3-say[hidden] { display:none; }
 .b3-scene canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:pan-y; z-index:0; }
 .b3-scene canvas:active { cursor:grabbing; }
 .b3-scene canvas:focus-visible { outline:3px solid var(--accent); outline-offset:-3px; }
@@ -116,6 +123,7 @@
 @media (max-width:768px) {
   .b3-mode { right:8px; top:8px; }
   .b3-ride { left:8px; right:8px; bottom:8px; padding:10px 12px; gap:8px; }
+  .b3-ride-keys .wide { display:none; } .b3-say { font-size:14px; }
   .b3-ride-keys { width:100%; } .b3-ride-keys button { flex:1 1 auto; padding:0 8px; font-size:13px; }
   .gate-bar { left:8px; right:8px; bottom:8px; flex-wrap:wrap; }
   .gate-keys { order:3; width:100%; } .gate-keys button { flex:1; padding:0 8px; } .gate-keys button.big { min-width:0; }

@@ -70,7 +70,7 @@ Původní návrh: tmavě modrá a zlatá podle loga JS, velké fotky vozů a bud
 - Tvary se skládají přímo ve hře, takže nejsou potřeba žádné další obrázky. Na slabém telefonu se zapne jednodušší plochá verze.
 
 Další kroky 3D světa:
-1. **Patra věže jako domeček.** Klepnutí na patro ho otevře zepředu: lidé u stolů, dispečink s obrazovkami, řidiči na trenažéru. Čím lepší patro, tím víc života. Kamera přijede k patru stejně, jako teď jede k bráně.
+1. **Patra věže jako domeček** (hotovo ve `v66`). Klepnutí na patro ho otevře a uvnitř jsou lidé při práci. Čím lepší patro, tím víc života. Podrobnosti jsou v kapitole 17 v [01_REVIZE_FUNKCI.md](01_REVIZE_FUNKCI.md).
 2. Život v ostatních budovách: jeřáb v přístavu překládá kontejnery, letadla vzlétají, v dílně se opravuje.
 3. Stavění přímo klepnutím na prázdný pozemek.
 

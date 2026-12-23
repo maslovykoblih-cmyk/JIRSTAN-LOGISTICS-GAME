@@ -355,7 +355,7 @@ Stav je v `state.gate`. Starým uloženým hrám se doplní sám.
 
 Jedna verze pro telefon i počítač. Otevře se z webu, jde dát na plochu a po prvním stažení běží bez internetu.
 
-- **Bez internetu:** `v66/www/sw.js` drží v zařízení celou hru, 61 souborů základu (3,2 MB) a 76 obrázků (4,5 MB). Knihovny, písma i grafy jsou teď uložené ve hře.
+- **Bez internetu:** `v66/www/sw.js` drží v zařízení celou hru, 62 souborů základu (3,3 MB) a 76 obrázků (4,5 MB). Knihovny, písma i grafy jsou teď uložené ve hře.
 - **Obrázky** měly 20,4 MB, po zmenšení na nejvýš 1100 bodů mají 4,5 MB. Jména souborů zůstala, protože jsou zapsaná i v uložených hrách. Originály jsou ve `v65/`.
 - **Kreslená mapa** je třetí podklad vedle satelitního a tmavého. Když internet nejde, hra na ni přepne sama a po připojení se vrátí. Volba hráče se pamatuje.
 - **Nová verze:** hráč uvidí lištu „Je tu nová verze hry“. Po klepnutí se hra uloží, stáhnou se jen změněné soubory a hraje se dál. Napůl nahraná verze se nenainstaluje.
@@ -366,3 +366,27 @@ Jedna verze pro telefon i počítač. Otevře se z webu, jde dát na plochu a po
 **Po každé změně hry** spusť `node tools/pwa/sestav.cjs`. Bez toho hráči novou verzi nedostanou. Zapomenutí najde test.
 
 APK se sestavuje dál ze stejné složky `v66/www`. Service worker se v něm nezapíná, soubory už má v sobě.
+
+## 17. Patra věže zevnitř ve `v66`
+
+Klepnutí na hotové patro ve 3D ho otevře jako domeček pro panenky: vršek věže odjede nahoru, stěny u kamery sjedou a uvnitř jsou lidé při práci. Patro, které ještě nestojí, nabídne stavbu jako dřív.
+
+| Patro | Co je uvnitř |
+|---|---|
+| Depo a servis | auto na zvedáku, tahač na opravě, tabule s technickým stavem vozů |
+| Vedení firmy | kancelář majitele, porada, burza a údaje o firmě |
+| Datové centrum | dispečeři, servery a mapa s vozy, které právě jedou |
+| Akademie řidičů | učebna, cvičná dráha a trenažér. Mezi žáky jsou skuteční řidiči firmy |
+| Marketing | natáčení reklamy s kamionem |
+| Bezpečnost | radar, pes Rex a živý obraz z kamery u brány |
+| VIP Lounge | jednání, bar a klavír |
+| Laboratoře | pokusy, roboti a prototyp tahače |
+| Penthouse | byt majitele s krbem, terasou a bazénem |
+
+- **Víc života za vylepšení:** každá úroveň přidá lidi a vybavení. Depo se řídí úrovní dílny, vedení úrovní kanceláře.
+- **Lidé** chodí mezi místy a obcházejí nábytek. Po klepnutí zamávají a něco řeknou, často o tom, co se zrovna ve firmě děje. Když je tým unavený, chodí na kávu a poradí ji koupit.
+- **Karta dole:** o patro níž a výš, Pozdravit, Spravovat (stejné okno jako dřív), Zpět.
+- **V noci** se uvnitř svítí a uklízí robot. Hodiny na stěně ukazují čas ve hře.
+- **Klid:** nic nebliká, nic nejde pokazit ani zmeškat. Se zapnutým omezením pohybu lidé stojí, ale mluví dál.
+
+Patra stav hry jen čtou. V uložené hře nic nepřibylo. V ploché verzi (2D) se patra otevírají jako okna.
