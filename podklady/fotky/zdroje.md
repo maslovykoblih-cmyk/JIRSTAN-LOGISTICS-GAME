@@ -1,7 +1,7 @@
 # Náhradní fotky
 
 Soubory se jmenují stejně jako ve hře (`v66/www/`), stačí je tam zkopírovat a pak spustit `node tools/pwa/sestav.cjs`.
-Obě fotky dodal majitel hry. Před vydáním je potřeba doplnit odkaz na stránku fotky, autora a licenci.
+Obě fotky dodal majitel hry. **Do hry se zatím nevkládají** (chybí licence), ve hře zůstávají původní fotky.
 
 | Soubor | Vůz | Úprava | Odkaz | Autor | Licence |
 |---|---|---|---|---|---|
