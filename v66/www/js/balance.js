@@ -36,6 +36,16 @@ const CAMPAIGNS = {
 };
 const BILLBOARD_REP = 0.5;             // starší hry: běžící billboard přidává denně
 
+// --- Burza zakázek ---
+const OFFER_NEAREST = { van: 3, solo: 2, semi: 1 };   // z kolika náhodných měst se vybere to nejbližší: malá auta jezdí blíž
+const OFFER_FREE = { van: 0.70, solo: 0.45, semi: 0.35 }; // jaká část zakázek nepotřebuje licenci
+const OFFER_CITY = 0.15, CITY_PAY = 1.10;             // zvláštní zakázka města: jak často a o kolik platí líp
+const OFFER_SERIES = 0.12, SERIES_RIDES = 3, SERIES_BONUS = 0.50; // stejná cesta víckrát za sebou, za poslední jízdu je navíc část odměny
+
+// --- Začátek hry: než firma doveze prvních pár zakázek, má na burze něco navíc ---
+const START_DELIVERIES = 20, START_OFFERS = 8, START_PAY = 1.50, START_KM = 450; // do kolika doručení, kolik zakázek, kolikrát líp platí a jak jsou nejdál
+const START_STOCK = defaultState.warehouse.stock;     // první zboží, které už leží ve skladu nové firmy
+
 // --- Lhůta zakázky: dvojnásobek čisté jízdy a k tomu rezerva na spánek a nakládku ---
 const DEADLINE_FACTOR = 2, DEADLINE_RESERVE = 12;
 
@@ -133,7 +143,14 @@ const COMMODITY_BASE = { food: 200, parts: 500, electronics: 1000, fresh_food: 3
 const COMMODITY_VOL = { food: 0.05, parts: 0.05, electronics: 0.08, fresh_food: 0.06 }; // denní výkyv
 const COMMODITY_RETURN = 0.12;         // jak rychle se cena vrací k průměru
 const CITY_RETURN = 0.25;              // jak rychle město dorovná prodej nebo přebytek
-const CITY_SPREAD = 0.20;              // města jsou proti průměru až o tolik levnější nebo dražší
+const CITY_SPREAD = { food: 0.30, parts: 0.22, electronics: 0.16, fresh_food: 0.30 }; // o kolik jsou města nejvýš levnější nebo dražší než průměr
+const SPREAD_NEAR = 0.30, SPREAD_KM = 700;  // plný rozdíl cen mají až města asi od 500 km
+const LOAD_PIECES = { van: 30, solo: 80, semi: 200 }; // kusů zboží na jedno auto (větší auto stejného druhu uveze víc)
+const GOODS_FREIGHT = 0.40;            // město k ceně zboží přidá dopravné: podíl z běžné odměny za stejnou cestu
+const GOODS_RATE = { van: [1650, 13], solo: [4000, 26], semi: [5850, 33] }; // běžná odměna: základ a za kilometr
+const DEMAND_COUNT = 4, DEMAND_DAYS = [4, 7]; // kolik měst najednou něco shání (denně se ozve nejvýš jedno nové) a jak dlouho počkají
+const DEMAND_LOADS = [0.6, 2];         // kolik toho chtějí: v nákladech tvého největšího auta
+const DEMAND_PREMIUM = { food: 0.90, parts: 0.50, electronics: 0.30, fresh_food: 0.90 }; // o kolik nad průměr za to zaplatí
 const CHIP_CRISIS = 2.5, FOOD_GLUT = 0.7;
 const STORAGE_PENALTY = 0.20, STORAGE_PENALTY_DAYS = 3;
 
@@ -266,7 +283,7 @@ function getExpectedPay(v, job = v.job) {
     const type = v.type === 'ship' || v.type === 'plane' ? v.type : 'truck';
     if (job.isCustomCommodity) {
         const p = (state.cityPrices && state.cityPrices[job.dest]) || COMMODITY_BASE;
-        return Math.floor((p[job.commodityType] || 0) * job.qty);
+        return Math.floor((job.unitPrice || p[job.commodityType] || 0) * job.qty) + numOr(job.freight, 0);
     }
     const planned = canLoadGravel(v, job) ? { ...job, ownLoad: GRAVEL_LOAD[v.type] } : job;
     return Math.floor((job.pay || 0) * getJobPayMultiplier({ ...v, job: planned }, type));
@@ -338,7 +355,8 @@ function getCityFactor(city, commodity) {
     let h = 2166136261;
     for (const ch of city + '|' + commodity) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
     h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
-    return 1 - CITY_SPREAD + ((h ^ (h >>> 13)) >>> 0) / 4294967296 * 2 * CITY_SPREAD;
+    const spread = (CITY_SPREAD[commodity] || 0.20) * Math.min(1, SPREAD_NEAR + getRouteKm('Zájezd', city) / SPREAD_KM); // za rohem stojí zboží skoro stejně
+    return 1 - spread + ((h ^ (h >>> 13)) >>> 0) / 4294967296 * 2 * spread;
 }
 
 function ensureCityPrices() {
@@ -380,6 +398,13 @@ function moveCommodityPrices() {
 function getWarehouseCapacity() {
     const p = state.warehouse.penalty;
     return Math.floor(state.warehouse.capacity * (p && state.day <= p.endDay ? 1 - STORAGE_PENALTY : 1));
+}
+
+// Kolik kusů zboží auto uveze a kolik dostane za cestu
+function getLoadPieces(v) { return Math.round((LOAD_PIECES[v.type] || LOAD_PIECES.semi) * getMachineLoad(v)); }
+function getGoodsFreight(type, city, qty) {
+    const [base, km] = GOODS_RATE[type] || GOODS_RATE.semi;
+    return Math.round((base + km * getRouteKm('Zájezd', city)) * GOODS_FREIGHT * qty / (LOAD_PIECES[type] || LOAD_PIECES.semi));
 }
 
 // --- Personál: účetní a mechanik se učí každý den, dispečer za doručené zakázky ---

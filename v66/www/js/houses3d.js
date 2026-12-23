@@ -16,7 +16,7 @@ const houseModel = v => ({ type: v.type, model: v.model, trailer: v.trailer ? St
 function houseInside() { const out = new Set(getBaseYard().yard.map(c => c.id)); return houseCars().filter(v => !out.has(String(v.id)) && v.type !== 'bus').slice(0, 3); }
 const houseBroken = () => { const all = houseCars().filter(v => v.type !== 'bus'); return all.find(v => v.isBroken) || all.slice().sort((a, b) => numOr(b.wear, 0) - numOr(a.wear, 0))[0]; };
 const housePlural = (n, one, few, many) => `${n} ${n === 1 ? one : n > 1 && n < 5 ? few : many}`;
-const houseGoods = { electronics: 'Elektronika', food: 'Potraviny', parts: 'Díly', fresh_food: 'Čerstvé' };
+const houseGoods = { electronics: 'Elektronika', food: 'Obilí', parts: 'Ocel', fresh_food: 'Čerstvé' };
 
 Object.assign(ROOM_SCREENS, {
     stock: { every: 1, size: 512, draw(c, w, h) { roomPaper(c, w, h, 'ZÁSOBY'); const s = state.warehouse && state.warehouse.stock || {}, cap = Math.max(1, getWarehouseCapacity()); Object.keys(houseGoods).forEach((k, i) => roomBar(c, w, 84 + i * (h - 90) / 4, `${houseGoods[k]}: ${numOr(s[k], 0)} ks`, numOr(s[k], 0) / cap * 100, ['#38bdf8', '#62e08a', '#ff8f4a', '#8be3f0'][i])); } },

@@ -172,6 +172,7 @@ function autoDispatch(absTime) {
                 SysLog('DISPEČINK', `📑 Zakázka do ${offer.dest} přidána do fronty vozu ${vehicle.model}.`);
             }
             
+            addSeriesRides(vehicle, offer);
             vehicle.newlyAssigned = true;
             offersToRemove.push(offer.id);
             assignedCount++;
@@ -350,7 +351,7 @@ function completeJob(v, type) {
         ensureCityPrices();
         let destPrices = state.cityPrices[v.job.dest] || state.marketPrices;
         let localPrice = destPrices[v.job.commodityType] || COMMODITY_BASE[v.job.commodityType] || 150;
-        pay = localPrice * v.job.qty;
+        pay = (v.job.unitPrice || localPrice) * v.job.qty + numOr(v.job.freight, 0); // poptávka má domluvenou cenu, k tomu dopravné
     }
     
     let cargoLower = (v.job.cargo || "").toLowerCase();
@@ -365,9 +366,9 @@ function completeJob(v, type) {
         deliveredType = 'electronics';
     }
     
-    if (deliveredType && state.cityPrices && state.cityPrices[v.job.dest]) {
+    if (deliveredType && !v.job.unitPrice && state.cityPrices && state.cityPrices[v.job.dest]) { // domluvená dodávka cenu ve městě nesráží
         let oldP = state.cityPrices[v.job.dest][deliveredType];
-        let pctDrop = v.job.isCustomCommodity ? Math.max(0.70, 1 - (v.job.qty * 0.01)) : 0.95;
+        let pctDrop = v.job.isCustomCommodity ? Math.max(0.70, 1 - (v.job.qty * 0.006)) : 0.95;
         state.cityPrices[v.job.dest][deliveredType] = Math.max(10, Math.floor(oldP * pctDrop));
         pushToTicker(`<b>LOKÁLNÍ TRH:</b> Dodávka ${v.job.cargo} do ${v.job.dest} snížila lokální cenu na ${state.cityPrices[v.job.dest][deliveredType]} Kč.`, "info");
     }
@@ -695,6 +696,7 @@ function tick() {
     }
 
     if (state.staff.dispatcher.active && state.minute % 15 === 0) autoDispatch(absTime);
+    doStartSteps();
 
     // Kamiony
     state.vehicles.forEach(v => {

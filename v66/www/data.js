@@ -69,19 +69,32 @@ const LICENSES = [
 ];
 
 const CARGO_TYPES = {
-    'express':   ['Důležité dokumenty', 'Náhradní díly do letadla', 'Krevní plazma'], 
-    'stehovani': ['Vybavení kanceláří', 'Starožitný nábytek', 'Klavír'],
-    'sypky':     ['Stavební písek', 'Drcený štěrk', 'Zemina z výkopu'], 
-    'wood':      ['Smrkové klády', 'Dřevní štěpka', 'Nařezané desky'],
-    'frigo':     ['Mražené ryby', 'Zmrzlina', 'Exotické ovoce'],
-    'leky':      ['Vakcíny v chladu', 'Antibiotika', 'Chirurgické nástroje'], 
-    'cars':      ['Nová auta Škoda', 'Luxusní vozy Porsche', 'Ojetiny z Německa'],
-    'adr':       ['Sudy s chemikáliemi', 'Kyselina sírová', 'Propan-butan'],
-    'heavy':     ['Ocelové nosníky', 'Turbína do elektrárny', 'Bagr Caterpillar'], 
-    'ceniny':    ['Zlaté cihly', 'Hotovost pro bankomaty', 'Diamanty'],
-    'none':      ['Palety papíru', 'Minerální voda', 'Elektronika', 'Díly pro Škoda Auto', 'Hračky'],
-    'sea':       ['Tisíce kontejnerů s elektronikou z Asie', 'Nákladní automobily pro export', 'Ropa v barelech', 'Tuny exotických surovin'],
-    'air':       ['High-tech servery', 'Záchranné zdravotní vybavení', 'Zásilky z E-shopů', 'Součástky pro letecký průmysl']
+    'express':   ['Důležité dokumenty', 'Náhradní díly do letadla', 'Krevní plazma', 'Svatební dort', 'Vstupenky na koncert', 'Zapomenutý kufr', 'Čerstvé květiny', 'Závodní pneumatiky'],
+    'stehovani': ['Vybavení kanceláří', 'Starožitný nábytek', 'Klavír', 'Školní lavice', 'Knihovna plná knih', 'Kulisy z divadla', 'Akvárium v bednách', 'Obrazy z galerie'],
+    'sypky':     ['Stavební písek', 'Drcený štěrk', 'Zemina z výkopu', 'Písek na pískoviště', 'Posypová sůl', 'Dřevěné pelety', 'Cukrová řepa'],
+    'wood':      ['Smrkové klády', 'Dřevní štěpka', 'Nařezané desky', 'Dubové trámy', 'Dřevo na houpačky', 'Vánoční stromky', 'Železniční pražce'],
+    'frigo':     ['Mražené ryby', 'Zmrzlina', 'Exotické ovoce', 'Jogurty a tvaroh', 'Mražená pizza', 'Čokoláda', 'Nanuky na koupaliště', 'Chlazené maso'],
+    'leky':      ['Vakcíny v chladu', 'Antibiotika', 'Chirurgické nástroje', 'Vitamíny pro školy', 'Léky pro zvířata', 'Obvazy a náplasti'],
+    'cars':      ['Nová auta Škoda', 'Luxusní vozy Porsche', 'Ojetiny z Německa', 'Elektromobily', 'Veteráni na výstavu', 'Čtyřkolky', 'Hasičské auto'],
+    'adr':       ['Sudy s chemikáliemi', 'Kyselina sírová', 'Propan-butan', 'Barvy a laky', 'Nafta v cisterně', 'Ohňostroj v bednách'],
+    'heavy':     ['Ocelové nosníky', 'Turbína do elektrárny', 'Bagr Caterpillar', 'List větrné elektrárny', 'Lokomotiva na podvalníku', 'Most po dílech', 'Traktor s vlekem'],
+    'ceniny':    ['Zlaté cihly', 'Hotovost pro bankomaty', 'Diamanty', 'Nové mince', 'Obraz pro muzeum', 'Zlaté medaile'],
+    'none':      ['Palety papíru', 'Minerální voda', 'Elektronika', 'Díly pro Škoda Auto', 'Hračky', 'Stavebnice', 'Boty a oblečení', 'Školní potřeby', 'Pračky a ledničky', 'Krmivo pro psy',
+                  'Kola a koloběžky', 'Sportovní potřeby', 'Nábytek v krabicích', 'Televize', 'Sklenice a hrnky', 'Cihly na paletách', 'Koberce', 'Hudební nástroje', 'Zahradní nářadí', 'Stany a spacáky'],
+    'sea':       ['Tisíce kontejnerů s elektronikou z Asie', 'Nákladní automobily pro export', 'Ropa v barelech', 'Tuny exotických surovin', 'Banány v chladicích kontejnerech', 'Káva a kakao', 'Jachty na palubě', 'Vagóny metra', 'Ocelové roury'],
+    'air':       ['High-tech servery', 'Záchranné zdravotní vybavení', 'Zásilky z E-shopů', 'Součástky pro letecký průmysl', 'Závodní formule', 'Živé rostliny', 'Kapely a jejich nástroje', 'Nové telefony']
+};
+
+// Zvláštní zakázka: každé město občas chce něco, co se jinam nevozí
+const CITY_SPECIALS = {
+    'Praha': 'Sedačky do nové tramvaje', 'Brno': 'Dalekohled pro hvězdárnu', 'Ostrava': 'Model důlního vlaku', 'Plzeň': 'Chmel pro pivovar', 'Kolín': 'Dechové nástroje na festival',
+    'České Budějovice': 'Lodičky na slepé rameno', 'Hradec Králové': 'Loutky pro divadlo', 'Ústí nad Labem': 'Kapitánské kormidlo', 'Mladá Boleslav': 'Historické auto do muzea', 'Liberec': 'Lana pro lanovku',
+    'Olomouc': 'Zvonkohra na radnici', 'Karlovy Vary': 'Lázeňské pohárky', 'Bratislava': 'Lampy na nábřeží', 'Košice': 'Cedule pro maraton', 'Berlín': 'Sedačky do planetária', 'Mnichov': 'Koňské povozy na slavnost',
+    'Drážďany': 'Porcelánová váza', 'Hamburk': 'Kolejiště pro modelové vláčky', 'Frankfurt': 'Regály na knižní veletrh', 'Vídeň': 'Kabinky ruského kola', 'Budapešť': 'Termální bazén po částech', 'Varšava': 'Klavír pro soutěž',
+    'Krakov': 'Trubka pro hlásného', 'Gdaňsk': 'Jantarový strom', 'Kodaň': 'Kostky do obřího modelu města', 'Amsterdam': 'Tulipánové cibulky', 'Rotterdam': 'Jeřáb do přístavu', 'Brusel': 'Forma na obří vafli',
+    'Londýn': 'Červená telefonní budka', 'Paříž': 'Osvětlení na věž', 'Lyon': 'Lampiony na slavnost světel', 'Marseille': 'Plachty pro starou loď', 'Curych': 'Ozubená kola do hodin', 'Milán': 'Figuríny na módní přehlídku',
+    'Řím': 'Kopie sochy do parku', 'Barcelona': 'Mozaika na lavičku', 'Madrid': 'Palmy do botanické zahrady', 'Záhřeb': 'Exponáty pro veselé muzeum', 'Bělehrad': 'Pontony na řeku', 'Bukurešť': 'Lustr do paláce',
+    'New York': 'Mapa metra na celou zeď', 'Los Angeles': 'Filmové kulisy', 'Miami': 'Prkna na surf', 'Toronto': 'Hokejové mantinely', 'Chicago': 'Kostra dinosaura v bednách'
 };
 
 const BLACK_MARKET_CARGO = [

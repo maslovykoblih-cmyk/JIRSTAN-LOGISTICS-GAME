@@ -36,7 +36,7 @@ test('6 Exekuce', 'nesplacený úvěr zabavením levného vozu nezmizí', () => 
 test('6 Exekuce', 'na ojetině se nedá vydělat ani přes exekuci', () => { T.ticho(); const d = T.drahy(); T.vuz(d.model, { buyPrice: d.price * 0.35 }); T.vuz(d.model, { buyPrice: d.price * 0.35 }); state.vehicles.shift(); state.money = -1000; state.bankruptDays = 2; const m = state.money; daily(); const g = state.money - m; return state.vehicles.length === 1 && g < d.price * 0.35 || [state.vehicles.length, g] });
 
 // ---- 7 Nula není sto
-test('7 Nula není sto', 'prázdná nádrž bez peněz vůz zastaví', () => { T.ticho(); const v = state.vehicles[0]; v.job = { id: 1, dest: 'Brno', pay: 1000, dist: 500, type: 'van', cargo: 'x' }; v.progress = 10; v.fuel = 0; state.fuelTank = 0; state.money = 0; T.tik(5); return v.fuel === 0 && v.progress <= 10 || [v.fuel, v.progress] });
+test('7 Nula není sto', 'prázdná nádrž bez peněz vůz zastaví', () => { T.ticho(); const v = state.vehicles[0]; v.job = { id: 1, dest: 'Brno', pay: 1000, dist: 500, type: 'van', cargo: 'x' }; v.progress = 10; v.fuel = 0; state.fuelTank = 0; state.money = 0; state.start.hidden = true; T.tik(5); return v.fuel === 0 && v.progress <= 10 || [v.fuel, v.progress] });
 test('7 Nula není sto', 'úplně špinavý vůz se sám neumyje', () => { T.ticho(); const v = state.vehicles[0]; v.job = { id: 1, dest: 'Brno', pay: 1000, dist: 1e9, type: 'van', cargo: 'x' }; v.cleanliness = 0; daily(); return v.cleanliness === 0 || v.cleanliness });
 test('7 Nula není sto', 'zničený vůz se neopraví zdarma', () => { T.ticho(); const v = state.vehicles[0]; v.cond = 0; v.wear = 0; const m = state.money; hourly(); return m - state.money >= 100 * SERVICE_COND * SERVICE_SIZE.van && v.cond === 100 || [m - state.money, v.cond] });
 

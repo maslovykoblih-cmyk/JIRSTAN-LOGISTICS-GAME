@@ -380,6 +380,7 @@ Object.keys(CARGO_TYPES).forEach(lic => {
 const allLandCargoes = Object.keys(CARGO_TYPES)
     .filter(k => k !== 'sea' && k !== 'air')
     .flatMap(k => CARGO_TYPES[k]);
+const licensedCargoes = Object.keys(cargoToLicenseMap);
 
 const mapBgImage = new Image();
 mapBgImage.src = 'mapa_pozadi.jpg';
@@ -509,6 +510,8 @@ const defaultState = {
     // NOVÉ POLE PRO AUTOBUSY A IPO
     buses: [], busRoutes: [], vipTours: [],
     ipo: { active: false, sharesOwned: 100 },
+    // První kroky na začátku hry (start.js)
+    start: { done: [], hidden: false, map: false },
     // NOVÁ AUTOMYČKA
     // Vrátnice: brána, vrátný a jejich vylepšení (jen pro radost, viz gate.js)
     gate: { open: false, auto: true, sound: true, color: 0, sign: 'JIRSTAN LOGISTICS', guard: 'Karel', up: {} },
@@ -523,7 +526,7 @@ const defaultState = {
     usedCars: [],
     bazaarMarket: [],
     bazaarInventory: [],
-    warehouse: { level: 1, capacity: 500, stock: { electronics: 0, food: 0, parts: 0, fresh_food: 0, gravel: 0 }, cold_storage: 0, b2bContracts: [] }, quarry: { store: true },
+    warehouse: { level: 1, capacity: 500, stock: { electronics: 0, food: 60, parts: 30, fresh_food: 0, gravel: 0 }, cold_storage: 0, b2bContracts: [], demand: [], sent: 0, gift: true }, quarry: { store: true },
     marketPrices: { electronics: 1000, food: 200, parts: 500, fresh_food: 300 },
     marketHistory: { electronics: [1000], food: [200], parts: [500], fresh_food: [300] },
     economyBuff: 0,

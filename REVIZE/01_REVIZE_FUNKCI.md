@@ -202,7 +202,7 @@ Při psaní testů se našly další sliby, které revize v kapitole 3 přehléd
 
 ## 11. Vyvážení ve `v66`
 
-Sazby, ceny a lhůty jsou na jednom místě v `v66/www/js/balance.js`. Hra z nich počítá a stejná čísla vypisuje v bance, myčce, reklamní agentuře i obchodech. Testy: `node tools/testy/vyvazeni.cjs`, projde 50 z 50.
+Sazby, ceny a lhůty jsou na jednom místě v `v66/www/js/balance.js`. Hra z nich počítá a stejná čísla vypisuje v bance, myčce, reklamní agentuře i obchodech. Testy: `node tools/testy/vyvazeni.cjs`.
 
 **Průběh hry** (automatický hráč, tři hry od každého typu):
 
@@ -238,7 +238,7 @@ Sazby, ceny a lhůty jsou na jednom místě v `v66/www/js/balance.js`. Hra z nic
 | Termínované vklady | 1,5 / 4 / 10 % | 0,6 / 1,75 / 4,2 % za 3 / 7 / 14 dní |
 | Audit | asi 3 % hotovosti denně, i z půjčených peněz | kolem 0,5 % vlastní hotovosti, strop 40 000 Kč za úroveň |
 | Vstup na burzu | vždy 250 milionů, tlačítko ve hře chybělo | 60 % skutečné hodnoty firmy bez 3% poplatku, od hodnoty 50 milionů. Panel je zpátky v bance |
-| Komodity | mohly bez konce růst i klesat | vracejí se k průměru, města se liší až o 20 % |
+| Komodity | mohly bez konce růst i klesat | vracejí se k průměru, města se liší až o 30 % podle zboží (kapitola 20) |
 | Vlastní zboží | cena se násobila bonusy k přepravě | prodá se přesně za cenu ve městě |
 | Vojtěch (COO) | ruční opravy −80 % | −0,5 % za úroveň, nejvýš −40 % |
 | Trénink CFO | zvedl úroveň řidiči Oldřichovi | zvedne úroveň Simoně a s ní úrok spoření |
@@ -427,4 +427,42 @@ Budovy, lodě i letadla stav hry jen čtou. V uložené hře nic nepřibylo.
 - **Kolečko nad 3D obrazem** jen přibližuje a oddaluje. Stránku neposune nikdy, ani když je základna celá oddálená. Na seznam budov a na nastavení brány vede tlačítko pod obrazem (na počítači). Výška obrazu se počítá podle volného místa v okně, aby tlačítko bylo vždy vidět.
 - **Nechtěná kliknutí:** otevře se vždy to, co bylo pod myší ve chvíli stisku, i když se obraz ještě hýbe. Tah začatý na popisku otáčí základnou a nic neotevře. Zvýrazněná je pořád ta budova, na kterou se klikne.
 - **Mapa:** kreslený podklad s pevninou leží i pod satelitní a tmavou mapou. Než se dlaždice stáhnou, je místo prázdných čtverců vidět pevnina.
-- **Nová podoba mapy** je zatím jen návrh ve třech variantách: kreslená mapa, 3D stůl a zeměkoule. Doporučený je 3D stůl, kreslená mapa jako náhrada pro slabší telefon. Do hry se nic z toho ještě nedalo.
+- **Nová podoba mapy** je 3D stůl, popisuje ho kapitola 20.
+
+## 20. Mapa jako 3D stůl, nová města, obchod ze skladu a začátek hry ve `v66`
+
+**Mapa.** Záložka Mapa je 3D stůl s pevninou, městy a silnicemi. Evropa, Amerika a oceán mají každý svůj stůl. Vozy jedou po silnicích a mají stejnou podobu jako na základně. Po kliknutí na vůz se ukáže karta s trasou a tlačítko „Jet s ním“. Karta města ukáže zakázky a zboží, které tam shánějí. Mapa funguje i bez internetu. Slabší zařízení dostane kreslenou mapu, přepnout jde i ručně.
+
+**Města.** V Evropě přibylo 20 měst, celkem je na mapách 46 míst.
+
+**Zakázky** (sazby v `balance.js`, část Burza zakázek):
+
+| Oblast | Dřív | Teď |
+|---|---|---|
+| Druhy nákladu | opakovalo se jich pár | přes sto různých |
+| Vzdálenost | náhodná pro všechny | dodávky jezdí nejblíž, kamiony nejdál |
+| Bez licence | menšina zakázek | dodávky 70 %, sóla 45 %, kamiony 35 % |
+| Zvláštní zakázka města | nebyla | každé město má svou, platí o 10 % líp |
+| Třikrát za sebou | nebylo | tři stejné jízdy, u poslední je navíc polovina odměny |
+| Výběr | podle druhu auta | navíc filtr „Pro moje auta“ a nahoře to, co jde vzít hned |
+
+**Velkosklad.** Dřív se zboží vozilo za stejnou cenu, za jakou se koupilo, takže auto vydělalo víc na běžné zakázce. Teď:
+
+- Každé zboží má kartu: cena u nás, kde za něj dají nejvíc a kolik vynese plné auto.
+- Čtyři města pořád něco shánějí a zaplatí víc. Cena je domluvená při odeslání. Poptávka, kterou nikdo nesplní, tiše zmizí.
+- K ceně zboží přidá město dopravné podle skutečné vzdálenosti. Větší auto uveze víc kusů.
+- Zrušená jízda vrátí zboží do skladu. Dřív skončila na burze jako zakázka za 0 Kč.
+- Firmy, které si přijedou samy, jsou nahoře a mají tlačítko na dokoupení chybějících kusů.
+- Nová firma má ve skladu první obilí a ocel. Úplně prázdný sklad ze starší hry je dostane jednou také.
+
+**Začátek hry.** Lišta První kroky provede hráče sedmi kroky a celkem přidá 200 000 Kč. Kroky jdou plnit v libovolném pořadí, nemají časový limit a lištu jde schovat. Do dvacátého doručení je na burze osm blízkých zakázek navíc, které platí o polovinu líp. Zavedené firmy ze starších her První kroky nevidí.
+
+První měsíc aktivního hráče (automatický hráč, tři hry od každé verze):
+
+| Den | Předchozí verze | Teď |
+|---|---|---|
+| 3 | 2 vozy, kolem 20 jízd | 3 vozy, kolem 50 jízd |
+| 10 | 3 vozy, 70–80 jízd | 3 vozy, 125–175 jízd |
+| 30 | 3–4 vozy, 250–290 jízd | 5 vozů, 510–540 jízd |
+
+Návratnost strojů bez pomoci do začátku zůstala v původních mezích (dodávky kolem 20 dní, sólo 41, tahače 65).

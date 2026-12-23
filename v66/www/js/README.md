@@ -12,6 +12,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | state.js | `init`, `deepMerge`, `loadGame`, `saveGame`, `renderAll` |
 | ui.js | banka, pojištění, `updateUI`, personál (HR nábor) |
 | map.js | Leaflet mapa, kreslená mapa bez internetu, počasí |
+| routes.js | silnice a námořní cesty na mapě: kudy která jízda vede |
 | visualizers.js | canvas HQ / Tower / Mega HQ |
 | economy.js | HQ upgrady, trhy, investice, grafy, úvěry, kontokorent, lichvář |
 | engine.js | `autoDispatch`, `processMovement`, `completeJob`, `tick`, události |
@@ -24,7 +25,9 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | rivals.js | podíly v soupeřích, převzetí firmy, protiútok na hráče |
 | contracts.js | dodavatelské řetězce, smlouvy, frakce, stroje |
 | workshop.js | dílna, autosalon, bazar UI, živá aukce |
-| warehouse.js | velkosklad, B2B |
+| warehouse.js | velkosklad: nákup, prodej, expedice, B2B, graf |
+| trade.js | obchod ze skladu: co se dnes vyplatí, města, která něco shánějí, okno pro naložení auta (`state.warehouse.demand`) |
+| start.js | První kroky na začátku hry a jejich odměny (`state.start`) |
 | hq_tower.js | `renderHQ`, `showHqModal`, `renderTower`, Tower patra |
 | traffic3d.js | jízdy po dvoře: trasy, hlídání srážek, vozy ve scéně (stav hry jen čte) |
 | gate.js | Vrátnice: brána, vrátný, volání, návštěvy, vylepšení (`state.gate`) |
@@ -32,6 +35,9 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | floors3d.js | patra věže a budovy zevnitř: místnosti, lidé, obrazovky (stav hry jen čte) |
 | houses3d.js | obsah jednotlivých budov na dvoře (stav hry jen čte) |
 | base3d.js | 3D základna a věž, kamera, jízda s vozem, plochá verze (stav hry jen čte) |
+| models3d.js | podoba jednotlivých modelů aut ve 3D, sdílí ji základna i mapa |
+| table3d.js | 3D stůl: pevnina, města, silnice, moře pro Evropu, Ameriku a oceán |
+| map3d.js | mapa jako 3D stůl: kamera, vozy na trase, karta vozu a města, přepnutí na kreslenou mapu (stav hry jen čte) |
 | assets.js | benzínky, IPO, autobusy, automyčka |
 | management.js | výzkum, úspěchy, HR, marketing, palivo |
 | competition.js | rivalové, Jirstan dashboard, výzvy |

@@ -205,6 +205,8 @@ function daily() {
         }
     }
 
+    refreshDemand(); // města, která zrovna něco shánějí (trade.js)
+
     // B2B korporátní požadavky každé 3 dny
     state.warehouse.b2bContracts = (state.warehouse.b2bContracts || []).filter(c => c.expiresDay >= state.day);
     if (state.day % 3 === 0) {

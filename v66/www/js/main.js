@@ -67,6 +67,8 @@ function switchTab(tabId, btn) {
     else if (tabId === 'tech') { renderTech(); }
     else if (tabId === 'tower') { renderTower(); }
     else if (tabId === 'gate') { renderGate(); }
+    if (tabId === 'dispatch') getStart().map = true;
+    doStartSteps(); renderStartSteps();
     
     document.querySelector('.content').scrollTo(0,0);
 }
