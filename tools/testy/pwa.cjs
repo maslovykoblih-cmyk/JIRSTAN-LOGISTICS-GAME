@@ -59,6 +59,10 @@ test('bez internetu se ukáže kreslená mapa s pevninou i mořem', async x => {
   await p.waitForSelector('#gameMap.map-drawn .leaflet-podklad-pane canvas', { timeout: 15000 }); await cekej(800);
   return p.evaluate(() => { const c = document.querySelector('.leaflet-podklad-pane canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++; const k = n / (d.length / 4); return k > 0.2 && k < 0.95 || k; });
 });
+test('než se satelitní mapa stáhne, je pod ní vidět pevnina', async x => {
+  const p = await otevri(x); await p.route(/arcgisonline|cartocdn/, () => {}); await p.evaluate(() => switchTab('dispatch')); await p.waitForSelector('.leaflet-podklad-pane canvas', { state: 'attached', timeout: 15000 }); await cekej(800);
+  return p.evaluate(() => { const m = document.getElementById('gameMap'), c = document.querySelector('.leaflet-podklad-pane canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++; const k = n / (d.length / 4), pod = +getComputedStyle(document.querySelector('.leaflet-podklad-pane')).zIndex < +getComputedStyle(document.querySelector('.leaflet-tile-pane')).zIndex; return !m.classList.contains('map-drawn') && pod && k > 0.2 && k < 0.95 || [k, pod, m.className]; });
+});
 test('hráčem zvolená mapa zůstane i po znovuotevření', async x => {
   const p = await otevri(x), vyber = () => p.evaluate(() => { switchTab('dispatch'); fixMapSize(); return [...document.querySelectorAll('.leaflet-control-layers-base label')].find(l => l.textContent.includes('Kreslená')).querySelector('input'); });
   await vyber(); await p.evaluate(() => [...document.querySelectorAll('.leaflet-control-layers-base label')].find(l => l.textContent.includes('Kreslená')).querySelector('input').click());

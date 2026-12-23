@@ -5,26 +5,27 @@ let vehicleLightCones = new Map();
 let vipOfferMarkers = new Map();
 
 // --- Kreslená mapa: obrysy států uložené ve hře, takže funguje i bez internetu ---
+// Leží i pod satelitními dlaždicemi. Než se stáhnou, je vidět pevnina místo prázdných čtverců.
 const DRAWN_MAP = 'Kreslená mapa', MAP_CHOICE_KEY = 'jirstan_mapa';
 
 function createDrawnMap(map) {
-    map.createPane('podklad').style.zIndex = 200;
+    map.createPane('podklad').style.zIndex = 150; // dlaždice mají 200
     const layer = L.layerGroup([], { attribution: 'Natural Earth' });
     layer.on('add', () => map.getContainer().classList.add('map-drawn'));
     layer.on('remove', () => map.getContainer().classList.remove('map-drawn'));
-    layer.once('add', () => {
-        const draw = () => {
-            const { arcs, land } = window.JIRSTAN_MAPA;
-            const points = arcs.map(a => { const p = []; for (let i = 0, x = 0, y = 0; i < a.length; i += 2) p.push([(y += a[i + 1]) / 100, (x += a[i]) / 100]); return p; });
-            const ring = ids => ids.flatMap(i => i < 0 ? points[~i].slice().reverse() : points[i]);
-            L.polygon(land.map(p => p.map(ring)), { renderer: L.canvas({ pane: 'podklad', padding: 0.5 }), pane: 'podklad', interactive: false, color: '#5b6bb0', weight: 1, fillColor: '#222d63', fillOpacity: 1 }).addTo(layer);
-        };
-        if (window.JIRSTAN_MAPA) return draw();
+    const draw = () => {
+        const { arcs, land } = window.JIRSTAN_MAPA;
+        const points = arcs.map(a => { const p = []; for (let i = 0, x = 0, y = 0; i < a.length; i += 2) p.push([(y += a[i + 1]) / 100, (x += a[i]) / 100]); return p; });
+        const ring = ids => ids.flatMap(i => i < 0 ? points[~i].slice().reverse() : points[i]);
+        L.polygon(land.map(p => p.map(ring)), { renderer: L.canvas({ pane: 'podklad', padding: 0.5 }), pane: 'podklad', interactive: false, color: '#5b6bb0', weight: 1, fillColor: '#222d63', fillOpacity: 1 }).addTo(map);
+    };
+    if (window.JIRSTAN_MAPA) draw();
+    else {
         const script = document.createElement('script');
         script.src = 'lib/mapa.js';
         script.onload = draw;
         document.head.appendChild(script);
-    });
+    }
     return layer;
 }
 
@@ -63,16 +64,16 @@ function initMap() {
     
     const baseMaps = {
         "Satelitní mapa": L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-            maxZoom: 18,
+            maxZoom: 18, keepBuffer: 4,
             attribution: 'Tiles &copy; Esri'
         }),
         "Radimrdní mapa": L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            maxZoom: 18,
+            maxZoom: 18, keepBuffer: 4,
             attribution: '&copy; CartoDB'
         })
     };
     
-    leafletMap = L.map('gameMap', { zoomControl: true, maxZoom: 18 }).setView([50, 10], 4);
+    leafletMap = L.map('gameMap', { zoomControl: true, minZoom: 3, maxZoom: 18 }).setView([50, 10], 4);
     baseMaps[DRAWN_MAP] = createDrawnMap(leafletMap);
     startBaseMap(baseMaps);
     L.control.layers(baseMaps).addTo(leafletMap);

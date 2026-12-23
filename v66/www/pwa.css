@@ -28,5 +28,5 @@ body.shell { box-sizing:border-box; padding:env(safe-area-inset-top, 0px) env(sa
 }
 
 /* Kreslená mapa */
-.map-drawn.leaflet-container { background:#0b1130 !important; }
+#gameMap.leaflet-container { background:#0b1130 !important; }
 .map-night .leaflet-podklad-pane { filter:brightness(.72); }

@@ -166,7 +166,11 @@ function setBaseHint() {
     if (isBaseCalm()) p.innerHTML = 'Tvoje zařízení má zapnuté omezení pohybu, proto auta i lidé stojí. <button type="button" class="btn btn-sm btn-dark" onclick="turnBaseMotionOn()">Zapnout pohyb</button>';
     else if (view === 'floor') p.textContent = 'Klepni na člověka a něco ti řekne. ' + (house && house.hint || '') + 'Tahem se rozhlédneš, ' + (mouse ? 'kolečkem' : 'dvěma prsty') + ' přiblížíš.';
     else if (view === 'tower') p.textContent = 'Klepni na patro a uvidíš, co se děje uvnitř. Tahem věž otáčíš' + (mouse ? ', kolečkem přiblížíš.' : '.');
-    else p.textContent = (base3d.place === 'gate' ? 'Klepni na bránu a otevře se. Klepnout jde i na vrátného a na auta. ' : 'Klepni na budovu nebo na auto. ') + (mouse ? 'Kolečko přibližuje tam, kam míříš myší. Tahem otáčíš, pravým tlačítkem nebo klávesami W A S D se posouváš.' : 'Tahem otáčíš, dvěma prsty posouváš a přibližuješ.');
+    else p.textContent = (base3d.place === 'gate' ? 'Klepni na bránu a otevře se. Klepnout jde i na vrátného a na auta. ' : 'Klepni na budovu nebo na auto. ') + (mouse ? 'Kolečko přibližuje, tahem otáčíš, pravým tlačítkem nebo klávesami W A S D se posouváš.' : 'Tahem otáčíš, dvěma prsty posouváš a přibližuješ.');
+    if (!mouse) return;
+    const down = document.createElement('button'); down.type = 'button'; down.className = 'btn btn-sm btn-dark b3-down'; down.textContent = base3d.place === 'gate' ? 'Povídání a vylepšení ↓' : 'Budovy základny ↓';
+    down.onclick = () => { const next = base3d.box.nextElementSibling; if (next) next.scrollIntoView({ block: 'start', behavior: isBaseCalm() ? 'instant' : 'smooth' }); };
+    p.prepend(down); // první v řádku, aby ho dlouhý text neodsunul pod okraj
 }
 function turnBaseMotionOn() {
     try { localStorage.setItem('jirstan_pohyb', '1'); } catch (e) { /* platí jen teď */ }
@@ -616,7 +620,8 @@ function createBase3d(T, host) {
     const chips = new Map(); let showLabels = true;
     function chip(id, name, note, cls, color) {
         let c = chips.get(id);
-        if (!c) { c = { el: document.createElement('button'), id }; c.el.type = 'button'; c.el.onclick = () => openPick(id); c.car = /^car:/.test(id) && id.slice(4); c.el.onpointerenter = () => mark(id); c.el.onpointerleave = () => mark(null); labelBox.appendChild(c.el); chips.set(id, c); }
+        if (!c) { c = { el: document.createElement('button'), id }; c.el.type = 'button'; c.el.onclick = () => { if (performance.now() - tapAt > 500) openPick(id); }; // myš a prst vyřídí press(), tohle je pro klávesnici
+            c.car = /^car:/.test(id) && id.slice(4); c.el.onpointerenter = () => mark(id); c.el.onpointerleave = () => mark(null); labelBox.appendChild(c.el); chips.set(id, c); }
         const text = name + '|' + note + '|' + cls;
         if (c.text !== text) { c.text = text; c.el.className = 'b3-chip ' + cls; c.el.style.setProperty('--c', color || '#8fa8ff'); c.el.innerHTML = `<b></b><span></span>`; c.el.firstChild.textContent = name; c.el.lastChild.textContent = note; c.w = 0; }
         c.used = true; return c;
@@ -803,7 +808,7 @@ function createBase3d(T, host) {
     }
 
     // --- Ovládání: tah otáčí, dva prsty nebo pravé tlačítko posouvají. Svislý tah prstem dál posouvá stránku. ---
-    const fingers = new Map(); let travel = 0, pinch = 0;
+    const fingers = new Map(); let travel = 0, pinch = 0, pressed = null, tapAt = -1e9, mouseAt = null;
     function pickAt(ev) {
         const r = canvas.getBoundingClientRect();
         ray.setFromCamera({ x: (ev.clientX - r.left) / r.width * 2 - 1, y: 1 - (ev.clientY - r.top) / r.height * 2 }, cam);
@@ -828,7 +833,7 @@ function createBase3d(T, host) {
         if (HOUSES[id]) return openHouse(id);
         if (id) openBaseItem(id);
     }
-    let marked = null, slowNo = 0, turned = false; // turned = hráč si obraz otočil sám, kamera mu do toho nemluví
+    let marked = null, slowNo = 0, hoverNo = 0, turned = false; // turned = hráč si obraz otočil sám, kamera mu do toho nemluví
     function mark(id) {
         if (marked === id) return;
         marked = id; dirty = true;
@@ -838,24 +843,29 @@ function createBase3d(T, host) {
         if (hover.visible) { hover.position.copy(t.pick.position); hover.scale.copy(t.pick.scale).multiplyScalar(1.01); hover.rotation.y = t.pick.rotation.y; }
         canvas.style.cursor = id ? 'pointer' : dragMoves ? 'move' : 'grab';
     }
-    canvas.addEventListener('pointerdown', e => { fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) travel = 0; else travel = 99; pinch = 0; grabbed = null; if (e.pointerType === 'mouse' && !riding) { const p = spotUnder(e, home.clone().add(V(goal.px, goal.py, goal.pz))); if (p) grabbed = { p: p.clone(), c: cam.position.clone(), at: [goal.px, goal.py, goal.pz] }; } canvas.setPointerCapture(e.pointerId); });
+    // Otevře se to, co bylo pod myší při stisku. chip = tah začal na popisku, i za něj jde základnou otáčet.
+    function press(e, chip) {
+        fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) travel = 0; else travel = 99; pinch = 0; pressed = { x: e.clientX, y: e.clientY, id: chip || pickAt(e) };
+        grabbed = null; if (e.pointerType === 'mouse' && !riding) { const p = spotUnder(e, home.clone().add(V(goal.px, goal.py, goal.pz))); if (p) grabbed = { p: p.clone(), c: cam.position.clone(), at: [goal.px, goal.py, goal.pz] }; } canvas.setPointerCapture(e.pointerId);
+    }
+    canvas.addEventListener('pointerdown', e => press(e, null));
+    labelBox.addEventListener('pointerdown', e => { const b = e.target.closest('.b3-chip'), c = b && [...chips.values()].find(q => q.el === b); if (c) press(e, c.id); });
     canvas.addEventListener('pointermove', e => {
-        const f = fingers.get(e.pointerId);
+        const f = fingers.get(e.pointerId); mouseAt = e.pointerType === 'mouse' && !e.buttons ? { clientX: e.clientX, clientY: e.clientY } : null;
         if (!f) return e.pointerType === 'mouse' && mark(pickAt(e));
-        const dx = e.clientX - f[0], dy = e.clientY - f[1]; f[0] = e.clientX; f[1] = e.clientY; travel += Math.abs(dx) + Math.abs(dy);
+        const dx = e.clientX - f[0], dy = e.clientY - f[1]; f[0] = e.clientX; f[1] = e.clientY; if (pressed) travel = Math.max(travel, Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y));
         if (fingers.size === 2) { const [p, q] = [...fingers.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (pinch) zoomBy(d / pinch); pinch = d; return pan(dx / 2, dy / 2); }
         if (e.pointerType === 'mouse' && (e.buttons === 4 || (e.buttons === 2 || e.shiftKey) !== dragMoves) && !riding) return grabbed ? dragTo(e, dx, dy) : pan(dx, dy); // pravé tlačítko dělá vždy to druhé
         turn(dx * 0.006, e.pointerType === 'mouse' ? dy * 0.005 : 0);
     });
-    const up = e => { const one = fingers.size === 1; fingers.delete(e.pointerId); pinch = 0; if (e.type === 'pointerup' && one && travel < 8 && !e.button) { openPick(pickAt(e)); } };
-    canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', () => mark(null));
-    canvas.addEventListener('contextmenu', e => e.preventDefault());
-    // Kolečko přibližuje. Když je základna celá vidět, kolečko dolů posouvá stránku jako jinde.
-    let wheelAt = 0;
-    host.addEventListener('wheel', e => {
-        const now = performance.now(), px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), idle = now - wheelAt > 350;
-        if (!px || (px > 0 && idle && !e.ctrlKey && !base3d.big && !riding && goal.zoom <= 1.001)) return;
-        e.preventDefault(); wheelAt = now; if (px > 0 && !base3d.big && !riding && !e.ctrlKey && goal.zoom <= 1.001) return;
+    const up = e => { const one = fingers.size === 1; fingers.delete(e.pointerId); pinch = 0; if (e.type === 'pointerup' && one && travel < 7 && !e.button && pressed) { tapAt = performance.now(); openPick(pressed.id); } };
+    canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', () => { mouseAt = null; mark(null); });
+    host.addEventListener('contextmenu', e => e.preventDefault());
+    // Kolečko nad obrazem jen přibližuje a oddaluje, stránku nikdy neposune. Dolů vede tlačítko pod obrazem.
+    host.parentElement.addEventListener('wheel', e => {
+        if (host.hidden || e.target.closest('.gate-shop ul')) return;
+        const px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1); e.preventDefault();
+        if (!px || (px > 0 && !base3d.big && !riding && !e.ctrlKey && goal.zoom <= 1.001)) return;
         const f = Math.exp(-Math.max(-160, Math.min(160, px)) * (e.ctrlKey ? 0.008 : 0.0018)); zoomAt(px > 0 && !base3d.big && !riding && !e.ctrlKey ? Math.max(f, 1 / goal.zoom) : f, e);
     }, { passive: false });
     canvas.addEventListener('keydown', e => { const k = { ArrowLeft: () => turn(0.15, 0), ArrowRight: () => turn(-0.15, 0), ArrowUp: () => turn(0, 0.08), ArrowDown: () => turn(0, -0.08), '+': () => zoomBy(1.2), '-': () => zoomBy(1 / 1.2), Escape: view === 'floor' ? floors.leave : null }[e.key]; if (k) { e.preventDefault(); k(); } });
@@ -931,6 +941,7 @@ function createBase3d(T, host) {
         if (held.size) walk(dt);
         const moved = moveCam(dt);
         if (moved || dirty) layoutLabels();
+        if (moved && mouseAt && !fingers.size && ++hoverNo % 4 === 0) mark(pickAt(mouseAt)); // obraz se pod myší hýbe, zvýrazněné je pořád to, na co se klikne
         floors.place();
         if (calm && !moved && !dirty) return;
         dirty = false; gl.render(scene, cam);

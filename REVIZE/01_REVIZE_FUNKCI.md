@@ -326,7 +326,7 @@ Záložka Jirstan Tower má nahoře 3D model celé základny. Kód je v `v66/www
 - Klepnutí na patro nebo budovu otevře její okno.
 - **Na telefonu** tah otáčí, dva prsty posouvají a přibližují.
 - **Na počítači** kolečko přibližuje k místu, kam míří myš. Tah otáčí, pravé tlačítko posouvá a přepínač Otáčet / Posouvat to prohodí. Při posouvání drží chycené místo přesně pod myší. Klávesy W A S D posouvají, Q a E otáčejí.
-- Když je základna celá vidět, kolečko dolů posune stránku jako jinde.
+- Kolečko nad obrazem stránku nikdy neposune. Dolů vede tlačítko pod obrazem (viz kapitola 19).
 - Vlevo dole jsou tři místa: Základna, Věž, Vrátnice. Základna vždycky vrátí obraz tam, kde začínal.
 - Scéna na počítači vyplní okno. Tlačítko Zvětšit ji roztáhne přes celé okno, Escape ji vrátí.
 - Přepínač 2D/3D je nahoře vpravo v obou režimech. Když se 3D trhá nebo ho telefon neumí, přepne se samo. Volba hráče se pamatuje.
@@ -421,3 +421,10 @@ Klepnutí na hotovou budovu ve 3D k ní doletí kamera. Halám odjede střecha a
 - **Telefon:** v záběru základny je celý přístav. Klepnutí prstem na popisek nebo tlačítko nad 3D obrazem funguje spolehlivě. Chrome ho dřív často připsal scéně pod ním.
 
 Budovy, lodě i letadla stav hry jen čtou. V uložené hře nic nepřibylo.
+
+## 19. Ovládání myší a podklad mapy ve `v66`
+
+- **Kolečko nad 3D obrazem** jen přibližuje a oddaluje. Stránku neposune nikdy, ani když je základna celá oddálená. Na seznam budov a na nastavení brány vede tlačítko pod obrazem (na počítači).
+- **Nechtěná kliknutí:** otevře se vždy to, co bylo pod myší ve chvíli stisku, i když se obraz ještě hýbe. Tah začatý na popisku otáčí základnou a nic neotevře. Zvýrazněná je pořád ta budova, na kterou se klikne.
+- **Mapa:** kreslený podklad s pevninou leží i pod satelitní a tmavou mapou. Než se dlaždice stáhnou, je místo prázdných čtverců vidět pevnina.
+- **Nová podoba mapy** je zatím jen návrh ve třech variantách: kreslená mapa, 3D stůl a zeměkoule. Doporučený je 3D stůl, kreslená mapa jako náhrada pro slabší telefon. Do hry se nic z toho ještě nedalo.
