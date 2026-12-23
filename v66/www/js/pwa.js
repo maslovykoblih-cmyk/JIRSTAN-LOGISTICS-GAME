@@ -159,7 +159,7 @@ function pickBackupFile() {
 function cleanBackup(value) {
     if (typeof value === 'string') return /^[\p{L}\p{N} .,'-]*$/u.test(value) ? value : value.replace(/&(?=#|\w+;)/g, '& ').replace(/</g, '‹').replace(/["`]/g, '”').replace(/'/g, '’');
     if (Array.isArray(value)) return value.map(cleanBackup);
-    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).filter(([k]) => /^[\p{L}\p{N}_ .:+-]*$/u.test(k) && !['__proto__', 'constructor', 'prototype'].includes(k)).map(([k, v]) => [k, /id$/i.test(k) && typeof v === 'string' ? v.replace(/[^\p{L}\p{N}_ .:-]/gu, '') : cleanBackup(v)]));
+    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).filter(([k]) => /^[\p{L}\p{N}_ .:+-]*$/u.test(k) && !['__proto__', 'constructor', 'prototype'].includes(k)).map(([k, v]) => [k, /id$/i.test(k) && typeof v === 'string' && !CAR_DB.some(c => c.model === v) ? v.replace(/[^\p{L}\p{N}_ .:-]/gu, '') : cleanBackup(v)])); // baseId ojetiny je název vozu, třeba „DAF XG+“
     return value;
 }
 

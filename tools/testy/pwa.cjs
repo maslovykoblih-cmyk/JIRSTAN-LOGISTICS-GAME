@@ -111,6 +111,14 @@ test('kód schovaný v cizí záloze se nespustí', async x => {
   await p.evaluate(t => readBackup(t), JSON.stringify(z)); await Promise.all([p.waitForNavigation(), p.click('.app-buttons .btn-green')]); await p.waitForFunction(() => window.gameInterval); await ticho(p);
   return p.evaluate(async () => { for (const b of document.querySelectorAll('.nav-btn')) { b.click(); await new Promise(o => setTimeout(o, 40)); } return window.UTOK === undefined && !JSON.stringify(state).includes('<img') && state.drivers.length > 0; });
 });
+test('ochrana zálohy nezmění nic, co hra sama vytvoří', async x => {
+  const p = await otevri(x); await ticho(p); return p.evaluate(() => {
+    const vadne = new Set(), over = (a, c, k) => { if (a && typeof a === 'object') Object.keys(a).forEach(i => c && i in c ? over(a[i], c[i], isNaN(i) ? i : k) : vadne.add('chybí ' + i)); else if (a !== c) vadne.add(`${k}: ${a} → ${c}`); }, zkus = o => { const s = JSON.parse(JSON.stringify(o)); over(s, cleanBackup(s), ''); };
+    [CAR_DB, SHIP_DB, PLANE_DB, TRAILERS_DB, HQ_DB, CITIES, MARKET_DB, CAR_DB.map(c => ({ baseId: c.model, model: c.model }))].forEach(zkus);
+    state.money = 1e9; for (let i = 0; i < 25; i++) { genOffers(true); genUsedCars(); generateBazaarMarket(); genContracts(); hourly(); daily(); zkus(state); }
+    return !vadne.size || [...vadne].slice(0, 6).join(' | ');
+  });
+});
 test('stará uložená hra bez pozice se do zálohy dostane taky', async x => {
   const p = await otevri(x); await ticho(p); return p.evaluate(() => { const s = JSON.stringify({ ...state, day: 21 }); pwa.closing = true; localStorage.clear(); localStorage.setItem('jirstan_v66_save', s); return JSON.parse(getBackup()).sloty[1].day === 21; });
 });
