@@ -33,7 +33,7 @@ function createDrawnMap(map) {
 function startBaseMap(baseMaps) {
     let choice = null, current = null, failed = 0, switching = false;
     try { choice = localStorage.getItem(MAP_CHOICE_KEY); } catch(e) {}
-    if (!baseMaps[choice]) choice = Object.keys(baseMaps)[0];
+    if (!baseMaps[choice]) choice = map3d.why ? DRAWN_MAP : Object.keys(baseMaps)[0]; // zařízení, které nestíhá 3D, dostane nejlehčí mapu
     const show = name => {
         if (name === current) return;
         switching = true;
@@ -131,7 +131,7 @@ function initMap() {
 let weatherParticles = [];
 function initWeatherOverlay() {
     const canvas = document.getElementById('weatherCanvas');
-    if (!canvas) return;
+    if (!canvas || weatherParticles.length) return;
     const ctx = canvas.getContext('2d');
     
     function resizeCanvas() {
@@ -193,12 +193,13 @@ function initWeatherOverlay() {
     
     function animate() {
         requestAnimationFrame(animate);
+        if (!canvas.offsetParent) return;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         
         const w = state.weather || 'sun';
         if (w === 'sun' || w === 'storm') return;
         
-        if (canvas.width === 0) resizeCanvas();
+        if (canvas.width !== Math.floor(canvas.clientWidth) || canvas.height !== Math.floor(canvas.clientHeight)) resizeCanvas();
         
         weatherParticles.forEach(p => {
             p.update();
@@ -209,12 +210,24 @@ function initWeatherOverlay() {
 }
 
 function fixMapSize() { 
+    if (showMap3d()) return; // 3D stůl (map3d.js) se o velikost stará sám
     if (!leafletMap) {
         initMap();
     }
     if (leafletMap) {
         leafletMap.invalidateSize(); 
     }
+}
+
+// Ukáže vůz na obyčejné mapě (tlačítko Na mapě v seznamu jízd)
+function showOnFlatMap(kind, id) {
+    if (!leafletMap) return;
+    renderMap();
+    const list = kind === 'ship' ? state.ships : kind === 'plane' ? state.planes : state.vehicles, v = (list || []).find(x => String(x.id) === String(id)), marker = v && vehicleMarkers.get(v.id);
+    if (!marker) return;
+    document.getElementById('map-box').scrollIntoView({ block: 'center' });
+    leafletMap.setView(marker.getLatLng(), Math.max(5, leafletMap.getZoom()));
+    marker.openPopup();
 }
 
 function renderMap() { 

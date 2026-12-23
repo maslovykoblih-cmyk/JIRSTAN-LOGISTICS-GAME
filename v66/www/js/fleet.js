@@ -294,6 +294,7 @@ function renderDispatch() {
                     Náklad: <span style="color:${v.job.isBlackMarket ? 'var(--red)' : 'var(--orange)'}; font-weight:bold">${v.job.cargo || 'Zboží'} ${v.job.isBlackMarket ? '☠️' : ''}</span><br>
                     Posádka: <span style="color:white">${driverName}</span>
                 </div>
+                <button class="btn btn-sm btn-dark on-map" onclick="showOnMap('${v.vCat}', '${v.id}')">Ukázat na mapě</button>
                 <div class="xp-bar-bg"><div class="xp-bar-fill" style="width:${prog}%; background:${bColor}; transition:width 1s linear"></div></div>
             </div>
         </div>`;

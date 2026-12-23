@@ -54,18 +54,24 @@ test('po stažení běží celá hra bez internetu, všech 24 záložek i s obr�
   });
   return r.zal === 24 && !r.vadne.length && r.den === den && r.penize >= 100000000 && r.pisma && !r.svg || JSON.stringify(r);
 }, { nechat: /Failed to load resource|ERR_/ });
+// Mapa bez 3D: od 3D stolu (map3d.js) je to druhá volba
+const plocha = p => p.evaluate(() => { localStorage.setItem('jirstan_mapa3d', 'flat'); map3d.mode = null; });
+test('3D stůl na mapě funguje i bez internetu a nic nestahuje', async x => {
+  const p = await otevri(x); await stazeno(p); x.s.vypnuto = true; const ven = []; p.on('request', q => { if (!q.url().startsWith(x.s.url) && !/^(data|blob):/.test(q.url())) ven.push(q.url()); }); await p.goto(x.s.url); await p.waitForFunction(() => window.gameInterval);
+  await p.evaluate(() => switchTab('dispatch')); await p.waitForFunction(() => map3d.view || map3d.why, null, { timeout: 20000 }); return p.evaluate(ven => { if (!map3d.view) return map3d.why; map3d.view.stop(); return !leafletMap && !ven.length || ven.join(); }, ven);
+});
 test('bez internetu se ukáže kreslená mapa s pevninou i mořem', async x => {
-  const p = await otevri(x); await stazeno(p); x.s.vypnuto = true; await p.goto(x.s.url); await p.waitForFunction(() => window.gameInterval); await p.evaluate(() => switchTab('dispatch'));
+  const p = await otevri(x); await stazeno(p); x.s.vypnuto = true; await p.goto(x.s.url); await p.waitForFunction(() => window.gameInterval); await plocha(p); await p.evaluate(() => switchTab('dispatch'));
   await p.waitForSelector('#gameMap.map-drawn .leaflet-podklad-pane canvas', { timeout: 15000 }); await cekej(800);
   return p.evaluate(() => { const c = document.querySelector('.leaflet-podklad-pane canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++; const k = n / (d.length / 4); return k > 0.2 && k < 0.95 || k; });
 });
 test('než se satelitní mapa stáhne, je pod ní vidět pevnina', async x => {
-  const p = await otevri(x); await p.route(/arcgisonline|cartocdn/, () => {}); await p.evaluate(() => switchTab('dispatch')); await p.waitForSelector('.leaflet-podklad-pane canvas', { state: 'attached', timeout: 15000 }); await cekej(800);
+  const p = await otevri(x); await p.route(/arcgisonline|cartocdn/, () => {}); await plocha(p); await p.evaluate(() => switchTab('dispatch')); await p.waitForSelector('.leaflet-podklad-pane canvas', { state: 'attached', timeout: 15000 }); await cekej(800);
   return p.evaluate(() => { const m = document.getElementById('gameMap'), c = document.querySelector('.leaflet-podklad-pane canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++; const k = n / (d.length / 4), pod = +getComputedStyle(document.querySelector('.leaflet-podklad-pane')).zIndex < +getComputedStyle(document.querySelector('.leaflet-tile-pane')).zIndex; return !m.classList.contains('map-drawn') && pod && k > 0.2 && k < 0.95 || [k, pod, m.className]; });
 });
 test('hráčem zvolená mapa zůstane i po znovuotevření', async x => {
   const p = await otevri(x), vyber = () => p.evaluate(() => { switchTab('dispatch'); fixMapSize(); return [...document.querySelectorAll('.leaflet-control-layers-base label')].find(l => l.textContent.includes('Kreslená')).querySelector('input'); });
-  await vyber(); await p.evaluate(() => [...document.querySelectorAll('.leaflet-control-layers-base label')].find(l => l.textContent.includes('Kreslená')).querySelector('input').click());
+  await plocha(p); await vyber(); await p.evaluate(() => [...document.querySelectorAll('.leaflet-control-layers-base label')].find(l => l.textContent.includes('Kreslená')).querySelector('input').click());
   await p.reload(); await p.waitForFunction(() => window.gameInterval); await vyber(); return p.evaluate(() => document.getElementById('gameMap').classList.contains('map-drawn') && localStorage.getItem('jirstan_mapa') === 'Kreslená mapa');
 });
 test('nová verze: hráč ji uvidí, stáhne se jen změna a uložená hra zůstane', async x => {

@@ -1,0 +1,48 @@
+/* Mapa jako 3D stůl v záložce Mapa. Pilulky a popisky sdílí s 3D základnou (base3d.css). */
+#map-box { isolation:isolate; }
+.m3 { position:absolute; inset:0; pointer-events:none; }
+.m3-scene { position:absolute; inset:0; display:none; overflow:hidden; border-radius:inherit; background:linear-gradient(#4f93e0,#cfe5fa); user-select:none; -webkit-user-select:none; pointer-events:auto; }
+.is-3d .m3-scene { display:block; }
+.is-3d > #gameMap { visibility:hidden; }
+.m3-scene canvas { position:absolute; inset:0; z-index:0; width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
+.m3-scene canvas:active { cursor:grabbing; }
+.m3-scene canvas:focus-visible { outline:3px solid var(--accent); outline-offset:-3px; }
+/* Déšť a sníh padají mezi krajinou a tlačítky */
+.m3 .b3-mode, .m3-scene .b3-seg, .m3-card, .m3-scene .b3-info, .m3-why { z-index:1001; }
+.m3 .b3-seg { pointer-events:auto; }
+.m3-places { position:absolute; left:12px; bottom:12px; }
+.m3-zoom { position:absolute; right:12px; bottom:12px; }
+.m3-zoom button { min-width:44px; min-height:44px; padding:0; font-size:19px; }
+.m3-labels span { position:absolute; left:0; top:0; visibility:hidden; padding:2px 8px; border-radius:7px; background:#12112ae0; color:#fff; font-size:13px; font-weight:600; line-height:1.45; white-space:nowrap; will-change:transform; }
+.m3-labels .home { background:var(--accent); color:var(--accent-ink); }
+.m3-labels .vip { background:#ffd166; color:#241a00; }
+.m3-labels .bad { background:#d9342b; }
+.m3-labels .ask { background:#0f7c8f; }
+.m3-card { position:absolute; left:12px; top:12px; width:min(340px, calc(100% - 24px)); max-height:calc(100% - 84px); overflow-y:auto; overscroll-behavior:contain; padding:14px 16px; border-radius:16px; background:#0f0d20ee; color:#fff; font-size:14px; line-height:1.45; }
+.m3-card[hidden], .m3-why[hidden] { display:none; }
+.has-card .b3-info { display:none; }
+.m3-card b { display:block; padding-right:36px; font-size:17px; }
+.m3-card .shut { position:absolute; right:4px; top:4px; width:44px; height:44px; border:0; background:none; color:#c9c6de; font-size:24px; line-height:1; cursor:pointer; }
+.m3-card .shut:hover { color:#fff; }
+.m3-card p { margin:3px 0 0; color:#c9c6de; }
+.m3-card span { display:block; margin-top:6px; color:var(--accent); font-weight:600; }
+.m3-bar { height:7px; margin:10px 0 2px; border-radius:4px; background:#ffffff1f; overflow:hidden; }
+.m3-bar i { display:block; height:100%; background:var(--accent); }
+.m3-keys { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.m3-keys button { min-height:44px; padding:0 14px; border:0; border-radius:99px; background:#ffffff1f; color:#fff; font-size:14px; font-weight:600; cursor:pointer; }
+.m3-keys button:hover { background:#ffffff36; }
+.m3-keys button.big, .m3-keys button[aria-pressed=true] { background:var(--accent); color:var(--accent-ink); }
+.m3-keys button.big[aria-pressed=false] { background:#ffffff1f; color:#fff; }
+.m3-keys .offer { flex:1 0 100%; padding:8px 14px; border-radius:12px; text-align:left; }
+.m3-keys .offer.vip { background:#ffd166; color:#241a00; }
+.m3-why { position:absolute; left:12px; bottom:12px; margin:0; padding:8px 14px; border-radius:12px; background:#0d0b1ce0; color:#fff; font-size:13px; }
+#map-box:not(.is-3d) .leaflet-top.leaflet-right { margin-top:50px; }
+#map-box.m3-big { position:fixed !important; inset:0; z-index:5000; width:100%; height:100% !important; border:0 !important; border-radius:0 !important; background:#0f0e1a !important; }
+#dispatch-grid .on-map { width:auto; margin-top:12px; }
+@media (max-width:768px) {
+  .m3-card { top:auto; bottom:12px; width:auto; right:12px; max-height:62%; }
+  .has-card .m3-places, .has-card .m3-zoom { display:none; }
+  .m3 .b3-mode { right:8px; top:8px; } .m3-scene .b3-info { top:58px; left:8px; }
+  .m3 .b3-seg button { padding:0 12px; }
+  .m3-zoom { flex-direction:column; bottom:70px; } .m3 .m3-zoom button { padding:0; }
+}
