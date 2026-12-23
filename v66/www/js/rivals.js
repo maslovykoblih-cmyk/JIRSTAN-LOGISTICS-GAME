@@ -103,7 +103,7 @@ function takeOverRival(id) {
                 state.rivalDocks[spec.cat]++; // loď i letadlo přijde se svým kotvištěm
                 continue;
             }
-            const driver = { id: ++nextId, name: `${pick(NAMES_F)} ${pick(NAMES_L)}`, level: 5, xp: 0, req: 500, skills: { spd: 0 }, energy: 100, morale: 80, tacho: 0, restUntil: 0, lic: [...db.lic], bio: `Přišel z firmy ${db.n}.`, trait: 'normal', deliveries: 0 };
+            const who = createDriver(), driver = { id: ++nextId, name: who.name, gender: who.gender, img: who.img, fav: who.fav, level: 5, xp: 0, req: 500, skills: { spd: 0 }, energy: 100, morale: 80, tacho: 0, restUntil: 0, lic: [...db.lic], bio: `${bySex(who, 'Přišel', 'Přišla')} z firmy ${db.n}.`, trait: 'normal', deliveries: 0 };
             const v = { ...base, id: ++nextId, type: spec.cat, driverId: driver.id, loc: db.home, upgrades: [], trailer: null, buyPrice: Math.round(spec.price * RIVAL_USED) };
             if (f.t) {
                 v.trailer = { ...TRAILERS_DB.find(t => t.id === f.t), id: ++nextId };

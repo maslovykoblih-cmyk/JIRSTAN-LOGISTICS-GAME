@@ -50,6 +50,7 @@ const TOW_PRICE = 15000, AUTO_TOW_PRICE = 10000;
 const MAX_REPUTATION = 200;
 const MORALE_LIMIT = 70;               // pod touhle morálkou se řidič unaví rychleji
 const MORALE_FATIGUE = 0.30;           // o kolik víc při nulové morálce
+const FAV_MORALE = 0.02;               // o kolik za minutu jízdy zvedne náladu oblíbené auto (drivers.js)
 
 function fxNumber(value, percent) {
     const n = Math.round(Math.abs(value) * (percent ? 1000 : 10)) / 10;
@@ -171,7 +172,7 @@ function getGlobalFx() {
     list.push(getMechanicLevelFx());
     // Vedení: Radim (CEO) +1 % k odměnám a Vojtěch (COO) sleva na ruční opravy v dílně za každou úroveň (čísla v balance.js)
     const ceo = (state.drivers || []).find(d => d.id === 1 || d.name?.includes("Radim"));
-    if (ceo && ceo.level > 0) list.push({ pay: ceo.level * 0.01 });
+    if (ceo && ceo.level > 0) list.push({ pay: getCeoBonus(ceo.level) });
     const coo = (state.drivers || []).find(d => d.id === 2 || d.name?.includes("Vojtěch"));
     if (coo && coo.level > 0) list.push({ repair: -getCooDiscount(coo.level) });
 
@@ -180,6 +181,7 @@ function getGlobalFx() {
     return combineFx(list);
 }
 
+function getCeoBonus(level) { return (level || 0) * 0.01; }
 function getCooDiscount(level) { return Math.min(COO_REPAIR_MAX, (level || 0) * COO_REPAIR); }
 
 // Tuning jednoho vozu. Silnější chip nahrazuje slabší, jejich účinky se nesčítají.
@@ -198,6 +200,9 @@ function getMoraleFatigue(d) {
     const m = Math.max(0, Math.min(100, numOr(d && d.morale, 100)));
     return 1 + Math.max(0, MORALE_LIMIT - m) / MORALE_LIMIT * MORALE_FATIGUE;
 }
+
+// Zkušenosti řidiče za jednu doručenou zakázku
+function getDeliveryXp() { return Math.round(100 * (1 + getGlobalFx().xp)); }
 
 // Výsledné násobitele jednoho kamionu, 1 = bez vylepšení. Počítá s nimi jízda i karta v dílně.
 function getTruckStats(v, d, g = getGlobalFx()) {

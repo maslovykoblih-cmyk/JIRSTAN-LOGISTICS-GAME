@@ -39,6 +39,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | table3d.js | 3D stůl: pevnina, města, silnice, moře pro Evropu, Ameriku a oceán |
 | map3d.js | mapa jako 3D stůl: kamera, vozy na trase, karta vozu a města, přepnutí na kreslenou mapu (stav hry jen čte) |
 | journey.js | cesta vozu: přepíná základnu, bránu a mapu do jedné jízdy (`goWithCar`, `followOnMap`, `waitAtGate`), stav hry nemění |
+| drivers.js | řidiči: tváře, jména, tři zájemci o práci, velká karta v záložce Lidé, přesedání mezi auty, oblíbené auto |
 | assets.js | benzínky, IPO, autobusy, automyčka |
 | management.js | výzkum, úspěchy, HR, marketing, palivo |
 | competition.js | rivalové, Jirstan dashboard, výzvy |

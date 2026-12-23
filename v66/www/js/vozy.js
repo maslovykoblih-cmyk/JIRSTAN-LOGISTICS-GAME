@@ -27,7 +27,7 @@
         <div class="vz-info">
           <span class="vz-stav ${trida}">${stav}</span>
           <div><h2>${esc(v.model)}</h2>
-            <div class="vz-pod">${ridic ? 'Řidič ' + esc(ridic.name) : 'Bez řidiče'} · ${esc(v.job ? (v.job.cargo || 'Náklad') + ' → ' + v.job.dest : v.loc || '')}</div></div>
+            <div class="vz-pod">${ridic ? `<button type="button" class="vz-kdo" data-kdo="${ridic.id}"><img src="${esc(getDriverPortrait(ridic))}" alt="">${driverWord(ridic)} ${esc(ridic.name)}</button>` : '<span>Bez řidiče</span>'}<span>${esc(v.job ? (v.job.cargo || 'Náklad') + ' → ' + v.job.dest : v.loc || '')}</span></div></div>
           <div class="vz-cisla">${cisla.map(([n, x]) => `<div><span>${n}</span><b>${x} %</b><i style="--v:${x}%;--c:${barva(x)}"></i></div>`).join('')}</div>
           <div class="vz-akce">
             <button type="button" data-jdi="auction">Najít zakázku</button>
@@ -47,6 +47,7 @@
   box.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.dataset.kdo) return openDriver(b.dataset.kdo);
     if (b.dataset.jet) return goWithCar(b.dataset.jet);
     if (b.dataset.jdi) return switchTab(b.dataset.jdi, document.querySelector(`.nav-btn[onclick*="'${b.dataset.jdi}'"]`));
     vybrany = vozy_id(b.dataset.vuz);

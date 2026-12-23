@@ -491,3 +491,32 @@ Tlačítko „O hodinu dál“ na kartě posune herní čas, když se na vůz ne
 Vzdálenosti a odměny se nezměnily, zakázky se počítaly ze Zájezdu už dřív. Starší uložené hry se srovnají samy při načtení.
 
 **Bez 3D nebo s omezeným pohybem** se dvůr přeskočí a „Jet s ním“ otevře rovnou mapu.
+
+## 22. Řidiči s tváří ve `v66`
+
+Řidiči byli na kartách jen jména s náhodným obrázkem. Radim a Vojtěch měli navíc obrázky prohozené proti kartám vedení. Teď má každý řidič svou tvář a stejná se ukazuje všude: v záložce Lidé, u auta, v přehledu vozidel, na základně i na mapě.
+
+**Záložka Lidé** začíná řidiči, vedení firmy je pod nimi. Velká karta vybraného řidiče ukazuje:
+
+1. co právě dělá a jedno hlavní tlačítko, které se k tomu hodí (Jet s ním, Najít zakázku, Posadit do auta, Odtáhnout do dílny, Ukázat na mapě),
+2. krátkou větu od řidiče, po klepnutí na portrét řekne další,
+3. energii, náladu, úroveň a co řidič firmě přináší. Čísla se berou ze stejných míst, ze kterých počítá jízda,
+4. auto, se kterým jezdí, a oblíbené auto.
+
+Pod kartou je řada tváří se stavem každého řidiče. Původní karty zůstaly pod rozbalením „Karty všech řidičů pod sebou“.
+
+**Co je ve hře nové:**
+
+| Oblast | Dřív | Teď |
+|---|---|---|
+| Nábor | náhodný člověk, vždy muž | hráč si vybere ze tří zájemců, druhý den přijdou jiní |
+| Jména a popisy | jen mužské | ženy mají vlastní jména, příjmení, popisy i hlášky ve správném rodě |
+| Přesedání | jen výběr v seznamu u auta | okno s auty přímo od řidiče, dva řidiči si auta vymění |
+| Oblíbené auto | nebylo | za jízdy v něm roste řidiči nálada o 1,2 % za hodinu (`FAV_MORALE` v `effects.js`) |
+| Doručené zakázky řidiče | pole v uložené hře, které se nikdy nezvýšilo | počítají se a karta je ukáže |
+
+Cena náboru ani ostatní účinky řidičů se nezměnily. Do vozu na cestě se nepřesedá.
+
+**Starší uložené hry** dostanou tváře a oblíbená auta při načtení, jména řidičů zůstanou. Portrétů je šest (čtyři muži, dvě ženy). Noví lidé dostávají přednostně tvář, která ve firmě ještě není, od sedmého řidiče se tváře opakují. Simona ve vedení má dál původní kresbu.
+
+Portréty jsou ve `v66/www/portrety/`, předlohy a zadání v `podklady/`.

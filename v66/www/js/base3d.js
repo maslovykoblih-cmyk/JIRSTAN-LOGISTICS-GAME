@@ -460,7 +460,7 @@ function createBase3d(T, host) {
         <div class="b3-info"></div>
         <div class="b3-tools"><div class="b3-seg b3-drag" role="group" aria-label="Co dělá tah myší"><button type="button" data-do="turn" aria-pressed="true">Otáčet</button><button type="button" data-do="move" aria-pressed="false">Posouvat</button></div>
         <div class="b3-seg"><button type="button" data-do="in" aria-label="Přiblížit">+</button><button type="button" data-do="out" aria-label="Oddálit">−</button><button type="button" data-do="labels" aria-pressed="true">Popisky</button></div></div>
-        <div class="b3-ride" hidden><div><b></b><span class="now"></span><span class="more"></span></div><div class="b3-ride-keys"><button type="button" data-r="prev" aria-label="Předchozí vůz">‹</button><button type="button" data-r="cab">Z kabiny</button><button type="button" data-r="next" aria-label="Další vůz">›</button><button type="button" data-r="go"></button><button type="button" data-r="end">Zpět</button></div></div>`;
+        <div class="b3-ride" hidden><img class="driver-face" alt="" hidden><div><b></b><span class="now"></span><span class="more"></span></div><div class="b3-ride-keys"><button type="button" data-r="prev" aria-label="Předchozí vůz">‹</button><button type="button" data-r="cab">Z kabiny</button><button type="button" data-r="next" aria-label="Další vůz">›</button><button type="button" data-r="go"></button><button type="button" data-r="end">Zpět</button></div></div>`;
     const canvas = host.querySelector('canvas'), labelBox = host.querySelector('.b3-labels'), info = host.querySelector('.b3-info'), card = host.querySelector('.b3-ride');
     // Chrome na dotyku připíše klepnutí na malé tlačítko raději velké scéně pod ním (a naopak). Platí to, na co prst opravdu dosedl.
     let touched = null; const over = host.closest('.b3') || host;
@@ -781,6 +781,7 @@ function createBase3d(T, host) {
         host.classList.remove('gone'); card.hidden = false; put('b', c.v.model);
         put('.now', (c.phase || (c.v.broken ? 'Má poruchu, čeká na dílnu' : 'Stojí na dvoře')) + (v && v.job && /brán|cestu/.test(c.phase) ? ' · pak pokračuje na mapě' : ''));
         put('.more', !v ? 'Přijeli na návštěvu' : v.job ? `${d ? d.name + ' · ' : ''}${v.job.cargo || 'Náklad'} → ${v.job.dest}` : `${d ? d.name : 'Bez řidiče'} · palivo ${Math.round(numOr(v.fuel, 100))} % · technický stav ${Math.round(100 - numOr(v.wear, 0))} %`);
+        const face = card.querySelector('.driver-face'), src = d ? getDriverPortrait(d) : ''; face.hidden = !src; if (src && face.getAttribute('src') !== src) face.src = src;
         put('[data-r=cab]', inCab ? 'Zvenku' : 'Z kabiny'); put('[data-r=go]', !v ? '' : v.job ? 'Na mapu' : c.v.broken ? 'Do dílny' : 'Najít zakázku'); card.querySelector('[data-r=go]').hidden = !v;
     }
     card.addEventListener('click', e => {

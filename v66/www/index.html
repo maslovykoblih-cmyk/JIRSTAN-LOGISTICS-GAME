@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="base3d.css">
 <link rel="stylesheet" href="map3d.css">
 <link rel="stylesheet" href="trade.css">
+<link rel="stylesheet" href="drivers.css">
 <link rel="stylesheet" href="pwa.css">
 </head>
 <body>
@@ -591,8 +592,28 @@
     <!-- HR -->
     <div id="tab-hr" class="tab-pane">
       
+      <!-- SEKCE B: ŘIDIČI A ZAMĚSTNANCI -->
+      <div class="hr-section-header" style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <h2 style="color:var(--blue); margin:0;">👥 ŘIDIČI</h2>
+          <span class="hr-section-subtitle">Kdo v čem jezdí, jak mu je a co umí.</span>
+        </div>
+        <div style="display:flex; gap:10px">
+          <button class="btn btn-green btn-sm" onclick="openHireModal()">➕ NAJMOUT ŘIDIČE</button>
+          <button class="btn btn-teal btn-sm" onclick="openTrainingCenter()">🎓 TRÉNINKOVÉ CENTRUM</button>
+          <button class="btn btn-cyan btn-sm" onclick="openMoraleCenter()">😊 CENTRUM POHODY</button>
+        </div>
+      </div>
+      <div id="people">
+        <div class="pe-card"><div class="pe-face"></div><div class="pe-main"><div class="pe-head"></div><p class="pe-say" aria-live="polite"></p><div class="pe-keys"></div><div class="pe-info"></div></div><div class="pe-side"></div></div>
+        <div class="pe-row"></div>
+      </div>
+      <details class="pe-all"><summary>Karty všech řidičů pod sebou</summary>
+      <div class="grid" id="hr-grid" style="grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:18px;"></div>
+      </details>
+
       <!-- SEKCE A: VEDENÍ FIRMY (VIP KARTY MANAGEMENTU) -->
-      <div class="hr-section-header">
+      <div class="hr-section-header" style="margin-top: 40px;">
         <h2 style="color:var(--gold); margin:0;">👑 VEDENÍ FIRMY (EXECUTIVE BOARD)</h2>
         <span class="hr-section-subtitle">Klíčový management a zakladatelé řídící celou korporaci Jirstan Logistics.</span>
       </div>
@@ -601,7 +622,7 @@
         <!-- 1. RADIM HRADIL (CEO) -->
         <div class="vip-executive-card vip-gold">
           <div class="vip-img-wrap vip-photo">
-            <img src="ceo.jpg" class="vip-img" alt="Radim Hradil" onerror="this.src='staff_dispatcher.jpg'">
+            <img src="portrety/ridic_1.jpg" class="vip-img" alt="Radim Hradil" onerror="this.src='staff_dispatcher.jpg'">
             <span class="vip-badge badge-gold">CEO & ZAKLADATEL</span>
           </div>
           <div class="vip-card-body">
@@ -619,7 +640,7 @@
         <!-- 2. VOJTĚCH LIPAN (COO) -->
         <div class="vip-executive-card vip-cyan">
           <div class="vip-img-wrap vip-photo">
-            <img src="coo.jpg" class="vip-img" alt="Vojtěch Lipan" onerror="this.src='staff_dispatcher.jpg'">
+            <img src="portrety/ridic_2.jpg" class="vip-img" alt="Vojtěch Lipan" onerror="this.src='staff_dispatcher.jpg'">
             <span class="vip-badge badge-cyan">COO & SPOLUZAKLADATEL</span>
           </div>
           <div class="vip-card-body">
@@ -688,19 +709,6 @@
       </div>
       <div class="grid" id="staff-hire-grid" style="margin-bottom:40px; grid-template-columns:1fr 1fr"></div>
       
-      <!-- SEKCE B: ŘIDIČI A ZAMĚSTNANCI -->
-      <div class="hr-section-header" style="margin-top: 40px; display:flex; justify-content:space-between; align-items:flex-end;">
-        <div>
-          <h2 style="color:var(--blue); margin:0;">👥 ŘIDIČI FLOTILY A ZAMĚSTNANCI</h2>
-          <span class="hr-section-subtitle">Aktivní posádka vozidel, jejich kondice, morálka a profesní licence.</span>
-        </div>
-        <div style="display:flex; gap:10px">
-          <button class="btn btn-green btn-sm" onclick="hireNewDriver()">➕ NAJMOUT ŘIDIČE</button>
-          <button class="btn btn-teal btn-sm" onclick="openTrainingCenter()">🎓 TRÉNINKOVÉ CENTRUM</button>
-          <button class="btn btn-cyan btn-sm" onclick="openMoraleCenter()">😊 CENTRUM POHODY</button>
-        </div>
-      </div>
-      <div class="grid" id="hr-grid" style="grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:18px;"></div>
     </div>
 
     <!-- COMPETITION -->
@@ -1003,6 +1011,7 @@
 <script src="js/map3d.js"></script>
 <script src="js/journey.js"></script>
 <script src="js/assets.js"></script>
+<script src="js/drivers.js"></script>
 <script src="js/management.js"></script>
 <script src="js/competition.js"></script>
 <script src="js/main.js"></script>

@@ -44,7 +44,7 @@ function renderOverview() {
             <div class="vcard-identity">
               <div class="vcard-model">${v.model}</div>
               <div class="vcard-driver">
-                <span class="driver-icon">👤</span>
+                ${d ? `<img class="driver-face" src="${txt(getDriverPortrait(d))}" alt="" onerror="imgFallback(this)">` : '<span class="driver-icon">👤</span>'}
                 ${d ? `<span class="driver-name">${d.name}</span> ${dTitle}` : '<span class="no-driver-alert">Bez řidiče</span>'}
               </div>
               ${autoDispBtn}
@@ -254,7 +254,7 @@ function clearQueue(vid, type) {
     }
 }
 
-function forceRest(did) { const d = state.drivers.find(x=>x.id==did); if(d) { const absTime = state.day * 1440 + state.hour * 60 + state.minute; const hours = getSleepHours(8); d.restUntil = absTime + (hours * 60); d.energy = 100; notify("ODPOČINEK", `${d.name} poslán spát na ${hours} hodin.`, "info"); renderOverview(); renderHR(); saveGame(); } }
+function forceRest(did) { const d = state.drivers.find(x=>x.id==did); if(d) { const absTime = state.day * 1440 + state.hour * 60 + state.minute; const hours = getSleepHours(8); d.restUntil = absTime + (hours * 60); d.energy = 100; notify("ODPOČINEK", `${d.name} ${bySex(d, 'poslán', 'poslána')} spát na ${hours} hodin.`, "info"); renderOverview(); renderHR(); saveGame(); } }
 
 function giveCoffee(did) {
     if(state.money >= 5000) {
@@ -262,7 +262,7 @@ function giveCoffee(did) {
         let d = state.drivers.find(x=>x.id==did);
         if(d) {
             d.energy = Math.min(100, d.energy + 30);
-            notify("KÁVA", `${d.name} doplnil energii energetickým drinkem!`, "info");
+            notify("KÁVA", `${d.name} ${bySex(d, 'doplnil', 'doplnila')} energii energetickým drinkem!`, "info");
             renderOverview(); renderHR(); saveGame();
         }
     } else {

@@ -327,6 +327,8 @@ function loadGame(slot) {
             if (d.energy === undefined || isNaN(d.energy)) d.energy = 100;
             if (d.morale === undefined || isNaN(d.morale)) d.morale = 100;
             if (!d.trait) d.trait = 'normal';
+            getDriverPortrait(d); // starším hrám doplní tvář a oblíbené auto
+            getFavCar(d);
         });
     }
 

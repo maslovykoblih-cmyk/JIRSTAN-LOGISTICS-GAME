@@ -112,11 +112,11 @@ function autoDispatch(absTime) {
         }
         if (d.restUntil && d.restUntil > absTime) {
             const leftMin = d.restUntil - absTime;
-            SysLog('DISPEČINK', `Vozidlo ${v.model}: řidič ${d.name} odpočívá (zbývá ${leftMin} min).`);
+            SysLog('DISPEČINK', `Vozidlo ${v.model}: ${driverWord(d).toLowerCase()} ${d.name} odpočívá (zbývá ${leftMin} min).`);
             return false;
         }
         if (d.energy < 20) {
-            SysLog('DISPEČINK', `Vozidlo ${v.model}: řidič ${d.name} je vyčerpaný (${Math.floor(d.energy)}% energie < 20%).`);
+            SysLog('DISPEČINK', `Vozidlo ${v.model}: ${driverWord(d).toLowerCase()} ${d.name} je ${bySex(d, 'vyčerpaný', 'vyčerpaná')} (${Math.floor(d.energy)}% energie < 20%).`);
             return false;
         }
         if (v.isBroken) {
@@ -227,8 +227,8 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
             d.energy = 0;
             const sleep = getSleepHours(9); // povinný AETR spánek
             d.restUntil = absTime + sleep * 60;
-            notify("ŘIDIČ VYČERPÁN", `${d.name} zastavil na odpočívadle a spí (AETR pauza ${sleep} h).`, "warning");
-            SysLog('HR', `💤 Řidič ${d.name} vyčerpal energii (9h jízdy). Automaticky spí na ${sleep}h.`);
+            notify(bySex(d, "ŘIDIČ VYČERPÁN", "ŘIDIČKA VYČERPÁNA"), `${d.name} ${bySex(d, 'zastavil', 'zastavila')} na odpočívadle a spí (AETR pauza ${sleep} h).`, "warning");
+            SysLog('HR', `💤 ${driverWord(d)} ${d.name} ${bySex(d, 'vyčerpal', 'vyčerpala')} energii (9h jízdy). Automaticky spí na ${sleep}h.`);
             return false;
         }
 
@@ -250,6 +250,7 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
         if (numOr(v.cleanliness, 100) < 50) d.morale = Math.max(0, numOr(d.morale, 100) - 0.05);
         if (v.partQuality === 'cheap') d.morale = Math.max(0, numOr(d.morale, 100) - 0.05);
         else if (v.partQuality === 'premium') d.morale = Math.min(100, numOr(d.morale, 100) + 0.02);
+        if (isFavCar(v, d)) d.morale = Math.min(100, numOr(d.morale, 100) + FAV_MORALE);
 
         // Spotřeba energie řidiče: 100 energie = ~540 minut (9 hodin jízdy)
         const _eLoss = 0.185 * stats.fatigue;
@@ -260,8 +261,8 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
             d.energy = 0;
             const sleep = getSleepHours(9); // povinný AETR spánek
             d.restUntil = absTime + sleep * 60;
-            notify("ŘIDIČ VYČERPÁN", `${d.name} zastavil na odpočívadle a spí ${sleep} hodin.`, "warning");
-            SysLog('HR', `💤 Řidič ${d.name} vyčerpal energii (9h jízdy). Automaticky spí na ${sleep}h.`);
+            notify(bySex(d, "ŘIDIČ VYČERPÁN", "ŘIDIČKA VYČERPÁNA"), `${d.name} ${bySex(d, 'zastavil', 'zastavila')} na odpočívadle a spí ${sleep} hodin.`, "warning");
+            SysLog('HR', `💤 ${driverWord(d)} ${d.name} ${bySex(d, 'vyčerpal', 'vyčerpala')} energii (9h jízdy). Automaticky spí na ${sleep}h.`);
         }
 
     } else if (type === 'ship') {
@@ -478,15 +479,16 @@ function completeJob(v, type) {
     if (type === 'truck') {
         const d = state.drivers.find(x => x.id == v.driverId);
         if (d) {
-            let xpGain = Math.round(100 * (1 + getGlobalFx().xp));
+            let xpGain = getDeliveryXp();
             d.xp += xpGain; 
+            d.deliveries = numOr(d.deliveries, 0) + 1;
             if(d.xp >= d.req) { 
                 d.level++; 
                 d.xp = 0; 
                 d.req = Math.floor(d.req * 1.5); 
                 d.skills.spd = (d.skills.spd || 0) + 1; 
-                notify("LEVEL UP", `${d.name} dosáhl levelu ${d.level}!`, "gold"); 
-                SysLog('HR', `⭐ Řidič ${d.name} dosáhl Levelu ${d.level}!`);
+                notify("LEVEL UP", `${d.name} ${bySex(d, 'dosáhl', 'dosáhla')} levelu ${d.level}!`, "gold"); 
+                SysLog('HR', `⭐ ${driverWord(d)} ${d.name} ${bySex(d, 'dosáhl', 'dosáhla')} Levelu ${d.level}!`);
                 renderHR(); 
             }
         }
@@ -760,6 +762,7 @@ function tick() {
     updateUI();
     if (mapUpdate && document.getElementById('tab-dispatch')?.classList.contains('active')) renderMap();
     if (state.minute % 5 === 0 && document.getElementById('tab-dispatch')?.classList.contains('active')) renderDispatch();
+    if (document.getElementById('tab-hr')?.classList.contains('active')) renderPeople();
 }
 
 function pushToTicker(msg, type) {

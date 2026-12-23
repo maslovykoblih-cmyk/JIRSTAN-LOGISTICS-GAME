@@ -12,11 +12,11 @@ function hourly() {
             if (d.restUntil && d.restUntil <= absTime) {
                 d.restUntil = 0;
                 d.energy = 100;
-                SysLog('HR', `💤 Řidič ${d.name} se probudil z odpočinku. Energie: 100%.`);
+                SysLog('HR', `💤 ${driverWord(d)} ${d.name} se ${bySex(d, 'probudil', 'probudila')} z odpočinku. Energie: 100%.`);
             } else if (!d.restUntil || d.restUntil <= absTime) {
                 if (d.energy < 100) {
                     d.energy = Math.min(100, d.energy + 8);
-                    SysLog('HR', `⚡ Řidič ${d.name} v depu regeneroval energii (+8% -> ${Math.floor(d.energy)}%).`);
+                    SysLog('HR', `⚡ ${driverWord(d)} ${d.name} v depu ${bySex(d, 'regeneroval', 'regenerovala')} energii (+8% -> ${Math.floor(d.energy)}%).`);
                 }
             }
         }

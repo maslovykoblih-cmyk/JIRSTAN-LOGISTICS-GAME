@@ -84,13 +84,14 @@ function renderAchievements() {
 // HR & DRIVERS
 function renderHR() {
     updateAstraUI();
+    renderPeople();
     const el = document.getElementById('hr-grid'); if(!el) return;
     el.innerHTML = state.drivers.map(d => {
         let energyVal = Math.floor(numOr(d.energy, 100));
         let moraleVal = Math.floor(numOr(d.morale, 100));
         let traitObj = (typeof TRAITS !== 'undefined' ? TRAITS.find(t => t.id === d.trait) : null) || { n: 'Radimrdní' };
         
-        let driverImg = d.img || (d.gender === 'f' ? 'cfo.jpg' : (d.trait === 'racer' ? 'ceo.jpg' : (d.trait === 'iron' ? 'coo.jpg' : 'staff_dispatcher.jpg')));
+        let driverImg = getDriverPortrait(d);
 
         return `
         <div class="card hr-driver-card" style="border-left: 4px solid ${energyVal < 30 ? 'var(--red)' : 'var(--green)'}; animation: slideIn .3s ease-out;">
@@ -184,9 +185,9 @@ function upgradeDriver(driverId) {
         d.req = Math.round((d.req || 100) * 1.5);
         state.stats.trainings = (state.stats.trainings || 0) + 1;
 
-        const msg = `[HR] Řidič ${d.name} úspěšně dokončil výcvik a postoupil na Level ${d.level}! (Cena: ${cost.toLocaleString()} Kč)`;
+        const msg = `[HR] ${driverWord(d)} ${d.name} úspěšně ${bySex(d, 'dokončil výcvik a postoupil', 'dokončila výcvik a postoupila')} na Level ${d.level}! (Cena: ${cost.toLocaleString()} Kč)`;
         pushToTicker(msg, 'success');
-        notify("LEVEL UP", `Řidič ${d.name} postoupil na Level ${d.level}!`, "gold");
+        notify("LEVEL UP", `${driverWord(d)} ${d.name} ${bySex(d, 'postoupil', 'postoupila')} na Level ${d.level}!`, "gold");
 
         // VIP Vedení - Oznámení o pasivním globálním bonusu
         if (d.id === 1 || d.name?.includes("Radim")) {
@@ -205,7 +206,7 @@ function upgradeDriver(driverId) {
         }
     } else {
         notify("FINANCE", `Nedostatek financí na výcvik! Potřebuješ ${cost.toLocaleString()} Kč.`, "warning");
-        pushToTicker(`<b>[HR]</b> Nedostatek financí na výcvik řidiče ${d.name} (${cost.toLocaleString()} Kč).`, 'warning');
+        pushToTicker(`<b>[HR]</b> Nedostatek financí na výcvik: ${d.name} (${cost.toLocaleString()} Kč).`, 'warning');
     }
 }
 
@@ -243,20 +244,20 @@ function upgradeAstra() {
     }
 }
 
-function hireNewDriver() {
+// Bez udání koho přijde náhodný člověk, výběr ze tří zájemců je v drivers.js
+function hireNewDriver(who = createDriver()) {
     const cost = getHirePrice();
     if(state.money >= cost) {
         addMoney(-cost);
-        let n = (typeof NAMES_F !== 'undefined' && typeof NAMES_L !== 'undefined') ? (NAMES_F[Math.floor(Math.random()*NAMES_F.length)] + " " + NAMES_L[Math.floor(Math.random()*NAMES_L.length)]) : "Nový Řidič";
-        let b = (typeof BIOS !== 'undefined' && BIOS.length > 0) ? BIOS[Math.floor(Math.random()*BIOS.length)] : "Najatý profesionální řidič.";
-        let t = (typeof TRAITS !== 'undefined' && TRAITS.length > 0) ? TRAITS[Math.floor(Math.random()*TRAITS.length)].id : 'normal';
-        state.drivers.push({id: Date.now(), name: n, level: 1, xp: 0, req: 100, skills: {spd:0}, energy: 100, morale: 100, tacho: 0, restUntil: 0, lic: ['express', 'stehovani'], bio: b, trait: t, deliveries: 0});
-        notify("HR", `Najat nový řidič: ${n}!`, "success"); renderHR(); saveGame();
+        who.id = Date.now(); while (state.drivers.some(d => d.id === who.id)) who.id++;
+        state.drivers.push(who);
+        notify("HR", bySex(who, `Najat nový řidič: ${who.name}!`, `Najata nová řidička: ${who.name}!`), "success"); renderHR(); saveGame();
+        return true;
     } else notify("FINANCE", "Nemáš peníze na nábor!", "warning");
 }
 
 function fireDriver(id) { 
-    askConfirm("Opravdu chceš propustit tohoto řidiče?", () => { 
+    askConfirm(`Opravdu chceš propustit ${bySex(state.drivers.find(d => d.id === id), 'řidiče', 'řidičku')} ${state.drivers.find(d => d.id === id)?.name || ''}?`, () => { 
         state.drivers = state.drivers.filter(d=>d.id!==id); 
         state.vehicles.forEach(v=>{if(v.driverId===id)v.driverId=null;}); 
         renderHR(); renderFleet(); saveGame(); 
@@ -277,7 +278,7 @@ function openTrainingCenter() {
         h += `<div style="background:rgba(0,0,0,0.4);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08); display:flex; flex-direction:column; gap:8px;">
             <div style="display:flex; justify-content:space-between; align-items:center">
                 <div>
-                    <b style="color:white; font-size:14px">${d.name}</b>
+                    <img class="driver-face" src="${txt(getDriverPortrait(d))}" alt="" onerror="imgFallback(this)"> <b style="color:white; font-size:14px">${d.name}</b>
                     <span style="color:var(--text-muted); font-size:11px; margin-left:6px">(${d.bio || 'Řidič'})</span>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
@@ -307,7 +308,7 @@ function trainDriver(did, tid, cost, xp) {
             d.xp += xp; state.stats.trainings++; 
             if(d.xp >= d.req) { 
                 d.level++; d.xp=0; d.req*=1.5; d.skills.spd++; 
-                notify("LEVEL UP", `${d.name} postoupil na Level ${d.level}!`, "gold"); 
+                notify("LEVEL UP", `${d.name} ${bySex(d, 'postoupil', 'postoupila')} na Level ${d.level}!`, "gold"); 
             } else notify("TRÉNINK", "Školení úspěšně proběhlo.", "success"); 
             openTrainingCenter(); renderHR(); saveGame(); 
         } 

@@ -96,7 +96,7 @@ function getMapStatus(c) {
 function getMapCrew(c) {
     if (c.kind === 'ship') return 'Lodní posádka';
     if (c.kind === 'plane') return 'Piloti';
-    const d = state.drivers.find(x => String(x.id) === String(c.v.driverId)); return d ? 'Řidič ' + d.name : 'Bez řidiče';
+    const d = state.drivers.find(x => String(x.id) === String(c.v.driverId)); return d ? driverWord(d) + ' ' + d.name : 'Bez řidiče';
 }
 
 // --- Scéna a ovládání ---
@@ -265,7 +265,8 @@ function createMap3d(T, host) {
             if (!c.v.job && !c.v.isBroken) keys.append(button('Najít zakázku', () => { setMapBig(false); openTab('auction'); }));
             const x = shut();
             const had = cardBox.contains(document.activeElement) ? [...cardBox.querySelectorAll('button')].indexOf(document.activeElement) : -1;
-            cardBox.replaceChildren(x, el('b', rows[0]), el('p', rows[1]), ...(rows[2] ? [el('p', rows[2])] : []), ...(c.path ? [bar] : []), el('span', rows[3]), keys); if (had >= 0) (cardBox.querySelectorAll('button')[had] || canvas).focus({ preventScroll: true });
+            const who = c.kind === 'truck' && state.drivers.find(d => String(d.id) === String(c.v.driverId)), face = who && el('img', '', 'driver-face'); if (face) { face.src = getDriverPortrait(who); face.alt = ''; }
+            cardBox.replaceChildren(x, ...(face ? [face] : []), el('b', rows[0]), el('p', rows[1]), ...(rows[2] ? [el('p', rows[2])] : []), ...(c.path ? [bar] : []), el('span', rows[3]), keys); if (had >= 0) (cardBox.querySelectorAll('button')[had] || canvas).focus({ preventScroll: true });
             return;
         }
         const n = pick.city, q = CITIES[n], x = cities[n] || { here: [], coming: [] }, wish = getDemand().find(d => d.city === n), offers = (state.offers || []).filter(o => o && o.dest === n).sort((a, b) => !!b.isVIP - !!a.isVIP || b.pay - a.pay).slice(0, 3), now = [n, x.here.map(c => c.key), x.coming.map(c => c.key), offers.map(o => o.id), wish && [wish.qty, state.warehouse.stock[wish.item]]].join('|'); if (now === cardKeys) return; cardKeys = now;
