@@ -170,12 +170,12 @@ function setBaseBig(on) {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && base3d.big && !e.defaultPrevented && document.getElementById('modal-overlay').style.display !== 'flex') setBaseBig(false); });
 
-// Pohyb jde zapnout i tomu, kdo má v zařízení omezené animace
-function isBaseCalm() { try { if (localStorage.getItem('jirstan_pohyb') === '1') return false; } catch (e) { /* bez uložené volby */ } return matchMedia('(prefers-reduced-motion: reduce)').matches; }
+// Volba z úvodního menu má přednost před nastavením zařízení: 1 = hýbat, 0 = nehýbat
+function isBaseCalm() { try { const own = localStorage.getItem('jirstan_pohyb'); if (own) return own === '0'; } catch (e) { /* bez uložené volby */ } return matchMedia('(prefers-reduced-motion: reduce)').matches; }
 function setBaseHint() {
     const p = base3d.box.querySelector('.b3-hint'), view = base3d.box.querySelector('.b3-scene').dataset.view, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
     const house = base3d.view && HOUSES[base3d.view.floors.id];
-    if (isBaseCalm()) p.innerHTML = 'Tvoje zařízení má zapnuté omezení pohybu, proto auta i lidé stojí. <button type="button" class="btn btn-sm btn-dark" onclick="turnBaseMotionOn()">Zapnout pohyb</button>';
+    if (isBaseCalm()) p.innerHTML = 'Máš zapnuté omezení pohybu, proto auta i lidé stojí. <button type="button" class="btn btn-sm btn-dark" onclick="turnBaseMotionOn()">Zapnout pohyb</button>';
     else if (view === 'floor') p.textContent = 'Klepni na člověka a něco ti řekne. ' + (house && house.hint || '') + 'Tahem se rozhlédneš, ' + (mouse ? 'kolečkem' : 'dvěma prsty') + ' přiblížíš.';
     else if (view === 'tower') p.textContent = 'Klepni na patro a uvidíš, co se děje uvnitř. Tahem věž otáčíš' + (mouse ? ', kolečkem přiblížíš.' : '.');
     else p.textContent = (base3d.place === 'gate' ? 'Klepni na bránu a otevře se. Klepnout jde i na vrátného a na auta. ' : 'Klepni na budovu nebo na auto. ') + (mouse ? 'Kolečko přibližuje, tahem otáčíš, pravým tlačítkem nebo klávesami W A S D se posouváš.' : 'Tahem otáčíš, dvěma prsty posouváš a přibližuješ.');
@@ -186,9 +186,7 @@ function setBaseHint() {
     fitBaseHeight();
 }
 function turnBaseMotionOn() {
-    try { localStorage.setItem('jirstan_pohyb', '1'); } catch (e) { /* platí jen teď */ }
-    if (base3d.view) base3d.view.setCalm(false);
-    setBaseHint();
+    setCalmMode(false);
 }
 
 // Plochá verze pro slabý telefon: stejná patra jako tlačítka, na vrátnici kreslená brána
@@ -970,6 +968,8 @@ function createBase3d(T, host) {
         if (poll > 1) { poll = 0; refresh(); }
         const t0 = performance.now(); draw(dt); watch(Math.max(ms - 34, performance.now() - t0));
     }
+    // Vysoká kvalita = stíny a jemné rozlišení
+    function setFine(on) { low = !on; gl.shadowMap.enabled = sun.castShadow = on; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); gl.shadowMap.needsUpdate = true; resize(); dirty = true; }
     // Slabý telefon: nejdřív se vypnou stíny a jemné rozlišení, pak se přepne na plochou verzi
     function watch(ms) {
         if (getBaseMode() !== 'auto' || slow === null || clock < 1) return;
@@ -977,7 +977,7 @@ function createBase3d(T, host) {
         const mid = slow.sort((a, b) => a - b)[20]; slow = [];
         if (mid < 26) { tested = true; if (busy) slow = null; return; } // znovu se změří, až se rozjedou auta
         if (low && tested) { slow = null; return; }
-        if (!low) { low = true; gl.shadowMap.enabled = false; sun.castShadow = false; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); resize(); }
+        if (!low) setFine(false);
         else { stop(); base3d.mode = 'flat'; showFlatBase('Na tomhle telefonu se 3D trhalo, ukazuju plochou verzi.'); }
     }
     function start() { if (!raf && last && performance.now() - last > 4000) jump = true; resize(); refresh(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
@@ -985,7 +985,7 @@ function createBase3d(T, host) {
     new IntersectionObserver(e => { onScreen = e[0].isIntersecting; if (onScreen && !raf && canvas.offsetParent) start(); }).observe(host);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf && canvas.offsetParent) start(); });
     new ResizeObserver(() => { if (canvas.offsetParent) { resize(); if (calm) draw(0); } }).observe(host);
-    setView('base'); Object.assign(look, goal);
+    setView('base'); Object.assign(look, goal); if (!getSettings().fine3d) setFine(false);
     const expect = id => { traffic.expect(id); modelText = ''; refresh(); };
-    return { start, stop, setView, refresh, expect, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
+    return { start, stop, setFine, get fine() { return !low; }, setView, refresh, expect, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
 }

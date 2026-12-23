@@ -126,9 +126,9 @@ function openSaveManager() {
     document.getElementById('modal-overlay').style.display = 'flex';
 }
 
-function saveToSlot(slot) { state.currentSaveSlot = slot; saveGame(); notify("ULOŽENO", `Hra byla manuálně uložena do slotu ${slot}.`, "success"); openSaveManager(); }
-function loadFromSlot(slot) { if (!loadGame(slot)) { notify("CHYBA", `Slot ${slot} se nepodařilo načíst. Ostatní uložené hry jsou v pořádku.`, "danger"); return; } notify("NAČTENO", `Hra načtena ze slotu ${slot}.`, "success"); closeModal(); renderAll(); }
-function deleteSlot(slot) { askConfirm(`Smazat slot ${slot}?`, () => { localStorage.removeItem(`jirstan_v66_slot${slot}`); openSaveManager(); notify("SMAZÁNO", `Slot ${slot} byl smazán.`, "info"); }, 'Smazat'); }
+function saveToSlot(slot) { state.currentSaveSlot = slot; menu.fresh = menu.gone = false; saveGame(); notify("ULOŽENO", `Hra byla manuálně uložena do slotu ${slot}.`, "success"); openSaveManager(); }
+function loadFromSlot(slot) { if (!loadGame(slot)) { notify("CHYBA", `Slot ${slot} se nepodařilo načíst. Ostatní uložené hry jsou v pořádku.`, "danger"); return; } notify("NAČTENO", `Hra načtena ze slotu ${slot}.`, "success"); closeModal(); renderAll(); if (menu.open) { menu.fresh = false; closeMenu(); } }
+function deleteSlot(slot) { askConfirm(`Smazat slot ${slot}?`, () => { localStorage.removeItem(`jirstan_v66_slot${slot}`); if (menu.open && slot === getCurrentSlot()) menu.gone = true; openSaveManager(); notify("SMAZÁNO", `Slot ${slot} byl smazán.`, "info"); }, 'Smazat'); }
 
 function resetGame() {
     askConfirm('OPRAVDU RESETOVAT CELOU HRU? Přijdeš o všechen postup!', () => {
@@ -140,7 +140,7 @@ function resetGame() {
         window.gameState = state;
         window.state = state;
         saveGame();
-        window.location.reload();
+        skipMenuOnce(); window.location.reload();
     }, 'Začít znovu');
 }
 
@@ -164,7 +164,7 @@ function notify(title, msg, type = 'info') {
     const box = document.getElementById('toast-box');
     if(!box) return;
     const toast = document.createElement('div');
-    toast.className = 'toast';
+    toast.className = 'toast'; toast.dataset.type = type;
     const bColor = type === 'success' ? 'var(--green)' : (type === 'warning' ? 'var(--gold)' : (type === 'danger' ? 'var(--red)' : (type === 'pink' ? 'var(--pink)' : 'var(--blue)')));
     toast.style.borderLeftColor = bColor;
     toast.innerHTML = `<div style="flex:1"><b style="color:${bColor}; font-size:11px; letter-spacing:1px; text-transform:uppercase">${title}</b><div style="margin-top:4px">${msg}</div></div>`;

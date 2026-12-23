@@ -179,6 +179,7 @@ test('obrázek, který chybí, nahradí popisek bez internetu', async x => { con
   const delnik = async () => { let t; while ((t = fronta.shift())) {
     const s = await server(), c = await b.newContext({ acceptDownloads: true }), chyby = [], x = { s, c, cizi: [], okna: [], hlidej: p => { p.on('pageerror', e => chyby.push(e.message)); p.on('dialog', d => { x.okna.push(d.message()); d.dismiss(); }); } };
     await c.route(u => u.protocol.startsWith('http') && u.hostname !== '127.0.0.1', r => { x.cizi.push(r.request().url()); r.abort(); });
+    if (!t.menu) await c.addInitScript(() => { try { sessionStorage.setItem('jirstan_rovnou', '1'); } catch (e) { /* bez úložiště */ } }); // úvodní menu zkouší menu.cjs
     let r; try { r = await t.fn(x); } catch (e) { r = 'výjimka: ' + e.message.split('\n').slice(0, 2).join(' '); }
     const vazne = chyby.filter(e => !t.nechat || !t.nechat.test(e)); if (r === true && vazne.length) r = 'chyba skriptu: ' + vazne[0]; if (r === true && x.okna.length) r = 'okno prohlížeče: ' + x.okna[0];
     vys.set(t, r); await c.close(); s.konec(); } };

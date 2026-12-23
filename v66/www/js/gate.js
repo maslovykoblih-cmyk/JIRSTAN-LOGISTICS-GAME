@@ -114,14 +114,14 @@ function gateSay(who, text, act) { // act = tlačítko přímo v bublině: { tex
 }
 
 function gateSpeak(who, text) {
-    if (!getGate().sound || !window.speechSynthesis || who === 'me') return;
+    if (!getGate().sound || !getVolume() || isMenuOpen() || !window.speechSynthesis || who === 'me') return;
     try {
         const all = speechSynthesis.getVoices(), voice = all.find(v => /^cs/i.test(v.lang)) || all.find(v => /^sk/i.test(v.lang));
         if (all.length && !voice) return; // bez českého hlasu zůstane jen text
         if (speechSynthesis.pending) speechSynthesis.cancel(); // staré věty se nehromadí
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'cs-CZ'; if (voice) u.voice = voice;
-        u.rate = 0.95; u.volume = 0.85; u.pitch = who === 'guard' ? 0.8 : 1.15;
+        u.rate = 0.95; u.volume = Math.min(1, 0.85 * getVolume()); u.pitch = who === 'guard' ? 0.8 : 1.15;
         speechSynthesis.speak(u);
     } catch (e) { /* zařízení mluvit neumí, text je vidět */ }
 }
@@ -130,13 +130,13 @@ function gateSpeak(who, text) {
 function gateSound(kind) { if (isGateTab()) baseSound(kind); }
 // Tiché zvuky základny. Vypínají se jedním přepínačem na záložce Vrátnice.
 function baseSound(kind) {
-    if (!getGate().sound) return;
+    if (!getGate().sound || !getVolume() || isMenuOpen()) return;
     const ctx = getAudioContext(); if (!ctx) return;
     const tone = (type, freq, from, len, vol, to = freq) => {
         const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(), t = ctx.currentTime + from;
         f.type = 'lowpass'; f.frequency.value = 1400; o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.linearRampToValueAtTime(to, t + len);
         g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.12, len / 3)); g.gain.setValueAtTime(vol, t + len * 0.6); g.gain.linearRampToValueAtTime(0.0001, t + len);
-        o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + len + 0.05);
+        o.connect(f); f.connect(g); g.connect(getSoundOut(ctx)); o.start(t); o.stop(t + len + 0.05);
     };
     try {
         if (kind === 'bell') { tone('sine', 784, 0, 0.5, 0.07); tone('sine', 622, 0.35, 0.8, 0.07); }

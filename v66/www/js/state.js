@@ -2,7 +2,7 @@
 function init() {
     try {
         console.log("JIRSTAN: Inicializace hry spuštěna...");
-        loadGame();
+        menu.fresh = !loadGame() && menu.open; // nový hráč nic neukládá, dokud v menu neklikne na Začít hrát
         console.log("JIRSTAN: Načtení z localStorage úspěšné. Stav:", state);
         
         if (state.offers.length < 5) genOffers(true);
@@ -43,6 +43,14 @@ function init() {
     }
 }
 
+
+// Dokud je otevřené úvodní menu, čas ve hře stojí
+function pauseGame() { clearInterval(window.gameInterval); clearInterval(window.liveAuctionTimer); }
+function resumeGame() {
+    if (pwa.closing) return; // hra běží v jiném okně nebo se právě načítá znovu
+    pauseGame(); window.gameInterval = setInterval(tick, 3000);
+    if (window.liveAuctionTimer) window.liveAuctionTimer = setInterval(liveAuctionTick, 1000);
+}
 
 function deepMerge(target, source) {
     for (const key in source) {
@@ -372,7 +380,7 @@ function loadGame(slot) {
     return true;
 }
 function saveGame() { 
-    if (window.__IS_SIMULATION__) return;
+    if (window.__IS_SIMULATION__ || menu.fresh) return;
     try {
         localStorage.setItem(`jirstan_v66_slot${state.currentSaveSlot}`, JSON.stringify(state)); 
         localStorage.setItem(LAST_SLOT_KEY, String(state.currentSaveSlot));

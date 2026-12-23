@@ -555,3 +555,34 @@ Drobnosti, o kterých se nerozhoduje (dýško, pokuta za rychlost, zácpa), teď
 Na telefonu teď odznak bezplatného Netlify nezakryje spodní tlačítka žádného okna.
 
 Situace, texty a účinky jsou v `js/road.js`, nová se přidá jedním zápisem do `ROAD_EVENTS`.
+
+## 24. Úvodní menu ve `v66`
+
+Hra začíná obrazovkou s vlastní 3D základnou a pěti tlačítky. Vzhled vychází z připraveného podkladu `podklady/uvodni-menu.html`, ale všechny údaje jsou opravdové a v nastavení jsou jen věci, které něco dělají.
+
+| Tlačítko | Co dělá |
+|---|---|
+| Pokračovat | naposledy hraná pozice, ukazuje den, peníze a počet aut. Nový hráč tu má Začít hrát |
+| Nová hra | výběr ze tří pozic. Obsazená se zeptá a přepsaná firma jde jednou vrátit v okně Uložit |
+| Uložené hry | tři pozice na jedno klepnutí a cesta do správce se zálohami |
+| Nastavení | hlasitost, zvuky kliknutí, méně pohybu, vysoká kvalita 3D |
+| O hře | krátké představení, verze a odkaz na příběh firmy |
+
+- **Čas stojí.** Dokud je menu otevřené, neběží hodiny ani aukce, nikdo nevolá, vrátný mlčí a 3D se nekreslí.
+- **Zpátky ze hry** vede tlačítko MENU nahoře nebo logo vlevo. Hra se při tom uloží, Escape vrátí do hry. Na telefonu mají MENU a REFRESH jen ikonu, aby se řádek vešel.
+- **Rovnou do hry** se jde po nové hře, načtení pozice, resetu, obnově zálohy a po aktualizaci spuštěné z rozehrané hry (`skipMenuOnce`).
+- **Nic se neukládá za hráče.** Kdo hru otevře poprvé a jen se podívá, nemá uloženou prázdnou firmu. Rozehraná pozice smazaná v menu se sama nevrátí.
+- **Nastavení** patří zařízení, ne uložené hře (`jirstan_nastaveni`, `jirstan_pohyb`). Výchozích 70 % hlasitosti zní stejně jako dřív.
+- **Méně pohybu** zastaví auta, lidi i animace obrazovek. Dokud si hráč nevybere, platí nastavení zařízení.
+
+Všechny zvuky hry teď vedou přes jeden regulátor (`getSoundOut` v `core.js`), nový zvuk se musí připojit na něj.
+
+Pozadí `menu-pocitac.jpg` a `menu-telefon.jpg` jsou fotky vlastní 3D scény. Po změně základny je znovu vyfotí `tools/menu/pozadi.cjs`:
+
+```bash
+node tools/menu/pozadi.cjs v66/www/menu-pocitac.jpg 2100 1180 19.7 0.85 0.3 1 -26 18
+```
+
+```bash
+node tools/menu/pozadi.cjs v66/www/menu-telefon.jpg 1200 1240 19.7 0.85 0.3 1.3 0 0
+```

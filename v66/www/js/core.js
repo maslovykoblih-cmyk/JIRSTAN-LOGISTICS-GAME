@@ -59,7 +59,25 @@ function getAudioContext() {
     }
 }
 
+// --- Nastavení hráče ---
+// Platí pro celé zařízení, proto neleží v uložené hře. Mění se v úvodním menu (menu.js).
+const SETTINGS_KEY = 'jirstan_nastaveni', SETTINGS = { volume: 70, clicks: true, fine3d: true };
+function getSettings() {
+    if (!getSettings.now) { getSettings.now = { ...SETTINGS }; try { const s = JSON.parse(localStorage.getItem(SETTINGS_KEY)); for (const k in SETTINGS) if (s && typeof s[k] === typeof SETTINGS[k]) getSettings.now[k] = s[k]; } catch (e) { /* zůstanou výchozí */ } }
+    return getSettings.now;
+}
+function saveSettings(change) { Object.assign(getSettings(), change); try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(getSettings())); } catch (e) { /* platí jen teď */ } }
+// Hlasitost 0 až 1,4. Výchozích 70 % zní stejně, jako hra zněla dřív.
+function getVolume() { return Math.max(0, Math.min(100, getSettings().volume)) / 70; }
+// Všechny zvuky hry vedou přes jeden regulátor
+function getSoundOut(ctx) {
+    if (!ctx.jirstanOut) { ctx.jirstanOut = ctx.createGain(); ctx.jirstanOut.connect(ctx.destination); }
+    ctx.jirstanOut.gain.value = getVolume();
+    return ctx.jirstanOut;
+}
+
 function playClickSound() {
+    if (!getVolume()) return;
     try {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -72,7 +90,7 @@ function playClickSound() {
         gain.gain.setValueAtTime(0.025, t0);
         gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.035);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(getSoundOut(ctx));
         osc.start(t0);
         osc.stop(t0 + 0.035);
     } catch (e) {}
@@ -80,6 +98,7 @@ function playClickSound() {
 window.playClickSound = playClickSound;
 
 function playCashSound() {
+    if (!getVolume()) return;
     try {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -93,7 +112,7 @@ function playCashSound() {
         gain1.gain.setValueAtTime(0.08, t0);
         gain1.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
         osc1.connect(gain1);
-        gain1.connect(ctx.destination);
+        gain1.connect(getSoundOut(ctx));
         osc1.start(t0);
         osc1.stop(t0 + 0.16);
 
@@ -106,7 +125,7 @@ function playCashSound() {
         gain2.gain.setValueAtTime(0.12, t1);
         gain2.gain.exponentialRampToValueAtTime(0.001, t1 + 0.35);
         osc2.connect(gain2);
-        gain2.connect(ctx.destination);
+        gain2.connect(getSoundOut(ctx));
         osc2.start(t1);
         osc2.stop(t1 + 0.35);
     } catch (e) {}
@@ -115,7 +134,7 @@ window.playCashSound = playCashSound;
 
 // Globální zachycení kliknutí na tlačítka pro jemné UI cvaknutí
 document.addEventListener('click', function(e) {
-    if (e.target.closest('button, .btn, .nav-btn, .market-tab-btn, .tycoon-dock-btn, .tab-btn')) {
+    if (e.target.closest('button, .btn, .nav-btn, .market-tab-btn, .tycoon-dock-btn, .tab-btn') && getSettings().clicks) {
         playClickSound();
     }
 }, { passive: true });

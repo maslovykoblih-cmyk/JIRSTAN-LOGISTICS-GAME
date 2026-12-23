@@ -22,9 +22,20 @@
 <link rel="stylesheet" href="trade.css">
 <link rel="stylesheet" href="drivers.css">
 <link rel="stylesheet" href="road.css">
+<link rel="stylesheet" href="menu.css">
 <link rel="stylesheet" href="pwa.css">
 </head>
 <body>
+
+<!-- Úvodní menu (js/menu.js). Je tu hned první, aby při načítání neproblikla prázdná hra. -->
+<section id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+  <div class="mn-photo"></div>
+  <div class="mn-col">
+    <header><img src="ikona-192.png" alt="" width="64" height="64"><h1 id="menu-title">JIRSTAN<small>LOGISTICS</small></h1></header>
+    <div id="menu-page"><p class="mn-note">Načítám hru…</p></div>
+  </div>
+</section>
+<script>try { if (sessionStorage.getItem('jirstan_rovnou')) document.getElementById('menu').hidden = true; } catch (e) { /* bez úložiště se ukáže menu */ }</script>
 
 <div id="modal-overlay"><div class="modal-box" id="modal-content"></div></div>
 <div id="toast-box"></div>
@@ -133,7 +144,8 @@
     </div>
     
     <div class="hud-actions-container top-bar-actions">
-      <button class="hud-btn hud-btn-default" onclick="manualRefresh()" title="Obnovit data"><span style="font-size:13px">🔄</span> REFRESH</button>
+      <button class="hud-btn hud-btn-default hud-short" onclick="openMenu()" title="Úvodní menu a nastavení" aria-label="Menu"><span style="font-size:13px">☰</span> <span>MENU</span></button>
+      <button class="hud-btn hud-btn-default hud-short" onclick="manualRefresh()" title="Obnovit data" aria-label="Refresh"><span style="font-size:13px">🔄</span> <span>REFRESH</span></button>
       <button class="hud-btn hud-btn-primary-blue" onclick="skipTime(1)" title="Posunout čas o 1 hodinu"><span style="font-size:13px">⏩</span> +1H</button>
       <button class="hud-btn hud-btn-primary-green" onclick="openSaveManager()" title="Uložit stav hry"><span style="font-size:13px">💾</span> ULOŽIT</button>
       <button class="hud-btn hud-btn-danger-subtle" onclick="resetGame()" title="Resetovat hru">RESET</button>
@@ -1019,6 +1031,7 @@
 <script src="js/main.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/vozy.js"></script>
+<script src="js/menu.js"></script>
 <script src="js/pwa.js"></script>
 </body>
 </html>

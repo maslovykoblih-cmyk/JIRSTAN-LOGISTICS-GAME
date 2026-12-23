@@ -17,6 +17,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | economy.js | HQ upgrady, trhy, investice, grafy, úvěry, kontokorent, lichvář |
 | engine.js | `autoDispatch`, `processMovement`, `completeJob`, `tick`, události |
 | road.js | události na cestě: řidič zavolá, osm situací s volbami a jejich účinky, lišta s telefonem, okno a obrázky |
+| menu.js | úvodní menu: pokračovat, nová hra, uložené hry, nastavení, o hře. Dokud je otevřené, čas stojí. Vzhled v `menu.css` |
 | bazaar.js | bazar ojetin |
 | simulation.js | `hourly`, `daily` |
 | fleet.js | přehled, dispečink, flotila, zámoří, přívěsy, `genOffers`, aukce zakázek |

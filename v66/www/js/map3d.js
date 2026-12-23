@@ -304,12 +304,14 @@ function createMap3d(T, host) {
         last = now; const dt = Math.min(0.1, ms / 1000); poll += dt; if (poll > 0.5) { poll = 0; refresh(); }
         const t0 = performance.now(); draw(dt, t0); watch(Math.max(ms - 34, performance.now() - t0));
     }
+    // Vysoká kvalita = stíny a jemné rozlišení
+    function setFine(on) { low = !on; gl.shadowMap.enabled = on; Object.values(tables).forEach(t => { t.sun.castShadow = on; t.scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }); shade = 9; dirty = true; resize(); }
     // Slabé zařízení: nejdřív se vypnou stíny a jemné rozlišení, pak se přepne na obyčejnou mapu
     function watch(ms) {
         if (getMapMode() !== 'auto' || !slow || clock < 1) return;
         slow.push(ms); if (slow.length < 40) return;
         const mid = slow.sort((a, b) => a - b)[20]; slow = []; if (mid < 26) { slow = null; return; }
-        if (!low) { low = true; gl.shadowMap.enabled = false; Object.values(tables).forEach(t => { t.sun.castShadow = false; t.scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }); resize(); }
+        if (!low) setFine(false);
         else leaveMap3d('Na tomhle zařízení se 3D trhalo, ukazuju obyčejnou mapu.');
     }
     function start() { calm = isBaseCalm(); resize(); refresh(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
@@ -352,6 +354,6 @@ function createMap3d(T, host) {
     host.querySelector('.m3-zoom').onclick = e => { const b = e.target.closest('button'); if (b) b.dataset.z === 'turn' ? goal[name].yaw += Math.PI / 4 : zoom(b.dataset.z === 'in' ? 1.45 : 0.69); };
     places.onclick = e => { const b = e.target.closest('button'); if (b) { choose(null); goTable(b.dataset.t); refresh(); } };
 
-    goTable('eu');
-    return { start, stop, refresh, draw, choose, depart, goTable, hit, zoom, carAt, screen, fleet, tables, goal, look, labels, gl, snap() { for (const id in goal) Object.assign(look[id], goal[id]); dirty = true; }, get table() { return table(); }, get name() { return name; }, get pick() { return pick; }, get follow() { return follow; }, get running() { return !!raf; } };
+    goTable('eu'); if (!getSettings().fine3d) setFine(false);
+    return { start, stop, setFine, refresh, draw, choose, depart, goTable, hit, zoom, carAt, screen, fleet, tables, goal, look, labels, gl, snap() { for (const id in goal) Object.assign(look[id], goal[id]); dirty = true; }, get table() { return table(); }, get name() { return name; }, get pick() { return pick; }, get follow() { return follow; }, get running() { return !!raf; } };
 }

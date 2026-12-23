@@ -54,7 +54,8 @@ async function startServiceWorker() {
 }
 
 function updateApp(reg) {
-    if (!pwa.closing) saveGame();
+    if (!menu.open) skipMenuOnce(); // z rozehrané hry se jde po aktualizaci rovnou zpátky do ní
+    if (!pwa.closing && !menu.open) saveGame();
     pwa.updating = true;
     if (reg.waiting) reg.waiting.postMessage({ typ: 'prepni' });
     else location.reload();
@@ -87,7 +88,7 @@ async function keepSavesSafe() { try { return await navigator.storage.persisted(
 
 // --- Ukládání ---
 // Telefon aplikaci na pozadí klidně vypne, proto se ukládá hned při odchodu ze hry
-function saveOnLeave() { if (window.gameInterval && !pwa.closing) saveGame(); }
+function saveOnLeave() { if (window.gameInterval && !pwa.closing && !menu.open) saveGame(); } // v menu hra stojí a už je uložená
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveOnLeave(); });
 window.addEventListener('pagehide', saveOnLeave);
 
@@ -108,13 +109,13 @@ function guardOneWindow() {
     navigator.locks.request('jirstan-hra', { steal: true }, () => new Promise(() => {})).catch(e => {
         if (e.name !== 'AbortError') return;
         stopGame();
-        askPlayer({ title: 'Hra běží v jiném okně', text: 'Tady je zastavená, aby se nepřepsala uložená hra.', yes: 'Hrát tady', no: null }, () => location.reload());
+        askPlayer({ title: 'Hra běží v jiném okně', text: 'Tady je zastavená, aby se nepřepsala uložená hra.', yes: 'Hrát tady', no: null }, () => { skipMenuOnce(); location.reload(); });
     });
 }
 
 // --- Záloha ---
 function getBackup() {
-    if (!pwa.closing) saveGame();
+    if (!pwa.closing && !menu.open) saveGame();
     const slots = {};
     [1, 2, 3].forEach(i => { try { const s = readSlot(i); if (s) slots[i] = JSON.parse(s); } catch (e) { /* vadná pozice do zálohy nepatří */ } });
     return JSON.stringify({ hra: 'JIRSTAN LOGISTICS', format: 1, vytvoreno: new Date().toISOString(), slot: Number(state.currentSaveSlot) || 1, sloty: slots });
@@ -197,6 +198,7 @@ function restoreBackup(slots, slot) {
     }
     stopGame(); // rozehraná hra se už nesmí uložit přes obnovenou
     localStorage.setItem(LAST_SLOT_KEY, String(slots[slot] ? slot : Object.keys(slots).find(i => slots[i]) || 1));
+    skipMenuOnce();
     location.reload();
 }
 
