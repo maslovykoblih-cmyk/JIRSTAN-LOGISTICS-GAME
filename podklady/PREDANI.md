@@ -53,9 +53,11 @@ Makety `finance.html`, `aukce-bazar.html`. Jde jen o rozložení, funkce a čís
 
 ## Kapitoly kariéry
 
-Viz `kapitoly-kariery.md`. Hotová logika a testy jsou ve složce `kapitoly/`, zbývá zapojit zámky a obrazovky.
+Schváleno uživatelem 24. 12. 2026. Viz `kapitoly-kariery.md`. Hotová logika a testy jsou ve složce `kapitoly/`, zbývá zapojit zámky a obrazovky.
 
 ## Přehlednější seznamy (udělat jako první)
+
+Schváleno uživatelem 24. 12. 2026.
 
 `git apply podklady/prehledy/zapojeni.patch`, potom `node tools/pwa/sestav.cjs`. Patch sedí na 26b32f2. Před a po: `prehledy/pred-po.jpg`.
 
