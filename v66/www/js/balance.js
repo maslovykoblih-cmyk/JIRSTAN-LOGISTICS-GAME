@@ -13,6 +13,24 @@ const TERM_DEPOSITS = [                // celý výnos za dobu vkladu, vždy pod
     { days: 7, rate: 1.0175 },
     { days: 14, rate: 1.042 }
 ];
+// --- Půjčky (js/loans.js) ---
+const OVERDRAFT_SHARE = 0.20;          // kontokorent sahá do pětiny vlastní hodnoty firmy
+const LOAN_DAYS = [10, 30, 60];        // na jak dlouho banka půjčí na auto. Za 60 dní splátku utáhne i tahač z toho, co sám vydělá.
+const LOAN_MIN = 10000;                // menší úvěr se nezakládá
+const LOAN_DOWN = 0.40;                // kolik z ceny nového auta se platí hned při koupi na splátky, zbytek banka vždycky dostane z prodeje auta
+const LOAN_GRACE = 3;                  // kolikrát po sobě musí splátka neprojít, než banka auto prodá
+const LOAN_LATE_FEE = 0.02;            // poplatek z neprošlé splátky
+const LOAN_LATE_TRUST = 5;             // o kolik včasných splátek neprošlá splátka zhorší pověst v bance
+const LOAN_RESCUE_DAYS = 30, LOAN_RESCUE_REP = 10; // poslední auto banka nechá, zbytek rozloží znovu a firma ztratí kus reputace
+// Důvěra banky: platí nejvyšší stupeň, na který stačí reputace i počet včasných splátek. rate = úrok za den, share = díl vlastní hodnoty firmy, do kterého banka půjčí
+const BANK_TRUST = [
+    { n: 'Firma pod dohledem', rep: 0, good: 0, rate: 0.0048, share: 0.35 },
+    { n: 'Nová firma', rep: 60, good: 0, rate: 0.0045, share: 0.5 },
+    { n: 'Spolehlivá firma', rep: 90, good: 10, rate: 0.0042, share: 0.5 },
+    { n: 'Prověřená firma', rep: 110, good: 30, rate: 0.0038, share: 0.6 },
+    { n: 'Nejlepší firma', rep: 140, good: 60, rate: 0.0035, share: 0.7 }
+];
+const SHARK_SUMS = [200000, 1000000, 2000000], SHARK_FEE = 0.10, SHARK_RATE = 0.02, SHARK_DAYS = 5, SHARK_REP = 10; // lichvář: přirážka hned, úrok za den, lhůta, ztráta reputace při nesplacení
 const AUDIT_RATE = 0.004, AUDIT_LEVEL_RATE = 0.0005, AUDIT_CAP = 40000; // podíl z vlastní hotovosti, strop za úroveň
 
 // --- Vstup na burzu ---

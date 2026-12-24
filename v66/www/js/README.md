@@ -14,7 +14,8 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | map.js | Leaflet mapa, kreslená mapa bez internetu, počasí |
 | routes.js | silnice a námořní cesty na mapě: kudy která jízda vede |
 | visualizers.js | canvas HQ / Tower / Mega HQ |
-| economy.js | HQ upgrady, trhy, investice, grafy, úvěry, kontokorent, lichvář |
+| economy.js | HQ upgrady, trhy, investice, grafy, hodnota firmy, exekuce |
+| loans.js | půjčky: úvěr na auto, koupě na splátky, kontokorent, lichvář, důvěra banky a okno Půjčky. Vzhled v `loans.css`, sazby v `balance.js` |
 | engine.js | `autoDispatch`, `processMovement`, `completeJob`, `tick`, události |
 | road.js | události na cestě: řidič zavolá, osm situací s volbami a jejich účinky, lišta s telefonem, okno a obrázky |
 | week.js | týdenní přehled: sčítání týdne, titulek, řidič týdne, lišta, okno a řádek ve Statistikách. Druh platby předává `addMoney`. Vzhled v `week.css` |

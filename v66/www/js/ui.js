@@ -14,13 +14,13 @@ function renderBank() {
                 sharkBanner.innerHTML = `
                     <div style="background: linear-gradient(135deg, rgba(255, 42, 85, 0.15) 0%, rgba(45, 15, 25, 0.4) 100%); border: 1px solid rgba(255, 42, 85, 0.5); border-left: 5px solid var(--red); padding: 18px 22px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 8px 30px rgba(255, 42, 85, 0.2);">
                         <div>
-                            <div style="color: var(--red); font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 800; letter-spacing: 1px; margin-bottom: 4px;">☠️ AKTIVNÍ DLUH U LICHVÁŘE ("Temná ulička")</div>
+                            <div style="color: var(--red); font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 800; letter-spacing: 1px; margin-bottom: 4px;">DLUH U LICHVÁŘE</div>
                             <div style="font-size: 26px; font-weight: 900; font-family: 'Orbitron', sans-serif; color: #ffffff;">${amt.toLocaleString()} Kč <span style="font-size: 12px; color: var(--text-muted); font-family: 'Rajdhani', sans-serif; font-weight: 600;">(Denní úrok 2%)</span></div>
-                            <div style="color: #cbd5e1; font-size: 13px; margin-top: 4px;">Lhůta do exekuce 50% flotily: <b style="color: var(--orange); font-size: 14px;">${days} dní</b></div>
+                            <div style="color: #cbd5e1; font-size: 13px; margin-top: 4px;">Za <b style="color: var(--orange); font-size: 14px;">${daysText(days)}</b> si ho vybere z účtu, a když nestačí, odveze auta za zbytek.</div>
                         </div>
                         <div style="display: flex; gap: 10px;">
-                            <button class="btn btn-green" onclick="repayShark()" style="font-weight: 800; padding: 10px 18px;">💸 SPLATIT LICHVÁŘI (${amt.toLocaleString()} Kč)</button>
-                            <button class="btn btn-red" onclick="openUsurerModal()" style="font-weight: 800; padding: 10px 16px;">DETAIL LICHVY</button>
+                            <button class="btn btn-green" onclick="repayShark()" style="font-weight: 800; padding: 10px 18px;">${state.money >= amt ? `Splatit ${kc(amt)}` : `Splatit, kolik jde`}</button>
+                            <button class="btn btn-red" onclick="openUsurerModal()" style="font-weight: 800; padding: 10px 16px;">Podrobnosti</button>
                         </div>
                     </div>
                 `;
@@ -30,19 +30,8 @@ function renderBank() {
             }
         }
         
-        // 2. Safe credit limits
-        if (typeof getCompanyValue === 'function') {
-            let compVal = getCompanyValue() || 0;
-            let maxLimit = compVal * 0.5;
-            let availLimit = Math.max(0, maxLimit - (state.debt || 0));
-            if (document.getElementById('bank-company-value')) document.getElementById('bank-company-value').innerText = Math.floor(compVal).toLocaleString();
-            if (document.getElementById('bank-max-credit')) document.getElementById('bank-max-credit').innerText = Math.floor(maxLimit).toLocaleString();
-            if (document.getElementById('bank-avail-credit')) document.getElementById('bank-avail-credit').innerText = Math.floor(availLimit).toLocaleString();
-        }
-        
-        if (document.getElementById('bank-debt')) {
-            document.getElementById('bank-debt').innerText = Math.floor(state.debt || 0).toLocaleString();
-        }
+        // 2. Dluh, limit a důvěra banky
+        renderCreditBox();
         
         // 3. Child components
         renderInsurance();
@@ -97,7 +86,6 @@ function updateUI() {
     if (uiMoney) uiMoney.innerText = Math.floor(state.money || 0).toLocaleString();
     renderSeasonChip();
     if (typeof salon !== 'undefined' && salon.box) renderSalon(); // na co teď peníze a garáž stačí
-    if(document.getElementById('bank-debt')) document.getElementById('bank-debt').innerText = (state.debt || 0).toLocaleString();
     if(document.getElementById('bank-deposit-val')) document.getElementById('bank-deposit-val').innerText = Math.floor(state.bankDeposit || 0).toLocaleString();
     let repNum = Number(state.reputation !== undefined ? state.reputation : 100);
     if (isNaN(repNum)) repNum = 100;
@@ -157,16 +145,8 @@ function updateUI() {
     
     if (typeof renderTermDeposits === 'function') renderTermDeposits();
     
-    // Update credit limit values in Bank Tab
-    if (typeof getCompanyValue === 'function') {
-        let compVal = getCompanyValue();
-        let maxLimit = compVal * 0.5;
-        let availLimit = Math.max(0, maxLimit - (state.debt || 0));
-        
-        if (document.getElementById('bank-company-value')) document.getElementById('bank-company-value').innerText = Math.floor(compVal).toLocaleString();
-        if (document.getElementById('bank-max-credit')) document.getElementById('bank-max-credit').innerText = Math.floor(maxLimit).toLocaleString();
-        if (document.getElementById('bank-avail-credit')) document.getElementById('bank-avail-credit').innerText = Math.floor(availLimit).toLocaleString();
-    }
+    // Dluh, limit a důvěra banky na kartě půjček
+    renderCreditBox();
     
     // Manage Jirstan Economic Pressure Alert Banner
     const prBanner = document.getElementById('jirstan-pressure-banner');

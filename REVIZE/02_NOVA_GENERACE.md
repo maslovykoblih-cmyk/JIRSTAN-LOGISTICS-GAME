@@ -28,6 +28,7 @@ Hotovo, když: každý slib má automatický test, který měří skutečnou hru
 - COO Vojtěch na úrovni 50 zlevní ruční opravy o 25 %, dřív o 80 %
 - reputace klesá jen za zpoždění, špinavý vůz, nedoručenou zakázku nebo nesplněnou smlouvu, ne každý den
 - spoření a vklady nesou vždy míň, než stojí kontokorent
+- úvěr s ručením je vždy levnější než kontokorent a poslední auto nikdo nevezme ([revize, kapitola 30](01_REVIZE_FUNKCI.md#30-půjčky-ve-v66))
 - vstup na burzu podle skutečné hodnoty firmy, dřív vždy 250 milionů
 - ceny komodit se vracejí k průměru a každé město má vlastní
 - aktivní hráč má po 30 dnech 3–5 vozů, pasivní nezkrachuje ani za 90 dní

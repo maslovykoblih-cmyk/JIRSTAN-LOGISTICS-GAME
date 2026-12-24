@@ -703,3 +703,37 @@ Opravená chyba, na kterou se při tom přišlo: ve Vozech se u auta bez řidič
 Soubory: `js/core.js` (barvy), `js/salon.js` a `salon.css` (výběr), `js/models3d.js` (nanesení na auto).
 
 Testy: `node tools/testy/salon.cjs` (70, z toho 15 na barvy).
+
+## 30. Půjčky ve `v66`
+
+Banka, kontokorent a lichvář mají jedno okno se třemi záložkami. Než si hráč půjčí, vidí denní splátku, kolik celkem vrátí a kolik z toho je úrok.
+
+**Co bylo špatně (změřeno ve hře):**
+
+| Chyba | Dřív | Teď |
+|---|---|---|
+| Úvěr s ručením byl dražší než kontokorent | 100 000 Kč na 10 dní stálo 5 000 Kč, kontokorent 2 750 Kč | úrok 0,45 až 0,35 % denně jen z toho, co zbývá, vždy pod kontokorentem (0,5 %) |
+| Velký úvěr na levné auto | 26 milionů na dodávku za 121 000 Kč | nejvýš tolik, za kolik by šlo auto prodat |
+| Jedna neprošlá splátka | za chybějících 42 000 Kč zmizelo auto za 2,3 milionu | dvakrát banka počká, auto prodá až potřetí po sobě |
+| Lichvář | za milion odvezl polovinu flotily (9 milionů), i když bylo na účtu 60 milionů | vezme si peníze z účtu a z úspor, teprve na zbytek auta, co nejméně a co nejlevnější |
+| Dluh u lichváře s jediným autem | dva miliony po pěti dnech zmizely i s dluhem | nesplacený zbytek přejde na kontokorent. Dokud je přes limit, lichvář znovu nepůjčí |
+| Splacení, když na celý dluh není | nestrhlo se nic | splatí se, kolik jde, od nejdražšího dluhu, a na jeden den provozu zůstane |
+| Limit | půjčené peníze ho zvedaly | počítá se z hodnoty firmy bez dluhů |
+
+**Co je nové:**
+
+| Co | Jak to funguje |
+|---|---|
+| Důvěra banky | Pět stupňů podle reputace a počtu včasných splátek. Lepší stupeň znamená nižší úrok a vyšší limit (35 až 70 % hodnoty firmy). Okno řekne, co k dalšímu chybí. Neprošlá splátka pět včasných smaže. |
+| Splácení na 10, 30 nebo 60 dní | Každý den stejná částka. Dřívější splacení ušetří úrok. |
+| Koupě na splátky | V autosalonu u nových aut. Hned se platí 40 % ceny, zbytek půjčí banka a auto za něj ručí. Za 60 dní splátku utáhne i tahač z toho, co v běžném provozu vydělá. |
+| Úspory | Když na splátku chybí peníze na účtu, vezme se zbytek ze spořicího účtu. |
+| Mínus na účtu | Dorovná ho kontokorent, dokud v něm je místo (pětina hodnoty firmy). Teprve potom běží dny do exekuce. |
+| Poslední auto | Banka ani lichvář ho nevezmou, a to ani poslední auto, které jezdí z domova. Banka zbytek dluhu rozloží na dalších 30 dní a reputace klesne o 10. |
+| Týdenní přehled | Úrok se počítá mezi náklady, splátka samotného dluhu ne. |
+
+**Uložené hry:** rozjeté úvěry a dluhy převzatých firem dobíhají za starých podmínek (bez dalšího úroku), jen se na ně už vztahuje odklad. Pozná se to podle toho, že úvěr nemá pole `rate`. Nová pole jsou `loans.good` (včasné splátky) a u úvěru `rate` a `missed`.
+
+Sazby jsou v `js/balance.js`. Soubory: `js/loans.js`, `loans.css`, tlačítko v `js/salon.js`, štítek u auta v `js/vozy.js`. Funkce pro půjčky se do `loans.js` přestěhovaly z `economy.js` a `simulation.js`.
+
+Testy: `node tools/testy/pujcky.cjs` (48). Dva testy exekuce v `opravy.cjs` počítají s odkladem a s kontokorentem, který mínus dorovná.

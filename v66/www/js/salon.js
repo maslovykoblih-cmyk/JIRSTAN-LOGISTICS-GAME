@@ -74,15 +74,15 @@ function getSalonPanel(c) {
     return `<small>${t.one}${c.used ? ', ojetá z bazaru' : ''}</small><h3>${txt(c.model)}</h3><p class="sa-text">${t.text}</p>
         ${getSalonColors(c, bought)}
         <div class="sa-buy">${bought ? '<p role="status"><b>Auto je tvoje a stojí v garáži.</b> Teď mu vyber řidiče.</p><button type="button" class="btn btn-green" data-sa="fleet">Vybrat řidiče</button><button type="button" class="sa-link" data-sa="more">Koupit další</button>'
-        : `${d.note ? `<p>${d.note}</p>` : ''}<button type="button" class="btn btn-green" data-sa="${d.act}" ${d.off ? 'disabled' : ''}>${d.label}</button>`}</div>
+        : `${d.note ? `<p>${d.note}</p>` : ''}<button type="button" class="btn btn-green" data-sa="${d.act}" ${d.off ? 'disabled' : ''}>${d.label}</button>${d.act === 'buy' && !c.used ? getCarLoanKey(d.price) : ''}`}</div>
         <dl>${row('Peníze za zakázku', load > 1 ? '+' + Math.round((load - 1) * 100) + '\u00A0%' : 'základní')}${row('Rychlost', '×\u00A0' + spd.toLocaleString('cs-CZ', { maximumFractionDigits: 2 }))}${row('Zboží ze skladu', getLoadPieces(c) + '\u00A0kusů')}${row('Spotřeba', FUEL_USE[c.type] + '\u00A0l/100\u00A0km')}${c.used ? row('Odhad stavu', `${est}\u00A0% (±\u00A0${c.used.deviation})`) : ''}${row('Garáž', d.garage)}</dl>
         <p class="sa-text">${bought ? '' : !mine ? `${t.no}, tohle by ${c.type === 'semi' || c.type === 'solo' ? 'bylo první' : 'byla první'}.` : same ? 'Stejný model už máš, umí to samé.' : `Proti tvému ${txt(mine.model)}: peníze <b>${salonDiff(load, getMachineLoad(mine))}</b>, rychlost <b>${salonDiff(spd, numOr(mine.spd, 1))}</b>.`}</p>
         ${c.type === 'semi' ? `<p class="sa-row"><label><input type="checkbox" data-sa="trailer" ${salon.trailer ? 'checked' : ''}> Ukázat s návěsem</label><button type="button" data-sa="trailers">${free ? `Volné návěsy: ${free}` : 'Koupit návěs'}</button></p>` : ''}`;
 }
 
-function buySalonCar() {
+function buySalonCar(loan) { // loan = na splátky
     const c = getSalonCar(), n = state.vehicles.length; if (!c) return;
-    if (c.used) buyUsedCar(c.used.id); else buyCar(c.i, salon.color);
+    if (c.used) buyUsedCar(c.used.id); else if (loan) buyCarOnLoan(c.i, salon.color); else buyCar(c.i, salon.color);
     if (state.vehicles.length === n) return renderSalon();
     if (c.used) { salon.color = ''; salon.key = 'new:' + CAR_DB.findIndex(x => x.model === c.model); salon.group = c.type; } // z bazaru zmizelo, dál se ukazuje jako stejný model z ceníku
     salon.bought = salon.key; renderSalon();
@@ -110,6 +110,7 @@ function buildSalon() {
         if (d.key) return chooseSalonCar(d.key);
         if (d.color !== undefined) { salon.color = d.color; return renderSalon(); }
         if (d.sa === 'buy') return buySalonCar();
+        if (d.sa === 'loan') { const c = getSalonCar(); return openCarLoan(c.i, salon.color); }
         if (d.sa === 'slot') { buyGarageSlot(); return renderSalon(); }
         if (d.sa === 'more') { salon.bought = ''; return renderSalon(); }
         if (d.sa === 'fleet' || d.sa === 'trailers') return openTab(d.sa);

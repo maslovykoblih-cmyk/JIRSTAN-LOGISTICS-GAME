@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="road.css">
 <link rel="stylesheet" href="week.css">
 <link rel="stylesheet" href="salon.css">
+<link rel="stylesheet" href="loans.css">
 <link rel="stylesheet" href="season.css">
 <link rel="stylesheet" href="menu.css">
 <link rel="stylesheet" href="sound.css">
@@ -781,26 +782,28 @@
         
         <!-- Debt -->
         <div class="card" style="padding:25px; border-top:4px solid var(--red)">
-          <h3 style="color:var(--red); margin-top:0">BANKOVNÍ DLUHY</h3>
+          <h3 style="color:var(--red); margin-top:0">PŮJČKY</h3>
           <div style="font-size:32px; font-weight:bold; margin-bottom:15px; font-family:'Rajdhani'"><span id="bank-debt">0</span> <span style="font-size:16px">Kč</span></div>
           
           <div style="margin-bottom:15px; font-size:11px; color:var(--text-muted); line-height:1.4; background:rgba(0,0,0,0.2); padding:8px; border-radius:4px; border:1px solid rgba(255,255,255,0.05)">
-            <div>Hodnota firmy: <b style="color:white"><span id="bank-company-value">0</span> Kč</b></div>
-            <div>Úvěrový limit (50%): <b style="color:white"><span id="bank-max-credit">0</span> Kč</b></div>
-            <div>Volná bonita: <b style="color:var(--green)"><span id="bank-avail-credit">0</span> Kč</b></div>
+            <div>Hodnota firmy bez dluhů: <b style="color:white"><span id="bank-company-value">0</span> Kč</b></div>
+            <div>Úvěrový limit (<span id="bank-credit-share">50</span> %): <b style="color:white"><span id="bank-max-credit">0</span> Kč</b></div>
+            <div>Ještě si můžeš půjčit: <b style="color:var(--green)"><span id="bank-avail-credit">0</span> Kč</b></div>
           </div>
 
+          <p class="lo-note"><b id="bank-trust"></b><br><span id="bank-due"></span></p>
           <div style="display:grid; grid-template-columns:1fr; gap:8px">
-            <button class="btn btn-orange btn-sm" onclick="openOverdraftModal()">💳 KONTOKORENT (Max 20%)</button>
-            <button class="btn btn-blue btn-sm" onclick="openDevLoanModal()">🏗️ ROZVOJOVÝ ÚVĚR (Ručení)</button>
-            <button class="btn btn-red btn-sm" onclick="openUsurerModal()">☠️ LICHVÁŘ (Temná ulička)</button>
+            <button class="btn btn-orange btn-sm" onclick="openDevLoanModal()">Úvěr na auto</button>
+            <button class="btn btn-blue btn-sm" onclick="openOverdraftModal()">Kontokorent</button>
+            <button class="btn btn-red btn-sm" onclick="openUsurerModal()">Lichvář</button>
           </div>
-          <div style="margin-top:15px; border-top:1px solid rgba(255,255,255,0.1); padding-top:15px;">
-            <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px">SPLÁTKA DLUHU:</div>
-            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px">
-                <button class="btn btn-green btn-sm" onclick="payLoan(1000000)">1M</button>
-                <button class="btn btn-green btn-sm" onclick="payLoan(10000000)">10M</button>
-                <button class="btn btn-teal btn-sm" onclick="payLoan('all')">VŠE</button>
+          <div id="bank-pay" hidden style="margin-top:15px; border-top:1px solid rgba(255,255,255,0.1); padding-top:15px;">
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px">Splatit dluh, nejdražší první</div>
+            <div class="lo-pay">
+                <button class="btn btn-dark btn-sm" onclick="payLoan(100000)">100 tis.</button>
+                <button class="btn btn-dark btn-sm" onclick="payLoan(1000000)">1 mil.</button>
+                <button class="btn btn-dark btn-sm" onclick="payLoan(10000000)">10 mil.</button>
+                <button class="btn btn-dark btn-sm" onclick="payLoan('all')">Vše</button>
             </div>
           </div>
         </div>
@@ -1005,6 +1008,7 @@
 <script src="js/map.js"></script>
 <script src="js/visualizers.js"></script>
 <script src="js/economy.js"></script>
+<script src="js/loans.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/road.js"></script>
 <script src="js/week.js"></script>
