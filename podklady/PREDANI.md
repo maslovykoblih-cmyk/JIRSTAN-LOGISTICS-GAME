@@ -102,7 +102,7 @@ Schváleno uživatelem 24. 12. 2026. Klikací maketa `sklad.html` (vše vložen�
 
 ## Garáž ve 3D
 
-Čeká na schválení uživatelem. Maketa `garaz.html`, náhled `garaz.jpg`, hala `modely/garaz3d.js` (`createGaraz3d`).
+Schváleno uživatelem 24. 12. 2026. Maketa `garaz.html`, náhled `garaz.jpg`, hala `modely/garaz3d.js` (`createGaraz3d`).
 
 - **Jedna budova zvenku i uvnitř.** Uživatel nechtěl, aby garáž působila „jako Hermionina kabelka“. Tvar haly je jen v `modely/garaz-hala3d.js` (`GARAZ`, `garazStavba`, `garazStrecha`, `garazSklo`) a kreslí ho základna i pohled dovnitř. Rozměry měnit jen tam.
 - **Základna:** `modely/garaz-zakladna.patch` proti větvi hry (commit 4962fe3) postaví halu nad řadou dvanácti dlouhých stání. Soubor `garaz-hala3d.js` patří do `v66/www/js/` a načítá se před `traffic3d.js`. Délka je podle `state.garageCapacity`, nejvýš 12. Auta nad 12 stojí v přední řadě na dvoře. Stará budova zůstává jako „Sklad návěsů“, klepnutí na ni zatím otevírá stejné okno jako dřív.
