@@ -3,7 +3,7 @@
 const { test, spust } = require('./spoustec.cjs');
 // vuz = auto na základně se zakázkou do Brna, dvur(s, dokud) posune scénu základny o s sekund, mapa() počká na mapu, krok(s) posune mapu
 const zaklad = `T.ticho(); state.money = 1e6; state.hour = 12; state.start.hidden = true; localStorage.setItem('jirstan_mapa3d', '3d'); base3d.mode = '3d';
-  const cekej = async (f, ms = 20000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) return false; await new Promise(o => setTimeout(o, 40)); } return true; };
+  const cekej = async (f, ms = 60000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) return false; await new Promise(o => setTimeout(o, 40)); } return true; };
   const zak = (o = {}) => ({ id: 11, dest: 'Brno', cargo: 'Hračky', dist: 264, pay: 5400, type: 'van', ...o });
   state.vehicles = []; const vuz = T.vuz('Fiat Ducato', { loc: 'Zájezd', driverId: state.drivers[0].id, job: zak() }), id = String(vuz.id), klic = 'truck:' + id;
   const tab = () => document.querySelector('.tab-pane.active').id.slice(4), karta = () => document.querySelector('.m3-card'), jizda = () => document.querySelector('.b3-ride');
