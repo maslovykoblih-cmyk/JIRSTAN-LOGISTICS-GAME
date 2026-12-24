@@ -106,9 +106,27 @@ Předek končí na z 7,36 (mez je 7,35, dosud přesahovaly podobně), jízdy se 
 
 ## 3D dodávky a menší náklaďáky (`modely/dodavky3d.js`, náhledy `dodavky-nahled.jpg`, `dodavky-ze-stran.jpg`, `dodavky-ve-hre.jpg`, `dodavky-autosalon.jpg`)
 
-Hotový modul pro pět dodávek a šest sólo vozů z `CAR_DB`. Vzhled čeká na schválení uživatelem. Hosté na vrátnici se nemění.
+Hotový modul pro pět dodávek a šest sólo vozů z `CAR_DB`. Schváleno uživatelem 24. 12. 2026. Hosté na vrátnici se nemění.
 
 1. Zkopírovat do `v66/www/js/dodavky3d.js` a načíst až po `tahace3d.js` (bere z něj `TRUCK_KIT`). Pořadí: models3d, navesy3d, tahace3d, dodavky3d. Jiný zásah do kódu není potřeba, firemní nápisy sedí na původních místech.
 2. Spustit `tools/pwa/sestav.cjs`.
 
 Rozměry drží meze z `getBaseRig` (sólo přesahuje předkem nejvýš o centimetr), jízdy se nemění. Jeden vůz má 6 600 až 9 500 trojúhelníků. Střechy dodávek jsou nižší než v `TRUCK_LOOKS` a Sprinter má světlejší černou, obojí je v tabulce `MORE` v modulu. Vyzkoušeno spolu s návěsy a tahači v kopii hry nad 490789c: opravy 40/40, propojeni 68/68, brana 30/30, ucinky 108/108, mapa3d 36/36, pwa 28/28, salon 55/55. Sada vez3d 48/48. Po úplně poslední úpravě (podběhy) znovu běžela jen skupina 4 v sadě salon. Na skutečném telefonu nezkoušeno: po zapojení ohlídat plynulost s velkým vozovým parkem.
+
+Tahače i dodávky respektují barvu vybranou v autosalonu (`v.color`, od d5d4539). Ověřeno pro všech 23 vozů a 9 barev, takže je potřeba vzít aktuální verze `tahace3d.js` a `dodavky3d.js`.
+
+## 3D lodě a letadla (`modely/lode3d.js`, náhledy `lode-nahled.jpg`, `letadla-nahled.jpg`, `lode-letadla-ve-hre.jpg`)
+
+Čtyři lodě ze `SHIP_DB` a čtyři letadla z `PLANE_DB`. Vzhled čeká na schválení uživatelem.
+
+1. Zkopírovat do `v66/www/js/lode3d.js` a načíst až po `dodavky3d.js` (bere `TRUCK_KIT` z `tahace3d.js`).
+2. Použít `modely/zapojeni-modelu.patch` (`git apply`, připravený nad 210c561). **Zapojuje všechny modely najednou**: načtení čtyř souborů v `index.html`, nápisy na návěsech (`traffic3d.js`, `salon3d.js`), jméno modelu lodi a letadla pro základnu a mapu (`fleet3d.js`, `table3d.js`) a klikací plochu vedlejších aut v autosalonu (`salon3d.js`, jinak se dá klepnout do mezery za kabinou a nic se nestane). Ručně se pak už nic nepřidává, jen se zkopírují čtyři soubory `*3d.js` do `v66/www/js/`.
+3. Spustit `tools/pwa/sestav.cjs`.
+
+**Změna chování:** jeřáb překládá kontejnery jen na kontejnerové lodi (`shipHasCans`). Trajekt, tanker a jachta mají na palubě vlastní vybavení. Když u mola kontejnerová loď není, jeřáb stojí.
+
+**Změny v testech (jsou v patchi):** dva testy jeřábu v `zivot.cjs` teď používají kontejnerovou loď. Původní zadání mělo u mola trajekt, na který se kontejnery už nedávají, a druhý z nich by čekal donekonečna. Test barvy v `salon.cjs` hlídá, že je značka čitelná (rozdíl jasu písma a pole). Dřív hlídal, že se u světlé a tmavé barvy změní pozadí, jenže nové masky mají pole vždy tmavé.
+
+Rozměry: lodě drží délku a šířku původní lodi (trajekt a jachta mají plošinu na zádi o metr dál), letadla špičku nosu 7,6 kvůli tahači. Rozpětí je nejvýš 14,8 (dřív 13), na stání po 12 metrech s měřítkem 0,78 se vejdou. Jeden model má 3 200 až 7 800 trojúhelníků. V noci svítí okna a u Leviathana i linka u hladiny. Na mapě mají všechny lodě a letadla svůj vlastní tvar.
+
+Vyzkoušeno se všemi modely v kopii hry nad 210c561: zivot 42/42, salon 70/70, vez3d 48/48, ucinky 108/108, propojeni 68/68, mapa3d 36/36, opravy 40/40, obdobi 38/38, brana 30/30, pwa 28/28 (zivot a salon po skupinách). Samostatně ověřen jeřáb, odplutí, návrat i vyhlídkový let. Na skutečném telefonu nezkoušeno.

@@ -284,7 +284,7 @@
 
     const stock = BASE_BUILD.truck;
     BASE_BUILD.truck = function (k, v, part = 'cab') {
-        const look = v.type === 'semi' && part === 'cab' && !v.paint && getTruckLook(v.model);
+        const look = v.type === 'semi' && part === 'cab' && !v.paint && getTruckLook(v.model, v.color);
         if (!look) return stock.call(this, k, v, part);
         const s = { ...look, ...extra(v.model) };
         s.shape === 'bonnet' ? bonnet(k, s) : s.shape === 'aero' ? aero(k, s) : s.shape === 'heavy' ? heavy(k, s) : euro(k, s);
@@ -293,9 +293,9 @@
     // Jméno značky sedí na nové masce. Vrací stejný tvar jako getTruckPlate v models3d.js, volající se nemění.
     const stockPlate = window.getTruckPlate;
     window.getTruckPlate = function (v) {
-        const p = stockPlate(v), s = p && v.type === 'semi' && { ...getTruckLook(v.model), ...extra(v.model) };
+        const p = stockPlate(v), s = p && v.type === 'semi' && { ...getTruckLook(v.model, v.color), ...extra(v.model) };
         if (!s) return p;
-        if (s.shape === 'bonnet') return { ...p, w: 0.56, h: 0.13, y: 2.11, z: 7.24, bg: '#7d0d15', fg: '#f4f6fa' };
+        if (s.shape === 'bonnet') return { ...p, w: 0.56, h: 0.13, y: 2.11, z: 7.24, bg: v.color ? '#0f1218' : '#7d0d15', fg: '#f4f6fa' };
         if (s.shape === 'aero') return null; // Tesla má čisté čelo
         if (s.shape === 'heavy') return { ...p, w: 0.76, h: 0.24, y: 0.73, z: 7.25, bg: '#f1f3f7', fg: '#b8241c' };
         const a = PLATE[s.face]; if (!a) return null;

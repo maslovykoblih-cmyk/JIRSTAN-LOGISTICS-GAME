@@ -1,0 +1,145 @@
+diff --git a/tools/testy/salon.cjs b/tools/testy/salon.cjs
+index 355e45e..99fe590 100644
+--- a/tools/testy/salon.cjs
++++ b/tools/testy/salon.cjs
+@@ -91,7 +91,7 @@ bez('7 Barvy', 'na fotce je napsané, že auto přijede ve vybrané barvě', bar
+ bez('7 Barvy', 'barva vydrží uložení a načtení hry', barvy + `barva('orange'); tl('Koupit za').click(); const id = posledni().id; saveGame(); state.vehicles = []; loadGame(); const v = state.vehicles.find(x => String(x.id) === String(id)); return v && v.color === 'orange' && getTruckLook(v.model, v.color).c === hexy('orange');`);
+ bez('7 Barvy', 'neznámá barva z cizí zálohy nic nerozbije', barvy + `state.garageCapacity = 50; const ch = []; for (const c of ['constructor', '<b>', 5, null, {}, '']) { const v = T.vuz('Volvo FH 460', { color: c }); if (getTruckLook(v.model, v.color) !== TRUCK_LOOKS['Volvo FH 460'] || getCarColorTag(v) !== '') ch.push(String(c)); buyCar(0, c); if ('color' in posledni()) ch.push('nákup ' + c); } renderFleet(); return !ch.length || ch;`);
+ bez('7 Barvy', 've Vozech je u auta napsaná barva, u továrního nic', barvy + `state.vehicles = []; T.vuz('Fiat Ducato', { color: 'red' }); T.vuz('Fiat Ducato'); openTab('fleet'); renderFleet(); const k = [...document.querySelectorAll('#fleet-grid .card')].map(x => /Červená/.test(x.innerText)), h = document.querySelector('.vz-pod').innerText, p = document.querySelectorAll('.vz-pas .lak').length; return k.join() === 'true,false' && /Červená/.test(h) && p === 1 || [k, h, p];`);
+-ve3d('7 Barvy', 'každý model se opravdu přebarví, i značka na masce zůstane čitelná', barvy + `const ch = []; for (let i = 0; i < CAR_DB.length; i++) { salon.color = ''; chooseSalonCar('new:' + i); const x = CAR_COLORS.find(q => !jeTam(v.car.g, q.c)); barva(x.id); if (!jeTam(v.car.g, x.c)) ch.push(CAR_DB[i].model); if (jeTam(v.car.g, getTruckLook(CAR_DB[i].model).c) && !jeTam(v.car.g, x.c)) ch.push('zbytek ' + CAR_DB[i].model); } const p = c => getTruckPlate({ type: 'semi', model: 'Volvo FH 460', color: c }); if (p('white').bg === p('black').bg) ch.push('značka'); return !ch.length || ch;`);
++ve3d('7 Barvy', 'každý model se opravdu přebarví, i značka na masce zůstane čitelná', barvy + `const ch = []; for (let i = 0; i < CAR_DB.length; i++) { salon.color = ''; chooseSalonCar('new:' + i); const x = CAR_COLORS.find(q => !jeTam(v.car.g, q.c)); barva(x.id); if (!jeTam(v.car.g, x.c)) ch.push(CAR_DB[i].model); if (jeTam(v.car.g, getTruckLook(CAR_DB[i].model).c) && !jeTam(v.car.g, x.c)) ch.push('zbytek ' + CAR_DB[i].model); } const p = c => getTruckPlate({ type: 'semi', model: 'Volvo FH 460', color: c }); const jas = h => parseInt(h.slice(1, 3), 16) + parseInt(h.slice(3, 5), 16) + parseInt(h.slice(5, 7), 16); if (['white', 'black'].some(c => Math.abs(jas(p(c).bg) - jas(p(c).fg)) < 300)) ch.push('značka'); return !ch.length || ch;`);
+ ve3d('7 Barvy', 'při změně barvy auto stojí na místě a hráč zůstane v kabině', barvy + `krok(3); v.goal.a = 1; krok(3); const a = v.look.a, d = v.look.dist, stare = v.car.g; barva('red'); v.draw(0.1); const z = v.car.g.position.z === -v.car.mid, d2 = v.look.dist; v.sit(true); barva('blue'); v.draw(0.1); return v.car.g !== stare && z && v.inCab && Math.abs(v.look.a - a) < 0.1 && Math.abs(d2 - d) < 0.01 || [z, v.inCab, v.look.a - a, d2 - d];`);
+ ve3d('7 Barvy', 'zkoušení všech barev na všech autech neplní paměť', barvy + `v.gl.render = kresli; krok(); const zac = v.gl.info.memory.geometries; let max = 0; for (let i = 0; i < CAR_DB.length; i++) { chooseSalonCar('new:' + i); for (const x of CAR_COLORS.slice(i % 3, i % 3 + 2)) { barva(x.id); v.draw(0.1); } max = Math.max(max, v.gl.info.memory.geometries); } return max < zac + 170 || [zac, max];`);
+ ve3d('7 Barvy', 'na základně, na mapě i v domech má auto svou barvu', barvy + `v.stop(); state.vehicles = []; const a = T.vuz('Volvo FH 460', { loc: 'Zájezd', color: 'purple' }), b = T.vuz('Volvo FH 460', { loc: 'Zájezd' }), ch = []; const cekej = async f => { for (let i = 0; i < 300 && !f(); i++) await new Promise(o => setTimeout(o, 50)); return f(); };
+diff --git a/tools/testy/zivot.cjs b/tools/testy/zivot.cjs
+index 47c64e8..5d407c1 100644
+--- a/tools/testy/zivot.cjs
++++ b/tools/testy/zivot.cjs
+@@ -43,8 +43,8 @@ vm(s, 'plavba nikde nenarazí do mola, skály ani jiné lodě', `${v3d} const sp
+ vm(s, 'letadlo při pojíždění nezavadí o jiné letadlo, budovu ani tahač', `${v3d} const spatne = [], stroj = p => { const f = m => ({ x: p.x + Math.sin(p.a) * m, z: p.z + Math.cos(p.a) * m, a: p.a }); return [{ ...f(-0.3), l: 6.6, w: 0.95 }, { ...f(0.25), l: 0.9, w: 5.1 }] }, budovy = [['věž', -4, -12, 7.4, 7.4], ['serverovna', 12.5, -34, 5, 3.5], ['řídicí věž', -31.5, -30, 1.4, 1.4], ['relax', -20.5, -17, 5.5, 6], ['strom', 12, -41, 0.5, 0.5]];
+   AIR_STANDS.forEach((b, i) => { for (const [n, r] of [['ven', L3.plan.planPlaneLeave(b, 0)], ['domů', L3.plan.planPlaneCome(b)], ['výlet', L3.plan.planPlaneTour(b, 0)]]) for (let t = 0; t <= r.total; t += 0.15) { const p = r.at(t); if (p.y > 9) { if (p.y < 40 && Math.hypot(p.x + 4, p.z + 12) < 16) spatne.push([i, n, 'nízko u věže']); continue } stroj(p).forEach(B => { AIR_STANDS.forEach((q, j) => { if (j !== i && stroj({ ...q, a: 0 }).some(C => doBaseBoxesTouch(B, C))) spatne.push([i, n, 'letadlo ' + j, t.toFixed(1)]) }); budovy.forEach(([jm, x, z, w, l]) => { if (doBaseBoxesTouch(B, { x, z, a: 0, l, w })) spatne.push([i, n, jm, t.toFixed(1)]) }) }) } }); return spatne.length ? [spatne.length, ...spatne.slice(0, 8)] : true`);
+ vm(s, 'pohyb je plynulý: nic neskočí ani se neotočí naráz', `${v3d} const spatne = [], P = L3.plan, hlidej = (n, r, nej) => { let q = r.at(0); for (let t = 0.05; t <= r.total; t += 0.05) { const o = r.at(t); if (![o.x, o.y, o.z, o.a, o.p, o.r].every(Number.isFinite)) return spatne.push([n, 'NaN']); if (Math.hypot(o.x - q.x, o.y - q.y, o.z - q.z) > nej * 0.05 || Math.abs(baseWrap(o.a - q.a)) > 0.09 || Math.abs(o.p - q.p) > 0.06 || Math.abs(o.r - q.r) > 0.06) return spatne.push([n, t.toFixed(1), o, q]); q = o } }; PORT_BERTHS.forEach((b, i) => { hlidej('loď ven ' + i, P.planShipLeave(b), 8); hlidej('loď domů ' + i, P.planShipCome(b), 8) }); AIR_STANDS.forEach((b, i) => { hlidej('ven ' + i, P.planPlaneLeave(b, 5), 32); hlidej('domů ' + i, P.planPlaneCome(b), 32); hlidej('výlet ' + i, P.planPlaneTour(b, 5), 32) }); return spatne.length ? spatne.slice(0, 4) : true`);
+-vm(s, 'jeřáb kontejnery neztrácí a žádné dva nejsou na jednom místě', `${vse} ${v3d} const pocet = () => L3.ships.reduce((a, x) => a + x.cans.length, 0) + L3.quay[0].length + L3.quay[1].length + (L3.crane.can === undefined ? 0 : 1), n = pocet(), volno = L3.freeCans(), spatne = [], kusy = new Set(); L3.tour(1e9); let kroku = 0; jed(600, 0.1, () => { if (++kroku % 10) return; if (pocet() !== n || L3.freeCans() !== volno) spatne.push(['počet', pocet(), n]); const vsechny = [...L3.ships.flatMap(x => x.cans), ...L3.quay.flat(), ...(L3.crane.can === undefined ? [] : [L3.crane.can])]; if (new Set(vsechny).size < vsechny.length) spatne.push('dvakrát'); if (L3.crane.job) kusy.add(L3.crane.job.berth + (L3.crane.job.out ? ' ven' : ' dovnitř')) }); return spatne.length ? spatne.slice(0, 3) : kusy.size === 4 || [...kusy]`);
+-vm(s, 'loď neodpluje, dokud na ní jeřáb pracuje, a kontejnery veze s sebou', `${vse} flotila(1, 0); ${v3d} jed(30, 0.1, () => {}); while (!L3.crane.job) jed(0.1, 0.1); const x = L3.ships[0]; state.ships[0].job = { id: 1, dest: 'X', pay: 1, dist: 1 }; let kolize = false; jed(60, 0.1, () => { if (x.state === 'out' && L3.crane.job && L3.crane.job.ship === x) kolize = true }); if (kolize) return 'odplula pod jeřábem'; jed(20, 0.1); return L3.ships.length === 0 && L3.freeCans() + L3.quay.flat().length === 60 || [L3.ships.length, L3.freeCans()]`);
++vm(s, 'jeřáb kontejnery neztrácí a žádné dva nejsou na jednom místě', `${vse} state.ships.forEach(x => { x.model = SHIP_DB[1].model; }); ${v3d} const pocet = () => L3.ships.reduce((a, x) => a + x.cans.length, 0) + L3.quay[0].length + L3.quay[1].length + (L3.crane.can === undefined ? 0 : 1), n = pocet(), volno = L3.freeCans(), spatne = [], kusy = new Set(); L3.tour(1e9); let kroku = 0; jed(600, 0.1, () => { if (++kroku % 10) return; if (pocet() !== n || L3.freeCans() !== volno) spatne.push(['počet', pocet(), n]); const vsechny = [...L3.ships.flatMap(x => x.cans), ...L3.quay.flat(), ...(L3.crane.can === undefined ? [] : [L3.crane.can])]; if (new Set(vsechny).size < vsechny.length) spatne.push('dvakrát'); if (L3.crane.job) kusy.add(L3.crane.job.berth + (L3.crane.job.out ? ' ven' : ' dovnitř')) }); return spatne.length ? spatne.slice(0, 3) : kusy.size === 4 || [...kusy]`);
++vm(s, 'loď neodpluje, dokud na ní jeřáb pracuje, a kontejnery veze s sebou', `${vse} flotila(1, 0); state.ships.forEach(x => { x.model = SHIP_DB[1].model; }); ${v3d} jed(30, 0.1, () => {}); while (!L3.crane.job) jed(0.1, 0.1); const x = L3.ships[0]; state.ships[0].job = { id: 1, dest: 'X', pay: 1, dist: 1 }; let kolize = false; jed(60, 0.1, () => { if (x.state === 'out' && L3.crane.job && L3.crane.job.ship === x) kolize = true }); if (kolize) return 'odplula pod jeřábem'; jed(20, 0.1); return L3.ships.length === 0 && L3.freeCans() + L3.quay.flat().length === 60 || [L3.ships.length, L3.freeCans()]`);
+ vm(s, 'pro lodě nad tři je místo, až jiná odpluje, a prodaná loď zmizí', `${vse} flotila(5, 5); ${v3d} if (L3.ships.map(x => x.id).join() !== '900,901,902' || L3.planes.length !== 3) return L3.ships.map(x => x.id); state.ships[0].job = { id: 1, dest: 'X', pay: 1, dist: 1 }; state.planes.splice(1, 1); jed(150, 0.1); const a = L3.ships.map(x => x.id).sort().join(), b = L3.planes.map(x => x.id).sort().join(); return a === '901,902,903' && b === '950,952,953' || [a, b]`);
+ vm(s, 'po návratu na záložku stojí všechno hned na místě', `${vse} ${v3d} state.ships[0].job = { id: 1, dest: 'X', pay: 1, dist: 1 }; jed(12, 0.1); L3.apply(getBaseModel(), { jump: true, calm: false }); if (L3.sea || L3.ships.length !== 2) return 'loď'; state.ships[0].job = null; L3.apply(getBaseModel(), { jump: true, calm: false }); return L3.ships.length === 3 && L3.ships.every(x => x.state === 'dock') && !L3.sea && !L3.air`);
+ vm(s, 'loď zahouká klepnutím i tlačítkem', `${vse} ${v3d} v.openHouse('port_hub'); jed(3); v.openPick('ship:901'); if (!/Túúú/.test(rekl()) || !rekl().includes(SHIP_DB[1].model)) return rekl(); jed(5); if (!document.querySelector('.b3-say').hidden) return 'bublina nezmizela'; tl('hi').click(); return /Túúú/.test(rekl())`);
+diff --git a/v66/www/index.html b/v66/www/index.html
+index f4a6c59..9fc43b1 100644
+--- a/v66/www/index.html
++++ b/v66/www/index.html
+@@ -1030,6 +1030,10 @@
+ <script src="js/houses3d.js"></script>
+ <script src="js/base3d.js"></script>
+ <script src="js/models3d.js"></script>
++<script src="js/navesy3d.js"></script>
++<script src="js/tahace3d.js"></script>
++<script src="js/dodavky3d.js"></script>
++<script src="js/lode3d.js"></script>
+ <script src="js/table3d.js"></script>
+ <script src="js/map3d.js"></script>
+ <script src="js/salon.js"></script>
+diff --git a/v66/www/js/fleet3d.js b/v66/www/js/fleet3d.js
+index a423102..a83cf6a 100644
+--- a/v66/www/js/fleet3d.js
++++ b/v66/www/js/fleet3d.js
+@@ -104,7 +104,7 @@ function createFleet3d(X) {
+     function placeCrane() { gantry.position.set(PORT_CRANE.x, 0, crane.z); trolley.position.x = crane.x; const top = crane.y + 1.7; grab.position.y = top; rope.position.y = (top + 11) / 2; rope.scale.y = 11 - top; if (crane.can !== undefined) putCan(crane.can, PORT_CRANE.x + crane.x, crane.y, crane.z); }
+     const near = (v, to, max, dt) => { const d = to - v, s = Math.min(max, Math.abs(d) * 2.2 + 0.12) * dt; return Math.abs(d) <= s ? to : v + Math.sign(d) * s; };
+     function nextLoad() {
+-        const berth = [crane.side, 1 - crane.side].find(b => ships.some(s => s.berth === b && s.state === 'dock' && !s.leave)); if (berth === undefined) return null;
++        const berth = [crane.side, 1 - crane.side].find(b => ships.some(s => s.box && s.berth === b && s.state === 'dock' && !s.leave)); if (berth === undefined) return null;
+         const s = ships.find(q => q.berth === berth && q.state === 'dock' && !q.leave), q = quay[berth];
+         if (q.length >= 6 || s.cans.length <= 3) crane.out = false; if (!q.length || s.cans.length >= 11) crane.out = true; if ((crane.out ? s.cans.length : q.length) < 1) return null;
+         if (++crane.count > 5) { crane.count = 0; crane.side = 1 - berth; }
+@@ -120,8 +120,8 @@ function createFleet3d(X) {
+     }
+ 
+     // --- Lodě ---
+-    const ships = [], planes = [], hulls = [], wings = [];
+-    const hull = i => hulls[i] || (hulls[i] = (() => { const k = new BaseKit(T); BASE_BUILD.ship(k, i, true); return k.geometry(); })()), wing = i => wings[i] || (wings[i] = (() => { const k = new BaseKit(T); BASE_BUILD.plane(k, i); return k.geometry(); })());
++    const ships = [], planes = [], hulls = {}, wings = {};
++    const hull = (i, n) => hulls[i + '|' + n] || (hulls[i + '|' + n] = (() => { const k = new BaseKit(T); BASE_BUILD.ship(k, i, true, n); return k.geometry(); })()), wing = (i, n) => wings[i + '|' + n] || (wings[i + '|' + n] = (() => { const k = new BaseKit(T); BASE_BUILD.plane(k, i, n); return k.geometry(); })());
+     const body = (geo, m) => { const g = new T.Group(); for (const k in geo) { const o = new T.Mesh(geo[k], m[k]); o.castShadow = k === 'solid'; o.receiveShadow = k === 'solid'; o.userData.shared = true; g.add(o); } return g; };
+     const foamMat = new T.MeshBasicMaterial({ color: '#dff2ff', transparent: true, opacity: 0.5, depthWrite: false, clippingPlanes: edge }), foamGeo = new T.PlaneGeometry(0.7, 7).rotateX(-Math.PI / 2);
+     const addPick = (o, id, size) => { o.pick = new T.Mesh(pickGeo, pickMat); o.pick.scale.set(...size); o.pick.userData = { id }; picks.add(o.pick); };
+@@ -129,8 +129,8 @@ function createFleet3d(X) {
+     let clock = 0, sea = null, air = null, still = false, seaRest = 0, airRest = 0, wantS = [], wantP = [], nextTour = 90, star = null, puffs = [];
+ 
+     function newShip(v, berth) {
+-        const h = baseHash(v.id), s = { id: v.id, n: v.n, berth, state: 'dock', cans: [], at: { x: PORT_BERTHS[berth].x, y: 0.18, z: PORT_BERTHS[berth].z, a: Math.PI }, g: body(hull(h % 3), wet) };
+-        for (let i = 0; i < 5 + h % 5; i++) s.cans.push(newCan()); s.foam = [-1, 1].map(q => { const m = new T.Mesh(foamGeo, foamMat); m.userData.shared = true; m.position.set(q * 2.4, -0.06, -10.5); m.rotation.y = q * -0.2; m.visible = false; m.renderOrder = 2; s.g.add(m); return m; });
++        const h = baseHash(v.id), s = { id: v.id, n: v.n, berth, state: 'dock', cans: [], at: { x: PORT_BERTHS[berth].x, y: 0.18, z: PORT_BERTHS[berth].z, a: Math.PI }, box: shipHasCans(v.n), g: body(hull(h % 3, v.n), wet) };
++        if (s.box) for (let i = 0; i < 5 + h % 5; i++) s.cans.push(newCan()); s.foam = [-1, 1].map(q => { const m = new T.Mesh(foamGeo, foamMat); m.userData.shared = true; m.position.set(q * 2.4, -0.06, -10.5); m.rotation.y = q * -0.2; m.visible = false; m.renderOrder = 2; s.g.add(m); return m; });
+         addPick(s, 'ship:' + s.id, [5.4, 6.5, 23]); box.add(s.g); ships.push(s); if (berth < 2 && !quay[berth].length) for (let i = 0; i < 3; i++) { const c = newCan(); quay[berth].push(c); putCan(c, ...quaySpot(berth, i)); }
+         placeShip(s); return s;
+     }
+@@ -157,7 +157,7 @@ function createFleet3d(X) {
+         return [push, r];
+     }
+     function newPlane(v, stand) {
+-        const p = { id: v.id, n: v.n, stand, state: 'dock', at: { ...AIR_STANDS[stand], y: 0, a: 0, p: 0, r: 0 }, g: body(wing(baseHash(v.id) % 3), mats) }; p.g.scale.setScalar(AIR.scale); p.g.rotation.order = 'YXZ'; addPick(p, 'plane:' + p.id, [10, 4, 12]); box.add(p.g); planes.push(p); placePlane(p); return p;
++        const p = { id: v.id, n: v.n, stand, state: 'dock', at: { ...AIR_STANDS[stand], y: 0, a: 0, p: 0, r: 0 }, g: body(wing(baseHash(v.id) % 3, v.n), mats) }; p.g.scale.setScalar(AIR.scale); p.g.rotation.order = 'YXZ'; addPick(p, 'plane:' + p.id, [10, 4, 12]); box.add(p.g); planes.push(p); placePlane(p); return p;
+     }
+     // Letadlo nikdy neproletí těsně před očima, radši se na chvíli schová
+     function placePlane(p) { const q = p.at, by = p === star ? 99 : X.cam.position.distanceTo(U.set(q.x, q.y, q.z)), far = Math.max(0, Math.min(1, Math.min((q.x + 330) / 60, (350 - q.x) / 70, (by - 20) / 25))); p.g.position.set(q.x, q.y, q.z); p.g.rotation.set(-q.p, q.a, q.r); p.g.scale.setScalar(AIR.scale * Math.max(0.001, far)); p.g.visible = far > 0.01; p.pick.position.set(q.x, q.y + 2, q.z); p.pick.rotation.y = q.a; p.pick.updateMatrixWorld(); }
+diff --git a/v66/www/js/salon3d.js b/v66/www/js/salon3d.js
+index 3caa939..a585285 100644
+--- a/v66/www/js/salon3d.js
++++ b/v66/www/js/salon3d.js
+@@ -95,7 +95,7 @@ function createSalon3d(T, host) {
+     function sideSigns(g, text, w, h, x, y, z) { for (const s of [-1, 1]) { const m = sign(text, w, h, BASE_PAL.navy, '#ffc21a'); m.position.set(s * x, y, z); m.rotation.y = s * Math.PI / 2; g.add(m); } }
+     function build(v, mats, own) {
+         const g = meshes(geoOf(v, 'cab'), mats), p = getTruckPlate(v);
+-        if (v.trailer) { g.add(meshes(geoOf(v, 'trailer'), mats)); sideSigns(g, 'JIRSTAN LOGISTICS', 8.4, 0.95, 1.29, 1.84, -2.2); }
++        if (v.trailer) { g.add(meshes(geoOf(v, 'trailer'), mats)); const ts = getTrailerSign(v.trailer); if (ts) sideSigns(g, ts.text, ts.w, ts.h, ts.x, ts.y, ts.z); }
+         if (own && v.type === 'solo') sideSigns(g, 'JIRSTAN LOGISTICS', 4.8, 0.72, 1.29, 2.7, -1.4);
+         if (own && v.type === 'van') sideSigns(g, 'JIRSTAN', 2.2, 0.5, 1.04, 1.82, -0.9);
+         if (p) { const m = sign(p.text, p.w, p.h, p.bg, p.fg); m.position.set(0, p.y, p.z); g.add(m); }
+@@ -110,6 +110,7 @@ function createSalon3d(T, host) {
+     }
+     const beamMat = new T.MeshBasicMaterial({ map: glow, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending }), haloMat = new T.SpriteMaterial({ map: glow, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
+     const sides = [new T.Group(), new T.Group()]; sides.forEach(g => scene.add(g));
++    const hitGeo = new T.BoxGeometry(1, 1, 1), hitMat = new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }); // na vedlejší auto se dá klepnout kamkoli, i do mezery za kabinou
+     // Sedadlo řidiče [x, y, z]: půl metru za čelním sklem, u kapoty je vidět i kapota
+     function getEye(v, rig) {
+         const s = getTruckLook(v.model) || { roof: 3 };
+@@ -136,7 +137,7 @@ function createSalon3d(T, host) {
+         const r = car.R + 1.6; seller.position.set(r * 0.84, 0, -r * 0.54); seller.rotation.y = -0.4;
+         // Vedle stojí předchozí a další auto ze stejného výběru
+         const list = getSalonList(salon.group), i = list.findIndex(x => x.key === c.key);
+-        if (!phone && !v.trailer && list.length > 2) sides.forEach((s, n) => { const x = list[(i + (n ? 1 : -1) + list.length) % list.length], w = { ...asCar(x), trailer: '' }, q = getBaseRig(w), m = build(w, others); m.position.z = -(q.front + q.rear) / 2; s.add(m); s.position.set(n ? 10 : -10, 0, -10.5); s.rotation.y = n ? -0.75 : 0.75; });
++        if (!phone && !v.trailer && list.length > 2) sides.forEach((s, n) => { const x = list[(i + (n ? 1 : -1) + list.length) % list.length], w = { ...asCar(x), trailer: '' }, q = getBaseRig(w), m = build(w, others); hit = new T.Mesh(hitGeo, hitMat); hit.scale.set(2.6, 3.6, q.front - q.rear); hit.position.set(0, 1.8, (q.front + q.rear) / 2); m.add(hit); m.position.z = -(q.front + q.rear) / 2; s.add(m); s.position.set(n ? 10 : -10, 0, -10.5); s.rotation.y = n ? -0.75 : 0.75; });
+         tidy(); fit(); if (fresh) { roll = calm || !look.dist ? 0 : 1; goal.zoom = 1; } if (!look.dist) look.dist = car.dist;
+         if (inCab) sit(true); // stejné auto s návěsem nebo bez něj: hráč zůstává sedět
+     }
+diff --git a/v66/www/js/table3d.js b/v66/www/js/table3d.js
+index ef350a9..7830c4d 100644
+--- a/v66/www/js/table3d.js
++++ b/v66/www/js/table3d.js
+@@ -207,8 +207,8 @@ const buildMapTable = (() => {
+         // --- Vozy ---
+         const forms = {}, UNIT = { van: 0.3, solo: 0.25, semi: 0.18, ship: 0.19, plane: 0.24 };
+         function form(v) { // v = { kind, type, model, color, trailer, id }
+-            const key = v.kind === 'truck' ? [v.type, v.model, v.trailer, v.color].join('|') : v.kind + baseHash(v.id) % 3;
+-            if (!forms[key]) { const k = new BaseKit(T); if (v.kind === 'ship') BASE_BUILD.ship(k, baseHash(v.id) % 3); else if (v.kind === 'plane') BASE_BUILD.plane(k, baseHash(v.id) % 3); else { BASE_BUILD.truck(k, v, 'cab'); if (v.trailer) BASE_BUILD.truck(k, v, 'trailer'); } forms[key] = merge(T, k.parts); }
++            const key = v.kind === 'truck' ? [v.type, v.model, v.trailer, v.color].join('|') : [v.kind, baseHash(v.id) % 3, v.model].join('|');
++            if (!forms[key]) { const k = new BaseKit(T); if (v.kind === 'ship') BASE_BUILD.ship(k, baseHash(v.id) % 3, false, v.model); else if (v.kind === 'plane') BASE_BUILD.plane(k, baseHash(v.id) % 3, v.model); else { BASE_BUILD.truck(k, v, 'cab'); if (v.trailer) BASE_BUILD.truck(k, v, 'trailer'); } forms[key] = merge(T, k.parts); }
+             return forms[key];
+         }
+         function addCar(v) {
+diff --git a/v66/www/js/traffic3d.js b/v66/www/js/traffic3d.js
+index d0c040b..0aa544c 100644
+--- a/v66/www/js/traffic3d.js
++++ b/v66/www/js/traffic3d.js
+@@ -223,7 +223,7 @@ function createTraffic3d(X) {
+         c.rig = geo.rig; c.g = group(geo.cab); c.tail = null; c.beam = null;
+         if (geo.tail) { c.tail = group(geo.tail); c.tail.position.z = geo.rig.ref; c.g.add(c.tail); }
+         if (!c.guest) { // firemní nápis na bocích
+-            if (c.tail && !/CISTERNA|SKLOPKA|PODVAL|NADROZM|AUTOP|KLANIC|DŘEVO/.test(c.v.trailer.toUpperCase())) c.tail.add(X.sideSign('JIRSTAN LOGISTICS', 8.4, 0.95, 1.29, 1.84, -2.2 - c.rig.ref));
++            const ts = c.tail && getTrailerSign(c.v.trailer); if (ts) c.tail.add(X.sideSign(ts.text, ts.w, ts.h, ts.x, ts.y, ts.z - c.rig.ref));
+             if (c.v.type === 'solo') c.g.add(X.sideSign('JIRSTAN LOGISTICS', 4.8, 0.72, 1.29, 2.7, -1.4));
+             if (c.v.type === 'van') c.g.add(X.sideSign('JIRSTAN', 2.2, 0.5, 1.04, 1.82, -0.9));
+         }

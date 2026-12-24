@@ -219,7 +219,10 @@
         'Mercedes-Benz Atego': { id: 'atego' },
         'Tatra Phoenix': { id: 'tatra', visor: '#17635f', name: [0.62, 0.14, 1.6, 0.05] }
     };
-    const find = v => { if (v.paint || (v.type !== 'van' && v.type !== 'solo')) return null; const n = Object.keys(MORE).find(x => String(v.model).startsWith(x)), look = n && getTruckLook(v.model); return look ? { ...look, ...MORE[n] } : null; };
+    const find = v => { if (v.paint || (v.type !== 'van' && v.type !== 'solo')) return null; const n = Object.keys(MORE).find(x => String(v.model).startsWith(x)), look = n && getTruckLook(v.model, v.color); if (!look) return null;
+        // Vybraná barva má přednost před odstíny, které patří k tovární
+        const own = v.color && getCarColor(v.color), more = { ...MORE[n] }; if (own) { for (const x of ['c', 'fold', 'hi', 'stripe']) delete more[x]; if (more.visor) more.visor = dark; if (more.id === 'mb') more.stripe = '#7d8596'; }
+        return { ...look, ...more }; };
 
     const stock = BASE_BUILD.truck;
     BASE_BUILD.truck = function (k, v, part = 'cab') {
