@@ -350,12 +350,12 @@ function renderCarLoan(box) {
         <button type="button" class="btn btn-green" onclick="closeModal();buySalonCar(true)">Koupit na splátky</button><button type="button" class="btn btn-dark" onclick="closeModal()">Zpátky do autosalonu</button>`;
     countLoan();
 }
-// Druhé tlačítko pod cenou v autosalonu. Když to teď nejde, řekne proč, ale na nic netlačí.
-function getCarLoanKey(price) {
-    const o = getCarOffer(price);
-    if (o.why === 'bank') return state.money >= price ? '' : '<p>Na splátky zatím ne, takovou půjčku ti banka ještě nedá.</p>';
-    if (o.why) return `<p>Na splátky stačí mít ${kc(o.down)}.</p>`;
-    return `<button type="button" class="btn btn-dark" data-sa="loan">Na splátky, teď jen ${kc(o.down)}</button>`;
+// Autosalon: krátké tlačítko vedle nákupu za hotové. Je na stejném řádku, ať panel nenatáhne scénu s autem.
+function getCarLoanKey(price) { return getCarOffer(price).why ? '' : `<button type="button" class="btn ${state.money < price ? 'btn-green' : 'btn-dark'}" data-sa="loan">Na splátky</button>`; }
+// Co chybí ke koupi na splátky. Mluví, jen když je to na dosah, jinak mlčí.
+function getCarLoanNote(price) {
+    const o = getCarOffer(price); if (state.money >= price || !o.why) return '';
+    return o.why === 'cash' ? ` Na splátky stačí mít ${kc(o.down)}.` : state.money >= o.down ? ' Na splátky ti tolik banka zatím nepůjčí.' : '';
 }
 function getCarLoanTag(v) { const l = getCarLoan(v); return l ? `<span>Ručí za úvěr, zbývá ${kc(Math.ceil(l.amount))}</span>` : ''; }
 

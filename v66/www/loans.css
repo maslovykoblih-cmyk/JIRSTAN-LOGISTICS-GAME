@@ -16,6 +16,6 @@
 .lo-bar { height:8px; margin-top:8px; border-radius:9px; background:#ffffff1a; overflow:hidden; } .lo-bar i { display:block; height:100%; border-radius:9px; background:var(--green); } .lo-bar i.debt { background:var(--orange); }
 .lo button:focus-visible, .lo input:focus-visible, .lo select:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 .lo-note { margin:0 0 12px; color:var(--text-muted); font-size:13px; line-height:1.45; } .lo-pay { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
-.sa-buy .btn + .btn, .sa-buy p + .btn + .btn { margin-top:8px; } .sa-buy .btn + p { margin:8px 0 0; color:var(--text-muted); }
+.sa-buy > div { display:flex; gap:8px; } .sa-buy > div .btn { flex:1; padding-inline:6px; white-space:nowrap; } .sa-buy > div:has([data-sa=loan]) .btn { font-size:14.5px; } .sa-buy > div .btn[data-sa=loan] { flex:0 0 auto; width:auto; padding-inline:14px; }
 
 @media (max-width:640px) { .lo-sum { grid-template-columns:1fr 1fr; } .lo-sum > div:last-child { grid-column:1 / -1; } .lo-sum dd { font-size:17px; } .lo-pick { display:grid; gap:6px; } .lo-pick select { width:100%; max-width:none; } .lo-amount { grid-template-columns:1fr auto; } .lo-amount input[type=range] { grid-column:1 / -1; grid-row:2; } .lo-tabs button { padding:0 6px; } }

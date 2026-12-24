@@ -70,11 +70,12 @@ function getSalonPanel(c) {
     if (!c) return '<h3>Bazar je teď prázdný</h3><p class="sa-text">Další ojetá auta přijedou nejpozději za tři dny. Zatím si můžeš prohlédnout nová.</p>';
     const t = SALON_TYPES[c.type], load = getMachineLoad(c), spd = numOr(c.spd, 1), mine = getSalonRival(c), d = getSalonDeal(c), free = (state.trailers || []).filter(x => !state.vehicles.some(v => v.trailer && String(v.trailer.id) === String(x.id))).length;
     const row = (n, v) => `<div><dt>${n}</dt><dd>${v}</dd></div>`, est = c.used && Math.round(c.used.estimatedCond !== undefined ? c.used.estimatedCond : c.used.cond);
+    const loan = d.act === 'buy' && !c.used; // na splátky jen nová auta
     const same = mine && mine.model === c.model, bought = salon.bought === c.key;
     return `<small>${t.one}${c.used ? ', ojetá z bazaru' : ''}</small><h3>${txt(c.model)}</h3><p class="sa-text">${t.text}</p>
         ${getSalonColors(c, bought)}
         <div class="sa-buy">${bought ? '<p role="status"><b>Auto je tvoje a stojí v garáži.</b> Teď mu vyber řidiče.</p><button type="button" class="btn btn-green" data-sa="fleet">Vybrat řidiče</button><button type="button" class="sa-link" data-sa="more">Koupit další</button>'
-        : `${d.note ? `<p>${d.note}</p>` : ''}<button type="button" class="btn btn-green" data-sa="${d.act}" ${d.off ? 'disabled' : ''}>${d.label}</button>${d.act === 'buy' && !c.used ? getCarLoanKey(d.price) : ''}`}</div>
+        : `${d.note ? `<p>${d.note}${loan ? getCarLoanNote(d.price) : ''}</p>` : ''}<div><button type="button" class="btn btn-green" data-sa="${d.act}" ${d.off ? 'disabled' : ''}>${d.label}</button>${loan ? getCarLoanKey(d.price) : ''}</div>`}</div>
         <dl>${row('Peníze za zakázku', load > 1 ? '+' + Math.round((load - 1) * 100) + '\u00A0%' : 'základní')}${row('Rychlost', '×\u00A0' + spd.toLocaleString('cs-CZ', { maximumFractionDigits: 2 }))}${row('Zboží ze skladu', getLoadPieces(c) + '\u00A0kusů')}${row('Spotřeba', FUEL_USE[c.type] + '\u00A0l/100\u00A0km')}${c.used ? row('Odhad stavu', `${est}\u00A0% (±\u00A0${c.used.deviation})`) : ''}${row('Garáž', d.garage)}</dl>
         <p class="sa-text">${bought ? '' : !mine ? `${t.no}, tohle by ${c.type === 'semi' || c.type === 'solo' ? 'bylo první' : 'byla první'}.` : same ? 'Stejný model už máš, umí to samé.' : `Proti tvému ${txt(mine.model)}: peníze <b>${salonDiff(load, getMachineLoad(mine))}</b>, rychlost <b>${salonDiff(spd, numOr(mine.spd, 1))}</b>.`}</p>
         ${c.type === 'semi' ? `<p class="sa-row"><label><input type="checkbox" data-sa="trailer" ${salon.trailer ? 'checked' : ''}> Ukázat s návěsem</label><button type="button" data-sa="trailers">${free ? `Volné návěsy: ${free}` : 'Koupit návěs'}</button></p>` : ''}`;

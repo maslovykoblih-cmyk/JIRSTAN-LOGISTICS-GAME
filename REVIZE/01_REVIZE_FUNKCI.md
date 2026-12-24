@@ -736,4 +736,4 @@ Banka, kontokorent a lichvář mají jedno okno se třemi záložkami. Než si h
 
 Sazby jsou v `js/balance.js`. Soubory: `js/loans.js`, `loans.css`, tlačítko v `js/salon.js`, štítek u auta v `js/vozy.js`. Funkce pro půjčky se do `loans.js` přestěhovaly z `economy.js` a `simulation.js`.
 
-Testy: `node tools/testy/pujcky.cjs` (48). Dva testy exekuce v `opravy.cjs` počítají s odkladem a s kontokorentem, který mínus dorovná.
+Testy: `node tools/testy/pujcky.cjs` (50). Dva testy exekuce v `opravy.cjs` počítají s odkladem a s kontokorentem, který mínus dorovná.
