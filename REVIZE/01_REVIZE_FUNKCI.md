@@ -965,7 +965,7 @@ Záložka Benzínky ukazuje stanici ve 3D. Scénu kreslí `js/pumpy3d.js`, strá
 - **Každé město jinak:** za stanicí je silueta města ze 3D mapy (Hradčany, Eiffelova věž, přístavní jeřáby) a u silnice cedule s názvem. Totem ukazuje dnešní cenu nafty.
 - **Nádrž je vidět v řezu zemí**, hladina odpovídá zásobě. Po objednání přijede cisterna a nádrž se naplní, až když u ní stojí.
 - **U pump** tankují cizí auta a auta firmy, která ve městě stojí nebo tam míří.
-- **Obchod, motorest a bistro** stojí na všech stanicích, jakmile se koupí. Do té doby je na jejich místě čárkovaný obrys s cenou.
+- **Obchod, motorest a bistro** stojí na všech stanicích, jakmile se koupí. Do té doby je na jejich místě čárkovaný obrys s cenou, po klepnutí se ukáže, jak budou vypadat.
 - **Nová stanice:** nejdřív se vybere město, scéna ho ukáže a platí se až tlačítkem.
 - **Jedna stanice** jde doplnit i samostatně, za stejnou cenu za litr jako všechny najednou.
 - **Seznam místo 3D:** přepínač vpravo dole vrátí původní karty. Slabší zařízení je dostane samo.

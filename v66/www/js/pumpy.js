@@ -67,12 +67,13 @@ function fillPumps(now) {
     // Auta firmy, která ve městě stojí nebo tam míří, jsou vidět u pump
     const own = s ? state.vehicles.filter(v => v.loc === name && !v.job || v.job && v.job.dest === name).slice(0, 3).map(v => ({ type: v.type, model: v.model, color: v.color || '', trailer: '' })) : [];
     if (s && old && old.city === name && fuel - old.fuel > STATION_TANK * 0.05) pumps.hall.fuelTruck(); pumps.seen = { city: name, fuel };
-    pumps.hall.show({ city: { name, kind: getMapTown(name)[1], price: getPumpPrice().toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }, fill: fuel / STATION_TANK, shop: gn.hasShop, diner: gn.hasDiner, bistro: gn.hasBistro, own }, now);
+    const has = id => !!gn[PUMP_MORE[id].have] || pumps.view === 'more' && pumps.more === id; // otevřené rozšíření se ukáže, ještě než se koupí
+    pumps.hall.show({ city: { name, kind: getMapTown(name)[1], price: getPumpPrice().toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }, fill: fuel / STATION_TANK, shop: has('shop'), diner: has('diner'), bistro: has('bistro'), own }, now);
 }
 function getPumpTags() {
     const gn = state.gasNetwork, s = getStation(getPumpCity()), out = [], spots = { shop: [2.5, 5.2, -9], diner: [15.5, 6.6, -6], bistro: [-16, 5.2, -6] };
     if (pumps.view === 'new') return [hallTag('all', [-1, 7.4, 8], 'misto', `${txt(pumps.site)}<small>takhle bude vypadat</small>`, null, { c: '#bcdcff' })];
-    if (pumps.view === 'more') return [];
+    if (pumps.view === 'more') return gn[PUMP_MORE[pumps.more].have] ? [] : [hallTag('all', spots[pumps.more], 'stavba', `${PUMP_MORE[pumps.more].n}<small>takhle bude vypadat</small>`, null, { c: PUMP_MORE[pumps.more].c })];
     if (s) out.push(hallTag('all', [-4, -0.7, 21], 'nafta', `${pumpLitres(s.fuel)}<small>z ${pumpLitres(STATION_TANK)}</small>`, pumps.view === 'all' ? () => showPumps('city', s.city) : null, { cls: isPumpLow(s) ? 'zle' : '', c: isPumpLow(s) ? '' : '#ffe08a' }));
     else out.push(hallTag('all', [-1, 7.4, 8], 'stavba', `Tady může stát tvoje první<small>${kc(getGasLevelCost(gn.level))}</small>`, () => showPumps('new'), { c: '#bcdcff' }));
     if (pumps.view === 'all') for (const id in PUMP_MORE) { const m = PUMP_MORE[id]; if (!gn[m.have]) out.push(hallTag('all', spots[id], m.icon, `${m.n}<small>${kc(GAS_COST[id])}</small>`, () => showPumps('more', id), { c: m.c })); }
