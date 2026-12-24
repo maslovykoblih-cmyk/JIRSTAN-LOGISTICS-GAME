@@ -57,7 +57,7 @@ Viz `kapitoly-kariery.md`.
 
 ## Nový styl hry a šest hlavních bodů
 
-Maketa `styl-hry.html` (obrazovky přes `#domu`, `#kariera`, `#ridici`, `#zakaznici`, `#dnes`, `#rust`). Zatím neschváleno uživatelem, před zapracováním se zeptat.
+Maketa `styl-hry.html` (obrazovky přes `#domu`, `#kariera`, `#ridici`, `#zakaznici`, `#dnes`, `#rust`). Schváleno uživatelem 24. 12. 2026 jako styl celé hry.
 
 **Zásady stylu**
 - Základna ve 3D je pozadí celé hry, panely leží nad ní. Fotky `styl/firma_1..6.jpg` jsou snímky skutečné scény z `base3d.js`; ve hře má běžet živá scéna, fotky jen jako záloha pro slabší telefony.
@@ -81,3 +81,16 @@ Maketa `styl-hry.html` (obrazovky přes `#domu`, `#kariera`, `#ridici`, `#zakazn
 | Důvod se vrátit | sezóny, týdenní přehled | denní zakázka, bez trestu za vynechaný den |
 
 Čísla v maketě (odměny, změny vztahu) jsou ukázková.
+
+## 3D návěsy (`modely/navesy3d.js`, náhledy `navesy-nahled.jpg`, `navesy-ve-hre.jpg`)
+
+Hotový modul pro všech deset návěsů z `TRAILERS_DB`. Vzhled čeká na schválení uživatelem. Zapojení:
+
+1. Zkopírovat do `v66/www/js/navesy3d.js` a v `index.html` načíst hned po `models3d.js`. Obaluje `BASE_BUILD.truck`, takže základna i stoly a mapa ve 3D ho převezmou samy.
+2. `traffic3d.js`, funkce `dress`: podmínku s výčtem návěsů a pevným nápisem nahradit za
+   `const ts = c.tail && getTrailerSign(c.v.trailer); if (ts) c.tail.add(X.sideSign(ts.text, ts.w, ts.h, ts.x, ts.y, ts.z - c.rig.ref));`
+3. `salon3d.js`, funkce `build`: pevný `sideSigns(...)` u návěsu nahradit za
+   `const ts = getTrailerSign(v.trailer); if (ts) sideSigns(g, ts.text, ts.w, ts.h, ts.x, ts.y, ts.z);`
+4. Přidat nový soubor do seznamu pro offline režim (`sw.js`) stejně jako ostatní skripty.
+
+Délka se vejde do `getBaseRig` (z od -8,1 do 4,13), jízdy se nemění. Jeden návěs má 2 400 až 6 500 trojúhelníků. Vyzkoušeno v kopii hry nad d4aafcb: opravy 40/40, brana 30/30, vez3d 48/48, salon 55/55; propojeni 68/68 a ucinky 108/108 před poslední úpravou znaku na boku a před bodem 3. Sada pwa neběžela, na skutečném telefonu nezkoušeno. Autosalon staví vždy jen plachtu.
