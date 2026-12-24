@@ -104,7 +104,7 @@ function createFleet3d(X) {
     function placeCrane() { gantry.position.set(PORT_CRANE.x, 0, crane.z); trolley.position.x = crane.x; const top = crane.y + 1.7; grab.position.y = top; rope.position.y = (top + 11) / 2; rope.scale.y = 11 - top; if (crane.can !== undefined) putCan(crane.can, PORT_CRANE.x + crane.x, crane.y, crane.z); }
     const near = (v, to, max, dt) => { const d = to - v, s = Math.min(max, Math.abs(d) * 2.2 + 0.12) * dt; return Math.abs(d) <= s ? to : v + Math.sign(d) * s; };
     function nextLoad() {
-        const berth = [crane.side, 1 - crane.side].find(b => ships.some(s => s.berth === b && s.state === 'dock' && !s.leave)); if (berth === undefined) return null;
+        const berth = [crane.side, 1 - crane.side].find(b => ships.some(s => s.box && s.berth === b && s.state === 'dock' && !s.leave)); if (berth === undefined) return null;
         const s = ships.find(q => q.berth === berth && q.state === 'dock' && !q.leave), q = quay[berth];
         if (q.length >= 6 || s.cans.length <= 3) crane.out = false; if (!q.length || s.cans.length >= 11) crane.out = true; if ((crane.out ? s.cans.length : q.length) < 1) return null;
         if (++crane.count > 5) { crane.count = 0; crane.side = 1 - berth; }
@@ -120,8 +120,8 @@ function createFleet3d(X) {
     }
 
     // --- Lodě ---
-    const ships = [], planes = [], hulls = [], wings = [];
-    const hull = i => hulls[i] || (hulls[i] = (() => { const k = new BaseKit(T); BASE_BUILD.ship(k, i, true); return k.geometry(); })()), wing = i => wings[i] || (wings[i] = (() => { const k = new BaseKit(T); BASE_BUILD.plane(k, i); return k.geometry(); })());
+    const ships = [], planes = [], hulls = {}, wings = {};
+    const hull = (i, n) => hulls[i + '|' + n] || (hulls[i + '|' + n] = (() => { const k = new BaseKit(T); BASE_BUILD.ship(k, i, true, n); return k.geometry(); })()), wing = (i, n) => wings[i + '|' + n] || (wings[i + '|' + n] = (() => { const k = new BaseKit(T); BASE_BUILD.plane(k, i, n); return k.geometry(); })());
     const body = (geo, m) => { const g = new T.Group(); for (const k in geo) { const o = new T.Mesh(geo[k], m[k]); o.castShadow = k === 'solid'; o.receiveShadow = k === 'solid'; o.userData.shared = true; g.add(o); } return g; };
     const foamMat = new T.MeshBasicMaterial({ color: '#dff2ff', transparent: true, opacity: 0.5, depthWrite: false, clippingPlanes: edge }), foamGeo = new T.PlaneGeometry(0.7, 7).rotateX(-Math.PI / 2);
     const addPick = (o, id, size) => { o.pick = new T.Mesh(pickGeo, pickMat); o.pick.scale.set(...size); o.pick.userData = { id }; picks.add(o.pick); };
@@ -129,8 +129,8 @@ function createFleet3d(X) {
     let clock = 0, sea = null, air = null, still = false, seaRest = 0, airRest = 0, wantS = [], wantP = [], nextTour = 90, star = null, puffs = [];
 
     function newShip(v, berth) {
-        const h = baseHash(v.id), s = { id: v.id, n: v.n, berth, state: 'dock', cans: [], at: { x: PORT_BERTHS[berth].x, y: 0.18, z: PORT_BERTHS[berth].z, a: Math.PI }, g: body(hull(h % 3), wet) };
-        for (let i = 0; i < 5 + h % 5; i++) s.cans.push(newCan()); s.foam = [-1, 1].map(q => { const m = new T.Mesh(foamGeo, foamMat); m.userData.shared = true; m.position.set(q * 2.4, -0.06, -10.5); m.rotation.y = q * -0.2; m.visible = false; m.renderOrder = 2; s.g.add(m); return m; });
+        const h = baseHash(v.id), s = { id: v.id, n: v.n, berth, state: 'dock', cans: [], at: { x: PORT_BERTHS[berth].x, y: 0.18, z: PORT_BERTHS[berth].z, a: Math.PI }, box: shipHasCans(v.n), g: body(hull(h % 3, v.n), wet) };
+        if (s.box) for (let i = 0; i < 5 + h % 5; i++) s.cans.push(newCan()); s.foam = [-1, 1].map(q => { const m = new T.Mesh(foamGeo, foamMat); m.userData.shared = true; m.position.set(q * 2.4, -0.06, -10.5); m.rotation.y = q * -0.2; m.visible = false; m.renderOrder = 2; s.g.add(m); return m; });
         addPick(s, 'ship:' + s.id, [5.4, 6.5, 23]); box.add(s.g); ships.push(s); if (berth < 2 && !quay[berth].length) for (let i = 0; i < 3; i++) { const c = newCan(); quay[berth].push(c); putCan(c, ...quaySpot(berth, i)); }
         placeShip(s); return s;
     }
@@ -157,7 +157,7 @@ function createFleet3d(X) {
         return [push, r];
     }
     function newPlane(v, stand) {
-        const p = { id: v.id, n: v.n, stand, state: 'dock', at: { ...AIR_STANDS[stand], y: 0, a: 0, p: 0, r: 0 }, g: body(wing(baseHash(v.id) % 3), mats) }; p.g.scale.setScalar(AIR.scale); p.g.rotation.order = 'YXZ'; addPick(p, 'plane:' + p.id, [10, 4, 12]); box.add(p.g); planes.push(p); placePlane(p); return p;
+        const p = { id: v.id, n: v.n, stand, state: 'dock', at: { ...AIR_STANDS[stand], y: 0, a: 0, p: 0, r: 0 }, g: body(wing(baseHash(v.id) % 3, v.n), mats) }; p.g.scale.setScalar(AIR.scale); p.g.rotation.order = 'YXZ'; addPick(p, 'plane:' + p.id, [10, 4, 12]); box.add(p.g); planes.push(p); placePlane(p); return p;
     }
     // Letadlo nikdy neproletí těsně před očima, radši se na chvíli schová
     function placePlane(p) { const q = p.at, by = p === star ? 99 : X.cam.position.distanceTo(U.set(q.x, q.y, q.z)), far = Math.max(0, Math.min(1, Math.min((q.x + 330) / 60, (350 - q.x) / 70, (by - 20) / 25))); p.g.position.set(q.x, q.y, q.z); p.g.rotation.set(-q.p, q.a, q.r); p.g.scale.setScalar(AIR.scale * Math.max(0.001, far)); p.g.visible = far > 0.01; p.pick.position.set(q.x, q.y + 2, q.z); p.pick.rotation.y = q.a; p.pick.updateMatrixWorld(); }

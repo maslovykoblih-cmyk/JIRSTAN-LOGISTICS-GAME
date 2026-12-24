@@ -95,7 +95,7 @@ function createSalon3d(T, host) {
     function sideSigns(g, text, w, h, x, y, z) { for (const s of [-1, 1]) { const m = sign(text, w, h, BASE_PAL.navy, '#ffc21a'); m.position.set(s * x, y, z); m.rotation.y = s * Math.PI / 2; g.add(m); } }
     function build(v, mats, own) {
         const g = meshes(geoOf(v, 'cab'), mats), p = getTruckPlate(v);
-        if (v.trailer) { g.add(meshes(geoOf(v, 'trailer'), mats)); sideSigns(g, 'JIRSTAN LOGISTICS', 8.4, 0.95, 1.29, 1.84, -2.2); }
+        if (v.trailer) { g.add(meshes(geoOf(v, 'trailer'), mats)); const ts = getTrailerSign(v.trailer); if (ts) sideSigns(g, ts.text, ts.w, ts.h, ts.x, ts.y, ts.z); }
         if (own && v.type === 'solo') sideSigns(g, 'JIRSTAN LOGISTICS', 4.8, 0.72, 1.29, 2.7, -1.4);
         if (own && v.type === 'van') sideSigns(g, 'JIRSTAN', 2.2, 0.5, 1.04, 1.82, -0.9);
         if (p) { const m = sign(p.text, p.w, p.h, p.bg, p.fg); m.position.set(0, p.y, p.z); g.add(m); }
@@ -110,6 +110,7 @@ function createSalon3d(T, host) {
     }
     const beamMat = new T.MeshBasicMaterial({ map: glow, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending }), haloMat = new T.SpriteMaterial({ map: glow, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
     const sides = [new T.Group(), new T.Group()]; sides.forEach(g => scene.add(g));
+    const hitGeo = new T.BoxGeometry(1, 1, 1), hitMat = new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }); // na vedlejší auto se dá klepnout kamkoli, i do mezery za kabinou
     // Sedadlo řidiče [x, y, z]: půl metru za čelním sklem, u kapoty je vidět i kapota
     function getEye(v, rig) {
         const s = getTruckLook(v.model) || { roof: 3 };
@@ -136,7 +137,7 @@ function createSalon3d(T, host) {
         const r = car.R + 1.6; seller.position.set(r * 0.84, 0, -r * 0.54); seller.rotation.y = -0.4;
         // Vedle stojí předchozí a další auto ze stejného výběru
         const list = getSalonList(salon.group), i = list.findIndex(x => x.key === c.key);
-        if (!phone && !v.trailer && list.length > 2) sides.forEach((s, n) => { const x = list[(i + (n ? 1 : -1) + list.length) % list.length], w = { ...asCar(x), trailer: '' }, q = getBaseRig(w), m = build(w, others); m.position.z = -(q.front + q.rear) / 2; s.add(m); s.position.set(n ? 10 : -10, 0, -10.5); s.rotation.y = n ? -0.75 : 0.75; });
+        if (!phone && !v.trailer && list.length > 2) sides.forEach((s, n) => { const x = list[(i + (n ? 1 : -1) + list.length) % list.length], w = { ...asCar(x), trailer: '' }, q = getBaseRig(w), m = build(w, others), hit = new T.Mesh(hitGeo, hitMat); hit.scale.set(2.6, 3.6, q.front - q.rear); hit.position.set(0, 1.8, (q.front + q.rear) / 2); m.add(hit); m.position.z = -(q.front + q.rear) / 2; s.add(m); s.position.set(n ? 10 : -10, 0, -10.5); s.rotation.y = n ? -0.75 : 0.75; });
         tidy(); fit(); if (fresh) { roll = calm || !look.dist ? 0 : 1; goal.zoom = 1; } if (!look.dist) look.dist = car.dist;
         if (inCab) sit(true); // stejné auto s návěsem nebo bez něj: hráč zůstává sedět
     }

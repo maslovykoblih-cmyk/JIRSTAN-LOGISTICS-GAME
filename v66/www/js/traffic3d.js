@@ -223,7 +223,7 @@ function createTraffic3d(X) {
         c.rig = geo.rig; c.g = group(geo.cab); c.tail = null; c.beam = null;
         if (geo.tail) { c.tail = group(geo.tail); c.tail.position.z = geo.rig.ref; c.g.add(c.tail); }
         if (!c.guest) { // firemní nápis na bocích
-            if (c.tail && !/CISTERNA|SKLOPKA|PODVAL|NADROZM|AUTOP|KLANIC|DŘEVO/.test(c.v.trailer.toUpperCase())) c.tail.add(X.sideSign('JIRSTAN LOGISTICS', 8.4, 0.95, 1.29, 1.84, -2.2 - c.rig.ref));
+            const ts = c.tail && getTrailerSign(c.v.trailer); if (ts) c.tail.add(X.sideSign(ts.text, ts.w, ts.h, ts.x, ts.y, ts.z - c.rig.ref));
             if (c.v.type === 'solo') c.g.add(X.sideSign('JIRSTAN LOGISTICS', 4.8, 0.72, 1.29, 2.7, -1.4));
             if (c.v.type === 'van') c.g.add(X.sideSign('JIRSTAN', 2.2, 0.5, 1.04, 1.82, -0.9));
         }

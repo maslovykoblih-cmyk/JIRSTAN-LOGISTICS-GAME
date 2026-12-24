@@ -40,6 +40,10 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | houses3d.js | obsah jednotlivých budov na dvoře (stav hry jen čte) |
 | base3d.js | 3D základna a věž, kamera, jízda s vozem, plochá verze (stav hry jen čte) |
 | models3d.js | podoba jednotlivých modelů aut ve 3D, sdílí ji základna i mapa |
+| navesy3d.js | podoba deseti návěsů z `TRAILERS_DB` a místo pro nápis na jejich boku (`getTrailerSign`). Načítá se po `models3d.js` |
+| tahace3d.js | podoba dvanácti tahačů, barvy a výšky střech bere z `TRUCK_LOOKS`. Dává stavebnici `TRUCK_KIT` dalším dvěma souborům |
+| dodavky3d.js | podoba pěti dodávek a šesti menších náklaďáků, odchylky v tabulce `MORE`. Až po `tahace3d.js` |
+| lode3d.js | podoba čtyř lodí a čtyř letadel, `shipHasCans` říká, na kterou loď překládá jeřáb. Až po `dodavky3d.js` |
 | table3d.js | 3D stůl: pevnina, města, silnice, moře pro Evropu, Ameriku a oceán |
 | map3d.js | mapa jako 3D stůl: kamera, vozy na trase, karta vozu a města, přepnutí na kreslenou mapu (stav hry jen čte) |
 | salon.js | autosalon: výběr auta a barvy, pravdivé údaje, srovnání s vlastním autem, tlačítko na nákup, fotka místo 3D. Vzhled v `salon.css` |
