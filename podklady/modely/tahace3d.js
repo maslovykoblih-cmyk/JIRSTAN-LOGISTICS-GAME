@@ -48,7 +48,7 @@
         // Díl přiložený na čelo. q = čtyři rohy [x, y] zleva dole proti směru hodin, off = o kolik vystupuje
         panel(kind, color, q, off = 0.03, thick = 0.06) {
             const [a, b, c, d] = q, span = Math.max(Math.abs(b[0] - a[0]), Math.abs(c[0] - d[0])), rise = Math.max(Math.abs(d[1] - a[1]), Math.abs(c[1] - b[1]));
-            const nx = Math.max(1, Math.min(12, Math.round(span / 0.17))), ny = Math.max(1, Math.min(12, Math.round(rise / 0.2))), pos = [], idx = [];
+            const nx = Math.max(1, Math.min(this.fine ? 18 : 12, Math.round(span / (this.fine ? 0.09 : 0.17)))), ny = Math.max(1, Math.min(12, Math.round(rise / (this.fine ? 0.06 : 0.2)))), pos = [], idx = [];
             for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = i / nx, v = j / ny, x = mix(mix(a[0], b[0], u), mix(d[0], c[0], u), v), y = mix(mix(a[1], b[1], u), mix(d[1], c[1], u), v); pos.push(x, y, this.front(x, y) + off); }
             const n = nx + 1; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const p = j * n + i; idx.push(p, p + 1, p + n + 1, p, p + n + 1, p + n); }
             this.mesh(kind, color, pos, idx);
@@ -259,6 +259,9 @@
         wheels(k, [6.6, 5.15, 3.25, 1.95], 0.64, 1.0, 0.54); for (const z of [3.25, 1.95]) arch(k, dark, z, 0.64, 0.68, 0.73, 0.56, 1, 0.2, Math.PI - 0.2);
         both(q => k.box('neon', red, 0.4, 0.16, 0.05, q * 0.95, 0.95, 1.33).box('solid', dark, 0.5, 0.24, 0.08, q * 0.95, 0.9, 1.38));
     }
+
+    // Stejnou stavebnici používá dodavky3d.js
+    window.TRUCK_KIT = { Shell, side, soft, arch, wheels, star };
 
     // Odchylky modelů od TRUCK_LOOKS: počet náprav, nádrže, doplňky
     const EXTRA = {
