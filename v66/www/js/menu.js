@@ -6,7 +6,7 @@
 
 const MENU_SKIP_KEY = 'jirstan_rovnou'; // po obnovení stránky se jde jednou rovnou do hry
 // start = ještě se nehrálo, fresh = žádná uložená hra (nastaví init), gone = rozehraná pozice se v menu smazala
-const menu = { box: document.getElementById('menu'), open: false, start: false, fresh: false, gone: false, page: 'main' };
+const menu = { box: document.getElementById('menu'), open: false, start: false, fresh: false, gone: false, page: 'main', free: false }; // free = nová hra bez kapitol a zámků
 
 function skipMenuOnce() { try { sessionStorage.setItem(MENU_SKIP_KEY, '1'); } catch (e) { /* ukáže se menu, nic se neděje */ } }
 function isMenuOpen() { return menu.open; }
@@ -31,7 +31,7 @@ function openMenu() {
 function showMenu() {
     menu.open = true; menu.box.hidden = false; document.body.classList.add('menu-open');
     pauseGame(); if (window.speechSynthesis) speechSynthesis.cancel();
-    [base3d.view, map3d.view, salon.view].forEach(v => v && v.stop());
+    stopScenes();
     [...document.body.children].filter(e => /^(DIV|SECTION|MAIN)$/.test(e.tagName) && e !== menu.box && !['modal-overlay', 'toast-box'].includes(e.id) && !e.matches('.app-bar')).forEach(e => { e.inert = true; });
     showMenuPage('main');
 }
@@ -42,7 +42,11 @@ function closeMenu() {
     [...document.body.children].forEach(e => { e.inert = false; });
     if (first) saveGame();
     if (menu.back) { menu.back.focus({ preventScroll: true, focusVisible: false }); menu.back = null; }
-    resumeGame();
+    resumeGame(); startScenes(); showChapterEnd();
+}
+// 3D scény stojí, dokud je přes hru otevřené menu nebo konec kapitoly
+function stopScenes() { [base3d.view, map3d.view, salon.view].forEach(v => v && v.stop()); }
+function startScenes() {
     if (base3d.view && base3d.box.offsetParent && getBaseMode() !== 'flat') base3d.view.start();
     if (map3d.view && !isMapFlat() && document.getElementById('tab-dispatch').classList.contains('active')) map3d.view.start();
     if (salon.view) salon.view.wake();
@@ -54,13 +58,15 @@ const MENU_PAGES = {
     main() {
         const n = [1, 2, 3].filter(readMenuSlot).length, row = (m, t, s) => `<button type="button" data-m="${m}"><b>${t}</b><span>${s}</span></button>`;
         if (menu.fresh || menu.gone) return `<button type="button" class="mn-main" data-m="go"><b>Začít hrát</b><span>jedna dodávka a velké plány</span></button>
-            ${row('load', 'Uložené hry', n ? countSlots(n) : 'zatím žádná')}${row('settings', 'Nastavení', 'zvuk, pohyb, 3D')}${row('about', 'O hře', '')}`;
+            ${row('free', 'Volná hra', 'všechno je odemčené od začátku')}${row('load', 'Uložené hry', n ? countSlots(n) : 'zatím žádná')}${row('settings', 'Nastavení', 'zvuk, pohyb, 3D')}${row('about', 'O hře', '')}`;
         return `<button type="button" class="mn-main" data-m="go"><b>Pokračovat</b><span>${getMenuInfo(state)}</span></button>
             ${row('new', 'Nová hra', 'začneš znovu s jednou dodávkou')}${row('load', 'Uložené hry', countSlots(n))}${row('settings', 'Nastavení', 'zvuk, pohyb, 3D')}${row('about', 'O hře', '')}
             ${menu.start ? '' : '<p class="mn-note">Hra je uložená a čas v ní teď stojí.</p>'}`;
     },
     new() {
-        return `<h2>Nová hra</h2><p class="mn-note">Vyber, kam se má nová firma ukládat. Ostatní rozehrané firmy zůstanou, jak jsou.</p>
+        const mode = (free, t, s) => `<button type="button" data-m="mode" data-free="${free ? 1 : ''}" aria-pressed="${menu.free === free}"><b>${t}</b><span>${s}</span></button>`;
+        return `<h2>Nová hra</h2><div class="mn-mode" role="group" aria-label="Jak chceš hrát">${mode(false, 'Kariéra', 'šest kapitol, věci se odemykají postupně')}${mode(true, 'Volná hra', 'všechno je odemčené od začátku')}</div>
+            <p class="mn-note">Vyber, kam se má nová firma ukládat. Ostatní rozehrané firmy zůstanou, jak jsou.</p>
             ${[1, 2, 3].map(i => { const s = readMenuSlot(i); return `<button type="button" data-m="start" data-slot="${i}"><b>Pozice ${i}</b><span>${!s ? 'volná' : s.broken ? 'nejde přečíst, nová hra ji nahradí' : 'je v ní ' + getMenuInfo(s.d).replace('Den', 'den')}</span></button>`; }).join('')}${MENU_BACK}`;
     },
     load() {
@@ -108,11 +114,11 @@ function restartInto(slot) {
 function playSlot(i) { if (i === getCurrentSlot() && !menu.fresh && !menu.gone) closeMenu(); else restartInto(i); }
 
 function startNewGame(i) {
-    const old = readMenuSlot(i); if (menu.fresh && !old && i === getCurrentSlot()) return closeMenu();
+    const old = readMenuSlot(i), chapters = menu.free ? { volna: true } : null; if (menu.fresh && !old && i === getCurrentSlot()) { state.kapitoly = chapters; closeMenu(); return refreshCareer(); }
     const go = () => {
         // Přepsaná hra se odloží, vrátí ji tlačítko v okně ULOŽIT
         if (old) try { localStorage.setItem(APP_BACKUP_KEY, JSON.stringify({ sloty: rawSlots(), slot: getCurrentSlot() })); } catch (e) { /* na zálohu není místo */ }
-        const fresh = JSON.parse(JSON.stringify(defaultState)); fresh.currentSaveSlot = i;
+        const fresh = JSON.parse(JSON.stringify(defaultState)); fresh.currentSaveSlot = i; fresh.kapitoly = chapters;
         const write = () => { try { localStorage.setItem(`jirstan_v66_slot${i}`, JSON.stringify(fresh)); return true; } catch (e) { return false; } };
         if (!write()) { try { localStorage.removeItem(APP_BACKUP_KEY); } catch (e) { /* nic se neodložilo */ } if (!write()) return onSaveFailed(); }
         restartInto(i);
@@ -125,7 +131,10 @@ menu.box.addEventListener('click', e => {
     const s = e.target.closest('[data-try]'); if (s) return trySound(s.dataset.try);
     const b = e.target.closest('[data-m]'); if (!b) return;
     const m = b.dataset.m, slot = Number(b.dataset.slot);
-    if (m === 'go') { if (menu.gone) startNewGame(getCurrentSlot()); else closeMenu(); }
+    if (m === 'go') { menu.free = false; if (menu.gone) startNewGame(getCurrentSlot()); else closeMenu(); }
+    else if (m === 'free') { menu.free = true; startNewGame(getCurrentSlot()); }
+    else if (m === 'mode') { menu.free = !!b.dataset.free; showMenuPage('new', true); menu.box.querySelector(`[data-free="${b.dataset.free}"]`).focus({ preventScroll: true, focusVisible: false }); }
+    else if (m === 'new') { menu.free = false; showMenuPage('new'); }
     else if (m === 'start') startNewGame(slot);
     else if (m === 'play') playSlot(slot);
     else if (m === 'manager') openSaveManager();

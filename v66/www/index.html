@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="sound.css">
 <link rel="stylesheet" href="pwa.css">
 <link rel="stylesheet" href="prehledy.css">
+<link rel="stylesheet" href="career.css">
 </head>
 <body>
 
@@ -45,6 +46,9 @@
   </div>
 </section>
 <script>try { if (sessionStorage.getItem('jirstan_rovnou')) document.getElementById('menu').hidden = true; } catch (e) { /* bez úložiště se ukáže menu */ }</script>
+
+<!-- Konec kapitoly přes celou obrazovku (js/career.js) -->
+<section id="chapter-end" role="dialog" aria-modal="true" aria-labelledby="chapter-end-t" hidden></section>
 
 <div id="modal-overlay"><div class="modal-box" id="modal-content"></div></div>
 <div id="toast-box"></div>
@@ -81,6 +85,7 @@
     <!-- OPERATIVA -->
     <div class="nav-category">
       <div class="nav-category-title">OPERATIVA</div>
+      <button class="nav-btn" onclick="switchTab('career', this)"><span class="nav-icon">🛣️</span> KAPITOLY</button>
       <button class="nav-btn active" onclick="switchTab('overview', this)"><span class="nav-icon">📊</span> PŘEHLED</button>
       <button class="nav-btn" onclick="switchTab('about', this)" style="color:var(--gold); font-weight:700;"><span class="nav-icon">👑</span> O KORPORACI</button>
       <button class="nav-btn" onclick="switchTab('dispatch', this)"><span class="nav-icon">📟</span> DISPEČINK</button>
@@ -162,6 +167,9 @@
     </div>
   </div>
 
+  <!-- Nejbližší cíl kapitoly (js/career.js) -->
+  <button type="button" id="goal-bar" hidden></button>
+
   <div class="content">
     <!-- Dočasný tlak firmy Apex (js/ui.js, js/now.js) -->
     <div id="jirstan-pressure-banner"><span id="jirstan-pressure-desc"></span><span id="jirstan-pressure-timer"></span></div>
@@ -194,6 +202,9 @@
       <h3 style="margin-top:15px; color:var(--text-main); font-family:'Orbitron'">Právě na cestě</h3>
       <div class="grid" id="dispatch-grid"></div>
     </div>
+
+    <!-- KARIÉRA -->
+    <div id="tab-career" class="tab-pane"><div id="career-box"></div></div>
 
     <!-- FLEET -->
     <div id="tab-fleet" class="tab-pane">
@@ -1027,6 +1038,8 @@
 <script src="js/management.js"></script>
 <script src="js/competition.js"></script>
 <script src="js/main.js"></script>
+<script src="js/kapitoly.js"></script>
+<script src="js/career.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/vozy.js"></script>
 <script src="js/prehledy.js"></script>

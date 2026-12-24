@@ -1365,7 +1365,8 @@ function showTowerFloorModal(floorId) {
                     <span style="color:var(--gold); font-weight:bold;">🏗️ PROBÍHÁ VÝSTAVBA (${Math.floor(state.tower.underConstruction.progress)}%)</span>
                 </div>
             ` : `
-                <button class="btn btn-green" ${canBuy ? '' : 'disabled'} onclick="buyTowerFloor(${floor.id}); closeModal(); renderTower();">
+                ${getLock('veci', 'patra') ? `<p class="ch-note">${getLockText(getLock('veci', 'patra'))}.</p>` : ''}
+                <button class="btn btn-green" ${canBuy && !getLock('veci', 'patra') ? '' : 'disabled'} onclick="buyTowerFloor(${floor.id}); closeModal(); renderTower();">
                     🔓 POSTAVIT PATRO (${floor.cost.toLocaleString()} Kč)
                 </button>
             `}
@@ -1380,6 +1381,7 @@ function showTowerFloorModal(floorId) {
 function buyTowerFloor(floorId) {
     const floor = TOWER_FLOORS_DB.find(f => f.id === floorId);
     if (!floor || state.tower.floors.includes(floorId)) return;
+    const lock = getLock('veci', 'patra'); if (lock) return notify('KARIÉRA', getLockText(lock) + '.', 'info');
     if (state.tower.underConstruction) return notify("VĚŽ", "Jeřáb má práci. Další patro začne, až bude tohle hotové.", "warning");
     if (state.money >= floor.cost) {
         addMoney(-floor.cost, 'asset');

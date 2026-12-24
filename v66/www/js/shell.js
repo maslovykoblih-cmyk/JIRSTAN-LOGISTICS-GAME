@@ -3,6 +3,7 @@
 (function () {
   const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const SEKCE = [
+    ['Kariéra', '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.500 3.500 0 0 0 0-7H8a3.500 3.500 0 0 1 0-7h8"/>', ['career']],
     ['Vozy', '<path d="M2 7h11v9H2zM13 10h4l4 3v3h-8"/><circle cx="6" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>', ['fleet', 'overview', 'trailers', 'dealer', 'bazaar']],
     ['Mapa', '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', ['dispatch']],
     ['Zakázky', '<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>', ['auction', 'customers']],
@@ -39,7 +40,7 @@
     return s;
   });
   // Tlačítko, které by v seznamu sekcí chybělo, nesmí zmizet
-  tlacitka.filter(b => !b.parentElement || !nav.contains(b)).forEach(b => skupiny[5].g.appendChild(b));
+  tlacitka.filter(b => !b.parentElement || !nav.contains(b)).forEach(b => skupiny[skupiny.length - 1].g.appendChild(b));
 
   const logo = document.createElement('img');
   logo.className = 'rail-logo';

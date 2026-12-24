@@ -868,7 +868,7 @@ function assignJobToVehicle(vid, offerId, type) {
     state.offers = state.offers.filter(x => String(x.id) !== String(offerId));
     if (now && type !== 'ship' && type !== 'plane') notify('ZAKÁZKA', `${v.model} nakládá a jede do města ${first.dest}.${back ? ` Zpátky přiveze: ${back.cargo} (+${back.pay.toLocaleString('cs-CZ')} Kč).` : ''}${getRideButton(v)}`, 'success');
     
-    closeModal(); renderAuction(); renderCustomers(); renderOverview(); renderDispatch(); doStartSteps(); saveGame();
+    closeModal(); renderAuction(); renderCustomers(); renderOverview(); renderDispatch(); doStartSteps(); doChapters(); saveGame();
 }
 
 // Stejná cesta víckrát za sebou: další jízdy čekají ve frontě vozu, u poslední je prémie

@@ -5,6 +5,7 @@ function init() {
         menu.fresh = !loadGame() && menu.open; // nový hráč nic neukládá, dokud v menu neklikne na Začít hrát
         console.log("JIRSTAN: Načtení z localStorage úspěšné. Stav:", state);
         
+        getChapters(); // stará rozehraná hra zůstane bez zámků, nová začne první kapitolou (kapitoly.js)
         prepareMessages(); // starší zprávy (now.js)
         prepareCustomers(); // stálí zákazníci a jejich první objednávky (customers.js)
         if (state.offers.length < 5) genOffers(true);
@@ -417,5 +418,5 @@ function renderAll() {
     renderMachines(); renderAuction(); renderContracts(); renderWorkshop(); renderDealer(); renderHQ();
     renderTech(); renderAchievements(); renderHR(); renderStaffHire(); renderCompetition();
     renderBuses(); renderCarwash(); renderChallenges(); renderBank(); renderInvestments(); renderIPO(); updateFuelUI(); drawFuelChart(); drawMarketChart();
-    renderFactions(); renderInsurance(); renderOverseas(); renderGasNetwork(); renderBazaar(); renderTower(); renderWarehouse(); renderMultiplayer();
+    renderFactions(); renderInsurance(); renderOverseas(); renderGasNetwork(); renderBazaar(); renderTower(); renderWarehouse(); renderMultiplayer(); refreshCareer();
 }

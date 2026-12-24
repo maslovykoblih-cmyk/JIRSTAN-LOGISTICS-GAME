@@ -53,7 +53,8 @@ const salonDiff = (a, b) => { const p = Math.round((a / b - 1) * 100); return p 
 function getSalonRival(c) { return state.vehicles.filter(v => v.type === c.type).sort((a, b) => getMachineLoad(b) - getMachineLoad(a) || numOr(b.spd, 1) - numOr(a.spd, 1))[0] || null; }
 
 function getSalonDeal(c) {
-    const price = getBuyPrice(c.price), used = getHomeFleetCount(), room = state.garageCapacity || 5, slot = getGarageSlotCost();
+    const price = getBuyPrice(c.price), used = getHomeFleetCount(), room = state.garageCapacity || 5, slot = getGarageSlotCost(), lock = getLock('vozy', c.type);
+    if (lock) return { price, garage: `${used} z ${room}`, act: 'lock', label: `Koupit za ${kc(price)}`, off: true, note: `${getLockText(lock)}.` };
     if (used >= room) return { price, garage: `${used} z ${room}`, act: 'slot', label: `Přikoupit stání za ${kc(slot)}`, off: state.money < slot, note: `Garáž je plná. ${state.money < slot ? `Na další stání zbývá našetřit ${kc(slot - state.money)}.` : 'S dalším stáním se sem auto vejde.'}` };
     return { price, garage: `${used} z ${room}`, act: 'buy', label: `Koupit za ${kc(price)}`, off: state.money < price, note: state.money < price ? `Zbývá našetřit ${kc(price - state.money)}.` : '' };
 }
@@ -135,7 +136,7 @@ function renderSalon() {
     if (!salon.box) buildSalon();
     let c = getSalonCar(); if (!c && salon.group === 'used') { const first = getSalonList('used')[0]; if (first) { salon.key = first.key; c = first; } }
     const { box } = salon, photo = isSalonPhoto(), img = box.querySelector('.sa-photo'), why = box.querySelector('.sa-why');
-    putSalon('.sa-groups', SALON_GROUPS.map(([id, n]) => `<button type="button" data-group="${id}" aria-pressed="${salon.group === id}">${n}</button>`).join(''));
+    putSalon('.sa-groups', SALON_GROUPS.map(([id, n]) => `<button type="button" data-group="${id}" aria-pressed="${salon.group === id}">${n}${getLock('vozy', id) ? CAREER_LOCK : ''}</button>`).join(''));
     const moved = putSalon('.sa-strip', getSalonList(salon.group).map(x => `<button type="button" data-key="${x.key}" aria-pressed="${x.key === salon.key}"><img src="${txt(x.img)}" alt="" onerror="imgFallback(this)"><span><b>${txt(x.model)}</b>${kc(getBuyPrice(x.price))}</span></button>`).join(''));
     putSalon('.sa-panel', getSalonPanel(c));
     if (moved) { const strip = box.querySelector('.sa-strip'), on = strip.querySelector('[aria-pressed=true]'); if (on) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2; }

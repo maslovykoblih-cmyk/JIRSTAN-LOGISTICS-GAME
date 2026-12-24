@@ -835,3 +835,17 @@ Podle schváleného návrhu v `podklady/prehledy/`. Hra ani uložené pozice se 
 - **Dlouhé seznamy** (burza, mytí, prodejna návěsů, lodě) ukážou začátek a zbytek na klepnutí.
 - **Druhé klepnutí na otevřenou sekci** vrátí na její první záložku.
 - Porucha nebo servis v přehledu u mapy otevře dílnu rovnou na tom autě.
+
+---
+
+## 35. Kapitoly kariéry ve `v66`
+
+Podle schváleného návrhu v `podklady/kapitoly-kariery.md`. Cíle, odměny a zámky jsou v `js/kapitoly.js`, obrazovky v `js/career.js` a `career.css`.
+
+- **Šest kapitol** od jedné dodávky po impérium, každá má tři cíle a odměnu. Splněný cíl se už nevrátí, ani když se auto prodá.
+- **Nejbližší cíl** je na všech stránkách nahoře i s tím, kolik chybí. Klepnutí otevře místo, kde se plní. Objeví se až po prvních krocích, aby se nepletly dvě rady naráz.
+- **Zámky:** zamčené věci jsou vidět se zámečkem a názvem kapitoly, která je odemkne. Platí i pro splátky, bazar, dražbu a patra věže. Dílna, myčka, banka, sklad, lidé a garáž se nezamykají. Co firma už vlastní (třeba převzatý tahač), to se nezamkne.
+- **Konec kapitoly** přes celou obrazovku zastaví čas a počká na zavření. Nevyskočí přes jiné otevřené okno a neukáže se dvakrát.
+- **Volná hra:** při nové hře jde vybrat, jestli hrát kariéru, nebo mít všechno odemčené. Z kariéry se dá do volné hry přejít kdykoli. Staré uložené hry jsou ve volné hře, nic se jim nezamkne.
+- **Zlatý lak** po poslední kapitole dostane jedno auto, předchozímu se vrátí jeho barva.
+- **Tempo** (robot, 3 hry): kapitola 1 končí první den, kapitola 2 kolem dne 8–10, kapitola 3 kolem dne 24–30.

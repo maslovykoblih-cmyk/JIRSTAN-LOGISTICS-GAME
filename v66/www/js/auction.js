@@ -40,6 +40,7 @@ function auctionDaily() {
 // Proč teď přihodit nejde (prázdný text = jde)
 function getBidBlock(amount) {
     const a = state.liveAuction; if (!isAuctionOk(a) || a.phase === 'done') return 'Tahle dražba už skončila.';
+    const lock = getLock('vozy', 'semi'); if (lock) return getLockText(lock) + '.';
     if (a.isPlayerWinning) return 'Vedeš, teď je řada na ostatních.';
     if (getHomeFleetCount() >= (state.garageCapacity || 5)) return 'Garáž je plná. Nejdřív přikup stání.';
     const need = a.currentBid + amount; return state.money < need ? `Na příhoz ${kc(need)} zatím nemáš dost peněz.` : '';

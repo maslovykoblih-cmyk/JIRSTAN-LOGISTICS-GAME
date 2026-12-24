@@ -251,7 +251,7 @@ function dispatchCustomCommodity(explicitVid, explicitComm, explicitDest, explic
     renderOverview();
     renderDispatch();
     renderAll();
-    doStartSteps();
+    doStartSteps(); doChapters();
     saveGame();
 }
 

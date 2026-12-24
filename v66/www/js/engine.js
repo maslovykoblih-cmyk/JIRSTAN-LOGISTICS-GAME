@@ -452,7 +452,7 @@ function completeJob(v, type) {
     state.stats.distance += v.job.dist || 0;
     v.loc = v.job.dest; 
     v.lastTrip = { to: v.job.dest, pay, cargo: v.job.cargo || '', at: getGameMinute() }; // co a za kolik dovezl naposledy (karta na mapě)
-    if (type === 'truck') refuelAtStation(v);
+    if (type === 'truck') { countChapterCity(v.type, v.job.dest); refuelAtStation(v); }
 
     // Telemetrie divize
     let divKey = type === 'ship' ? 'ships' : (type === 'plane' ? 'planes' : 'trucks');
@@ -699,7 +699,7 @@ function tick() {
     }
 
     if (state.staff.dispatcher.active && state.minute % 15 === 0) autoDispatch(absTime);
-    doStartSteps();
+    doStartSteps(); doChapters();
     tickRoad(absTime); tickWeek();
 
     // Kamiony

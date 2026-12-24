@@ -86,6 +86,7 @@ function getCarOffer(price) {
     return { down, loan, why: loan > room ? 'bank' : state.money < down ? 'cash' : '' };
 }
 function buyCarOnLoan(idx, color) {
+    if (isCarLocked(CAR_DB[idx].cat)) return;
     const o = getCarOffer(getBuyPrice(CAR_DB[idx].price)), n = state.vehicles.length;
     if (o.why) return notify("BANKA", o.why === 'cash' ? `Na první platbu chybí ${kc(o.down - state.money)}.` : `Teď si můžeš půjčit ještě ${kc(getLoanRoom())}.`, "warning");
     if (getHomeFleetCount() >= (state.garageCapacity || 5)) return notify("GARÁŽ", "Tvá garáž je plná! Přikup nová stání.", "warning");

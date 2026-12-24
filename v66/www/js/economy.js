@@ -147,7 +147,7 @@ function renderHqFloorDetails() {
         const lvl = state.tower.levels[floor.id] || 1;
         const isBuilding = state.tower.underConstruction && state.tower.underConstruction.floorId === floor.id;
         const upgradeCost = floor.price * (lvl + 1) * 0.5;
-        const canBuy = !isUnlocked && !isLocked && !state.tower.underConstruction && state.money >= floor.price;
+        const canBuy = !isUnlocked && !isLocked && !getLock('veci', 'patra') && !state.tower.underConstruction && state.money >= floor.price;
         
         let actionBtn = '';
         if (isUnlocked) {

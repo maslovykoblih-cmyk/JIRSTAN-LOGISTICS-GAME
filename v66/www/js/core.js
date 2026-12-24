@@ -317,7 +317,8 @@ const CAR_COLORS = [
     { id: 'red', n: 'Červená', c: '#d4202a' }, { id: 'orange', n: 'Oranžová', c: '#f0701c' }, { id: 'yellow', n: 'Žlutá', c: '#f6b81a' },
     { id: 'green', n: 'Zelená', c: '#2f9e4a' }, { id: 'blue', n: 'Modrá', c: '#1f66d0' }, { id: 'purple', n: 'Fialová', c: '#7446d8' }
 ];
-function getCarColor(id) { return CAR_COLORS.find(x => x.id === id) || null; }
+const GOLD_COLOR = { id: 'gold', n: 'Zlatá', c: '#e2ab2b' }; // odměna za dokončenou kariéru (career.js), koupit nejde
+function getCarColor(id) { return id === 'gold' ? GOLD_COLOR : CAR_COLORS.find(x => x.id === id) || null; }
 // Kolečko s barvou a jejím jménem pro obrazovku Vozy. Tovární barva je vidět na fotce, proto se nevypisuje.
 function getCarColorTag(v, name = true) { const x = getCarColor(v.color); return x ? `<span class="lak"${name ? '' : ` title="${x.n}"`}><i style="--c:${x.c}"></i>${name ? x.n : ''}</span>` : ''; }
 
@@ -541,6 +542,7 @@ const defaultState = {
     ipo: { active: false, sharesOwned: 100 },
     // První kroky na začátku hry (start.js)
     start: { done: [], hidden: false, map: false },
+    kapitoly: null, // kariéra a její zámky (kapitoly.js), null = nová hra začne první kapitolou
     // NOVÁ AUTOMYČKA
     // Vrátnice: brána, vrátný a jejich vylepšení (jen pro radost, viz gate.js)
     gate: { open: false, auto: true, sound: true, color: 0, sign: 'JIRSTAN LOGISTICS', guard: 'Karel', up: {} },

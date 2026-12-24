@@ -64,4 +64,6 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | shell.js | nový vzhled: 6 sekcí a podzáložky, původní tlačítka jen přesouvá |
 | vozy.js | nový vzhled: velká karta vozu a pás náhledů nad flotilou |
 | prehledy.js | přehlednější seznamy: pás aut nahoře ve Vozech a v Dílně (vybrané auto je společné, `vybraneAuto()` a `vyberAuto(id)` z `vozy.js`), filtr v Přehledu, zkrácené dlouhé seznamy. Stav hry nemění. Vzhled v `prehledy.css` |
+| kapitoly.js | kapitoly kariéry: cíle, odměny a zámky (`getChapters`, `getChapterGoals`, `getNextGoal`, `checkChapters`, `getLock(druh, id)`). Jen pravidla, nic nekreslí. Stav je v `state.kapitoly`, volná hra a staré uložené pozice mají `volna: true` |
+| career.js | obrazovka Kariéra, lišta s nejbližším cílem, zámky na záložkách a při nákupu (`isCarLocked`, `renderTabLock`), konec kapitoly přes celou obrazovku, zlatý lak. Fotky `styl/firma_1..6.webp`. Vzhled v `career.css` |
 | pwa.js | aplikace: instalace, nová verze, záloha a obnova hry, hlídání druhého okna |

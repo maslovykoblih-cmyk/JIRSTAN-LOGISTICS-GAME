@@ -70,7 +70,8 @@ function switchTab(tabId, btn) {
     else if (tabId === 'tower') { renderTower(); }
     else if (tabId === 'gate') { renderGate(); }
     if (tabId === 'dispatch') getStart().map = true;
-    doStartSteps(); renderStartSteps();
+    if (tabId === 'career') renderCareer();
+    renderTabLock(tabId); doStartSteps(); renderStartSteps(); doChapters();
     
     document.querySelector('.content').scrollTo(0,0);
 }

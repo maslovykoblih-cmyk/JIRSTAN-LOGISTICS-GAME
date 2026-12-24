@@ -29,6 +29,7 @@
 | Automatické testy stálých zákazníků, cen, cest zpátky a smluv | `node tools/testy/zakazky.cjs` |
 | Automatické testy dražby, autobazaru, přehledu u mapy a zpráv | `node tools/testy/aukce.cjs` |
 | Automatické testy přehlednějších seznamů: pás aut, filtr, zkrácené seznamy | `node tools/testy/prehledy.cjs` |
+| Automatické testy kapitol kariéry: cíle, odměny, zámky, obrazovky a odehraná kariéra | `node tools/testy/kapitoly.cjs` |
 | Automatické testy aplikace: bez internetu, nová verze, záloha | `node tools/testy/pwa.cjs` |
 | Seznam souborů pro běh bez internetu, spustit po každé změně hry | `node tools/pwa/sestav.cjs` |
 | Záložní kopie hry na Vercelu, připraví složku jen se soubory hry | `node tools/pwa/vercel.cjs --slozka X` |
