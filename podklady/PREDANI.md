@@ -87,7 +87,7 @@ Schváleno uživatelem 24. 12. 2026. Maketa `trh-rivalove.html`, náhledy `trh-r
 
 ## Velkosklad ve 3D
 
-Čeká na schválení uživatelem. Klikací maketa `sklad.html` (vše vložené, stačí otevřít), hala `modely/sklad3d.js`, náhledy `sklad-hala.jpg`, `sklad-pc.jpg`, `sklad-mobil.jpg`. Nahrazuje rozložení záložky Velkosklad, pravidla se nemění.
+Schváleno uživatelem 24. 12. 2026. Klikací maketa `sklad.html` (vše vložené, stačí otevřít), hala `modely/sklad3d.js`, náhledy `sklad-hala.jpg`, `sklad-pc.jpg`, `sklad-mobil.jpg`. Nahrazuje rozložení záložky Velkosklad, pravidla se nemění.
 
 - **Vstup:** klepnutí na sklad na základně, menu a `switchTab('warehouse')`. Malá místnost `HOUSES.warehouse` zůstává, stejně jako u servisu, pro slabé telefony.
 - **`createSklad3d(THREE, prvek, volby)`** načíst až za `navesy3d.js`, `tahace3d.js`, `dodavky3d.js` a `floors3d.js`. Stav hry nečte.
