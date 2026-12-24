@@ -9,7 +9,7 @@ const HALL_ICONS = {
     ok: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', plus: '<path d="M12 5v14M5 12h14"/>', rychlost: '<path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 15l4-6"/><circle cx="12" cy="15.500" r="1.300"/>', nafta: '<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M3 20h13M7.500 8h4M14 11h2.500a1.500 1.500 0 0 1 1.500 1.500V16a1.700 1.700 0 0 0 3.400 0V9l-3-3"/>',
     pohodli: '<path d="M7 4v9h8a2 2 0 0 1 2 2v2H7a3 3 0 0 1-3-3V6a2 2 0 0 1 3-2zM8 17v3M15 17v3"/>', vydrz: '<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2.200 2.200L15.500 10"/>', vosk: '<path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM18.500 16l.8 2.200 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"/>',
     obili: '<path d="M12 21V8M12 8c-2-1.500-2-4 0-5.500 2 1.500 2 4 0 5.500M12 13c-3 0-4.500-1.500-4.500-4C10.500 9 12 10.500 12 13c0-2.500 1.500-4 4.500-4 0 2.500-1.500 4-4.500 4M12 18c-3 0-4.500-1.500-4.500-4 3 0 4.500 1.500 4.500 4 0-2.500 1.500-4 4.500-4 0 2.500-1.500 4-4.500 4"/>', ocel: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="5.500"/><circle cx="12" cy="12" r="2.500"/>',
-    cip: '<rect x="3.500" y="5" width="17" height="11.500" rx="2"/><path d="M9 20h6M12 16.500V20"/>', jablko: '<path d="M12 8c-2-1.800-7-1.500-7 4 0 4 2.500 8 5 8 1 0 1.300-.5 2-.5s1 .5 2 .5c2.500 0 5-4 5-8 0-5.500-5-5.800-7-4zM12 8c0-2 .8-3.500 2.500-4.500"/>', snih: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500"/>',
+    cip: '<rect x="3.500" y="5" width="17" height="11.500" rx="2"/><path d="M9 20h6M12 16.500V20"/>', stavba: '<path d="M4 20V10h5v10M9 20V4h6v16M15 20v-7h5v7M3 20h18"/>', jablko: '<path d="M12 8c-2-1.800-7-1.500-7 4 0 4 2.500 8 5 8 1 0 1.300-.5 2-.5s1 .5 2 .5c2.500 0 5-4 5-8 0-5.500-5-5.800-7-4zM12 8c0-2 .8-3.500 2.500-4.500"/>', snih: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500"/>',
     jesterka: '<path d="M4 16V9h5l3 5v2M12 16V5M12 16h8M9 9V5H5v4"/><circle cx="6" cy="18" r="1.800"/><circle cx="11" cy="18" r="1.800"/>', krabice: HOME_ICONS.bedna, misto: '<path d="M12 21c-4-5-6.500-8-6.500-11.500a6.500 6.500 0 0 1 13 0C18.500 13 16 16 12 21z"/><circle cx="12" cy="9.500" r="2.300"/>', lod: '<path d="M4 14h16l-2 5H6zM7 14V8h10v6M12 8V4"/>', kamen: '<path d="M4 18l3-8 5-4 5 3 3 9z"/><path d="M7 10l5 3 5-4M12 13v5"/>'
 };
 const hallIcon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${HALL_ICONS[n]}</svg>`;
@@ -54,13 +54,14 @@ function getHallMode(h) {
 }
 // Bez vlastní volby platí totéž co pro základnu za hrou: slabší zařízení ukáže obrázek a všechno udělá z panelu
 const isHallBusy = h => !!h.busy && h.busy(); // celou halu si zrovna půjčila minihra
-function isHallFlat(h) { if (isHallBusy(h)) return false; const m = getHallMode(h); return m === 'list' || (m === 'auto' && (!!h.why || getWorldMode() !== 'live')); }
-function setHallMode(h, mode) { h.mode = mode; h.why = ''; try { localStorage.setItem(h.key, mode); } catch (e) { /* volba platí jen teď */ } h.render(); }
+function isHallFlat(h) { if (isHallBusy(h)) return false; if (h.cards) return true; const m = getHallMode(h); return m === 'list' || (m === 'auto' && (!!h.why || getWorldMode() !== 'live')); }
+const isHallTab = tab => !!halls[tab] && !(halls[tab].old && isHallFlat(halls[tab])); // old = v seznamu zůstává původní obrazovka i pozadí hry
+function setHallMode(h, mode) { h.mode = mode; h.cards = false; h.why = ''; try { localStorage.setItem(h.key, mode); } catch (e) { /* volba platí jen teď */ } h.render(); }
 // Volá se při každém přepnutí záložky (svet.js): ukáže halu otevřené stránky a ostatní zastaví
 function refreshHalls() {
     const box = document.getElementById('hala'), h = halls[getActiveTab()], flat = !!h && isHallFlat(h);
     Object.values(halls).forEach(x => { if (x !== h) stopHall(x); });
-    box.hidden = !h; box.classList.toggle('flat', flat); if (!h) return; box.dataset.hall = h.page; box.querySelector('.hl-wait').textContent = h.wait; box.classList.toggle('wait', h.loading);
+    box.hidden = !h || flat && !!h.old; box.classList.toggle('flat', flat); if (!h) return; box.dataset.hall = h.page; box.querySelector('.hl-wait').textContent = h.wait; box.classList.toggle('wait', h.loading);
     document.querySelectorAll(`#${h.box} .sv-mode button`).forEach(b => b.setAttribute('aria-pressed', (b.dataset.k === 'mode-list') === flat));
     const why = document.querySelector(`#${h.box} .sv-why`); why.textContent = flat ? h.why : ''; why.hidden = !why.textContent;
     !flat && document.getElementById('menu').hidden ? startHall(h) : stopHall(h);
@@ -80,7 +81,7 @@ function startHall(h) {
         if (getActiveTab() !== h.page || isHallFlat(h)) return ready();
         try {
             h.host = document.createElement('div'); h.host.className = 'hl-scene'; box.prepend(h.host); h.phone = phone; h.frames = [];
-            h.hall = h.build(window.THREE, h.host, { calm: isBaseCalm(), phone, onFrame: () => moveHallTags(h), onPick: n => { if (h.place !== 'all' || isHallBusy(h)) return; const t = h.tags.find(q => q.n === n); if (t && t.act) t.act(); else if (h.pickMore) h.pickMore(n); } });
+            h.hall = h.build(window.THREE, h.host, { calm: isBaseCalm(), phone, onFrame: () => moveHallTags(h), onPick: n => { if (h.onScene) return h.onScene(n); if (h.place !== 'all' || isHallBusy(h)) return; const t = h.tags.find(q => q.n === n); if (t && t.act) t.act(); else if (h.pickMore) h.pickMore(n); } });
             h.fill(true); aimHall(h, true); putHallTags(h); ready();
         } catch (e) { console.warn('3D hala:', e); fail('Tohle zařízení 3D neumí, ukazuju seznam.'); }
     }, 30);
@@ -107,14 +108,14 @@ function aimHall(h, snap) {
 function drawHall(h) { refreshHalls(); if (isHallOn(h)) { h.fill(); aimHall(h); putHallTags(h); } }
 
 // --- Štítky v hale. Jsou to skutečná tlačítka a jezdí s tím, k čemu patří. ---
-// { n: věc ve scéně, at: bod u ní, icon, html, act: co udělá klepnutí, cls, c: barva kolečka, car: jede s autem, on: zapnuté, far: o kolik smí být věc za okrajem }
+// { n: věc ve scéně, at: bod u ní, icon, html, act: co udělá klepnutí, cls, c: barva kolečka, car: jede s autem, on: zapnuté, img: tvář místo ikony, say: popis pro čtečku, far: o kolik smí být věc za okrajem }
 const hallTag = (n, at, icon, html, act, more) => ({ n, at, icon, html, act, cls: '', ...more });
 function putHallTags(h) {
     if (!isHallOn(h) || isHallBusy(h)) return; const box = document.querySelector('#hala .hl-tags'), list = h.labels();
     while (box.children.length > list.length) box.lastChild.remove();
     list.forEach((t, i) => {
         let e = box.children[i]; const tag = t.act ? 'BUTTON' : 'DIV'; if (!e || e.tagName !== tag) { const q = document.createElement(tag); if (t.act) q.type = 'button'; e ? e.replaceWith(q) : box.append(q); e = q; }
-        const html = `${hallIcon(t.icon)}<span>${t.html}</span>`; if (e.dataset.html !== html) { e.innerHTML = html; e.dataset.html = html; } e.className = 'hl-tag ' + t.cls; e.style.setProperty('--c', t.c || ''); e.onclick = t.act; e.toggleAttribute('data-on', !!t.on); if (t.on === undefined) e.removeAttribute('aria-pressed'); else e.setAttribute('aria-pressed', t.on);
+        const html = `${t.img ? `<img src="${txt(t.img)}" alt="">` : hallIcon(t.icon)}<span>${t.html}</span>`; if (t.say) e.setAttribute('aria-label', t.say); else e.removeAttribute('aria-label'); if (e.dataset.html !== html) { e.innerHTML = html; e.dataset.html = html; } e.className = 'hl-tag ' + t.cls; e.style.setProperty('--c', t.c || ''); e.onclick = t.act; e.toggleAttribute('data-on', !!t.on); if (t.on === undefined) e.removeAttribute('aria-pressed'); else e.setAttribute('aria-pressed', t.on);
         t.e = e; t.w = e.offsetWidth; t.h = e.offsetHeight;
     });
     h.tags = list; layHallTags(h);

@@ -6,7 +6,7 @@
 
 // Souřadnice v metrech: x doprava k bráně, z dopředu ke krátké řadě. Jezdí se vpravo.
 const BASE_ROAD = { out: 25, in: 20.6, swing: 24.6, gate: 44, end: 122, clip: 110 };
-const BASE_ROWS = { long: { x: -20, step: 4.25, z: 8.2, a: 0 }, short: { x: -20.4, step: 3.1, z: 32.3, a: Math.PI } };
+const BASE_ROWS = { long: { x: -17.5, step: 4.25, z: 8.4, a: 0 }, short: { x: -20.4, step: 3.1, z: 32.3, a: Math.PI } };
 const BASE_DOCKS = [
     { id: 'ramp3', n: 'u rampy 3', to: 'k rampě 3', x: -34.6, z: -0.9 },
     { id: 'ramp2', n: 'u rampy 2', to: 'k rampě 2', x: -38.9, z: -0.9 },

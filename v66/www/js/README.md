@@ -69,6 +69,9 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | sklad3d.js | hala velkoskladu ve 3D: regály, chladicí box, ještěrka, rampy a jízda na ještěrce (`createSklad3d`). Stav hry nečte |
 | sklad.js | stránka Velkosklad: panel se zbožím, zájemci a rozšířením, hala a její štítky, nakládka (`renderWarehouse`, `openSkladItem`, `openSkladFirm`) |
 | jesterka.js | minihra Směna na ještěrce: obrazovka jízdy, úkoly, ovládání, zvuky a denní odměna společná s tříděním (`openRide`, `startRide`, `finishRide`). Vzhled v `jesterka.css` |
+| garaz.js | stránka garáže na záložce Vozy: seznam aut na místech, detail (přehled, barva, návěs), přesednutí řidiče, prodej a další místo (`renderGarage`, `openGarageCar`, `showGarage`, `repaintCar`, `hitchTrailer`) |
+| garaz3d.js | kreslí garáž zevnitř i zvenku (`createGaraz3d`): auta na místech, řidiči u nich, první auto firmy, příjezdy a odjezdy |
+| garaz-hala3d.js | samotná hala garáže (`buildGarazHala`), stejná na základně i na záložce Vozy |
 | vozy.js | nový vzhled: velká karta vozu a pás náhledů nad flotilou |
 | prehledy.js | přehlednější seznamy: pás aut nahoře ve Vozech (vybrané auto je společné, `vybraneAuto()` a `vyberAuto(id)` z `vozy.js`), filtr v Přehledu, zkrácené dlouhé seznamy. Stav hry nemění. Vzhled v `prehledy.css` |
 | kapitoly.js | kapitoly kariéry: cíle, odměny a zámky (`getChapters`, `getChapterGoals`, `getNextGoal`, `checkChapters`, `getLock(druh, id)`). Jen pravidla, nic nekreslí. Stav je v `state.kapitoly`, volná hra a staré uložené pozice mají `volna: true` |

@@ -930,3 +930,18 @@ Minihra podle schválené ukázky `podklady/jesterka.html`. Jízdu, narážení 
 - **Zásoby skladu se nemění**, regály se na jízdu jen dorovnají, aby bylo co nakládat. Čas ve hře během směny stojí.
 - **Zvuky** jsou krátké a tiché. Vypnout jdou přímo při jízdě i v nabídce Zvuky (Ještěrka).
 - **Kdo má sklad jako seznam nebo klidný režim**, dostane halu jen na jízdu. V klidném režimu se obraz při ťuknutí neotřese. Když zařízení 3D neumí, hra to řekne a zůstane ve skladu.
+
+## 41. Garáž ve 3D ve `v66`
+
+Podle schválené makety `podklady/garaz.html`. Hala je z `podklady/modely/garaz-hala3d.js` a `garaz3d.js` beze změny vzhledu, základna podle `garaz-zakladna.patch`. Stránka je v `js/garaz.js` a `hala.css`.
+
+- **Základna:** nad řadou stání je hala Garáž Jirstan. Je tak dlouhá, kolik má firma míst (nejvýš 12), a auta v ní stojí jako dřív. Původní dům vedle je teď sklad návěsů. Klepnutí na halu otevře Vozy: nejdřív pohled zvenku, potom dovnitř.
+- **Seznam:** auta podle míst, řidič a stav (Připravené, Jede, Špinavé, Porucha, Bez řidiče). Dole volné místo a koupě dalšího za stejnou cenu jako dřív. Auto má svoje místo pořád, i když se jiné prodá (`v.bay`, starší hry se doplní samy).
+- **Víc než 12 aut:** zbytek stojí na dvoře a je v seznamu. Auta z americké pobočky jsou v Kartách všech aut.
+- **Detail auta:** stav, palivo a čistota, řidič, zakázka, mytí, autoservis a prodej. Auto na cestě má jen přehled a tlačítko Jet s ním, porouchané na cestě odtah.
+- **Řidič:** přesednutí platí hned. Když už řidič auto má, řidiči si auta vymění, jako v Lidech.
+- **Návěs** jde odpojit, připojit volný nebo vzít jinému tahači, který zrovna nejede.
+- **Barva:** klepnutí ji jen ukáže na autě, platí se až tlačítkem. Dodávka 15 000 Kč, menší nákladní auto 25 000 Kč, tahač 40 000 Kč. Vyhrané nátěry jsou zdarma, i cesta zpátky. Zlaté auto se nepřelakuje.
+- **Prodej** se zeptá přímo v panelu. Poslední auto a auto, které ručí za úvěr, prodat nejde.
+- **První auto firmy** stojí vlevo v hale na podstavci, je jen na podívání.
+- **Seznam místo 3D:** přepínač vpravo dole vrátí dosavadní obrazovku Vozy beze změny. Slabší zařízení ji dostane samo. Karty všech aut jdou otevřít i z 3D.
