@@ -36,6 +36,7 @@
 | Automatické testy velkoskladu: zboží, kdo co chce, rozšíření, hala ve 3D a nakládka, telefon | `node tools/testy/sklad.cjs` |
 | Automatické testy směny na ještěrce: jízda, odměna, ovládání, zvuky, úklid po konci | `node tools/testy/jesterka.cjs` |
 | Automatické testy garáže ve 3D: místa, detail auta, řidič, návěs, barva, prodej, hala na základně | `node tools/testy/garaz.cjs` |
+| Automatické testy benzínek ve 3D: seznam, stanice, stavba, rozšíření, cisterna, provoz u pump | `node tools/testy/pumpy.cjs` |
 | Automatické testy aplikace: bez internetu, nová verze, záloha | `node tools/testy/pwa.cjs` |
 | Seznam souborů pro běh bez internetu, spustit po každé změně hry | `node tools/pwa/sestav.cjs` |
 | Záložní kopie hry na Vercelu, připraví složku jen se soubory hry | `node tools/pwa/vercel.cjs --slozka X` |

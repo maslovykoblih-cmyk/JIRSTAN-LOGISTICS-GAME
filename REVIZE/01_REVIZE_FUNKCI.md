@@ -945,3 +945,28 @@ Podle schválené makety `podklady/garaz.html`. Hala je z `podklady/modely/garaz
 - **Prodej** se zeptá přímo v panelu. Poslední auto a auto, které ručí za úvěr, prodat nejde.
 - **První auto firmy** stojí vlevo v hale na podstavci, je jen na podívání.
 - **Seznam místo 3D:** přepínač vpravo dole vrátí dosavadní obrazovku Vozy beze změny. Slabší zařízení ji dostane samo. Karty všech aut jdou otevřít i z 3D.
+
+## 42. Okolí základny ve `v66`
+
+Krajina kolem firmy je v `js/okoli3d.js` a staví se jednou se scénou. Je jen na pohled: silnice, jízda aut, přístav ani jeřáb se nezměnily.
+
+- **Most** má dva bílé oblouky se závěsy, vespod kamenné oblouky a pilíře, zábradlí a lampy, které v noci svítí.
+- **Řeka** teče pod mostem. Přístav od ní dělí hráz s přepady.
+- **Druhý břeh:** pláž, molo s loďkou, stromy a maják, který v noci svítí klidně, bez blikání.
+- **Kopec s tunelem:** kamenný portál s nápisem Tunel Jirstan, uvnitř teplá světla, která do hloubky slábnou. Auta mizí v tunelu na stejném místě jako dřív.
+- **Roční období** barví trávu, listí i sníh stejně jako na dvoře.
+- **Tlačítko Most** vedle Vrátnice posune pohled k řece. Na telefonu jsou tlačítka + a − o řádek výš, aby se nepřekrývala.
+- **Opravená chyba:** se živou základnou za hrou se při startu objevila chyba skriptu (`SPEAKER is not defined`). Scéna teď počká, až se načte celá hra.
+
+## 43. Benzínky ve 3D ve `v66`
+
+Záložka Benzínky ukazuje stanici ve 3D. Scénu kreslí `js/pumpy3d.js`, stránka je v `js/pumpy.js`. Ceny, zisky a pravidla zůstaly v `stations.js`, `assets.js` a `balance.js` beze změny.
+
+- **Každé město jinak:** za stanicí je silueta města ze 3D mapy (Hradčany, Eiffelova věž, přístavní jeřáby) a u silnice cedule s názvem. Totem ukazuje dnešní cenu nafty.
+- **Nádrž je vidět v řezu zemí**, hladina odpovídá zásobě. Po objednání přijede cisterna a nádrž se naplní, až když u ní stojí.
+- **U pump** tankují cizí auta a auta firmy, která ve městě stojí nebo tam míří.
+- **Obchod, motorest a bistro** stojí na všech stanicích, jakmile se koupí. Do té doby je na jejich místě čárkovaný obrys s cenou.
+- **Nová stanice:** nejdřív se vybere město, scéna ho ukáže a platí se až tlačítkem.
+- **Jedna stanice** jde doplnit i samostatně, za stejnou cenu za litr jako všechny najednou.
+- **Seznam místo 3D:** přepínač vpravo dole vrátí původní karty. Slabší zařízení je dostane samo.
+- **Klidný režim:** auta stojí, cisterna nejezdí, nádrž se přepíše hned.

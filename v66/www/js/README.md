@@ -72,6 +72,9 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | garaz.js | stránka garáže na záložce Vozy: seznam aut na místech, detail (přehled, barva, návěs), přesednutí řidiče, prodej a další místo (`renderGarage`, `openGarageCar`, `showGarage`, `repaintCar`, `hitchTrailer`) |
 | garaz3d.js | kreslí garáž zevnitř i zvenku (`createGaraz3d`): auta na místech, řidiči u nich, první auto firmy, příjezdy a odjezdy |
 | garaz-hala3d.js | samotná hala garáže (`buildGarazHala`), stejná na základně i na záložce Vozy |
+| okoli3d.js | krajina kolem základny (`buildBaseLand`): řeka, most, druhý břeh s majákem a kopec s tunelem |
+| pumpy.js | stránka benzínek ve 3D: seznam stanic, detail, výběr města, rozšíření (`renderPumps`, `showPumps`) |
+| pumpy3d.js | kreslí benzínku (`createPumpy3d`): pumpy, budovy, město vzadu, nádrž v řezu, auta a cisternu |
 | vozy.js | nový vzhled: velká karta vozu a pás náhledů nad flotilou |
 | prehledy.js | přehlednější seznamy: pás aut nahoře ve Vozech (vybrané auto je společné, `vybraneAuto()` a `vyberAuto(id)` z `vozy.js`), filtr v Přehledu, zkrácené dlouhé seznamy. Stav hry nemění. Vzhled v `prehledy.css` |
 | kapitoly.js | kapitoly kariéry: cíle, odměny a zámky (`getChapters`, `getChapterGoals`, `getNextGoal`, `checkChapters`, `getLock(druh, id)`). Jen pravidla, nic nekreslí. Stav je v `state.kapitoly`, volná hra a staré uložené pozice mají `volna: true` |

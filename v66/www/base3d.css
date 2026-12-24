@@ -152,7 +152,7 @@
 
 @media (max-width:768px) {
   .b3-mode { right:8px; top:8px; } .b3-views { left:8px; bottom:8px; } [data-place=gate] .b3-views, .b3-stage .b3-drag { display:none; } .b3-mode [data-do=big] { font-size:0; } .b3-mode [data-do=big]::before { content:'⛶'; font-size:17px; }
-  .b3-stage .b3-tools { justify-content:flex-end; }
+  .b3-stage .b3-tools { justify-content:flex-start; bottom:60px; } [data-place=gate] .b3-stage .b3-tools { bottom:8px; }
   .b3-big[data-place=gate] .b3-views { display:flex; top:52px; bottom:auto; } .b3-big .gate-talk { top:106px; }
   .gate-shop { left:8px; right:8px; top:auto; bottom:8px; width:auto; height:54%; } .shopping .gate-bar, .shopping .gate-talk p:nth-last-child(n+2) { display:none; }
   .b3-ride { left:8px; right:8px; bottom:8px; padding:10px 12px; gap:8px; }

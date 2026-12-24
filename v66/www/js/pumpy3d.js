@@ -12,16 +12,16 @@ function createPumpy3d(T, host, o = {}) {
     const calm = !!o.calm, phone = !!o.phone, soft = window.TRUCK_KIT.soft;
     const canvas = document.createElement('canvas'); canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Benzínka. Tažením nebo šipkami se rozhlížíš.'); host.append(canvas);
     const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep });
-    gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.12;
+    gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 0.98;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, 1, 260); scene.background = new T.Color('#a9d2f7'); scene.fog = new T.Fog('#bcdcf8', 95, 210); let time = 0;
-    const C = { white: '#f2f4f9', navy: '#1c2f63', orange: '#ff8126', gold: '#ffc21a', dark: '#23283a', steel: '#aab4c8', glass: '#7fb6e6', wood: '#b9824e', red: '#d8412f', cream: '#f3e6cc', mint: '#5dbfa4', ground: '#97a0b4', road: '#565c74', soil: '#6d4f42', deep: '#4e3a35' };
+    const C = { white: '#f2f4f9', navy: '#1c2f63', orange: '#ff8126', gold: '#ffc21a', dark: '#23283a', steel: '#aab4c8', glass: '#7fb6e6', wood: '#b9824e', red: '#d8412f', cream: '#f3e6cc', mint: '#5dbfa4', ground: '#8990a6', road: '#454b62', soil: '#6d4f42', deep: '#4e3a35' };
 
     // --- Světlo a materiály ---
     { const s = new T.Scene(), pm = new T.PMREMGenerator(gl), add = (c, p, w, h, d, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })); m.material.color.multiplyScalar(p); m.position.set(x, y, z); s.add(m); };
       add('#8ea6cc', 1, 40, 20, 40, 0, 8, 0); add('#ffffff', 4, 24, 0.2, 14, 0, 16, 0); add('#ffe6c8', 2, 24, 6, 0.2, 0, 6, 18); scene.environment = pm.fromScene(s, 0.03).texture; pm.dispose(); s.traverse(q => { if (q.geometry) { q.geometry.dispose(); q.material.dispose(); } }); }
-    const sun = new T.DirectionalLight('#fff3df', 2.2); sun.position.set(-20, 34, 26); sun.castShadow = true; sun.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; sun.shadow.radius = 4;
-    Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 26, bottom: -24, near: 4, far: 90 }); scene.add(sun, sun.target, new T.HemisphereLight('#f4f8ff', '#8b8494', 0.8));
-    const std = q => new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.65, metalness: 0.04, envMapIntensity: 0.65, ...q }), basic = q => new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false, ...q });
+    const sun = new T.DirectionalLight('#fff0d6', 2.3); sun.position.set(-20, 34, 26); sun.castShadow = true; sun.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; sun.shadow.radius = 4;
+    Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 26, bottom: -24, near: 4, far: 90 }); scene.add(sun, sun.target, new T.HemisphereLight('#f4f8ff', '#8b8494', 0.35));
+    const std = q => new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.65, metalness: 0.04, envMapIntensity: 0.5, ...q }), basic = q => new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false, ...q });
     const M = { solid: std(), gloss: std({ roughness: 0.28, envMapIntensity: 1 }), glass: std({ roughness: 0.08, metalness: 0.4, envMapIntensity: 1.3 }), lit: basic(), neon: basic(), win: basic({ color: '#7f9cc4' }), pane: std({ transparent: true, opacity: 0.25, roughness: 0.05, depthWrite: false }), plan: basic({ transparent: true, opacity: 0.9 }) };
     const flat = /^(lit|neon|pane|plan|win)$/, meshes = geo => { const g = new T.Group(); for (const n in geo) { const m = new T.Mesh(geo[n], M[n] || M.solid); m.castShadow = !flat.test(n); m.receiveShadow = !flat.test(n); if (n === 'pane') m.renderOrder = 5; g.add(m); } return g; };
     const make = (f, parent = scene) => { const k = new BaseKit(T); f(k); const g = meshes(k.geometry()); parent.add(g); return g; };
@@ -38,7 +38,7 @@ function createPumpy3d(T, host, o = {}) {
     const E = PUMPY.land, F = PUMPY.front, TANK = { x: -4, y: -2.75, z: F - 0.1, r: 1.75, len: 15 };
     make(k => {
         k.box('solid', '#74b985', E * 2, 0.5, F + 30, 0, -0.52, (F - 30) / 2).box('solid', C.soil, E * 2, 1.9, F + 30, 0, -2.42, (F - 30) / 2).box('solid', C.deep, E * 2, 2.9, F + 30, 0, -5.3, (F - 30) / 2);
-        for (let i = 0; i < 26; i++) k.rock('solid', i % 2 ? '#8a6a58' : '#7c5c4c', 0.22 + (i % 4) * 0.09, 0.4, -E + 1.6 + i * 2.03, -1.6 - (i * 37 % 30) / 10, F - 0.05, 5);
+        for (let i = 0; i < 26; i++) if (Math.abs(-E + 1.6 + i * 2.03 - TANK.x) > TANK.len / 2 + 1) k.rock('solid', i % 2 ? '#8a6a58' : '#7c5c4c', 0.22 + (i % 4) * 0.09, 0.4, -E + 1.6 + i * 2.03, -1.6 - (i * 37 % 30) / 10, F - 0.05, 5);
         k.box('solid', C.ground, 45, 0.06, 21.4, 0, -0.03, -1.9).box('solid', C.road, E * 2, 0.06, 7.6, 0, -0.03, 14.6).box('solid', '#d8dee9', E * 2, 0.12, 0.3, 0, -0.03, 18.5);
         for (let x = -E + 1.5; x < E; x += 4) k.box('solid', '#f4f6fa', 2, 0.03, 0.16, x, 0.03, 14.6);
         for (const [x, w] of [[-20.5, 6], [0, 15], [20.5, 6]]) k.box('solid', '#d8dee9', w, 0.16, 0.5, x, 0, 10.4).box('solid', '#74b985', w - 0.4, 0.14, 1.1, x, 0, 9.6);
@@ -69,13 +69,13 @@ function createPumpy3d(T, host, o = {}) {
     hang(text('JIRSTAN', 2.8, 0.62, '', C.gold, 0.92), TOTEM[0], 6.75, TOTEM[1] + 0.32); hang(text('NAFTA', 1.6, 0.36, '', '#ffffff', 0.9), TOTEM[0], 5.12, TOTEM[1] + 0.32);
     const board = new T.Group(); scene.add(board);
     const tankFrame = make(k => {
-        const { x, y, z, r, len } = TANK; k.tube('solid', '#3a2c2a', r + 0.32, len + 0.7, x, y, z - 0.35, 'x', 28).tube('solid', '#d3d9e6', r + 0.12, 0.3, x - len / 2, y, z, 'x', 28).tube('solid', '#d3d9e6', r + 0.12, 0.3, x + len / 2, y, z, 'x', 28);
-        for (const s of [-0.26, 0.26]) k.tube('solid', '#aab4c8', r + 0.06, 0.16, x + s * len, y, z, 'x', 28); k.cyl('gloss', C.steel, 0.16, 0.16, 1.2, x + 5, y + r, z, 10).cyl('gloss', C.orange, 0.36, 0.36, 0.16, x + 5, 0.02, z - 0.6, 14);
+        const { x, y, z, r, len } = TANK; k.box('solid', '#2e2322', len + 1.1, r * 2 + 0.9, 0.1, x, y - r - 0.45, F).tube('solid', '#d3d9e6', r + 0.12, 0.3, x - len / 2, y, z, 'x', 28).tube('solid', '#d3d9e6', r + 0.12, 0.3, x + len / 2, y, z, 'x', 28);
+         k.cyl('gloss', C.steel, 0.16, 0.16, 1.2, x + 5, y + r, z, 10).cyl('gloss', C.orange, 0.36, 0.36, 0.16, x + 5, 0.02, z - 0.6, 14);
         for (let i = 1; i < 5; i++) k.box('neon', '#ffffff', 0.3, 0.05, 0.05, x + len / 2 - 0.5, y - r + r * 2 * i / 5, z + r + 0.02);
     });
-    { const g = new T.CylinderGeometry(TANK.r, TANK.r, TANK.len, 28, 1, true); g.rotateZ(Math.PI / 2); const m = new T.Mesh(g, new T.MeshStandardMaterial({ color: '#dcecff', transparent: true, opacity: 0.2, roughness: 0.05, metalness: 0.2, depthWrite: false })); m.position.set(TANK.x, TANK.y, TANK.z); m.renderOrder = 6; tankFrame.add(m); }
+    { const g = new T.CylinderGeometry(TANK.r, TANK.r, TANK.len, 28, 1, true); g.rotateZ(Math.PI / 2); const m = new T.Mesh(g, new T.MeshStandardMaterial({ color: '#dcecff', transparent: true, opacity: 0.08, roughness: 0.05, metalness: 0.2, depthWrite: false })); m.position.set(TANK.x, TANK.y, TANK.z); m.renderOrder = 6; tankFrame.add(m); }
     // Hladina: válec uříznutý ve výšce podle zásoby
-    const oil = new T.Mesh(new T.BufferGeometry(), new T.MeshStandardMaterial({ color: '#f5a623', roughness: 0.18, emissive: '#b86a08', emissiveIntensity: 0.35 })); scene.add(oil); let level = -1, want = 0;
+    const oil = new T.Mesh(new T.BufferGeometry(), new T.MeshStandardMaterial({ color: '#e07f0a', roughness: 0.22, emissive: '#a85a04', emissiveIntensity: 0.3, envMapIntensity: 0.4 })); scene.add(oil); let level = -1, want = 0;
     function setLevel(v) {
         v = Math.max(0.02, Math.min(1, v)); if (Math.abs(v - level) < 0.0008) return; level = v; const r = TANK.r - 0.08, y = -r + 2 * r * v, a = Math.asin(Math.max(-1, Math.min(1, y / r))), s = new T.Shape();
         for (let i = 0; i <= 26; i++) { const q = Math.PI - a + (Math.PI + 2 * a) * i / 26; i ? s.lineTo(Math.cos(q) * r, Math.sin(q) * r) : s.moveTo(Math.cos(q) * r, Math.sin(q) * r); }
@@ -104,12 +104,12 @@ function createPumpy3d(T, host, o = {}) {
         bistro(k) {
             const [x, z, w, d] = PUMPY.bistro; soft(k, 'solid', '#f7efe0', w, 3.4, d, 0.16, x, 1.7, z); k.box('solid', '#7a5238', w + 0.7, 0.35, d + 0.7, x, 3.4, z).box('solid', '#6cb58a', w - 0.6, 0.12, d - 0.6, x, 3.75, z).box('lit', '#ffe7bd', 4.6, 1.8, 0.06, x - 1.4, 0.8, z + d / 2 + 0.01); for (let i = 0; i <= 3; i++) k.box('solid', '#7a5238', 0.12, 1.9, 0.18, x - 3.7 + i * 1.53, 0.75, z + d / 2 + 0.03);
             k.box('solid', '#7a5238', 1.3, 2.3, 0.14, x + 2.6, 0.05, z + d / 2 + 0.02).box('lit', '#ffe7bd', 0.8, 1.1, 0.16, x + 2.6, 1, z + d / 2 + 0.03); for (let i = 0; i < 8; i++) k.box('solid', i % 2 ? '#ffffff' : C.mint, 0.98, 0.08, 1.5, x - 3.45 + i * 0.98, 2.82, z + d / 2 + 0.68, 0, 0.42);
-            for (let i = 0; i < 5; i++) k.ball('solid', i % 2 ? '#ff9bbd' : '#4f9a68', 0.4, x - 3.6 + i * 1.8, 4, z - 1 + (i % 2)); table(k, x - 2.2, z + 6.6, C.mint); table(k, x + 2, z + 7, C.mint);
+            k.box('solid', '#7a5238', 4, 1.05, 0.2, x - 1.9, 3.75, z + d / 2 + 0.2); for (let i = 0; i < 5; i++) k.ball('solid', i % 2 ? '#ff9bbd' : '#4f9a68', 0.4, x - 3.6 + i * 1.8, 4, z - 1 + (i % 2)); table(k, x - 2.2, z + 6.6, C.mint); table(k, x + 2, z + 7, C.mint);
             k.cyl('gloss', C.white, 0.75, 0.55, 1.1, x + 2.6, 3.85, z + 1.6, 20).add('gloss', C.white, new T.TorusGeometry(0.34, 0.1, 8, 18), x + 3.45, 4.45, z + 1.6).cyl('solid', '#6b3f28', 0.66, 0.66, 0.05, x + 2.6, 4.92, z + 1.6, 20); // hrnek na střeše
         }
     };
     const parts = {}, have = {}; // co zrovna stojí
-    const signs = { shop: g => hang(text('OBCHOD', 5, 0.8, '', '#ffffff', 0.9), -1, 4.05, -7.68, 0, g), kiosk: g => hang(text('POKLADNA', 3.4, 0.42, '', '#ffffff', 0.95), -1, 3.46, -9.38, 0, g), diner: g => { hang(text('MOTOREST', 5.6, 0.66, '', C.gold, 0.95), 15.5, 5.36, -6.73, 0, g); hang(text('U VOLANTU', 4.6, 0.46, '', '#ffffff', 0.95), 15.5, 4.74, -6.73, 0, g); }, bistro: g => hang(text('BISTRO', 3, 0.62, '', '#7a5238', 0.95), -17, 3.18, -5.2, 0, g) };
+    const signs = { shop: g => hang(text('OBCHOD', 5, 0.8, '', '#ffffff', 0.9), -1, 4.05, -7.68, 0, g), kiosk: g => hang(text('POKLADNA', 3.4, 0.42, '', '#ffffff', 0.95), -1, 3.46, -9.38, 0, g), diner: g => { hang(text('MOTOREST', 5.6, 0.66, '', C.gold, 0.95), 15.5, 5.36, -6.73, 0, g); hang(text('U VOLANTU', 4.6, 0.46, '', '#ffffff', 0.95), 15.5, 4.74, -6.73, 0, g); }, bistro: g => hang(text('BISTRO', 3.4, 0.82, '', '#ffffff', 0.95), -17.4, 4.32, -4.93, 0, g) };
     const pop = {}; // nově koupená budova vyroste
     function setHouse(id, on, now) {
         const kind = on ? id : id === 'shop' ? 'kiosk' : ''; if (have[id] === kind) return; const fresh = have[id] !== undefined && on; have[id] = kind; if (parts[id]) wipe(parts[id]); const g = parts[id] = new T.Group(); scene.add(g);
@@ -121,10 +121,10 @@ function createPumpy3d(T, host, o = {}) {
     function setCity(c) {
         if (cityName === (c && c.name)) return; cityName = c && c.name; if (back) wipe(back); back = new T.Group(); scene.add(back); if (!c) return;
         const g = make(k => { k.at(0, 0, 0); buildMapTable.town(k, c.kind, baseHash(c.name) % 40); }, back); g.scale.setScalar(/^(small|mid)$/.test(c.kind) ? 9 : 8); g.position.set(phone ? 3 : 5, -0.2, -36);
-        make(k => { const r = n => baseHash(c.name + n) % 100 / 100; k.cyl('solid', '#7dbd8b', 30, 32, 1.4, 5, -1.62, -36, 40); for (let i = 0; i < 9; i++) k.rock('solid', i % 2 ? '#86c39a' : '#78b78d', 9 + r(i) * 9, 6 + r(i + 20) * 9, -58 + i * 15, -2, -66 - r(i + 40) * 14, 9); for (let i = 0; i < 10; i++) tree(k, (i % 2 ? 1 : -1) * (14 + r(i + 60) * 11) + 5, -26 - r(i + 70) * 16, 1.1 + r(i + 80) * 0.6); }, back);
+        make(k => { const r = n => baseHash(c.name + n) % 100 / 100; k.cyl('solid', '#7dbd8b', 30, 32, 1.4, 5, -1.62, -36, 40); for (let i = 0; i < 9; i++) k.add('solid', i % 2 ? '#7fbd90' : '#6fae84', new T.SphereGeometry(1, 14, 7, 0, 6.2832, 0, 1.5708).scale(17 + r(i) * 9, 6 + r(i + 20) * 8, 15), -58 + i * 15, -2.5, -68 - r(i + 40) * 14); for (let i = 0; i < 10; i++) tree(k, (i % 2 ? 1 : -1) * (14 + r(i + 60) * 11) + 5, -26 - r(i + 70) * 16, 1.1 + r(i + 80) * 0.6); }, back);
         // Cedule s názvem města u silnice
-        make(k => k.cyl('solid', C.steel, 0.07, 0.07, 2, 19.6, 0, 9.4, 8).cyl('solid', C.steel, 0.07, 0.07, 2, 23.4, 0, 9.4, 8).box('solid', '#ffffff', 4.8, 1.3, 0.1, 21.5, 1.6, 9.4).box('solid', C.dark, 4.66, 1.16, 0.11, 21.5, 1.67, 9.4), back); hang(text(c.name, 4.5, 1.02, '#ffffff', '#1a2036', c.name.length > 11 ? 0.42 : 0.62), 21.5, 2.25, 9.465, 0, back);
-        while (board.children.length) board.remove(board.children[0]); hang(text(c.price, 2.5, 0.92, '#101a3c', '#ffd94a', 0.9), TOTEM[0], 4.26, TOTEM[1] + 0.33, 0, board); hang(text('Kč / l', 2.5, 0.62, '#101a3c', '#ffffff', 0.8), TOTEM[0], 2.5, TOTEM[1] + 0.33, 0, board); board.userData.price = c.price;
+        make(k => k.cyl('solid', C.steel, 0.07, 0.07, 2, 17, 0, 9.3, 8).cyl('solid', C.steel, 0.07, 0.07, 2, 20.8, 0, 9.3, 8).box('solid', '#ffffff', 4.8, 1.3, 0.1, 18.9, 1.6, 9.4).box('solid', C.dark, 4.66, 1.16, 0.11, 18.9, 1.67, 9.4), back); hang(text(c.name, 4.5, 1.02, '#ffffff', '#1a2036', c.name.length > 11 ? 0.42 : 0.62), 18.9, 2.25, 9.465, 0, back);
+        while (board.children.length) wipe(board.children[0]); hang(text(c.price, 2.5, 0.92, '#101a3c', '#ffd94a', 0.9), TOTEM[0], 4.26, TOTEM[1] + 0.33, 0, board); hang(text('Kč / l', 2.5, 0.62, '#101a3c', '#ffffff', 0.8), TOTEM[0], 2.5, TOTEM[1] + 0.33, 0, board); board.userData.price = c.price;
     }
 
     // --- Lidé ---
@@ -142,25 +142,26 @@ function createPumpy3d(T, host, o = {}) {
     function place(c) { const w = ways[c.lane], u = Math.max(0, Math.min(1, c.s / w.len)), p = w.c.getPointAt(u, v3); c.g.position.set(p.x, 0, p.z); const t = w.c.getTangentAt(u); c.g.rotation.y = Math.atan2(t.x, t.z); }
     function addCar(lane, s, wait) { const q = nextCar(), c = { ...q, lane, s, wait, g: carBody(q.v) }; cars.push(c); place(c); return c; }
     function fillCars() { cars.splice(0).forEach(c => c.g.removeFromParent()); turnNo = 0; if (!cityName) return; addCar(0, ways[0].stop, 5); addCar(1, calm ? ways[1].stop : 2, 8); }
+    let tanker = null; // { g, x, t, on, go }: počká, až je silnice volná, přijede, stojí nad nádrží a odjede
+    const haulOn = () => !!tanker && tanker.on;
     function drive(dt) {
         for (const c of cars) {
-            const w = ways[c.lane], left = w.stop - c.s;
+            const w = ways[c.lane], left = w.stop - c.s; if (haulOn() && (c.s < 3 || Math.abs(left) < 0.01)) { c.still = true; continue; } c.still = false; // cisterně se uhne: kdo stojí, počká
             if (left > 0) c.s += Math.min(left, Math.max(0.25, Math.min(8, left * 0.9)) * dt); else if (c.wait > 0) { c.wait -= dt; continue; } else c.s += Math.min(8, 0.8 + (c.s - w.stop) * 0.7) * dt;
             if (left > 0 && left < 0.02) c.s = w.stop + 1e-6; if (c.s >= w.len) { const q = nextCar(); c.g.removeFromParent(); Object.assign(c, q, { s: 0, wait: 7 + (turnNo * 37 % 5), g: carBody(q.v) }); } place(c);
         }
     }
-    let tanker = null; // { g, x, t }: přijede, stojí nad nádrží, odjede
-    function fuelTruck() { if (calm) return; if (!tanker) tanker = { g: carBody({ type: 'semi', model: 'DAF XF 480', color: 'orange', trailer: 'CISTERNA (ADR)' }) }; tanker.g.visible = true; tanker.g.rotation.y = -Math.PI / 2; tanker.x = 44; tanker.t = 4.5; }
-    function haul(dt) { if (!tanker || !tanker.g.visible) return; const stop = TANK.x + 1; if (tanker.x > stop + 0.05) tanker.x -= Math.max(0.4, Math.min(12, (tanker.x - stop) * 1.1)) * dt; else if (tanker.t > 0) tanker.t -= dt; else tanker.x -= Math.min(10, 0.8 + (stop - tanker.x)) * dt; tanker.g.position.set(tanker.x, 0, 12.8); if (tanker.x < -46) tanker.g.visible = false; }
-    const filling = () => !tanker || !tanker.g.visible || tanker.x <= TANK.x + 1.1; // hladina stoupá, až když cisterna stojí
+    function fuelTruck() { if (calm) return; if (!tanker) tanker = { g: carBody({ type: 'semi', model: 'DAF XF 480', color: 'orange', trailer: 'CISTERNA (ADR)' }) }; tanker.g.visible = false; tanker.on = true; tanker.go = false; tanker.g.rotation.y = -Math.PI / 2; tanker.x = 44; tanker.t = 4.5; }
+    function haul(dt) { if (!haulOn()) return; if (!tanker.go) { if (!cars.every(c => c.still)) return; tanker.go = tanker.g.visible = true; } const stop = TANK.x + 1; if (tanker.x > stop + 0.05) tanker.x -= Math.max(0.4, Math.min(12, (tanker.x - stop) * 1.1)) * dt; else if (tanker.t > 0) tanker.t -= dt; else tanker.x -= Math.min(10, 0.8 + (stop - tanker.x)) * dt; tanker.g.position.set(tanker.x, 0, 12.8); if (tanker.x < -46) tanker.g.visible = tanker.on = false; }
+    const filling = () => !haulOn() || tanker.go && tanker.x <= TANK.x + 1.1; // hladina stoupá, až když cisterna stojí
 
     // --- Kamera ---
-    const VIEWS = { all: { x: 0, y: 1.2, z: 1, w: phone ? 37 : 47, h: phone ? 25 : 23, a: phone ? -0.26 : -0.3, e: phone ? 0.36 : 0.3 }, pump: { x: -1, y: 1.4, z: 7, w: phone ? 23 : 28, h: phone ? 15 : 16, a: -0.24, e: 0.2 }, tank: { x: -4, y: -0.6, z: 15, w: 21, h: 12, a: -0.16, e: 0.16 }, shop: { x: -1, y: 1.9, z: -8, w: 20, h: 9, a: -0.16, e: 0.13 }, diner: { x: 15.5, y: 2.4, z: -5, w: 16, h: 10, a: -0.34, e: 0.2 }, bistro: { x: -15.4, y: 2, z: -4, w: 14, h: 9, a: 0.36, e: 0.2 } };
+    const VIEWS = { all: { x: 0, y: 1.2, z: 1, w: phone ? 37 : 47, h: phone ? 25 : 23, a: phone ? -0.26 : -0.3, e: phone ? 0.36 : 0.3 }, pump: { x: -1, y: phone ? -0.4 : 1.4, z: 7, w: phone ? 23 : 28, h: phone ? 15 : 16, a: -0.24, e: 0.2 }, tank: { x: -4, y: -0.6, z: 15, w: 21, h: 12, a: -0.16, e: 0.16 }, shop: { x: -1, y: 1.9, z: -8, w: 20, h: 9, a: -0.12, e: 0.05 }, diner: { x: 15.5, y: 2.4, z: -5, w: 16, h: 10, a: 0.1, e: 0.16 }, bistro: { x: -15.4, y: 2, z: -4, w: 14, h: 9, a: 0.04, e: 0.16 } };
     let view = 'all', inset = { left: 0, bottom: 0, top: 0 }, W = 0, HH = 0, turn = { a: 0, e: 0, zoom: 1 }, shadow = 3, raf = 0, last = 0, awake = 3; const now = { ...VIEWS.all }, tv = new T.Vector3();
     function aim(snap, dt = 0.016) {
         const g = VIEWS[view], k = snap || calm ? 1 : 1 - Math.exp(-dt * 3.4); let far = 0; for (const q in g) { const to = q === 'a' ? g.a + turn.a : q === 'e' ? g.e + turn.e : q === 'w' || q === 'h' ? g[q] / turn.zoom : g[q], d = to - now[q]; now[q] += d * k; far = Math.max(far, Math.abs(d)); }
         const aw = Math.max(80, W - inset.left), ah = Math.max(80, HH - inset.bottom - inset.top), t = Math.tan(cam.fov * Math.PI / 360) * 2, dist = Math.max(now.h / (t * ah / HH), now.w / (t * (W / HH) * aw / W)) + 3;
-        tv.set(now.x, now.y, now.z); cam.position.set(tv.x + Math.sin(now.a) * Math.cos(now.e) * dist, Math.max(0.6, tv.y + Math.sin(now.e) * dist), tv.z + Math.cos(now.a) * Math.cos(now.e) * dist); cam.far = dist + 200; scene.fog.near = dist + 38; scene.fog.far = dist + 150; cam.lookAt(tv); cam.setViewOffset(W, HH, -inset.left / 2, (inset.bottom - inset.top) / 2, W, HH); return far > 0.004;
+        tv.set(now.x, now.y, now.z); cam.position.set(tv.x + Math.sin(now.a) * Math.cos(now.e) * dist, Math.max(0.6, tv.y + Math.sin(now.e) * dist), tv.z + Math.cos(now.a) * Math.cos(now.e) * dist); cam.far = dist + 200; scene.fog.near = dist + 45; scene.fog.far = dist + 230; cam.lookAt(tv); cam.setViewOffset(W, HH, -inset.left / 2, (inset.bottom - inset.top) / 2, W, HH); return far > 0.004;
     }
     function size() { W = host.clientWidth || 800; HH = host.clientHeight || 600; gl.setPixelRatio(Math.min(o.ratio || devicePixelRatio, phone ? 1.75 : 2)); gl.setSize(W, HH, false); cam.aspect = W / HH; cam.updateProjectionMatrix(); wake(); }
     const wake = () => { awake = 3; if (!raf) raf = requestAnimationFrame(tick); };
@@ -189,6 +190,7 @@ function createPumpy3d(T, host, o = {}) {
         fuelTruck, look(n, snap) { if (!VIEWS[n]) n = 'all'; if (n !== view) { view = n; turn = { a: 0, e: 0, zoom: 1 }; } if (snap) aim(true); wake(); },
         at(n, [x, y, z]) { tv.set(x, y, z).project(cam); return [(tv.x + 1) / 2 * W, (1 - tv.y) / 2 * HH, tv.z < 1]; },
         inset(q) { inset = { left: 0, bottom: 0, top: 0, ...q }; wake(); },
+        step, // posune čas bez kreslení
         frame(sec = 0) { for (let i = 0; i < sec * 30; i++) step(1 / 30); people.forEach(pose); aim(true); gl.shadowMap.needsUpdate = true; draw(); }, // jeden snímek do obrázku
         dispose() { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', seen); scene.traverse(q => { if (q.geometry) q.geometry.dispose(); }); geos.forEach(g => Object.values(g).forEach(x => x.dispose())); pics.forEach(m => { m.map.dispose(); m.dispose(); }); gl.dispose(); canvas.remove(); }
     };

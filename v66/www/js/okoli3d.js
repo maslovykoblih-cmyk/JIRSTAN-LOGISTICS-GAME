@@ -80,6 +80,8 @@ function buildBaseLand(X) {
             const x0 = xs[i], x1 = xs[i + 1], z0 = zs[j], z1 = zs[j + 1], mid = Math.abs((z0 + z1) / 2 - R); if (!edge(x1, z0) || !edge(x0 + 3, z1)) continue; if (x0 === cut && mid < 9.6) continue; // tady stojí portál
             const a = at(x0, z0), b = at(x0, z1), c = at(x1, z1), d = at(x1, z0); (i + j) % 2 ? (put(a, b, c), put(a, c, d)) : (put(a, b, d), put(b, c, d));
         }
+        // Za čelem portálu svah navazuje kolmou skálou, aby pod kopcem neprosvítalo nebe
+        const rock = []; for (let j = 0; j < zs.length - 1; j++) { const mid = Math.abs((zs[j] + zs[j + 1]) / 2 - R), x = mid < 9.6 ? cut + 1 : cut, foot = mid < 9.6 ? 7.6 : -0.3; if (mid > 19) continue; const a = at(x, zs[j]), b = at(x, zs[j + 1]); rock.push(...quad([a[0], foot, a[2]], [b[0], foot, b[2]], b, a)); } faces(k, 'solid', '#7b8099', rock);
         for (const q of Object.values(bag)) faces(k, q.kind, q.color, q.list);
         // Portál: kamenné čelo s obloukem, boční zídky a římsa
         const arch = (s, r, y, h) => { s.moveTo(r, 0); s.lineTo(r, y); for (let i = 1; i <= 14; i++) { const a = i / 14 * Math.PI; s.lineTo(Math.cos(a) * r, y + Math.sin(a) * h); } s.lineTo(-r, 0); return s; };
@@ -88,8 +90,8 @@ function buildBaseLand(X) {
         k.box('solid', '#d5dbe8', 3.3, 0.4, 13.4, LAND_PORTAL + 1.3, 10.5, R); for (const s of [-1, 1]) { k.box('solid', '#d5dbe8', 3.3, 0.38, 5.2, LAND_PORTAL + 1.3, 9.35, R + s * 8.85, 0, s * 0.49); for (let i = 0; i < 4; i++) k.box('solid', i % 2 ? '#a7aec3' : '#b3bace', 1, 7.4 - i * 1.9, 2.5, LAND_PORTAL + 0.6 - i * 0.5, -0.4, R + s * (12.1 + i * 2.3), s * 0.2); }
         // Vnitřek: světlá klenba, která do hloubky tmavne, a řada teplých světel
         const E = 110.4, C = 7, G = 14, pts = Array.from({ length: G + 1 }, (_, i) => { const a = i / G * Math.PI; return [Math.cos(a) * 5.9, i === 0 || i === G ? -0.4 : 3 + Math.sin(a) * 4]; });
-        for (let i = 0; i < C; i++) { const x0 = LAND_PORTAL + 2.8 + (E - LAND_PORTAL - 2.8) * i / C, x1 = LAND_PORTAL + 2.8 + (E - LAND_PORTAL - 2.8) * (i + 1) / C, list = []; for (let j = 0; j < G; j++) { const [u, y] = pts[j], [w, q] = pts[j + 1]; list.push(...quad([x0, y, R + u], [x1, y, R + u], [x1, q, R + w], [x0, q, R + w]), ...quad([x0, y, R + u], [x0, q, R + w], [x1, q, R + w], [x1, y, R + u])); } faces(k, 'neon', tint('#6d6a76', '#0b0a17', Math.min(1, i / (C - 1.5))), list); }
-        k.box('neon', '#07060f', 0.2, 8, 12, E + 0.1, -0.5, R).box('bare', P.asphalt, 12, 0.5, 11.8, 106, -0.6, R); for (let i = 0; i < 4; i++) { const t = i / 4, c = tint('#ffe9bd', '#6b4f22', t); for (const z of [-2.9, 2.9]) k.box('neon', c, 1.1, 0.12, 0.4, 103.6 + i * 1.8, 6.25, R + z); }
+        for (let i = 0; i < C; i++) { const x0 = LAND_PORTAL + 2.8 + (E - LAND_PORTAL - 2.8) * i / C, x1 = LAND_PORTAL + 2.8 + (E - LAND_PORTAL - 2.8) * (i + 1) / C, list = []; for (let j = 0; j < G; j++) { const [u, y] = pts[j], [w, q] = pts[j + 1]; list.push(...quad([x0, y, R + u], [x1, y, R + u], [x1, q, R + w], [x0, q, R + w]), ...quad([x0, y, R + u], [x0, q, R + w], [x1, q, R + w], [x1, y, R + u])); } faces(k, 'neon', tint('#8d8378', '#0b0a17', Math.min(1, i / (C - 1.5))), list); }
+        k.box('neon', '#07060f', 0.2, 8, 12, E + 0.1, -0.5, R).box('bare', P.asphalt, 12, 0.5, 11.8, 106, -0.6, R); for (let i = 0; i < 4; i++) { const t = i / 4, c = tint('#ffe9bd', '#6b4f22', t); for (const z of [-2.9, 2.9]) k.box('neon', c, 1.1, 0.12, 0.4, 103.6 + i * 1.8, 6.25, R + z); for (const z of [-5.75, 5.75]) k.box('neon', c, 1.2, 0.22, 0.1, 103.6 + i * 1.8, 2.1, R + z); }
         for (const s of [-1, 1]) k.box('solid', P.dark, 0.4, 0.7, 0.4, LAND_PORTAL - 0.3, 4.6, R + s * 7.6).box('neon', '#ffe3a1', 0.34, 0.44, 0.34, LAND_PORTAL - 0.4, 4.7, R + s * 7.6);
         // Silnice na protějším břehu má štěrkový okraj
         for (const s of [-1, 1]) k.box('bare', '#a9a08c', 12, 0.08, 1.4, 94.4, -0.16, R + s * 6.3);

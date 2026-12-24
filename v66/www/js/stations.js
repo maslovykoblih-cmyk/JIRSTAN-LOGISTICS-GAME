@@ -59,15 +59,16 @@ function supplyStation(s, keep = 0) {
     s.fuel += litres;
     return litres;
 }
-function refillStations() {
-    const cost = getRefillCost();
-    if (cost < 1) return notify("STANICE", "Všechny nádrže jsou plné.", "info");
-    const litres = getStations().reduce((sum, s) => sum + supplyStation(s), 0);
+// Bez města doplní všechny stanice
+function refillStations(city) {
+    const list = getStations().filter(s => !city || s.city === city), cost = getRefillCost(list);
+    if (cost < 1) return notify("STANICE", city ? "Nádrž je plná." : "Všechny nádrže jsou plné.", "info");
+    const litres = list.reduce((sum, s) => sum + supplyStation(s), 0);
     if (!litres) return notify("FINANCE", "Na naftu do stanic nemáš peníze.", "warning");
     notify("STANICE", `Cisterny dovezly ${litres.toLocaleString('cs-CZ')} l po ${getWholesalePrice().toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} Kč.`, "success");
     renderGasNetwork(); updateUI(); saveGame();
 }
-function getRefillCost() { return Math.ceil(getStations().reduce((sum, s) => sum + STATION_TANK - s.fuel, 0) * getWholesalePrice()); }
+function getRefillCost(list = getStations()) { return Math.ceil(list.reduce((sum, s) => sum + STATION_TANK - s.fuel, 0) * getWholesalePrice()); }
 function toggleAutoSupply() {
     state.gasNetwork.autoSupply = state.gasNetwork.autoSupply === false;
     renderGasNetwork(); saveGame();
@@ -83,6 +84,7 @@ function refuelAtStation(v) {
     s.fuel -= litres;
     v.fuel = Math.min(100, numOr(v.fuel, 0) + litres / tank * 100);
     s.own = numOr(s.own, 0) + litres;
+    renderPumps();
     state.gasNetwork.saved = numOr(state.gasNetwork.saved, 0) + litres * Math.max(0, getFuelUnitPrice() - getWholesalePrice());
 }
 

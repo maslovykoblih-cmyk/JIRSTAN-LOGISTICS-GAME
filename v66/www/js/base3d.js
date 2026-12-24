@@ -735,7 +735,7 @@ function createBase3d(T, host) {
         dirty = true;
     }
     // Most a tunel: pořád pohled na základnu, jen posunutý k řece. Otáčet, přibližovat i jezdit jde dál stejně.
-    function lookAtBridge() { const narrow = host.clientWidth < 640; Object.assign(goal, { a: -0.55, e: narrow ? 0.42 : 0.32, zoom: narrow ? 1.9 : 1.7, px: 64, py: 0, pz: 10 }); base3d.box.querySelectorAll('.b3-views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.do === 'bridge')); dirty = true; }
+    function lookAtBridge() { const narrow = host.clientWidth < 640; Object.assign(goal, { a: narrow ? -0.72 : -0.55, e: narrow ? 0.36 : 0.32, zoom: narrow ? 1.75 : 1.7, px: narrow ? 72 : 64, py: 0, pz: narrow ? 14 : 10 }); base3d.box.querySelectorAll('.b3-views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.do === 'bridge')); dirty = true; }
     // Hotové patro se otevře a je vidět dovnitř, u ostatních se nabídne stavba
     // Hotová budova se otevře zblízka, prázdný pozemek rovnou nabídne stavbu
     function openHouse(id) { return floors.canOpen(id) ? openFloor(id) : openBaseItem(id); }

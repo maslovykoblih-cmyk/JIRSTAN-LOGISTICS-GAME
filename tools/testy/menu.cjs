@@ -82,4 +82,7 @@ t('6 Vzhled', 'odznak hostingu nezakryje poslední tlačítko', async p => { awa
 t('6 Vzhled', 'menu jde projít šipkami', async p => { await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); const a = await p.evaluate(() => document.activeElement.dataset.m); await p.keyboard.press('ArrowUp'); return stejne([a, await p.evaluate(() => document.activeElement.dataset.m)], ['load', 'free']); });
 t('6 Vzhled', 'pozadí menu je vlastní obrázek hry a při omezeném pohybu stojí', async p => { const a = await p.evaluate(() => { const s = getComputedStyle(document.querySelector('.mn-photo')); return [/menu-pocitac\.jpg/.test(s.backgroundImage), s.animationName]; }); await p.emulateMedia({ reducedMotion: 'reduce' }); return stejne([a, await p.evaluate(() => getComputedStyle(document.querySelector('.mn-photo')).animationName)], [[true, 'mn-plout'], 'none']); }, { okno: [1366, 768] });
 
+// Chybu skriptu při načtení pozná sám spouštěč
+t('7 Načtení', 'se živou základnou v pozadí se hra spustí bez chyby', async p => { await p.evaluate(() => localStorage.setItem('jirstan_svet', 'live')); await p.reload(); await p.waitForTimeout(400); await p.evaluate(() => { try { sessionStorage.setItem('jirstan_rovnou', '1'); } catch (e) { /* bez úložiště */ } }); await p.reload(); await p.waitForFunction(() => window.base3d === undefined ? typeof base3d !== 'undefined' && base3d.view : base3d.view, null, { timeout: 30000 }); return true; });
+
 spust();

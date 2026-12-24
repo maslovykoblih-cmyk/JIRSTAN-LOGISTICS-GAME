@@ -1,5 +1,5 @@
 function renderGasNetwork() {
-    const el = document.getElementById('tab-gas');
+    const el = document.getElementById('gas-list'); // pod 3D benzínkou (pumpy.js), je vidět jen v seznamu
     if (!el) return;
     const gn = state.gasNetwork;
 
@@ -83,7 +83,7 @@ function renderGasNetwork() {
             <p style="margin:5px 0 0 0; font-size:14px; color:var(--text-main)">Spotřeba flotily díky síti: <b style="color:var(--teal); font-size: 18px;">${gn.level ? fxNumber(GAS_FX.level.fuel * gn.level, true) : 'zatím beze změny'}</b></p>
         </div>
     `;
-    el.innerHTML = html;
+    el.innerHTML = html; renderPumps();
 }
 
 function buyGasUpgrade(type, cost, city) {
