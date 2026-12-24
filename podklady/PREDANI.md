@@ -22,6 +22,7 @@ Hra už má `triggerInteractiveEvent()` v engine.js (3 scénáře v modálním o
 - Přidej objížďku, kontrolu a poruchu jako další scénáře a okno oblékni podle makety.
 - Událost navaž na konkrétní jedoucí vůz a jeho řidiče (teď dopady platí pro všechny jedoucí).
 - Peníze `addMoney`, pověst `addReputation`, pokuty násob `getGlobalFx().damage` jako stávající kód.
+- Obrázky: `udalost_kontrola.jpg`, `udalost_porucha.jpg` (objížďka zatím jen kreslená).
 - Ceny je potřeba vyvážit (`tools/testy/vyvazeni.cjs`).
 
 ## 3. Úvodní menu (`uvodni-menu.html`, `menu-pozadi.jpg`)
