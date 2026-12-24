@@ -151,7 +151,7 @@ function createPumpy3d(T, host, o = {}) {
             if (left > 0 && left < 0.02) c.s = w.stop + 1e-6; if (c.s >= w.len) { const q = nextCar(); c.g.removeFromParent(); Object.assign(c, q, { s: 0, wait: 7 + (turnNo * 37 % 5), g: carBody(q.v) }); } place(c);
         }
     }
-    function fuelTruck() { if (calm) return; if (!tanker) tanker = { g: carBody({ type: 'semi', model: 'DAF XF 480', color: 'orange', trailer: 'CISTERNA (ADR)' }) }; tanker.g.visible = false; tanker.on = true; tanker.go = false; tanker.g.rotation.y = -Math.PI / 2; tanker.x = 44; tanker.t = 4.5; }
+    function fuelTruck() { if (calm) return; if (!tanker) tanker = { g: carBody({ type: 'semi', model: 'DAF XG+', color: '', trailer: 'CISTERNA (ADR)' }) }; tanker.g.visible = false; tanker.on = true; tanker.go = false; tanker.g.rotation.y = -Math.PI / 2; tanker.x = 44; tanker.t = 4.5; }
     function haul(dt) { if (!haulOn()) return; if (!tanker.go) { if (!cars.every(c => c.still)) return; tanker.go = tanker.g.visible = true; } const stop = TANK.x + 1; if (tanker.x > stop + 0.05) tanker.x -= Math.max(0.4, Math.min(12, (tanker.x - stop) * 1.1)) * dt; else if (tanker.t > 0) tanker.t -= dt; else tanker.x -= Math.min(10, 0.8 + (stop - tanker.x)) * dt; tanker.g.position.set(tanker.x, 0, 12.8); if (tanker.x < -46) tanker.g.visible = tanker.on = false; }
     const filling = () => !haulOn() || tanker.go && tanker.x <= TANK.x + 1.1; // hladina stoupá, až když cisterna stojí
 
