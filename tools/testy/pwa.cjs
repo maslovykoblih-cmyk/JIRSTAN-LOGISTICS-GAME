@@ -42,7 +42,7 @@ test('ikony a snímky v manifestu existují a mají uvedené rozměry', async x 
   return r.every(v => v === true) || JSON.stringify(r);
 });
 test('při startu se nic nestahuje z cizích adres', async x => { const p = await otevri(x); await cekej(1500); const cizi = x.cizi.filter(u => !/arcgisonline|cartocdn/.test(u)); return !cizi.length || cizi.join(' '); });
-test('po stažení běží celá hra bez internetu, všech 25 záložek i s obrázky', async x => {
+test('po stažení běží celá hra bez internetu, všechny záložky i s obrázky', async x => {
   const p = await otevri(x); await stazeno(p); const den = await p.evaluate(() => { state.day = 7; state.money = 123456789; saveGame(); return state.day; });
   x.s.vypnuto = true; await p.goto(x.s.url); await p.waitForFunction(() => window.gameInterval); await ticho(p);
   const r = await p.evaluate(async () => {
@@ -50,9 +50,9 @@ test('po stažení běží celá hra bez internetu, všech 25 záložek i s obr�
     for (const b of zal) { b.click(); await new Promise(o => setTimeout(o, 120)); }
     const f = await Promise.all([...document.fonts].filter(f => /Inter|Orbitron|Rajdhani/.test(f.family)).map(f => f.load().then(() => 1, () => 0)));
     await Promise.all([...document.images].filter(i => i.getAttribute('src')).map(i => { i.loading = 'eager'; return i.decode().catch(() => vadne.push(i.getAttribute('src').slice(0, 60))); }));
-    return { zal: zal.length, vadne, den: state.day, penize: state.money, pisma: f.every(Boolean) && f.length, svg: [...document.images].filter(i => i.src.startsWith('data:image/svg')).length };
+    return { zal: zal.length, obrazovky: document.querySelectorAll('.tab-pane.active').length, vadne, den: state.day, penize: state.money, pisma: f.every(Boolean) && f.length, svg: [...document.images].filter(i => i.src.startsWith('data:image/svg')).length };
   });
-  return r.zal === 25 && !r.vadne.length && r.den === den && r.penize >= 100000000 && r.pisma && !r.svg || JSON.stringify(r);
+  return r.zal >= 25 && r.obrazovky === 1 && !r.vadne.length && r.den === den && r.penize >= 100000000 && r.pisma && !r.svg || JSON.stringify(r);
 }, { nechat: /Failed to load resource|ERR_/ });
 // Mapa bez 3D: od 3D stolu (map3d.js) je to druhá volba
 // Pevnina se do plátna kreslí o chvilku později, na vytíženém počítači i o vteřiny. Když se nenakreslí vůbec, řekne to test sám.
