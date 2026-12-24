@@ -12,7 +12,7 @@
     const mix = (a, b, t) => a + (b - a) * t;
 
     // --- Oblá karoserie: vodorovné řezy nad sebou, každý se zaoblenými předními rohy ---
-    // řez: y výška, f přední hrana, w půlka šířky, r poloměr rohu, b vyklenutí čela, z zadní hrana
+    // řez: y výška, f přední hrana, w půlka šířky, r poloměr rohu, b vyklenutí čela, z zadní hrana, rr poloměr zadních rohů (nepovinný)
     class Shell {
         constructor(k, cuts) { this.k = k; this.cuts = cuts.map(c => ({ w: 1.2, r: 0.28, b: 0.06, z: 5.08, ...c })); }
         at(y) {
@@ -26,11 +26,12 @@
             return ax <= flat ? base : base - c.r + Math.sqrt(Math.max(0, c.r * c.r - (ax - flat) * (ax - flat)));
         }
         ring(c) {
-            const p = [[-c.w, c.z]], flat = c.w - c.r, edge = c.f - c.b, N = 6;
+            const back = []; if (c.rr) for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI / 2; back.push([-c.w + c.rr - Math.sin(a) * c.rr, c.z + c.rr - Math.cos(a) * c.rr]); }
+            const p = [...back, [-c.w, c.z + (c.rr || 0)]], flat = c.w - c.r, edge = c.f - c.b, N = 6;
             for (let i = 0; i <= N; i++) { const a = Math.PI - i / N * Math.PI / 2; p.push([-flat + Math.cos(a) * c.r, edge - c.r + Math.sin(a) * c.r]); }
             for (const t of [-0.5, 0, 0.5]) p.push([flat * t, c.f - c.b * t * t]);
             for (let i = 0; i <= N; i++) { const a = Math.PI / 2 - i / N * Math.PI / 2; p.push([flat + Math.cos(a) * c.r, edge - c.r + Math.sin(a) * c.r]); }
-            p.push([c.w, c.z]); return p;
+            p.push([c.w, c.z + (c.rr || 0)], ...back.reverse().map(q => [-q[0], q[1]])); return p;
         }
         body(color, kind = 'solid') {
             const T = this.k.T, pos = [], idx = [], rings = this.cuts.map(c => this.ring(c)), n = rings[0].length;
@@ -47,7 +48,7 @@
         mesh(kind, color, pos, idx) { const g = new this.k.T.BufferGeometry(); g.setAttribute('position', new this.k.T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); this.k.add(kind, color, g, 0, 0, 0); }
         // Díl přiložený na čelo. q = čtyři rohy [x, y] zleva dole proti směru hodin, off = o kolik vystupuje
         panel(kind, color, q, off = 0.03, thick = 0.06) {
-            const [a, b, c, d] = q, span = Math.max(Math.abs(b[0] - a[0]), Math.abs(c[0] - d[0])), rise = Math.max(Math.abs(d[1] - a[1]), Math.abs(c[1] - b[1]));
+            const [a, b, c, d] = this.lift ? q.map(p => [p[0], this.lift(p[1])]) : q, span = Math.max(Math.abs(b[0] - a[0]), Math.abs(c[0] - d[0])), rise = Math.max(Math.abs(d[1] - a[1]), Math.abs(c[1] - b[1]));
             const nx = Math.max(1, Math.min(this.fine ? 18 : 12, Math.round(span / (this.fine ? 0.09 : 0.17)))), ny = Math.max(1, Math.min(12, Math.round(rise / (this.fine ? 0.06 : 0.2)))), pos = [], idx = [];
             for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = i / nx, v = j / ny, x = mix(mix(a[0], b[0], u), mix(d[0], c[0], u), v), y = mix(mix(a[1], b[1], u), mix(d[1], c[1], u), v); pos.push(x, y, this.front(x, y) + off); }
             const n = nx + 1; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const p = j * n + i; idx.push(p, p + 1, p + n + 1, p, p + n + 1, p + n); }

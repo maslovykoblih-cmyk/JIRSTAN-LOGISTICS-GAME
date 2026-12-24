@@ -19,72 +19,97 @@
     }
 
     // ---------------- DODÁVKY ----------------
-    function van(k, s) {
-        const r = s.roof, n = s.nose, yt = r - 0.34, ft = n - (yt - 1.47) * 0.8, zb = -2.58, W = 1.0;
-        const h = new Shell(k, [
-            { y: 0.32, f: 2.36, r: 0.32 }, { y: 0.52, f: 2.43, r: 0.34 }, { y: 0.92, f: 2.43, r: 0.34 }, { y: 1.12, f: 2.36, r: 0.36 }, { y: 1.22, f: 2.2, r: 0.38 }, { y: 1.35, f: (n + 2.2) / 2, r: 0.38 }, { y: 1.47, f: n, r: 0.36 },
-            { y: yt, f: ft, r: 0.32 }, { y: r - 0.12, f: ft - 0.32, r: 0.32, w: 0.955 }, { y: r - 0.03, f: ft - 0.62, r: 0.3, w: 0.88, z: zb + 0.05 }, { y: r, f: ft - 0.9, r: 0.3, w: 0.78, z: zb + 0.14 }
-        ].map(c => ({ w: W, b: 0.09, z: zb, ...c }))).body(s.c); h.fine = true;
+    // Odstín barvy: t < 0 tmavší, t > 0 světlejší
+    const shade = (k, c, t) => '#' + new k.T.Color(c).lerp(new k.T.Color(t < 0 ? '#000000' : '#ffffff'), Math.abs(t)).getHexString();
+    // Masky jsou kreslené pro vyšší čelo, tohle je posadí na nízký předek
+    const low = y => 0.3 + (y - 0.34) * 0.86;
 
-        // Čelní sklo, stěrače, spára kapoty
-        h.bar('solid', coal, 0.9, 0.84, 1.475, yt - 0.005, 0.02, 0.03).bar('glass', win, 0.86, 0.8, 1.53, yt - 0.05, 0.035, 0.02);
-        for (const x of [-0.62, 0.08]) h.panel('solid', coal, [[x, 1.5], [x + 0.55, 1.55], [x + 0.55, 1.58], [x, 1.53]], 0.05, 0.02);
-        // Boční okno kabiny a dveře
-        const wb = n - 1.32, wf = n - 0.36, wt = yt - 0.04, wtf = ft - 0.36;
-        side(k, 'solid', coal, [[wb, 1.4], [wf + 0.06, 1.36], [wtf + 0.05, wt], [wb, wt]], W - 0.008, 0.02); side(k, 'glass', win, [[wb + 0.05, 1.46], [wf - 0.04, 1.43], [wtf, wt - 0.06], [wb + 0.05, wt - 0.06]], W + 0.002, 0.02);
+    function van(k, s) {
+        const r = s.roof, n = 1.74, belt = 1.3, yt = r - 0.27, ft = n - (yt - belt) * 0.98, zb = -2.58, W = 1.0, line = shade(k, s.c, -0.55), soft1 = s.fold || shade(k, s.c, s.dim || -0.09);
+        const h = new Shell(k, [
+            { y: 0.28, f: 2.37, r: 0.34 }, { y: 0.46, f: 2.43, r: 0.36 }, { y: 0.84, f: 2.43, r: 0.36 }, { y: 0.98, f: 2.37, r: 0.38 }, { y: 1.07, f: 2.25, r: 0.4 }, { y: 1.17, f: 2.05, r: 0.4 }, { y: belt, f: n, r: 0.38 },
+            { y: (belt + yt) / 2, f: (n + ft) / 2, r: 0.34, w: 0.99 }, { y: yt, f: ft, r: 0.32, w: 0.965 }, { y: r - 0.11, f: ft - 0.27, r: 0.32, w: 0.925 }, { y: r - 0.03, f: ft - 0.52, r: 0.3, w: 0.85, z: zb + 0.05 }, { y: r, f: ft - 0.8, r: 0.3, w: 0.76, z: zb + 0.13 }
+        ].map(c => ({ w: W, b: 0.1, z: zb, rr: 0.13, ...c }))).body(s.c); h.fine = true;
+
+        // Čelní sklo až ke sloupkům, tmavá lišta pod ním, stěrače, zpětné zrcátko, linky kapoty
+        h.bar('solid', coal, 0.95, 0.87, belt - 0.045, yt - 0.005, 0.02, 0.03).bar('glass', win, 0.89, 0.83, belt + 0.07, yt - 0.05, 0.035, 0.02);
+        for (const x of [-0.7, 0.04]) h.panel('solid', coal, [[x, belt + 0.03], [x + 0.62, belt + 0.1], [x + 0.62, belt + 0.13], [x, belt + 0.06]], 0.055, 0.02);
+        h.bar('solid', coal, 0.09, 0.09, yt - 0.14, yt - 0.06, 0.045, 0.02);
+        h.pair('solid', line, [[0.5, 1.0], [0.515, 1.0], [0.66, 1.24], [0.645, 1.24]], 0.012, 0.02).bar('solid', line, 0.6, 0.6, low(1.1), low(1.115), 0.012, 0.02);
+
+        // Boční okno s malým trojúhelníkem vpředu
+        const wb = 0.32, wf = n - 0.36, wt = yt - 0.03, wtf = ft - 0.3, wx = 0.978;
+        side(k, 'solid', coal, [[wb, belt - 0.03], [wf + 0.12, belt - 0.1], [wtf + 0.06, wt], [wb, wt]], wx, 0.035); side(k, 'glass', win, [[wb + 0.05, belt + 0.03], [1.0, belt + 0.005], [1.0, wt - 0.05 - Math.max(0, 1.0 - wtf) * 0.9], [wtf - 0.02, wt - 0.05], [wb + 0.05, wt - 0.05]], wx + 0.012, 0.03); side(k, 'glass', win, [[1.05, belt], [wf - 0.02, belt - 0.02], [1.05, wt - 0.12 - Math.max(0, 1.05 - wtf) * 0.95]], wx + 0.012, 0.03);
+
+        // Boky: prolisy v plechu, linie pod okny, spáry dveří, kolejnice, kliky
+        const panelTop = r - 0.36, P = (a, b, y0, y1, c = 0.05) => [[a + c, y0], [b - c, y0], [b, y0 + c], [b, y1 - c], [b - c, y1], [a + c, y1], [a, y1 - c], [a, y0 + c]];
+        side(k, 'solid', soft1, P(-0.98, 0.16, 1.38, panelTop), W - 0.022, 0.03); side(k, 'solid', soft1, P(-2.36, -1.16, 1.38, panelTop), W - 0.022, 0.03);
+        side(k, 'solid', s.hi || shade(k, s.c, 0.18), [[-2.42, 1.2], [1.2, 1.2], [1.7, 1.13], [1.7, 1.145], [1.2, 1.222], [-2.42, 1.222]], W - 0.012, 0.02); side(k, 'solid', soft1, [[-2.42, 1.17], [1.2, 1.17], [1.7, 1.1], [1.7, 1.13], [1.2, 1.2], [-2.42, 1.2]], W - 0.014, 0.02);
         both(q => {
             const x = q * W;
-            for (const z of [wb - 0.04, wb - 1.32]) k.box('solid', dark, 0.012, r - 0.92, 0.022, x, 0.6, z); // přední a posuvné dveře
-            k.box('solid', dark, 0.014, 0.03, 1.15, x, 1.36, wb - 1.94).box('solid', dark, 0.012, 0.02, 1.28, x, r - 0.32, wb - 0.68); // kolejnice
-            for (const z of [wb + 0.12, wb - 0.2]) k.box('solid', s.trim ? trim : dark, 0.04, 0.05, 0.17, x, 1.27, z);
-            k.box('neon', '#ff9f2e', 0.02, 0.05, 0.1, x, 0.86, 0.95).box('neon', '#ff9f2e', 0.02, 0.05, 0.1, x, 0.86, -1.05);
-            // zrcátko
-            k.box('solid', dark, 0.16, 0.07, 0.1, q * 1.05, 1.44, wf + 0.02); soft(k, 'solid', s.mirror || dark, 0.17, 0.32, 0.13, 0.06, q * 1.13, 1.62, wf + 0.03); k.box('glass', '#a9bdd6', 0.12, 0.24, 0.01, q * 1.13, 1.5, wf - 0.04);
+            for (const z of [0.25, -1.07]) k.box('solid', line, 0.014, panelTop - 0.42, 0.02, x, 0.5, z); k.box('solid', line, 0.014, 0.52, 0.02, x, 0.76, 1.13); // spáry dveří
+            k.box('solid', dark, 0.02, 0.035, 1.2, x, 1.29, -1.72).box('solid', line, 0.012, 0.016, 1.3, x * 0.985, panelTop + 0.05, -0.41);
+            for (const z of [0.42, 0.06]) k.box('solid', s.trim ? trim : steel, 0.045, 0.05, 0.19, x, 1.06, z);
+            soft(k, 'solid', soft1, 0.02, 0.17, 0.17, 0.008, x, 1.0, 0.68); // víčko nádrže
+            for (const z of [0.98, -0.4, -2.36]) k.box('neon', '#ff9f2e', 0.025, 0.05, 0.11, x * 1.003, 0.79, z);
+            // Zrcátko: rameno, dvoudílný kryt, blinkr
+            k.box('solid', dark, 0.18, 0.06, 0.12, q * 1.05, belt + 0.02, wf + 0.0); soft(k, 'solid', s.mirror || dark, 0.18, 0.3, 0.15, 0.07, q * 1.13, belt + 0.23, wf); k.box('glass', '#a9bdd6', 0.13, 0.22, 0.01, q * 1.13, belt + 0.12, wf - 0.082).box('neon', '#ff9f2e', 0.05, 0.03, 0.02, q * 1.18, belt + 0.17, wf + 0.08);
         });
-        // Plastové lemování boku a podběhy
-        const zs = [1.62, -1.68], low = s.trim ? trim : dark, lowTop = s.trim ? 0.7 : 0.45;
-        side(k, 'solid', low, [[-1.1, 0.32], [1.06, 0.32], [1.06, lowTop], [-1.1, lowTop]], W - 0.01, 0.03); side(k, 'solid', low, [[-2.58, 0.3], [-2.16, 0.3], [-2.16, lowTop], [-2.58, lowTop]], W - 0.01, 0.03);
-        if (s.stripe) side(k, 'solid', s.stripe, [[-1.08, 0.74], [1.04, 0.74], [1.04, 0.84], [-1.08, 0.84]], W - 0.01, 0.03);
-        for (const z of zs) { arch(k, coal, z, 0.43, 0.01, 0.52, 0.04, W - 0.012); arch(k, s.trim ? trim : s.c, z, 0.43, 0.5, 0.57, 0.05, W, -0.12, Math.PI + 0.12); k.box('solid', coal, 2.0, 0.2, 1.02, 0, 0.27, z); }
-        wheels(k, zs, 0.41, 0.87, 0.3, s.rim || chrome);
-        // Záď: dvoukřídlé dveře, svislá světla, nárazník
-        k.box('solid', dark, 0.02, r - 0.75, 0.02, 0, 0.6, zb - 0.01).box('solid', s.trim ? trim : dark, 1.94, 0.2, 0.09, 0, 0.36, zb - 0.02); plateNo(k, zb - 0.02, 0.86, true);
-        if (s.glassBack !== false) both(q => k.box('glass', win, 0.66, 0.5, 0.02, q * 0.42, r - 0.95, zb - 0.01));
-        both(q => { k.box('neon', red, 0.13, 0.36, 0.04, q * 0.9, 1.0, zb - 0.01).box('neon', '#ff9f2e', 0.13, 0.12, 0.04, q * 0.9, 1.36, zb - 0.01).box('solid', dark, 0.04, 0.12, 0.04, q * 0.08, 1.12, zb - 0.02); for (const y of [0.8, r - 0.6]) k.box('solid', dark, 0.05, 0.1, 0.05, q * 0.98, y, zb); });
-        k.box('neon', red, 0.3, 0.04, 0.02, 0, r - 0.13, zb - 0.0);
-        VAN[s.id](k, h, s);
-        plateNo(k, h.front(0, 0.5) + 0.075, s.no || 0.42);
-        k.tube('solid', dark, 0.012, 0.2, 0, r + 0.08, ft - 0.95, 'y', 5); // anténa
+
+        // Plastové prahy, lemy blatníků, kola
+        const zs = [1.6, -1.62], sill = s.trim ? trim : shade(k, s.c, -0.35), sy = s.trim ? 0.66 : 0.4;
+        side(k, 'solid', sill, [[-1.15, 0.27], [1.13, 0.27], [1.08, sy], [-1.1, sy]], W - 0.01, 0.03); side(k, 'solid', sill, [[-2.48, 0.27], [-2.07, 0.27], [-2.12, sy], [-2.48, sy]], W - 0.01, 0.03);
+        if (s.trim) side(k, 'solid', '#3a404d', [[-1.06, 0.55], [1.04, 0.55], [1.04, 0.6], [-1.06, 0.6]], W + 0.008, 0.02);
+        if (s.stripe) for (const [a, b] of [[-1.08, 1.06], [-2.42, -2.16]]) side(k, 'solid', s.stripe, [[a, 0.7], [b, 0.7], [b, 0.82], [a, 0.82]], W - 0.01, 0.035);
+        for (const z of zs) { arch(k, coal, z, 0.41, 0.01, 0.5, 0.04, W - 0.012); arch(k, s.trim ? trim : soft1, z, 0.41, 0.48, 0.545, 0.06, W, -0.12, Math.PI + 0.12); k.box('solid', coal, 2.03, 0.17, 1.0, 0, 0.25, z); }
+        wheels(k, zs, 0.4, 0.88, 0.3, s.rim || chrome);
+
+        // Záď: dvoukřídlé dveře s prolisy, svislá světla, schůdek
+        k.box('solid', dark, 0.02, r - 0.72, 0.02, 0, 0.56, zb - 0.01);
+        both(q => {
+            if (s.glassBack === false) k.box('solid', soft1, 0.62, r - 1.62, 0.02, q * 0.42, 1.3, zb - 0.004); else k.box('solid', coal, 0.68, 0.5, 0.02, q * 0.42, r - 0.86, zb - 0.004).box('glass', win, 0.61, 0.43, 0.02, q * 0.42, r - 0.825, zb - 0.012);
+            k.box('solid', soft1, 0.62, 0.34, 0.02, q * 0.42, 0.64, zb - 0.004);
+            k.box('solid', coal, 0.12, 0.56, 0.05, q * 0.875, 0.8, zb + 0.005).box('neon', red, 0.09, 0.28, 0.05, q * 0.875, 0.83, zb - 0.005).box('neon', '#ff9f2e', 0.09, 0.1, 0.05, q * 0.875, 1.13, zb - 0.005).box('lit', '#e9eef7', 0.09, 0.07, 0.05, q * 0.875, 1.25, zb - 0.005);
+            for (const y of [0.7, r - 0.55]) k.box('solid', dark, 0.09, 0.07, 0.04, q * 0.8, y, zb - 0.01); k.box('solid', dark, 0.04, 0.14, 0.04, q * 0.07, 1.04, zb - 0.02);
+        });
+        soft(k, 'solid', s.trim ? trim : dark, 2.02, sy - 0.27, 0.2, 0.05, 0, (sy + 0.27) / 2, zb + 0.04).box('solid', steel, 0.9, 0.03, 0.11, 0, 0.42, zb - 0.012); plateNo(k, zb - 0.03, 0.76, true); k.box('neon', red, 0.3, 0.04, 0.02, 0, r - 0.15, zb - 0.01);
+        for (const x of [-0.48, -0.16, 0.16, 0.48]) k.box('solid', soft1, 0.05, 0.022, 2.6, x, r - 0.006, -1.1); // žebra střechy
+
+        h.lift = low; VAN[s.id](k, h, s);
+        // Mlhovky a spodní mřížka
+        h.bar('solid', coal, 0.5, 0.54, 0.36, 0.44, 0.045, 0.05); if (s.fog !== false) h.pair('solid', coal, [[0.66, 0.42], [0.86, 0.43], [0.87, 0.58], [0.68, 0.57]], 0.04, 0.05).pair('lit', lamp, [[0.72, 0.46], [0.81, 0.465], [0.815, 0.54], [0.73, 0.535]], 0.055, 0.02);
+        h.lift = null; plateNo(k, h.front(0, 0.5) + 0.08, 0.385);
+        k.tube('solid', dark, 0.011, 0.2, 0, r + 0.08, ft - 0.85, 'y', 5);
     }
 
     const VAN = {
         // Ducato: velký tmavý nárazník s úzkou maskou a světla protažená nahoru
         fiat(k, h) {
-            bumper(k, h, trim, 0.76, 2.12); h.bar('solid', trim, 0.62, 0.76, 0.76, 1.08, 0.025).bar('solid', coal, 0.55, 0.64, 0.62, 0.98, 0.045); for (let i = 0; i < 3; i++) h.bar('solid', slat, 0.54 + i * 0.025, 0.55 + i * 0.025, 0.67 + i * 0.1, 0.695 + i * 0.1, 0.075, 0.04);
+            bumper(k, h, trim, low(0.76), 2.1); h.bar('solid', trim, 0.62, 0.76, 0.76, 1.08, 0.025).bar('solid', coal, 0.55, 0.64, 0.62, 0.98, 0.045); for (let i = 0; i < 3; i++) h.bar('solid', slat, 0.54 + i * 0.025, 0.55 + i * 0.025, 0.67 + i * 0.1, 0.695 + i * 0.1, 0.075, 0.04);
             h.pair('solid', coal, [[0.66, 0.98], [0.92, 1.0], [0.95, 1.3], [0.78, 1.18]], 0.03).pair('lit', lamp, [[0.72, 1.02], [0.89, 1.04], [0.92, 1.22], [0.8, 1.14]], 0.05);
         },
         // Transit: velká šestihranná maska s modrým oválem
         ford(k, h) {
-            bumper(k, h, trim, 0.66, 2.12); h.bar('solid', coal, 0.46, 0.58, 0.58, 0.82, 0.045).bar('solid', coal, 0.58, 0.46, 0.82, 1.08, 0.045);
+            bumper(k, h, trim, low(0.66), 2.1); h.bar('solid', coal, 0.46, 0.58, 0.58, 0.82, 0.045).bar('solid', coal, 0.58, 0.46, 0.82, 1.08, 0.045);
             for (let i = 0; i < 4; i++) h.bar('solid', slat, [0.48, 0.54, 0.55, 0.49][i], [0.49, 0.55, 0.54, 0.48][i], 0.64 + i * 0.105, 0.665 + i * 0.105, 0.075, 0.04);
             h.pair('solid', coal, [[0.6, 0.86], [0.92, 0.88], [0.95, 1.2], [0.64, 1.08]], 0.03).pair('lit', lamp, [[0.67, 0.91], [0.88, 0.93], [0.91, 1.11], [0.7, 1.03]], 0.05);
         },
         // Master: široká maska se svislými pruty a světla do písmene C
         renault(k, h, s) {
-            bumper(k, h, trim, 0.6, 2.12); h.bar('solid', coal, 0.66, 0.68, 0.62, 1.08, 0.045); for (let i = -5; i <= 5; i++) if (i) h.panel('solid', slat, [[i * 0.115 - 0.014, 0.67], [i * 0.115 + 0.014, 0.67], [i * 0.115 + 0.014, 1.04], [i * 0.115 - 0.014, 1.04]], 0.07, 0.04);
-            const z = h.front(0, 0.87) + 0.08; k.add('solid', chrome, new k.T.CylinderGeometry(0.15, 0.15, 0.05, 4), 0, 0.87, z, Math.PI / 2).add('solid', coal, new k.T.CylinderGeometry(0.08, 0.08, 0.06, 4), 0, 0.87, z, Math.PI / 2);
+            bumper(k, h, trim, low(0.6), 2.1); h.bar('solid', coal, 0.66, 0.68, 0.62, 1.08, 0.045); for (let i = -5; i <= 5; i++) if (i) h.panel('solid', slat, [[i * 0.115 - 0.014, 0.67], [i * 0.115 + 0.014, 0.67], [i * 0.115 + 0.014, 1.04], [i * 0.115 - 0.014, 1.04]], 0.07, 0.04);
+            const y = low(0.87), z = h.front(0, y) + 0.08; k.add('solid', chrome, new k.T.CylinderGeometry(0.15, 0.15, 0.05, 4), 0, y, z, Math.PI / 2).add('solid', coal, new k.T.CylinderGeometry(0.08, 0.08, 0.06, 4), 0, y, z, Math.PI / 2);
             h.pair('solid', coal, [[0.68, 0.7], [0.92, 0.72], [0.95, 1.16], [0.69, 1.08]], 0.03).pair('lit', '#ffffff', [[0.7, 0.72], [0.74, 0.72], [0.75, 1.05], [0.71, 1.05]], 0.05).pair('lit', lamp, [[0.75, 0.97], [0.92, 1.0], [0.93, 1.1], [0.75, 1.05]], 0.05);
         },
         // Crafter: tmavý nárazník, dvě chromové linky mezi světly a kulatý znak
         vw(k, h) {
-            bumper(k, h, trim, 0.78, 2.12); h.bar('solid', coal, 0.6, 0.6, 0.5, 0.7, 0.04).bar('solid', coal, 0.6, 0.58, 0.82, 1.08, 0.03); for (const y of [0.87, 1.0]) h.bar('solid', chrome, 0.6, 0.6, y, y + 0.022, 0.05, 0.03);
-            badge(k, h, dark, 0.95, 0.135, 0.07);
+            bumper(k, h, trim, low(0.78), 2.1); h.bar('solid', coal, 0.6, 0.6, 0.5, 0.7, 0.04).bar('solid', coal, 0.6, 0.58, 0.82, 1.08, 0.03); for (const y of [0.87, 1.0]) h.bar('solid', chrome, 0.6, 0.6, y, y + 0.022, 0.05, 0.03);
+            badge(k, h, dark, low(0.95), 0.13, 0.07);
             h.pair('solid', coal, [[0.6, 0.82], [0.92, 0.84], [0.95, 1.16], [0.61, 1.08]], 0.03).pair('lit', lamp, [[0.64, 0.87], [0.78, 0.88], [0.79, 1.05], [0.65, 1.02]], 0.05).pair('lit', lamp, [[0.81, 0.96], [0.92, 0.97], [0.93, 1.09], [0.82, 1.06]], 0.05);
         },
         // Sprinter: lamely s hvězdou a oválná světla
         mb(k, h) {
             h.bar('solid', coal, 0.7, 0.72, 0.4, 0.58, 0.035).bar('solid', chrome, 0.5, 0.62, 0.64, 1.1, 0.03).bar('solid', coal, 0.47, 0.59, 0.665, 1.075, 0.045); for (const y of [0.74, 0.85, 0.96]) h.bar('solid', chrome, 0.47 + (y - 0.7) * 0.25, 0.48 + (y - 0.7) * 0.25, y, y + 0.028, 0.07, 0.03);
-            star(k, 0.87, h.front(0, 0.87) + 0.09, 0.16);
+            star(k, low(0.87), h.front(0, low(0.87)) + 0.09, 0.155);
             h.pair('solid', coal, [[0.62, 0.84], [0.9, 0.84], [0.95, 1.2], [0.68, 1.1]], 0.03).pair('lit', lamp, [[0.68, 0.89], [0.87, 0.9], [0.91, 1.11], [0.72, 1.04]], 0.05);
         }
     };
@@ -182,11 +207,11 @@
 
     // Odchylky modelů od TRUCK_LOOKS a jméno na masce: šířka, výška, y, odstup od čela
     const MORE = {
-        'Fiat Ducato': { id: 'fiat', trim: true, mirror: '#eef0f3', glassBack: false, name: [0.42, 0.12, 0.88, 0.09] },
-        'Ford Transit Custom': { id: 'ford', trim: true, name: [0.4, 0.13, 0.955, 0.09, '#1d4fa8'] },
-        'Renault Master': { id: 'renault', trim: true },
-        'VW Crafter 35': { id: 'vw', trim: true, name: [0.15, 0.1, 0.95, 0.115, dark] },
-        'MB Sprinter 319': { id: 'mb', stripe: '#6d7484', rim: '#c3cad6' },
+        'Fiat Ducato': { id: 'fiat', roof: 2.44, trim: true, mirror: '#eef0f3', glassBack: false, name: [0.42, 0.11, 0.765, 0.09] },
+        'Ford Transit Custom': { id: 'ford', roof: 2.24, trim: true, name: [0.36, 0.12, 0.83, 0.09, '#1d4fa8'] },
+        'Renault Master': { id: 'renault', roof: 2.34, trim: true, dim: -0.14 },
+        'VW Crafter 35': { id: 'vw', roof: 2.4, trim: true, name: [0.15, 0.1, 0.825, 0.115, dark] },
+        'MB Sprinter 319': { id: 'mb', roof: 2.42, c: '#2b2f3a', fold: '#353b49', hi: '#4a5163', stripe: '#7d8596', rim: '#c3cad6' },
         'Iveco Eurocargo': { id: 'iveco', visor: dark, name: [0.8, 0.19, 1.48, 0.03] },
         'DAF LF 210': { id: 'daf', visor: '#1f5f92', name: [0.5, 0.15, 1.33, 0.075] },
         'MAN TGL 12.250': { id: 'man', name: [0.7, 0.22, 1.35, 0.06] },
