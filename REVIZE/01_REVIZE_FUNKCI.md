@@ -653,6 +653,8 @@ Opravené chyby, na které se při tom přišlo:
 - Počasí v horní liště se nikdy neměnilo, vždycky tam stálo Slunečno. Teď ukazuje to, se kterým hra opravdu počítá.
 - Na užším okně počítače se na Vrátnici dole překrývala tlačítka.
 - Sněhové vločky a kapky deště ve 3D byly hranaté.
+- Odznak bezplatného webu na počítači zakrýval tlačítka vpravo dole, hlavně ve zvětšeném 3D a na mapě. Obraz teď končí nad ním.
+- Nápověda pod 3D základnou se v užším okně lámala na dva řádky a druhý nebyl vidět. Výška obrazu s tím teď počítá.
 
 Soubory: `js/season.js` (pravidla, kalendář, texty), `js/season3d.js` (barvy a sníh ve 3D, kout u vrátnice), `season.css`, čísla v `js/balance.js` (`SEASON_DAYS`, `SEASON_SHARE`, `SEASON_PAY`). Barvy se nanášejí až při kreslení, budovy se kvůli období nestaví znovu.
 

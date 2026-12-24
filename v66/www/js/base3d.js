@@ -106,8 +106,8 @@ function fitBaseHeight() {
     if (!page || base3d.big || !box.offsetParent) return;
     let top = 0; for (let e = box; e && e !== page; e = page.contains(e.offsetParent) ? e.offsetParent : null) top += e.offsetTop; // bez posunu, který dělá náběh záložky
     if (getComputedStyle(page).position === 'static') top -= page.offsetTop;
-    const down = box.querySelector('.b3-down');
-    box.style.setProperty('--b3-h', Math.floor(page.clientHeight - top - (down ? down.offsetHeight : 28) - 16) + 'px');
+    const down = box.querySelector('.b3-down'), hint = box.querySelector('.b3-hint'); // nápověda se v užším okně láme na dva řádky, i ty mají být vidět celé
+    box.style.setProperty('--b3-h', Math.floor(page.clientHeight - top - Math.max(down ? down.offsetHeight : 28, Math.min(hint.offsetHeight, 50)) - 16) + 'px');
 }
 
 // Volá se z renderTower() a renderGate(). Scéna je jen jedna a stěhuje se mezi oběma záložkami.
@@ -123,7 +123,7 @@ function renderBase3d() {
         box.querySelector('.b3-views').onclick = e => { const b = e.target.closest('button'); if (b) goBaseView(b.dataset.do); };
         mountGateHud(box.querySelector('.b3-stage'));
         base3d.box = box;
-        const page = document.querySelector('.content'); if (page && window.ResizeObserver) new ResizeObserver(fitBaseHeight).observe(page);
+        const page = document.querySelector('.content'); if (page && window.ResizeObserver) { const o = new ResizeObserver(fitBaseHeight); o.observe(page); o.observe(box.querySelector('.b3-hint')); }
         // Seznam budov ležel na skryté záložce Sídlo, kam se nedalo dostat
         const grid = document.getElementById('hq-grid'), head = document.createElement('h2');
         head.className = 'b3-head';

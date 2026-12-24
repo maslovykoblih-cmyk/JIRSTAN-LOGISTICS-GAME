@@ -28,6 +28,10 @@ body.shell { box-sizing:border-box; padding:env(safe-area-inset-top, 0px) env(sa
   body.shell:has(#nl-badge-frame) #modal-overlay { box-sizing:border-box; padding-bottom:62px; }
   body.shell:has(#nl-badge-frame) .modal-box { max-height:calc(100dvh - 78px) !important; }
 }
+/* Na počítači a ve zvětšeném 3D by odznak zakryl tlačítka vpravo dole. */
+body.shell:has(#nl-badge-frame) .b3-big .b3-stage { bottom:62px; box-shadow:0 62px 0 #0f0e1a; }
+body.shell:has(#nl-badge-frame) #map-box.m3-big { height:calc(100% - 62px) !important; box-shadow:0 62px 0 #0f0e1a; }
+@media (min-width:769px) { body.shell:has(#nl-badge-frame) .b3-hint { padding-right:190px; } }
 
 /* Kreslená mapa */
 #gameMap.leaflet-container { background:#0b1130 !important; }
