@@ -4,7 +4,7 @@ const { test, spust } = require('./spoustec.cjs');
 const vm = (s, n, telo, opt) => test(s, n, `(async () => { T.ticho(); state.money = 1e6; ${telo} })()`, opt);
 const cekej = `const cekej = async (f, ms = 20000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) return false; await new Promise(r => setTimeout(r, 50)) } return true };`;
 // jed(s) posune scénu o s sekund, kreslí jen poslední snímek
-const scena = (tab, auta) => `${cekej} state.vehicles = ${auta || `[{ id: 7, type: 'semi', model: 'Volvo FH 460', trailer: { n: 'PLACHTA' }, job: null, fuel: 100, wear: 0 }]`}; base3d.mode = '3d'; openTab('${tab}'); if (!await cekej(() => base3d.view)) return 'scéna se nespustila: ' + base3d.why; const v = base3d.view; v.stop();
+const scena = (tab, auta) => `${cekej} state.vehicles = ${auta || `[{ id: 7, type: 'semi', model: 'Volvo FH 460', trailer: { n: 'PLACHTA' }, job: null, fuel: 100, wear: 0 }]`}; base3d.mode = '3d'; openTab('${tab}'); if (!await cekej(() => base3d.view)) return 'scéna se nespustila: ' + base3d.why; T.usad(); const v = base3d.view; v.stop();
   const jed = (s, dokud) => { const r = v.gl.render; v.gl.render = () => {}; let t = 0; for (; t < s && !(dokud && dokud()); t += 0.1) v.step(0.1); v.gl.render = r; return t }; const host = () => [...v.cars.values()].find(c => c.guest); const vuz = id => v.cars.get(String(id)); jed(1);`;
 const zakazka = `{ id: 1, dest: 'Berlín', cargo: 'Papír', dist: 400, pay: 1 }`;
 

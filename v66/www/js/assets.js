@@ -136,7 +136,7 @@ function renderIPO() {
     } else {
         html = `<p style="font-size:13px;color:var(--text-muted)">Tvá firma je nyní veřejně obchodovaná. Vlastníš <b>${ipo.sharesOwned.toFixed(2)}%</b> akcií.</p>
                 <p style="font-size:12px;color:var(--red)">Akcionářům denně vyplácíš ${(getDividendRate() * 100).toFixed(2)} % ze zisku. Čím víc akcií odkoupíš zpět, tím míň platíš.${ipo.lastDividend ? ` Naposledy: ${ipo.lastDividend.toLocaleString()} Kč.` : ''}</p>
-                <button class="btn btn-dark" style="margin-top:15px" onclick="buyBackShares()">Odkoupit 1 % akcií zpět (${kc(getBuybackPrice())})</button>${renderRaidInfo(true)}`;
+                <button class="btn btn-dark" style="margin-top:15px" onclick="buyBackShares()">Odkoupit 1 % akcií zpět (${kc(getBuybackPrice())})</button>${renderRaidInfo()}`;
     }
     el.innerHTML = html;
 }

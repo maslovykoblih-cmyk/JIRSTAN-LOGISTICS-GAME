@@ -149,7 +149,7 @@ function daily() {
             if (state.cityPrices[randCity]) {
                 let oldPrice = state.cityPrices[randCity][randComm];
                 state.cityPrices[randCity][randComm] = Math.max(10, Math.floor(oldPrice * 0.85));
-                pushToTicker(`<b>LOKÁLNÍ TRH:</b> APEX MONOLITH CORP navozil komoditu do města ${randCity}, cena tam klesla o 15%.`, "info");
+                pushToTicker(`<b>LOKÁLNÍ TRH:</b> Apex Monolith navozil zboží do města ${randCity}, cena tam klesla o 15 %.`, "info");
             }
         }
     }
@@ -178,8 +178,8 @@ function daily() {
 
     if (state.jirstanJointVenture) {
         addMoney(JOINT_VENTURE_DAILY);
-        pushToTicker(`<b>SPOLEČNÝ PODNIK:</b> Podíl z tras s APEX MONOLITH přinesl +${kc(JOINT_VENTURE_DAILY)}.`, 'success');
-        SysLog('EKONOMIKA', `🤝 Společný podnik s APEX MONOLITH: výnos +${kc(JOINT_VENTURE_DAILY)}.`);
+        pushToTicker(`<b>SPOLEČNÝ PODNIK:</b> Podíl z tras s firmou Apex Monolith přinesl +${kc(JOINT_VENTURE_DAILY)}.`, 'success');
+        SysLog('EKONOMIKA', `🤝 Společný podnik s firmou Apex Monolith: výnos +${kc(JOINT_VENTURE_DAILY)}.`);
     }
 
     // Spoilage pro čerstvé potraviny
@@ -626,8 +626,8 @@ function daily() {
                     state.fuelPrice = state.jirstanPressure.originalFuelPrice;
                 }
             }
-            pushToTicker(`<b>APEX MONOLITH CORP:</b> Ekonomický tlak v oblasti skončil.`, "success");
-            notify("APEX MONOLITH CORP", "Ekonomický nátlak konkurence pominul.", "success");
+            pushToTicker(`<b>Apex Monolith:</b> Tlak na trh skončil.`, "success");
+            notify("Apex Monolith", "Tlak na trh skončil, všechno je zase normální.", "success");
             state.jirstanPressure.eventType = null;
             state.jirstanPressure.targetCity = null;
         }
@@ -665,18 +665,18 @@ function daily() {
                 }
                 state.jirstanPressure.daysLeft = 3;
                 state.jirstanPressure.targetCity = target;
-                notify("APEX MONOLITH CORP - DUMPING", `APEX MONOLITH nasadil dumpingové ceny v oblasti ${target}! Výnosy klesly o 40%.`, "danger");
-                pushToTicker(`<b>APEX MONOLITH CORP:</b> Dumpingové ceny v oblasti ${target}! Trh nasycen konkurencí na 3 dny.`, "danger");
+                notify("Apex Monolith", `Tlačí dolů ceny ve městě ${target}. ${daysText(3)} platí jízdy tam a odtamtud o 40 % míň.`, "danger");
+                pushToTicker(`<b>Apex Monolith:</b> Tlačí dolů ceny ve městě ${target}, ještě ${daysText(3)}.`, "danger");
             } else if (chosen === 'fuel_monopoly') {
                 state.jirstanPressure.daysLeft = 2;
                 state.jirstanPressure.originalFuelPrice = state.fuelPrice;
                 state.fuelPrice = 45.00;
-                notify("APEX MONOLITH CORP - MONOPOL", `APEX MONOLITH skoupil palivové rezervy! Globální cena nafty zvýšena na 45.00 Kč/l!`, "danger");
-                pushToTicker(`<b>APEX MONOLITH CORP:</b> Monopolní nákup nafty! Cena zmrazena na 45.00 Kč/l na 2 dny.`, "danger");
+                notify("Apex Monolith", `Skoupil naftu. Litr stojí 45 Kč, za ${daysText(2)} se cena vrátí.`, "danger");
+                pushToTicker(`<b>Apex Monolith:</b> Skoupil naftu, ${daysText(2)} stojí litr 45 Kč.`, "danger");
             } else if (chosen === 'pr_sabotage') {
                 state.jirstanPressure.daysLeft = SABOTAGE_DAYS;
-                notify("APEX MONOLITH CORP - ANTIKAMPAŇ", `APEX MONOLITH spustil diskreditační kampaň! ${daysText(SABOTAGE_DAYS)} doručené zakázky nepřidají reputaci a každá stížnost bolí ${SABOTAGE_FACTOR}×!`, "danger");
-                pushToTicker(`<b>APEX MONOLITH CORP:</b> Diskreditační kampaň. ${daysText(SABOTAGE_DAYS)} bez bodů za doručení, stížnosti bolí ${SABOTAGE_FACTOR}×.`, "danger");
+                notify("Apex Monolith", `Šíří o firmě pomluvy. ${daysText(SABOTAGE_DAYS)} doručené zakázky nepřidají reputaci a každá stížnost bolí ${SABOTAGE_FACTOR}×.`, "danger");
+                pushToTicker(`<b>Apex Monolith:</b> Šíří pomluvy. ${daysText(SABOTAGE_DAYS)} bez bodů za doručení, stížnosti bolí ${SABOTAGE_FACTOR}×.`, "danger");
             }
         }
     }

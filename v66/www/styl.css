@@ -54,7 +54,7 @@ body.shell :is(.hud-stat-value, .cislo, .stat-value, .hm-goal h2) { font-family:
 #svet .b3 { display:none; } #svet.live .b3 { display:block; position:absolute; inset:0; margin:0; z-index:2; } #svet.live .sv-photo { opacity:0; }
 #svet .b3-stage, #svet .b3-scene { position:absolute; inset:0; height:100% !important; border:0; border-radius:0; }
 #svet :is(.b3-tools, .b3-mode, .b3-views, .b3-hint, .b3-snd, .b3-info, .b3-labels, .b3-flat, .gate-bar, .gate-hud) { display:none !important; }
-#svet.front { pointer-events:auto; } #svet.front .b3-ride:not([hidden]) { bottom:auto; top:120px; left:50%; right:auto; transform:translateX(-50%); max-width:min(720px, 92vw); }
+#svet.front { pointer-events:auto; } #svet.front .b3-ride:not([hidden]) { bottom:auto; top:var(--pod, 120px); left:50%; right:auto; transform:translateX(-50%); width:max-content; max-width:min(720px, 92vw); }
 .app-body { position:relative; z-index:1; }
 
 /* ===== Hlavní nabídka ===== */
@@ -91,7 +91,7 @@ body.shell .subbar .sidebar-footer { padding:0 6px; color:#fff; font-size:13px; 
 body.shell .content { padding:0 28px 28px 20px !important; scrollbar-width:thin; scrollbar-color:#ffffff80 transparent; }
 body.shell .tab-pane.active { box-sizing:border-box; padding:28px 30px 32px; border-radius:var(--r-panel); background:var(--sklo); box-shadow:var(--lesk), var(--stin); backdrop-filter:blur(26px) saturate(1.2); -webkit-backdrop-filter:blur(26px) saturate(1.2); }
 /* Obrazovky, kde je svět vidět a panely leží přímo na něm */
-body.shell .tab-pane.active:is(#tab-home, #tab-career, #tab-today, #tab-growth) { padding:0; border-radius:0; background:none; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+body.shell .tab-pane.active:is(#tab-home, #tab-career, #tab-today, #tab-growth, #tab-competition:not(.is-locked)) { padding:0; border-radius:0; background:none; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
 .glass { box-sizing:border-box; padding:28px 30px; border-radius:var(--r-panel); background:var(--sklo); box-shadow:var(--lesk), var(--stin); backdrop-filter:blur(26px) saturate(1.2); -webkit-backdrop-filter:blur(26px) saturate(1.2); color:var(--text-main); }
 
 /* Karty uvnitř panelu: tiché světlé plochy bez rámečků */
@@ -171,7 +171,7 @@ body.shell .pe-card.asks .pe-say { background:none !important; padding:0; font:6
 
 /* Panely přijíždějí po sobě */
 @keyframes vjezd { from { opacity:0; transform:translateY(26px); } }
-body.shell .tab-pane.active { animation:vjezd .5s var(--klid) both; } body.shell .tab-pane.active:is(#tab-home, #tab-career, #tab-today, #tab-growth) { animation:none; } .tab-pane.active .glass { animation:vjezd .6s var(--klid) both; } .tab-pane.active .glass + .glass { animation-delay:.08s; }
+body.shell .tab-pane.active { animation:vjezd .5s var(--klid) both; } body.shell .tab-pane.active:is(#tab-home, #tab-career, #tab-today, #tab-growth, #tab-competition) { animation:none; } .tab-pane.active .glass { animation:vjezd .6s var(--klid) both; } .tab-pane.active .glass + .glass { animation-delay:.08s; }
 .is-seen .glass { animation:none !important; }
 
 /* ===== Měkčí rohy tam, kde je prohlížeč umí ===== */
@@ -188,6 +188,7 @@ body.shell .tab-pane.active { animation:vjezd .5s var(--klid) both; } body.shell
 @media (max-width:768px) {
   :root { --r-panel:26px; --r-blok:17px; } @supports (corner-shape:squircle) { :root { --r-panel:44px; --r-blok:28px; } }
   #svet .sv-photo { object-position:49% 50%; }
+  body:has(#svet.front.live .b3-ride:not([hidden])) #tab-home { visibility:hidden; } #svet.front .b3-ride:not([hidden]) { top:auto; bottom:calc(106px + env(safe-area-inset-bottom,0px)); left:10px; right:10px; width:auto; max-width:none; transform:none; } /* uvnitř budovy je na telefonu vidět jen základna, po „Zpět“ se karty vrátí */
   body.shell .sidebar { width:auto !important; margin:0 10px calc(10px + env(safe-area-inset-bottom,0px)); padding:6px !important; border:0; border-radius:28px; } .rail { gap:0; padding:0; overflow:visible; } body.shell .rail-btn { padding:2px 0; font-size:11.5px !important; letter-spacing:-.01em; } .rail-btn > b { left:calc(50% + 11px); }
   body.shell .top-bar { flex-direction:row !important; flex-wrap:wrap !important; align-items:center !important; gap:10px 12px; padding:12px 14px 10px !important; }
   body.shell .hud-stats-container { order:1; flex:1 1 100%; width:100%; margin:0; gap:8px !important; justify-content:space-between; overflow:visible !important; padding:0 !important; } body.shell .hud-stat-box { min-width:0 !important; min-height:0 !important; } body.shell .hud-stat-value .hud-unit { font-size:11px; } body.shell .hud-stat-primary { order:0; } body.shell .hud-stat-box:not(.hud-stat-primary) .hud-stat-header { font-size:12px; } body.shell .hud-stat-value { font-size:16px; } body.shell .hud-stat-box.hud-stat-primary .hud-stat-value, body.shell .hud-stat-box.hud-stat-primary .hud-stat-value span { font-size:23px; } body.shell .day-tag { font-size:14px; } body.shell .hud-stat-box:nth-child(4) { display:none; }

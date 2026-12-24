@@ -726,7 +726,8 @@ function genOffers(force = false) {
 function renderAuction() {
     const el = document.getElementById('auction-list'); if(!el) return;
     renderFreightToday();
-    let offers = state.offers.filter(o => state.auctionFilter === 'all' || o.type === state.auctionFilter || (state.auctionFilter==='blackmarket' && o.isBlackMarket) || (state.auctionFilter==='usa' && o.region==='usa') || (state.auctionFilter==='mine' && canTakeOffer(o)));
+    let offers = state.offers.filter(o => state.auctionFilter === 'all' || o.type === state.auctionFilter || (state.auctionFilter==='blackmarket' && o.isBlackMarket) || (state.auctionFilter==='usa' && o.region==='usa') || (state.auctionFilter==='mine' && canTakeOffer(o)) || o.factionId === state.auctionFilter);
+    const partner = FACTIONS_DB[state.auctionFilter], only = partner ? `<div class="offer-only"><span>Jen zakázky od ${partner.n}</span><button type="button" class="btn" onclick="filterAuction('all', document.querySelector('.filter-btn'))">Ukázat všechny</button></div>` : '';
     const mine = new Set(offers.filter(canTakeOffer).map(o => o.id)), kinds = { van: 'Dodávka', solo: 'Sólo náklaďák', semi: 'Kamion s návěsem', ship: 'Loď', plane: 'Letadlo' };
     if (state.auctionFilter === 'all') offers = [...offers].sort((a, b) => !!b.starter - !!a.starter || mine.has(b.id) - mine.has(a.id)); // nahoře to, co můžeš vzít hned
     
@@ -746,9 +747,9 @@ function renderAuction() {
                 msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Momentálně žádné letecké zakázky. Zkus obnovit nabídku.</div>';
             }
         }
-        el.innerHTML = msg;
+        el.innerHTML = partner ? only + '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Teď od nich nic není. Nová nabídka chodí každý den.</div>' : msg;
     } else {
-        el.innerHTML = offers.map(o => {
+        el.innerHTML = only + offers.map(o => {
             let cardClass = o.isBlackMarket ? 'bm-card' : (o.isVIP ? 'vip-card' : '');
             let titleColor = o.isBlackMarket ? 'var(--red)' : (o.isVIP ? 'var(--gold)' : 'var(--orange)');
             let extra = (o.starter ? '<span class="lic-badge offer-start">Do začátku</span>' : '') + (o.special ? '<span class="lic-badge offer-special">Zvláštní zakázka</span>' : '') + (o.season ? `<span class="lic-badge offer-season">${(SEASONS.find(s => s.id === o.season) || getSeason()).i} Sezóna</span>` : '') + (o.series > 1 ? `<span class="lic-badge offer-series">${o.series}× za sebou, na konci navíc ${getSeriesBonus(o).toLocaleString('cs-CZ')} Kč</span>` : '');

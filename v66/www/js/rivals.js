@@ -61,7 +61,7 @@ function buyShares(id, n, agreed) {
     c.floatUsed = (c.floatDay === state.day ? numOr(c.floatUsed, 0) : 0) + n;
     c.floatDay = state.day;
     c.share = Math.min(100, getRivalShare(id) + n);
-    if (takes) takeOverRival(id);
+    if (takes) { takeOverRival(id); market.n = 0; showTakeover(id); }
     else {
         if (c.boughtOut) updateRivalMachine(id);
         notify("BURZA", `Koupeno ${n} % firmy ${db.n} za ${kc(price)}. Teď máš ${c.share} %.`, "success");
@@ -191,8 +191,8 @@ function raidDaily() {
     const r = state.raid, db = getRivalDb(r.by);
     r.share = Math.min(100 - state.ipo.sharesOwned, r.share + RAID_STEP);
     if (r.share >= RIVAL_CONTROL) return raidWin();
-    const days = Math.ceil((RIVAL_CONTROL - r.share) / RAID_STEP);
-    notify("SKUPUJÍ TVOJI FIRMU", `${db.n} drží ${r.share} % tvých akcií, většinu bude mít za ${daysText(days)}. Braň se v záložce Konkurence.`, "danger");
+    const days = getRaidDays();
+    notify("SKUPUJÍ TVOJI FIRMU", `${db.n} drží ${r.share} % tvých akcií, většinu bude mít za ${daysText(days)}. Ubránit se dá na stránce Trh a rivalové.`, "danger");
     pushToTicker(`<b>BURZA:</b> ${db.n} skupuje akcie Jirstan Logistics, drží už ${r.share} %.`, "danger");
     renderIPO();
 }
@@ -232,56 +232,18 @@ function buyOutRaid() {
     renderIPO(); renderCompetition(); updateUI(); saveGame();
 }
 
-// --- Texty a tlačítka ---
-// short = úzký sloupec v bance: jen varování a odkaz na obranu v záložce Konkurence
-function renderRaidInfo(short) {
-    if (!canBeRaided()) return '';
-    if (short) {
-        const r = state.raid, days = r && Math.ceil((RIVAL_CONTROL - r.share) / RAID_STEP);
-        return `<div style="margin-top:15px; font-size:12px; line-height:1.6; color:${r ? 'var(--red)' : 'var(--text-muted)'}">${r
-            ? `🚨 <b>${getRivalDb(r.by).n}</b> skupuje tvoji firmu. Drží ${r.share} %, většinu bude mít za ${daysText(days)}.`
-            : `Držíš méně než polovinu firmy, soupeř ji může převzít.`}</div>
-            <button class="btn btn-sm ${r ? 'btn-red' : 'btn-dark'}" style="margin-top:8px" onclick="switchTab('competition', null)">OBRANA</button>`;
-    }
-    const need = Math.ceil(100 - RIVAL_CONTROL + 1 - state.ipo.sharesOwned), r = state.raid;
-    const back = `<button class="btn btn-sm btn-blue" onclick="buyBackShares(${need})">DOKOUPIT ${need} % (${kc(getBuybackPrice() * need)})</button>`;
-    if (!r) return `<div class="card" style="border-left:4px solid var(--orange); margin-top:15px"><div class="card-body" style="font-size:13px; line-height:1.6">
-        <b>Tvoji firmu může někdo převzít.</b> Držíš ${state.ipo.sharesOwned.toFixed(0)} %, soupeř potřebuje ${RIVAL_CONTROL} %. Od ${100 - RIVAL_CONTROL + 1} % ve tvých rukou nemá šanci.
-        <div style="margin-top:10px">${back}</div></div></div>`;
-    const db = getRivalDb(r.by), days = Math.ceil((RIVAL_CONTROL - r.share) / RAID_STEP);
-    return `<div class="card" style="border-left:4px solid var(--red); margin-top:15px"><div class="card-body" style="font-size:13px; line-height:1.6">
-        <h3 style="margin-top:0; color:var(--red)">🚨 ${db.n} skupuje tvoji firmu</h3>
-        <div>Drží <b>${r.share} %</b>, většinu bude mít za <b>${daysText(days)}</b>. Pak vybere ${pct(RAID_CASH)} hotovosti a odveze čtvrtinu aut.</div>
-        <div class="progress-track" style="height:8px; margin:8px 0"><div style="width:${Math.min(100, r.share / RIVAL_CONTROL * 100)}%; height:100%; border-radius:4px; background:var(--red)"></div></div>
-        <div style="color:var(--text-muted)">Obrana: dokup akcie do poloviny, vykup jeho podíl, nebo ho převezmi dřív ty.</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px">${back}
-            <button class="btn btn-sm btn-gold" onclick="buyOutRaid()">VYKOUPIT JEHO PODÍL (${kc(getRaidPrice())})</button></div>
-    </div></div>`;
-}
+// Kolik dní zbývá do většiny a kolik procent vlastní firmy stačí dokoupit, aby útok skončil
+function getRaidDays() { return state.raid ? Math.ceil((RIVAL_CONTROL - state.raid.share) / RAID_STEP) : 0; }
+function getDefenceNeed() { return Math.ceil(100 - RIVAL_CONTROL + 1 - state.ipo.sharesOwned); }
 
-// Podíl v jedné firmě: společný kus pro kartu soupeře i pro velký panel
-function renderShares(id) {
-    const c = getRival(id), share = getRivalShare(id), left = getRivalFloat(id);
-    const bar = `<div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px"><span>Tvůj podíl</span><b style="color:var(--gold)">${share} %</b></div>
-        <div class="progress-track" style="height:10px; margin-bottom:10px; position:relative"><div style="width:${share}%; height:100%; border-radius:5px; background:var(--gold)"></div>${c.boughtOut ? '' : `<div style="position:absolute; left:${RIVAL_CONTROL}%; top:0; bottom:0; width:2px; background:#fff"></div>`}</div>`;
-    const step = c.boughtOut ? left : Math.min(left, share < RIVAL_CONTROL ? RIVAL_CONTROL - share : left);
-    const steps = [...new Set([1, 5, step])].filter(n => n >= 1 && n <= step).sort((a, b) => a - b);
-    const buy = steps.map(n => `<button class="btn btn-sm btn-gold" onclick="buyShares('${id}', ${n})" ${state.money >= getSharePrice(id, n) ? '' : 'disabled'}>${!c.boughtOut && share + n >= RIVAL_CONTROL ? 'PŘEVZÍT' : 'KOUPIT'} ${n} % (${kc(getSharePrice(id, n))})</button>`).join('');
-    const wait = !left && share < 100 ? '<div style="font-size:12px; color:var(--text-muted)">Dnešní akcie jsou vyprodané, další budou zítra.</div>' : '';
-    if (c.boughtOut) {
-        const m = getRivalMachine(id);
-        const text = m ? `Trasy ti vydělávají <b style="color:var(--green)">+${kc(m.inc)}/den</b>.` : 'Trasy jsou prodané.';
-        const more = canBuyShares(id) && share < 100;
-        return `<div style="color:var(--gold); font-weight:bold; margin:10px 0">✅ Firma patří tobě</div>${bar}
-            <div style="font-size:12px; line-height:1.6; margin-bottom:10px">${text}${more ? ` Zbylí akcionáři mají ${100 - share} % zisku, můžeš je vyplatit.` : ''}</div>
-            ${more ? `<div style="display:flex; gap:8px; flex-wrap:wrap">${buy}</div>${wait}` : ''}`;
-    }
-    return `${bar}
-        <div style="font-size:12px; line-height:1.6; color:var(--text-muted); margin-bottom:10px">${share ? `Dividenda <b style="color:var(--green)">+${kc(getRivalDividend(id))}/den</b>. ` : ''}Od ${RIVAL_CONTROL} % je firma tvoje i s řidiči a garáží: ${getRivalGains(id)}.</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap">${buy}
-            ${share ? `<button class="btn btn-sm btn-dark" onclick="sellShares('${id}')">PRODAT PODÍL (${kc(getShareSale(id))})</button>` : ''}
-            <button class="btn btn-sm btn-dark" onclick="sabotageCompetitor('${id}')" ${c.sabotageDay === state.day ? 'disabled' : ''}>SABOTÁŽ (${kc(getSabotageCost(id))})</button>
-        </div>${wait}`;
+// Varování v bance. Obrana sama je na stránce Trh a rivalové (competition.js).
+function renderRaidInfo() {
+    if (!canBeRaided()) return '';
+    const r = state.raid;
+    return `<div style="margin-top:15px; font-size:14px; line-height:1.5; color:${r ? 'var(--red)' : 'var(--text-muted)'}">${r
+        ? `<b>${getRivalDb(r.by).n}</b> skupuje tvoji firmu. Drží ${r.share} %, většinu bude mít za ${daysText(getRaidDays())}.`
+        : 'Držíš méně než polovinu firmy, soupeř ji může převzít.'}</div>
+        ${r ? '<button class="btn btn-sm btn-red" style="margin-top:8px" onclick="openTab(\'competition\')">Ubránit firmu</button>' : ''}`;
 }
 
 function getSabotageCost(id) { return Math.max(SABOTAGE_MIN, Math.round(getRivalValue(id) * SABOTAGE_SHARE)); }

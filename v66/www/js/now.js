@@ -8,15 +8,15 @@ const MESSAGES_MAX = 60, NOW_ROWS = 8;
 const carsText = n => n + (n === 1 ? ' auto' : n < 5 ? ' auta' : ' aut');
 const missing = (n, one, few, many) => n === 1 ? 'Chybí 1 ' + one : n < 5 ? `Chybí ${n} ${few}` : `Chybí ${n} ${many}`;
 
-// Jména firem jsou v seznamech velkými písmeny, ve větě se píšou normálně
+// Zprávy ze starších uložených her mají jména firem velkými písmeny, tady se píšou normálně
 const NAME_AS_IS = { APEX: 'Apex', CORP: 'Corp', HR: 'HR', PR: 'PR', B2B: 'B2B', VIP: 'VIP' };
 function niceName(name) { return String(name).split(' ').map(w => NAME_AS_IS[w] || (w.length > 1 && w === w.toUpperCase() ? w[0] + w.slice(1).toLowerCase() : w)).join(' '); }
 
-const FIRM_NAMES = new RegExp([...COMPETITORS_DB.map(c => c.n), 'APEX MONOLITH CORP', 'APEX MONOLITH'].sort((a, b) => b.length - a.length).join('|'), 'g'); // jména firem uvnitř vět
+const FIRM_NAMES = new RegExp([...COMPETITORS_DB.map(c => c.n.toUpperCase()), 'APEX MONOLITH CORP', 'APEX MONOLITH'].sort((a, b) => b.length - a.length).join('|'), 'g'); // jména firem uvnitř vět
 // Nadpis zprávy: velkými psaný štítek jako běžné slovo, jména firem s velkými písmeny na začátku
 function niceTitle(head) {
     if (!head || head !== head.toUpperCase()) return head;
-    if (COMPETITORS_DB.some(c => c.n === head) || /^(APEX|JIRSTAN)/.test(head)) return niceName(head);
+    if (COMPETITORS_DB.some(c => c.n.toUpperCase() === head) || /^(APEX|JIRSTAN)/.test(head)) return niceName(head);
     const [first, ...rest] = head.split(' '); return [NAME_AS_IS[first] || first[0] + first.slice(1).toLowerCase(), ...rest.map(w => w.toLowerCase())].join(' ');
 }
 

@@ -177,17 +177,6 @@ function progressContracts(dest, job) {
     renderContracts();
 }
 
-// FACTIONS
-function renderFactions() {
-    const el = document.getElementById('factions-grid'); if(!el) return;
-    const partnersOpen = state.tech.includes('corp_network');
-    el.innerHTML = `<p style="font-size:12px;color:var(--text-muted);margin:0">${partnersOpen ? 'Vztah roste s každou doručenou zakázkou partnera. Na burze ji poznáš podle štítku 🤝.' : '🔒 Zakázky partnerů odemkne výzkum Korporátní sítě. Za ně roste vztah a s ním bonusy.'}</p>` + Object.keys(FACTIONS_DB).map(k => {
-        const f = FACTIONS_DB[k]; const rep = state.factions[k];
-        const pks = f.perks.map(p => `<div class="faction-perk ${rep>=p.req?'unlocked':''}">${p.desc}<span>${rep>=p.req?'✅':'🔒'}</span></div>`).join('');
-        return `<div class="faction-card"><div class="faction-header"><img src="${f.img}" class="faction-img" onerror="this.style.display='none'"><div class="faction-logo">${f.icon}</div></div><div class="faction-body"><h2 style="color:${f.color};margin:0">${f.n}</h2><p style="font-size:12px;color:var(--text-muted)">${f.desc}</p><div class="faction-rep-bar"><div class="faction-rep-fill" style="width:${(rep/1000)*100}%;background:${f.color}"></div></div><div style="font-size:12px;margin-bottom:15px">Reputace: <b>${rep} / 1000</b></div>${pks}</div></div>`;
-    }).join('');
-}
-
 // MACHINES
 function renderMachines() {
     const my = document.getElementById('mach-grid'); const shop = document.getElementById('mach-shop');

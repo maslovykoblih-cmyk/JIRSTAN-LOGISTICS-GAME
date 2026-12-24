@@ -10,6 +10,7 @@ const pomoc = () => {
   window.alert = () => {};
   window.T = {
     ticho() { clearInterval(window.gameInterval); clearInterval(window.liveAuctionTimer); triggerInteractiveEvent = () => {}; triggerRandomEvent = () => {} },
+    usad() { document.getAnimations().forEach(a => { try { a.finish() } catch (e) { /* nekonečná animace nemá konec */ } }) }, // příjezd záložky hned na místo, ať se měří hotové rozložení
     tik(n) { for (let i = 0; i < n; i++) tick() },
     vuz(model, dalsi = {}) { const c = CAR_DB.find(x => x.model === model) || CAR_DB[0]; const v = { id: Math.floor(Math.random() * 1e12), type: c.cat, model: c.model, driverId: null, loc: 'Praha', job: null, queue: [], progress: 0, cond: 100, wear: 0, cleanliness: 100, fuel: 100, spd: c.spd, upgrades: [], trailer: null, ...dalsi }; state.vehicles.push(v); return v },
     lod(dalsi = {}) { const s = { ...SHIP_DB[0], type: 'ship', id: 777, loc: 'Hamburk', progress: 99.999, fuel: 100, cond: 100, wear: 0, cleanliness: 100, queue: [], job: { id: 5, dest: 'New York', pay: 500000, dist: 6000, cargo: 'Kontejnery', type: 'ship' }, ...dalsi }; state.ships.push(s); return s },

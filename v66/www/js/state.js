@@ -419,6 +419,6 @@ function renderAll() {
     updateUI(); renderStats(); renderOverview(); renderDispatch(); renderFleet(); renderTrailers(); 
     renderMachines(); renderAuction(); renderContracts(); renderWorkshop(); renderDealer(); renderHQ();
     renderTech(); renderAchievements(); renderHR(); renderStaffHire(); renderCompetition();
-    renderBuses(); renderCarwash(); renderChallenges(); renderBank(); renderInvestments(); renderIPO(); updateFuelUI(); drawFuelChart(); drawMarketChart();
-    renderFactions(); renderInsurance(); renderOverseas(); renderGasNetwork(); renderBazaar(); renderTower(); renderWarehouse(); renderMultiplayer(); refreshCareer(); renderHome(); renderToday(); refreshWorld(); refreshDots();
+    renderBuses(); renderCarwash(); renderBank(); renderInvestments(); renderIPO(); updateFuelUI(); drawFuelChart(); drawMarketChart();
+    renderInsurance(); renderOverseas(); renderGasNetwork(); renderBazaar(); renderTower(); renderWarehouse(); renderMultiplayer(); refreshCareer(); renderHome(); renderToday(); refreshWorld(); refreshDots();
 }

@@ -39,19 +39,23 @@ function refreshWorld() {
     const box = document.getElementById('svet'); if (!box) return;
     const tab = getActiveTab(), framed = tab === 'tower' || tab === 'gate', live = getWorldMode() === 'live';
     world.front = tab === 'home'; box.classList.toggle('front', world.front); setWorldPhoto(getWorldStage());
+    if (world.front) placeWorldCard();
     if (framed || !live) { box.classList.remove('live'); if (!live && base3d.place === 'world' && base3d.view) base3d.view.stop(); return; }
     renderBase3d(true); // scénu přinese sem dozadu
     // Na mapě a v autosalonu běží jiná 3D scéna, na telefonu stránka základnu zakryje. Vzadu pak zůstane stát poslední obraz.
     const still = ['dispatch', 'dealer'].includes(tab) || (!world.front && matchMedia('(max-width: 768px)').matches) || !document.getElementById('menu').hidden;
     if (base3d.view && still) setTimeout(() => { if (base3d.place === 'world' && getActiveTab() === tab) base3d.view.stop(); }, 400);
 }
+// Karta budovy nebo vozu na Domů patří hned pod lištu záložek, ta má podle šířky okna jeden nebo dva řádky
+function placeWorldCard() { const bar = document.querySelector('.subbar'); if (bar) document.getElementById('svet').style.setProperty('--pod', Math.round(bar.getBoundingClientRect().bottom + 12) + 'px'); }
+addEventListener('resize', () => { if (world.front) placeWorldCard(); });
 // Volá základna, když je hotová nebo když se na tomhle zařízení trhá
 function worldReady() { if (base3d.place === 'world') document.getElementById('svet').classList.add('live'); }
 function worldTooSlow() { world.slow = true; refreshWorld(); }
 
 // Červená tečka u sekce: řidič chce mluvit, je tu nová denní zakázka, někdo sahá na firmu
 function refreshDots() {
-    const d = state.daily, on = { 'Lidé': !!getRequest(), 'Zakázky': !!d && d.seen !== getToday() && !!getDaily().offer, 'Firma': !!state.raid };
+    const d = state.daily, on = { 'Lidé': !!getRequest(), 'Zakázky': !!d && d.seen !== getToday() && !!getDaily().offer, 'Firma': !!state.raid || getReadyChallenges().length > 0 };
     document.querySelectorAll('.rail-btn').forEach(b => { const x = b.querySelector('b'); if (x) x.hidden = !on[b.dataset.s]; });
 }
 

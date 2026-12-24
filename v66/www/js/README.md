@@ -59,7 +59,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | drivers.js | řidiči: tváře, jména, tři zájemci o práci, velká karta v záložce Lidé, přesedání mezi auty, oblíbené auto |
 | assets.js | benzínky, IPO, autobusy, automyčka |
 | management.js | výzkum, úspěchy, HR, marketing, palivo |
-| competition.js | rivalové, Jirstan dashboard, výzvy |
+| competition.js | stránka Trh a rivalové: žebříček, detail firmy, obrana, výzvy a partneři (`renderCompetition`, `openMarket`, `showRival`, `showTakeover`) |
 | main.js | modaly, `switchTab`, sloty, multiplayer, `window.onload = init` |
 | shell.js | nový vzhled: 6 sekcí a podzáložky, původní tlačítka jen přesouvá |
 | vozy.js | nový vzhled: velká karta vozu a pás náhledů nad flotilou |

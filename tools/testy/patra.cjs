@@ -5,7 +5,7 @@ const vm = (s, n, telo, opt) => test(s, n, `(async () => { T.ticho(); state.mone
 const vse = `state.tower.floors = [2, 3, 4, 5, 6, 7, 8]; const uroven = L => { for (let i = 2; i < 9; i++) state.tower.levels[i] = L; state.hq.workshop = L - 1; state.hq.office = L - 1; }; uroven(1);`;
 // v = scéna bez vlastní smyčky, jed = posun času po malých krocích bez kreslení
 const v3d = `const cekej = async (f, ms = 20000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) return false; await new Promise(r => setTimeout(r, 50)) } return true };
-  base3d.mode = '3d'; openTab('tower'); if (!await cekej(() => base3d.view)) return 'scéna se nespustila: ' + base3d.why; const v = base3d.view, F = v.floors; v.stop(); v.step(1);
+  base3d.mode = '3d'; openTab('tower'); if (!await cekej(() => base3d.view)) return 'scéna se nespustila: ' + base3d.why; T.usad(); const v = base3d.view, F = v.floors; v.stop(); v.step(1);
   const jed = (s, d = 0.05, po) => { const g = v.gl.render; v.gl.render = () => {}; try { for (let i = 0; i < s / d; i++) { v.step(d); if (po) po() } } finally { v.gl.render = g } }; const okno = () => document.getElementById('modal-overlay').style.display === 'flex', tl = d => document.querySelector('.b3-room [data-p=' + d + ']'), scena = () => document.querySelector('.b3-scene').dataset.view;`;
 
 let s = 'Otevření patra';
@@ -13,7 +13,7 @@ vm(s, 'klepnutí na hotové patro ho otevře, nehotové nabídne stavbu', `${v3d
   for (const f of getTowerStack()) { closeModal(); v.setView('tower'); jed(2); v.openPick('floor' + f.id); const ma = f.status === 'built'; if (ma ? F.id !== f.id || okno() || scena() !== 'floor' : F.id !== null || !okno()) spatne.push(f.id + ' ' + f.status + ' ' + F.id + ' ' + okno()) } return spatne.length ? spatne : true`);
 vm(s, 'úplně nová hra má otevřené depo a vedení, zbytek se staví', `${v3d} return JSON.stringify(F.list()) === '[0,1]'`);
 test(s, 'skutečné klepnutí myší na popisek a pak na člověka', async p => {
-  await p.evaluate(() => { T.ticho(); base3d.mode = '3d'; openTab('tower') }); await p.waitForFunction(() => base3d.view, null, { timeout: 20000 });
+  await p.evaluate(() => { T.ticho(); base3d.mode = '3d'; openTab('tower') }); await p.waitForFunction(() => base3d.view, null, { timeout: 20000 }); await p.evaluate(() => T.usad());
   const bod = await p.evaluate(() => { const v = base3d.view; v.stop(); v.setView('tower'); v.snap(); document.querySelectorAll('#toast-box > *').forEach(e => e.remove()); const c = v.chips.get('floor1').el.getBoundingClientRect(); return [c.left + c.width / 2, c.top + c.height / 2] }); await p.mouse.click(...bod);
   if (await p.evaluate(() => base3d.view.floors.id) !== 1) return 'patro se neotevřelo';
   const [x, y] = await p.evaluate(() => { const v = base3d.view; v.stop(); v.snap(); for (let i = 0; i < 60; i++) v.step(0.05); const q = v.floors.room.people[1], r = document.querySelector('.b3 canvas').getBoundingClientRect(), b = q.pick.position.clone().project(v.cam); return [r.left + (b.x + 1) / 2 * r.width, r.top + (1 - b.y) / 2 * r.height] }); await p.mouse.click(x, y);

@@ -858,7 +858,7 @@ Podle schválené makety `podklady/styl-hry.html`. Pravidla vzhledu jsou v `styl
 
 - **Svět za hrou:** za všemi stránkami je naše 3D základna a panely leží na ní jako barevné sklo. Slabší zařízení ukáže místo ní fotku podle velikosti firmy. Když se 3D trhá, hra na fotku přepne sama. Volba je v Menu, Nastavení, „Živá základna za hrou“.
 - **Každá sekce má svoji barvu.** Domů oranžovou, Kariéra fialovou, Vozy modrou, Mapa tyrkysovou, Zakázky zelenou, Lidé růžovou, Firma žlutou.
-- **Domů** je nová první obrazovka: jedna velká věta s nejbližším cílem, silnice k němu a seznam toho, co na tebe čeká.
+- **Domů** je nová první obrazovka: jedna velká věta s nejbližším cílem, silnice k němu a seznam toho, co na tebe čeká. Živou základnou se dá otáčet a klepnutí na budovu vede dovnitř.
 - **Dnes** (Zakázky): každý den jedna zvláštní zakázka za dvojnásobek běžné jízdy. Platí celý den, dovézt jde i zítra, vynechaný den nic nestojí. Za pět splněných dní v týdnu je sezónní nátěr na auta, ten jde kdykoli vrátit. Automatický dispečer ji nechává hráči.
 - **Žádosti řidičů** (Lidé): jednou za pár dní si někdo řekne o volno, prémii, volné auto, nebo se jen pochlubí. Vždy jen jeden, na odpověď počká libovolně dlouho a kvůli odpovědi nikdo neodejde. U každé odpovědi je předem napsané, co udělá s náladou.
 - **Tehdy a teď** (Domů): jezdec mezi prvním dnem firmy a dneškem, obojí ze stejného místa.
@@ -866,3 +866,20 @@ Podle schválené makety `podklady/styl-hry.html`. Pravidla vzhledu jsou v `styl
 - **Texty** nadpisů a tlačítek jsou normálním písmem místo samých velkých písmen. „Obnovit obrazovku“ a „Začít znovu“ se z horní lišty přesunuly do Nastavení.
 - **Klid:** kdo má v zařízení nebo v Nastavení omezený pohyb, tomu se panely nehýbou.
 - **Staré uložené hry** dostanou první denní zakázku hned, první žádost řidiče nejdřív další den.
+
+---
+
+## 37. Trh a rivalové ve `v66`
+
+Podle schválené makety `podklady/trh-rivalove.html`. Stránka je v `js/competition.js` a `competition.css`. Ceny akcií, výdělky tras ani pravidla útoku se nezměnily, jen se jinak ukazují.
+
+- **Soupeři:** žebříček firem podle hodnoty a hráč mezi nimi podle čistého jmění. Jedna věta řekne, kolik chybí na firmu před ním. Převzaté firmy se přesunou dolů pod „Tvoje firmy“.
+- **Detail firmy:** pruh s podílem a čárou 51 %, plus a mínus nabídnou nejvíc, na co hráč má, a cenu dopředu. Když peníze nestačí, tlačítko řekne, kolik chybí. Vypíše se, co s firmou hráč získá: auta, výdělek tras a splátka jejího dluhu. Když trasy splátku nepokryjí, je to tam napsané.
+- **Převzetí** se zeptá a pak ukáže velký okamžik přes celou obrazovku, stejný jako konec kapitoly.
+- **Obrana:** když někdo skupuje hráčovu firmu, stránka se otevře rovnou na obraně. Tři možnosti s cenou, počet dní do většiny a připomínka, že o poslední auto hráč nikdy nepřijde.
+- **Nátlak** Apex Monolith (srážení cen, drahá nafta, pomluvy) je vidět v řádku firmy i se zbývajícími dny.
+- **Prodej podílu, sabotáž a společný podnik** jsou pod „Další možnosti“. Společný podnik chce reputaci 60.
+- **Výzvy** se počítají od prvního dne firmy, slovo „týdenní“ zmizelo. Splněná je nahoře s tlačítkem na odměnu, hotové jsou v jednom řádku.
+- **Partneři** (dřív Aliance): vztah jako cesta ke třem bonusům a tlačítko, které na burze ukáže jen jejich zakázky. Bez výzkumu Korporátní sítě vede tlačítko k výzkumu.
+- **Jména firem** jsou normálním písmem. Zprávy ve starých uložených hrách se poznají dál.
+- **Telefon:** detail je přes celou stránku a zpět vede šipka.

@@ -126,9 +126,15 @@ function isOtherWindow() { return isMenuOpen() || !!document.querySelector('dial
 // Bez čísla jen ten, který hráč ještě neviděl, a počká, až bude zavřené jiné okno
 function showChapterEnd(n) {
     const i = n || getChapters().oslava, c = CHAPTERS[i - 1], box = document.getElementById('chapter-end'); if (!c || career.end || !n && isOtherWindow()) return;
-    career.end = i; career.back = document.activeElement; const [head, text, key] = c.konec;
-    box.innerHTML = `<img src="${CAREER_PICS[Math.min(CHAPTERS.length, i + 1) - 1]}" alt=""><div class="ch-shade"></div><div class="ch-end"><h1 id="chapter-end-t">${head}</h1><p>${text}</p>
-        <div class="ch-news">${c.odemkne.popis.map(x => `<div>${getNewsIcon(x)}${x}</div>`).join('')}${c.pay ? `<div>+${kc(c.pay)}</div>` : ''}</div><button type="button" class="btn btn-green">${key}</button></div>`;
+    const [head, text, key] = c.konec; openMoment({ id: i, img: CAREER_PICS[Math.min(CHAPTERS.length, i + 1) - 1], head, text, key, news: [...c.odemkne.popis.map(x => getNewsIcon(x) + x), ...(c.pay ? [`+${kc(c.pay)}`] : [])] });
+}
+// Velký okamžik: konec kapitoly nebo převzetí firmy (competition.js). Bez obrázku je vzadu základna.
+function openMoment({ id = 'moment', img, head, text, news, key }) {
+    const box = document.getElementById('chapter-end'); if (window.__IS_SIMULATION__) return;
+    career.end = id; career.back = document.activeElement;
+    box.innerHTML = `${img ? `<img src="${img}" alt="">` : ''}<div class="ch-shade"></div><div class="ch-end"><h1 id="chapter-end-t">${head}</h1><p>${text}</p>
+        <div class="ch-news">${news.map(x => `<div>${x}</div>`).join('')}</div><button type="button" class="btn btn-green">${key}</button></div>`;
+    box.classList.toggle('world', !img); document.body.classList.toggle('moment-world', !img);
     box.hidden = false; document.body.classList.add('chapter-open'); pauseGame(); stopScenes(); if (window.speechSynthesis) speechSynthesis.cancel();
     [...document.body.children].filter(e => /^(DIV|SECTION|MAIN)$/.test(e.tagName) && e !== box).forEach(e => { e.inert = true; });
     const b = box.querySelector('button'); b.onclick = hideChapterEnd; b.focus({ preventScroll: true, focusVisible: false });
@@ -136,7 +142,7 @@ function showChapterEnd(n) {
 function hideChapterEnd() {
     if (!career.end) return;
     const fresh = getChapters().oslava === career.end, box = document.getElementById('chapter-end'); career.end = 0;
-    box.hidden = true; box.innerHTML = ''; document.body.classList.remove('chapter-open'); [...document.body.children].forEach(e => { e.inert = false; });
+    box.hidden = true; box.innerHTML = ''; document.body.classList.remove('chapter-open', 'moment-world'); [...document.body.children].forEach(e => { e.inert = false; });
     refreshWorld(); if (career.back && career.back.isConnected) career.back.focus({ preventScroll: true, focusVisible: false }); career.back = null;
     if (fresh) { closeChapterEnd(); career.pick = 0; openTab('career'); }
     resumeGame(); startScenes(); renderGoal();

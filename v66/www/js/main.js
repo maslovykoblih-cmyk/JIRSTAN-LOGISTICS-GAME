@@ -14,7 +14,8 @@ function switchTab(tabId, btn) {
         tabId = 'tower';
         btn = document.querySelector('.nav-btn[onclick*="tower"]');
     }
-    if (tabId === 'factions') {
+    const partners = tabId === 'factions';
+    if (partners) {
         tabId = 'competition';
         btn = document.querySelector('.nav-btn[onclick*="competition"]');
     }
@@ -53,7 +54,7 @@ function switchTab(tabId, btn) {
     else if (tabId === 'stats') { renderStats(); }
     else if (tabId === 'hr') { renderHR(); renderStaffHire(); }
     else if (tabId === 'gas') { renderGasNetwork(); }
-    else if (tabId === 'competition') { renderCompetition(); renderChallenges(); renderFactions(); }
+    else if (tabId === 'competition') { openMarket(partners ? 'partners' : ''); }
     // Ceny v obchodech závisí na slevách, proto se při otevření vždy přepočítají
     else if (tabId === 'workshop') { renderWorkshop(); }
     else if (tabId === 'dealer') { renderDealer(); }
