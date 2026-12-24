@@ -54,3 +54,26 @@ Makety `finance.html`, `aukce-bazar.html`. Jde jen o rozložení, funkce a čís
 ## Kapitoly kariéry
 
 Viz `kapitoly-kariery.md`.
+
+## Nový styl hry a šest hlavních bodů
+
+Maketa `styl-hry.html` (obrazovky přes `#domu`, `#kariera`, `#ridici`, `#zakaznici`, `#dnes`, `#rust`). Zatím neschváleno uživatelem, před zapracováním se zeptat.
+
+**Zásady stylu**
+- Základna ve 3D je pozadí celé hry, panely leží nad ní. Fotky `styl/firma_1..6.jpg` jsou snímky skutečné scény z `base3d.js`; ve hře má běžet živá scéna, fotky jen jako záloha pro slabší telefony.
+- Každá kapitola má svoje světlo (roční období, hodina) a barvu `--svetlo`. Oranžová patří jen hlavnímu tlačítku a tomu, co čeká na hráče.
+- Postup se všude ukazuje jako silnice s autem. Jiné ukazatele postupu nepřidávat.
+- Písmo Barlow a Barlow Semi Condensed (`styl/pismo`, licence OFL), jde přibalit do offline verze.
+- Jeden panel bez krabiček uvnitř, na obrazovce nejvýš jedno oranžové tlačítko.
+
+**Co už hra má a co je nové** (stav 42dcf9d)
+| Bod | Ve hře | Nové |
+|---|---|---|
+| Cíl pro každou chvíli | První kroky (`start.js`) | navazující cíl i po nich, vidět na všech obrazovkách |
+| Kapitoly | nic | viz `kapitoly-kariery.md`, závěrečná obrazovka kapitoly |
+| Řidiči | portréty, `morale`, hovory v `road.js` | žádosti (volno, plat, vlastní vůz); vztah = stávající `morale`, nepřidávat druhé číslo |
+| Stálí zákazníci | smlouvy (`contracts.js`) bez jmen | pět firem se čtyřmi stupni nálady, navázat na smlouvy |
+| Viditelný růst | základna roste sama podle stavu | srovnání tehdy a teď |
+| Důvod se vrátit | sezóny, týdenní přehled | denní zakázka, bez trestu za vynechaný den |
+
+Čísla v maketě (odměny, změny vztahu) jsou ukázková.
