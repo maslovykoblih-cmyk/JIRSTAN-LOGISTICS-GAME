@@ -104,6 +104,12 @@ Schváleno uživatelem 24. 12. 2026. Klikací maketa `sklad.html` (vše vložen�
 
 Čeká na schválení uživatelem. Maketa `garaz.html`, náhled `garaz.jpg`, hala `modely/garaz3d.js` (`createGaraz3d`).
 
+- **Jedna budova zvenku i uvnitř.** Uživatel nechtěl, aby garáž působila „jako Hermionina kabelka“. Tvar haly je jen v `modely/garaz-hala3d.js` (`GARAZ`, `garazStavba`, `garazStrecha`, `garazSklo`) a kreslí ho základna i pohled dovnitř. Rozměry měnit jen tam.
+- **Základna:** `modely/garaz-zakladna.patch` proti větvi hry (commit 4962fe3) postaví halu nad řadou dvanácti dlouhých stání. Soubor `garaz-hala3d.js` patří do `v66/www/js/` a načítá se před `traffic3d.js`. Délka je podle `state.garageCapacity`, nejvýš 12. Auta nad 12 stojí v přední řadě na dvoře. Stará budova zůstává jako „Sklad návěsů“, klepnutí na ni zatím otevírá stejné okno jako dřív.
+- Patch posouvá řadu stání o 2,5 m doprava, lampu a hromadu štěrku, aby vozy měly místo. Malé vozy stojí v hale, dokud v ní je místo. Upravuje i polohu lampy v `tools/testy/brana.cjs`. Po zapojení `brana.cjs` prochází včetně testu nárazů. V `vez3d.cjs` padá sedm testů stejně jako bez patche (záložky základny, kolečko nad obrazem, klepnutí na 5. patro).
+- Po patchi znovu sestavit `sw.js` přes `tools/pwa/sestav.cjs`.
+- **Přechod:** `look('venku')` je celá budova, `look('all')` pohled dovnitř, střecha se přitom odklopí. Ze základny navázat klepnutím na střechu haly.
+- **Sezónní nátěry** z `today.js` (`SEASON_PAINTS`): v záložce Barva ukázat i ty, které hráč vyhrál, zdarma. Maketa je neukazuje.
 - **Kam patří:** záložka Vozy (`tab-fleet`). Hala nahradí velkou kartu z `vozy.js`, karty pod ní zůstanou dostupné. Na slabém telefonu nebo bez 3D zůstane dnešní obrazovka. Malá místnost `HOUSES.garage` v `houses3d.js` zůstává také.
 - **Stav předá hra přes** `slots(kapacita, seznam)`: na každém místě vůz, nebo `null`, když je na cestě. Vůz `{ id, v: { type, model, color, trailer }, sign, dirt 0–1, broken, driver: { id, look } }`. Odjezd, návrat a změnu barvy nebo návěsu zahraje hala sama, délku mění podle kapacity.
 - Jen evropská flotila (`getHomeFleetCount`, `state.garageCapacity`). Místo vozu držet stálé podle `id`, ať se auta po prodeji nepřestavují. Když jich je víc než míst, ukázat další v seznamu.
