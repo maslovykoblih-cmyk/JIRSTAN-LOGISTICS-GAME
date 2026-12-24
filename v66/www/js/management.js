@@ -29,6 +29,7 @@ function checkAchievements() {
         if(!state.achievements.includes(a.id) && a.check(state)) {
             state.achievements.push(a.id);
             addMoney(a.reward);
+            playNews('win');
             notify("🏆 ÚSPĚCH ODBLOKOVÁN", `${a.n}! Získáváš ${a.reward.toLocaleString()} Kč.`, "gold");
         }
     });

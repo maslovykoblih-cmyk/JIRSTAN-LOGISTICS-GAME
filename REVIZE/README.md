@@ -22,6 +22,7 @@
 | Automatické testy týdenního přehledu: co se počítá, titulky, lišta, okno, staré hry | `node tools/testy/tyden.cjs` |
 | Automatické testy 3D autosalonu: výběr, údaje, nákup, scéna, ovládání, fotka místo 3D | `node tools/testy/salon.cjs` |
 | Automatické testy ročních období: střídání, počasí, sezónní náklady, kalendář, Vrátnice, 3D, staré hry | `node tools/testy/obdobi.cjs` |
+| Automatické testy zvuků: vypínače, kdy co zní, hlasitost a náběh, stránka Zvuky | `node tools/testy/zvuky.cjs` |
 | Fotky základny pro pozadí úvodního menu | `node tools/menu/pozadi.cjs` |
 | Automatické testy zakázek, obchodu ze skladu a začátku hry | `node tools/testy/obchod.cjs` |
 | Automatické testy aplikace: bez internetu, nová verze, záloha | `node tools/testy/pwa.cjs` |

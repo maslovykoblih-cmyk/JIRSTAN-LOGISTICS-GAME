@@ -122,23 +122,29 @@ function gateSay(who, text, act) { // act = tlačítko přímo v bublině: { tex
 }
 
 function gateSpeak(who, text) {
-    if (!getGate().sound || !getVolume() || isMenuOpen() || !window.speechSynthesis || who === 'me') return;
+    if (!isBaseHeard() || !getSettings().voices || isMenuOpen() || document.hidden || who === 'me') return;
+    speakCzech(text, who === 'guard' ? 0.8 : 1.15);
+}
+// Vrací false, když zařízení česky mluvit neumí
+function speakCzech(text, pitch) {
+    if (!window.speechSynthesis) return false;
     try {
         const all = speechSynthesis.getVoices(), voice = all.find(v => /^cs/i.test(v.lang)) || all.find(v => /^sk/i.test(v.lang));
-        if (all.length && !voice) return; // bez českého hlasu zůstane jen text
+        if (all.length && !voice) return false; // bez českého hlasu zůstane jen text
         if (speechSynthesis.pending) speechSynthesis.cancel(); // staré věty se nehromadí
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'cs-CZ'; if (voice) u.voice = voice;
-        u.rate = 0.95; u.volume = Math.min(1, 0.85 * getVolume()); u.pitch = who === 'guard' ? 0.8 : 1.15;
-        speechSynthesis.speak(u);
-    } catch (e) { /* zařízení mluvit neumí, text je vidět */ }
+        u.rate = 0.95; u.volume = Math.min(1, 0.85 * getVolume()); u.pitch = pitch; duckAir(u);
+        speechSynthesis.speak(u); return true;
+    } catch (e) { return false; /* zařízení mluvit neumí, text je vidět */ }
 }
 
 // Všechny zvuky jsou tiché a začínají pozvolna
 function gateSound(kind) { if (isGateTab()) baseSound(kind); }
-// Tiché zvuky základny. Vypínají se jedním přepínačem na záložce Vrátnice.
+// Tiché zvuky základny. Vypínají se najednou reproduktorem v obraze, nebo každý zvlášť v nabídce Zvuky (sound.js).
 function baseSound(kind) {
-    if (!getGate().sound || !getVolume() || isMenuOpen()) return;
+    if (!canBaseSound(kind)) return;
+    if (SOUND_KIT[kind]) { playKit(SOUND_KIT[kind]); return; }
     const ctx = getAudioContext(); if (!ctx) return;
     const tone = (type, freq, from, len, vol, to = freq) => {
         const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(), t = ctx.currentTime + from;
@@ -172,7 +178,7 @@ const gateIn3d = () => !!(base3d.view && getBaseMode() !== 'flat');
 // Auto stojí u brány a volá na vrátnici
 function onGateCall(name, way, guest) {
     const mine = isGateMine(), x = guest >= 0 && GATE_GUESTS[guest];
-    gateSound('bell');
+    gateSound(x && x.v && x.v.paint === 'ice' && way === 'in' ? 'ice' : 'bell'); // zmrzlinář má vlastní znělku
     gateSay(name, way === 'in' ? (x ? gateNext('hi' + guest, x.hi) : gateNext('back', [`Dobrý den, tady ${name}. Otevřete, prosím.`, `Tady ${name}, už jsem zpátky. Můžu dovnitř?`, `Haló, vrátnice, tady ${name}. Vracím se domů.`])) : (x ? gateNext('bye', ['Děkujeme za návštěvu. Můžeme ven?', 'Bylo to tu moc hezké. Pustíte nás ven?', 'Máme hotovo, jedeme domů. Na shledanou!']) : gateNext('leave', [`Tady ${name}, jedu na cestu. Otevřete, prosím.`, `Tady ${name}. Mám naloženo, můžu vyjet?`, `Haló, tady ${name}. Vyrážím na cestu.`])));
     setTimeout(() => { if (isGateTab()) gateSay('guard', getGate().open ? (way === 'in' ? 'Dobrý den, máte otevřeno.' : 'Máte otevřeno. Šťastnou cestu!') : mine ? 'Chviličku, brána se hned otevře.' : way === 'in' ? gateNext('letIn', ['Dobrý den, otevírám.', 'Dobrý den, vítejte! Hned otevírám.', 'Vidím vás. Už otevírám.']) : gateNext('letOut', ['Otevírám. Šťastnou cestu!', 'Hned otevírám. Jeďte opatrně!', 'Už otevírám. Ať se vám dobře jede!'])); }, 1000);
 }
@@ -201,7 +207,7 @@ function renderGatePanel() {
             <label>Nápis na bráně<input type="text" maxlength="22" value="${gateEsc(g.sign)}" onchange="setGateLook('sign', this.value)"></label>
             <label>Jméno vrátného<input type="text" maxlength="16" value="${gateEsc(g.guard)}" onchange="setGateLook('guard', this.value)"></label>
             <fieldset><legend>Kdo otevírá autům bránu</legend><div class="b3-seg"><button type="button" aria-pressed="${g.auto}" onclick="setGateLook('auto', true)">Vrátný</button><button type="button" aria-pressed="${!g.auto}" onclick="setGateLook('auto', false)">Já</button></div></fieldset>
-            <fieldset><legend>Zvuk a hlasy</legend><div class="b3-seg"><button type="button" aria-pressed="${g.sound}" onclick="setGateLook('sound', true)">Zapnuto</button><button type="button" aria-pressed="${!g.sound}" onclick="setGateLook('sound', false)">Vypnuto</button></div></fieldset>
+            <fieldset><legend>Zvuk a hlasy</legend><div class="b3-seg"><button type="button" aria-pressed="${isBaseHeard()}" onclick="setGateLook('sound', true)">Zapnuto</button><button type="button" aria-pressed="${!isBaseHeard()}" onclick="setGateLook('sound', false)">Vypnuto</button></div> <button type="button" class="btn btn-dark" onclick="openSoundPage()">Vybrat zvuky</button></fieldset>
         </div>`;
     updateGatePrices();
 }
@@ -209,9 +215,9 @@ function updateGatePrices() { document.querySelectorAll('#gate-panel [data-price
 
 function setGateLook(key, value) {
     const g = getGate();
+    if (key === 'sound') return setBaseSound(value);
     if (key === 'sign' || key === 'guard') value = String(value).trim().slice(0, key === 'sign' ? 22 : 16) || defaultState.gate[key];
     g[key] = value; saveGame();
-    if (key === 'sound' && !value && window.speechSynthesis) speechSynthesis.cancel();
     if (key === 'auto') gateSay('guard', value ? 'Dobře, bránu budu otevírat já.' : 'Dobře, bránu teď otevíráš ty.');
     if (key === 'guard') gateSay('guard', `Dobrý den, jmenuju se ${value}.`);
     renderGatePanel(); renderGateShop(); refreshGateView();
@@ -265,8 +271,8 @@ function inviteFlatGuest(x) {
         place('far'); await wait(60); place('gate'); await wait(2400);
         onGateCall(x.n, 'in', GATE_GUESTS.indexOf(x)); gateLive.waiting = isGateMine(); updateGateHud(); await wait(1800);
         while (isGateMine() && !getGate().open) await wait(200);
-        gateLive.waiting = false; live.open = true; gateLive.busy = true; gateSound('motor'); draw(); updateGateHud(); await wait(2100);
-        place('in'); await wait(3200);
+        gateLive.waiting = false; live.open = true; gateLive.busy = true; gateSound('gate'); draw(); updateGateHud(); await wait(2100);
+        place('in'); gateSound('motor'); await wait(3200);
         const el = car(); if (el) el.hidden = true;
         gateLive.flat = null; gateLive.busy = false; draw(); updateGateHud();
     })();
@@ -366,7 +372,7 @@ function createGate3d(X) {
         target = g.open || gateLive.busy || (asks && !mine) ? 1 : 0;
         const waits = mine && !g.open && near.some(n => !n.inside); if (waits !== gateLive.waiting) { gateLive.waiting = waits; updateGateHud(); }
         const move = target !== p;
-        if (move && !movingSound) gateSound('motor'); movingSound = move;
+        if (move && !movingSound) gateSound('gate'); movingSound = move;
         if (move) p = target > p ? Math.min(1, p + dt / 2) : Math.max(0, p - dt / 2);
         const q = ease(p);
         leaves.forEach(m => { m.position.z = 23.6 + m.userData.side * (2.35 + q * 4.5); });

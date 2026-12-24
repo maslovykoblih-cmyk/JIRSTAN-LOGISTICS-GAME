@@ -659,3 +659,27 @@ Opravené chyby, na které se při tom přišlo:
 Soubory: `js/season.js` (pravidla, kalendář, texty), `js/season3d.js` (barvy a sníh ve 3D, kout u vrátnice), `season.css`, čísla v `js/balance.js` (`SEASON_DAYS`, `SEASON_SHARE`, `SEASON_PAY`). Barvy se nanášejí až při kreslení, budovy se kvůli období nestaví znovu.
 
 Testy: `node tools/testy/obdobi.cjs` (38).
+
+## 28. Zvuky ve `v66`
+
+Všechny zvuky vyrábí kód, hra kvůli nim nic nestahuje a znějí i bez internetu. Okolí základny je slyšet jen na záložkách Jirstan Tower a Vrátnice, jinde ve hře zní jen zprávy a kliknutí.
+
+| Skupina | Co je slyšet | Kde se vypíná |
+|---|---|---|
+| Brána | Zvonek, vrata a pes Brok. Zmrzlinář má místo zvonku krátkou znělku. | Zvuky základny |
+| Hlasy | Vrátný a řidiči u brány mluví česky, pokud to zařízení umí. Okolí se přitom ztiší. | Zvuky základny |
+| Auta, lodě a letadla | Tichý motor nejbližšího auta, které právě jede nebo čeká. Dodávka zní výš než kamion a zvuk jde z té strany, kde auto je. Houkačky jako dřív. | Zvuky základny |
+| Počasí | Déšť a vítr podle počasí ve hře. V místnosti jsou jen tlumeně za oknem. | Zvuky základny |
+| Příroda | Ptáci ve dne za hezkého počasí, na jaře často, v zimě jen občas sýkora. V létě v noci cvrčci. Pořád tiché vlnky. | Zvuky základny |
+| Peníze a zprávy | Cinknutí za zakázku nejvýš jednou za tři vteřiny, telefon z cesty, úspěch, porucha, koupě stroje, povedlo se, nejde to. | sám |
+| Kliknutí | Cvaknutí tlačítek jako dřív. | sám |
+
+**Kde se to ovládá:** reproduktor v pravém horním rohu obrazu základny vypne a zapne celou základnu jedním klepnutím. Stránka Zvuky (nabídka, Nastavení, Zvuky, nebo tlačítko Vybrat zvuky na Vrátnici) má vypínač pro každou skupinu a tlačítko, kterým si zvuk pustíš na zkoušku. Vypínače platí pro celé zařízení. Uložená hra, která měla zvuk vypnutý, zůstane potichu.
+
+**Klid:** nic nezačne naráz ani nahlas, žádný nový zvuk není hlasitější než cinknutí pokladny a hřmění schválně chybí. Hlášky se ozvou, jen když jsou odpovědí na klepnutí. Před prvním klepnutím, v nabídce a na schované stránce je ticho.
+
+Nový zvuk se přidává do `SOUND_KIT` v `js/sound.js`, musí nabíhat pozvolna a test změří jeho hlasitost.
+
+Soubory: `js/sound.js`, `sound.css`, nastavení v `js/core.js` (`SETTINGS`), zvonek, houkačky a hlasy v `js/gate.js`.
+
+Testy: `node tools/testy/zvuky.cjs` (34).

@@ -213,6 +213,7 @@ function renderRoadCall() {
     const e = document.createElement('div'); e.className = 'toast rd-call'; e.dataset.key = key; e.setAttribute('role', 'status');
     e.innerHTML = `<img src="${txt(getDriverPortrait(d))}" alt="" onerror="imgFallback(this)"><div><b>${txt(d.name)} volá</b><span>${ROAD_EVENTS[ev.id].n}</span></div><button type="button" class="btn btn-green" onclick="openRoadEvent()">Zvednout</button><button type="button" class="rd-quiet" onclick="hideRoadCall()" aria-label="Schovat, ${bySex(d, 'řidič', 'řidička')} si poradí" title="Schovat, ${bySex(d, 'řidič', 'řidička')} si poradí">×</button>`;
     if (bar) bar.replaceWith(e); else box.append(e);
+    playNews('phone');
 }
 function hideRoadCall() { if (state.roadEvent) state.roadEvent.quiet = true; renderRoadCall(); }
 

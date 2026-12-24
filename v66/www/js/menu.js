@@ -37,7 +37,7 @@ function showMenu() {
 }
 function closeMenu() {
     if (!menu.open) return;
-    const first = menu.fresh; menu.open = menu.start = menu.fresh = menu.gone = false;
+    const first = menu.fresh; menu.open = menu.start = menu.fresh = menu.gone = menu.direct = false; stopSample();
     menu.box.hidden = true; menu.box.querySelector('#menu-page').innerHTML = ''; document.body.classList.remove('menu-open');
     [...document.body.children].forEach(e => { e.inert = false; });
     if (first) saveGame();
@@ -74,11 +74,12 @@ const MENU_PAGES = {
         const s = getSettings(), check = (id, on, t, small) => `<label><span><b>${t}</b><small>${small}</small></span><input type="checkbox" data-set="${id}" ${on ? 'checked' : ''}></label>`;
         return `<h2>Nastavení</h2><div class="mn-set">
             <label><span><b>Hlasitost</b><small id="mn-vol">${getVolumeText(s.volume)}</small></span><input type="range" min="0" max="100" step="5" value="${s.volume}" data-set="volume" aria-label="Hlasitost"></label>
-            ${check('clicks', s.clicks, 'Zvuky kliknutí', 'tiché cvaknutí tlačítek')}
             ${check('calm', isBaseCalm(), 'Méně pohybu', 'auta, lidé ani obrázky se nehýbou')}
             ${check('fine3d', s.fine3d, 'Vysoká kvalita 3D', 'stíny a jemný obraz, vypni ji na slabším telefonu')}</div>
+            <button type="button" data-m="sounds"><b>Zvuky</b><span>co má být slyšet</span></button>
             <p class="mn-note">Platí hned a pro všechny uložené hry v tomhle zařízení.</p>${MENU_BACK}`;
     },
+    sounds() { return getSoundPage() + (menu.direct ? '<button type="button" class="mn-back" data-m="go"><b>Zpět do hry</b></button>' : MENU_BACK.replace('main', 'settings')); },
     about() {
         return `<h2>O hře</h2><p class="mn-text">Česká hra o dopravě. Začínáš s jednou dodávkou a můžeš to dotáhnout až ke kamionům, lodím, letadlům a vlastní věži.</p>
             <p class="mn-text">Hra se sama ukládá a jde hrát i bez internetu. Nic nespěchá, čas zastavíš tím, že otevřeš tohle menu.</p><div id="app-status"></div>
@@ -90,7 +91,7 @@ const countSlots = n => `${n} ze 3 pozic`;
 const getVolumeText = v => v ? v + '\u00A0%' : 'vypnuto';
 
 function showMenuPage(id, keepFocus) {
-    menu.page = id; const page = menu.box.querySelector('#menu-page');
+    stopSample(); menu.page = id; const page = menu.box.querySelector('#menu-page');
     page.innerHTML = MENU_PAGES[id](); page.dataset.page = id; menu.box.querySelector('.mn-col').scrollTop = 0;
     if (id === 'about') refreshAppStatus();
     if (!keepFocus) { const b = page.querySelector('button, input'); if (b) b.focus({ preventScroll: true, focusVisible: false }); }
@@ -121,6 +122,7 @@ function startNewGame(i) {
 }
 
 menu.box.addEventListener('click', e => {
+    const s = e.target.closest('[data-try]'); if (s) return trySound(s.dataset.try);
     const b = e.target.closest('[data-m]'); if (!b) return;
     const m = b.dataset.m, slot = Number(b.dataset.slot);
     if (m === 'go') { if (menu.gone) startNewGame(getCurrentSlot()); else closeMenu(); }
@@ -135,6 +137,7 @@ menu.box.addEventListener('input', e => {
     const id = e.target.dataset.set; if (!id) return;
     if (id === 'volume') { saveSettings({ volume: Number(e.target.value) }); menu.box.querySelector('#mn-vol').textContent = getVolumeText(getSettings().volume); }
     else if (id === 'calm') setCalmMode(e.target.checked);
+    else if (id === 'base') { setBaseSound(e.target.checked); showMenuPage('sounds', true); menu.box.querySelector('[data-set=base]').focus({ preventScroll: true }); }
     else saveSettings({ [id]: e.target.checked });
     if (id === 'fine3d') [base3d.view, map3d.view, salon.view].forEach(v => v && v.setFine(e.target.checked));
 });
@@ -151,7 +154,7 @@ function setCalmMode(on) {
 
 document.addEventListener('keydown', e => {
     if (!menu.open || document.querySelector('dialog[open]') || document.getElementById('modal-overlay').style.display === 'flex') return;
-    if (e.key === 'Escape') { e.preventDefault(); if (menu.page !== 'main') showMenuPage('main'); else if (!menu.start) closeMenu(); }
+    if (e.key === 'Escape') { e.preventDefault(); if (menu.page === 'sounds') { if (menu.direct) closeMenu(); else showMenuPage('settings'); } else if (menu.page !== 'main') showMenuPage('main'); else if (!menu.start) closeMenu(); }
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target.type !== 'range') {
         const list = [...menu.box.querySelectorAll('#menu-page button, #menu-page input')], i = list.indexOf(document.activeElement); if (!list.length) return;
         e.preventDefault(); list[(i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length].focus();

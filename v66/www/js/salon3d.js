@@ -159,7 +159,8 @@ function createSalon3d(T, host) {
     function setLamps(on) { lampsOn = on; key('lamps').setAttribute('aria-pressed', on); if (calm) lamp = on ? 1 : 0; dirty = true; }
     function honk() {
         if (!getVolume()) return say('Hlasitost je na nule. Přidáš ji v nabídce v Nastavení.');
-        if (!getGate().sound) return say('Zvuky základny jsou vypnuté. Zapneš je na Vrátnici.');
+        if (!isBaseSoundOn()) return say('Zvuky základny jsou vypnuté. Zapneš je na Vrátnici.');
+        if (!getSettings().cars) return say('Zvuky aut jsou vypnuté. Zapneš je v nabídce v Nastavení.');
         if (car) baseSound(car.v.type === 'van' ? 'beep' : 'horn');
     }
     host.querySelector('.sa-tools').addEventListener('click', e => {

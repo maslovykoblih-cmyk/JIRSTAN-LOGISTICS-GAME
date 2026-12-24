@@ -324,7 +324,7 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
     state.stats.fuelUsed = (Number(state.stats.fuelUsed) || 0) + fuelLoss / 100 * getTankLitres(v, type);
     
     if (v.wear > 80 && Math.random() < 0.0005 * (v.wear - 75) * breakdownRisk) {
-        v.isBroken = true;
+        v.isBroken = true; playNews('broken');
         notify("PORUCHA STROJE", `Vozidlo ${v.model} se porouchalo na trase! Odtáhni jej do Autodílny Zájezd.`, "danger");
         pushToTicker(`<b>PORUCHA:</b> Vozidlo ${v.model} se porouchalo na trase! Vyžaduje odtah.`, "danger");
         SysLog('FLOTILA', `⚠️ Porucha vozidla ${v.model} na trase!`);

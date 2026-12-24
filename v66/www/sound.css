@@ -1,0 +1,14 @@
+/* Zvuky: reproduktor v obraze základny a stránka Zvuky v nabídce. Zvuk sám dělá js/sound.js. */
+.b3-snd { position:absolute; z-index:3; right:12px; top:64px; display:grid; place-items:center; width:44px; height:44px; margin:0; padding:0; border:0; border-radius:50%; background:#0d0b1cb0; color:#fff; cursor:pointer; }
+.b3-snd:hover { background:#26214ae0; } .b3-snd:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.b3-snd[aria-pressed=false] { color:#b9b4d2; } .b3-snd[aria-pressed=true] .off, .b3-snd[aria-pressed=false] .on { display:none; }
+.b3-stage:has(.gate-shop:not([hidden])) .b3-snd { display:none; }
+
+.mn-snd { display:flex; align-items:center; gap:12px; border-bottom:1px solid #ffffff17; } .mn-snd:last-child { border:0; } .mn-set .mn-snd label { flex:1; border:0; }
+.mn-snd button { flex:none; display:grid; place-items:center; width:44px; height:44px; margin:0; padding:0; border:0; border-radius:50%; background:#ffffff17; color:inherit; cursor:pointer; }
+.mn-snd button:hover { background:#ffffff2b; } .mn-snd button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.mn-snd button.on { background:var(--accent); color:#2a1606; } .mn-snd button .stop, .mn-snd button.on .go { display:none; } .mn-snd button.on .stop { display:inline; }
+.mn-base[data-off] .mn-snd label { opacity:.5; cursor:default; } .mn-base > label:first-child { border-bottom:1px solid #ffffff30; }
+.mn-tip { margin:0; padding:10px 20px; border-radius:18px; background:#2a2448d9; }
+#mn-snd-note:empty { display:none; }
+@media (max-width:768px) { .b3-snd { right:8px; top:60px; } .b3-stage .gate-talk { width:calc(100% - 72px); } }

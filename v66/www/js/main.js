@@ -164,6 +164,7 @@ function notify(title, msg, type = 'info') {
     if (window.__IS_SIMULATION__) return;
     const box = document.getElementById('toast-box');
     if(!box) return;
+    soundNotice(type);
     const toast = document.createElement('div');
     toast.className = 'toast'; toast.dataset.type = type;
     const bColor = type === 'success' ? 'var(--green)' : (type === 'warning' ? 'var(--gold)' : (type === 'danger' ? 'var(--red)' : (type === 'pink' ? 'var(--pink)' : 'var(--blue)')));
