@@ -297,19 +297,7 @@ function createGate3d(X) {
     const pick = (id, w, h, d, x, y, z) => { const m = new T.Mesh(pickGeo, pickMat); m.scale.set(w, h, d); m.position.set(x, y + h / 2, z); m.userData = { id }; m.updateMatrixWorld(); picks.add(m); return m; };
     pick('gate', 1.6, 7, 10.5, 44.4, 0, 23.6); pick('gate:guard', 4.4, 5.4, 4.4, 49.1, 0, 16.3); const dogPick = pick('gate:dog', 2.4, 2, 2.4, 53, 0, 18); pick('gate:season', 7, 4, 3.4, CORNER[0], 0, CORNER[1]);
 
-    // Most a tunel, kterým se odjíždí do světa
-    scene.add(outdoor(make2(k => {
-        k.box('bare', P.asphalt, 44, 0.9, 11.4, 79.6, -1, 23.4);
-        for (let x = 60; x < 100; x += 5) k.box('bare', '#dfe5f2', 2.4, 0.06, 0.25, x, -0.09, 22.8);
-        // Dřevěná plošina mezi mostem a hrází, stojí na ní věci podle ročního období
-        for (let i = 0; i < 8; i++) k.box('solid', i % 2 ? '#a5723f' : '#b27d48', 0.58, 0.2, 3.3, 58.45 + i * 0.6, -0.26, 15.85); for (const x of [58.6, 62.4]) for (const z of [14.6, 17]) k.cyl('solid', '#6b4b34', 0.16, 0.16, 3, x, -3.2, z, 7);
-        for (const z of [17.9, 28.9]) { k.box('solid', '#d5dbe8', 44, 0.16, 0.2, 79.6, 0.95, z).box('solid', '#d5dbe8', 44, 0.35, 0.4, 79.6, -0.1, z); for (let x = 58.5; x < 102; x += 3.6) k.box('solid', P.steel, 0.18, 1.05, 0.18, x, -0.1, z); }
-        for (const x of [66, 80, 94]) k.box('solid', '#7d8398', 2, 16, 7, x, -17, 23.4);
-        k.box('solid', '#8b90a3', 3, 8.4, 3, 101.5, -1, 16.4).box('solid', '#8b90a3', 3, 8.4, 3, 101.5, -1, 30.4).box('solid', '#8b90a3', 3, 1.8, 17, 101.5, 6.4, 23.4).box('neon', P.gold, 0.1, 0.25, 11, 99.95, 6.3, 23.4);
-        k.box('neon', '#07060f', 0.2, 8, 12, 110.4, -0.5, 23.4).box('neon', '#0b0a17', 9, 7, 0.2, 106.5, -0.2, 17.8).box('neon', '#0b0a17', 9, 7, 0.2, 106.5, -0.2, 29).box('neon', '#0b0a17', 9, 0.2, 12, 106.5, 6.4, 23.4).box('bare', P.asphalt, 12, 0.5, 12, 106, -0.65, 23.4);
-        k.rock('grass', '#4f8f63', 15, 13, 110, 6.2, 23.4, 8).rock('solid', '#5a6480', 9, 17, 110, -6, 9.5, 7).rock('solid', '#5a6480', 9, 15, 110, -6, 37.5, 7).rock('grass', '#4f8f63', 7, 12, 105.5, -2, 9, 7).rock('grass', '#4f8f63', 6.4, 10, 105.5, -2, 37.4, 7);
-        k.add('solid', '#2c2750', new T.ConeGeometry(18, 26, 8), 110, -18, 23.4, Math.PI);
-    })));
+    buildBaseLand(X); // most, řeka, protější břeh a kopec s tunelem, kterým se odjíždí do světa (okoli3d.js)
 
     const person = () => { // vrátný: tělo stojí, ruce se hýbou
         const g = new T.Group(), skin = '#e8b58c', suit = '#24407f';

@@ -41,6 +41,7 @@ function refreshWorld() {
     world.front = tab === 'home'; box.classList.toggle('front', world.front); setWorldPhoto(getWorldStage());
     if (world.front) placeWorldCard();
     if (framed || !live) { box.classList.remove('live'); if (!live && base3d.place === 'world' && base3d.view) base3d.view.stop(); return; }
+    if (document.readyState === 'loading') return document.addEventListener('DOMContentLoaded', refreshWorld, { once: true }); // při startu ještě nejsou načtené všechny skripty
     renderBase3d(true); // scénu přinese sem dozadu
     // Na mapě a v autosalonu běží jiná 3D scéna, na telefonu stránka základnu zakryje. Vzadu pak zůstane stát poslední obraz.
     const still = ['dispatch', 'dealer'].includes(tab) || isHallTab(tab) || (!world.front && matchMedia('(max-width: 768px)').matches) || !document.getElementById('menu').hidden;

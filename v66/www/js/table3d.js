@@ -130,7 +130,7 @@ const buildMapTable = (() => {
         return g;
     };
 
-    return function (T, name, { phone = false } = {}) {
+    const table = function (T, name, { phone = false } = {}) {
         const r = MAP_TABLES[name], scene = new T.Scene(), rnd = random(5), trash = [], keep = o => { trash.push(o); return o; };
         const mats = { solid: new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }), town: new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }), win: new T.MeshLambertMaterial({ color: '#6f93c4', emissive: '#ffcf87', emissiveIntensity: 0 }) };
         const seasons = createSeasonPaint(T, { lat: r.c[1], k: r.k }); seasons.paint(mats.town, 'solid');
@@ -232,4 +232,6 @@ const buildMapTable = (() => {
         function dispose() { scene.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) [].concat(m.material).forEach(x => x.dispose()); }); Object.values(forms).forEach(g => g.dispose()); trash.forEach(t => t.dispose()); if (sun.shadow.map) sun.shadow.map.dispose(); }
         return { r, name, scene, names, night, season, addCar, dropCar, route, spotOf, drift, dispose, sun, GROUND, WATER, bridges };
     };
+    table.town = town; // stavby měst si půjčuje i benzínka (pumpy3d.js)
+    return table;
 })();

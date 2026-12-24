@@ -120,7 +120,7 @@ function renderBase3d(behind) {
     if (!base3d.box) {
         const box = document.createElement('section');
         box.className = 'b3';
-        box.innerHTML = '<div class="b3-stage"><div class="b3-scene"><div class="b3-wait">Stavím základnu…</div></div><div class="b3-flat" hidden></div><div class="b3-seg b3-views" role="group" aria-label="Kam se dívat"><button type="button" data-do="base">Základna</button><button type="button" data-do="tower">Věž</button><button type="button" data-do="gate">Vrátnice</button></div><div class="b3-seg b3-mode" role="group" aria-label="Zobrazení"><button type="button" data-mode="3d">3D</button><button type="button" data-do="flat" data-mode="flat">2D</button><button type="button" data-do="big" aria-pressed="false">Zvětšit</button></div><button type="button" class="b3-snd">' + SPEAKER + '</button></div><p class="b3-hint"></p>';
+        box.innerHTML = '<div class="b3-stage"><div class="b3-scene"><div class="b3-wait">Stavím základnu…</div></div><div class="b3-flat" hidden></div><div class="b3-seg b3-views" role="group" aria-label="Kam se dívat"><button type="button" data-do="base">Základna</button><button type="button" data-do="tower">Věž</button><button type="button" data-do="gate">Vrátnice</button><button type="button" data-do="bridge">Most</button></div><div class="b3-seg b3-mode" role="group" aria-label="Zobrazení"><button type="button" data-mode="3d">3D</button><button type="button" data-do="flat" data-mode="flat">2D</button><button type="button" data-do="big" aria-pressed="false">Zvětšit</button></div><button type="button" class="b3-snd">' + SPEAKER + '</button></div><p class="b3-hint"></p>';
         box.querySelector('.b3-snd').onclick = () => setBaseSound(!isBaseHeard());
         box.querySelector('.b3-mode').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.do === 'big') return setBaseBig(!base3d.big); if (b) { base3d.why = ''; setBaseMode(b.dataset.mode); } };
         box.querySelector('.b3-views').onclick = e => { const b = e.target.closest('button'); if (b) goBaseView(b.dataset.do); };
@@ -163,7 +163,7 @@ function renderBase3d(behind) {
 }
 
 // Přepínač Základna / Věž / Vrátnice: jeden obraz, tři místa
-function goBaseView(v) { const place = v === 'gate' ? 'gate' : 'tower'; if (base3d.place !== place) openTab(place); if (base3d.view) base3d.view.setView(v); }
+function goBaseView(v) { const place = v === 'gate' ? 'gate' : 'tower'; if (base3d.place !== place) openTab(place); if (base3d.view) base3d.view.setView(v === 'bridge' ? 'base' : v); if (v === 'bridge' && base3d.view) base3d.view.lookAtBridge(); }
 
 // Základna přes celé okno. Okna hry a hlášky se otevírají nad ní.
 function setBaseBig(on) {
@@ -734,6 +734,8 @@ function createBase3d(T, host) {
         if (base3d.view) setBaseHint();
         dirty = true;
     }
+    // Most a tunel: pořád pohled na základnu, jen posunutý k řece. Otáčet, přibližovat i jezdit jde dál stejně.
+    function lookAtBridge() { const narrow = host.clientWidth < 640; Object.assign(goal, { a: -0.55, e: narrow ? 0.42 : 0.32, zoom: narrow ? 1.9 : 1.7, px: 64, py: 0, pz: 10 }); base3d.box.querySelectorAll('.b3-views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.do === 'bridge')); dirty = true; }
     // Hotové patro se otevře a je vidět dovnitř, u ostatních se nabídne stavba
     // Hotová budova se otevře zblízka, prázdný pozemek rovnou nabídne stavbu
     function openHouse(id) { return floors.canOpen(id) ? openFloor(id) : openBaseItem(id); }
@@ -1031,5 +1033,5 @@ function createBase3d(T, host) {
     new ResizeObserver(() => { if (canvas.offsetParent) { resize(); if (calm) draw(0); } }).observe(host);
     setView('base'); Object.assign(look, goal); if (!getSettings().fine3d) setFine(false);
     const expect = id => { traffic.expect(id); modelText = ''; refresh(); };
-    return { start, stop, shoot, setFine, get fine() { return !low; }, setView, refresh, expect, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, drift, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
+    return { start, stop, shoot, setFine, get fine() { return !low; }, lookAtBridge, setView, refresh, expect, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, drift, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
 }
