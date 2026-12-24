@@ -84,7 +84,7 @@ Maketa `styl-hry.html` (obrazovky přes `#domu`, `#kariera`, `#ridici`, `#zakazn
 
 ## 3D návěsy (`modely/navesy3d.js`, náhledy `navesy-nahled.jpg`, `navesy-ve-hre.jpg`)
 
-Hotový modul pro všech deset návěsů z `TRAILERS_DB`. Vzhled čeká na schválení uživatelem. Zapojení:
+Hotový modul pro všech deset návěsů z `TRAILERS_DB`. Schváleno uživatelem 24. 12. 2026. Zapojení:
 
 1. Zkopírovat do `v66/www/js/navesy3d.js` a v `index.html` načíst hned po `models3d.js`. Obaluje `BASE_BUILD.truck`, takže základna i stoly a mapa ve 3D ho převezmou samy.
 2. `traffic3d.js`, funkce `dress`: podmínku s výčtem návěsů a pevným nápisem nahradit za
@@ -94,3 +94,12 @@ Hotový modul pro všech deset návěsů z `TRAILERS_DB`. Vzhled čeká na schv�
 4. Spustit `tools/pwa/sestav.cjs`, ať se nový soubor dostane do seznamu pro hraní bez internetu (`sw.js`).
 
 Délka se vejde do `getBaseRig` (z od -8,1 do 4,13), jízdy se nemění. Jeden návěs má 2 400 až 6 500 trojúhelníků. Vyzkoušeno v kopii hry nad d4aafcb: opravy 40/40, brana 30/30, vez3d 48/48, salon 55/55; propojeni 68/68 a ucinky 108/108 před poslední úpravou znaku na boku a před bodem 3. Sada pwa neběžela, na skutečném telefonu nezkoušeno. Autosalon staví vždy jen plachtu.
+
+## 3D tahače (`modely/tahace3d.js`, náhledy `tahace-nahled.jpg`, `tahace-ve-hre.jpg`, `tahace-autosalon.jpg`)
+
+Hotový modul pro všech dvanáct tahačů z `CAR_DB`. Vzhled čeká na schválení uživatelem. Dodávky, sóla a hosté se nemění.
+
+1. Zkopírovat do `v66/www/js/tahace3d.js` a v `index.html` načíst po `models3d.js` a `navesy3d.js`. Jiný zásah do kódu není potřeba: obaluje `BASE_BUILD.truck` i `getTruckPlate` (názvy značek sedí na nových maskách). Barvy a výšky střech bere dál z `TRUCK_LOOKS`.
+2. Spustit `tools/pwa/sestav.cjs`.
+
+Předek končí na z 7,36 (mez je 7,35, dosud přesahovaly podobně), jízdy se nemění. Jeden tahač má 4 500 až 6 700 trojúhelníků. Vyzkoušeno spolu s návěsy v kopii hry nad d6d98e1: opravy 40/40, propojeni 68/68, brana 30/30, vez3d 48/48, ucinky 108/108, mapa3d 36/36, pwa 28/28. Salon měl jednu chybu (světla Titanu), po opravě znovu prošly skupiny 4 a 5. Na skutečném telefonu nezkoušeno.
