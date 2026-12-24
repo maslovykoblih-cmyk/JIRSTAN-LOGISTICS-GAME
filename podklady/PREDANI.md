@@ -69,6 +69,22 @@ Schváleno uživatelem 24. 12. 2026.
 - Nové testy `prehledy.cjs` (16). Dál prošly opravy, propojeni, ridici, udalosti, obchod, ucinky, pwa, menu a v salonu skupina Barvy.
 - Ještě dlouhé: Finance (vyřeší nová maketa financí) a Trh a rivalové.
 
+## Trh a rivalové
+
+Maketa `trh-rivalove.html`, náhledy `trh-rivalove-pc.jpg` a `trh-rivalove-mobil.jpg`. Stavy: `#rivalove`, `#rival-greenroad` (nebo jiné id), `#tlak`, `#utok`, `#prevzeti`, `#moje`, `#vyzvy`, `#partneri`. Pravidla hry se nemění, čísla dávají funkce z `rivals.js`.
+
+- **Tři podzáložky:** Soupeři, Výzvy, Partneři. Červená tečka jen tam, kde čeká odměna nebo hrozí útok.
+- **Žebříček** podle `getRivalValue(id)`, hráč podle `getNetWorth()`. Převzaté firmy se přesunou dolů do „Tvoje firmy“ s výnosem `getRivalMachine(id).inc`. Vypadl tržní podíl z reputace a koeficient síly, pořadí podle hodnoty řekne totéž srozumitelněji.
+- **Detail:** na počítači vedle seznamu, na mobilu přes něj s návratem nahoře. Přepínač množství 1 až `min(getRivalFloat(id), 51 − podíl)`, po převzetí 1 až `getRivalFloat(id)`. Cena `getSharePrice`, nákup `buyShares`. Jediné hlavní tlačítko: Koupit / Převzít firmu / Chybí X Kč. Když je dnešní nabídka prázdná: „Další akcie budou zítra“.
+- **Co s firmou získáš:** vozy z `db.fleet`, výdělek tras při 51 % a splátka `db.debt / RIVAL_DEBT_DAYS`. Splátka je u většiny firem vyšší než výdělek tras a hra to dnes hráči neřekne.
+- **Další možnosti** (sbalené): prodej podílu `sellShares`, sabotáž `sabotageCompetitor` i s rizikem, u Monolithu společný podnik `establishJointVenture`. Prodej i převzetí se dál potvrzují.
+- **Nátlak** (`state.jirstanPressure`): věta u Monolithu v žebříčku a nahoře v jeho detailu. Texty: sráží ceny v {město} / drží naftu na 45 Kč / pomlouvá tě, a kolik dní zbývá.
+- **Útok na tvoji firmu** (`state.raid`): detail se otevře sám na obraně. Tlačítka `buyBackShares(n)` a `buyOutRaid()`. Když útok jen hrozí (`canBeRaided()`), stačí věta pod žebříčkem.
+- **Výzvy** nejsou týdenní, počítají se od začátku hry. Slovo „týdenní“ zmizí, splněné se sbalí do jednoho řádku a „Cestovatel týdne“ bude „Cestovatel“. Pořadí: k vyzvednutí, nejbližší, ostatní.
+- **Partneři** (`FACTIONS_DB`): bez výzkumu Korporátní sítě zůstanou vidět, hlavní tlačítko je „Vyzkoumat Korporátní sítě“.
+- Jména psát normálně (Vanguard Transport), ne velkými písmeny.
+- `propojeni.cjs` hledá dnešní texty a tlačítka v této záložce, bude potřeba ho upravit.
+
 ## Nový styl hry a šest hlavních bodů
 
 Maketa `styl-hry.html` (obrazovky přes `#domu`, `#kariera`, `#ridici`, `#zakaznici`, `#dnes`, `#rust`). Schváleno uživatelem 24. 12. 2026 jako styl celé hry.
