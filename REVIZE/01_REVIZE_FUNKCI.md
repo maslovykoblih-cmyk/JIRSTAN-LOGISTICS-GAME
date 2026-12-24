@@ -888,7 +888,7 @@ Podle schválené makety `podklady/trh-rivalove.html`. Stránka je v `js/competi
 
 ## 38. Autoservis Jirstan ve `v66`
 
-Podle schválené makety `podklady/autoservis.html`, hala je z `podklady/modely/servis3d.js` beze změny vzhledu. Stránka je v `js/servis.js` a `servis.css`, halu kreslí `js/servis3d.js`.
+Podle schválené makety `podklady/autoservis.html`, hala je z `podklady/modely/servis3d.js` beze změny vzhledu. Stránka je v `js/servis.js` a `hala.css`, halu kreslí `js/servis3d.js`.
 
 - **Jedna stránka místo dvou:** Dílna a Myčka jsou teď Autoservis v sekci Domů. Všechna starší tlačítka a odkazy na ně vedou sem.
 - **Hala ve 3D** je přes celou obrazovku za panelem. Auta, která něco potřebují, stojí na zvedácích se štítkem. Klepnutí na štítek otevře auto, klepnutí na Motor, Nádrž a kryty, Kabinu nebo Podvozek ukáže jejich vylepšení. Umyté auto projede myčkou.
@@ -901,3 +901,19 @@ Podle schválené makety `podklady/autoservis.html`, hala je z `podklady/modely/
 - **Vyvážení** hlídá `servis.cjs`. Při práci bez přestávky vydělá servis s dodávkami asi 6 500 Kč denně (jedna jezdící dodávka asi 11 100 Kč) a plně vybavený asi 27 400 Kč (dodávka s tahačem asi 41 300 Kč). Zvedák se vrátí zhruba za 40 dní, stolice za 75.
 - **Bez 3D** jde udělat úplně všechno z panelu, vzadu je obrázek haly. Přepínač „3D hala / Seznam“ je vpravo dole a hra si volbu pamatuje. Slabší zařízení dostane seznam samo, stejně jako když se hala začne trhat.
 - **Paměť:** po odchodu ze stránky se hala přestane kreslit a za minutu se uklidí.
+
+---
+
+## 39. Velkosklad ve 3D ve `v66`
+
+Podle schválené makety `podklady/sklad.html`, hala je z `podklady/modely/sklad3d.js` beze změny vzhledu. Stránka je v `js/sklad.js` a `hala.css`, halu kreslí `js/sklad3d.js`. Ceny, poptávka, kapacita ani výdělky se nezměnily.
+
+- **Zboží:** kolik je v regálech, pruh zaplnění a čtyři druhy zboží s dnešní cenou. Karta dole řekne, co se teď nejvíc vyplatí a kolik to vynese.
+- **Detail zboží:** koupit, prodat, vybrat auto a město. Města, která zboží shánějí, jsou první, potom ta s nejlepším ziskem za čas cesty. Další města se rozbalí a jde zadat i přesný počet kusů.
+- **Nakládka:** auto se pošle hned a hra na nic nečeká. Ještěrka zboží odveze z regálu do auta u rampy jen na pohled. Kdo mezitím odejde, o nic nepřijde.
+- **Kdo co chce:** firmy, které si přijely samy (stojí u rampy 2), a města s poptávkou v jednom seznamu, u každého zisk. Pod tím tabulka cen ve všech městech.
+- **Rozšíření:** větší sklad (další patro regálů), chlazení, náklad z lodě (prodat i rozvézt do čerpaček), třídění zásilek, skládka štěrku a graf, jak se sklad plnil.
+- **Dočasně menší sklad** při úklidu se připomene hned pod pruhem zaplnění.
+- **Klepnutí na sklad, dílnu nebo myčku na základně** vede rovnou do haly. Slabší zařízení otevře malou místnost jako dřív.
+- **První kroky** nemají ve skladu lištu, krok „Pošli zboží ze skladu“ připomene karta s tipem.
+- **Společné věci hal** (otevření, štítky, přepínač 3D a seznamu, úklid paměti) jsou v `js/hala.js`. Nikdy neběží dvě haly najednou.

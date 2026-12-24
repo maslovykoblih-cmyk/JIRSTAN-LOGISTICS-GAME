@@ -196,7 +196,6 @@ body.shell #tab-dispatch .btn-xs { width:auto; flex:none; }
   body.shell #map-box { height:52vh !important; }
   body.shell .banner { height:170px; }
   body.shell .banner-overlay h2 { font-size:19px; }
-  body.shell #tab-warehouse > div:has(> #warehouse-market) { flex-direction:column; }
   body.shell #tab-competition [style*="min-width: 450px"] { min-width:0 !important; flex-basis:100% !important; }
   body.shell #tab-hr div:has(> .vcard-btn-cancel) { flex-wrap:wrap; }
   body.shell .hr-section-header, body.shell .hr-section-header > div { flex-wrap:wrap; gap:8px; }
@@ -268,7 +267,7 @@ body.shell .sidebar, body.shell .top-bar, body.shell .subbar, body.shell #ticker
   background:#0d0b1c66; backdrop-filter:blur(22px) saturate(160%); -webkit-backdrop-filter:blur(22px) saturate(160%); border-color:var(--hrana); }
 body.shell .card, body.shell .vehicle-glass-card, body.shell .stat-card { background:var(--sklo); border-color:var(--hrana); box-shadow:var(--lesk), var(--stin); }
 body.shell .card:hover, body.shell .vehicle-glass-card:hover, body.shell .stat-card:hover { background:linear-gradient(145deg, #ffffff22, #ffffff0d); box-shadow:var(--lesk), 0 18px 44px #05041066, 0 0 34px color-mix(in srgb, var(--accent) 18%, transparent); }
-body.shell #tab-auction > div > div:last-child, body.shell #warehouse-market, body.shell #warehouse-storage, body.shell #dispatch-terminal { background:var(--sklo) !important; border-color:var(--hrana) !important; box-shadow:var(--lesk) !important; }
+body.shell #tab-auction > div > div:last-child, body.shell #dispatch-terminal { background:var(--sklo) !important; border-color:var(--hrana) !important; box-shadow:var(--lesk) !important; }
 body.shell .hud-stat-box { background:var(--sklo); border:1px solid var(--hrana); border-radius:14px; box-shadow:var(--lesk); padding:4px 16px; }
 body.shell .hud-stat-box:last-child { border-right:1px solid var(--hrana); }
 body.shell .hud-stats-container { gap:8px; }

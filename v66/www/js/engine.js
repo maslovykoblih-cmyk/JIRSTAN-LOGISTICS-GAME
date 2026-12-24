@@ -471,7 +471,7 @@ function completeJob(v, type) {
     if (v.job.factionId && !v.job.isBlackMarket) {
         state.factions[v.job.factionId] = (state.factions[v.job.factionId] || 0) + Math.round((Math.floor(Math.random() * 5) + 5) * getGlobalFx().partnerRep);
         if(state.factions[v.job.factionId] > 1000) state.factions[v.job.factionId] = 1000;
-        renderCompetition(); renderServis();
+        renderCompetition(); renderServis(); renderWarehouse();
     }
 
     if (type === 'truck') {
@@ -611,7 +611,7 @@ function finishShipJob(v) {
     if (v.job.factionId && !v.job.isBlackMarket) {
         state.factions[v.job.factionId] = (state.factions[v.job.factionId] || 0) + Math.round((Math.floor(Math.random() * 5) + 5) * getGlobalFx().partnerRep);
         if(state.factions[v.job.factionId] > 1000) state.factions[v.job.factionId] = 1000;
-        renderCompetition(); renderServis();
+        renderCompetition(); renderServis(); renderWarehouse();
     }
     
     gainDispatcherXP(15);

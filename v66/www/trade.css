@@ -1,30 +1,4 @@
-/* Obchod ze skladu, první kroky a štítky zakázek */
-#warehouse-today { margin-bottom:20px; }
-.trade-tip { margin:0 0 14px; padding:12px 16px; border-radius:14px; background:color-mix(in srgb, var(--accent) 14%, transparent); font-weight:600; }
-.trade-goods { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:12px; }
-.trade-good, .trade-lists section { padding:14px 16px; border:1px solid var(--border-light); border-radius:16px; background:var(--surface-1); }
-.trade-good h4 { display:flex; justify-content:space-between; gap:8px; margin:0 0 8px; font-size:16px; }
-.trade-good p { margin:2px 0; font-size:14px; color:var(--text-muted); }
-.trade-goods i, .trade-lists i { font-style:normal; font-weight:700; }
-i.good, td.good { color:var(--green); } i.low { color:var(--orange); } td.low { color:var(--text-muted); }
-.trade-keys { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:12px; }
-.trade-keys .btn { min-height:40px; }
-.trade-lists { display:grid; grid-template-columns:3fr 2fr; gap:12px; margin-top:12px; }
-.trade-lists h3 { margin:0 0 8px; font-size:16px; }
-.trade-lists ul { margin:0; padding:0; list-style:none; }
-.trade-lists li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--border-light); font-size:15px; }
-.trade-lists li:first-child { border-top:0; }
-.trade-lists li span { display:block; margin-top:2px; font-size:13px; color:var(--text-muted); }
-.trade-lists li .btn { flex:none; width:auto; min-height:40px; max-width:46%; white-space:normal; }
-.trade-note { margin:0 0 10px; font-size:13px; color:var(--text-muted); }
-.trade-prices { max-height:420px; overflow:auto; border-radius:12px; }
-.trade-prices table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
-.trade-prices th, .trade-prices td { padding:7px 8px; border-bottom:1px solid var(--border-light); text-align:right; }
-.trade-prices th { background:none; color:inherit; font-family:inherit; font-size:13px; letter-spacing:0; text-transform:none; }
-.trade-prices th:first-child { text-align:left; }
-.trade-prices thead th { position:sticky; top:0; background:var(--surface-1); font-weight:600; }
-.trade-prices td.good { font-weight:700; }
-.trade-exact { margin-top:15px; } .trade-exact summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font-weight:600; color:var(--accent); }
+/* Okno Poslat ze skladu, první kroky a štítky zakázek */
 .trade-send { text-align:left; } .trade-send h2 { margin-top:0; }
 .trade-send label { display:block; margin-bottom:4px; font-weight:600; }
 .trade-send select { width:100%; min-height:44px; margin-bottom:12px; padding:0 10px; border-radius:10px; border:1px solid var(--border-light); background:#14122a; color:#fff; font-size:15px; }
@@ -40,11 +14,7 @@ i.good, td.good { color:var(--green); } i.low { color:var(--orange); } td.low { 
 .lic-badge.offer-special { background:#b79cff !important; color:#1b1030 !important; border-color:transparent; }
 .lic-badge.offer-series { background:#ffb36b !important; color:#2b1500 !important; border-color:transparent; }
 .offer-far { opacity:.62; } .offer-far:hover, .offer-far:focus-within { opacity:1; }
-@media (max-width:900px) { .trade-lists { grid-template-columns:1fr; } }
 @media (max-width:640px) {
-  .trade-goods { grid-template-columns:1fr; }
-  .trade-prices thead th span { display:none; } .trade-prices thead th { font-size:18px; } .trade-prices thead th:first-child { font-size:13px; }
-  .trade-lists li { flex-direction:column; align-items:stretch; } .trade-lists li .btn { max-width:none; }
   .trade-car { flex-wrap:wrap; } .trade-car > div:first-child { flex:1 0 55%; } .trade-car .btn { flex:1 0 100%; }
   #start-steps { flex-wrap:wrap; } #start-steps > div { flex:1 0 100%; } #start-steps .btn { flex:1; }
 }

@@ -2955,54 +2955,6 @@ select:focus { border-color: var(--orange); box-shadow: 0 0 10px rgba(255,157,0,
 }
 
 /* ============================================================
-   VELKOSKLAD (WAREHOUSE) - CHARCOAL GLASS REDESIGN
-   ============================================================ */
-#tab-warehouse #warehouse-market,
-#tab-warehouse #warehouse-storage,
-#tab-warehouse .card {
-    background: rgba(22, 25, 32, 0.75) !important;
-    backdrop-filter: blur(16px) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.18) !important;
-    border-left: 1px solid rgba(255, 255, 255, 0.15) !important;
-    border-radius: 16px !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-#warehouse-market:hover,
-#warehouse-storage:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45) !important;
-}
-
-/* Velkosklad Commodity Cards & Badges */
-.warehouse-comm-card {
-    background: rgba(16, 20, 28, 0.7) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
-    border-radius: 12px !important;
-    padding: 14px 18px !important;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.warehouse-comm-card:hover {
-    background: rgba(24, 30, 42, 0.85) !important;
-    transform: translateY(-2px);
-    border-color: rgba(56, 189, 248, 0.35) !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-}
-
-/* Skladem Glowing Stock Quantity */
-.stock-val-food { color: #ff9d00 !important; font-family: 'Orbitron', sans-serif !important; font-size: 15px !important; font-weight: 800 !important; text-shadow: 0 0 10px rgba(255, 157, 0, 0.5) !important; }
-.stock-val-parts { color: #00d4ff !important; font-family: 'Orbitron', sans-serif !important; font-size: 15px !important; font-weight: 800 !important; text-shadow: 0 0 10px rgba(0, 212, 255, 0.5) !important; }
-.stock-val-electronics { color: #ffd60a !important; font-family: 'Orbitron', sans-serif !important; font-size: 15px !important; font-weight: 800 !important; text-shadow: 0 0 10px rgba(255, 214, 10, 0.5) !important; }
-.stock-val-fresh { color: #00f260 !important; font-family: 'Orbitron', sans-serif !important; font-size: 15px !important; font-weight: 800 !important; text-shadow: 0 0 10px rgba(0, 242, 96, 0.5) !important; }
-
-/* ============================================================
    FINANCE A BANKA (BANK & LOANS) - LUXURY ACCOUNT CARDS
    ============================================================ */
 #tab-bank .grid,

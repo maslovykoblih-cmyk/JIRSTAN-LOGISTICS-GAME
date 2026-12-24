@@ -12,7 +12,7 @@ const START_STEPS = [
     { n: 'Posaď do něj řidiče', t: 'U nového auta vyber, kdo ho bude řídit.', b: 'Moje auta', pay: 20000, go: () => openTab('fleet'), ok: () => state.vehicles.filter(v => v.driverId).length > 1 },
     { n: 'Doruč deset zakázek', t: 'Zakázky označené Do začátku jsou blízko a platí líp.', b: 'Zakázky', pay: 70000, go: () => { openTab('auction'); showMyOffers(); }, ok: () => getDeliveries() >= 10 }
 ];
-const START_TABS = ['overview', 'fleet', 'auction', 'warehouse', 'dealer', 'hr']; // na základně a na mapě by lišta ubírala místo
+const START_TABS = ['overview', 'fleet', 'auction', 'dealer', 'hr']; // na základně, na mapě a v halách by lišta ubírala místo
 
 function getDeliveries() { return numOr(state.stats && state.stats.deliveries, 0); }
 function getStart() { const s = state.start = state.start || { hidden: false, map: false }; if (!Array.isArray(s.done)) s.done = []; return s; }

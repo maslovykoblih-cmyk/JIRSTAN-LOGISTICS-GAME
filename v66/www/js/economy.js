@@ -411,7 +411,6 @@ function sellFund(id, fraction = 1.0) {
 }
 let chartFinance = null;
 let chartFuel = null;
-let chartWarehouse = null;
 let chartMarket = null;
 let selectedMarketAsset = 'all';
 
@@ -586,50 +585,7 @@ function initCharts() {
         });
     }
 
-    // 3. Warehouse Chart (Warehouse tab)
-    const warehouseCanvas = document.getElementById('warehouse-chart');
-    if (warehouseCanvas && !chartWarehouse) {
-        state.warehouseHistory = state.warehouseHistory || { capacity: [state.warehouse.capacity], stock: [0], day: [state.day] };
-        chartWarehouse = new Chart(warehouseCanvas, {
-            type: 'line',
-            data: {
-                labels: state.warehouseHistory.day.map(d => `Den ${d}`),
-                datasets: [
-                    {
-                        label: 'Celkové zásoby (ks)',
-                        data: state.warehouseHistory.stock,
-                        borderColor: '#ff9d00', // Neon orange
-                        backgroundColor: 'rgba(255, 157, 0, 0.05)',
-                        borderWidth: 2,
-                        tension: 0.4,
-                        fill: true
-                    },
-                    {
-                        label: 'Celková kapacita (ks)',
-                        data: state.warehouseHistory.capacity,
-                        borderColor: '#00d4ff', // Cyan
-                        backgroundColor: 'transparent',
-                        borderWidth: 1.5,
-                        borderDash: [5, 5],
-                        tension: 0.1
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { labels: { color: '#94a3b8', font: { family: 'Rajdhani', size: 12 } } }
-                },
-                scales: {
-                    x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } },
-                    y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } }
-                }
-            }
-        });
-    }
-
-    // 4. Market Chart (Trading Terminal tab)
+    // 3. Market Chart (Trading Terminal tab)
     const marketCanvas = document.getElementById('market-chart');
     if (marketCanvas && !chartMarket) {
         chartMarket = new Chart(marketCanvas, {
@@ -692,18 +648,6 @@ function drawFuelChart() {
         chartFuel.data.labels = fuelHistory.map((_, i) => `${i + 1}`);
         chartFuel.data.datasets[0].data = fuelHistory;
         chartFuel.update();
-    }
-}
-
-function drawWarehouseChart() {
-    if (!chartWarehouse) {
-        initCharts();
-    } else {
-        state.warehouseHistory = state.warehouseHistory || { capacity: [state.warehouse.capacity], stock: [0], day: [state.day] };
-        chartWarehouse.data.labels = state.warehouseHistory.day.map(d => `Den ${d}`);
-        chartWarehouse.data.datasets[0].data = state.warehouseHistory.stock;
-        chartWarehouse.data.datasets[1].data = state.warehouseHistory.capacity;
-        chartWarehouse.update();
     }
 }
 

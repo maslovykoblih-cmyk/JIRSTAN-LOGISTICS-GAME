@@ -91,14 +91,14 @@ body.shell .subbar .sidebar-footer { padding:0 6px; color:#fff; font-size:13px; 
 body.shell .content { padding:0 28px 28px 20px !important; scrollbar-width:thin; scrollbar-color:#ffffff80 transparent; }
 body.shell .tab-pane.active { box-sizing:border-box; padding:28px 30px 32px; border-radius:var(--r-panel); background:var(--sklo); box-shadow:var(--lesk), var(--stin); backdrop-filter:blur(26px) saturate(1.2); -webkit-backdrop-filter:blur(26px) saturate(1.2); }
 /* Obrazovky, kde je svět vidět a panely leží přímo na něm */
-body.shell .tab-pane.active:is(#tab-home, #tab-career, #tab-today, #tab-growth, #tab-workshop, #tab-competition:not(.is-locked)) { padding:0; border-radius:0; background:none; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+body.shell .tab-pane.active:is(#tab-home, #tab-career, #tab-today, #tab-growth, #tab-workshop, #tab-warehouse, #tab-competition:not(.is-locked)) { padding:0; border-radius:0; background:none; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
 .glass { box-sizing:border-box; padding:28px 30px; border-radius:var(--r-panel); background:var(--sklo); box-shadow:var(--lesk), var(--stin); backdrop-filter:blur(26px) saturate(1.2); -webkit-backdrop-filter:blur(26px) saturate(1.2); color:var(--text-main); }
 
 /* Karty uvnitř panelu: tiché světlé plochy bez rámečků */
 body.shell :is(.card, .vehicle-glass-card, .stat-card, .stat-card:nth-child(n), .content .card), body.shell #auction-list > * { background:var(--plocha) !important; border:0 !important; border-radius:var(--r-blok) !important; box-shadow:0 1px 0 #1f154714; color:var(--text-main); }
 body.shell :is(.card, .vehicle-glass-card, .stat-card):hover, body.shell #auction-list > *:hover { background:var(--plocha2) !important; box-shadow:0 10px 26px #1f15471f !important; transform:none; }
 body.shell .card.active { box-shadow:0 0 0 3px var(--s) !important; }
-body.shell #tab-auction > div > div:last-child, body.shell #warehouse-market, body.shell #warehouse-storage, body.shell #dispatch-terminal { background:var(--plocha) !important; border:0 !important; box-shadow:none !important; }
+body.shell #tab-auction > div > div:last-child, body.shell #dispatch-terminal { background:var(--plocha) !important; border:0 !important; box-shadow:none !important; }
 body.shell .stat-card .stat-value { color:var(--text-main); font-family:var(--cedule); } body.shell .stat-label { color:var(--text-muted); }
 
 /* ===== Tlačítka a pole ===== */
@@ -132,7 +132,7 @@ body.shell .modal-box { border:0; background:linear-gradient(150deg, color-mix(i
 body.shell .toast { border:0; border-radius:22px !important; background:#fffffff2; color:var(--text-main); box-shadow:0 14px 40px #120c2840; backdrop-filter:none; -webkit-backdrop-filter:none; } body.shell .toast * { color:inherit; }
 
 /* ===== Domů ===== */
-body.shell:is([data-tab="home"], [data-tab="workshop"]) :is(.app-body, .main, .content, .top-bar, .tab-pane) { pointer-events:none; } body.shell:is([data-tab="home"], [data-tab="workshop"]) :is(.sidebar, .hud-season, .top-bar-actions, .subgroup, .glass, .top-bar button) { pointer-events:auto; }
+body.shell:is([data-tab="home"], [data-tab="workshop"], [data-tab="warehouse"]) :is(.app-body, .main, .content, .top-bar, .tab-pane) { pointer-events:none; } body.shell:is([data-tab="home"], [data-tab="workshop"], [data-tab="warehouse"]) :is(.sidebar, .hud-season, .top-bar-actions, .subgroup, .glass, .top-bar button) { pointer-events:auto; }
 body.shell[data-tab="home"] .content { overflow:hidden auto; } #tab-home.active { min-height:100%; display:flex !important; }
 #home-box { flex:1; display:flex; align-items:flex-end; justify-content:space-between; gap:18px; }
 .hm-goal { width:min(540px, 100%); padding:32px; } body.shell .content .hm-goal h2 { margin:0; font-size:clamp(30px,3.1vw,44px); line-height:1.08; }
@@ -171,7 +171,7 @@ body.shell .pe-card.asks .pe-say { background:none !important; padding:0; font:6
 
 /* Panely přijíždějí po sobě */
 @keyframes vjezd { from { opacity:0; transform:translateY(26px); } }
-body.shell .tab-pane.active { animation:vjezd .5s var(--klid) both; } body.shell .tab-pane.active:is(#tab-home, #tab-career, #tab-today, #tab-growth, #tab-workshop, #tab-competition) { animation:none; } .tab-pane.active .glass { animation:vjezd .6s var(--klid) both; } .tab-pane.active .glass + .glass { animation-delay:.08s; }
+body.shell .tab-pane.active { animation:vjezd .5s var(--klid) both; } body.shell .tab-pane.active:is(#tab-home, #tab-career, #tab-today, #tab-growth, #tab-workshop, #tab-warehouse, #tab-competition) { animation:none; } .tab-pane.active .glass { animation:vjezd .6s var(--klid) both; } .tab-pane.active .glass + .glass { animation-delay:.08s; }
 .is-seen .glass { animation:none !important; }
 
 /* ===== Měkčí rohy tam, kde je prohlížeč umí ===== */

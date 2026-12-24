@@ -684,6 +684,6 @@ function daily() {
 
     seasonDaily();
     weekDaily();
-    checkAchievements(); renderInvestments(); renderIPO(); renderStaffHire(); drawMarketChart(); drawWarehouseChart(); renderStats(); renderContracts(); saveGame();
+    checkAchievements(); renderInvestments(); renderIPO(); renderStaffHire(); drawMarketChart(); renderStats(); renderContracts(); saveGame();
 }
 

@@ -85,6 +85,54 @@ Schváleno uživatelem 24. 12. 2026. Maketa `trh-rivalove.html`, náhledy `trh-r
 - Jména psát normálně (Vanguard Transport), ne velkými písmeny.
 - `propojeni.cjs` hledá dnešní texty a tlačítka v této záložce, bude potřeba ho upravit.
 
+## Velkosklad ve 3D
+
+Schváleno uživatelem 24. 12. 2026. Klikací maketa `sklad.html` (vše vložené, stačí otevřít), hala `modely/sklad3d.js`, náhledy `sklad-hala.jpg`, `sklad-pc.jpg`, `sklad-mobil.jpg`. Nahrazuje rozložení záložky Velkosklad, pravidla se nemění.
+
+- **Vstup:** klepnutí na sklad na základně, menu a `switchTab('warehouse')`. Malá místnost `HOUSES.warehouse` zůstává, stejně jako u servisu, pro slabé telefony.
+- **`createSklad3d(THREE, prvek, volby)`** načíst až za `navesy3d.js`, `tahace3d.js`, `dodavky3d.js` a `floors3d.js`. Stav hry nečte.
+  - `stock({ food, parts, electronics, fresh_food }, kapacita, { level, cold })`: palety přibývají a ubývají samy, plný regál je třetina kapacity. `level` přidává patra regálů (3 až 5), `cold` postaví chladicí box a přidá jednotky (0 až 3).
+  - `park('mine' nebo 'firm', vůz)`: vůz `{ id, v: { type, model, color, trailer }, sign, bg, fg }`, `null` = odjede.
+  - `load(rampa, zboží, počet jízd, { pick, tick, done })`: ještěrka naloží auto. V `pick` odečíst zásobu, v `done` poslat auto.
+  - `ship(true)` ukáže kontejner z lodě, dál `look`, `at`, `inset`, `frame`, `dispose` jako u `servis3d.js`. Světlo, kamera a ovládání jsou v obou souborech stejné, při zapojení je dobré je sloučit do jednoho.
+- **Napojení na stávající funkce:** `buyCommodity`, `sellCommodity`, `dispatchCustomCommodity`, `fulfillB2BContract`, `upgradeWarehouse`, `upgradeColdStorage`, `sellStoredCargo`, `startMinigame`. Města a zisky z `getDemand`, `getTradeCars`, `getBestCity`, `getTradePay`. Maketa počítá stejně, ceny v ní jsou ukázka.
+- `dispatchCustomCommodity` odečte zboží hned. Nakládka je jen obrázek k tomu, **hra na ni nesmí čekat**: když hráč odejde nebo hru zavře, auto stejně jede.
+- **Co v maketě není a musí zůstat dostupné:** štěrk z lomu (`renderQuarry`), rozvoz nákladu z lodě do vlastních čerpaček (`distributeCargo`), přesný počet kusů, celá tabulka cen ve městech, graf využití skladu a dočasně menší kapacita (`warehouse.penalty`).
+- Asi 100 tisíc trojúhelníků a kolem 50 vykreslení podle množství zboží. Na skutečném telefonu neměřeno.
+
+## Garáž ve 3D
+
+Schváleno uživatelem 24. 12. 2026. Maketa `garaz.html`, náhled `garaz.jpg`, hala `modely/garaz3d.js` (`createGaraz3d`).
+
+- **Jedna budova zvenku i uvnitř.** Uživatel nechtěl, aby garáž působila „jako Hermionina kabelka“. Tvar haly je jen v `modely/garaz-hala3d.js` (`GARAZ`, `garazStavba`, `garazStrecha`, `garazSklo`) a kreslí ho základna i pohled dovnitř. Rozměry měnit jen tam.
+- **Základna:** `modely/garaz-zakladna.patch` proti větvi hry (commit 4962fe3) postaví halu nad řadou dvanácti dlouhých stání. Soubor `garaz-hala3d.js` patří do `v66/www/js/` a načítá se před `traffic3d.js`. Délka je podle `state.garageCapacity`, nejvýš 12. Auta nad 12 stojí v přední řadě na dvoře. Stará budova zůstává jako „Sklad návěsů“, klepnutí na ni zatím otevírá stejné okno jako dřív.
+- Patch posouvá řadu stání o 2,5 m doprava, lampu a hromadu štěrku, aby vozy měly místo. Malé vozy stojí v hale, dokud v ní je místo. Upravuje i polohu lampy v `tools/testy/brana.cjs`. Po zapojení `brana.cjs` prochází včetně testu nárazů. V `vez3d.cjs` padá sedm testů stejně jako bez patche (záložky základny, kolečko nad obrazem, klepnutí na 5. patro).
+- Po patchi znovu sestavit `sw.js` přes `tools/pwa/sestav.cjs`.
+- **Přechod:** `look('venku')` je celá budova, `look('all')` pohled dovnitř, střecha se přitom odklopí. Ze základny navázat klepnutím na střechu haly.
+- **Sezónní nátěry** z `today.js` (`SEASON_PAINTS`): v záložce Barva ukázat i ty, které hráč vyhrál, zdarma. Maketa je neukazuje.
+- **Kam patří:** záložka Vozy (`tab-fleet`). Hala nahradí velkou kartu z `vozy.js`, karty pod ní zůstanou dostupné. Na slabém telefonu nebo bez 3D zůstane dnešní obrazovka. Malá místnost `HOUSES.garage` v `houses3d.js` zůstává také.
+- **Stav předá hra přes** `slots(kapacita, seznam)`: na každém místě vůz, nebo `null`, když je na cestě. Vůz `{ id, v: { type, model, color, trailer }, sign, dirt 0–1, broken, driver: { id, look } }`. Odjezd, návrat a změnu barvy nebo návěsu zahraje hala sama, délku mění podle kapacity.
+- Jen evropská flotila (`getHomeFleetCount`, `state.garageCapacity`). Místo vozu držet stálé podle `id`, ať se auta po prodeji nepřestavují. Když jich je víc než míst, ukázat další v seznamu.
+- **Akce už hra umí:** `assignDriver`, mytí (`getWashPrice`), `sellCar` a `getSellBlockReason`, `buyGarageSlot` a `getGarageSlotCost`, připojení návěsu z `fleet.js`, `goWithCar`, `getFavCar`. Ceny a pravidla se nemění. Porouchané auto na trase má dál i odtah.
+- Maketa při přiřazení uvolní řidiče i návěs z jiného auta. Řidiče a návěs vozu, který je na cestě, vybrat nejde.
+- **Nové:** přelakování mění `v.color` a na nic jiného nemá vliv. Návrh cen: dodávka 15 000, nákladní auto 25 000, tahač 40 000 Kč. Klepnutí na barvu ji jen vyzkouší, platí se až tlačítkem. Zlatá zůstává odměnou za kariéru, v nabídce není.
+- Postavičky řidičů sedí k portrétům. Pro šest tváří z `portrety/` je vzhled v poli `R` na začátku skriptu makety.
+- Zakázka v maketě auto jen pošle ven a po chvíli vrátí. Ve hře tlačítko otevře zakázky.
+
+## Minihra: směna na ještěrce
+
+Schváleno uživatelem 24. 12. 2026. Hratelná ukázka `jesterka.html`, náhled `jesterka.jpg`. **Zadání uživatele:** minihra ve skladu, kde hráč řídí ještěrku, nakládá a vykládá.
+
+- Jízdu, narážení, kruhy i nabírání dělá `play({ out, load, on })` v `modely/sklad3d.js`, ukončí ji `stopPlay()`. Obrazovka jen posílá směr do `input(x, y)` (y nahoru) a tlačítko do `act()`. Pohled `look('play')`.
+- **Ovládání:** palec kdekoli na ploše a jedno velké tlačítko, na počítači šipky nebo WASD a mezerník. K paletě ještěrka přesně dojede sama, stačí být u kruhu.
+- **Klidná hra:** žádný časový limit, prohrát nejde. Hvězdy jsou jen za opatrnost (0 až 1 ťuknutí tři, do 4 dvě, jinak jedna).
+- **Odměna:** stejná jako u Expresního třídění (`MINIGAME_BUFF` na 24 hodin) a společná s ním, jednou denně přes `state.minigamePlayedToday`. Další směny jsou pro radost. Expresní třídění zůstává ve hře, hráč si vybere.
+- **Vstup:** v rozšíření skladu vedle třídění a klepnutím na ještěrku.
+- Zásoby skladu minihra nemění: `stock()` dostane při startu kopii a po konci se vrátí skutečné zásoby. Čas hry během ní může stát.
+- Možné pokračování, až bude základ ve hře: u nakládky vlastního auta tlačítko „Naložím to sám“ se zbožím z té zakázky.
+- Zvuky v ukázce jsou jednoduché tóny, ve hře použít `getAudioContext` a nastavení zvuku hry.
+- Při `prefers-reduced-motion` se jen vypne otřes. Jízda samotná běžet musí, proto se hala nesmí zakládat s `calm: true`.
+
 ## Autoservis Jirstan ve 3D
 
 Schváleno uživatelem 24. 12. 2026. Klikací maketa `autoservis.html` (vše vložené, stačí otevřít), hala `modely/servis3d.js`, náhledy `autoservis-hala.jpg`, `autoservis-pc.jpg`, `autoservis-mobil.jpg`. Nahrazuje rozložení z `dilna-mycka.html`, výpočty a pravidla z oddílu Dílna a myčka platí dál.
@@ -96,6 +144,7 @@ Schváleno uživatelem 24. 12. 2026. Klikací maketa `autoservis.html` (vše vlo
 - Vůz do `park` je `{ id, v: { type, model, color }, sign, bg, fg, dirt }`, `dirt` 0 až 1 podle čistoty. Špína je v materiálu, při mytí mizí sama.
 - Celá scéna má v pohledu na halu asi 60 tisíc trojúhelníků a kolem 60 vykreslení. Kreslí se, jen když je stránka vidět. **Na skutečném telefonu neměřeno**, na slabém je potřeba nabídnout seznam bez 3D.
 - Malé depo v přízemí věže (`floors3d.js`, `ROOMS[0]`) zůstává beze změny.
+- Malé místnosti `HOUSES.workshop` a `HOUSES.carwash` (`houses3d.js`) už ve hře jsou. **Nemazat ani nekreslit znovu:** klepnutí na budovu otevře novou halu, malá místnost zůstane jako náhradní pohled pro slabé telefony.
 - **Štítky v hale:** auto a jeho závada, průběh práce, čekající zákazníci na parkovišti, nekoupené vybavení s cenou. U vlastního auta čtyři části: motor (rychlost), nádrž a kryty (spotřeba), kabina (únava), podvozek (opotřebení). Vše jde udělat i z panelu, 3D není podmínka, jen vylepšení částí auta potřebuje bez 3D tlačítka v panelu (jsou v `dilna-mycka.html`).
 
 **Opravy pro zákazníky jsou nové, hra je nemá.** Návrh pravidel, čísla k vyvážení testem `vyvazeni`:

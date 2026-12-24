@@ -861,7 +861,7 @@ function createBase3d(T, host) {
         if (/^floor/.test(id)) return openFloor(+id.slice(5));
         const sea = /^ship:/.test(id), air = /^plane:/.test(id);
         if (sea || air) return view === 'floor' ? floors[sea ? 'horn' : 'flight'](id.slice(id.indexOf(':') + 1)) : openHouse(sea ? 'port_hub' : 'airport_hangar');
-        if (HOUSES[id]) return openHouse(id);
+        if (HOUSES[id]) return isHallHouse(id) ? openBaseItem(id) : openHouse(id); // autoservis a sklad mají vlastní halu, malá místnost je pro slabší zařízení
         if (id) openBaseItem(id);
     }
     let marked = null, slowNo = 0, hoverNo = 0, turned = false; // turned = hráč si obraz otočil sám, kamera mu do toho nemluví
