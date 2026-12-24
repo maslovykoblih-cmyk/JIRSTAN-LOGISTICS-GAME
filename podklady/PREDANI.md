@@ -85,6 +85,21 @@ Schváleno uživatelem 24. 12. 2026. Maketa `trh-rivalove.html`, náhledy `trh-r
 - Jména psát normálně (Vanguard Transport), ne velkými písmeny.
 - `propojeni.cjs` hledá dnešní texty a tlačítka v této záložce, bude potřeba ho upravit.
 
+## Velkosklad ve 3D
+
+Čeká na schválení uživatelem. Klikací maketa `sklad.html` (vše vložené, stačí otevřít), hala `modely/sklad3d.js`, náhledy `sklad-hala.jpg`, `sklad-pc.jpg`, `sklad-mobil.jpg`. Nahrazuje rozložení záložky Velkosklad, pravidla se nemění.
+
+- **Vstup:** klepnutí na sklad na základně, menu a `switchTab('warehouse')`. Malá místnost `HOUSES.warehouse` zůstává, stejně jako u servisu, pro slabé telefony.
+- **`createSklad3d(THREE, prvek, volby)`** načíst až za `navesy3d.js`, `tahace3d.js`, `dodavky3d.js` a `floors3d.js`. Stav hry nečte.
+  - `stock({ food, parts, electronics, fresh_food }, kapacita, { level, cold })`: palety přibývají a ubývají samy, plný regál je třetina kapacity. `level` přidává patra regálů (3 až 5), `cold` postaví chladicí box a přidá jednotky (0 až 3).
+  - `park('mine' nebo 'firm', vůz)`: vůz `{ id, v: { type, model, color, trailer }, sign, bg, fg }`, `null` = odjede.
+  - `load(rampa, zboží, počet jízd, { pick, tick, done })`: ještěrka naloží auto. V `pick` odečíst zásobu, v `done` poslat auto.
+  - `ship(true)` ukáže kontejner z lodě, dál `look`, `at`, `inset`, `frame`, `dispose` jako u `servis3d.js`. Světlo, kamera a ovládání jsou v obou souborech stejné, při zapojení je dobré je sloučit do jednoho.
+- **Napojení na stávající funkce:** `buyCommodity`, `sellCommodity`, `dispatchCustomCommodity`, `fulfillB2BContract`, `upgradeWarehouse`, `upgradeColdStorage`, `sellStoredCargo`, `startMinigame`. Města a zisky z `getDemand`, `getTradeCars`, `getBestCity`, `getTradePay`. Maketa počítá stejně, ceny v ní jsou ukázka.
+- `dispatchCustomCommodity` odečte zboží hned. Nakládka je jen obrázek k tomu, **hra na ni nesmí čekat**: když hráč odejde nebo hru zavře, auto stejně jede.
+- **Co v maketě není a musí zůstat dostupné:** štěrk z lomu (`renderQuarry`), rozvoz nákladu z lodě do vlastních čerpaček (`distributeCargo`), přesný počet kusů, celá tabulka cen ve městech, graf využití skladu a dočasně menší kapacita (`warehouse.penalty`).
+- Asi 100 tisíc trojúhelníků a kolem 50 vykreslení podle množství zboží. Na skutečném telefonu neměřeno.
+
 ## Autoservis Jirstan ve 3D
 
 Schváleno uživatelem 24. 12. 2026. Klikací maketa `autoservis.html` (vše vložené, stačí otevřít), hala `modely/servis3d.js`, náhledy `autoservis-hala.jpg`, `autoservis-pc.jpg`, `autoservis-mobil.jpg`. Nahrazuje rozložení z `dilna-mycka.html`, výpočty a pravidla z oddílu Dílna a myčka platí dál.
@@ -96,6 +111,7 @@ Schváleno uživatelem 24. 12. 2026. Klikací maketa `autoservis.html` (vše vlo
 - Vůz do `park` je `{ id, v: { type, model, color }, sign, bg, fg, dirt }`, `dirt` 0 až 1 podle čistoty. Špína je v materiálu, při mytí mizí sama.
 - Celá scéna má v pohledu na halu asi 60 tisíc trojúhelníků a kolem 60 vykreslení. Kreslí se, jen když je stránka vidět. **Na skutečném telefonu neměřeno**, na slabém je potřeba nabídnout seznam bez 3D.
 - Malé depo v přízemí věže (`floors3d.js`, `ROOMS[0]`) zůstává beze změny.
+- Malé místnosti `HOUSES.workshop` a `HOUSES.carwash` (`houses3d.js`) už ve hře jsou. **Nemazat ani nekreslit znovu:** klepnutí na budovu otevře novou halu, malá místnost zůstane jako náhradní pohled pro slabé telefony.
 - **Štítky v hale:** auto a jeho závada, průběh práce, čekající zákazníci na parkovišti, nekoupené vybavení s cenou. U vlastního auta čtyři části: motor (rychlost), nádrž a kryty (spotřeba), kabina (únava), podvozek (opotřebení). Vše jde udělat i z panelu, 3D není podmínka, jen vylepšení částí auta potřebuje bez 3D tlačítka v panelu (jsou v `dilna-mycka.html`).
 
 **Opravy pro zákazníky jsou nové, hra je nemá.** Návrh pravidel, čísla k vyvážení testem `vyvazeni`:
