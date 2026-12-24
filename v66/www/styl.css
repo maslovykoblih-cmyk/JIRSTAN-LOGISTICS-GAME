@@ -102,7 +102,7 @@ body.shell #tab-auction > div > div:last-child, body.shell #warehouse-market, bo
 body.shell .stat-card .stat-value { color:var(--text-main); font-family:var(--cedule); } body.shell .stat-label { color:var(--text-muted); }
 
 /* ===== Tlačítka a pole ===== */
-body.shell :is(.btn, .vcard-btn, .filter-btn, .market-tab-btn, .vz-akce button):not(#menu *, .b3-scene *) { min-height:40px; border:0 !important; background:var(--vrstva2); color:var(--text-main); font-weight:600; font-size:15px; box-shadow:none !important; }
+body.shell :is(.btn, .vcard-btn, .filter-btn, .market-tab-btn, .vz-akce button):not(#menu *, .b3-scene *) { min-height:44px; border:0 !important; background:var(--vrstva2); color:var(--text-main); font-weight:600; font-size:15px; box-shadow:none !important; }
 body.shell .content .btn:not(.btn-green):not(.btn-orange):not(.btn-gold):not(.btn-red):not(:disabled) { background:color-mix(in srgb, var(--s) 30%, #ffffffc0) !important; }
 body.shell .content .btn:not(.btn-green):not(.btn-orange):not(.btn-gold):not(.btn-red):not(:disabled):hover { background:color-mix(in srgb, var(--s) 52%, #ffffffc0) !important; color:var(--text-main); transform:none; }
 body.shell :is(.btn-green, .btn-orange, .btn-gold, .filter-btn.active, .market-tab-btn.active, .vz-akce button:first-child) { background:var(--s) !important; color:var(--na) !important; }
@@ -170,7 +170,7 @@ body.shell .pe-face button { background:none; } body.shell .pe-face img { backgr
 body.shell .pe-card.asks .pe-say { background:none !important; padding:0; font:600 21px/1.3 var(--cedule); } body.shell .pe-card.asks .pe-keys button { background:var(--vrstva2) !important; color:var(--text-main) !important; }
 
 /* Panely přijíždějí po sobě */
-@keyframes vjezd { from { opacity:0; transform:translateY(26px) scale(.985); } }
+@keyframes vjezd { from { opacity:0; transform:translateY(26px); } }
 body.shell .tab-pane.active { animation:vjezd .5s var(--klid) both; } body.shell .tab-pane.active:is(#tab-home, #tab-career, #tab-today, #tab-growth) { animation:none; } .tab-pane.active .glass { animation:vjezd .6s var(--klid) both; } .tab-pane.active .glass + .glass { animation-delay:.08s; }
 .is-seen .glass { animation:none !important; }
 
@@ -246,7 +246,7 @@ body.shell :is(#_, .vcard-progress-bar, .pill-track, .progress-track, .xp-bar-bg
 body.shell :is(#_, .vcard-img-wrap, .card-img, .vip-img-wrap, .vip-photo, .vz-foto, .pe-car > img, .faction-header, .bazaar-card-img-wrapper) { background:#fff; border-color:transparent !important; box-shadow:none !important; }
 body.shell .vcard-type-tag { background:#ffffffde; color:var(--text-main); border:0; } body.shell :is(.pe-face button, .pe-row img, .pe-hire img, .driver-face, .rd-who img, .rd-call img, .wk-card img) { background:color-mix(in srgb, var(--s) 40%, #fff); }
 /* Bílé karty bez barevné linky nahoře a bez dvojitých rámů */
-body.shell .content .card, body.shell :is(#_, .card)[style*="border"] { border-top:0 !important; } body.shell .vz { background:none !important; border:0 !important; box-shadow:none !important; padding:0; } body.shell .vz::before { display:none; } body.shell .vz-info { margin:0 14px 0 0; padding:26px; } body.shell .vz-foto { margin:0; border-radius:var(--r-blok); box-shadow:none; } body.shell .pv-pas { background:none; border:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+body.shell .content .card, body.shell :is(#_, .card)[style*="border"] { border-top:0 !important; } body.shell .vz { background:none !important; border:0 !important; box-shadow:none !important; padding:0; } body.shell .vz::before { display:none; } body.shell .vz-info { margin:0 14px 0 0; padding:26px; } body.shell .vz-foto { margin:0; border-radius:var(--r-blok); box-shadow:none; } body.shell .pv-pas { top:0; margin-inline:-10px; border:0; border-radius:22px; background:color-mix(in srgb, var(--s) 24%, #fffffff2); box-shadow:none; }
 /* Okna aplikace */
 body.shell .app-bar, body.shell dialog.ask { background:#fffffff5; color:var(--text-main); border:0; } body.shell dialog.ask::backdrop { background:#1f154773; }
 /* Věž a budovy: starý kreslený řez zůstává tmavý ostrov */
