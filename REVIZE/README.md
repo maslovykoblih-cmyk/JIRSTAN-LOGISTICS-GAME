@@ -27,7 +27,7 @@
 | Automatické testy zakázek, obchodu ze skladu a začátku hry | `node tools/testy/obchod.cjs` |
 | Automatické testy aplikace: bez internetu, nová verze, záloha | `node tools/testy/pwa.cjs` |
 | Seznam souborů pro běh bez internetu, spustit po každé změně hry | `node tools/pwa/sestav.cjs` |
-| Záložní kopie hry na Vercelu, pošle tam jen soubory hry | `node tools/pwa/vercel.cjs jméno-projektu` |
+| Záložní kopie hry na Vercelu, připraví složku jen se soubory hry | `node tools/pwa/vercel.cjs --slozka X` |
 | Klikací ukázka aplikace | `navrh_pwa.html` (otevřít v prohlížeči) |
 
 Složky: `v65/` je originál a revize v něm nic nezměnila. `v66/` je klon s fiktivními jmény a ilustracemi místo portrétů. Vážné chyby a peněžní triky z revize jsou ve `v66/` opravené, vylepšení dělají to, co slibují, a ekonomika je vyvážená. Další vývoj běží tam.

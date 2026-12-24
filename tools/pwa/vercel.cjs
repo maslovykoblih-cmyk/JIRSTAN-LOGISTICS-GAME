@@ -2,10 +2,12 @@
 //   VERCEL_TOKEN=… node tools/pwa/vercel.cjs jirstan-logistics           založí projekt a nahraje do něj hru
 //   VERCEL_TOKEN=… node tools/pwa/vercel.cjs jirstan-logistics --znovu   nahraje novou verzi do projektu, který už existuje
 //   node tools/pwa/vercel.cjs --zkouska                                  jen vypíše, co by se nahrálo
+//   node tools/pwa/vercel.cjs --slozka X                                 jen připraví složku; po „vercel login“ ji nahraje „vercel deploy --prod“
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process');
-const volby = process.argv.slice(2), ma = v => volby.includes(v), jmeno = volby.find(v => !v.startsWith('--')), API = process.env.VERCEL_API || 'https://api.vercel.com', token = process.env.VERCEL_TOKEN;
+const volby = process.argv.slice(2), ma = v => volby.includes(v), kam = ma('--slozka') ? volby[volby.indexOf('--slozka') + 1] : null, jmeno = volby.find(v => !v.startsWith('--')), API = process.env.VERCEL_API || 'https://api.vercel.com', token = process.env.VERCEL_TOKEN;
 const konec = zprava => { console.error(zprava); process.exit(1); }, cekej = ms => new Promise(ok => setTimeout(ok, ms));
-if (!ma('--zkouska')) { if (!/^[a-z0-9][a-z0-9-]{1,50}$/.test(jmeno || '')) konec('Chybí jméno projektu, jen malá písmena, číslice a pomlčky.'); if (!token) konec('Chybí přístupový klíč v proměnné VERCEL_TOKEN.'); }
+if (ma('--slozka') && (!kam || kam.startsWith('--') || fs.existsSync(kam))) konec('Za --slozka patří cesta ke složce, která ještě neexistuje.');
+if (!ma('--zkouska') && !kam) { if (!/^[a-z0-9][a-z0-9-]{1,50}$/.test(jmeno || '')) konec('Chybí jméno projektu, jen malá písmena, číslice a pomlčky.'); if (!token) konec('Chybí přístupový klíč v proměnné VERCEL_TOKEN.'); }
 
 // Stejná pravidla jako v netlify.toml: sw.js se nesmí držet v paměti prohlížeče, jinak by se hra neaktualizovala
 const NASTAVENI = { framework: null, buildCommand: null, installCommand: null, outputDirectory: '.' };
@@ -35,6 +37,7 @@ const jen200 = (o, co) => o.stav >= 200 && o.stav < 300 ? o.telo : konec(`${co}:
     const hra = slozHru(), mb = (hra.reduce((s, f) => s + f.size, 0) / 1e6).toFixed(1), verze = (String(hra.find(f => f.file === 'sw.js').data).match(/66\.\d{8}\.\w+/) || ['?'])[0];
     console.log(`verze ${verze}, ${hra.length} souborů, ${mb} MB`);
     if (ma('--zkouska')) return hra.forEach(f => console.log(' ', f.file));
+    if (kam) { for (const f of hra) { const c = path.join(kam, f.file); fs.mkdirSync(path.dirname(c), { recursive: true }); fs.writeFileSync(c, f.data); } return console.log('složka je připravená:', path.resolve(kam)); }
     const je = await volej(`/v9/projects/${jmeno}`);
     if (je.stav !== 404) { jen200(je, 'Projekt'); if (!ma('--znovu')) konec(`Projekt ${jmeno} už na Vercelu je. Novou verzi do něj nahraje volba --znovu.`); }
     const fronta = [...hra]; let hotovo = 0;

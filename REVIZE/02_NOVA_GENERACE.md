@@ -87,6 +87,8 @@ Jedna verze pro telefon i počítač, instaluje se z webu a běží i bez intern
 
 **Hra běží na https://jirstan-logistics.netlify.app.** Nová verze se na web nedostane sama po uložení na GitHub, musí se nahrát: `node tools/pwa/sestav.cjs --slozka X` složí jen soubory hry a ty se nahrají na Netlify. Kdyby se repozitář s Netlify propojil, všechno potřebné už je v `netlify.toml`.
 
+**Záložní kopie běží na https://jirstan-logistics.vercel.app.** Také se nahrává ručně: `vercel login`, potom `node tools/pwa/vercel.cjs --slozka X` a ze složky X `vercel deploy --prod --project jirstan-logistics`. Repozitář se s Vercelem nepropojuje, nahrál by se místo nové hry obsah hlavní větve. Uložená hra patří k adrese, na druhou se přenáší přes ULOŽIT a STÁHNOUT ZÁLOHU.
+
 ### Krok 7: technika
 - jedna tabulka dat místo dvou
 - automatické testy při každé změně
