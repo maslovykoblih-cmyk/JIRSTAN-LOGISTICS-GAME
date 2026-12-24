@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="base3d.css">
 <link rel="stylesheet" href="map3d.css">
 <link rel="stylesheet" href="trade.css">
+<link rel="stylesheet" href="customers.css">
 <link rel="stylesheet" href="drivers.css">
 <link rel="stylesheet" href="road.css">
 <link rel="stylesheet" href="week.css">
@@ -81,7 +82,8 @@
       <button class="nav-btn" onclick="switchTab('about', this)" style="color:var(--gold); font-weight:700;"><span class="nav-icon">👑</span> O KORPORACI</button>
       <button class="nav-btn" onclick="switchTab('dispatch', this)"><span class="nav-icon">📟</span> DISPEČINK</button>
       <button class="nav-btn" onclick="switchTab('fleet', this)"><span class="nav-icon">🚛</span> FLOTILA</button>
-      <button class="nav-btn" onclick="switchTab('auction', this)"><span class="nav-icon">📦</span> BURZA & SMLOUVY</button>
+      <button class="nav-btn" onclick="switchTab('auction', this)"><span class="nav-icon">📦</span> BURZA ZAKÁZEK</button>
+      <button class="nav-btn" onclick="switchTab('customers', this)"><span class="nav-icon">🤝</span> ZÁKAZNÍCI A SMLOUVY <span id="customers-count" class="nav-count" title="Objednávky, které čekají na auto" hidden></span></button>
       <button class="nav-btn" onclick="switchTab('trailers', this)"><span class="nav-icon">🔗</span> NÁVĚSY & LOGISTIKA</button>
     </div>
 
@@ -368,16 +370,28 @@
             <button class="filter-btn" id="filter-usa-btn" style="display:none; color:var(--gold)" onclick="filterAuction('usa', this)">🇺🇸 AMERIKA</button>
             <button class="filter-btn" id="filter-bm-btn" style="display:none; color:var(--red); font-weight:900" onclick="filterAuction('blackmarket', this)">☠️ ČERNÝ TRH</button>
           </div>
-          <div class="grid" style="grid-template-columns:1fr 1fr; gap:16px" id="auction-list"></div>
+          <div id="freight-today"></div>
+          <div class="grid" style="gap:16px" id="auction-list"></div>
         </div>
-        <div style="flex:1; background:var(--surface-1); border:1px solid var(--border-light); border-radius:12px; padding:25px; box-shadow:0 8px 30px rgba(0,0,0,0.3)">
-          <h2 style="color:var(--gold)">📜 FIREMNÍ SMLOUVY</h2>
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px">Dlouhodobé kontrakty pro zajištění stabilního příjmu.</p>
-          <div id="active-contracts" style="margin-bottom:25px"></div>
-          <h4 style="color:white; margin-bottom:12px; border-bottom:1px solid var(--border-light); padding-bottom:8px">DOSTUPNÉ NÁVRHY:</h4>
-          <div id="available-contracts" style="margin-bottom:15px"></div>
-          <button class="btn btn-gold" onclick="genContracts()">HLEDAT NOVÉ KONTRAKTY</button>
-        </div>
+      </div>
+    </div>
+
+    <!-- ZÁKAZNÍCI A SMLOUVY (js/customers.js, js/contracts.js) -->
+    <div id="tab-customers" class="tab-pane">
+      <div class="cu-page">
+        <section>
+          <h2>Stálí zákazníci</h2>
+          <p class="cu-tip">Přijeď včas a čistým autem a příště zaplatí víc. Objednávka počká, jak dlouho potřebuješ.</p>
+          <div id="customers-list"></div>
+        </section>
+        <section class="cu-deals">
+          <h2>Smlouvy</h2>
+          <p class="cu-tip">Víc jízd na stejnou trasu. Každá jízda se platí hned a po poslední dostaneš odměnu navíc.</p>
+          <div id="active-contracts"></div>
+          <h3>Nabídky smluv</h3>
+          <div id="available-contracts"></div>
+          <button class="btn btn-dark" onclick="genContracts()">Ukázat jiné nabídky</button>
+        </section>
       </div>
     </div>
 
@@ -1020,6 +1034,8 @@
 <script src="js/quarry.js"></script>
 <script src="js/stations.js"></script>
 <script src="js/rivals.js"></script>
+<script src="js/freight.js"></script>
+<script src="js/customers.js"></script>
 <script src="js/contracts.js"></script>
 <script src="js/workshop.js"></script>
 <script src="js/warehouse.js"></script>

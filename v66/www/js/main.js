@@ -46,6 +46,7 @@ function switchTab(tabId, btn) {
         if (megaHqVisualizer) megaHqVisualizer.draw();
     }
     else if (tabId === 'auction') { renderAuction(); }
+    else if (tabId === 'customers') { renderCustomers(true); }
     else if (tabId === 'bazaar') { renderBazaar(); }
     else if (tabId === 'warehouse') { renderWarehouse(); }
     else if (tabId === 'stats') { renderStats(); }

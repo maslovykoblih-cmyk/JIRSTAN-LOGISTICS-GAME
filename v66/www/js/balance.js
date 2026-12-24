@@ -103,7 +103,8 @@ const BUS_FUEL_LITRES = 250;           // nádrž autobusu
 const HEDGE_PRICE = 20000, HEDGE_DAYS = 14;
 
 // --- Firemní smlouvy: příplatek k běžným odměnám za jízdy ---
-const CONTRACT_SHARE = 0.60;           // příplatek za jednu zásilku = podíl z běžné odměny kamionu na stejnou trasu
+const CONTRACT_SHARE = 0.60;           // příplatek za jednu zásilku = podíl z běžné odměny za stejnou trasu
+const CONTRACT_DAYS = 1.5, CONTRACT_KM = 400; // na každou jízdu je aspoň tolik dní, u dalekých cest den na tolik kilometrů. Jedno auto to tak stihne.
 const CONTRACT_VIP = 0.005, CONTRACT_VIP_MAX = 1; // VIP smlouva: +0,5 % za bod reputace, nejvýš dvojnásobek
 const CONTRACT_STAGE = { 1: 1, 2: 1.3, 3: 1.7 };  // každá další fáze výrobního řetězce platí líp
 const B2B_BONUS = 1.25;
@@ -180,6 +181,15 @@ const SPREAD_NEAR = 0.30, SPREAD_KM = 700;  // plný rozdíl cen mají až měst
 const LOAD_PIECES = { van: 30, solo: 80, semi: 200 }; // kusů zboží na jedno auto (větší auto stejného druhu uveze víc)
 const GOODS_FREIGHT = 0.40;            // město k ceně zboží přidá dopravné: podíl z běžné odměny za stejnou cestu
 const GOODS_RATE = { van: [1650, 13], solo: [4000, 26], semi: [5850, 33] }; // běžná odměna: základ a za kilometr
+// --- Cena za přepravu a stálí zákazníci (freight.js, customers.js) ---
+const RIDE_RATE = { ...GOODS_RATE, ship: [110000, 320], plane: [125000, 67.5] }; // střed sazeb na burze: základ a za kilometr
+const FUEL_USUAL = 35.5;               // obvyklá cena nafty. Rozdíl proti ní za celou cestu doplatí zákazník, levná nafta cenu sníží.
+const GOODS_PASS = 0.3, GOODS_PASS_MAX = 0.10; // když je zboží v cíli o 10 % dražší, zaplatí se za dovoz o 3 % víc, nejvýš o desetinu
+const BACK_CHANCE = 0.6;               // jak často ve městě čeká náklad na cestu zpátky
+const MOOD_START = 35, MOOD_FROM = [0, 20, 55, 85], MOOD_PAY = [0.5, 1, 1.1, 1.2]; // nálada 0 až 100: od kolika bodů platí který stupeň a kolikrát líp se jezdí
+const MOOD_MOVE = { good: 8, clean: 3, late: -12, dirty: -6, peace: 30, deal: 6 }; // včas, k tomu čisté auto, pozdě, špinavé auto, usmíření, splněná smlouva
+const CUSTOMER_SEASON = 0.15;          // o kolik líp zákazník platí v období, kdy má nejvíc práce
+const CUSTOMER_STOCK = 0.4, CUSTOMER_GOODS = 0.7; // jak často chce zboží z našeho skladu a jaký díl přirážky měst za něj dá
 const DEMAND_COUNT = 4, DEMAND_DAYS = [4, 7]; // kolik měst najednou něco shání (denně se ozve nejvýš jedno nové) a jak dlouho počkají
 const DEMAND_LOADS = [0.6, 2];         // kolik toho chtějí: v nákladech tvého největšího auta
 const DEMAND_PREMIUM = { food: 0.90, parts: 0.50, electronics: 0.30, fresh_food: 0.90 }; // o kolik nad průměr za to zaplatí
@@ -279,7 +289,7 @@ function getJobLimitHours(dist, type, spd = 1) {
 function startJobClock(v, type, now) {
     if (!v.job || v.job.deadline) return;
     if (type === 'truck') loadGravel(v);
-    v.job.deadline = now + getJobLimitHours(v.job.dist, type, v.spd) * 60;
+    v.job.deadline = now + getJobLimitHours(v.job.dist, type, v.spd) * (v.job.slow || 1) * 60;
 }
 function isJobLate(job, now = getGameMinute()) { return !!(job && job.deadline && now > job.deadline); }
 
@@ -327,9 +337,13 @@ function getRouteKm(from, to) {
     const dLat = (b.lat - a.lat) * 111, dLng = (b.lng - a.lng) * 71;
     return Math.max(60, Math.floor(Math.sqrt(dLat * dLat + dLng * dLng) * 1.3));
 }
+// Smlouva počítá s největším autem, které firma má, do zámoří s kamionem. Odměny tak rostou spolu s flotilou.
+function getFirmType() { return ['semi', 'solo', 'van'].find(t => state.vehicles.some(v => v.type === t && !isBranchVehicle(v))) || 'semi'; }
 function getContractBase(from, to) {
-    return Math.round((5800 + getRouteKm(from || 'Zájezd', to) * 33) * CONTRACT_SHARE / 100) * 100;
+    const type = (CITIES[to] || {}).isOverseas ? 'semi' : getFirmType();
+    return Math.round(getRidePay(type, getRouteKm(from || 'Zájezd', to)) * CONTRACT_SHARE / 100) * 100;
 }
+function getContractDays(count, from, to) { return Math.floor(count * Math.max(CONTRACT_DAYS, getRouteKm(from || 'Zájezd', to) / CONTRACT_KM)) + 5; }
 function getVipMultiplier() { return 1 + Math.min(CONTRACT_VIP_MAX, numOr(state.reputation, 100) * CONTRACT_VIP); }
 
 // --- Benzínky ---

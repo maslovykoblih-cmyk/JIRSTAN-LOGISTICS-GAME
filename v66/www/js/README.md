@@ -27,7 +27,9 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | quarry.js | lom: těžba štěrku na skládku, vlastní náklad na stavby |
 | stations.js | čerpací stanice ve městech: nádrže, cisterny, tankování vozů |
 | rivals.js | podíly v soupeřích, převzetí firmy, protiútok na hráče |
-| contracts.js | dodavatelské řetězce, smlouvy, frakce, stroje |
+| freight.js | cena za přepravu podle nafty a zboží a její důvody (`offer.why`), náklady na cestu zpátky, naložení jízdy na auto (`loadRide`). Čísla v `balance.js` |
+| customers.js | pět stálých zákazníků: nálada, objednávky, zboží z našeho skladu, záložka Zákazníci a smlouvy (`state.customers`). Vzhled v `customers.css` |
+| contracts.js | dodavatelské řetězce, smlouvy a jejich jízdy (`getContractRides`), frakce, stroje |
 | workshop.js | dílna, autosalon, bazar UI, živá aukce |
 | warehouse.js | velkosklad: nákup, prodej, expedice, B2B, graf |
 | trade.js | obchod ze skladu: co se dnes vyplatí, města, která něco shánějí, okno pro naložení auta (`state.warehouse.demand`) |

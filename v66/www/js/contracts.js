@@ -37,6 +37,7 @@ function genContracts() {
     
     // 1 standardní kontrakt
     let dest = dests[Math.floor(Math.random() * dests.length)];
+    for (let n = 1; n < (OFFER_NEAREST[getFirmType()] || 1); n++) { const other = pickOne(dests); if (getRouteKm('Zájezd', other) < getRouteKm('Zájezd', dest)) dest = other; } // malá auta častěji blíž, jako na burze
     let count = Math.floor(Math.random() * 8) + 4;
     let reward = count * getContractBase('Zájezd', dest);
     let isVip1 = Math.random() < (state.reputation / 150);
@@ -44,8 +45,11 @@ function genContracts() {
         let vipMult = getVipMultiplier();
         reward = Math.floor(reward * vipMult);
     }
-    let time = state.day + Math.floor(count * 1.5) + 5;
-    state.availableContracts.push({id: Date.now(), dest, count, progress: 0, reward, deadlineDay: time, isVip: isVip1});
+    // Spokojený stálý zákazník nabídne smlouvu sám, místo cizí firmy
+    const friends = CUSTOMERS.filter(c => getMoodLevel(numOr(((state.customers || {})[c.id] || {}).mood, 0)) >= 2 && getCustomerTypes(c).length), friend = friends.length ? pickOne(friends) : null;
+    if (friend) { dest = pickOne(friend.cities); count = 4 + Math.floor(Math.random() * 4); isVip1 = false; reward = Math.floor(count * getContractBase('Zájezd', dest) * MOOD_PAY[getMoodLevel(state.customers[friend.id].mood)]); }
+    let time = state.day + getContractDays(count, 'Zájezd', dest);
+    state.availableContracts.push({id: Date.now(), dest, count, progress: 0, reward, deadlineDay: time, isVip: isVip1, ...(friend ? { customerId: friend.id, cargo: pickOne(friend.cargo) } : {})});
     
     // 2 kontrakty z výrobních řetězců (Fáze 1)
     for (let i = 1; i <= 2; i++) {
@@ -80,46 +84,40 @@ function genContracts() {
     renderContracts();
 }
 
+// --- Jízdy pro smlouvy ---
+// Smlouva s vypsaným nákladem počítá jen jízdy vyslané přímo pro ni, smlouva bez nákladu všechno, co do města přijede
+function isContractRide(c, job) { return !c.cargo || !!job && String(job.contractId) === String(c.id); }
+function getContractCars(c) { return getRides(j => j.dest === c.dest && isContractRide(c, j)); }
+// Další jízda ke každé smlouvě, které ještě nějaká chybí. Auto a cenu doplní getOfferFor (freight.js).
+function getContractRides() {
+    return state.contracts.filter(c => CITIES[c.dest] && (c.from || 'Zájezd') !== c.dest && c.count - c.progress > getContractCars(c).length).map(c => {
+        const goods = getCommonCargo(), usual = key => goods[Math.floor(rollDay(key + c.id) * goods.length)], far = CITIES[c.from] && c.from !== 'Zájezd';
+        return { id: 'smlouva-' + c.id, any: true, contractId: c.id, dest: c.dest, dist: getRouteKm(c.from, c.dest), cargo: c.cargo || usual('náklad'), reqLic: null,
+            ...(far ? { from: c.from, lead: { contractLead: c.id, dest: c.from, dist: getRouteKm('Zájezd', c.from), cargo: usual('cesta'), reqLic: null } } : {}) }; // naložit se jede do jiného města, cestou tam veze běžný náklad
+    });
+}
+
+function getContractHead(c) {
+    const who = c.customerId && CUSTOMERS.find(x => x.id === c.customerId), km = getRouteKm(c.from, c.dest) + ' km', route = c.from && c.from !== 'Zájezd' ? `${c.from} → ${c.dest}, ${km}` : who || c.chainName ? `${c.dest}, ${km}` : km;
+    return `<h4>${who ? `${who.i} ${who.n}` : c.chainName || `Trasa do města ${c.dest}`}${c.isVip ? ' <i class="ct-vip">VIP partner, vyšší odměna</i>' : ''}</h4>${c.label ? `<p>${c.label}</p>` : ''}<p>${route}. ${c.cargo ? `Počítá se jen tenhle náklad: ${c.cargo.toLowerCase()}.` : 'Počítá se každý náklad, který tam přivezeš.'}</p>`;
+}
 function renderContracts() {
     const elAct = document.getElementById('active-contracts');
     const elAv = document.getElementById('available-contracts');
     if (!elAct || !elAv) return;
 
-    elAct.innerHTML = state.contracts.map(c => {
-        let borderStyle = c.isVip ? 'border-left:4px solid var(--purple)' : 'border-left:4px solid var(--gold)';
-        let vipLabel = c.isVip ? `<span style="color:var(--purple); font-weight:bold; letter-spacing:0.5px">👑 VIP PARTNER (Zvýšený zisk)</span><br>` : '';
-        let title = c.chainName ? `<b style="color:var(--gold)">[ŘETĚZEC] ${c.chainName}</b><br><span style="color:var(--orange)">${c.label} (${c.cargo})</span>` : `Cíl: ${c.dest}`;
-        let route = c.from ? `Trasa: ${c.from} → ${c.dest}` : `Cíl: ${c.dest}`;
-        return `<div class="card" style="margin-bottom:10px; ${borderStyle}">
-                    <div class="card-body">
-                        ${vipLabel}
-                        <h4 style="margin:0; color:var(--gold)">${title}</h4>
-                        <div style="font-size:12px; margin:5px 0">${route}<br>Pokrok: ${c.progress}/${c.count} zásilek | Limit do Dne: ${c.deadlineDay} (nesplnění: −${REP_CONTRACT_FAIL} reputace)</div>
-                        <div class="xp-bar-bg"><div class="xp-bar-fill" style="width:${(c.progress/c.count)*100}%; background:var(--gold)"></div></div>
-                        <b style="color:white; display:block; margin-top:5px">Celková odměna: ${getContractReward(c).toLocaleString()} Kč</b>
-                    </div>
-                </div>`;
-    }).join('') || '<div style="color:#555">Nemáš aktivní smlouvy.</div>';
+    const put = (el, html) => { if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; } }, open = getContractRides();
+    put(elAct, state.contracts.map(c => {
+        const ride = open.find(o => String(o.contractId) === String(c.id)), road = getContractCars(c).length, can = ride && getOfferCars(ride).length;
+        return `<section class="ct on">${getContractHead(c)}
+            <span class="cu-bar" role="img" aria-label="Hotovo ${c.progress} z ${c.count}"><i style="width:${c.progress / c.count * 100}%"></i></span>
+            <p>Hotovo ${c.progress} z ${c.count}${road ? `, na cestě ${road}` : ''}. Platí do dne ${c.deadlineDay}, potom by firma ztratila ${REP_CONTRACT_FAIL} reputace.</p>
+            <div class="cu-do"><span>Po poslední jízdě navíc<strong>+${getContractReward(c).toLocaleString('cs-CZ')} Kč</strong></span>${ride ? `<button type="button" class="btn btn-gold" onclick="takeJobModal('${ride.id}')" ${can ? '' : 'disabled'}>${can ? 'Poslat auto' : 'Chybí loď nebo letadlo'}</button>` : ''}</div></section>`;
+    }).join('') || '<p class="cu-none">Zatím žádná smlouva. Vyber si jednu z nabídek níž.</p>');
 
-    elAv.innerHTML = state.availableContracts.map((c, i) => {
-        let cardStyle = c.isVip ? 'margin-bottom:10px; border-left:4px solid var(--purple); background:rgba(128,0,128,0.03)' : 'margin-bottom:10px';
-        let vipLabel = c.isVip ? `<span style="color:var(--purple); font-weight:bold; letter-spacing:0.5px">👑 VIP ZAKÁZKA</span><br>` : '';
-        let title = c.chainName ? `<span style="color:var(--gold)">[ŘETĚZEC] ${c.chainName}</span><br><b style="color:var(--orange)">${c.label}</b>` : `<b style="color:var(--orange)">Trasa do ${c.dest}</b>`;
-        let desc = c.from ? `Trasa: ${c.from} → ${c.dest} (${c.cargo}) | ${c.count}x zásilka` : `${c.dest} (${c.count}x)`;
-        return `<div class="card" style="${cardStyle}">
-                    <div class="card-body">
-                        <div style="display:flex; justify-content:space-between; align-items:flex-start">
-                            <div>
-                                ${vipLabel}
-                                ${title}
-                                <div style="font-size:12px; margin-top:5px; color:var(--text-muted)">${desc}</div>
-                            </div>
-                            <button class="btn btn-sm btn-gold" onclick="signContract(${i})">PODEPSAT</button>
-                        </div>
-                        <div style="font-size:12px; margin-top:5px">Odměna: ${getContractReward(c).toLocaleString()} Kč | Limit do Dne: ${c.deadlineDay} (nesplnění: −${REP_CONTRACT_FAIL} reputace)</div>
-                    </div>
-                </div>`;
-    }).join('');
+    put(elAv, state.availableContracts.map((c, i) => `<section class="ct">${getContractHead(c)}
+            <p>${ridesText(c.count)}, platí do dne ${c.deadlineDay}.</p>
+            <div class="cu-do"><span>Po poslední jízdě navíc<strong>+${getContractReward(c).toLocaleString('cs-CZ')} Kč</strong></span><button type="button" class="btn btn-dark" onclick="signContract(${i})">Podepsat</button></div></section>`).join(''));
 }
 
 function signContract(idx) {
@@ -128,15 +126,16 @@ function signContract(idx) {
     notify("SMLOUVA", "Smlouva podepsána!", "success"); renderContracts(); saveGame();
 }
 
-function progressContracts(dest) {
+function progressContracts(dest, job) {
     state.contracts.forEach(c => {
-        if (c.dest === dest && c.progress < c.count) {
+        if (c.dest === dest && c.progress < c.count && isContractRide(c, job)) {
             c.progress++;
             if (c.progress >= c.count) {
                 const reward = getContractReward(c);
                 addMoney(reward);
                 state.stats.totalEarned += reward;
                 state.stats.contractsDone = (state.stats.contractsDone || 0) + 1;
+                if (c.customerId) moveMood(c.customerId, MOOD_MOVE.deal);
                 notify("SMLOUVA SPLNĚNA", `Doručen poslední náklad pro ${c.dest}. Odměna: ${reward.toLocaleString()} Kč!`, "gold");
                 pushToTicker(`<b>SMLOUVA SPLNĚNA:</b> Trasa do ${c.dest} byla dokončena.`, "gold");
                 

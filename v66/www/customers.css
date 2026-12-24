@@ -1,0 +1,27 @@
+/* Stálí zákazníci, smlouvy a důvody ceny u zakázek (js/customers.js, js/contracts.js, js/freight.js) */
+body.shell #tab-auction > div > div:only-child { background:none !important; border:0 !important; box-shadow:none !important; }
+body.shell #auction-list.grid { grid-template-columns:repeat(auto-fill, minmax(min(100%, 330px), 1fr)) !important; }
+#freight-today { display:flex; flex-wrap:wrap; gap:4px 24px; margin:0 0 16px; font-size:14px; color:var(--text-muted); }
+.offer-why, .offer-back { font-size:13px; line-height:1.5; color:var(--text-muted); }
+.offer-why i { font-style:normal; font-weight:600; } .offer-why i.good { color:var(--green); } .offer-why i.low { color:var(--orange); }
+.offer-back { color:var(--text-main); }
+.offer-block { margin:10px 0; color:var(--orange); font-weight:600; }
+.back-pick { display:flex; align-items:center; gap:12px; margin:12px 0; padding:10px 14px; min-height:44px; border:1px solid var(--border-light); border-radius:12px; cursor:pointer; text-align:left; }
+.back-pick input { flex:none; width:22px; height:22px; margin:0; accent-color:var(--accent); } .back-pick b { display:block; font-size:14px; } .back-pick small { font-size:13px; color:var(--text-muted); }
+.nav-count { display:inline-block; min-width:20px; margin-left:4px; padding:1px 6px; border-radius:10px; background:var(--accent); color:var(--accent-ink); font-size:12px; line-height:18px; text-align:center; } .nav-count[hidden] { display:none; }
+
+.cu-page { display:grid; grid-template-columns:minmax(0, 5fr) minmax(300px, 2fr); gap:32px; align-items:start; }
+.cu-page h2 { margin:0 0 4px; } .cu-page h3 { margin:24px 0 10px; font-size:16px; } .cu-tip { margin:0 0 16px; font-size:14px; color:var(--text-muted); max-width:62ch; }
+#customers-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap:14px; }
+.cu, .ct { display:flex; flex-direction:column; gap:12px; padding:16px; border:1px solid var(--border-light); border-radius:16px; background:var(--surface-1); }
+.cu p, .ct p { margin:0; font-size:14px; line-height:1.5; color:var(--text-muted); }
+.cu header { display:flex; gap:12px; align-items:center; } .cu header > i { flex:none; display:grid; place-items:center; width:46px; height:46px; border-radius:14px; font-size:24px; font-style:normal; background:color-mix(in srgb, var(--c) 24%, transparent); }
+.cu h3 { margin:0; font-size:17px; color:var(--c); }
+.cu-mood { display:grid; gap:6px; } .cu-mood b { font-size:14px; } .cu-perk { color:var(--text-main) !important; }
+.cu-bar { display:block; height:6px; border-radius:3px; background:color-mix(in srgb, var(--text-main) 14%, transparent); overflow:hidden; } .cu-bar i { display:block; height:100%; border-radius:3px; background:var(--c, var(--accent)); }
+.cu-order { display:grid; gap:6px; margin-top:auto; padding-top:12px; border-top:1px solid var(--border-light); } .cu-order .cu-want, .cu-order .cu-want b { color:var(--text-main); font-size:15px; }
+.cu-do { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:4px; } .cu-do strong { font-size:18px; font-variant-numeric:tabular-nums; white-space:nowrap; } .cu-do .btn { width:auto; min-height:44px; margin:0; white-space:normal; } .cu-do .btn:only-child { width:100%; }
+.cu-do span { font-size:13px; color:var(--text-muted); } .cu-do span strong { display:block; color:var(--text-main); }
+.cu-deals .ct { gap:8px; margin-bottom:12px; } .ct h4 { margin:0; font-size:15px; } .ct-vip { font-style:normal; font-weight:500; font-size:13px; color:var(--gold); } .ct.on { border-color:color-mix(in srgb, var(--accent) 45%, transparent); }
+.cu-none { margin:0; font-size:14px; color:var(--text-muted); } .cu-deals > .btn { width:100%; min-height:44px; }
+@media (max-width:1100px) { .cu-page { grid-template-columns:minmax(0, 1fr); } }

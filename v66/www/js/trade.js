@@ -3,12 +3,12 @@
 // Nákup, prodej a expedici dělá warehouse.js, ceny a sazby jsou v balance.js. Nic tu netlačí na čas: poptávka, kterou nikdo nesplní, jen zmizí.
 // ============================================================
 
-// n = název, koho = tvar do věty (shání koho, co)
+// n = název, koho = tvar do věty (shání koho, co), ceho = druhý pád (cena čeho)
 const GOODS = {
-    food: { n: 'Obilí', koho: 'obilí', icon: '🌾' },
-    parts: { n: 'Ocel', koho: 'ocel', icon: '🔩' },
-    electronics: { n: 'Elektronika', koho: 'elektroniku', icon: '💻' },
-    fresh_food: { n: 'Čerstvé potraviny', koho: 'čerstvé potraviny', icon: '🍎' }
+    food: { n: 'Obilí', koho: 'obilí', ceho: 'obilí', icon: '🌾' },
+    parts: { n: 'Ocel', koho: 'ocel', ceho: 'oceli', icon: '🔩' },
+    electronics: { n: 'Elektronika', koho: 'elektroniku', ceho: 'elektroniky', icon: '💻' },
+    fresh_food: { n: 'Čerstvé potraviny', koho: 'čerstvé potraviny', ceho: 'čerstvých potravin', icon: '🍎' }
 };
 
 function getTradeCities() { return Object.keys(CITIES).filter(c => c !== 'Zájezd' && !CITIES[c].isOverseas); }

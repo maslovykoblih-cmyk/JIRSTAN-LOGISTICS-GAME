@@ -246,11 +246,10 @@ function clearQueue(vid, type) {
     
     const v = arr.find(x => x.id == vid);
     if (v && v.queue && v.queue.length > 0) {
-        v.queue.filter(j => j.isCustomCommodity).forEach(returnGoods); // naše zboží se vrátí do skladu, ne na burzu
-        state.offers.push(...v.queue.filter(j => !j.isCustomCommodity));
+        state.offers.push(...v.queue.filter(j => !releaseRide(j))); // zboží se vrátí do skladu, objednávky k zákazníkům a smlouvám, zbytek na burzu (freight.js)
         v.queue = [];
-        notify("PLÁNOVAČ", `Fronta pro ${v.model} byla zrušena. Zakázky jsou zpět na burze, zboží ve skladu.`, "info");
-        renderOverview(); renderDispatch(); renderAuction(); saveGame();
+        notify("PLÁNOVAČ", `Fronta pro ${v.model} byla zrušena. Zakázky zase čekají tam, kde byly, zboží je ve skladu.`, "info");
+        renderOverview(); renderDispatch(); renderAuction(); renderCustomers(); saveGame();
     }
 }
 
@@ -391,6 +390,7 @@ function towToZajezd(vid) {
         v.loc = getHomeCity(v);
         v.job = null;
         v.progress = 0;
+        dropFarRides(v);
         notify("ODTAHOVKA", `Vozidlo ${v.model} odtaženo do Autodílny Zájezd. Opotřebení resetováno. Proveď opravu stavu!`, "success");
         pushToTicker(`<b>ODTAHOVKA:</b> ${v.model} odtaženo do Zájezdu (-${cost.toLocaleString()} Kč).`, "success");
         renderFleet();
@@ -646,15 +646,16 @@ function genOffers(force = false) {
 
         let reqLic = null;
         let cargo;
+        const why = usa ? [['usa', BRANCH_PAY - 1]] : []; // důvody ceny pro hráče (freight.js)
         let isBM = false, special = false;
 
         if (start) {
             cargo = any(getCommonCargo());
-            pay = Math.floor(pay * START_PAY);
+            pay = Math.floor(pay * START_PAY); why.push(['start', START_PAY - 1]);
         } else if (!site && LOAD_PIECES[type] && CITY_SPECIALS[dest] && Math.random() < OFFER_CITY) {
             cargo = CITY_SPECIALS[dest];
             special = true;
-            pay = Math.floor(pay * CITY_PAY);
+            pay = Math.floor(pay * CITY_PAY); why.push(['special', CITY_PAY - 1]);
         } else if (type === 'ship' || type === 'plane') {
             const cargoKey = type === 'ship' ? 'sea' : 'air';
             const cList = CARGO_TYPES[cargoKey];
@@ -671,45 +672,46 @@ function genOffers(force = false) {
                 const vList = CARGO_TYPES[chosenLic];
                 cargo = vList[Math.floor(Math.random() * vList.length)];
                 reqLic = chosenLic;
-                pay = Math.floor(pay * 1.15);
+                pay = Math.floor(pay * 1.15); why.push(['lic', 0.15]);
             }
         } else if (site) {
             cargo = QUARRY_CARGO[Math.floor(Math.random() * QUARRY_CARGO.length)];
             reqLic = 'sypky';
-            pay = Math.floor(pay * 1.15);
+            pay = Math.floor(pay * 1.15); why.push(['lic', 0.15]);
         } else {
             isBM = state.tech.includes('darkweb') && Math.random() < 0.1;
             if (isBM) {
                 cargo = BLACK_MARKET_CARGO[Math.floor(Math.random() * BLACK_MARKET_CARGO.length)];
-                pay = Math.floor(pay * 1.4); // +40% za černej trh
+                pay = Math.floor(pay * 1.4); why.push(['black', 0.4]); // +40% za černej trh
             } else {
                 cargo = Math.random() < OFFER_FREE[type] ? any(getCommonCargo()) : any(licensedCargoes);
                 reqLic = cargoToLicenseMap[cargo] || null;
-                if (reqLic) pay = Math.floor(pay * 1.15); // +15% za specializovanou licenci
+                if (reqLic) { pay = Math.floor(pay * 1.15); why.push(['lic', 0.15]); } // +15% za specializovanou licenci
             }
         }
         
         // Jirstan dumping
         if (state.jirstanPressure && state.jirstanPressure.eventType === 'dumping' && dest === state.jirstanPressure.targetCity) {
-            pay = Math.floor(pay * 0.75);
+            pay = Math.floor(pay * 0.75); why.push(['dump', -0.25]);
         }
         
         // Sezónní náklad: místo běžného zboží bez licence, platí o něco líp
         const seasonal = LOAD_PIECES[type] && !reqLic && !special && !isBM && Math.random() < SEASON_SHARE;
-        if (seasonal) { cargo = any(getSeason().goods); pay = Math.floor(pay * SEASON_PAY); }
+        if (seasonal) { cargo = any(getSeason().goods); pay = Math.floor(pay * SEASON_PAY); why.push(['season', SEASON_PAY - 1]); }
 
         let isVIP = false;
         if (!start && state.reputation >= 100 && Math.random() < 0.20) {
             isVIP = true;
-            pay = Math.floor(pay * 1.25); // +25% za VIP
+            pay = Math.floor(pay * 1.25); why.push(['vip', 0.25]); // +25% za VIP
             cargo = `⭐ VIP ${cargo}`;
         }
         
         const factionId = isBM ? null : getPartnerFor(cargo, reqLic);
-        if (factionId) pay = Math.floor(pay * partnerPay);
+        if (factionId) { pay = Math.floor(pay * partnerPay); why.push(['partner', partnerPay - 1]); }
+        if (!usa) pay = priceRide(pay, type, dist, cargo, dest, why); // dnešní nafta a cena zboží v cíli
         
         const series = !start && !site && !isBM && LOAD_PIECES[type] && Math.random() < OFFER_SERIES;
-        state.offers.push({ id: Date.now() + i, type, dest, pay, cargo, reqLic, isBlackMarket: isBM, isVIP, dist, factionId, ...(usa ? { region: 'usa' } : {}), ...(start ? { starter: true } : {}), ...(special ? { special: true } : {}), ...(seasonal ? { season: getSeason().id } : {}), ...(series ? { series: SERIES_RIDES } : {}) });
+        state.offers.push({ id: Date.now() + i, type, dest, pay, cargo, reqLic, isBlackMarket: isBM, isVIP, dist, factionId, why, ...(usa ? { region: 'usa' } : {}), ...(start ? { starter: true } : {}), ...(special ? { special: true } : {}), ...(seasonal ? { season: getSeason().id } : {}), ...(series ? { series: SERIES_RIDES } : {}) });
     }
 
     state.auctionFilter = 'all';
@@ -723,6 +725,7 @@ function genOffers(force = false) {
 
 function renderAuction() {
     const el = document.getElementById('auction-list'); if(!el) return;
+    renderFreightToday();
     let offers = state.offers.filter(o => state.auctionFilter === 'all' || o.type === state.auctionFilter || (state.auctionFilter==='blackmarket' && o.isBlackMarket) || (state.auctionFilter==='usa' && o.region==='usa') || (state.auctionFilter==='mine' && canTakeOffer(o)));
     const mine = new Set(offers.filter(canTakeOffer).map(o => o.id)), kinds = { van: 'Dodávka', solo: 'Sólo náklaďák', semi: 'Kamion s návěsem', ship: 'Loď', plane: 'Letadlo' };
     if (state.auctionFilter === 'all') offers = [...offers].sort((a, b) => !!b.starter - !!a.starter || mine.has(b.id) - mine.has(a.id)); // nahoře to, co můžeš vzít hned
@@ -771,7 +774,7 @@ function renderAuction() {
                         <span style="color:#e2e8f0; font-weight:600;">📦 ${o.cargo || 'Zboží'}</span>
                         <span style="color:var(--blue); font-family:'Rajdhani'; font-weight:700;">🛣️ ~${distKm} km</span>
                     </div>
-                    ${renderSiteTag(o)}
+                    ${renderSiteTag(o)}${renderWhy(o)}${o.region === 'usa' ? '' : getBackNote(o.type, o.dest)}
 
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto;">
                         <div>${badgeHtml}${o.factionId && FACTIONS_DB[o.factionId] ? ` <span class="lic-badge" style="background:${FACTIONS_DB[o.factionId].color};color:#000">🤝 ${FACTIONS_DB[o.factionId].n}</span>` : ''}</div>
@@ -786,23 +789,17 @@ function renderAuction() {
 }
 
 function takeJobModal(offerId) {
-    const o = state.offers.find(x => x.id === offerId);
+    const o = findOffer(offerId); // z burzy, od stálého zákazníka nebo ze smlouvy (freight.js)
     if (!o) return;
 
-    let availableVehicles = [];
-    if (o.type === 'ship') {
-        availableVehicles = state.ships;
-    } else if (o.type === 'plane') {
-        availableVehicles = state.planes;
-    } else {
-        availableVehicles = state.vehicles;
-    }
+    const availableVehicles = getOfferCars(o), block = getLoadBlock(o), sea = !!(CITIES[o.dest] || {}).isOverseas && o.region !== 'usa';
 
     let html = `<h2 style="color:var(--orange)">VYBER STROJ PRO ZAKÁZKU</h2>
-                <p style="font-size:14px;color:var(--text-muted)">Cíl: <b>${o.dest}</b> | Odměna: <b>${o.pay.toLocaleString()} Kč</b> | Náklad: <b>${o.cargo}</b><br>Lhůta: <b>${getJobLimitHours(o.dist, ['ship', 'plane'].includes(o.type) ? o.type : 'truck')} h</b> od výjezdu${['ship', 'plane'].includes(o.type) ? ' (pro nejpomalejší stroj)' : ''}. Pozdní doručení: −${pct(LATE_PAY_CUT)} odměny a −${REP_LATE} reputace.</p>
+                <p style="font-size:14px;color:var(--text-muted)">${o.from ? `Trasa: <b>${o.from} → ${o.dest}</b>` : `Cíl: <b>${o.dest}</b>`} | ${o.any ? '' : `Odměna: <b>${o.pay.toLocaleString()} Kč</b> | `}Náklad: <b>${o.item ? `${GOODS[o.item].n} ze skladu (${o.qty} ks)` : o.cargo}</b><br>${o.lead ? `Cestou do města ${o.lead.dest} auto odveze běžný náklad, takže se zaplatí celá trasa.<br>` : ''}${sea && o.any ? '' : `Lhůta: <b>${Math.floor(getJobLimitHours(o.dist, ['ship', 'plane'].includes(o.type) ? o.type : 'truck') * (o.slow || 1))} h</b> od výjezdu${['ship', 'plane'].includes(o.type) ? ' (pro nejpomalejší stroj)' : ''}. `} Pozdní doručení: −${pct(LATE_PAY_CUT)} odměny a −${REP_LATE} reputace.</p>${renderWhy(o)}${block ? `<p class="offer-block">${block}</p>` : ''}${o.any || !LOAD_PIECES[o.type] || o.region === 'usa' ? '' : getBackNote(o.type, o.dest)}${LOAD_PIECES[o.type || 'van'] && !sea && o.region !== 'usa' ? renderBackPick() : ''}
                 <div style="display:flex;flex-direction:column;gap:10px; max-height: 60vh; overflow-y: auto; padding-right: 10px;">`;
 
     let suitableVehicles = availableVehicles.filter(v => {
+        if (o.any) return true;
         if (o.type === 'van') return v.type === 'van';
         if (o.type === 'solo') return v.type === 'solo';
         if (o.type === 'semi') return v.type === 'semi';
@@ -812,10 +809,10 @@ function takeJobModal(offerId) {
     });
 
     if (suitableVehicles.length === 0) {
-        html += `<div style="color:var(--red); text-align: center; padding: 20px 0;">Pro tento typ zakázky (${o.type.toUpperCase()}) nevlastníš žádné vozidlo.</div>`;
+        html += `<div style="color:var(--red); text-align: center; padding: 20px 0;">${o.any ? 'Do tohohle města jede jen loď nebo letadlo a firma zatím žádné nemá.' : `Pro tento typ zakázky (${o.type.toUpperCase()}) nevlastníš žádné vozidlo.`}</div>`;
     } else {
         suitableVehicles.forEach(v => {
-            const eligibility = getEligibility(v, o);
+            const ride = getOfferFor(o, v), check = getEligibility(v, ride), eligibility = block && check.eligible ? { eligible: false, reason: block } : check;
             let dName = 'Automatická posádka';
             if (v.driverId) {
                 const driver = state.drivers.find(d => d.id === v.driverId);
@@ -823,13 +820,13 @@ function takeJobModal(offerId) {
             }
 
             if (eligibility.eligible) {
-                html += `<button class="btn btn-dark" style="text-align:left; justify-content:space-between" onclick="assignJobToVehicle(${v.id}, ${o.id}, '${v.type}')">
+                html += `<button class="btn btn-dark" style="text-align:left; justify-content:space-between" onclick="assignJobToVehicle(${v.id}, '${o.id}', '${v.type}')">
                             <span>
                                 <b>${v.model}</b> 
                                 <span style="font-size:11px;color:#888">(${dName})</span>
                                 ${v.trailer ? `<span style="font-size:11px; color:var(--gold)"> + ${v.trailer.n}</span>` : ''}
                             </span>
-                            <span style="color:var(--blue); text-align:right">≈ ${getExpectedPay(v, o).toLocaleString()} Kč<br>${v.job ? 'Fronta: ' + (v.queue?.length || 0) : 'Připraven'}</span>
+                            <span style="color:var(--blue); text-align:right">≈ ${(ride.item ? ride.pay : getExpectedPay(v, ride) + (ride.lead ? getExpectedPay(v, ride.lead) : 0)).toLocaleString()} Kč<br>${v.job ? 'Fronta: ' + (v.queue?.length || 0) : 'Připraven'}</span>
                          </button>`;
             } else {
                 html += `<div class="btn btn-dark" style="text-align:left; justify-content:space-between; opacity:0.5; cursor:not-allowed;">
@@ -850,8 +847,8 @@ function takeJobModal(offerId) {
 }
 
 function assignJobToVehicle(vid, offerId, type) {
-    const o = state.offers.find(x => x.id === offerId);
-    if (!o) { closeModal(); renderAuction(); return notify("BURZA", "Tuhle zakázku mezitím vzal někdo jiný.", "warning"); }
+    const found = findOffer(offerId);
+    if (!found) { closeModal(); renderAuction(); return notify("BURZA", "Tuhle zakázku mezitím vzal někdo jiný.", "warning"); }
 
     let v;
     if (type === 'ship') v = state.ships.find(x => x.id === vid);
@@ -860,16 +857,16 @@ function assignJobToVehicle(vid, offerId, type) {
 
     if (!v) return;
 
-    const eligibility = getEligibility(v, o);
+    const o = getOfferFor(found, v), eligibility = getEligibility(v, o), block = getLoadBlock(o);
+    if (block) return notify('SKLAD', block, 'warning');
     if (!eligibility.eligible) {
         notify("CHYBA PŘIŘAZENÍ", eligibility.reason, "danger");
         return;
     }
     
-    if(!v.job) v.job = o; else v.queue.push(o);
-    const now = v.job === o; addSeriesRides(v, o);
-    state.offers = state.offers.filter(x=>x.id!==offerId);
-    if (now && type !== 'ship' && type !== 'plane') notify('ZAKÁZKA', `${v.model} nakládá a jede do města ${o.dest}.${getRideButton(v)}`, 'success');
+    const { first, now, back } = loadRide(v, o);
+    state.offers = state.offers.filter(x => String(x.id) !== String(offerId));
+    if (now && type !== 'ship' && type !== 'plane') notify('ZAKÁZKA', `${v.model} nakládá a jede do města ${first.dest}.${back ? ` Zpátky přiveze: ${back.cargo} (+${back.pay.toLocaleString('cs-CZ')} Kč).` : ''}${getRideButton(v)}`, 'success');
     
     if (state.weather && state.weather !== 'sun') {
         const wObj = WEATHER_TYPES.find(x => x.id === state.weather);
@@ -877,7 +874,7 @@ function assignJobToVehicle(vid, offerId, type) {
         pushToTicker(`<b>[METEO]</b> Zhoršené podmínky na trase (${wObj?.n || state.weather}), doručení zakázky pro vůz ${ident} se prodlužuje.`, 'warning');
     }
 
-    closeModal(); renderAuction(); renderOverview(); renderDispatch(); doStartSteps(); saveGame();
+    closeModal(); renderAuction(); renderCustomers(); renderOverview(); renderDispatch(); doStartSteps(); saveGame();
 }
 
 // Stejná cesta víckrát za sebou: další jízdy čekají ve frontě vozu, u poslední je prémie

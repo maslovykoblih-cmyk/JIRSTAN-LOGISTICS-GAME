@@ -205,6 +205,7 @@ function daily() {
     }
 
     refreshDemand(); // města, která zrovna něco shánějí (trade.js)
+    customersDaily(); // ranní objednávky stálých zákazníků (customers.js)
 
     // B2B korporátní požadavky každé 3 dny
     state.warehouse.b2bContracts = (state.warehouse.b2bContracts || []).filter(c => c.expiresDay >= state.day);
@@ -217,7 +218,7 @@ function daily() {
         let id = `b2b_${Date.now()}_${Math.floor(Math.random()*10000)}`;
         state.warehouse.b2bContracts = state.warehouse.b2bContracts || [];
         state.warehouse.b2bContracts.push({ id, company: corpNames[Math.floor(Math.random() * corpNames.length)], itemType, qty, multiplier, expiresDay: state.day + 7 });
-        notify('KORPORÁTNÍ POPTÁVKA', `Nový B2B kontrakt: ${itemType.toUpperCase()} × ${qty}, odměna x${multiplier}.`, 'info');
+        notify('KORPORÁTNÍ POPTÁVKA', `${GOODS[itemType].n}: firma si přijede pro ${qty} ks a zaplatí o ${pct(multiplier - 1)} víc.`, 'info');
         SysLog('SKLAD', `🏢 Generován nový B2B kontrakt pro ${itemType} (${qty} ks).`);
     }
 
@@ -486,6 +487,7 @@ function daily() {
     if(document.getElementById('tab-dealer') && document.getElementById('tab-dealer').classList.contains('active')) renderDealer();
 
     const beforeCount = (state.contracts || []).length;
+    (state.contracts || []).filter(c => c.deadlineDay <= state.day && c.customerId).forEach(c => moveMood(c.customerId, MOOD_MOVE.late));
     state.contracts = (state.contracts || []).filter(c => c.deadlineDay > state.day);
     const expired = beforeCount - state.contracts.length;
     if (expired > 0) {

@@ -767,3 +767,37 @@ Načítají se hned za `js/models3d.js`. Napojení je v `fleet3d.js`, `traffic3d
 Počet kreslicích volání se skoro nezměnil. Postavit jeden model trvá průměrně 10 ms, na čtyřikrát zpomaleném procesoru 36 ms, a to jen poprvé. Data modelů při 40 autech zaberou 27 MB (dřív 6 MB). Když se základna nestíhá kreslit, hra sama vypne stíny a jemný obraz, v krajním případě přejde na plochou verzi. Ručně to jde v MENU → Nastavení → Vysoká kvalita 3D.
 
 Kdyby se to na telefonu sekalo, nejvíc pomůže kreslit na mapě a v zadní části dvora zjednodušené modely. Vzhled zblízka by zůstal stejný.
+
+## 32. Zakázky a stálí zákazníci ve `v66`
+
+**Co bylo špatně:** cena zakázek nereagovala na naftu ani na zboží, všechno začínalo v Zájezdu a smlouvu na mléko splnil jakýkoli náklad do stejného města.
+
+| Soubor | Co dělá |
+|---|---|
+| `js/customers.js`, `customers.css` | pět stálých zákazníků, jejich nálada a objednávky, záložka Zákazníci a smlouvy |
+| `js/freight.js` | cena podle nafty a zboží, její důvody, náklady zpátky, společné nakládání jízd |
+| `js/contracts.js` | smlouvy počítají správný náklad a samy nabízejí jízdy |
+
+**Stálí zákazníci.** Pekárna Kolářovi, Květinářství Astra, Stavebniny Bouda, Elektro Jiskra a Pivovar Zlatý sud. Nálada má čtyři stupně: Naštvaný (0,5× cena), Zkouší tě (1×), Spokojený (1,1×), Nadšený (1,2× a každý přidá něco svého). Zvedá ji jízda včas a čistým autem, snižuje jen pozdní nebo špinavá jízda. Sama nikdy neklesá, objednávka čeká bez omezení a o zákazníka nejde přijít: naštvaného srovná jediná jízda včas. Po doručení si objedná zase další den ráno. Spokojený zákazník nabídne i smlouvu.
+
+**Zboží ze skladu.** Pekárna, stavebniny, elektro a pivovar občas chtějí zboží přímo z našeho skladu za domluvenou cenu. Chybějící kusy jdou dokoupit jedním tlačítkem. Dispečer jezdí k zákazníkům a na smlouvy sám, zboží ze skladu ale nikdy neposílá, to rozhoduje hráč.
+
+**Cena a proč.** Rozdíl proti obvyklé naftě (35,50 Kč) doplatí zákazník přesně podle spotřeby auta. Když je v cíli dražší zboží, zaplatí se za jeho dovoz až o desetinu víc. U každé nabídky jsou důvody v procentech, nad burzou je dnešní nafta a sezónní zboží.
+
+**Cesta zpátky.** V městě čeká nejvýš jeden náklad denně pro každý druh auta (v 6 z 10 případů). Auto ho naloží samo, v okně pro výběr auta to jde vypnout. Platí se jako běžná jízda.
+
+**Smlouvy.** Smlouva s vypsaným nákladem počítá jen jízdy vyslané pro ni. Tlačítko Poslat auto vyšle auto naložit i do jiného města a cestou tam odveze běžný náklad. Odměna se počítá podle největšího auta firmy, dřív vždycky jako pro kamion, takže by ji dodávka měla zbytečně vysokou. Lhůta počítá i se vzdáleností a malé firmě se nabízejí bližší města, takže každou nabídnutou smlouvu stihne jedno auto. Už podepsané a nabídnuté smlouvy mají odměnu beze změny. Smlouva bez nákladu počítá každou jízdu do města jako dřív. Panel smluv se přestěhoval z burzy do nové záložky.
+
+**Mapa.** Karta města ukazuje i objednávku stálého zákazníka, karta auta, pro koho jede.
+
+**Vyvážení** (čistý výdělek za den, průměr tří her, stejný způsob hraní):
+
+| | Dřív | Teď |
+|---|---|---|
+| Začátek s jednou dodávkou, jen burza (10 dní) | 30 600 Kč | 32 900 Kč |
+| Začátek, burza i zákazníci a smlouvy (10 dní) | – | 41 200 Kč |
+| Tři auta, jen burza (20 dní) | 94 300 Kč | 92 700 Kč |
+| Tři auta, jezdí jen dispečer (20 dní) | 51 600 Kč | 55 900 Kč |
+| Tři auta, burza i zákazníci a smlouvy (14 dní) | – | 125 500 Kč |
+
+**Staré uložené hry** dostanou všech pět zákazníků v náladě Zkouší tě, nic jiného se nemění. Nové položky: `state.customers`, `state.takeBack` (vypínač cest zpátky), `state.backTaken`. Test dispečera v `obchod.cjs` teď běží bez objednávek, protože zákazníci mají přednost před burzou.

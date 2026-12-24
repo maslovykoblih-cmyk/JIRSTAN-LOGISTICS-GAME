@@ -137,7 +137,7 @@ function autoDispatch(absTime) {
     SysLog('DISPEČINK', `Dostupná vozidla pro dispečink: ${availableVehicles.length} / ${state.vehicles.length}.`);
     if (availableVehicles.length === 0) return;
 
-    let assignedCount = 0;
+    let assignedCount = dispatchOwnRides(availableVehicles); // nejdřív stálí zákazníci a smlouvy (customers.js)
     const sortedOffers = [...state.offers].sort((a, b) => (b.pay || 0) - (a.pay || 0));
     let offersToRemove = [];
 
@@ -160,19 +160,16 @@ function autoDispatch(absTime) {
         });
 
         if (vehicle) {
-            vehicle.queue = vehicle.queue || [];
-            if (!vehicle.job) {
-                vehicle.job = offer;
-                vehicle.progress = 0;
+            const back = loadRide(vehicle, offer).back;
+            if (vehicle.job === offer) {
                 notify("CHYTRÝ DISPEČINK", `${vehicle.model} automaticky vyslán do ${offer.dest}.`, "info");
                 SysLog('DISPEČINK', `🚀 ${vehicle.model} [${vehicle.type}] vyslán do ${offer.dest} (Odměna: ${(offer.pay||0).toLocaleString()} Kč).`);
             } else {
-                vehicle.queue.push(offer);
                 notify("CHYTRÝ DISPEČINK", `Zakázka do ${offer.dest} přidána do fronty vozu ${vehicle.model}.`, "info");
                 SysLog('DISPEČINK', `📑 Zakázka do ${offer.dest} přidána do fronty vozu ${vehicle.model}.`);
             }
             
-            addSeriesRides(vehicle, offer);
+            if (back) SysLog('DISPEČINK', `↩ ${vehicle.model} zpátky přiveze: ${back.cargo} z města ${back.from}.`);
             vehicle.newlyAssigned = true;
             offersToRemove.push(offer.id);
             assignedCount++;
@@ -368,7 +365,7 @@ function completeJob(v, type) {
         deliveredType = 'electronics';
     }
     
-    if (deliveredType && !v.job.unitPrice && state.cityPrices && state.cityPrices[v.job.dest]) { // domluvená dodávka cenu ve městě nesráží
+    if (deliveredType && !v.job.unitPrice && !v.job.back && state.cityPrices && state.cityPrices[v.job.dest]) { // domluvená dodávka cenu ve městě nesráží
         let oldP = state.cityPrices[v.job.dest][deliveredType];
         let pctDrop = v.job.isCustomCommodity ? Math.max(0.70, 1 - (v.job.qty * 0.006)) : 0.95;
         state.cityPrices[v.job.dest][deliveredType] = Math.max(10, Math.floor(oldP * pctDrop));
@@ -387,8 +384,8 @@ function completeJob(v, type) {
     }
 
     // Reputace roste za doručení včas a čistým vozem. Klesá jen za zpoždění nebo stížnost.
-    const dirtyPenalty = Math.max(0, Math.floor((50 - numOr(v.cleanliness, 100)) / 10) * 10);
-    if (isJobLate(v.job)) {
+    const dirtyPenalty = Math.max(0, Math.floor((50 - numOr(v.cleanliness, 100)) / 10) * 10), late = isJobLate(v.job);
+    if (late) {
         pay = Math.floor(pay * (1 - LATE_PAY_CUT));
         const lateLoss = complain(REP_LATE);
         state.stats.lateDeliveries = (state.stats.lateDeliveries || 0) + 1;
@@ -496,7 +493,8 @@ function completeJob(v, type) {
     }
     
     gainDispatcherXP(15);
-    if (v.base !== 'usa') progressContracts(v.loc); // smlouvy se plní zbožím z Evropy
+    if (v.base !== 'usa') progressContracts(v.loc, v.job); // smlouvy se plní zbožím z Evropy
+    if (v.job.customerId) customerDelivered(v, v.job, late, dirtyPenalty > 0);
     
     if (v.queue && v.queue.length > 0) {
         v.job = v.queue.shift();
@@ -618,7 +616,7 @@ function finishShipJob(v) {
     gainDispatcherXP(15);
     
     // Progress active contracts
-    progressContracts(v.loc);
+    progressContracts(v.loc, v.job);
     
     if (v.queue && v.queue.length > 0) {
         v.job = v.queue.shift();
@@ -717,7 +715,7 @@ function tick() {
                 addReputation(-Math.round(15 * fx.damage));
             }
             addMoney(-fine);
-            v.job = null; v.progress = 0;
+            v.job = null; v.progress = 0; if (getTripStart(v) === 'Zájezd') dropFarRides(v);
             if(v.queue && v.queue.length > 0) { v.job = v.queue.shift(); }
             updateUI(); return; 
         }
@@ -765,6 +763,7 @@ function tick() {
     if (mapUpdate && document.getElementById('tab-dispatch')?.classList.contains('active')) renderMap();
     if (state.minute % 5 === 0 && document.getElementById('tab-dispatch')?.classList.contains('active')) renderDispatch();
     if (document.getElementById('tab-hr')?.classList.contains('active')) renderPeople();
+    renderCustomers();
 }
 
 function pushToTicker(msg, type) {
