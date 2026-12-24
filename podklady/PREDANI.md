@@ -100,6 +100,19 @@ Schváleno uživatelem 24. 12. 2026. Klikací maketa `sklad.html` (vše vložen�
 - **Co v maketě není a musí zůstat dostupné:** štěrk z lomu (`renderQuarry`), rozvoz nákladu z lodě do vlastních čerpaček (`distributeCargo`), přesný počet kusů, celá tabulka cen ve městech, graf využití skladu a dočasně menší kapacita (`warehouse.penalty`).
 - Asi 100 tisíc trojúhelníků a kolem 50 vykreslení podle množství zboží. Na skutečném telefonu neměřeno.
 
+## Garáž ve 3D
+
+Čeká na schválení uživatelem. Maketa `garaz.html`, náhled `garaz.jpg`, hala `modely/garaz3d.js` (`createGaraz3d`).
+
+- **Kam patří:** záložka Vozy (`tab-fleet`). Hala nahradí velkou kartu z `vozy.js`, karty pod ní zůstanou dostupné. Na slabém telefonu nebo bez 3D zůstane dnešní obrazovka. Malá místnost `HOUSES.garage` v `houses3d.js` zůstává také.
+- **Stav předá hra přes** `slots(kapacita, seznam)`: na každém místě vůz, nebo `null`, když je na cestě. Vůz `{ id, v: { type, model, color, trailer }, sign, dirt 0–1, broken, driver: { id, look } }`. Odjezd, návrat a změnu barvy nebo návěsu zahraje hala sama, délku mění podle kapacity.
+- Jen evropská flotila (`getHomeFleetCount`, `state.garageCapacity`). Místo vozu držet stálé podle `id`, ať se auta po prodeji nepřestavují. Když jich je víc než míst, ukázat další v seznamu.
+- **Akce už hra umí:** `assignDriver`, mytí (`getWashPrice`), `sellCar` a `getSellBlockReason`, `buyGarageSlot` a `getGarageSlotCost`, připojení návěsu z `fleet.js`, `goWithCar`, `getFavCar`. Ceny a pravidla se nemění. Porouchané auto na trase má dál i odtah.
+- Maketa při přiřazení uvolní řidiče i návěs z jiného auta. Řidiče a návěs vozu, který je na cestě, vybrat nejde.
+- **Nové:** přelakování mění `v.color` a na nic jiného nemá vliv. Návrh cen: dodávka 15 000, nákladní auto 25 000, tahač 40 000 Kč. Klepnutí na barvu ji jen vyzkouší, platí se až tlačítkem. Zlatá zůstává odměnou za kariéru, v nabídce není.
+- Postavičky řidičů sedí k portrétům. Pro šest tváří z `portrety/` je vzhled v poli `R` na začátku skriptu makety.
+- Zakázka v maketě auto jen pošle ven a po chvíli vrátí. Ve hře tlačítko otevře zakázky.
+
 ## Minihra: směna na ještěrce
 
 Schváleno uživatelem 24. 12. 2026. Hratelná ukázka `jesterka.html`, náhled `jesterka.jpg`. **Zadání uživatele:** minihra ve skladu, kde hráč řídí ještěrku, nakládá a vykládá.
