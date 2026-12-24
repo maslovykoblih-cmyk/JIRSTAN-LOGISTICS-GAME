@@ -91,6 +91,6 @@ Hotový modul pro všech deset návěsů z `TRAILERS_DB`. Vzhled čeká na schv�
    `const ts = c.tail && getTrailerSign(c.v.trailer); if (ts) c.tail.add(X.sideSign(ts.text, ts.w, ts.h, ts.x, ts.y, ts.z - c.rig.ref));`
 3. `salon3d.js`, funkce `build`: pevný `sideSigns(...)` u návěsu nahradit za
    `const ts = getTrailerSign(v.trailer); if (ts) sideSigns(g, ts.text, ts.w, ts.h, ts.x, ts.y, ts.z);`
-4. Přidat nový soubor do seznamu pro offline režim (`sw.js`) stejně jako ostatní skripty.
+4. Spustit `tools/pwa/sestav.cjs`, ať se nový soubor dostane do seznamu pro hraní bez internetu (`sw.js`).
 
 Délka se vejde do `getBaseRig` (z od -8,1 do 4,13), jízdy se nemění. Jeden návěs má 2 400 až 6 500 trojúhelníků. Vyzkoušeno v kopii hry nad d4aafcb: opravy 40/40, brana 30/30, vez3d 48/48, salon 55/55; propojeni 68/68 a ucinky 108/108 před poslední úpravou znaku na boku a před bodem 3. Sada pwa neběžela, na skutečném telefonu nezkoušeno. Autosalon staví vždy jen plachtu.
