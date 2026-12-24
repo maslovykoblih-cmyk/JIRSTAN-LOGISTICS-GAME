@@ -85,6 +85,20 @@ Schváleno uživatelem 24. 12. 2026. Maketa `trh-rivalove.html`, náhledy `trh-r
 - Jména psát normálně (Vanguard Transport), ne velkými písmeny.
 - `propojeni.cjs` hledá dnešní texty a tlačítka v této záložce, bude potřeba ho upravit.
 
+## Dílna a myčka
+
+Maketa `dilna-mycka.html`, náhledy `dilna-mycka-pc.jpg` a `dilna-mycka-mobil.jpg`. Stavy: `#auta`, `#auto-1` až `#auto-6`, `#tuning`, `#zarizeni`. Záložky `workshop` a `carwash` se spojí do jedné, pravidla a ceny zůstávají. Fotky v pozadí `staff_mechanic.jpg` a `mycka jirstan.jpg` už ve hře jsou.
+
+- **Dvě podzáložky:** Auta a Vybavení. Oba staré odkazy (`switchTab('workshop')`, `switchTab('carwash')`, patra budovy, mapa) musí dál fungovat: první otevře Auta, druhý také Auta.
+- **Seznam** řadí nejhorší nahoru: porucha (`isBroken`), pak stav, opotřebení a špína pod 50 %. Klíč = opravit, kapka = umýt, fajfka = v pořádku. Patří sem i lodě a letadla (oprava) a autobusy (mytí), v maketě jsou jen auta. Co stroj neumí, to se u něj neukáže: letadlo se nemyje, autobus se tu neopravuje, tuning mají jen auta.
+- **Dát všechna do pořádku** = `repairAll()` a umytí všeho pod 70 % čistoty. Hromadné mytí ve hře není, je potřeba dopsat (stačí smyčka přes `manualWashVehicle` s jedinou hláškou). Cena musí být součet `getRepairPrice` a `getWashPrice()`.
+- **Detail:** stav `cond`, opotřebení `wear` (nad 80 % hrozí porucha), čistota `cleanliness` (pod 50 % spotřeba +15 % a klesá nálada řidiče). Zvýrazněné tlačítko je to, co auto potřebuje víc, u auta v pořádku není zvýrazněné žádné.
+- **Špína na fotce** je jen CSS vrstva s průhledností podle čistoty. Po umytí přejede kartáč a špína zmizí, při omezeném pohybu bez animace. Ve hře ji jde použít i nad 3D modelem.
+- **Vylepšení** (`UPGRADES_DB`, `upgradeVehicle`) jsou ve čtyřech skupinách podle `fx`: rychlost, spotřeba, únava, výdrž. Součet skupiny dává `getVehicleFx(v)`. Druhý čip nahrazuje první, proto se první po jeho koupi neukazuje. Názvy psát normálně, ne zkratkou velkými písmeny.
+- **Vybavení:** úroveň myčky, recyklace vody, veřejný provoz, myčkový tým, vosk (`CARWASH_COST`) a hlavní mechanik (`hireStaff('mechanic')`, prvních 7 dní za 75 000 Kč, potom 45 000 Kč za 30 dní). Po koupi recyklace nemá další úroveň myčky smysl, tlačítko se skryje.
+- Medailonek mechanika Bohumila K. v maketě není. Nemazat, přesunout do Vybavení k řádku Hlavní mechanik.
+- Testy, které se dílny nebo myčky dotýkají: `ucinky`, `vyvazeni`, `patra`, `mapa3d`, `vez3d`, `zivot`.
+
 ## Nový styl hry a šest hlavních bodů
 
 Maketa `styl-hry.html` (obrazovky přes `#domu`, `#kariera`, `#ridici`, `#zakaznici`, `#dnes`, `#rust`). Schváleno uživatelem 24. 12. 2026 jako styl celé hry.
