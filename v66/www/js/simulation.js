@@ -199,6 +199,7 @@ function daily() {
     refreshDemand(); // města, která zrovna něco shánějí (trade.js)
     customersDaily(); // ranní objednávky stálých zákazníků (customers.js)
     auctionDaily(); // nový tahač do dražby (auction.js)
+    prepareDaily(); prepareAsk(); // denní zakázka a žádost řidiče (today.js, requests.js)
 
     // B2B korporátní požadavky každé 3 dny
     state.warehouse.b2bContracts = (state.warehouse.b2bContracts || []).filter(c => c.expiresDay >= state.day);

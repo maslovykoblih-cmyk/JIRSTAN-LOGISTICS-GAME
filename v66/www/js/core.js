@@ -318,7 +318,7 @@ const CAR_COLORS = [
     { id: 'green', n: 'Zelená', c: '#2f9e4a' }, { id: 'blue', n: 'Modrá', c: '#1f66d0' }, { id: 'purple', n: 'Fialová', c: '#7446d8' }
 ];
 const GOLD_COLOR = { id: 'gold', n: 'Zlatá', c: '#e2ab2b' }; // odměna za dokončenou kariéru (career.js), koupit nejde
-function getCarColor(id) { return id === 'gold' ? GOLD_COLOR : CAR_COLORS.find(x => x.id === id) || null; }
+function getCarColor(id) { return id === 'gold' ? GOLD_COLOR : CAR_COLORS.find(x => x.id === id) || SEASON_PAINTS[id] || null; } // SEASON_PAINTS = nátěry za denní zakázky (today.js)
 // Kolečko s barvou a jejím jménem pro obrazovku Vozy. Tovární barva je vidět na fotce, proto se nevypisuje.
 function getCarColorTag(v, name = true) { const x = getCarColor(v.color); return x ? `<span class="lak"${name ? '' : ` title="${x.n}"`}><i style="--c:${x.c}"></i>${name ? x.n : ''}</span>` : ''; }
 

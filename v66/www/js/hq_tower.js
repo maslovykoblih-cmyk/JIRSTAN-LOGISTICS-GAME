@@ -58,7 +58,7 @@ function showHqModal(id) {
                 : `<button class="btn btn-green" ${state.money >= cost ? '' : 'disabled'} onclick="upgradeHQ('${id}'); showHqModal('${id}')">${stands ? '⬆️ VYLEPŠIT' : '🏗️ POSTAVIT'} (${kc(cost)})</button>`}
             ${tab ? `<button class="btn btn-blue" onclick="closeModal(); openTab('${tab[0]}')">${tab[1]}</button>` : ''}
         </div>
-        <button class="btn btn-dark" onclick="closeModal()">ZAVŘÍT</button>`;
+        <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>`;
     document.getElementById('modal-overlay').style.display = 'flex';
 }
 
@@ -118,12 +118,12 @@ function renderTower() {
     <!-- Vitals Status Bar -->
     <div class="vault-hud-bar" style="margin-bottom:20px">
         <div>
-            <span style="color:var(--cyan); font-size:11px; text-transform:uppercase; letter-spacing:2px; font-weight:700">🏢 JIRSTAN TOWER & HQ</span>
+            <span style="color:var(--cyan); font-size:11px; text-transform:uppercase; letter-spacing:2px; font-weight:700">🏢 Jirstan Tower</span>
             <div style="font-size:22px; font-weight:900; color:white; font-family:'Orbitron'">${(state.tower.floors.length + 4) * 12} m <span style="font-size:12px; color:var(--text-muted); font-weight:normal">(${state.tower.floors.length + 4} pater celkem)</span></div>
         </div>
         <div class="vault-meter-box">
             <div class="vault-meter-label">
-                <span style="color:var(--cyan)">⚡ ENERGIE SYSTÉMŮ</span>
+                <span style="color:var(--cyan)">⚡ Energie systémů</span>
                 <span style="color:white">${Math.floor(state.tower.energy)}%</span>
             </div>
             <div class="vault-meter-track">
@@ -132,7 +132,7 @@ function renderTower() {
         </div>
         <div class="vault-meter-box">
             <div class="vault-meter-label">
-                <span style="color:var(--gold)">😊 MORÁLKA TÝMU</span>
+                <span style="color:var(--gold)">😊 Morálka týmu</span>
                 <span style="color:white">${Math.floor(state.tower.happiness)}%</span>
             </div>
             <div class="vault-meter-track">
@@ -140,8 +140,8 @@ function renderTower() {
             </div>
         </div>
         <div style="display:flex; gap:8px;">
-            <button class="btn btn-sm btn-orange" style="margin:0; font-family:'Rajdhani'; font-weight:700; letter-spacing:1px" onclick="interactTowerStat('coffee', 10000); renderTower();">☕ KÁVA (10k)</button>
-            <button class="btn btn-sm btn-blue" style="margin:0; font-family:'Rajdhani'; font-weight:700; letter-spacing:1px" onclick="interactTowerStat('relax', 15000); renderTower();">🏖️ RELAX (15k)</button>
+            <button class="btn btn-sm btn-orange" style="margin:0; font-family:'Rajdhani'; font-weight:700; letter-spacing:1px" onclick="interactTowerStat('coffee', 10000); renderTower();">Káva (10 tisíc)</button>
+            <button class="btn btn-sm btn-blue" style="margin:0; font-family:'Rajdhani'; font-weight:700; letter-spacing:1px" onclick="interactTowerStat('relax', 15000); renderTower();">Relax (15 tisíc)</button>
         </div>
     </div>
 
@@ -158,7 +158,7 @@ function renderTower() {
                 </span>
             </div>
             <div class="tower-card-body">
-                <h3 class="tower-card-title" style="color:#00ff88;">SERVISNÍ DÍLNA & DEPO FLOTILY</h3>
+                <h3 class="tower-card-title" style="color:#00ff88;">Servisní dílna a depo flotily</h3>
                 <p class="tower-card-desc">Správa parkovacích stání, heverů, servisních boxů a zásobníků nafty.</p>
                 <div class="tower-card-stats">
                     <div style="display:flex; justify-content:space-between">
@@ -186,7 +186,7 @@ function renderTower() {
                 </span>
             </div>
             <div class="tower-card-body">
-                <h3 class="tower-card-title" style="color:#ffc300;">HLAVNÍ KANCELÁŘ VEDENÍ</h3>
+                <h3 class="tower-card-title" style="color:#ffc300;">Hlavní kancelář vedení</h3>
                 <p class="tower-card-desc">Centrála vedení společnosti JIRSTAN: CEO Radim, COO Vojtěch a CFO Simona.</p>
                 <div class="tower-card-stats">
                     <div style="display:flex; justify-content:space-between">
@@ -242,7 +242,7 @@ function renderTower() {
                 </span>
             </div>
             <div class="tower-card-body">
-                <h3 class="tower-card-title" style="color:#e056fd;">KRYPTO-SERVEROVNA & HLAVNÍ TREZOR</h3>
+                <h3 class="tower-card-title" style="color:#e056fd;">Krypto serverovna a hlavní trezor</h3>
                 <p class="tower-card-desc">Podzemní těžební rigy, zabezpečený depozitář a burzovní terminál impéria.</p>
                 <div class="tower-card-stats">
                     <div style="display:flex; justify-content:space-between">
@@ -1328,7 +1328,7 @@ function showTowerFloorModal(floorId) {
     let actionBtn = '';
     if (isUnlocked) {
         if (isTowerFloorUsedToday(floor.id)) {
-            actionBtn = `<button class="btn btn-dark" disabled>✅ DNES VYUŽITO, ZNOVU ZÍTRA</button>`;
+            actionBtn = `<button class="btn btn-dark" disabled>✅ Dnes využito, znovu zítra</button>`;
         } else if (state.tower.energy >= 10) {
             const y = base => getTowerYield(floor.id, base);
             switch(floor.id) {
@@ -1339,7 +1339,7 @@ function showTowerFloorModal(floorId) {
                 case 6: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🍸 VIP RECEPCE (+${10 * lvl} % spokojenost týmu a morálka řidičů | 10 E)</button>`; break;
                 case 7: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🔬 R&D VÝZKUM (+${y(100)} bodů výzkumu | 10 E)</button>`; break;
                 case 8: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🚁 PREZIDENTSKÝ LET (+${y(TOWER_DAILY[8]).toLocaleString()} Kč VIP zisk | 10 E)</button>`; break;
-                default: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">⚡ AKTIVOVAT FUNKCI PATRA (10 E)</button>`; break;
+                default: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">⚡ Aktivovat funkci patra (10 E)</button>`; break;
             }
         } else {
             actionBtn = `<span style="color:var(--red); font-weight:bold; font-size:12px;">Zaměstnanci jsou vyčerpaní! Kup jim kávu nebo relax v záhlaví věže.</span>`;
@@ -1359,7 +1359,7 @@ function showTowerFloorModal(floorId) {
         <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px">
             ${isUnlocked ? `
                 ${actionBtn}
-                ${lvl < 5 ? `<button class="btn btn-orange" onclick="upgradeTowerFloor(${floor.id}, ${upgradeCost}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">⭐ VYLEPŠIT ÚROVEŇ PATRA (${upgradeCost.toLocaleString()} Kč)</button>` : '<span style="color:var(--gold); font-weight:bold; font-size:12px; text-align:center;">PATRO JE NA MAXIMÁLNÍ ÚROVNI (5)</span>'}
+                ${lvl < 5 ? `<button class="btn btn-orange" onclick="upgradeTowerFloor(${floor.id}, ${upgradeCost}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">⭐ VYLEPŠIT ÚROVEŇ PATRA (${upgradeCost.toLocaleString()} Kč)</button>` : '<span style="color:var(--gold); font-weight:bold; font-size:12px; text-align:center;">Patro je na nejvyšší úrovni (5)</span>'}
             ` : isBuilding ? `
                 <div style="background:rgba(255, 157, 0, 0.1); border:1px dashed #ff9d00; padding:15px; border-radius:6px; text-align:center;">
                     <span style="color:var(--gold); font-weight:bold;">🏗️ PROBÍHÁ VÝSTAVBA (${Math.floor(state.tower.underConstruction.progress)}%)</span>
@@ -1371,7 +1371,7 @@ function showTowerFloorModal(floorId) {
                 </button>
             `}
         </div>
-        <button class="btn btn-dark" onclick="closeModal()">ZAVŘÍT</button>
+        <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>
     `;
     
     document.getElementById('modal-content').innerHTML = html;
@@ -1482,7 +1482,7 @@ function interactTowerStat(type, cost) {
 
 function showOfficeModal() {
     let h = `
-        <h2 style="color:var(--green); margin-top:0; font-family:'Orbitron'">🏢 HLAVNÍ KANCELÁŘ VEDENÍ (1. PATRO)</h2>
+        <h2 style="color:var(--green); margin-top:0; font-family:'Orbitron'">🏢 Hlavní kancelář vedení (1. patro)</h2>
         <p style="color:var(--text-muted)">Centrála vedení společnosti JIRSTAN LOGISTICS.</p>
         <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border:1px solid var(--border-light); margin-bottom:20px; font-size:13px; line-height:1.6">
             <div>👑 <b>Jirstan (Majitel)</b> (CEO & Zakladatel) — Hlavní vizionář a stratég</div>
@@ -1494,7 +1494,7 @@ function showOfficeModal() {
             <button class="btn btn-green" onclick="showHqModal('office')">📋 Vylepšit kancelář</button>
             <button class="btn btn-pink" onclick="buyChocolate(); renderTower();">🍫 Čokoláda pro Simonu (5 000 Kč / +${CHOCOLATE_MOOD} % spokojenost týmu)</button>
         </div>
-        <button class="btn btn-dark" onclick="closeModal()">ZAVŘÍT</button>
+        <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>
     `;
     document.getElementById('modal-content').innerHTML = h;
     document.getElementById('modal-overlay').style.display = 'flex';
@@ -1510,7 +1510,7 @@ function showGarageModal() {
     const garageLvl = state.hq.garage || 0;
 
     let h = `
-        <h2 style="color:var(--orange); margin-top:0; font-family:'Orbitron'">🚛 SERVISNÍ DÍLNA & DEPO FLOTILY (PŘÍZEMÍ)</h2>
+        <h2 style="color:var(--orange); margin-top:0; font-family:'Orbitron'">🚛 Servisní dílna a depo flotily (přízemí)</h2>
         <p style="color:var(--text-muted)">Správa servisních stání, heverů a kapacity firemní nádrže nafty.</p>
         <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border:1px solid var(--border-light); margin-bottom:20px; font-size:13px; line-height:1.6">
             <div>Aktuální kapacita garáže: <b style="color:white">${getHomeFleetCount()} / ${state.garageCapacity || 5} vozidel</b></div>
@@ -1523,7 +1523,7 @@ function showGarageModal() {
             <button class="btn btn-orange" onclick="upgradeHQ('fuel_depot', ${fuelCost}); updateFuelUI(); setTimeout(showGarageModal, 100);" ${fuelLvl >= 5 ? 'disabled' : ''}>⛽ Vylepšit nádrž (${fuelCost.toLocaleString()} Kč)</button>
             <button class="btn btn-blue" onclick="closeModal(); switchTab('workshop');">🔧 Přejít do Dílny</button>
         </div>
-        <button class="btn btn-dark" onclick="closeModal()">ZAVŘÍT</button>
+        <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>
     `;
     document.getElementById('modal-content').innerHTML = h;
     document.getElementById('modal-overlay').style.display = 'flex';
@@ -1531,7 +1531,7 @@ function showGarageModal() {
 
 function showCryptoModal() {
     let h = `
-        <h2 style="color:var(--purple); margin-top:0; font-family:'Orbitron'">🪙 KRYPTO-SERVEROVNA & HLAVNÍ TREZOR (SUTERÉN -1)</h2>
+        <h2 style="color:var(--purple); margin-top:0; font-family:'Orbitron'">🪙 Krypto serverovna a hlavní trezor (suterén -1)</h2>
         <p style="color:var(--text-muted)">Podzemní serverová farma a bezpečný trezor.</p>
         <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border:1px solid var(--border-light); margin-bottom:20px; font-size:13px; line-height:1.6">
             <div>JirstanCoin: <b style="color:var(--gold)">${(state.market.crypto?.price || 50).toLocaleString(undefined, {maximumFractionDigits: 2})} Kč</b> | vlastníš <b style="color:var(--cyan)">${(state.investments.crypto || 0).toLocaleString(undefined, {maximumFractionDigits: 2})} JC</b></div>
@@ -1543,7 +1543,7 @@ function showCryptoModal() {
             <button class="btn btn-purple" onclick="closeModal(); switchTab('bank');">🏦 Prodat mince na burze</button>
             <button class="btn btn-orange" onclick="closeModal(); switchTab('machines');">🖥️ Koupit další server</button>
         </div>
-        <button class="btn btn-dark" onclick="closeModal()">ZAVŘÍT</button>
+        <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>
     `;
     document.getElementById('modal-content').innerHTML = h;
     document.getElementById('modal-overlay').style.display = 'flex';

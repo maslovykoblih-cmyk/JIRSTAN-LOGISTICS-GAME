@@ -15,7 +15,7 @@ function renderWorkshop() {
 
         let icon = type==='ship'?'🚢':type==='plane'?'✈️':'🚛';
         
-        return `<div class="card"><div class="card-body"><div style="display:flex;justify-content:space-between"><h3>${icon} ${v.model}</h3><b style="color:${v.cond<50?'var(--red)':'var(--green)'}">Stav: ${Math.floor(v.cond)}%</b></div>${v.cond<100 ? `<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center"><span>Oprava: <b>${cost.toLocaleString()} Kč</b></span><button class="btn btn-sm btn-green" onclick="repairVehicle(${v.id}, '${type}', ${cost})">OPRAVIT</button></div>` : '<div style="margin-top:10px;color:var(--text-muted);font-size:12px">V perfektním stavu</div>'} ${type==='truck' ? renderTruckStats(v, fx) + renderUpgrades(v) : ''}</div></div>`;
+        return `<div class="card"><div class="card-body"><div style="display:flex;justify-content:space-between"><h3>${icon} ${v.model}</h3><b style="color:${v.cond<50?'var(--red)':'var(--green)'}">Stav: ${Math.floor(v.cond)}%</b></div>${v.cond<100 ? `<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center"><span>Oprava: <b>${cost.toLocaleString()} Kč</b></span><button class="btn btn-sm btn-green" onclick="repairVehicle(${v.id}, '${type}', ${cost})">Opravit</button></div>` : '<div style="margin-top:10px;color:var(--text-muted);font-size:12px">V perfektním stavu</div>'} ${type==='truck' ? renderTruckStats(v, fx) + renderUpgrades(v) : ''}</div></div>`;
     };
     state.vehicles.forEach(v => html += renderItem(v, 'truck'));
     state.ships.forEach(v => html += renderItem(v, 'ship'));
@@ -34,7 +34,7 @@ function renderTruckStats(v, fx) {
 
 function renderUpgrades(v) {
     if(!v.upgrades) v.upgrades = [];
-    return `<div style="margin-top:15px;padding-top:10px;border-top:1px solid var(--border-light)"><div style="font-size:11px;color:#888;margin-bottom:5px">TUNING:</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px">` + UPGRADES_DB.map(u => {
+    return `<div style="margin-top:15px;padding-top:10px;border-top:1px solid var(--border-light)"><div style="font-size:11px;color:#888;margin-bottom:5px">Tuning</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px">` + UPGRADES_DB.map(u => {
         const has = v.upgrades.includes(u.id);
         const missing = !has && u.requires && !v.upgrades.includes(u.requires) ? UPGRADES_DB.find(x => x.id === u.requires).n : '';
         const price = has ? '✅ Koupeno' : (missing ? `🔒 Nejdřív ${missing}` : getBuyPrice(u.cost).toLocaleString() + ' Kč');
@@ -87,7 +87,7 @@ function upgradeVehicle(vid, upId) {
 function renderDealer() {
     const el = document.getElementById('dealer-grid'); const elU = document.getElementById('used-dealer-grid');
     if(!el || !elU) return;
-    el.innerHTML = CAR_DB.map((c,i) => `<div class="card"><img src="${c.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${c.model}</h3><div style="font-size:12px;margin-bottom:10px">Typ: ${c.cat.toUpperCase()} | Rychlostní index: ${c.spd} | Nosnost ×${c.load.toLocaleString('cs-CZ')}</div><b style="color:var(--orange)">${getBuyPrice(c.price).toLocaleString()} Kč</b><button class="btn btn-blue" onclick="buyCar(${i})">KOUPIT NOVÉ</button><button class="btn btn-dark" onclick="chooseSalonCar('new:${i}', true)">PROHLÉDNOUT</button></div></div>`).join('');
+    el.innerHTML = CAR_DB.map((c,i) => `<div class="card"><img src="${c.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${c.model}</h3><div style="font-size:12px;margin-bottom:10px">Typ: ${c.cat.toUpperCase()} | Rychlostní index: ${c.spd} | Nosnost ×${c.load.toLocaleString('cs-CZ')}</div><b style="color:var(--orange)">${getBuyPrice(c.price).toLocaleString()} Kč</b><button class="btn btn-blue" onclick="buyCar(${i})">Koupit nové</button><button class="btn btn-dark" onclick="chooseSalonCar('new:${i}', true)">Prohlédnout</button></div></div>`).join('');
     elU.innerHTML = state.usedCars.map(c => {
         if (c.estimatedCond === undefined) c.estimatedCond = c.cond;
         if (c.deviation === undefined) c.deviation = 15;
@@ -96,7 +96,7 @@ function renderDealer() {
         
         let conditionText = estProgress > 70 ? 'Excelentní' : (estProgress > 45 ? 'Průměrný' : 'Skryté vady');
         
-        let badgeHtml = c.superDiscount ? `<span class="badge-discount" style="background:var(--red); animation:blink 1.5s infinite">🔥 VÝPRODEJ</span>` : '';
+        let badgeHtml = c.superDiscount ? `<span class="badge-discount" style="background:var(--red); animation:blink 1.5s infinite">Výprodej</span>` : '';
         
         return `
         <div class="card" style="margin-bottom:10px; border-left:4px solid var(--purple); position:relative;">

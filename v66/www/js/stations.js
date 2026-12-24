@@ -118,7 +118,7 @@ function openStationModal() {
     const gn = state.gasNetwork;
     if (gn.level >= STATION_MAX) return notify("STANICE", "Víc stanic už postavit nejde.", "info");
     const cost = getGasLevelCost(gn.level), margin = getStationMargin();
-    showModal(`<h2 style="color:var(--orange); margin-top:0">⛽ KDE POSTAVÍŠ STANICI?</h2>
+    showModal(`<h2 style="color:var(--orange); margin-top:0">Kde postavíš stanici?</h2>
         <p style="font-size:13px; color:var(--text-muted)">Stavba stojí ${kc(cost)}, první cisterna až ${kc(STATION_TANK * getWholesalePrice())}. Tvoje auta tu natankují pokaždé, když do města něco přivezou.</p>
         <div style="display:flex; flex-direction:column; gap:8px; max-height:55vh; overflow-y:auto">${getFreeStationCities().map(c => {
             const own = getHeadingCount(c);
@@ -126,14 +126,14 @@ function openStationModal() {
                 <span><b>${c}</b>${own ? `<br><span style="font-size:11px; color:var(--text-muted)">teď sem míří tvoje zakázky: ${own}</span>` : ''}</span>
                 <span style="color:var(--green); text-align:right">≈ +${kc(getStationDemand(c) * margin)}/den</span></button>`;
         }).join('')}</div>
-        <button class="btn btn-dark" style="margin-top:15px" onclick="closeModal()">ZAVŘÍT</button>`);
+        <button class="btn btn-dark" style="margin-top:15px" onclick="closeModal()">Zavřít</button>`);
 }
 
 function renderStations() {
     const list = getStations(), gn = state.gasNetwork;
     if (!list.length) return '';
     const cz = (n, d = 0) => n.toLocaleString('cs-CZ', { maximumFractionDigits: d }), auto = gn.autoSupply !== false, refill = getRefillCost();
-    return `<h3 style="margin-top:30px; color:var(--orange)">TVOJE STANICE</h3>
+    return `<h3 style="margin-top:30px; color:var(--orange)">Tvoje stanice</h3>
         <p style="font-size:13px; color:var(--text-muted); line-height:1.6">Cizím prodáváš za <b>${cz(getPumpPrice(), 2)} Kč/l</b>, ve velkoobchodě kupuješ za <b>${cz(getWholesalePrice(), 2)} Kč/l</b> a za tolik tankují i tvoje auta. Posledních ${pct(STATION_RESERVE)} nádrže zůstává jen pro ně.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px">
             <button class="btn btn-sm btn-blue" onclick="refillStations()" ${refill > 0 ? '' : 'disabled'}>🚛 DOPLNIT VŠECHNY (${kc(refill)})</button>

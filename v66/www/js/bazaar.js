@@ -171,13 +171,13 @@ function repairBazaarCar(idx) {
     let premiumCost = Math.floor(baseCost * 1.5);
     
     let html = `
-        <h2 style="color:var(--purple); margin-top:0; font-family:'Orbitron'">🛠️ VOLBA NÁHRADNÍCH DÍLŮ</h2>
+        <h2 style="color:var(--purple); margin-top:0; font-family:'Orbitron'">🛠️ Volba náhradních dílů</h2>
         <p style="color:var(--text-muted)">Vyber kvalitu náhradních dílů pro opravu vozu <b>${car.model}</b> (stávající stav: ${car.condition}%).</p>
         
         <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
             <div style="background:rgba(255, 42, 85, 0.05); border:1px solid rgba(255, 42, 85, 0.2); padding:12px; border-radius:6px; cursor:pointer;" onclick="executeBazaarRepair(${idx}, 'cheap', ${cheapCost})">
                 <div style="display:flex; justify-content:space-between; font-weight:bold; color:var(--red);">
-                    <span>🔴 LEVNÉ DÍLY (DRUHOVÝROBA)</span>
+                    <span>🔴 Levné díly (druhovýroba)</span>
                     <span>${cheapCost.toLocaleString()} Kč</span>
                 </div>
                 <div style="font-size:11px; color:#aaa; margin-top:4px;">${fxSentence(PART_FX.cheap)}, snižuje morálku řidiče. <b>Riziko poruchy 25 % při prodeji (PR katastrofa)!</b></div>
@@ -193,14 +193,14 @@ function repairBazaarCar(idx) {
             
             <div style="background:rgba(0, 255, 102, 0.05); border:1px solid rgba(0, 255, 102, 0.2); padding:12px; border-radius:6px; cursor:pointer;" onclick="executeBazaarRepair(${idx}, 'premium', ${premiumCost})">
                 <div style="display:flex; justify-content:space-between; font-weight:bold; color:var(--green);">
-                    <span>🟢 PRÉMIOVÉ DÍLY</span>
+                    <span>🟢 Prémiové díly</span>
                     <span>${premiumCost.toLocaleString()} Kč</span>
                 </div>
                 <div style="font-size:11px; color:#aaa; margin-top:4px;">${fxSentence(PART_FX.premium)}, zvyšuje morálku řidiče. <b>+5 reputace při prodeji (Spokojený zákazník)!</b></div>
             </div>
         </div>
         
-        <button class="btn btn-dark" style="width:100%" onclick="closeModal()">ZRUŠIT</button>
+        <button class="btn btn-dark" style="width:100%" onclick="closeModal()">Zrušit</button>
     `;
     showModal(html);
 }

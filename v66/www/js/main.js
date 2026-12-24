@@ -70,7 +70,7 @@ function switchTab(tabId, btn) {
     else if (tabId === 'tower') { renderTower(); }
     else if (tabId === 'gate') { renderGate(); }
     if (tabId === 'dispatch') getStart().map = true;
-    if (tabId === 'career') renderCareer();
+    refreshWorld(); if (tabId === 'home') renderHome(); if (tabId === 'today') openToday(); if (tabId === 'growth') renderGrowth(); else hideThen(); if (tabId === 'career') renderCareer();
     renderTabLock(tabId); doStartSteps(); renderStartSteps(); doChapters();
     
     document.querySelector('.content').scrollTo(0,0);
@@ -119,12 +119,12 @@ function openSaveManager() {
         slotsHtml += `<div style="background:rgba(0,0,0,0.5); padding:15px; border:1px solid var(--border-light); border-radius:8px; margin-bottom:10px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center">
             <div style="flex:1 1 180px"><h3 style="margin:0; color:var(--orange)">💾 SLOT ${i}</h3><div style="font-size:12px; color:var(--text-muted); margin-top:5px">${info}</div>${Number(state.currentSaveSlot) === i ? '<div style="font-size:12px; color:var(--green); margin-top:3px">● tady právě hraješ</div>' : ''}</div>
             <div style="display:flex; flex-wrap:wrap; gap:10px">
-                <button class="btn btn-sm btn-green" onclick="saveToSlot(${i})">ULOŽIT ZDE</button>
-                ${sData ? `<button class="btn btn-sm btn-blue" onclick="loadFromSlot(${i})">NAČÍST</button> <button class="btn btn-sm btn-red" onclick="deleteSlot(${i})">SMAZAT</button>` : ''}
+                <button class="btn btn-sm btn-green" onclick="saveToSlot(${i})">Uložit zde</button>
+                ${sData ? `<button class="btn btn-sm btn-blue" onclick="loadFromSlot(${i})">Načíst</button> <button class="btn btn-sm btn-red" onclick="deleteSlot(${i})">Smazat</button>` : ''}
             </div>
         </div>`;
     }
-    let h = `<h2 style="color:var(--orange)">SPRÁVCE ULOŽENÍ</h2><p>Hra se ukládá automaticky do aktuálního slotu. Zde můžeš spravovat více pozic.</p>${slotsHtml}${getAppPanel()}<button class="btn btn-dark" style="margin-top:20px" onclick="closeModal()">ZAVŘÍT</button>`;
+    let h = `<h2 style="color:var(--orange)">Správce uložení</h2><p>Hra se ukládá automaticky do aktuálního slotu. Zde můžeš spravovat více pozic.</p>${slotsHtml}${getAppPanel()}<button class="btn btn-dark" style="margin-top:20px" onclick="closeModal()">Zavřít</button>`;
     document.getElementById('modal-content').innerHTML = h;
     refreshAppStatus();
     document.getElementById('modal-overlay').style.display = 'flex';

@@ -13,7 +13,7 @@ function renderGasNetwork() {
     let html = `
         <div class="banner">
             <img src="JIRSTAN BENZINKA.jpg" alt="Benzínka" style="width:100%; height:200px; object-fit:cover; border-radius:8px;" onerror="imgFallback(this)">
-             <div class="banner-overlay"><h2>⛽ SÍŤ ČERPACÍCH STANIC JIRSTAN</h2></div>
+             <div class="banner-overlay"><h2>Síť čerpacích stanic Jirstan</h2></div>
         </div>
         <p style="color:var(--text-muted); margin-bottom:30px; font-size:15px">Buduj vlastní impérium čerpacích stanic. Generují pasivní příjem a poskytují slevy a bonusy pro tvou flotilu.</p>
         
@@ -22,7 +22,7 @@ function renderGasNetwork() {
             <div class="card hq-building ${gn.level >= STATION_MAX ? 'hq-maxed' : ''}" ${gn.level < STATION_MAX ? `onclick="openStationModal()"` : ''}>
                 <div class="card-body">
                     <div style="font-size:32px;margin-bottom:10px">⛽</div>
-                    <h3>NOVÁ STANICE</h3>
+                    <h3>Nová stanice</h3>
                     <p style="font-size:12px; color:var(--text-muted);min-height:40px;">Vybereš město. Cizí auta ti nechají zisk, tvoje tankují za nákupní cenu a nezajíždějí si k cizí pumpě.</p>
                     <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Zisk zhruba ${kc(STATION_SALES * STATION_TRAFFIC.small * getStationMargin())} až ${kc(STATION_SALES * STATION_TRAFFIC.big * getStationMargin())} denně | ${fxSentence(GAS_FX.level)} za stanici</div>
                     <div style="display:flex;justify-content:space-between;align-items:center; margin-top: auto;">
@@ -37,12 +37,12 @@ function renderGasNetwork() {
             <div class="card hq-building ${gn.hasDiner ? 'hq-maxed' : ''}" ${!gn.hasDiner ? `onclick="buyGasUpgrade('diner', ${dinerCost})"` : ''}>
                 <div class="card-body">
                     <div style="font-size:32px;margin-bottom:10px">🍔</div>
-                    <h3>MOTOREST U VOLANTU</h3>
+                    <h3>Motorest U Volantu</h3>
                     <p style="font-size:12px; color:var(--text-muted);min-height:40px;">Řidiči se mají kde najíst. Zpomaluje jejich únavu a generuje extra zisk.</p>
                     <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Zisk +${kc(GAS_INCOME.diner)}/den | ${fxSentence(GAS_FX.diner)}</div>
                     <div style="display:flex;justify-content:space-between;align-items:center; margin-top: auto;">
                         <b>Jednorázový nákup</b>
-                        ${gn.hasDiner ? '<span style="color:var(--green)">VLASTNĚNO</span>' : `<span style="color:var(--orange)">${dinerCost.toLocaleString()} Kč</span>`}
+                        ${gn.hasDiner ? '<span style="color:var(--green)">Máš</span>' : `<span style="color:var(--orange)">${dinerCost.toLocaleString()} Kč</span>`}
                     </div>
                 </div>
             </div>
@@ -51,12 +51,12 @@ function renderGasNetwork() {
             <div class="card hq-building ${gn.hasShop ? 'hq-maxed' : ''}" ${!gn.hasShop ? `onclick="buyGasUpgrade('shop', ${shopCost})"` : ''}>
                 <div class="card-body">
                     <div style="font-size:32px;margin-bottom:10px">🛒</div>
-                    <h3>OBCHOD (SHOP)</h3>
+                    <h3>Obchod</h3>
                     <p style="font-size:12px; color:var(--text-muted);min-height:40px;">Kdo tankuje, ten i nakoupí. Zvyšuje zisk z každého prodaného litru.</p>
                     <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Zisk z prodané nafty +${pct(GAS_INCOME.shop)}</div>
                     <div style="display:flex;justify-content:space-between;align-items:center; margin-top: auto;">
                         <b>Jednorázový nákup</b> 
-                        ${gn.hasShop ? '<span style="color:var(--green)">VLASTNĚNO</span>' : `<span style="color:var(--orange)">${shopCost.toLocaleString()} Kč</span>`}
+                        ${gn.hasShop ? '<span style="color:var(--green)">Máš</span>' : `<span style="color:var(--orange)">${shopCost.toLocaleString()} Kč</span>`}
                     </div>
                 </div>
             </div>
@@ -65,12 +65,12 @@ function renderGasNetwork() {
             <div class="card hq-building ${gn.hasBistro ? 'hq-maxed' : ''}" ${!gn.hasBistro ? `onclick="buyGasUpgrade('bistro', ${bistroCost})"` : ''}>
                 <div class="card-body">
                     <div style="font-size:32px;margin-bottom:10px">☕</div>
-                    <h3>BISTRO</h3>
+                    <h3>Bistro</h3>
                     <p style="font-size:12px; color:var(--text-muted);min-height:40px;">Kavárna s občerstvením pro řidiče a cestující. Generuje pasivní příjem.</p>
                     <div style="font-size:12px;color:var(--teal);margin-bottom:10px">Zisk: +${kc(GAS_INCOME.bistro)}/den</div>
                     <div style="display:flex;justify-content:space-between;align-items:center; margin-top: auto;">
                         <b>Jednorázový nákup</b>
-                        ${gn.hasBistro ? '<span style="color:var(--green)">VLASTNĚNO</span>' : `<span style="color:var(--orange)">${bistroCost.toLocaleString()} Kč</span>`}
+                        ${gn.hasBistro ? '<span style="color:var(--green)">Máš</span>' : `<span style="color:var(--orange)">${bistroCost.toLocaleString()} Kč</span>`}
                     </div>
                 </div>
             </div>
@@ -78,7 +78,7 @@ function renderGasNetwork() {
 
         ${renderStations()}
         <div class="stat-card" style="margin-top: 30px; text-align:left; padding: 25px; border-left: 4px solid var(--orange);">
-            <h3 style="margin-top:0; color:var(--orange)">SOUHRNNÉ STATISTIKY SÍTĚ</h3>
+            <h3 style="margin-top:0; color:var(--orange)">Celá síť dohromady</h3>
             <p style="margin:0; font-size:14px; color:var(--text-main)">Běžný denní zisk: <b style="color:var(--green); font-size: 18px;">+${Math.floor(income).toLocaleString()} Kč</b></p>
             <p style="margin:5px 0 0 0; font-size:14px; color:var(--text-main)">Spotřeba flotily díky síti: <b style="color:var(--teal); font-size: 18px;">${gn.level ? fxNumber(GAS_FX.level.fuel * gn.level, true) : 'zatím beze změny'}</b></p>
         </div>
@@ -132,7 +132,7 @@ function renderIPO() {
         const value = getNetWorth(), open = value >= IPO_MIN_VALUE;
         html = `<p style="font-size:13px;color:var(--text-muted)">Investoři koupí ${IPO_SOLD} % firmy za její skutečnou hodnotu. Peníze přijdou hned, potom jim ale denně vyplácíš část zisku.</p>
                 <p style="font-size:13px">Hodnota firmy: <b>${kc(value)}</b><br>${open ? `Po poplatku ${pct(IPO_FEE)} dostaneš <b style="color:var(--green)">${kc(getIpoCapital())}</b>.` : `Burza otevře od hodnoty <b>${kc(IPO_MIN_VALUE)}</b>.`}</p>
-                <button class="btn btn-gold" style="margin-top:15px" onclick="goPublic()" ${open ? '' : 'disabled'}>VSTOUPIT NA BURZU</button>`;
+                <button class="btn btn-gold" style="margin-top:15px" onclick="goPublic()" ${open ? '' : 'disabled'}>Vstoupit na burzu</button>`;
     } else {
         html = `<p style="font-size:13px;color:var(--text-muted)">Tvá firma je nyní veřejně obchodovaná. Vlastníš <b>${ipo.sharesOwned.toFixed(2)}%</b> akcií.</p>
                 <p style="font-size:12px;color:var(--red)">Akcionářům denně vyplácíš ${(getDividendRate() * 100).toFixed(2)} % ze zisku. Čím víc akcií odkoupíš zpět, tím míň platíš.${ipo.lastDividend ? ` Naposledy: ${ipo.lastDividend.toLocaleString()} Kč.` : ''}</p>
@@ -215,7 +215,7 @@ function renderBuses() {
 
     if (state.hq.bus_terminal === 0) {
         el.innerHTML = `<div style="text-align:center; padding: 50px 20px; background: var(--surface-1); border-radius:12px;">
-            <h2 style="color:var(--green)">🚌 DIVIZE OSOBNÍ DOPRAVY JE ZAMČENÁ</h2>
+            <h2 style="color:var(--green)">Osobní doprava je zamčená</h2>
             <p style="color:var(--text-muted)">Pro odemčení této funkce musíš nejprve postavit "Autobusový terminál" v záložce Jirstan Tower & HQ.</p>
             <button class="btn btn-green" onclick="showHqModal('bus_terminal')">Postavit terminál</button>
         </div>`;
@@ -223,13 +223,13 @@ function renderBuses() {
     }
     
     el.innerHTML = `
-        <h2 style="color:var(--green)">🚌 OSOBNÍ DOPRAVA</h2>
+        <h2 style="color:var(--green)">Osobní doprava</h2>
         <p style="color:var(--text-muted); margin-bottom:30px; font-size:15px">Spravuj flotilu autobusů, obsluhuj pravidelné linky a voz turisty na lukrativní zájezdy.</p>
         
-        <h3 style="margin-top:40px;">TVOJE AUTOBUSY</h3>
+        <h3 style="margin-top:40px;">Tvoje autobusy</h3>
         <div class="grid" id="bus-fleet-grid"></div>
 
-        <h3 style="margin-top:40px; border-bottom:1px solid var(--border-light); padding-bottom:10px;">PRODEJNA AUTOBUSŮ</h3>
+        <h3 style="margin-top:40px; border-bottom:1px solid var(--border-light); padding-bottom:10px;">Prodejna autobusů</h3>
         <div class="grid" id="bus-shop-grid"></div>
     `;
 
@@ -276,7 +276,7 @@ function renderBuses() {
                     <h3>${b.model}</h3>
                     <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Kapacita: ${b.capacity} | Luxus: ${'⭐'.repeat(b.luxury)}<br>Tržby linek ×${b.load.toLocaleString('cs-CZ')}</div>
                     <b style="color:var(--orange);font-size:18px">${getBuyPrice(b.price).toLocaleString()} Kč</b>
-                    <button class="btn btn-green" onclick="buyBus('${b.model}')">KOUPIT</button>
+                    <button class="btn btn-green" onclick="buyBus('${b.model}')">Koupit</button>
                 </div>
             </div>
         `).join('');
@@ -396,8 +396,8 @@ function renderCarwash() {
     // Update status section
     document.getElementById('cw-level').innerText = state.carwash.level;
     document.getElementById('cw-avg-cleanliness').innerText = avgClean;
-    document.getElementById('cw-wax-status').innerText = state.carwash.waxActivated ? ('✅ AKTIVNÍ (' + (state.carwash.waxUntil - state.day) + ' dní)') : '❌ NE';
-    document.getElementById('cw-auto-staff-status').innerText = state.carwash.autoWashStaff ? '✅ AKTIVNÍ' : '❌ NENÍ';
+    document.getElementById('cw-wax-status').innerText = state.carwash.waxActivated ? ('✅ Aktivní (' + (state.carwash.waxUntil - state.day) + ' dní)') : '❌ NE';
+    document.getElementById('cw-auto-staff-status').innerText = state.carwash.autoWashStaff ? '✅ Aktivní' : '❌ NENÍ';
 
     const washCostDisplay = document.getElementById('cw-wash-cost');
     if (washCostDisplay) washCostDisplay.innerText = getWashPrice().toLocaleString();
@@ -414,10 +414,10 @@ function renderCarwash() {
     document.getElementById('cw-auto-staff-btn').innerText = state.carwash.autoWashStaff ? '✅ JIŽ KOUPEN' : `Koupit tým (${kc(CARWASH_COST.staff)})`;
     document.getElementById('cw-auto-staff-btn').disabled = state.carwash.autoWashStaff;
 
-    document.getElementById('cw-public-access-btn').innerText = state.carwash.publicAccess ? '✅ AKTIVNÍ' : `Koupit veřejný provoz (${kc(CARWASH_COST.publicAccess)})`;
+    document.getElementById('cw-public-access-btn').innerText = state.carwash.publicAccess ? '✅ Aktivní' : `Koupit veřejný provoz (${kc(CARWASH_COST.publicAccess)})`;
     document.getElementById('cw-public-access-btn').disabled = state.carwash.publicAccess;
 
-    document.getElementById('cw-recycle-water-btn').innerText = state.carwash.recycleWater ? '✅ AKTIVNÍ' : `Koupit recyklaci vody (${kc(CARWASH_COST.recycle)})`;
+    document.getElementById('cw-recycle-water-btn').innerText = state.carwash.recycleWater ? '✅ Aktivní' : `Koupit recyklaci vody (${kc(CARWASH_COST.recycle)})`;
     document.getElementById('cw-recycle-water-btn').disabled = state.carwash.recycleWater;
 
     // Manual wash list (sorted by dirtiness)
@@ -438,7 +438,7 @@ function renderCarwash() {
                     <h4 style="margin:0; color:${numOr(v.cleanliness, 100) < 50 ? 'var(--red)' : 'white'}">${icon} ${v.model}</h4>
                     <div style="font-size:12px; color:var(--text-muted); margin:5px 0">Čistota: <b style="color:${numOr(v.cleanliness, 100) < 50 ? 'var(--red)' : 'var(--green)'}">${Math.floor(numOr(v.cleanliness, 100))}%</b></div>
                 </div>
-                <button class="btn btn-sm btn-teal" onclick="manualWashVehicle(${v.id}, '${v.vType}', ${washCost})">UMÝT (${washCost.toLocaleString()} Kč)</button>
+                <button class="btn btn-sm btn-teal" onclick="manualWashVehicle(${v.id}, '${v.vType}', ${washCost})">Umýt (${washCost.toLocaleString()} Kč)</button>
             </div>
         `;
     }).join('') || '<div style="color:var(--text-muted); text-align:center; padding:20px">Žádná vozidla nejsou dostupná.</div>';

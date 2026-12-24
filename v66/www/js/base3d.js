@@ -103,18 +103,18 @@ function setBaseMode(mode) {
 // Výška obrazu podle volného místa: záložky nad ním se v užším okně lámou a tlačítko pod ním má zůstat vidět
 function fitBaseHeight() {
     const box = base3d.box, page = document.querySelector('.content');
-    if (!page || base3d.big || !box.offsetParent) return;
+    if (!page || base3d.big || base3d.place === 'world' || !box.offsetParent) return;
     let top = 0; for (let e = box; e && e !== page; e = page.contains(e.offsetParent) ? e.offsetParent : null) top += e.offsetTop; // bez posunu, který dělá náběh záložky
     if (getComputedStyle(page).position === 'static') top -= page.offsetTop;
     const down = box.querySelector('.b3-down'), hint = box.querySelector('.b3-hint'); // nápověda se v užším okně láme na dva řádky, i ty mají být vidět celé
     box.style.setProperty('--b3-h', Math.floor(page.clientHeight - top - Math.max(down ? down.offsetHeight : 28, Math.min(hint.offsetHeight, 50)) - 16) + 'px');
 }
 
-// Volá se z renderTower() a renderGate(). Scéna je jen jedna a stěhuje se mezi oběma záložkami.
-function renderBase3d() {
-    const place = ['tower', 'gate'].find(id => { const e = document.getElementById('tab-' + id); return e && e.classList.contains('active'); });
+// Volá se z renderTower() a renderGate(). Scéna je jen jedna a stěhuje se mezi oběma záložkami. behind = scéna leží za celou hrou (svet.js).
+function renderBase3d(behind) {
+    const place = behind === true ? 'world' : ['tower', 'gate'].find(id => { const e = document.getElementById('tab-' + id); return e && e.classList.contains('active'); });
     if (!place) return;
-    const tab = document.getElementById('tab-' + place);
+    const tab = document.getElementById(behind === true ? 'svet' : 'tab-' + place);
     if (!base3d.box) {
         const box = document.createElement('section');
         box.className = 'b3';
@@ -134,6 +134,7 @@ function renderBase3d() {
     }
     const moved = base3d.place !== place;
     if (moved) { base3d.place = place; base3d.box.dataset.place = place; if (!base3d.big) tab.prepend(base3d.box); }
+    if (place !== 'world') document.getElementById('svet').classList.remove('live');
     fitBaseHeight();
     if (place === 'tower') renderHQ();
     const flat = getBaseMode() === 'flat';
@@ -142,20 +143,20 @@ function renderBase3d() {
     base3d.box.classList.remove('is-flat');
     base3d.box.querySelector('.b3-flat').hidden = true;
     base3d.box.querySelector('.b3-scene').hidden = false;
-    if (base3d.view) { if (moved) base3d.view.setView(place === 'gate' ? 'gate' : 'base'); setBaseHint(); return base3d.view.start(); }
+    if (base3d.view) { if (moved) base3d.view.setView(place === 'gate' ? 'gate' : 'base'); setBaseHint(); worldReady(); return base3d.view.start(); }
     if (base3d.loading) return;
     base3d.loading = true;
     const run = () => {
         base3d.loading = false;
-        try { base3d.view = createBase3d(window.THREE, base3d.box.querySelector('.b3-scene')); if (base3d.place === 'gate') base3d.view.setView('gate'); setBaseHint(); base3d.view.start(); }
-        catch (e) { console.warn('3D základna:', e); base3d.view = null; base3d.mode = 'flat'; showFlatBase('Tohle zařízení 3D neumí, ukazuju plochou verzi.'); }
+        try { base3d.view = createBase3d(window.THREE, base3d.box.querySelector('.b3-scene')); if (base3d.place === 'gate') base3d.view.setView('gate'); setBaseHint(); base3d.view.start(); worldReady(); }
+        catch (e) { console.warn('3D základna:', e); base3d.view = null; if (place === 'world') { base3d.place = ''; return worldTooSlow(); } base3d.mode = 'flat'; showFlatBase('Tohle zařízení 3D neumí, ukazuju plochou verzi.'); }
         updateGateHud();
     };
     if (window.THREE) return run();
     const s = document.createElement('script');
     s.src = 'lib/three.min.js';
     s.onload = run;
-    s.onerror = () => { base3d.loading = false; showFlatBase('3D se nepodařilo načíst, ukazuju plochou verzi.'); };
+    s.onerror = () => { base3d.loading = false; if (place === 'world') { base3d.place = ''; return worldTooSlow(); } showFlatBase('3D se nepodařilo načíst, ukazuju plochou verzi.'); };
     document.head.appendChild(s);
 }
 
@@ -901,7 +902,7 @@ function createBase3d(T, host) {
     canvas.addEventListener('keydown', e => { const k = { ArrowLeft: () => turn(0.15, 0), ArrowRight: () => turn(-0.15, 0), ArrowUp: () => turn(0, 0.08), ArrowDown: () => turn(0, -0.08), '+': () => zoomBy(1.2), '-': () => zoomBy(1 / 1.2), Escape: view === 'floor' ? floors.leave : null }[e.key]; if (k) { e.preventDefault(); k(); } });
     // W A S D posouvá a Q E otáčí, plynule po celou dobu držení. Při psaní do políčka a pod otevřeným oknem nedělají nic.
     const held = new Set(), WALK = { KeyW: [0, 1, 0], KeyS: [0, -1, 0], KeyA: [1, 0, 0], KeyD: [-1, 0, 0], KeyQ: [0, 0, 1], KeyE: [0, 0, -1] };
-    document.addEventListener('keydown', e => { if (!WALK[e.code] || !raf || !canvas.offsetParent || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.getElementById('modal-overlay').style.display === 'flex') return; held.add(e.code); });
+    document.addEventListener('keydown', e => { if (!WALK[e.code] || !raf || !canvas.offsetParent || base3d.place === 'world' && !world.front || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.getElementById('modal-overlay').style.display === 'flex') return; held.add(e.code); });
     document.addEventListener('keyup', e => held.delete(e.code)); window.addEventListener('blur', () => held.clear());
     function walk(dt) { const m = [0, 0, 0]; held.forEach(k => WALK[k].forEach((n, i) => { m[i] += n; })); if (m[0] || m[1]) pan(m[0] * 620 * dt, m[1] * 620 * dt); if (m[2]) turn(m[2] * 1.3 * dt, 0); }
     host.querySelector('.b3-tools').addEventListener('click', e => {
@@ -909,7 +910,7 @@ function createBase3d(T, host) {
         if (d === 'turn' || d === 'move') { dragMoves = d === 'move'; host.querySelectorAll('.b3-drag button').forEach(q => q.setAttribute('aria-pressed', q === b)); canvas.style.cursor = dragMoves ? 'move' : 'grab'; } else if (d === 'in') zoomBy(1.3); else if (d === 'out') zoomBy(1 / 1.3);
         else { showLabels = !showLabels; b.setAttribute('aria-pressed', showLabels); dirty = true; }
     });
-    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stop(); base3d.view = null; base3d.mode = 'flat'; showFlatBase('Telefon 3D vypnul, ukazuju plochou verzi.'); });
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stop(); base3d.view = null; if (base3d.place === 'world') { base3d.place = ''; return worldTooSlow(); } base3d.mode = 'flat'; showFlatBase('Telefon 3D vypnul, ukazuju plochou verzi.'); });
 
     // --- Denní doba a počasí ---
     let night = -1;
@@ -933,8 +934,14 @@ function createBase3d(T, host) {
     }
 
     let jump = true;
-    function refresh() {
-        const m = getBaseModel(), text = JSON.stringify(m), skip = jump; jump = false;
+    // Jeden snímek jiného stavu firmy ze stejného místa (srovnání Tehdy a teď ve svet.js). Scéna se hned vrátí k dnešku.
+    function shoot(m) {
+        jump = true; refresh(m); const hidden = [...cars.values()].filter(c => c.g.visible && !m.home.includes(c.id)).map(c => c.g); hidden.forEach(g => { g.visible = false; }); // auta zrovna na cestě things.forEach(t => { if (t.group) t.group.scale.y = 1; t.born = 0; });
+        gl.shadowMap.needsUpdate = true; gl.render(scene, cam); const img = canvas.toDataURL('image/webp', 0.9), sky = host.style.background;
+        hidden.forEach(g => { g.visible = true; }); jump = true; refresh(); gl.shadowMap.needsUpdate = dirty = true; return { img, sky };
+    }
+    function refresh(other) {
+        const m = other || getBaseModel(), text = JSON.stringify(m), skip = jump; jump = false;
         if (riding) fillCard();
         if (text === modelText) return;
         const sky = !model || model.weather !== m.weather || model.season.to !== m.season.to || model.hour !== m.hour || model.night !== m.night;
@@ -985,10 +992,10 @@ function createBase3d(T, host) {
     function frame(now) {
         if (!canvas.offsetParent || document.hidden || !onScreen) { raf = 0; return; }
         raf = requestAnimationFrame(frame);
-        const ms = now - last; if (ms < 30) return; // 30 snímků za vteřinu stačí a šetří baterii
+        const behind = base3d.place === 'world' && !world.front, ms = now - last; if (ms < (behind ? 80 : 30)) return; // 30 snímků za vteřinu stačí a šetří baterii, za panely stačí dvanáct
         last = now; const dt = Math.min(0.1, ms / 1000); clock += dt; poll += dt;
         if (poll > 1) { poll = 0; refresh(); }
-        const t0 = performance.now(); draw(dt); watch(Math.max(ms - 34, performance.now() - t0));
+        const t0 = performance.now(); draw(dt); watch(behind ? performance.now() - t0 : Math.max(ms - 34, performance.now() - t0));
     }
     // Vysoká kvalita = stíny a jemné rozlišení
     function setFine(on) { low = !on; gl.shadowMap.enabled = sun.castShadow = on; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); gl.shadowMap.needsUpdate = true; resize(); dirty = true; }
@@ -1000,6 +1007,7 @@ function createBase3d(T, host) {
         if (mid < 26) { tested = true; if (busy) slow = null; return; } // znovu se změří, až se rozjedou auta
         if (low && tested) { slow = null; return; }
         if (!low) setFine(false);
+        else if (base3d.place === 'world') { stop(); slow = null; worldTooSlow(); } // za hrou ji zastoupí fotka, ve Věži se 3D zkusí znovu
         else { stop(); base3d.mode = 'flat'; showFlatBase('Na tomhle telefonu se 3D trhalo, ukazuju plochou verzi.'); }
     }
     function start() { if (!raf && last && performance.now() - last > 4000) jump = true; resize(); refresh(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
@@ -1009,5 +1017,5 @@ function createBase3d(T, host) {
     new ResizeObserver(() => { if (canvas.offsetParent) { resize(); if (calm) draw(0); } }).observe(host);
     setView('base'); Object.assign(look, goal); if (!getSettings().fine3d) setFine(false);
     const expect = id => { traffic.expect(id); modelText = ''; refresh(); };
-    return { start, stop, setFine, get fine() { return !low; }, setView, refresh, expect, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, drift, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
+    return { start, stop, shoot, setFine, get fine() { return !low; }, setView, refresh, expect, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, drift, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
 }

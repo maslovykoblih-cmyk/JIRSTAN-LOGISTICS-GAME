@@ -119,7 +119,7 @@ function initMap() {
     // Draw Autodílna Zájezd checkpoint on the map
     const zajezdIconHtml = `<div class="city-node-badge" style="border: 2px solid var(--purple); background:rgba(128,0,128,0.2)">
                               <span class="city-dot" style="background:var(--purple)"></span>
-                              <span class="city-label" style="color:var(--purple); font-weight:bold">🔧 DÍLNA ZÁJEZD</span>
+                              <span class="city-label" style="color:var(--purple); font-weight:bold">Dílna Zájezd</span>
                             </div>`;
     const zajezdIcon = L.divIcon({ html: zajezdIconHtml, className: 'city-marker-icon', iconSize: [140, 30], iconAnchor: [70, 15] });
     L.marker([50.155, 14.162], { icon: zajezdIcon }).addTo(leafletMap).bindPopup("<b>Autodílna Zájezd</b><br>Zde se odtahují a servisují porouchané stroje.");
@@ -356,12 +356,12 @@ function renderMap() {
                 let marker = L.marker([mLat, mLng], { icon }).addTo(leafletMap);
                 marker.bindPopup(`
                     <div style="background:#0c0f1d; color:white; border:1px solid var(--gold); padding:8px; border-radius:6px; font-family:'Rajdhani';">
-                        <b style="color:var(--gold); font-size:14px;">⭐ VIP NABÍDKA</b><br>
+                        <b style="color:var(--gold); font-size:14px;">VIP nabídka</b><br>
                         Kam: <b>${o.dest}</b><br>
                         Náklad: <b>${o.cargo}</b><br>
                         Odměna: <b style="color:var(--gold)">${(o.pay||0).toLocaleString()} Kč</b><br>
                         Typ: ${(o.type||'TRUCK').toUpperCase()}<br>
-                        <button class="btn btn-teal btn-sm" style="margin-top:8px; font-size:11px;" onclick="takeJobModal(${o.id})">PŘIJMOUT</button>
+                        <button class="btn btn-teal btn-sm" style="margin-top:8px; font-size:11px;" onclick="takeJobModal(${o.id})">Přijmout</button>
                     </div>
                 `);
                 vipOfferMarkers.set(o.id, marker);

@@ -119,10 +119,10 @@ function renderWarehouse() {
                 <label>Množství k naložení (ks):</label>
                 <input type="number" id="exp-qty" class="form-input" style="background:rgba(0,0,0,0.5); border:1px solid var(--border-light); color:white; padding:6px; border-radius:6px; width:100%; margin-top:2px" placeholder="Počet kusů (např. 30)">
             </div>
-            <button class="btn btn-orange" style="width:100%; padding:10px; font-weight:700;" onclick="dispatchCustomCommodity()">🚀 NALOŽIT A EXPEDOVAT</button>
+            <button class="btn btn-orange" style="width:100%; padding:10px; font-weight:700;" onclick="dispatchCustomCommodity()">Naložit a odeslat</button>
         </div></details>
         
-        <h3 style="margin-top:20px; color:var(--blue);">🚢 ZÁSOBOVÁNÍ SÍTĚ</h3>
+        <h3 style="margin-top:20px; color:var(--blue);">Náklad z lodí</h3>
         <div id="warehouse-supply-network"></div>
         
     `;

@@ -116,17 +116,19 @@ function renderPeople() {
         e.innerHTML = html; e.dataset.key = html; e.scrollLeft = left;
         if (key) (e.querySelector(`[data-${key}="${on[key]}"]`) || e.querySelector('button') || document.body).focus({ preventScroll: true });
     };
-    const d = getPeoplePick(); box.querySelector('.pe-card').hidden = !d;
-    put('.pe-row', state.drivers.map(x => { const s = getDriverState(x); return `<button type="button" data-who="${x.id}" aria-pressed="${x === d}"><img src="${txt(getDriverPortrait(x))}" alt="" onerror="imgFallback(this)"><b>${txt(x.name)}</b><span class="${s.id}">${s.short}</span></button>`; }).join('')
+    const d = getPeoplePick(), ask = getRequest(); box.querySelector('.pe-card').hidden = !d;
+    put('.pe-row', state.drivers.map(x => { const s = getDriverState(x); return `<button type="button" data-who="${x.id}" aria-pressed="${x === d}"><img src="${txt(getCutout(x))}" style="--c:${getFaceColor(x)}" alt="" onerror="imgFallback(this)">${ask && ask.driver === x ? '<em aria-label="chce mluvit">!</em>' : ''}<b>${txt(x.name)}</b><span class="${s.id}">${s.short}</span></button>`; }).join('')
         + `<button type="button" class="pe-new" data-do="hire"><i>+</i><b>Najmout řidiče</b></button>`);
     if (!d) return;
 
     const v = getDriverCar(d), s = getDriverState(d), fav = getFavCar(d), inFav = isFavCar(v, d), hasFav = state.vehicles.some(x => x.model === fav), him = bySex(d, 'ho', 'ji'), to = bySex(d, 'mu', 'jí'), say = getDriverWords(d), full = x => Math.round(Math.max(0, Math.min(100, numOr(x, 100))));
     const next = Math.max(1, Math.ceil((numOr(d.req, 100) - numOr(d.xp, 0)) / getDeliveryXp())), jobs = n => `${n} ${n === 1 ? 'zakázka' : n < 5 ? 'zakázky' : 'zakázek'}`;
-    put('.pe-face', `<button type="button" data-do="talk" aria-label="${txt(d.name)}, zeptat se, co je nového"><img src="${txt(getDriverPortrait(d))}" alt="" onerror="imgFallback(this)"></button>`);
+    put('.pe-face', `<button type="button" data-do="talk" aria-label="${txt(d.name)}, zeptat se, co je nového"><img src="${txt(getCutout(d))}" style="--c:${getFaceColor(d)}" alt="" onerror="imgFallback(this)"></button>`);
     const bars = [['Energie', full(d.energy), full(d.energy) + ' %', d.energy < 30 ? 'var(--red)' : 'var(--teal)'], ['Nálada', full(d.morale), full(d.morale) + ' %', d.morale < 40 ? 'var(--red)' : 'var(--gold)'], ['Zkušenosti', Math.min(100, d.level * 5), `úroveň ${d.level}`, 'var(--blue)']];
     put('.pe-head', `<span class="pe-state ${s.id}">${s.long}</span><h2>${txt(d.name)}</h2><p class="pe-bio">${txt(d.bio || '')}</p>`);
-    put('.pe-say', txt(say[(state.day + people.talk) % say.length]));
+    const mine = ask && ask.driver === d, said = people.said && String(people.said.id) === String(d.id) && !people.talk;
+    put('.pe-say', mine ? `„${txt(ask.text)}“` : txt(said ? people.said.t : say[(state.day + people.talk) % say.length]));
+    put('.pe-ask', mine ? ask.options.map((o, i) => `<button type="button" data-ask="${i}">${txt(o.t)}<span class="${o.m > 0 ? 'plus' : 'minus'}">${getAskEffect(o)}</span></button>`).join('') : ''); box.querySelector('.pe-card').classList.toggle('asks', !!mine);
     put('.pe-info', `<div class="pe-bars">${bars.map(([n, x, t, c]) => `<span>${n}</span><i style="--v:${x}%;--c:${c}"></i><b>${t}</b>`).join('')}</div>
         <ul class="pe-perks">${getDriverPerks(d).map(t => `<li>${txt(t)}</li>`).join('')}${d.deliveries > 0 ? `<li>Doručené zakázky: ${d.deliveries}</li>` : ''}${next <= 99 ? `<li>Do další úrovně ještě ${jobs(next)}</li>` : ''}</ul>`);
 
@@ -152,6 +154,7 @@ function showPeopleCard() {
 document.getElementById('people').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.who) { people.pick = b.dataset.who; people.talk = 0; renderPeople(); return showPeopleCard(); }
+    if (b.dataset.ask) return answerRequest(Number(b.dataset.ask));
     const d = getPeoplePick(), v = d && getDriverCar(d);
     ({
         hire: openHireModal, answer: openRoadEvent, talk: () => { people.talk++; renderPeople(); }, seat: () => openSeatModal(d.id), ride: () => goWithCar(v.id), map: () => showOnMap('truck', String(v.id)),

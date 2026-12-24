@@ -138,9 +138,9 @@ async function copyBackup() {
 
 function showBackupText(text = '') {
     const box = document.getElementById('modal-content');
-    box.innerHTML = `<h2 style="color:var(--orange); margin-top:0">ZÁLOHA JAKO TEXT</h2><p>${text ? 'Označ celý text a zkopíruj ho.' : 'Vlož sem text zálohy, který sis dřív zkopíroval(a).'}</p>
+    box.innerHTML = `<h2 style="color:var(--orange); margin-top:0">Záloha jako text</h2><p>${text ? 'Označ celý text a zkopíruj ho.' : 'Vlož sem text zálohy, který sis dřív zkopíroval(a).'}</p>
         <textarea id="backup-text" class="app-text" rows="7" spellcheck="false" aria-label="Text zálohy"></textarea>
-        <div class="app-buttons">${text ? '' : '<button class="btn btn-green" onclick="readBackup(document.getElementById(\'backup-text\').value)">POKRAČOVAT</button>'}<button class="btn btn-dark" onclick="openSaveManager()">ZPĚT</button></div>`;
+        <div class="app-buttons">${text ? '' : '<button class="btn btn-green" onclick="readBackup(document.getElementById(\'backup-text\').value)">Pokračovat</button>'}<button class="btn btn-dark" onclick="openSaveManager()">Zpět</button></div>`;
     document.getElementById('modal-overlay').style.display = 'flex';
     const area = document.getElementById('backup-text');
     area.value = text;
@@ -178,10 +178,10 @@ function readBackup(text) {
     const now = i => { try { return JSON.parse(readSlot(i)); } catch (e) { return null; } };
     if (!pwa.closing) saveGame();
     const made = new Date(b.vytvoreno);
-    document.getElementById('modal-content').innerHTML = `<h2 style="color:var(--orange); margin-top:0">OBNOVIT ZÁLOHU?</h2><p>${isNaN(made) ? '' : `Záloha je z ${made.toLocaleString('cs-CZ')}. `}Přepíše tyhle pozice:</p>
+    document.getElementById('modal-content').innerHTML = `<h2 style="color:var(--orange); margin-top:0">Obnovit zálohu?</h2><p>${isNaN(made) ? '' : `Záloha je z ${made.toLocaleString('cs-CZ')}. `}Přepíše tyhle pozice:</p>
         ${Object.keys(b.sloty).map(i => `<div class="app-row"><b>Slot ${i}</b><div>V záloze: ${describeSave(b.sloty[i])}</div><div style="color:var(--text-muted)">Teď: ${describeSave(now(i))}</div></div>`).join('')}
         <p style="color:var(--text-muted)">Dnešní stav si hra odloží, dá se k němu jednou vrátit.</p>
-        <div class="app-buttons"><button class="btn btn-green" onclick="restoreBackup()">OBNOVIT</button><button class="btn btn-dark" onclick="openSaveManager()">ZRUŠIT</button></div>`;
+        <div class="app-buttons"><button class="btn btn-green" onclick="restoreBackup()">Obnovit</button><button class="btn btn-dark" onclick="openSaveManager()">Zrušit</button></div>`;
     document.getElementById('modal-overlay').style.display = 'flex';
 }
 
@@ -213,9 +213,9 @@ function getAppPanel() {
     try { undo = !!localStorage.getItem(APP_BACKUP_KEY); } catch (e) { /* bez úložiště není co vracet */ }
     const files = !APP_IN_APK && !APP_IN_FRAME;
     return `<h3 style="margin:22px 0 6px">Záloha</h3><p style="color:var(--text-muted); margin:0 0 10px">Hra je uložená jen v tomhle zařízení. Zálohou ji přeneseš jinam nebo se vrátíš, když se něco smaže.</p>
-        <div class="app-buttons">${files ? '<button class="btn btn-sm btn-green" onclick="downloadBackup()">STÁHNOUT ZÁLOHU</button>' : '<button class="btn btn-sm btn-green" onclick="copyBackup()">ZKOPÍROVAT ZÁLOHU</button>'}
-        <button class="btn btn-sm btn-blue" onclick="pickBackupFile()">NAČÍST SOUBOR</button><button class="btn btn-sm btn-dark" onclick="showBackupText()">VLOŽIT TEXT</button>
-        ${undo ? '<button class="btn btn-sm btn-dark" onclick="undoRestore()">VRÁTIT STAV PŘED OBNOVOU</button>' : ''}</div><div id="app-status"></div>`;
+        <div class="app-buttons">${files ? '<button class="btn btn-sm btn-green" onclick="downloadBackup()">Stáhnout zálohu</button>' : '<button class="btn btn-sm btn-green" onclick="copyBackup()">Zkopírovat zálohu</button>'}
+        <button class="btn btn-sm btn-blue" onclick="pickBackupFile()">Načíst soubor</button><button class="btn btn-sm btn-dark" onclick="showBackupText()">Vložit text</button>
+        ${undo ? '<button class="btn btn-sm btn-dark" onclick="undoRestore()">Vrátit stav před obnovou</button>' : ''}</div><div id="app-status"></div>`;
 }
 
 function refreshAppStatus() {
@@ -227,7 +227,7 @@ function refreshAppStatus() {
     if (!APP_IN_APK && isInstalled()) lines.push('Hraješ v nainstalované aplikaci.');
     else if (!pwa.prompt && isApple() && !APP_IN_FRAME && !APP_IN_APK) lines.push('Na iPhonu a iPadu ji dáš na plochu přes Sdílet a „Přidat na plochu“.');
     if (!lines.length && !pwa.prompt) { el.innerHTML = ''; return; }
-    el.innerHTML = `<h3 style="margin:22px 0 6px">Aplikace</h3>${lines.map(l => `<p style="margin:0 0 6px">${l}</p>`).join('')}${pwa.prompt ? '<button class="btn btn-sm btn-green" onclick="installApp()">NAINSTALOVAT HRU</button>' : ''}${pwa.version ? `<p style="margin:8px 0 0; color:var(--text-muted); font-size:12px">Verze ${pwa.version}</p>` : ''}`;
+    el.innerHTML = `<h3 style="margin:22px 0 6px">Aplikace</h3>${lines.map(l => `<p style="margin:0 0 6px">${l}</p>`).join('')}${pwa.prompt ? '<button class="btn btn-sm btn-green" onclick="installApp()">Nainstalovat hru</button>' : ''}${pwa.version ? `<p style="margin:8px 0 0; color:var(--text-muted); font-size:12px">Verze ${pwa.version}</p>` : ''}`;
 }
 
 startServiceWorker();

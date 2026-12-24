@@ -495,6 +495,7 @@ function completeJob(v, type) {
     gainDispatcherXP(15);
     if (v.base !== 'usa') progressContracts(v.loc, v.job); // smlouvy se plní zbožím z Evropy
     if (v.job.customerId) customerDelivered(v, v.job, late, dirtyPenalty > 0);
+    if (v.job.daily) dailyDelivered(v.job); // denní zakázka (today.js)
     
     if (v.queue && v.queue.length > 0) {
         v.job = v.queue.shift();
@@ -537,9 +538,9 @@ function showShipUnloadModal(vid) {
         <p><i>Uložený náklad můžeš do 7 dní rozvézt do vlastní sítě čerpaček s motorestem (+30 % příjem ze zakázek na 2 dny), nebo ho později prodat se srážkou.</i></p>
         <p style="font-size:12px; color:var(--text-muted)">Když se nerozhodneš, náklad se za ${getShipHoursLeft(v)} h prodá sám.</p>
         <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap">
-            <button class="btn btn-green" onclick="sellShipCargo('${v.id}', ${offer.pay})">💰 PRODAT IHNED</button>
-            <button class="btn btn-blue" onclick="storeShipCargo('${v.id}')">📦 ULOŽIT DO SKLADU</button>
-            <button class="btn btn-dark" onclick="closeModal()">ROZHODNU SE POZDĚJI</button>
+            <button class="btn btn-green" onclick="sellShipCargo('${v.id}', ${offer.pay})">Prodat hned</button>
+            <button class="btn btn-blue" onclick="storeShipCargo('${v.id}')">Uložit do skladu</button>
+            <button class="btn btn-dark" onclick="closeModal()">Rozhodnu se později</button>
         </div>
     `);
 }
@@ -764,7 +765,7 @@ function tick() {
     if (state.minute % 5 === 0 && document.getElementById('tab-dispatch')?.classList.contains('active')) renderDispatch();
     if (document.getElementById('tab-hr')?.classList.contains('active')) renderPeople();
     renderCustomers();
-    if (document.getElementById('tab-dispatch')?.classList.contains('active')) renderNow(); // přehled vedle mapy (now.js)
+    renderHome(); refreshDots(); if (document.getElementById('tab-dispatch')?.classList.contains('active')) renderNow(); // přehled vedle mapy (now.js)
 }
 
 // Řidič zavolá z cesty a hráč mu poradí. Všechny situace a jejich účinky jsou v road.js.

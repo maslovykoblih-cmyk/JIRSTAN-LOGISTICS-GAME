@@ -849,3 +849,20 @@ Podle schváleného návrhu v `podklady/kapitoly-kariery.md`. Cíle, odměny a z
 - **Volná hra:** při nové hře jde vybrat, jestli hrát kariéru, nebo mít všechno odemčené. Z kariéry se dá do volné hry přejít kdykoli. Staré uložené hry jsou ve volné hře, nic se jim nezamkne.
 - **Zlatý lak** po poslední kapitole dostane jedno auto, předchozímu se vrátí jeho barva.
 - **Tempo** (robot, 3 hry): kapitola 1 končí první den, kapitola 2 kolem dne 8–10, kapitola 3 kolem dne 24–30.
+
+---
+
+## 36. Nový styl hry ve `v66`
+
+Podle schválené makety `podklady/styl-hry.html`. Pravidla vzhledu jsou v `styl.css`, který se načítá jako poslední, starší styly zůstaly beze změny. Písma, portréty i fotky jsou ve složce `styl/`, z internetu se nic nenačítá.
+
+- **Svět za hrou:** za všemi stránkami je naše 3D základna a panely leží na ní jako barevné sklo. Slabší zařízení ukáže místo ní fotku podle velikosti firmy. Když se 3D trhá, hra na fotku přepne sama. Volba je v Menu, Nastavení, „Živá základna za hrou“.
+- **Každá sekce má svoji barvu.** Domů oranžovou, Kariéra fialovou, Vozy modrou, Mapa tyrkysovou, Zakázky zelenou, Lidé růžovou, Firma žlutou.
+- **Domů** je nová první obrazovka: jedna velká věta s nejbližším cílem, silnice k němu a seznam toho, co na tebe čeká.
+- **Dnes** (Zakázky): každý den jedna zvláštní zakázka za dvojnásobek běžné jízdy. Platí celý den, dovézt jde i zítra, vynechaný den nic nestojí. Za pět splněných dní v týdnu je sezónní nátěr na auta, ten jde kdykoli vrátit. Automatický dispečer ji nechává hráči.
+- **Žádosti řidičů** (Lidé): jednou za pár dní si někdo řekne o volno, prémii, volné auto, nebo se jen pochlubí. Vždy jen jeden, na odpověď počká libovolně dlouho a kvůli odpovědi nikdo neodejde. U každé odpovědi je předem napsané, co udělá s náladou.
+- **Tehdy a teď** (Domů): jezdec mezi prvním dnem firmy a dneškem, obojí ze stejného místa.
+- **Červená tečka** u sekce svítí, jen když řidič chce mluvit, je nová denní zakázka nebo se někdo snaží firmu převzít.
+- **Texty** nadpisů a tlačítek jsou normálním písmem místo samých velkých písmen. „Obnovit obrazovku“ a „Začít znovu“ se z horní lišty přesunuly do Nastavení.
+- **Klid:** kdo má v zařízení nebo v Nastavení omezený pohyb, tomu se panely nehýbou.
+- **Staré uložené hry** dostanou první denní zakázku hned, první žádost řidiče nejdřív další den.

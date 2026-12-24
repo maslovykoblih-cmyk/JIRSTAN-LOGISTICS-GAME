@@ -29,7 +29,7 @@ function priceRide(pay, type, km, cargo, dest, why) {
     return Math.max(100, Math.floor(pay * (1 + shift) + fuel));
 }
 
-const WHY = { fuel: ['drahá nafta', 'levná nafta'], start: ['pomoc do začátku'], special: ['zvláštní zakázka'], lic: ['licence řidiče'], season: ['sezóna'], vip: ['VIP zákazník'], partner: ['partner firmy'], black: ['černý trh'], usa: ['americké ceny'], dump: ['', 'soupeř tam tlačí ceny dolů'], mood: ['spokojený zákazník'], sorry: ['', 'na usmířenou'] };
+const WHY = { daily: ['denní zakázka'], fuel: ['drahá nafta', 'levná nafta'], start: ['pomoc do začátku'], special: ['zvláštní zakázka'], lic: ['licence řidiče'], season: ['sezóna'], vip: ['VIP zákazník'], partner: ['partner firmy'], black: ['černý trh'], usa: ['americké ceny'], dump: ['', 'soupeř tam tlačí ceny dolů'], mood: ['spokojený zákazník'], sorry: ['', 'na usmířenou'] };
 function getWhyList(o) {
     return (o.why || []).filter(([, p]) => Math.abs(p) >= 0.005).map(([key, p, item]) => {
         const name = key === 'goods' ? GOODS[item] && `${p > 0 ? 'vysoká' : 'nízká'} cena ${GOODS[item].ceho} v cíli` : WHY[key] && (p < 0 && WHY[key][1] || WHY[key][0]);
@@ -84,7 +84,7 @@ function releaseRide(j) {
 function dropFarRides(v) { while (v.queue && v.queue[0] && v.queue[0].from && v.queue[0].from !== 'Zájezd') releaseRide(v.queue.shift()); }
 
 // --- Jízdy mimo burzu: stálí zákazníci a smlouvy ---
-function findOffer(id) { return state.offers.find(o => String(o.id) === String(id)) || getOpenOrders().find(o => String(o.id) === String(id)) || getContractRides().find(o => String(o.id) === String(id)) || null; }
+function findOffer(id) { return state.offers.find(o => String(o.id) === String(id)) || getOpenOrders().find(o => String(o.id) === String(id)) || getContractRides().find(o => String(o.id) === String(id)) || getDailyOffers().find(o => String(o.id) === String(id)) || null; }
 // Všechny jízdy, které auta, lodě a letadla vezou nebo mají ve frontě
 function getRides(test) { return [...state.vehicles, ...state.ships, ...state.planes].flatMap(v => [v.job, ...(v.queue || [])].filter(j => j && test(j)).map(j => ({ v, j }))); }
 // Smlouvu může vézt cokoli, cena se proto počítá až podle auta
@@ -104,7 +104,7 @@ function getLoadBlock(o) { const have = o.item ? numOr(state.warehouse.stock[o.i
 // Naloží jízdu i s tím, co k ní patří: cesta pro náklad, další jízdy za sebou a náklad zpátky
 function loadRide(v, offer) {
     let o = offer; const lead = offer.lead;
-    if (o.customerId || o.contractId) { // nabídka zůstává u zákazníka nebo ve smlouvě, auto dostane svůj opis
+    if (o.customerId || o.contractId || o.daily) { // nabídka zůstává u zákazníka nebo ve smlouvě, auto dostane svůj opis
         o = { ...offer, id: newRideId() }; delete o.any; delete o.lead;
         if (o.item) { state.warehouse.stock[o.item] -= o.qty; state.warehouse.sent = numOr(state.warehouse.sent, 0) + 1; Object.assign(o, { isCustomCommodity: true, isManualWarehouseJob: true, commodityType: o.item, freight: getGoodsFreight(o.type, o.dest, o.qty), pay: 0, cargo: `Ze skladu: ${GOODS[o.item].n} (${o.qty} ks)` }); }
     }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>JIRSTAN LOGISTICS</title>
 <meta name="description" content="Česká logistická hra: od jedné dodávky po firmu s kamiony, loděmi a letadly.">
-<meta name="theme-color" content="#0f0e1a">
+<meta name="theme-color" content="#4f93e0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JIRSTAN">
@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="pwa.css">
 <link rel="stylesheet" href="prehledy.css">
 <link rel="stylesheet" href="career.css">
+<link rel="stylesheet" href="styl.css">
 </head>
 <body>
 
@@ -47,6 +48,9 @@
 </section>
 <script>try { if (sessionStorage.getItem('jirstan_rovnou')) document.getElementById('menu').hidden = true; } catch (e) { /* bez úložiště se ukáže menu */ }</script>
 
+<!-- Základna za celou hrou (js/svet.js) -->
+<div id="svet" aria-hidden="true"></div>
+
 <!-- Konec kapitoly přes celou obrazovku (js/career.js) -->
 <section id="chapter-end" role="dialog" aria-modal="true" aria-labelledby="chapter-end-t" hidden></section>
 
@@ -55,7 +59,7 @@
 
 <div id="minigame-container" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:30000; align-items:center; justify-content:center; flex-direction:column;">
   <div style="background:rgba(20,20,20,0.95); border:2px solid var(--orange); border-radius:12px; width:90%; max-width:700px; padding:25px; text-align:center; position:relative;">
-    <h2 style="margin-top:0; color:var(--orange);">🎮 EXPRESNÍ TŘÍDĚNÍ</h2>
+    <h2 style="margin-top:0; color:var(--orange);">Expresní třídění</h2>
     <p style="color:var(--text-muted);">Klikni na co nejvíce boxů za 15 sekund. Získej +20% economy buff na 24 h.</p>
     <div id="minigame-hud" style="display:flex; justify-content:space-between; margin-bottom:15px; color:white; font-size:16px;">
       <span>Čas: <b id="mg-time">0</b>s</span>
@@ -85,42 +89,45 @@
     <!-- OPERATIVA -->
     <div class="nav-category">
       <div class="nav-category-title">OPERATIVA</div>
-      <button class="nav-btn" onclick="switchTab('career', this)"><span class="nav-icon">🛣️</span> KAPITOLY</button>
-      <button class="nav-btn active" onclick="switchTab('overview', this)"><span class="nav-icon">📊</span> PŘEHLED</button>
-      <button class="nav-btn" onclick="switchTab('about', this)" style="color:var(--gold); font-weight:700;"><span class="nav-icon">👑</span> O KORPORACI</button>
-      <button class="nav-btn" onclick="switchTab('dispatch', this)"><span class="nav-icon">📟</span> DISPEČINK</button>
-      <button class="nav-btn" onclick="switchTab('fleet', this)"><span class="nav-icon">🚛</span> FLOTILA</button>
-      <button class="nav-btn" onclick="switchTab('auction', this)"><span class="nav-icon">📦</span> BURZA ZAKÁZEK</button>
-      <button class="nav-btn" onclick="switchTab('customers', this)"><span class="nav-icon">🤝</span> ZÁKAZNÍCI A SMLOUVY <span id="customers-count" class="nav-count" title="Objednávky, které čekají na auto" hidden></span></button>
-      <button class="nav-btn" onclick="switchTab('trailers', this)"><span class="nav-icon">🔗</span> NÁVĚSY & LOGISTIKA</button>
+      <button class="nav-btn active" onclick="switchTab('home', this)"><span class="nav-icon">🏠</span> Domů</button>
+      <button class="nav-btn" onclick="switchTab('career', this)"><span class="nav-icon">🛣️</span> Kapitoly</button>
+      <button class="nav-btn" onclick="switchTab('overview', this)"><span class="nav-icon">📊</span> Přehled</button>
+      <button class="nav-btn" onclick="switchTab('about', this)" style="color:var(--gold); font-weight:700;"><span class="nav-icon">👑</span> O korporaci</button>
+      <button class="nav-btn" onclick="switchTab('dispatch', this)"><span class="nav-icon">📟</span> Dispečink</button>
+      <button class="nav-btn" onclick="switchTab('fleet', this)"><span class="nav-icon">🚛</span> Flotila</button>
+      <button class="nav-btn" onclick="switchTab('auction', this)"><span class="nav-icon">📦</span> Burza zakázek</button>
+      <button class="nav-btn" onclick="switchTab('customers', this)"><span class="nav-icon">🤝</span> Zákazníci <span id="customers-count" class="nav-count" title="Objednávky, které čekají na auto" hidden></span></button>
+      <button class="nav-btn" onclick="switchTab('today', this)"><span class="nav-icon">📅</span> Dnes</button>
+      <button class="nav-btn" onclick="switchTab('trailers', this)"><span class="nav-icon">🔗</span> Návěsy</button>
     </div>
 
     <!-- MANAGEMENT -->
     <div class="nav-category">
       <div class="nav-category-title">MANAGEMENT</div>
-      <button class="nav-btn" onclick="switchTab('hr', this)"><span class="nav-icon">👥</span> PERSONÁL</button>
-      <button class="nav-btn" onclick="switchTab('bank', this)"><span class="nav-icon">🏦</span> FINANCE & BANKA</button>
-      <button class="nav-btn" onclick="switchTab('carwash', this)"><span class="nav-icon">🧽</span> AUTOMYČKA</button>
-      <button class="nav-btn" onclick="switchTab('warehouse', this)"><span class="nav-icon">📦</span> VELKOSKLAD</button>
-      <button class="nav-btn" onclick="switchTab('workshop', this)"><span class="nav-icon">🔧</span> DÍLNA & SERVIS</button>
-      <button class="nav-btn" onclick="switchTab('bazaar', this)"><span class="nav-icon">🚗</span> AUTOBAZAR</button>
-      <button class="nav-btn" onclick="switchTab('dealer', this)"><span class="nav-icon">💰</span> AUTOSALON</button>
-      <button class="nav-btn" onclick="switchTab('stats', this)"><span class="nav-icon">📈</span> STATISTIKY</button>
+      <button class="nav-btn" onclick="switchTab('hr', this)"><span class="nav-icon">👥</span> Personál</button>
+      <button class="nav-btn" onclick="switchTab('bank', this)"><span class="nav-icon">🏦</span> Finance a banka</button>
+      <button class="nav-btn" onclick="switchTab('carwash', this)"><span class="nav-icon">🧽</span> Myčka</button>
+      <button class="nav-btn" onclick="switchTab('warehouse', this)"><span class="nav-icon">📦</span> Sklad</button>
+      <button class="nav-btn" onclick="switchTab('workshop', this)"><span class="nav-icon">🔧</span> Dílna a servis</button>
+      <button class="nav-btn" onclick="switchTab('bazaar', this)"><span class="nav-icon">🚗</span> Autobazar</button>
+      <button class="nav-btn" onclick="switchTab('dealer', this)"><span class="nav-icon">💰</span> Autosalon</button>
+      <button class="nav-btn" onclick="switchTab('stats', this)"><span class="nav-icon">📈</span> Statistiky</button>
     </div>
 
     <!-- EXPANZE (ENDGAME) -->
     <div class="nav-category">
       <div class="nav-category-title">EXPANZE (ENDGAME)</div>
-      <button class="nav-btn" onclick="switchTab('tower', this)" style="color:var(--cyan)"><span class="nav-icon">🏢</span> JIRSTAN TOWER & HQ</button>
-      <button class="nav-btn" onclick="switchTab('gate', this)" style="color:var(--gold)"><span class="nav-icon">🚧</span> VRÁTNICE</button>
-      <button class="nav-btn" onclick="switchTab('overseas', this)" style="color:var(--cyan)"><span class="nav-icon">🌍</span> ZÁMOŘSKÁ DIVIZE</button>
-      <button class="nav-btn" onclick="switchTab('buses', this)" style="color:var(--green)"><span class="nav-icon">🚌</span> OSOBNÍ DOPRAVA</button>
-      <button class="nav-btn" onclick="switchTab('gas', this)" style="color:var(--gold)"><span class="nav-icon">⛽</span> SÍŤ BENZÍNEK</button>
-      <button class="nav-btn" onclick="switchTab('machines', this)" style="color:var(--orange)"><span class="nav-icon">🏗️</span> TĚŽBA & SERVERY</button>
-      <button class="nav-btn" onclick="switchTab('competition', this)" style="color:var(--red)"><span class="nav-icon">⚔️</span> TRH A RIVALOVÉ</button>
-      <button class="nav-btn" onclick="switchTab('tech', this)" style="color:var(--blue)"><span class="nav-icon">🔬</span> VÝZKUM & TECH</button>
-      <button class="nav-btn" onclick="switchTab('achievements', this)" style="color:var(--gold)"><span class="nav-icon">🏆</span> ÚSPĚCHY</button>
-      <button class="nav-btn" onclick="switchTab('multiplayer', this)" style="color:var(--blue)"><span class="nav-icon">🌐</span> MULTIPLAYER</button>
+      <button class="nav-btn" onclick="switchTab('tower', this)" style="color:var(--cyan)"><span class="nav-icon">🏢</span> Věž a budovy</button>
+      <button class="nav-btn" onclick="switchTab('gate', this)" style="color:var(--gold)"><span class="nav-icon">🚧</span> Vrátnice</button>
+      <button class="nav-btn" onclick="switchTab('overseas', this)" style="color:var(--cyan)"><span class="nav-icon">🌍</span> Zámoří</button>
+      <button class="nav-btn" onclick="switchTab('buses', this)" style="color:var(--green)"><span class="nav-icon">🚌</span> Autobusy</button>
+      <button class="nav-btn" onclick="switchTab('gas', this)" style="color:var(--gold)"><span class="nav-icon">⛽</span> Benzínky</button>
+      <button class="nav-btn" onclick="switchTab('machines', this)" style="color:var(--orange)"><span class="nav-icon">🏗️</span> Stroje a servery</button>
+      <button class="nav-btn" onclick="switchTab('competition', this)" style="color:var(--red)"><span class="nav-icon">⚔️</span> Trh a rivalové</button>
+      <button class="nav-btn" onclick="switchTab('tech', this)" style="color:var(--blue)"><span class="nav-icon">🔬</span> Výzkum</button>
+      <button class="nav-btn" onclick="switchTab('growth', this)"><span class="nav-icon">📈</span> Tehdy a teď</button>
+      <button class="nav-btn" onclick="switchTab('achievements', this)" style="color:var(--gold)"><span class="nav-icon">🏆</span> Úspěchy</button>
+      <button class="nav-btn" onclick="switchTab('multiplayer', this)" style="color:var(--blue)"><span class="nav-icon">🌐</span> Multiplayer</button>
     </div>
   </nav>
 
@@ -137,19 +144,19 @@
   <div class="top-bar">
     <div class="hud-stats-container">
       <div class="hud-stat-box hud-stat-primary">
-        <div class="hud-stat-header"><span class="hud-stat-icon">💰</span> FIREMNÍ POKLADNA</div>
+        <div class="hud-stat-header"><span class="hud-stat-icon">💰</span> Peníze</div>
         <div class="hud-stat-value money-glow"><span id="ui-money">0</span> <span class="currency-tag">Kč</span></div>
       </div>
       <div class="hud-stat-box">
-        <div class="hud-stat-header"><span class="hud-stat-icon">⛽</span> CENA NAFTY</div>
+        <div class="hud-stat-header"><span class="hud-stat-icon">⛽</span> Nafta</div>
         <div class="hud-stat-value fuel-val"><span id="ui-fuel-price">0</span> <span class="hud-unit">Kč/l</span></div>
       </div>
       <div class="hud-stat-box">
-        <div class="hud-stat-header"><span class="hud-stat-icon">⏱️</span> SYSTÉMOVÝ ČAS</div>
+        <div class="hud-stat-header"><span class="hud-stat-icon">⏱️</span> Čas</div>
         <div class="hud-stat-value time-val"><span class="day-tag">Den <span id="ui-day">1</span></span> <span class="time-clock" id="ui-time">08:00</span></div>
       </div>
       <div class="hud-stat-box">
-        <div class="hud-stat-header"><span class="hud-stat-icon">⭐</span> REPUTACE FIRMY</div>
+        <div class="hud-stat-header"><span class="hud-stat-icon">⭐</span> Reputace</div>
         <div class="hud-stat-value rep-val"><span id="ui-rep">100</span><span class="hud-unit">%</span></div>
       </div>
       <div class="hud-stat-box hud-season" role="button" tabindex="0" title="Kalendář ročních období" onclick="openSeasons()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openSeasons(); }">
@@ -159,10 +166,10 @@
     </div>
     
     <div class="hud-actions-container top-bar-actions">
-      <button class="hud-btn hud-btn-default hud-short" onclick="openMenu()" title="Úvodní menu a nastavení" aria-label="Menu"><span style="font-size:13px">☰</span> <span>MENU</span></button>
+      <button class="hud-btn hud-btn-default hud-short" onclick="openMenu()" title="Úvodní menu a nastavení" aria-label="Menu"><span style="font-size:13px">☰</span> <span>Menu</span></button>
       <button class="hud-btn hud-btn-default hud-short" onclick="manualRefresh()" title="Obnovit data" aria-label="Refresh"><span style="font-size:13px">🔄</span> <span>REFRESH</span></button>
-      <button class="hud-btn hud-btn-primary-blue" onclick="skipTime(1)" title="Posunout čas o 1 hodinu"><span style="font-size:13px">⏩</span> +1H</button>
-      <button class="hud-btn hud-btn-primary-green" onclick="openSaveManager()" title="Uložit stav hry"><span style="font-size:13px">💾</span> ULOŽIT</button>
+      <button class="hud-btn hud-btn-primary-blue" onclick="skipTime(1)" title="Posunout čas o 1 hodinu"><span style="font-size:13px">⏩</span> <span>+1 h</span></button>
+      <button class="hud-btn hud-btn-primary-green hud-short" onclick="openSaveManager()" title="Uložit stav hry" aria-label="Uložit"><span style="font-size:13px">💾</span> <span>Uložit</span></button>
       <button class="hud-btn hud-btn-danger-subtle" onclick="resetGame()" title="Resetovat hru">RESET</button>
     </div>
   </div>
@@ -174,14 +181,21 @@
     <!-- Dočasný tlak firmy Apex (js/ui.js, js/now.js) -->
     <div id="jirstan-pressure-banner"><span id="jirstan-pressure-desc"></span><span id="jirstan-pressure-timer"></span></div>
 
+    <!-- DOMŮ (js/svet.js) -->
+    <div id="tab-home" class="tab-pane active"><div id="home-box"></div></div>
+
+    <!-- DENNÍ ZAKÁZKA (js/today.js) A SROVNÁNÍ TEHDY A TEĎ (js/svet.js) -->
+    <div id="tab-today" class="tab-pane"><div id="today-box"></div></div>
+    <div id="tab-growth" class="tab-pane"><div id="growth-box"></div></div>
+
     <!-- OVERVIEW (GLASSMORPHISM CARDS) -->
-    <div id="tab-overview" class="tab-pane active">
+    <div id="tab-overview" class="tab-pane">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
-        <h2 style="margin:0; color:var(--orange)">📋 DISPEČERSKÝ PŘEHLED VOZIDEL</h2>
+        <h2 style="margin:0; color:var(--orange)">Přehled vozidel</h2>
       </div>
       <div id="overview-body" class="overview-cards-list"></div>
       
-      <h2 style="margin:40px 0 20px 0; color:var(--cyan)">🚢 ZÁMOŘSKÁ A LETECKÁ FLOTILA</h2>
+      <h2 style="margin:40px 0 20px 0; color:var(--cyan)">Lodě a letadla</h2>
       <div id="overview-overseas-body" class="overview-cards-list"></div>
     </div>
 
@@ -210,7 +224,7 @@
     <div id="tab-fleet" class="tab-pane">
       <div class="banner">
         <img src="fleet_base.jpg" onerror="this.style.display='none'">
-        <div class="banner-overlay"><h2>HLAVNÍ ZÁKLADNA (Kamiony)</h2></div>
+        <div class="banner-overlay"><h2>Tvoje auta</h2></div>
       </div>
       <div class="grid" id="fleet-grid"></div>
     </div>
@@ -219,16 +233,16 @@
     <div id="tab-overseas" class="tab-pane">
       <div class="banner">
         <img src="overseas.jpg" onerror="this.style.display='none'">
-        <div class="banner-overlay"><h2>ZÁMOŘSKÁ A LETECKÁ DIVIZE (GLOBAL)</h2></div>
+        <div class="banner-overlay"><h2>Zámoří a letecká doprava</h2></div>
       </div>
       <p style="color:var(--text-muted); margin-bottom:30px; font-size:15px">Spoj Evropu a Severní Ameriku. Lodě uvezou gigantický náklad, ale jsou pomalé. Letadla jsou blesková, ale provoz stojí majlant. O stroje se starají automatické profesionální posádky.</p>
       
-      <h3 style="color:var(--cyan)">✈️ TVOJE LETADLA A LODĚ</h3>
+      <h3 style="color:var(--cyan)">Tvoje lodě a letadla</h3>
       <div class="grid" id="overseas-my-grid" style="margin-bottom: 40px"></div>
       
       <div id="branch-section" style="margin-bottom: 40px"></div>
 
-      <h3 style="color:var(--blue); border-bottom:1px solid var(--border-light); padding-bottom:10px;">🛒 NÁKUP LODÍ A LETADEL</h3>
+      <h3 style="color:var(--blue); border-bottom:1px solid var(--border-light); padding-bottom:10px;">Koupit loď nebo letadlo</h3>
       <div class="grid" id="overseas-shop-grid"></div>
     </div>
 
@@ -238,13 +252,13 @@
 
     <!-- CARWASH (NEW ENDGAME) -->
     <div id="tab-carwash" class="tab-pane">
-      <h2 style="color:var(--teal)">🧽 AUTOMYČKA JIRSTAN — MANAGEMENT VOZIDELNÉ FLOTY</h2>
+      <h2 style="color:var(--teal)">Automyčka Jirstan</h2>
       <p style="color:var(--text-muted); margin-bottom:30px; font-size:15px">Správa čistoty vozidel, manuální mytí, upgrady myčky a automatizace. Špinavá vozidla ztrácejí na výdělcích!</p>
       
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:30px">
         <!-- Status sekce -->
         <div style="background:var(--surface-1); border:1px solid var(--border-light); border-radius:12px; padding:20px">
-          <h3 style="color:var(--teal); margin-top:0">📊 STATUS MYČKY</h3>
+          <h3 style="color:var(--teal); margin-top:0">Jak na tom myčka je</h3>
           <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-size:14px">
             <span style="color:var(--text-muted)">Úroveň myčky:</span>
             <b style="color:var(--orange); font-size:18px"><span id="cw-level">1</span>/5</b>
@@ -265,7 +279,7 @@
 
         <!-- Náklady a příjmy -->
         <div style="background:var(--surface-1); border:1px solid var(--border-light); border-radius:12px; padding:20px">
-          <h3 style="color:var(--green); margin-top:0">💰 EKONOMIKA MYČKY</h3>
+          <h3 style="color:var(--green); margin-top:0">Kolik myčka vydělává</h3>
           <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-size:14px">
             <span style="color:var(--text-muted)">Cena za jedno mytí (standard):</span>
             <b style="color:var(--orange)"><span id="cw-wash-cost">2 400</span> Kč</b>
@@ -285,10 +299,10 @@
         </div>
       </div>
 
-      <h3 style="border-bottom:1px solid var(--border-light); padding-bottom:10px; margin-top:0">🧴 MANUÁLNÍ MYTÍ VOZIDEL (Seřazeno od nejšpinavějšího)</h3>
+      <h3 style="border-bottom:1px solid var(--border-light); padding-bottom:10px; margin-top:0">Umýt auto (nejšpinavější nahoře)</h3>
       <div id="carwash-manual-list" style="display:flex; flex-direction:column; gap:12px; margin-bottom:30px"></div>
 
-      <h3 style="border-bottom:1px solid var(--border-light); padding-bottom:10px">⬆️ VYLEPŠENÍ MYČKY (UPGRADY)</h3>
+      <h3 style="border-bottom:1px solid var(--border-light); padding-bottom:10px">Vylepšení myčky</h3>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:20px">
         <div class="card" style="border-left:4px solid var(--orange)">
           <div class="card-body">
@@ -349,11 +363,11 @@
     <div id="tab-trailers" class="tab-pane">
       <div class="banner">
         <img src="trailers_hub.jpg" onerror="this.style.display='none'">
-        <div class="banner-overlay"><h2>CENTRUM NÁVĚSŮ</h2></div>
+        <div class="banner-overlay"><h2>Centrum návěsů</h2></div>
       </div>
-      <h3>🔗 TVOJE NÁVĚSY (Zapřáhni za kamiony)</h3>
+      <h3>Tvoje návěsy</h3>
       <div class="grid" id="trailers-my" style="margin-bottom:40px"></div>
-      <h3>PRODEJNA NÁVĚSŮ</h3>
+      <h3>Prodejna návěsů</h3>
       <div class="grid" id="trailers-shop"></div>
     </div>
 
@@ -362,19 +376,19 @@
       <div style="display:flex; gap:30px">
         <div style="flex:2">
           <div style="display:flex; justify-content:space-between; margin-bottom:15px; align-items:center">
-            <h2 style="margin:0">📦 BURZA ZAKÁZEK</h2>
-            <button class="btn btn-orange btn-sm" style="font-size:12px; padding:8px 16px" onclick="genOffers()">🔄 NOVÉ NÁKLADY (-500 Kč)</button>
+            <h2 style="margin:0">Burza zakázek</h2>
+            <button class="btn btn-orange btn-sm" style="font-size:12px; padding:8px 16px" onclick="genOffers()">Nové náklady (500 Kč)</button>
           </div>
           <div class="filter-group">
-            <button class="filter-btn active" onclick="filterAuction('all', this)">VŠE</button>
-            <button class="filter-btn" onclick="filterAuction('mine', this)">PRO MOJE AUTA</button>
-            <button class="filter-btn" onclick="filterAuction('van', this)">DODÁVKY</button>
-            <button class="filter-btn" onclick="filterAuction('solo', this)">SOLO</button>
-            <button class="filter-btn" onclick="filterAuction('semi', this)">KAMIONY</button>
-            <button class="filter-btn" style="color:var(--blue)" onclick="filterAuction('ship', this)">🚢 LODĚ</button>
-            <button class="filter-btn" style="color:var(--cyan)" onclick="filterAuction('plane', this)">✈️ LETADLA</button>
-            <button class="filter-btn" id="filter-usa-btn" style="display:none; color:var(--gold)" onclick="filterAuction('usa', this)">🇺🇸 AMERIKA</button>
-            <button class="filter-btn" id="filter-bm-btn" style="display:none; color:var(--red); font-weight:900" onclick="filterAuction('blackmarket', this)">☠️ ČERNÝ TRH</button>
+            <button class="filter-btn active" onclick="filterAuction('all', this)">Vše</button>
+            <button class="filter-btn" onclick="filterAuction('mine', this)">Pro moje auta</button>
+            <button class="filter-btn" onclick="filterAuction('van', this)">Dodávky</button>
+            <button class="filter-btn" onclick="filterAuction('solo', this)">Sólo</button>
+            <button class="filter-btn" onclick="filterAuction('semi', this)">Kamiony</button>
+            <button class="filter-btn" style="color:var(--blue)" onclick="filterAuction('ship', this)">🚢 Lodě</button>
+            <button class="filter-btn" style="color:var(--cyan)" onclick="filterAuction('plane', this)">✈️ Letadla</button>
+            <button class="filter-btn" id="filter-usa-btn" style="display:none; color:var(--gold)" onclick="filterAuction('usa', this)">🇺🇸 Amerika</button>
+            <button class="filter-btn" id="filter-bm-btn" style="display:none; color:var(--red); font-weight:900" onclick="filterAuction('blackmarket', this)">☠️ Černý trh</button>
           </div>
           <div id="freight-today"></div>
           <div class="grid" style="gap:16px" id="auction-list"></div>
@@ -405,7 +419,7 @@
     <div id="tab-factions" class="tab-pane">
       <div class="banner">
         <img src="factions_bg.jpg" onerror="this.style.display='none'">
-        <div class="banner-overlay"><h2>KORPORÁTNÍ ALIANCE (VIP KLIENTI)</h2></div>
+        <div class="banner-overlay"><h2>Korporátní aliance</h2></div>
       </div>
       <p style="color:var(--text-muted); margin-bottom:30px; font-size:15px">Vyzkoumej "Korporátní sítě" pro přístup k těmto gigantům. Plněním jejich specifických zakázek zvyšuješ reputaci a odemykáš exkluzivní, trvalé bonusy pro celou firmu.</p>
       <div class="grid" style="grid-template-columns:repeat(3, 1fr)" id="factions-grid-unused"></div>
@@ -413,19 +427,19 @@
 
     <!-- MACHINES & MINING -->
     <div id="tab-machines" class="tab-pane">
-      <h2 style="color:var(--orange)">🏗️ TVOJE STROJE & SERVERY (Pasivní příjem)</h2>
+      <h2 style="color:var(--orange)">Tvoje stroje a servery</h2>
       <div id="quarry-summary"></div>
       <div id="farm-summary"></div>
       <div class="grid" id="mach-grid" style="margin-bottom:40px"></div>
-      <h3>PRODEJNA STROJŮ A TECHNIKY</h3>
+      <h3>Prodejna strojů a techniky</h3>
       <div class="grid" id="mach-shop"></div>
     </div>
 
     <!-- WORKSHOP -->
     <div id="tab-workshop" class="tab-pane">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin:0; color:var(--purple); font-family:'Orbitron', sans-serif;">🔧 AUTODÍLNA ZÁJEZD - Strategický partner</h2>
-        <button class="btn btn-green btn-sm" style="font-size:13px; padding:10px 20px; font-family:'Orbitron';" onclick="repairAll()">🛠️ OPRAVIT VŠE (VČ. LODÍ A LETADEL)</button>
+        <h2 style="margin:0; color:var(--purple); font-family:'Orbitron', sans-serif;">Autodílna Zájezd</h2>
+        <button class="btn btn-green btn-sm" style="font-size:13px; padding:10px 20px; font-family:'Orbitron';" onclick="repairAll()">Opravit všechno i s loděmi a letadly</button>
       </div>
 
       <!-- VIP Medailonek hlavního mechanika Bohumila K. -->
@@ -453,12 +467,12 @@
 
     <!-- DEALER -->
     <div id="tab-dealer" class="tab-pane">
-      <h2 class="sa-title">💰 AUTOSALON</h2>
+      <h2 class="sa-title">Autosalon</h2>
       <!-- Prohlídka auta ve 3D se vloží sem (js/salon.js) -->
       <h3 id="dealer-list">Všechna nová auta</h3>
       <div class="grid" id="dealer-grid" style="margin-bottom:40px"></div>
       
-      <h3 style="color:var(--orange); border-bottom:1px solid var(--border-light); padding-bottom:10px; margin-top:20px;">🛠️ BAZAR OJETIN</h3>
+      <h3 style="color:var(--orange); border-bottom:1px solid var(--border-light); padding-bottom:10px; margin-top:20px;">Bazar ojetin</h3>
       <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px">Nabídka se mění každé tři dny. Ojetiny jsou levnější, ale mají opotřebovaný motor (nižší rychlost) a vyžadují okamžitý servis.</p>
       <div class="grid" id="used-dealer-grid"></div>
     </div>
@@ -475,7 +489,7 @@
 
     <!-- VELKOSKLAD -->
     <div id="tab-warehouse" class="tab-pane">
-      <h2 style="margin-top:0; color:var(--gold)">📦 VELKOSKLAD JIRSTAN</h2>
+      <h2 style="margin-top:0; color:var(--gold)">Velkosklad Jirstan</h2>
       <p style="color:var(--text-muted); font-size:14px; margin-bottom:16px">Tady levně nakoupíš a svými auty dovezeš tam, kde zaplatí víc.</p>
       <div id="warehouse-today"></div>
       <div style="display:flex; gap:20px; margin-bottom:20px;">
@@ -485,24 +499,24 @@
       
       <!-- Warehouse Capacity Chart -->
       <div style="background:var(--surface-1); border:1px solid var(--border-light); border-radius:8px; padding:15px; margin-bottom:20px;">
-          <h3 style="color:var(--gold); margin-top:0; font-family:'Rajdhani'">📊 HISTORICKÉ VYUŽITÍ SKLADU (KAPACITA VS ZÁSOBY)</h3>
+          <h3 style="color:var(--gold); margin-top:0; font-family:'Rajdhani'">Jak se sklad plnil</h3>
           <div style="height:150px; position:relative;">
               <canvas id="warehouse-chart"></canvas>
           </div>
       </div>
       
-      <div style="margin-top:10px;"><button class="btn btn-green" onclick="startMinigame()">🎮 Zahájit směnu: EXPRESNÍ TŘÍDĚNÍ</button></div>
+      <div style="margin-top:10px;"><button class="btn btn-green" onclick="startMinigame()">Zahájit směnu třídění</button></div>
     </div>
 
     <!-- HQ -->
     <div id="tab-hq" class="tab-pane">
-      <h2 style="color:var(--teal)">🏢 SÍDLO FIRMY — HEADQUARTERS</h2>
+      <h2 style="color:var(--teal)">Věž a budovy</h2>
       <p style="color:var(--text-muted); margin-bottom:20px; font-size:15px">Rozšiřuj firemní infrastrukturu pro trvalé bonusy, vyšší kapacitu garáže a efektivnější provoz. Zde také odemykáš doky a hangáry pro lodě a letadla.</p>
       
       <!-- HQ Pixel Art Visualizer -->
       <div style="background: rgba(0,0,0,0.4); border: 1px solid var(--border-light); border-radius: 12px; padding: 15px; margin-bottom: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <span style="font-family:'Rajdhani'; font-weight:700; font-size:18px; color:var(--teal); letter-spacing:1px">👾 INTERAKTIVNÍ SIMULÁTOR CENTRÁLY</span>
+              <span style="font-family:'Rajdhani'; font-weight:700; font-size:18px; color:var(--teal); letter-spacing:1px">👾 Interaktivní simulátor centrály</span>
               <span style="font-size:12px; color:var(--text-muted)">Kliknutím potěšíš Simonu (čokoláda 5k) nebo Vojtu (káva 5k za +20 XP)!</span>
           </div>
           <div style="width:100%; overflow:hidden; border-radius:8px; background:#060913; border:1px solid rgba(255,255,255,0.05); position:relative;">
@@ -519,26 +533,26 @@
 
     <!-- TECH -->
     <div id="tab-tech" class="tab-pane">
-      <h2 style="color:var(--blue)">🔬 VÝZKUMNÉ CENTRUM</h2>
+      <h2 style="color:var(--blue)">Výzkumné centrum</h2>
       <div id="tech-status" style="margin-bottom:25px"></div>
       <div class="grid" id="tech-grid"></div>
     </div>
 
     <!-- ACHIEVEMENTS -->
     <div id="tab-achievements" class="tab-pane">
-      <h2 style="color:var(--gold)">🏆 SÍŇ SLÁVY — <span id="ach-count">0</span>/<span id="ach-total">0</span></h2>
+      <h2 style="color:var(--gold)">Síň slávy: <span id="ach-count">0</span>/<span id="ach-total">0</span></h2>
       <div id="achievements-list" style="margin-top:20px; display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:20px;"></div>
     </div>
 
     <!-- MULTIPLAYER -->
     <div id="tab-multiplayer" class="tab-pane">
-      <h2 style="color:var(--blue)">🌐 JIRSTAN ONLINE MULTIPLAYER</h2>
+      <h2 style="color:var(--blue)">Hra více hráčů</h2>
       <p style="color:var(--text-muted); font-size:14px; margin-bottom:20px">Exportuj profil své firmy, sdílej ho s přáteli, porovnávej statistiky nebo se staň jedničkou na globálním žebříčku.</p>
       
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:25px; margin-bottom:25px">
         <!-- Profile Export / Import -->
         <div class="card" style="padding:25px; border-top:4px solid var(--blue)">
-          <h3 style="color:var(--blue); margin-top:0">💾 SDÍLENÍ FIRMY (EXPORT & IMPORT)</h3>
+          <h3 style="color:var(--blue); margin-top:0">Sdílení firmy</h3>
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px">Vygeneruj unikátní kód tvé logistické firmy pro zálohování nebo nahrání na jiném zařízení.</p>
           
           <button class="btn btn-blue btn-sm" onclick="exportCompanyProfile()" style="margin-bottom:15px">Exportovat unikátní kód firmy</button>
@@ -548,7 +562,7 @@
           </div>
           
           <div style="border-top:1px solid rgba(255,255,255,0.05); padding-top:15px; margin-top:15px">
-            <div style="font-size:13px; font-weight:600; color:white; margin-bottom:8px">NAHRÁT KÓD JINÉ FIRMY:</div>
+            <div style="font-size:13px; font-weight:600; color:white; margin-bottom:8px">Nahrát kód jiné firmy:</div>
             <input type="text" id="import-company-code" placeholder="Sem vlož unikátní kód firmy..." style="width:100%; background:rgba(0,0,0,0.4); border:1px solid var(--border-light); color:white; padding:10px; border-radius:6px; font-size:12px; margin-bottom:10px; font-family:monospace;">
             <button class="btn btn-green btn-sm" onclick="importCompanyProfile()">Importovat firmu</button>
           </div>
@@ -556,7 +570,7 @@
 
         <!-- Leaderboard -->
         <div class="card" style="padding:25px; border-top:4px solid var(--gold)">
-          <h3 style="color:var(--gold); margin-top:0">🏆 GLOBÁLNÍ ŽEBŘÍČEK (LEADERBOARD)</h3>
+          <h3 style="color:var(--gold); margin-top:0">Žebříček firem</h3>
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px">Srovnání nejlepších logistických firem. Připraveno na integraci se Supabase / PostgreSQL API.</p>
           
           <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border-light); border-radius:8px; overflow:hidden">
@@ -584,7 +598,7 @@
 
     <!-- STATS -->
     <div id="tab-stats" class="tab-pane">
-      <h2 style="color:var(--green); margin-bottom:25px">📈 STATISTIKY SPOLEČNOSTI</h2>
+      <h2 style="color:var(--green); margin-bottom:25px">Statistiky firmy</h2>
       <!-- Tenhle týden a minulé přehledy (js/week.js) -->
       <div id="week-now"></div>
       <div class="grid" style="grid-template-columns:repeat(4, 1fr); gap:20px; margin-bottom:30px">
@@ -600,7 +614,7 @@
       
       <!-- Capital History Chart -->
       <div style="background:var(--surface-1); border:1px solid var(--border-light); border-radius:12px; padding:20px; margin-top:20px;">
-          <h3 style="color:var(--green); margin-top:0; font-family:'Rajdhani'">📈 HISTORICKÝ VÝVOJ FIREMNÍ HOTOVOSTI (Kč)</h3>
+          <h3 style="color:var(--green); margin-top:0; font-family:'Rajdhani'">Jak přibývaly peníze (Kč)</h3>
           <div style="height:250px; position:relative;">
               <canvas id="finance-chart"></canvas>
           </div>
@@ -613,17 +627,17 @@
       <!-- SEKCE B: ŘIDIČI A ZAMĚSTNANCI -->
       <div class="hr-section-header" style="display:flex; justify-content:space-between; align-items:flex-end;">
         <div>
-          <h2 style="color:var(--blue); margin:0;">👥 ŘIDIČI</h2>
+          <h2 style="color:var(--blue); margin:0;">Řidiči</h2>
           <span class="hr-section-subtitle">Kdo v čem jezdí, jak mu je a co umí.</span>
         </div>
         <div style="display:flex; gap:10px">
-          <button class="btn btn-green btn-sm" onclick="openHireModal()">➕ NAJMOUT ŘIDIČE</button>
-          <button class="btn btn-teal btn-sm" onclick="openTrainingCenter()">🎓 TRÉNINKOVÉ CENTRUM</button>
-          <button class="btn btn-cyan btn-sm" onclick="openMoraleCenter()">😊 CENTRUM POHODY</button>
+          <button class="btn btn-green btn-sm" onclick="openHireModal()">Najmout řidiče</button>
+          <button class="btn btn-teal btn-sm" onclick="openTrainingCenter()">Tréninkové centrum</button>
+          <button class="btn btn-cyan btn-sm" onclick="openMoraleCenter()">Centrum pohody</button>
         </div>
       </div>
       <div id="people">
-        <div class="pe-card"><div class="pe-face"></div><div class="pe-main"><div class="pe-head"></div><p class="pe-say" aria-live="polite"></p><div class="pe-keys"></div><div class="pe-info"></div></div><div class="pe-side"></div></div>
+        <div class="pe-card"><div class="pe-face"></div><div class="pe-main"><div class="pe-head"></div><p class="pe-say" aria-live="polite"></p><div class="pe-ask"></div><div class="pe-keys"></div><div class="pe-info"></div></div><div class="pe-side"></div></div>
         <div class="pe-row"></div>
       </div>
       <details class="pe-all"><summary>Karty všech řidičů pod sebou</summary>
@@ -632,7 +646,7 @@
 
       <!-- SEKCE A: VEDENÍ FIRMY (VIP KARTY MANAGEMENTU) -->
       <div class="hr-section-header" style="margin-top: 40px;">
-        <h2 style="color:var(--gold); margin:0;">👑 VEDENÍ FIRMY (EXECUTIVE BOARD)</h2>
+        <h2 style="color:var(--gold); margin:0;">Vedení firmy</h2>
         <span class="hr-section-subtitle">Klíčový management a zakladatelé řídící celou korporaci Jirstan Logistics.</span>
       </div>
 
@@ -641,7 +655,7 @@
         <div class="vip-executive-card vip-gold">
           <div class="vip-img-wrap vip-photo">
             <img src="portrety/ridic_1.jpg" class="vip-img" alt="Radim Hradil" onerror="this.src='staff_dispatcher.jpg'">
-            <span class="vip-badge badge-gold">CEO & ZAKLADATEL</span>
+            <span class="vip-badge badge-gold">Zakladatel a CEO</span>
           </div>
           <div class="vip-card-body">
             <h3 class="vip-name">Radim Hradil</h3>
@@ -651,7 +665,7 @@
               <span class="vip-stat-pill">⭐ Vize: 100%</span>
               <span class="vip-stat-pill">🌐 Expanze: Aktivní</span>
             </div>
-            <button class="btn btn-sm btn-gold" onclick="upgradeDriver(1)" style="margin-top:10px; width:100%;">🎓 TRÉNOVAT CEO</button>
+            <button class="btn btn-sm btn-gold" onclick="upgradeDriver(1)" style="margin-top:10px; width:100%;">Trénovat Radima</button>
           </div>
         </div>
 
@@ -659,7 +673,7 @@
         <div class="vip-executive-card vip-cyan">
           <div class="vip-img-wrap vip-photo">
             <img src="portrety/ridic_2.jpg" class="vip-img" alt="Vojtěch Lipan" onerror="this.src='staff_dispatcher.jpg'">
-            <span class="vip-badge badge-cyan">COO & SPOLUZAKLADATEL</span>
+            <span class="vip-badge badge-cyan">Spoluzakladatel a COO</span>
           </div>
           <div class="vip-card-body">
             <h3 class="vip-name">Vojtěch Lipan</h3>
@@ -669,7 +683,7 @@
               <span class="vip-stat-pill">🔧 Provoz: 100%</span>
               <span class="vip-stat-pill">⚡ Výkon: Max</span>
             </div>
-            <button class="btn btn-sm btn-cyan" onclick="upgradeDriver(2)" style="margin-top:10px; width:100%;">🎓 TRÉNOVAT COO</button>
+            <button class="btn btn-sm btn-cyan" onclick="upgradeDriver(2)" style="margin-top:10px; width:100%;">Trénovat Vojtu</button>
           </div>
         </div>
 
@@ -677,7 +691,7 @@
         <div class="vip-executive-card vip-pink">
           <div class="vip-img-wrap vip-photo">
             <img src="cfo.jpg" class="vip-img" alt="Simona Vránová" onerror="this.src='staff_dispatcher.jpg'">
-            <span class="vip-badge badge-pink">CFO & HLAVNÍ ÚČETNÍ</span>
+            <span class="vip-badge badge-pink">CFO a hlavní účetní</span>
           </div>
           <div class="vip-card-body">
             <h3 class="vip-name">Simona Vránová</h3>
@@ -687,16 +701,16 @@
               <span class="vip-stat-pill" id="vip-cfo-rate">📈 Spoření</span>
               <span class="vip-stat-pill">🛡️ Audit: 100%</span>
             </div>
-            <button class="btn btn-sm btn-pink" onclick="trainCfo()" style="margin-top:10px; width:100%;">🎓 TRÉNOVAT CFO</button>
+            <button class="btn btn-sm btn-pink" onclick="trainCfo()" style="margin-top:10px; width:100%;">Trénovat Simonu</button>
           </div>
         </div>
       </div>
 
-      <!-- 4. ASTRA - FIREMNÍ MASKOT & ŠÉF BEZPEČNOSTI (WIDE VIP CARD) -->
+      <!-- 4. Firemní maskot a šéf bezpečnosti (WIDE VIP CARD) -->
       <div class="vip-astra-card" id="astra-card">
         <div class="vip-astra-photo-wrap">
           <img src="security_dog.jpg" class="vip-astra-img" alt="Astra" onerror="this.src='staff_dispatcher.jpg'">
-          <span class="vip-badge badge-cyan" style="background: linear-gradient(135deg, #00d4ff, #00f260); color:#000; font-weight:800;">🐕 ŠÉF BEZPEČNOSTI</span>
+          <span class="vip-badge badge-cyan" style="background: linear-gradient(135deg, #00d4ff, #00f260); color:#000; font-weight:800;">🐕 Šéf bezpečnosti</span>
         </div>
         <div class="vip-astra-body">
           <div class="vip-astra-header">
@@ -705,24 +719,24 @@
                 🐾 ASTRA
                 <span class="driver-badge badge-lvl" id="astra-lvl-badge" style="background: rgba(0, 212, 255, 0.2); border: 1px solid #00d4ff; color: #00d4ff;">Lvl 1</span>
               </h3>
-              <div class="vip-role" style="color:var(--cyan); font-weight:600;">ASTRA - FIREMNÍ MASKOT & ŠÉF BEZPEČNOSTI</div>
+              <div class="vip-role" style="color:var(--cyan); font-weight:600;">Firemní maskot a šéf bezpečnosti</div>
             </div>
-            <button class="btn btn-astra-train" id="btn-upgrade-astra" onclick="upgradeAstra()">🎓 TRÉNOVAT ASTRU (15 000 Kč)</button>
+            <button class="btn btn-astra-train" id="btn-upgrade-astra" onclick="upgradeAstra()">Trénovat Astru (15 000 Kč)</button>
           </div>
           <p class="vip-bio" style="margin: 8px 0; color: #cbd5e1; font-size: 13.5px; line-height: 1.5;">
             Každý správný mrakodrap potřebuje svého strážce. Astra je legendou v Jirstan Towers, neúnavným ochráncem, který si s narušiteli i zloději poradí dřív, než kdokoli jiný. Její věrnost je bezkonkurenční.
           </p>
           <div class="vip-astra-badges">
             <span class="astra-badge active-badge">🛡️ Aktivní: ZÁKROK (Snižuje šanci na sabotáž)</span>
-            <span class="astra-badge passive-badge">🐾 Pasivní: NEÚNAVNÁ PÁTRAČKA</span>
-            <span class="astra-badge passive-badge">😊 Pasivní: MORÁLNÍ VZPRUHA</span>
+            <span class="astra-badge passive-badge">🐾 Pasivní: neúnavná pátračka</span>
+            <span class="astra-badge passive-badge">😊 Pasivní: morální vzpruha</span>
           </div>
         </div>
       </div>
 
       <!-- KANCELÁŘŠTÍ MANAŽEŘI (DISPEČER, MECHANIK, ÚČETNÍ SMLOUVY) -->
       <div class="hr-section-header" style="margin-top: 40px;">
-        <h3 style="color:var(--text-main); margin:0;">🏢 SPECIALIZOVANÍ MANAŽEŘI KANCELÁŘE</h3>
+        <h3 style="color:var(--text-main); margin:0;">Manažeři kanceláře</h3>
         <span class="hr-section-subtitle">Udržuj platné smlouvy, jinak ztratíš jejich silné bonusy a automatizaci.</span>
       </div>
       <div class="grid" id="staff-hire-grid" style="margin-bottom:40px; grid-template-columns:1fr 1fr"></div>
@@ -739,17 +753,17 @@
       <div style="display: flex; gap: 25px; flex-wrap: wrap;">
         <!-- LEVÝ SLOUPEC: BĚŽNÁ KONKURENCE & VÝZVY -->
         <div style="flex: 1.2; min-width: 450px;">
-          <h2 style="color:var(--red); margin-top:0;">⚔️ BĚŽNÁ KONKURENCE</h2>
+          <h2 style="color:var(--red); margin-top:0;">Běžná konkurence</h2>
           <p style="color:var(--text-muted); margin-bottom:15px; font-size:13px;">Oslabuj menší rivaly pomocí sabotáží nebo je rovnou odkup a integruj do firmy.</p>
           <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 15px;" id="competitor-list"></div>
           
-          <h3 style="margin-top:30px; border-bottom:1px solid var(--border-light); padding-bottom:10px; color:var(--gold)">⚡ TÝDENNÍ VÝZVY</h3>
+          <h3 style="margin-top:30px; border-bottom:1px solid var(--border-light); padding-bottom:10px; color:var(--gold)">Týdenní výzvy</h3>
           <div class="grid" id="challenge-list" style="margin-top:15px; gap: 12px;"></div>
         </div>
         
         <!-- PRAVÝ SLOUPEC: KORPORÁTNÍ ALIANCE (VIP KLIENTI) -->
         <div style="flex: 1; min-width: 450px;">
-          <h2 style="color:var(--pink); margin-top:0;">🏙️ KORPORÁTNÍ ALIANCE (VIP KLIENTI)</h2>
+          <h2 style="color:var(--pink); margin-top:0;">Korporátní aliance</h2>
           <p style="color:var(--text-muted); margin-bottom:15px; font-size:13px;">Vyzkoumej "Korporátní sítě" v sekci Výzkum pro přístup k těmto gigantům. Plněním jejich zakázek odemykáš permanentní bonusy.</p>
           <div class="grid" style="grid-template-columns: 1fr; gap: 15px;" id="factions-grid"></div>
         </div>
@@ -770,7 +784,7 @@
     <div id="tab-bank" class="tab-pane">
       <div class="banner">
         <img src="billboard.jpg" onerror="this.style.display='none'">
-        <div class="banner-overlay"><h2>FINANCE, TRH A MARKETING</h2></div>
+        <div class="banner-overlay"><h2>Finance, trh a reklama</h2></div>
       </div>
 
       <!-- Lichvář Debt Banner (If active) -->
@@ -780,7 +794,7 @@
         
         <!-- Debt -->
         <div class="card" style="padding:25px; border-top:4px solid var(--red)">
-          <h3 style="color:var(--red); margin-top:0">PŮJČKY</h3>
+          <h3 style="color:var(--red); margin-top:0">Půjčky</h3>
           <div style="font-size:32px; font-weight:bold; margin-bottom:15px; font-family:'Rajdhani'"><span id="bank-debt">0</span> <span style="font-size:16px">Kč</span></div>
           
           <div style="margin-bottom:15px; font-size:11px; color:var(--text-muted); line-height:1.4; background:rgba(0,0,0,0.2); padding:8px; border-radius:4px; border:1px solid rgba(255,255,255,0.05)">
@@ -808,7 +822,7 @@
         
         <!-- Fuel -->
         <div class="card" style="padding:25px; border-top:4px solid var(--orange)">
-          <h3 style="color:var(--orange); margin-top:0">⛽ POHONNÉ HMOTY</h3>
+          <h3 style="color:var(--orange); margin-top:0">Pohonné hmoty</h3>
           <div style="margin-bottom:10px; font-size:13px; color:var(--text-muted)">Aktuální burzovní cena: <b style="font-size:24px; color:white; font-family:'Rajdhani'; margin-left:8px" id="bank-fuel-price">0</b> Kč/l<br>Tvoje cena po slevách: <b style="color:var(--green)" id="fuel-my-price">0</b> Kč/l</div>
           <div style="height:250px; min-height:250px; position:relative; margin-top:12px; background: rgba(0,0,0,0.3); border:1px solid var(--border-light); border-radius:8px; padding:10px;">
               <canvas id="fuel-chart"></canvas>
@@ -820,9 +834,9 @@
               </div>
           </div>
           <div style="display:grid; gap:8px; margin-top:15px">
-            <button class="btn btn-dark btn-sm" onclick="buyFuelToTank(1000)">KOUPIT 1 000 l</button>
-            <button class="btn btn-dark btn-sm" onclick="buyFuelToTank(10000)">KOUPIT 10 000 l</button>
-            <button class="btn btn-orange btn-sm" id="hedge-btn" onclick="hedgeFuel()">⚡ ZAJISTIT CENU</button>
+            <button class="btn btn-dark btn-sm" onclick="buyFuelToTank(1000)">Koupit 1 000 l</button>
+            <button class="btn btn-dark btn-sm" onclick="buyFuelToTank(10000)">Koupit 10 000 l</button>
+            <button class="btn btn-orange btn-sm" id="hedge-btn" onclick="hedgeFuel()">Zajistit cenu</button>
           </div>
         </div>
 
@@ -830,7 +844,7 @@
         <div class="card" style="padding:25px; grid-column:span 2; border-top:4px solid var(--blue)">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
             <div>
-              <h3 style="color:var(--blue); margin:0; font-family:'Orbitron', sans-serif; font-size:16px;">📈 INVESTIČNÍ & KRYPTO TERMINÁL</h3>
+              <h3 style="color:var(--blue); margin:0; font-family:'Orbitron', sans-serif; font-size:16px;">Investice a krypto</h3>
               <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Burzovní obchodování s JirstanCoinem, Bitcoinem a indexovými fondy</div>
             </div>
             <div style="font-size:12px; color:var(--gold); font-family:'Rajdhani', sans-serif; font-weight:700;">
@@ -840,12 +854,12 @@
 
           <!-- Přepínač aktiv nad grafem pro maximální přehlednost -->
           <div id="market-asset-selector" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
-            <button class="btn btn-xs market-tab-btn active" onclick="selectMarketAsset('all')" id="m-btn-all" style="background:rgba(0, 212, 255, 0.2); border-color:var(--cyan); color:#fff; font-family:'Orbitron', sans-serif; font-size:10.5px;">🌐 VŠECHNA AKTIVA</button>
+            <button class="btn btn-xs market-tab-btn active" onclick="selectMarketAsset('all')" id="m-btn-all" style="background:rgba(0, 212, 255, 0.2); border-color:var(--cyan); color:#fff; font-family:'Orbitron', sans-serif; font-size:10.5px;">Všechna aktiva</button>
             <button class="btn btn-xs market-tab-btn" onclick="selectMarketAsset('crypto')" id="m-btn-crypto" style="background:rgba(0,0,0,0.4); border-color:rgba(255,255,255,0.1); color:#94a3b8; font-family:'Orbitron', sans-serif; font-size:10.5px;">🪙 JIRSTANCOIN</button>
             <button class="btn btn-xs market-tab-btn" onclick="selectMarketAsset('bitcoin')" id="m-btn-bitcoin" style="background:rgba(0,0,0,0.4); border-color:rgba(255,255,255,0.1); color:#94a3b8; font-family:'Orbitron', sans-serif; font-size:10.5px;">₿ BITCOIN</button>
-            <button class="btn btn-xs market-tab-btn" onclick="selectMarketAsset('techstocks')" id="m-btn-techstocks" style="background:rgba(0,0,0,0.4); border-color:rgba(255,255,255,0.1); color:#94a3b8; font-family:'Orbitron', sans-serif; font-size:10.5px;">💻 TECH INDEX</button>
-            <button class="btn btn-xs market-tab-btn" onclick="selectMarketAsset('stock')" id="m-btn-stock" style="background:rgba(0,0,0,0.4); border-color:rgba(255,255,255,0.1); color:#94a3b8; font-family:'Orbitron', sans-serif; font-size:10.5px;">🚛 LOGISTICS ETF</button>
-            <button class="btn btn-xs market-tab-btn" onclick="selectMarketAsset('realestate')" id="m-btn-realestate" style="background:rgba(0,0,0,0.4); border-color:rgba(255,255,255,0.1); color:#94a3b8; font-family:'Orbitron', sans-serif; font-size:10.5px;">🏢 REAL ESTATE</button>
+            <button class="btn btn-xs market-tab-btn" onclick="selectMarketAsset('techstocks')" id="m-btn-techstocks" style="background:rgba(0,0,0,0.4); border-color:rgba(255,255,255,0.1); color:#94a3b8; font-family:'Orbitron', sans-serif; font-size:10.5px;">💻 Tech index</button>
+            <button class="btn btn-xs market-tab-btn" onclick="selectMarketAsset('stock')" id="m-btn-stock" style="background:rgba(0,0,0,0.4); border-color:rgba(255,255,255,0.1); color:#94a3b8; font-family:'Orbitron', sans-serif; font-size:10.5px;">🚛 Logistics ETF</button>
+            <button class="btn btn-xs market-tab-btn" onclick="selectMarketAsset('realestate')" id="m-btn-realestate" style="background:rgba(0,0,0,0.4); border-color:rgba(255,255,255,0.1); color:#94a3b8; font-family:'Orbitron', sans-serif; font-size:10.5px;">🏢 Nemovitosti</button>
             <button class="btn btn-xs market-tab-btn" onclick="selectMarketAsset('conservative')" id="m-btn-conservative" style="background:rgba(0,0,0,0.4); border-color:rgba(255,255,255,0.1); color:#94a3b8; font-family:'Orbitron', sans-serif; font-size:10.5px;">🛡️ DLUHOPISY</button>
           </div>
 
@@ -857,20 +871,20 @@
 
         <!-- Savings -->
         <div class="card" style="padding:25px; grid-column:span 2; border-top:4px solid var(--green)">
-          <h3 style="color:var(--green); margin-top:0">💰 SPOŘICÍ ÚČET (<span id="savings-rate">0,15 % denně</span>)</h3>
+          <h3 style="color:var(--green); margin-top:0">💰 Spořicí účet (<span id="savings-rate">0,15 % denně</span>)</h3>
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px">Ulož si volné peníze na spořicí účet. Peníze se každý den pasivně zhodnocují úrokem a můžeš je kdykoliv bez poplatku vybrat. Úrok nesou jen vlastní peníze: výše tvých dluhů se od vkladů odečítá.</p>
           <div style="font-size:36px; font-weight:bold; margin-bottom:20px; font-family:'Rajdhani'; color:white; text-shadow:0 0 15px rgba(255,255,255,0.2)"><span id="bank-deposit-val">0</span> <span style="font-size:18px; color:var(--text-muted)">Kč</span></div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
-            <button class="btn btn-green" onclick="depositMoney(100000)">VLOŽIT 100k</button>
-            <button class="btn btn-teal" onclick="depositMoney(1000000)">VLOŽIT 1M</button>
-            <button class="btn btn-dark" style="color:white" onclick="withdrawMoney(100000)">VYBRAT 100k</button>
-            <button class="btn btn-red" onclick="withdrawMoney('all')">VYBRAT VŠE</button>
+            <button class="btn btn-green" onclick="depositMoney(100000)">Vložit 100 tisíc</button>
+            <button class="btn btn-teal" onclick="depositMoney(1000000)">Vložit milion</button>
+            <button class="btn btn-dark" style="color:white" onclick="withdrawMoney(100000)">Vybrat 100 tisíc</button>
+            <button class="btn btn-red" onclick="withdrawMoney('all')">Vybrat všechno</button>
           </div>
         </div>
         
         <!-- TERMÍNOVANÉ VKLADY (NOVÉ) -->
         <div class="card" style="padding:25px; grid-column:span 2; border-top:4px solid var(--teal)">
-          <h3 style="color:var(--teal); margin-top:0">🔒 TERMÍNOVANÉ VKLADY</h3>
+          <h3 style="color:var(--teal); margin-top:0">Termínované vklady</h3>
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px">Ulož hotovost na fixní dobu s vyšším úrokem (z vlastních, ne půjčených peněz). Během této doby peníze nelze vybrat.</p>
           <div style="display:flex; gap:10px; margin-bottom:15px;">
               <input type="number" id="term-amount" placeholder="Částka (Kč)" class="input-dark" style="flex:1">
@@ -879,22 +893,22 @@
                   <option value="7" id="term-opt-7">7 dní</option>
                   <option value="14" id="term-opt-14">14 dní</option>
               </select>
-              <button class="btn btn-teal" onclick="createTermDeposit()">ULOŽIT</button>
+              <button class="btn btn-teal" onclick="createTermDeposit()">Uložit</button>
           </div>
           <div id="term-list" style="max-height:120px; overflow-y:auto; padding-right:5px"></div>
         </div>
         
         <!-- POJIŠŤOVNA -->
         <div class="card" style="padding:25px; grid-column:span 1; border-top:4px solid var(--cyan)">
-          <h3 style="color:var(--cyan); margin-top:0">🛡️ POJIŠŤOVNA</h3>
+          <h3 style="color:var(--cyan); margin-top:0">Pojišťovna</h3>
           <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px; line-height:1.4">Chrání tě před pokutami, škodami a poruchami na cestách. Kryje 80 % ztrát.</p>
           <div id="insurance-status" style="margin-bottom:15px;"></div>
-          <button class="btn btn-cyan" id="insurance-buy" onclick="buyInsurance()">KOUPIT NA 7 DNÍ (150 000 Kč)</button>
+          <button class="btn btn-cyan" id="insurance-buy" onclick="buyInsurance()">Koupit na 7 dní (150 000 Kč)</button>
         </div>
 
         <!-- PR -->
         <div class="card" style="padding:25px; grid-column:span 1; border-top:4px solid var(--purple)">
-          <h3 style="color:var(--purple); margin-top:0">📣 REKLAMNÍ AGENTURA (PR)</h3>
+          <h3 style="color:var(--purple); margin-top:0">Reklamní agentura</h3>
           
           <div style="font-size:14px; color:var(--text-muted); margin-bottom:8px">Aktuální reputace: <b style="font-size:24px; color:white; font-family:'Rajdhani'; margin-left:10px"><span id="ui-rep2">100</span>%</b></div>
           <div class="progress-track" style="height:12px; border-radius:6px; background:rgba(255,255,255,0.05); margin-bottom:15px; border:1px solid rgba(181, 23, 158, 0.2)">
@@ -905,19 +919,19 @@
           <div id="pr-active-campaigns" style="margin-bottom:15px;"></div>
 
           <div style="display:flex; flex-direction:column; gap:10px">
-            <button class="btn btn-dark" style="justify-content:flex-start; font-size:12px;" onclick="buyMarketing('paper')"><span style="font-size:14px; margin-right:8px">🗞️</span> <span id="camp-paper">LOKÁLNÍ TISK</span></button>
-            <button class="btn btn-dark" style="justify-content:flex-start; font-size:12px;" onclick="buyMarketing('radio')"><span style="font-size:14px; margin-right:8px">📻</span> <span id="camp-radio">RÁDIO KAMPAŇ</span></button>
-            <button class="btn btn-dark" style="justify-content:flex-start; font-size:12px;" onclick="buyMarketing('social')"><span style="font-size:14px; margin-right:8px">📱</span> <span id="camp-social">SOCIÁLNÍ SÍTĚ</span></button>
+            <button class="btn btn-dark" style="justify-content:flex-start; font-size:12px;" onclick="buyMarketing('paper')"><span style="font-size:14px; margin-right:8px">🗞️</span> <span id="camp-paper">Místní noviny</span></button>
+            <button class="btn btn-dark" style="justify-content:flex-start; font-size:12px;" onclick="buyMarketing('radio')"><span style="font-size:14px; margin-right:8px">📻</span> <span id="camp-radio">Kampaň v rádiu</span></button>
+            <button class="btn btn-dark" style="justify-content:flex-start; font-size:12px;" onclick="buyMarketing('social')"><span style="font-size:14px; margin-right:8px">📱</span> <span id="camp-social">Sociální sítě</span></button>
             <button class="btn btn-purple" style="justify-content:flex-start; margin-top:5px; font-size:12px;" onclick="buyMarketing('tv')"><span style="font-size:14px; margin-right:8px">📺</span> <span id="camp-tv">TV KAMPAŇ</span></button>
-            <button class="btn btn-dark" style="justify-content:flex-start; margin-top:5px; border-color:var(--gold); color:var(--gold); font-size:12px;" onclick="buyMarketing('esport')"><span style="font-size:14px; margin-right:8px">🎮</span> <span id="camp-esport">SPONZOR ESPORTU</span></button>
-            <button class="btn btn-dark" style="justify-content:flex-start; margin-top:5px; border-color:var(--cyan); color:var(--cyan); font-size:12px;" onclick="buyMarketing('viral')"><span style="font-size:14px; margin-right:8px">🚀</span> <span id="camp-viral">VIRÁLNÍ KAMPAŇ</span></button>
-            <button class="btn btn-dark" style="justify-content:flex-start; margin-top:15px; background:rgba(255,42,85,0.1); border-color:var(--red); color:var(--red); font-size:12px;" onclick="buyMarketing('crisis')"><span style="font-size:14px; margin-right:8px">🔥</span> <span id="camp-crisis">KRIZOVÝ MANAGEMENT</span></button>
+            <button class="btn btn-dark" style="justify-content:flex-start; margin-top:5px; border-color:var(--gold); color:var(--gold); font-size:12px;" onclick="buyMarketing('esport')"><span style="font-size:14px; margin-right:8px">🎮</span> <span id="camp-esport">Sponzor esportu</span></button>
+            <button class="btn btn-dark" style="justify-content:flex-start; margin-top:5px; border-color:var(--cyan); color:var(--cyan); font-size:12px;" onclick="buyMarketing('viral')"><span style="font-size:14px; margin-right:8px">🚀</span> <span id="camp-viral">Virální kampaň</span></button>
+            <button class="btn btn-dark" style="justify-content:flex-start; margin-top:15px; background:rgba(255,42,85,0.1); border-color:var(--red); color:var(--red); font-size:12px;" onclick="buyMarketing('crisis')"><span style="font-size:14px; margin-right:8px">🔥</span> <span id="camp-crisis">Krizový management</span></button>
           </div>
         </div>
 
         <!-- VSTUP NA BURZU -->
         <div class="card" style="padding:25px; border-top:4px solid var(--gold)">
-            <h3 style="color:var(--gold); margin-top:0">🏛️ VSTUP NA BURZU</h3>
+            <h3 style="color:var(--gold); margin-top:0">Vstup na burzu</h3>
             <div id="ipo-section"></div>
         </div>
       </div>
@@ -930,7 +944,7 @@
         <div class="about-crown-glow">👑</div>
 
         <h1 class="about-corp-title">JIRSTAN LOGISTICS & INFRASTRUCTURE CORP</h1>
-        <div class="about-corp-subtitle">OD JEDNÉ OJETÉ DODÁVKY PO GLOBÁLNÍ OCEÁNSKÉ IMPÉRIUM</div>
+        <div class="about-corp-subtitle">Od jedné ojeté dodávky po impérium za oceánem</div>
 
         <!-- Hlavní Lore text v Charcoal Glassmorphism boxu -->
         <div class="about-corp-text-card">
@@ -943,28 +957,28 @@
         <div class="about-corp-pillars-grid">
           <div class="about-pillar-card">
             <div class="about-pillar-icon">👑</div>
-            <h3>RADIM (CEO)</h3>
+            <h3>Radim (CEO)</h3>
             <div class="about-pillar-role">Strategie & Expanze</div>
             <p>Rýsuje globální vize, otevírá nové trhy a řídí stavbu gigantických projektů od centrály po zámořské trasy.</p>
           </div>
 
           <div class="about-pillar-card">
             <div class="about-pillar-icon">⚙️</div>
-            <h3>VOJTA (COO & CTO)</h3>
+            <h3>Vojta (COO a CTO)</h3>
             <div class="about-pillar-role">Operativa & Flotila</div>
             <p>Srdce každodenního dispečinku. Drží v perfektním chodu flotilu tahačů, koordinuje řidiče a optimalizuje logistiku.</p>
           </div>
 
           <div class="about-pillar-card">
             <div class="about-pillar-icon">💼</div>
-            <h3>SIMONA (CFO)</h3>
+            <h3>Simona (CFO)</h3>
             <div class="about-pillar-role">Finance & Burza</div>
             <p>Železná ruka nad firemní pokladnou, úroky ze spoření, investičním terminálem a kapitálovým rozvojem.</p>
           </div>
 
           <div class="about-pillar-card">
             <div class="about-pillar-icon">🐕</div>
-            <h3>ASTRA</h3>
+            <h3>Astra</h3>
             <div class="about-pillar-role">Šéfka Bezpečnosti</div>
             <p>Legendární ochránce Jirstan Towers a skladů, neúnavná pátračka a garant absolutního bezpečí.</p>
           </div>
@@ -1040,6 +1054,9 @@
 <script src="js/main.js"></script>
 <script src="js/kapitoly.js"></script>
 <script src="js/career.js"></script>
+<script src="js/requests.js"></script>
+<script src="js/today.js"></script>
+<script src="js/svet.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/vozy.js"></script>
 <script src="js/prehledy.js"></script>

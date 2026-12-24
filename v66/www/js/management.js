@@ -7,7 +7,7 @@ function renderTech() {
     el.innerHTML = TECH_DB.map(t => {
         let has = state.tech.includes(t.id); let reqMet = !t.req || state.tech.includes(t.req); let repMet = state.reputation >= t.minRep;
         let cls = has ? 'owned' : ((!reqMet || !repMet || state.researching) ? 'locked' : '');
-        let stTxt = has ? 'VYZKOUMÁNO' : (!reqMet ? `Chybí predrekvizita: ${TECH_DB.find(x=>x.id===t.req)?.n}` : (!repMet ? `Potřeba Reputace: ${t.minRep}` : `${t.cost.toLocaleString()} Kč | ${t.time} min`));
+        let stTxt = has ? 'Vyzkoumáno' : (!reqMet ? `Chybí predrekvizita: ${TECH_DB.find(x=>x.id===t.req)?.n}` : (!repMet ? `Potřeba Reputace: ${t.minRep}` : `${t.cost.toLocaleString()} Kč | ${t.time} min`));
         return `<div class="tech-node ${cls}" ${cls==='' ? `onclick="startResearch('${t.id}', ${t.cost}, ${t.time}, '${t.n}')"` : ''}><h3 style="margin:0;font-size:15px">${t.n}</h3><div style="font-size:11px;color:var(--text-muted);margin:8px 0">${t.desc}</div><b style="font-size:12px;color:${has?'var(--green)':'var(--gold)'}">${stTxt}</b></div>`;
     }).join('');
 }
@@ -55,7 +55,7 @@ function renderAchievements() {
     el.innerHTML = ACH_DB.map(a => {
         let has = state.achievements.includes(a.id); if(has) c++;
         let progress = getAchievementProgress(a.id);
-        let statusText = has ? '🔓 ODEMČENO' : '🔒 ZAMČENO';
+        let statusText = has ? '🔓 Odemčeno' : '🔒 Zamčeno';
         let statusColor = has ? 'var(--green)' : 'var(--text-muted)';
         let cardBorder = has ? 'border: 1px solid var(--gold); box-shadow: 0 0 10px rgba(255,195,0,0.15)' : 'border: 1px solid var(--border-light)';
         
@@ -120,7 +120,7 @@ function renderHR() {
                 <div style="display:flex; flex-direction:column; gap:6px;">
                     <div class="stat-pill-item">
                         <div class="pill-title-row">
-                            <span class="pill-label">⚡ ENERGIE</span>
+                            <span class="pill-label">Energie</span>
                             <span class="pill-val" style="color:${energyVal > 50 ? 'var(--green)' : 'var(--red)'};">${energyVal}%</span>
                         </div>
                         <div class="pill-track">
@@ -130,7 +130,7 @@ function renderHR() {
 
                     <div class="stat-pill-item">
                         <div class="pill-title-row">
-                            <span class="pill-label">😊 MORÁLKA</span>
+                            <span class="pill-label">Nálada</span>
                             <span class="pill-val">${moraleVal}%</span>
                         </div>
                         <div class="pill-track">
@@ -144,9 +144,9 @@ function renderHR() {
                 </div>
 
                 <div style="display:flex; gap:6px; margin-top:8px;">
-                    <button class="vcard-btn vcard-btn-train" style="flex:1.2; padding:6px;" onclick="upgradeDriver(${d.id})" title="Zvýšit level a doplnit morálku">🎓 TRÉNOVAT (${(20000 * (d.level || 1)).toLocaleString()} Kč)</button>
-                    <button class="vcard-btn vcard-btn-coffee" style="flex:0.8; padding:6px;" onclick="giveCoffee(${d.id})">☕ KÁVA (5k)</button>
-                    <button class="vcard-btn vcard-btn-sleep" style="flex:0.8; padding:6px;" onclick="forceRest(${d.id})">💤 SPÁT</button>
+                    <button class="vcard-btn vcard-btn-train" style="flex:1.2; padding:6px;" onclick="upgradeDriver(${d.id})" title="Zvýšit level a doplnit morálku">Vycvičit (${(20000 * (d.level || 1)).toLocaleString()} Kč)</button>
+                    <button class="vcard-btn vcard-btn-coffee" style="flex:0.8; padding:6px;" onclick="giveCoffee(${d.id})">Káva (5 tisíc)</button>
+                    <button class="vcard-btn vcard-btn-sleep" style="flex:0.8; padding:6px;" onclick="forceRest(${d.id})">Odpočinout</button>
                     <button class="vcard-btn vcard-btn-cancel" style="padding:6px 10px;" onclick="fireDriver(${d.id})" title="Propustit řidiče">✖</button>
                 </div>
             </div>
@@ -202,7 +202,7 @@ function upgradeDriver(driverId) {
         saveGame();
 
         const overlay = document.getElementById('modal-overlay');
-        if (overlay && overlay.style.display === 'flex' && document.querySelector('#modal-overlay h2')?.innerText.includes('TRÉNINKOVÉ')) {
+        if (overlay && overlay.style.display === 'flex' && document.querySelector('#modal-overlay h2')?.innerText.includes('Tréninkové')) {
             openTrainingCenter();
         }
     } else {
@@ -268,7 +268,7 @@ function fireDriver(id) {
 function openTrainingCenter() {
     let h = `
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-light); padding-bottom:10px; margin-bottom:15px">
-            <h2 style="color:var(--teal); margin:0">🎓 TRÉNINKOVÉ CENTRUM & LICENCE</h2>
+            <h2 style="color:var(--teal); margin:0">Tréninkové centrum a licence</h2>
             <button class="btn btn-sm btn-dark" onclick="closeModal()" style="font-size:16px; padding:4px 10px; cursor:pointer;">&times;</button>
         </div>
         <p style="color:var(--text-muted); font-size:13px; margin-bottom:15px">Vyber řidiče a zaplať mu odborný kurz, přímé navýšení levelu nebo rozšiřující přepravní licenci.</p>
@@ -284,7 +284,7 @@ function openTrainingCenter() {
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <span style="color:var(--green); font-weight:bold; font-size:13px">Lvl ${d.level}</span>
-                    <button class="btn btn-sm btn-green" onclick="upgradeDriver(${d.id})" style="padding:4px 10px; font-size:11px;">🎓 ZVÝŠIT LEVEL (${upgradeCost.toLocaleString()} Kč)</button>
+                    <button class="btn btn-sm btn-green" onclick="upgradeDriver(${d.id})" style="padding:4px 10px; font-size:11px;">Zvýšit úroveň (${upgradeCost.toLocaleString()} Kč)</button>
                 </div>
             </div>
             <div style="font-size:11px; color:var(--text-muted);">Aktuální licence: ${d.lic && d.lic.length > 0 ? d.lic.map(l => (typeof LICENSES !== 'undefined' ? LICENSES.find(x=>x.id===l)?.n : l) || l).join(', ') : 'Žádné'}</div>
@@ -294,7 +294,7 @@ function openTrainingCenter() {
     });
     h += `</div>
         <div style="margin-top:15px; text-align:right">
-            <button class="btn btn-dark" onclick="closeModal()">ZAVŘÍT</button>
+            <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>
         </div>
     `;
     showModal(h);
@@ -331,7 +331,7 @@ function assignLicence(did, lid, cost) {
 function openMoraleCenter() {
     let h = `
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-light); padding-bottom:10px; margin-bottom:15px">
-            <h2 style="color:var(--cyan); margin:0">😊 CENTRUM POHODY</h2>
+            <h2 style="color:var(--cyan); margin:0">Centrum pohody</h2>
             <button class="btn btn-sm btn-dark" onclick="closeModal()" style="font-size:16px; padding:4px 10px; cursor:pointer;">&times;</button>
         </div>
         <p style="color:var(--text-muted); font-size:13px">Doplň morálku celému týmu řidičů. Pod ${MORALE_LIMIT} % se řidiči unaví rychleji, při nulové morálce o ${Math.round(MORALE_FATIGUE * 100)} %.</p>
@@ -341,7 +341,7 @@ function openMoraleCenter() {
             <button class="btn btn-gold" onclick="boostMorale(150000, 100)">🏖️ Wellness Víkend (150k / MAX)</button>
         </div>
         <div style="text-align:right">
-            <button class="btn btn-dark" onclick="closeModal()">ZAVŘÍT</button>
+            <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>
         </div>
     `;
     showModal(h);
@@ -483,7 +483,7 @@ function updateFuelUI() {
             hb.classList.replace('btn-orange', 'btn-green');
             hb.onclick = null;
         } else {
-            hb.innerText = `⚡ ZAJISTIT CENU NA ${daysText(HEDGE_DAYS).toUpperCase()} (${kc(HEDGE_PRICE)})`;
+            hb.innerText = `Zajistit cenu na ${daysText(HEDGE_DAYS)} (${kc(HEDGE_PRICE)})`;
             hb.classList.replace('btn-green', 'btn-orange');
             hb.onclick = hedgeFuel;
         }

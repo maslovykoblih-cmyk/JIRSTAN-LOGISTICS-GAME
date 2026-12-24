@@ -197,7 +197,7 @@ function renderMachines() {
         const sellPrice = m.c ? Math.floor(m.c * MACHINE_SELL) : 0;
         const income = isFarmServer(m) ? 'těží JirstanCoin (součet nahoře)' : isQuarryMachine(m) ? `${Math.floor(incomes[i] / GRAVEL_PRICE).toLocaleString('cs-CZ')} t štěrku denně (${kc(incomes[i])})` : incomes[i] > 0 ? `+${kc(incomes[i])}/den` : 'z akvizice';
         return `<div class="card"><div class="card-body"><h3>${m.n}</h3><div style="color:var(--green); margin-bottom:15px">Výnos: ${income}</div>` + 
-        (sellPrice > 0 ? `<button class="btn btn-red btn-sm" onclick="sellMachine('${m.id}', ${sellPrice})">PRODAT STROJ (${sellPrice.toLocaleString()} Kč)</button>` : '') +
+        (sellPrice > 0 ? `<button class="btn btn-red btn-sm" onclick="sellMachine('${m.id}', ${sellPrice})">Prodat stroj (${sellPrice.toLocaleString()} Kč)</button>` : '') +
         `</div></div>`
     }).join('') || '<div style="color:#555">Zatím žádné stroje.</div>';
     const quarry = document.getElementById('quarry-summary');
@@ -212,7 +212,7 @@ function renderMachines() {
             ? `${owned ? `Další kus vydělá` : 'Vydělá'} +${kc(gain)}/den${owned ? ` (máš ${owned})` : ''}. Každý další stejný stroj má o ${pct(1 - MACHINE_REPEAT)} míň práce.${QUARRY_MACHINES.includes(m.id) ? ` Těží štěrk, který jde prodat nebo vozit na stavby za o ${pct(QUARRY_PAY)} víc.` : ''}`
             : gain > 0 ? `${owned ? 'Další server' : 'Server'} dnes přidá +${kc(gain)}/den po zaplacení elektřiny${owned ? ` (máš ${owned})` : ''}. Čím víc serverů, tím míň na každý.`
             : `Další server se teď nevyplatí, elektřina by stála víc, než vytěží (máš ${owned}).`;
-        return `<div class="card"><img src="${m.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${m.n}</h3><div style="font-size:12px;margin-bottom:10px">${text}</div><b style="color:var(--orange)">${price.toLocaleString()} Kč</b><button class="btn btn-orange" onclick="buyMachine(${i})">KOUPIT</button></div></div>`;
+        return `<div class="card"><img src="${m.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${m.n}</h3><div style="font-size:12px;margin-bottom:10px">${text}</div><b style="color:var(--orange)">${price.toLocaleString()} Kč</b><button class="btn btn-orange" onclick="buyMachine(${i})">Koupit</button></div></div>`;
     }).join('');
 }
 

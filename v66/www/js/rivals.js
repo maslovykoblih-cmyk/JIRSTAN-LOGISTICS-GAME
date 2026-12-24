@@ -272,7 +272,7 @@ function renderShares(id) {
         const m = getRivalMachine(id);
         const text = m ? `Trasy ti vydělávají <b style="color:var(--green)">+${kc(m.inc)}/den</b>.` : 'Trasy jsou prodané.';
         const more = canBuyShares(id) && share < 100;
-        return `<div style="color:var(--gold); font-weight:bold; margin:10px 0">✅ FIRMA PATŘÍ TOBĚ</div>${bar}
+        return `<div style="color:var(--gold); font-weight:bold; margin:10px 0">✅ Firma patří tobě</div>${bar}
             <div style="font-size:12px; line-height:1.6; margin-bottom:10px">${text}${more ? ` Zbylí akcionáři mají ${100 - share} % zisku, můžeš je vyplatit.` : ''}</div>
             ${more ? `<div style="display:flex; gap:8px; flex-wrap:wrap">${buy}</div>${wait}` : ''}`;
     }

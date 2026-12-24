@@ -14,14 +14,14 @@ function renderOverview() {
         let moraleVal = d ? ((typeof d.morale === 'number' && !isNaN(d.morale)) ? Math.floor(Math.max(0, Math.min(100, d.morale))) : 100) : 0;
 
         let acts = ''; 
-        if (d && !v.job) acts += `<button class="vcard-btn vcard-btn-sleep" onclick="forceRest(${d.id})">💤 SPÁT</button>`; 
-        if (d && !v.job && d.energy < 100) acts += `<button class="vcard-btn vcard-btn-coffee" onclick="giveCoffee(${d.id})">☕ KÁVA (5k)</button>`;
-        if (v.queue && v.queue.length > 0) acts += `<button class="vcard-btn vcard-btn-cancel" onclick="clearQueue(${v.id}, 'truck')">✖ ZRUŠIT FRONTU</button>`;
+        if (d && !v.job) acts += `<button class="vcard-btn vcard-btn-sleep" onclick="forceRest(${d.id})">Odpočinout</button>`; 
+        if (d && !v.job && d.energy < 100) acts += `<button class="vcard-btn vcard-btn-coffee" onclick="giveCoffee(${d.id})">Káva (5 tisíc)</button>`;
+        if (v.queue && v.queue.length > 0) acts += `<button class="vcard-btn vcard-btn-cancel" onclick="clearQueue(${v.id}, 'truck')">Zrušit frontu</button>`;
 
         let dTitle = "";
         if(d) {
-            if(d.level >= 20) dTitle = '<span class="driver-badge badge-master">MISTR</span>';
-            else if (d.level >= 10) dTitle = '<span class="driver-badge badge-elite">ELITA</span>';
+            if(d.level >= 20) dTitle = '<span class="driver-badge badge-master">Mistr</span>';
+            else if (d.level >= 10) dTitle = '<span class="driver-badge badge-elite">Elita</span>';
             else dTitle = `<span class="driver-badge badge-lvl">Lvl ${d.level}</span>`;
         }
 
@@ -39,7 +39,7 @@ function renderOverview() {
           <div class="vcard-left">
             <div class="vcard-img-wrap">
               <img src="${imgSrc}" class="vehicle-img" onerror="this.onerror=null; this.src='${fallbackImg}';">
-              <span class="vcard-type-tag">${typeLabel}${v.trailer ? ' + NÁVĚS' : ''}</span>
+              <span class="vcard-type-tag">${typeLabel}${v.trailer ? ' + návěs' : ''}</span>
             </div>
             <div class="vcard-identity">
               <div class="vcard-model">${v.model}</div>
@@ -61,7 +61,7 @@ function renderOverview() {
                   <span class="route-city dest">🏁 ${v.job.dest}</span>
                 </div>
                 <div class="route-details">
-                  <span class="route-cargo">${v.job.isBlackMarket ? '☠️ ILLEGÁLNÍ NÁKLAD' : '📦 ' + (v.job.cargo || 'Zakázka')}</span>
+                  <span class="route-cargo">${v.job.isBlackMarket ? '☠️ Tajný náklad' : '📦 ' + (v.job.cargo || 'Zakázka')}</span>
                   <span class="route-reward">+${getExpectedPay(v).toLocaleString()} Kč</span>
                 </div>
                 ${renderDeadline(v)}
@@ -98,7 +98,7 @@ function renderOverview() {
             <!-- Nádrž -->
             <div class="stat-pill-item">
               <div class="pill-title-row">
-                <span class="pill-label">⛽ NÁDRŽ</span>
+                <span class="pill-label">Nádrž</span>
                 <span class="pill-val">${fuelVal}%</span>
               </div>
               <div class="pill-track">
@@ -109,7 +109,7 @@ function renderOverview() {
             <!-- Energie -->
             <div class="stat-pill-item">
               <div class="pill-title-row">
-                <span class="pill-label">⚡ ENERGIE</span>
+                <span class="pill-label">Energie</span>
                 <span class="pill-val" style="color:${d && energyVal > 50 ? 'var(--green)' : 'var(--red)'}">${d ? energyVal + '%' : '-'}</span>
               </div>
               <div class="pill-track">
@@ -120,7 +120,7 @@ function renderOverview() {
             <!-- Morálka -->
             <div class="stat-pill-item">
               <div class="pill-title-row">
-                <span class="pill-label">😊 MORÁLKA</span>
+                <span class="pill-label">Nálada</span>
                 <span class="pill-val">${d ? moraleVal + '%' : '-'}</span>
               </div>
               <div class="pill-track">
@@ -131,7 +131,7 @@ function renderOverview() {
 
           <!-- 4. KRAJNÍ PRAVÁ ČÁST: Akce -->
           <div class="vcard-actions">
-            ${acts || '<div class="vcard-status-badge">AKTIVNÍ V PROVOZU</div>'}
+            ${acts || '<div class="vcard-status-badge">Pracuje</div>'}
           </div>
         </div>
         `;
@@ -149,8 +149,8 @@ function renderOverview() {
         let fallbackOvImg = isShip ? 'ship_container.jpg' : 'plane_747.jpg';
         let ovImg = v.img || (isShip ? (dbShip ? dbShip.img : fallbackOvImg) : (dbPlane ? dbPlane.img : fallbackOvImg));
 
-        let acts = (v.queue && v.queue.length > 0) ? `<button class="vcard-btn vcard-btn-cancel" onclick="clearQueue(${v.id}, '${isShip?'ship':'plane'}')">✖ ZRUŠIT FRONTU</button>` : '';
-        if (isShip && v.job && v.awaitingUnload) acts = `<button class="btn btn-green btn-sm" onclick="showShipUnloadModal('${v.id}')">⚓ VYLOŽIT NÁKLAD</button>` + acts;
+        let acts = (v.queue && v.queue.length > 0) ? `<button class="vcard-btn vcard-btn-cancel" onclick="clearQueue(${v.id}, '${isShip?'ship':'plane'}')">Zrušit frontu</button>` : '';
+        if (isShip && v.job && v.awaitingUnload) acts = `<button class="btn btn-green btn-sm" onclick="showShipUnloadModal('${v.id}')">Vyložit náklad</button>` + acts;
         
         return `
         <div class="vehicle-glass-card overseas-glass-card">
@@ -158,7 +158,7 @@ function renderOverview() {
           <div class="vcard-left">
             <div class="vcard-img-wrap">
               <img src="${ovImg}" class="vehicle-img" onerror="this.onerror=null; this.src='${fallbackOvImg}';">
-              <span class="vcard-type-tag" style="background:rgba(0,212,255,0.7); color:#ffffff">${isShip ? 'NÁMOŘNÍ' : 'LETECKÁ'}</span>
+              <span class="vcard-type-tag" style="background:rgba(0,212,255,0.7); color:#ffffff">${isShip ? 'Loď' : 'Letadlo'}</span>
             </div>
             <div class="vcard-identity">
               <div class="vcard-model" style="color:${isShip ? '#00d4ff' : '#ffffff'}">${v.model}</div>
@@ -208,7 +208,7 @@ function renderOverview() {
           <div class="vcard-right">
             <div class="stat-pill-item">
               <div class="pill-title-row">
-                <span class="pill-label">⛽ PALIVO</span>
+                <span class="pill-label">Palivo</span>
                 <span class="pill-val">${fuelVal}%</span>
               </div>
               <div class="pill-track">
@@ -218,7 +218,7 @@ function renderOverview() {
 
             <div class="stat-pill-item">
               <div class="pill-title-row">
-                <span class="pill-label">🛠️ KONDICE</span>
+                <span class="pill-label">Stav</span>
                 <span class="pill-val" style="color:${condVal < 50 ? 'var(--red)' : 'var(--green)'}">${condVal}%</span>
               </div>
               <div class="pill-track">
@@ -229,7 +229,7 @@ function renderOverview() {
 
           <!-- 4. KRAJNÍ PRAVÁ ČÁST -->
           <div class="vcard-actions">
-            ${acts || '<div class="vcard-status-badge">PLAVBA / LET</div>'}
+            ${acts || '<div class="vcard-status-badge">Plavba nebo let</div>'}
           </div>
         </div>
         `;
@@ -318,11 +318,11 @@ function renderFleet() {
         
         let statusHtml = '';
         if (v.isBroken) {
-            statusHtml = `<div style="color:var(--red); font-weight:bold; margin-bottom:10px; animation:blink 1.5s infinite">🔴 NEPOJÍZDNÉ (PORUCHA NA TRASE)</div>
-                          <button class="btn btn-red btn-sm" onclick="towToZajezd(${v.id})" style="width:100%; margin-bottom:10px; font-family:'Orbitron'">ODTÁHNOUT DO ZÁJEZDU (${getTowPrice().toLocaleString()} Kč)</button>`;
+            statusHtml = `<div style="color:var(--red); font-weight:bold; margin-bottom:10px; animation:blink 1.5s infinite">Stojí s poruchou</div>
+                          <button class="btn btn-red btn-sm" onclick="towToZajezd(${v.id})" style="width:100%; margin-bottom:10px; font-family:'Orbitron'">Odtáhnout do Zájezdu (${getTowPrice().toLocaleString()} Kč)</button>`;
         }
         
-        let washBtn = `<button class="btn btn-sm btn-teal btn-wash-action" data-id="${v.id}" style="margin-top:10px; width:100%;">🧽 MÝT V MYČCE (${getWashPrice().toLocaleString()} Kč)</button>`;
+        let washBtn = `<button class="btn btn-sm btn-teal btn-wash-action" data-id="${v.id}" style="margin-top:10px; width:100%;">Umýt (${getWashPrice().toLocaleString()} Kč)</button>`;
         
         const dbCar = CAR_DB.find(x => x.model === v.model) || { img: '' };
         const imgHtml = dbCar.img ? `<img src="${dbCar.img}" class="card-img" onerror="imgFallback(this)">` : `<div class="card-img" style="background:#111; display:flex; align-items:center; justify-content:center; color:#555;">🚗 Bez obrázku</div>`;
@@ -367,14 +367,14 @@ function getVehicleSellPrice(v) {
 
 // Proč vůz prodat nejde (prázdný text = jde)
 function getSellBlockReason(v) {
-    if (state.vehicles.length <= 1) return 'POSLEDNÍ VŮZ NELZE PRODAT';
+    if (state.vehicles.length <= 1) return 'Poslední vůz nejde prodat';
     const loans = (state.loans && state.loans.dev) || [];
-    if (loans.some(l => String(l.collateralVehicleId) === String(v.id))) return 'VŮZ RUČÍ ZA ÚVĚR';
+    if (loans.some(l => String(l.collateralVehicleId) === String(v.id))) return 'Vůz ručí za úvěr';
     return '';
 }
 
 function assignDriver(vid, did) { const v = state.vehicles.find(x => String(x.id) === String(vid)); if(v) v.driverId = did ? parseInt(did) : null; saveGame(); renderOverview(); renderFleet(); }
-function sellCar(vid) { const v = state.vehicles.find(x => String(x.id) === String(vid)); if (!v) return; if (v.job) return notify("CHYBA", "Auto je na cestě!", "warning"); const blocked = getSellBlockReason(v); if (blocked) return notify("PRODEJ", blocked === 'VŮZ RUČÍ ZA ÚVĚR' ? "Vůz ručí za rozvojový úvěr. Nejdřív úvěr splať." : "Poslední vůz flotily prodat nejde, firma by neměla čím jezdit.", "warning"); const price = getVehicleSellPrice(v); state.vehicles = state.vehicles.filter(x => String(x.id) !== String(vid)); addMoney(price, 'asset'); notify("PRODEJ", `${v.model} prodán do bazaru za ${price.toLocaleString()} Kč.`, "success"); SysLog('FLOTILA', `💰 Prodán vůz ${v.model} za ${price.toLocaleString()} Kč.`); renderAll(); saveGame(); }
+function sellCar(vid) { const v = state.vehicles.find(x => String(x.id) === String(vid)); if (!v) return; if (v.job) return notify("CHYBA", "Auto je na cestě!", "warning"); const blocked = getSellBlockReason(v); if (blocked) return notify("PRODEJ", blocked === 'Vůz ručí za úvěr' ? "Vůz ručí za rozvojový úvěr. Nejdřív úvěr splať." : "Poslední vůz flotily prodat nejde, firma by neměla čím jezdit.", "warning"); const price = getVehicleSellPrice(v); state.vehicles = state.vehicles.filter(x => String(x.id) !== String(vid)); addMoney(price, 'asset'); notify("PRODEJ", `${v.model} prodán do bazaru za ${price.toLocaleString()} Kč.`, "success"); SysLog('FLOTILA', `💰 Prodán vůz ${v.model} za ${price.toLocaleString()} Kč.`); renderAll(); saveGame(); }
 
 function towToZajezd(vid) {
     let v = state.vehicles.find(x => x.id == vid);
@@ -409,13 +409,13 @@ function renderOverseas() {
     renderBranch();
 
     elMy.innerHTML = [
-        ...state.ships.map(s => `<div class="card" style="border-top:3px solid #0072ff"><div class="card-body"><h3 style="color:#0072ff;margin-top:0">🚢 ${s.model}</h3>${s.job && s.awaitingUnload ? `<button class="btn btn-green" style="width:100%; margin-bottom:10px" onclick="showShipUnloadModal('${s.id}')">⚓ ČEKÁ NA VYLOŽENÍ (${getShipOffer(s).pay.toLocaleString()} Kč)</button>` : ''}<div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Stav: ${Math.floor(s.cond)}% | Palivo: ${Math.floor(s.fuel)}%${s.isBroken ? ' | <b style="color:var(--red)">Porucha</b>' : ''}${s.job ? `<br>📦 → <b>${s.job.dest}</b> (${Math.floor(s.progress || 0)} %)${renderDeadline(s)}` : ''}</div><div class="xp-bar-bg" style="margin-bottom:10px"><div class="xp-bar-fill" style="width:${s.cond}%;background:${s.cond<50?'red':'green'}"></div></div></div></div>`),
+        ...state.ships.map(s => `<div class="card" style="border-top:3px solid #0072ff"><div class="card-body"><h3 style="color:#0072ff;margin-top:0">🚢 ${s.model}</h3>${s.job && s.awaitingUnload ? `<button class="btn btn-green" style="width:100%; margin-bottom:10px" onclick="showShipUnloadModal('${s.id}')">Čeká na vyložení (${getShipOffer(s).pay.toLocaleString()} Kč)</button>` : ''}<div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Stav: ${Math.floor(s.cond)}% | Palivo: ${Math.floor(s.fuel)}%${s.isBroken ? ' | <b style="color:var(--red)">Porucha</b>' : ''}${s.job ? `<br>📦 → <b>${s.job.dest}</b> (${Math.floor(s.progress || 0)} %)${renderDeadline(s)}` : ''}</div><div class="xp-bar-bg" style="margin-bottom:10px"><div class="xp-bar-fill" style="width:${s.cond}%;background:${s.cond<50?'red':'green'}"></div></div></div></div>`),
         ...state.planes.map(p => `<div class="card" style="border-top:3px solid #ffffff"><div class="card-body"><h3 style="color:white;margin-top:0">✈️ ${p.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Stav: ${Math.floor(p.cond)}% | Palivo: ${Math.floor(p.fuel)}%${p.isBroken ? ' | <b style="color:var(--red)">Porucha</b>' : ''}${p.job ? `<br>📦 → <b>${p.job.dest}</b> (${Math.floor(p.progress || 0)} %)${renderDeadline(p)}` : ''}</div><div class="xp-bar-bg" style="margin-bottom:10px"><div class="xp-bar-fill" style="width:${p.cond}%;background:${p.cond<50?'red':'green'}"></div></div></div></div>`)
     ].join('') || '<div style="color:var(--text-muted); grid-column: span 3;">Zatím nevlastníš žádné zámořské stroje. Vylepši HQ a zakup je v sekci níže.</div>';
 
     elShop.innerHTML = [
-        ...SHIP_DB.map((s,i) => `<div class="card"><img src="${s.img}" class="card-img" onerror="imgFallback(this)"><div class="card-body"><h3 style="margin-top:0">🚢 ${s.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Nosnost ×${s.load.toLocaleString('cs-CZ')} (odměna za zakázku ×${s.load.toLocaleString('cs-CZ')})<br>Rychlost: ${Math.round(BASE_KMH.ship * s.spd)} km/h | Spotřeba: ${(s.fuelReq / 10).toLocaleString('cs-CZ')} l/km</div><b style="color:var(--orange);font-size:18px">${getBuyPrice(s.price).toLocaleString()} Kč</b><button class="btn btn-blue" onclick="buyOverseas('ship', ${i})">KOUPIT</button></div></div>`),
-        ...PLANE_DB.map((p,i) => `<div class="card"><img src="${p.img}" class="card-img" onerror="imgFallback(this)"><div class="card-body"><h3 style="margin-top:0">✈️ ${p.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Nosnost ×${p.load.toLocaleString('cs-CZ')} (odměna za zakázku ×${p.load.toLocaleString('cs-CZ')})<br>Rychlost: ${Math.round(BASE_KMH.plane * p.spd)} km/h | Spotřeba: ${(p.fuelReq / 10).toLocaleString('cs-CZ')} l/km</div><b style="color:var(--orange);font-size:18px">${getBuyPrice(p.price).toLocaleString()} Kč</b><button class="btn btn-dark" onclick="buyOverseas('plane', ${i})">KOUPIT</button></div></div>`)
+        ...SHIP_DB.map((s,i) => `<div class="card"><img src="${s.img}" class="card-img" onerror="imgFallback(this)"><div class="card-body"><h3 style="margin-top:0">🚢 ${s.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Nosnost ×${s.load.toLocaleString('cs-CZ')} (odměna za zakázku ×${s.load.toLocaleString('cs-CZ')})<br>Rychlost: ${Math.round(BASE_KMH.ship * s.spd)} km/h | Spotřeba: ${(s.fuelReq / 10).toLocaleString('cs-CZ')} l/km</div><b style="color:var(--orange);font-size:18px">${getBuyPrice(s.price).toLocaleString()} Kč</b><button class="btn btn-blue" onclick="buyOverseas('ship', ${i})">Koupit</button></div></div>`),
+        ...PLANE_DB.map((p,i) => `<div class="card"><img src="${p.img}" class="card-img" onerror="imgFallback(this)"><div class="card-body"><h3 style="margin-top:0">✈️ ${p.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Nosnost ×${p.load.toLocaleString('cs-CZ')} (odměna za zakázku ×${p.load.toLocaleString('cs-CZ')})<br>Rychlost: ${Math.round(BASE_KMH.plane * p.spd)} km/h | Spotřeba: ${(p.fuelReq / 10).toLocaleString('cs-CZ')} l/km</div><b style="color:var(--orange);font-size:18px">${getBuyPrice(p.price).toLocaleString()} Kč</b><button class="btn btn-dark" onclick="buyOverseas('plane', ${i})">Koupit</button></div></div>`)
     ].join('');
 }
 
@@ -445,7 +445,7 @@ function renderTrailers() {
         return `<div class="card"><div class="card-body"><h3>🔗 ${t.n}</h3><div style="color:var(--green); margin-bottom:15px">Bonus k výdělku: +${Math.round((t.bonus-1)*100)}%</div><select class="btn-dark" style="width:100%;padding:8px" onchange="assignTrailer(${i}, this.value)"><option value="">-- Bez tahače --</option>${opts}</select></div></div>`;
     }).join('') || '<div style="color:#555">Nemáš žádné návěsy.</div>';
     
-    shop.innerHTML = TRAILERS_DB.map((t,i) => `<div class="card"><img src="${t.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${t.n}</h3><div style="font-size:12px;margin-bottom:10px">+${Math.round((t.bonus-1)*100)}% k výdělku</div><b style="color:var(--orange)">${getBuyPrice(t.price).toLocaleString()} Kč</b><button class="btn btn-teal" onclick="buyTrailer(${i})">KOUPIT</button></div></div>`).join('');
+    shop.innerHTML = TRAILERS_DB.map((t,i) => `<div class="card"><img src="${t.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${t.n}</h3><div style="font-size:12px;margin-bottom:10px">+${Math.round((t.bonus-1)*100)}% k výdělku</div><b style="color:var(--orange)">${getBuyPrice(t.price).toLocaleString()} Kč</b><button class="btn btn-teal" onclick="buyTrailer(${i})">Koupit</button></div></div>`).join('');
 }
 
 function buyTrailer(idx) {
@@ -752,7 +752,7 @@ function renderAuction() {
             let cardClass = o.isBlackMarket ? 'bm-card' : (o.isVIP ? 'vip-card' : '');
             let titleColor = o.isBlackMarket ? 'var(--red)' : (o.isVIP ? 'var(--gold)' : 'var(--orange)');
             let extra = (o.starter ? '<span class="lic-badge offer-start">Do začátku</span>' : '') + (o.special ? '<span class="lic-badge offer-special">Zvláštní zakázka</span>' : '') + (o.season ? `<span class="lic-badge offer-season">${(SEASONS.find(s => s.id === o.season) || getSeason()).i} Sezóna</span>` : '') + (o.series > 1 ? `<span class="lic-badge offer-series">${o.series}× za sebou, na konci navíc ${getSeriesBonus(o).toLocaleString('cs-CZ')} Kč</span>` : '');
-            let badgeHtml = extra + (o.isVIP ? '<span class="lic-badge" style="background:var(--gold);color:black">⭐ VIP ZAKÁZKA</span>' : (o.reqLic ? '<span class="lic-badge">'+LICENSES.find(l=>l.id===o.reqLic).n+'</span>' : (extra ? '' : '<span style="color:var(--text-muted); font-size:11px;">📦 Běžný náklad</span>')));
+            let badgeHtml = extra + (o.isVIP ? '<span class="lic-badge" style="background:var(--gold);color:black">VIP zakázka</span>' : (o.reqLic ? '<span class="lic-badge">'+LICENSES.find(l=>l.id===o.reqLic).n+'</span>' : (extra ? '' : '<span style="color:var(--text-muted); font-size:11px;">📦 Běžný náklad</span>')));
             let borderStyle = o.isVIP ? 'border-top: 3px solid var(--gold);' : (o.isBlackMarket ? 'border-left: 3px solid var(--red);' : '');
             let distKm = o.dist || Math.floor(Math.random() * 400 + 200);
 
@@ -761,11 +761,11 @@ function renderAuction() {
                 <div class="card-body" style="display:flex; flex-direction:column; gap:12px; padding:18px;">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                         <div>
-                            <div style="font-size:10px; color:var(--text-muted); font-family:'Rajdhani'; letter-spacing:1.5px; font-weight:700;">CÍLOVÁ DESTINACE</div>
+                            <div style="font-size:10px; color:var(--text-muted); font-family:'Rajdhani'; letter-spacing:1.5px; font-weight:700;">Cíl</div>
                             <h3 style="margin:2px 0 0 0; color:${titleColor}; font-size:17px; display:flex; align-items:center; gap:6px;">${o.region === 'usa' ? '🇺🇸' : '🏁'} ${o.dest}</h3>
                         </div>
                         <div style="text-align:right;">
-                            <div style="font-size:10px; color:var(--text-muted); font-family:'Rajdhani'; letter-spacing:1px; font-weight:700;">ODMĚNA</div>
+                            <div style="font-size:10px; color:var(--text-muted); font-family:'Rajdhani'; letter-spacing:1px; font-weight:700;">Odměna</div>
                             <div style="color:var(--green); font-family:'Orbitron'; font-size:16px; font-weight:800; text-shadow:0 0 10px rgba(0,242,96,0.3);">+${o.pay.toLocaleString()} Kč</div>
                         </div>
                     </div>
@@ -781,7 +781,7 @@ function renderAuction() {
                         <span class="vcard-type-tag" style="position:static; padding:3px 8px; border-radius:6px; font-size:9.5px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,212,255,0.12); color:#00d4ff;">${kinds[o.type] || o.type}</span>
                     </div>
 
-                    <button class="btn btn-blue" style="width:100%; border-radius:8px; font-size:12px; font-weight:700; padding:9px; letter-spacing:1px;" onclick="takeJobModal(${o.id})">🚀 PŘEVZÍT ZAKÁZKU</button>
+                    <button class="btn btn-blue" style="width:100%; border-radius:8px; font-size:12px; font-weight:700; padding:9px; letter-spacing:1px;" onclick="takeJobModal(${o.id})">Vzít zakázku</button>
                 </div>
             </div>`;
         }).join('');
@@ -794,7 +794,7 @@ function takeJobModal(offerId) {
 
     const availableVehicles = getOfferCars(o), block = getLoadBlock(o), sea = !!(CITIES[o.dest] || {}).isOverseas && o.region !== 'usa';
 
-    let html = `<h2 style="color:var(--orange)">VYBER STROJ PRO ZAKÁZKU</h2>
+    let html = `<h2 style="color:var(--orange)">Vyber, co pojede</h2>
                 <p style="font-size:14px;color:var(--text-muted)">${o.from ? `Trasa: <b>${o.from} → ${o.dest}</b>` : `Cíl: <b>${o.dest}</b>`} | ${o.any ? '' : `Odměna: <b>${o.pay.toLocaleString()} Kč</b> | `}Náklad: <b>${o.item ? `${GOODS[o.item].n} ze skladu (${o.qty} ks)` : o.cargo}</b><br>${o.lead ? `Cestou do města ${o.lead.dest} auto odveze běžný náklad, takže se zaplatí celá trasa.<br>` : ''}${sea && o.any ? '' : `Lhůta: <b>${Math.floor(getJobLimitHours(o.dist, ['ship', 'plane'].includes(o.type) ? o.type : 'truck') * (o.slow || 1))} h</b> od výjezdu${['ship', 'plane'].includes(o.type) ? ' (pro nejpomalejší stroj)' : ''}. `} Pozdní doručení: −${pct(LATE_PAY_CUT)} odměny a −${REP_LATE} reputace.</p>${renderWhy(o)}${block ? `<p class="offer-block">${block}</p>` : ''}${o.any || !LOAD_PIECES[o.type] || o.region === 'usa' ? '' : getBackNote(o.type, o.dest)}${LOAD_PIECES[o.type || 'van'] && !sea && o.region !== 'usa' ? renderBackPick() : ''}
                 <div style="display:flex;flex-direction:column;gap:10px; max-height: 60vh; overflow-y: auto; padding-right: 10px;">`;
 
@@ -841,7 +841,7 @@ function takeJobModal(offerId) {
         });
     }
 
-    html += `</div><button class="btn btn-dark" style="margin-top:20px" onclick="closeModal()">ZAVŘÍT</button>`;
+    html += `</div><button class="btn btn-dark" style="margin-top:20px" onclick="closeModal()">Zavřít</button>`;
     document.getElementById('modal-content').innerHTML = html;
     document.getElementById('modal-overlay').style.display = 'flex';
 }

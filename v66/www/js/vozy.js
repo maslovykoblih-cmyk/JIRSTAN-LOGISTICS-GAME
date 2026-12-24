@@ -69,7 +69,7 @@
   window.renderFleet = function () { puvodni.apply(this, arguments); kresli(); };
   kresli();
   setInterval(() => { if (tab.classList.contains('active') && !document.hidden) kresli(); }, 1000); // auto jede, karta to musí ukázat i bez přepnutí záložky
-  // Hra začíná na obrazovce Vozy
+  // Hra začíná doma (svet.js)
   renderFleet();
-  switchTab('fleet', document.querySelector(`.nav-btn[onclick*="'fleet'"]`));
+  switchTab('home', document.querySelector(`.nav-btn[onclick*="'home'"]`));
 })();

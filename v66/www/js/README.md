@@ -66,4 +66,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | prehledy.js | přehlednější seznamy: pás aut nahoře ve Vozech a v Dílně (vybrané auto je společné, `vybraneAuto()` a `vyberAuto(id)` z `vozy.js`), filtr v Přehledu, zkrácené dlouhé seznamy. Stav hry nemění. Vzhled v `prehledy.css` |
 | kapitoly.js | kapitoly kariéry: cíle, odměny a zámky (`getChapters`, `getChapterGoals`, `getNextGoal`, `checkChapters`, `getLock(druh, id)`). Jen pravidla, nic nekreslí. Stav je v `state.kapitoly`, volná hra a staré uložené pozice mají `volna: true` |
 | career.js | obrazovka Kariéra, lišta s nejbližším cílem, zámky na záložkách a při nákupu (`isCarLocked`, `renderTabLock`), konec kapitoly přes celou obrazovku, zlatý lak. Fotky `styl/firma_1..6.webp`. Vzhled v `career.css` |
+| requests.js | žádosti řidičů: jedna otevřená žádost (`prepareAsk`, `getRequest`, `answerRequest`), portréty bez pozadí (`getCutout`, `getFaceColor`). Stav je v `state.ask` a `state.askNext` |
+| today.js | denní zakázka, týden a sezónní nátěry (`prepareDaily`, `getDaily`, `dailyDelivered`, `paintCar`), obrazovka Dnes. Stav je v `state.daily`, losuje se z čísla dne, ne náhodou |
+| svet.js | 3D základna nebo fotka za celou hrou (`refreshWorld`, `getWorldMode`), tečky u sekcí, obrazovky Domů a Tehdy a teď. Vzhled celé hry je v `styl.css` |
 | pwa.js | aplikace: instalace, nová verze, záloha a obnova hry, hlídání druhého okna |

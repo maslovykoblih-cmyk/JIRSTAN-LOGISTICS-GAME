@@ -106,7 +106,7 @@ function renderHqFloorDetails() {
         let relaxCost = relaxUpgrade.baseCost * (relaxLvl + 1);
         
         el.innerHTML = `
-            <h3 style="color:var(--orange); margin-top:0; font-size:16px;">💼 KANCELÁŘ VEDENÍ</h3>
+            <h3 style="color:var(--orange); margin-top:0; font-size:16px;">💼 Kancelář vedení</h3>
             <p style="font-size:11px; color:#aaa; margin-bottom:12px;">Zde pracují CEO Radim, Vojtěch a Simona.</p>
             
             <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px; margin-bottom:12px; font-size:12px;">
@@ -126,10 +126,10 @@ function renderHqFloorDetails() {
                     🌴 RELAX ZÓNA (Lvl ${relaxLvl+1}: ${relaxCost.toLocaleString()} Kč)
                 </button>
                 
-                <h4 style="margin:10px 0 5px 0; font-size:11px; color:var(--pink)">MANAŽERSKÉ AKCE</h4>
-                <button class="btn btn-xs btn-pink" onclick="buyChocolate()">🍫 ČOKOLÁDA PRO SIMONU (5k Kč)</button>
-                <button class="btn btn-xs btn-pink" onclick="buyCoffeeVojta()">☕ KÁVA PRO DISPEČERA (5k Kč)</button>
-                <button class="btn btn-xs btn-green" onclick="runAudit()" ${state.staff.accountant.active ? '' : 'disabled'}>🔎 PROVÉST FINANČNÍ AUDIT</button>
+                <h4 style="margin:10px 0 5px 0; font-size:11px; color:var(--pink)">Co můžeš udělat</h4>
+                <button class="btn btn-xs btn-pink" onclick="buyChocolate()">🍫 Čokoláda pro Simonu (5k Kč)</button>
+                <button class="btn btn-xs btn-pink" onclick="buyCoffeeVojta()">☕ Káva pro dispečera (5k Kč)</button>
+                <button class="btn btn-xs btn-green" onclick="runAudit()" ${state.staff.accountant.active ? '' : 'disabled'}>🔎 Provést finanční audit</button>
             </div>
         `;
     }
@@ -179,7 +179,7 @@ function renderHqFloorDetails() {
                 
                 <div style="display:flex; flex-direction:column; gap:8px;">
                     ${actionBtn}
-                    ${lvl < 5 ? `<button class="btn btn-xs btn-orange" onclick="upgradeTowerFloor(${floor.id}, ${upgradeCost})">⚡ VYLEPŠIT PATRO (${upgradeCost.toLocaleString()} Kč)</button>` : '<span style="color:var(--gold); font-size:11px; font-weight:bold; text-align:center;">MAXIMÁLNÍ ÚROVEŇ (5)</span>'}
+                    ${lvl < 5 ? `<button class="btn btn-xs btn-orange" onclick="upgradeTowerFloor(${floor.id}, ${upgradeCost})">⚡ VYLEPŠIT PATRO (${upgradeCost.toLocaleString()} Kč)</button>` : '<span style="color:var(--gold); font-size:11px; font-weight:bold; text-align:center;">Nejvyšší úroveň (5)</span>'}
                 </div>
             ` : isBuilding ? `
                 <div style="background:rgba(255, 157, 0, 0.1); padding:10px; border-radius:6px; margin-bottom:12px; border:1px dashed #ff9d00; text-align:center;">

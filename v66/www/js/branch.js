@@ -70,7 +70,7 @@ function renderBranch() {
     const level = getBranchLevel(), cost = getBranchCost(level), full = level >= BRANCH_MAX_LEVEL;
     const fleet = getBranchFleet();
     const nextText = `${level ? 'Další úroveň přidá' : 'Získáš'} místo pro ${BRANCH_TRUCKS} aut, ${BRANCH_OVERSEAS} loď a ${BRANCH_OVERSEAS} letadlo navíc a ${BRANCH_OFFERS} amerických zakázek na burze. Denní provoz ${kc(BRANCH_UPKEEP)}.`;
-    const button = full ? '<b style="color:var(--gold)">NEJVYŠŠÍ ÚROVEŇ</b>'
+    const button = full ? '<b style="color:var(--gold)">Nejvyšší úroveň</b>'
         : `<button class="btn btn-gold" onclick="upgradeBranch()" ${canCrossOcean() ? '' : 'disabled'}>${level ? `ROZŠÍŘIT NA ÚROVEŇ ${level + 1}` : 'OTEVŘÍT POBOČKU'} (${kc(cost)})</button>`
         + (canCrossOcean() ? '' : '<div style="color:var(--orange); font-size:12px; margin-top:8px">Nejdřív potřebuješ vlastní loď nebo letadlo.</div>');
     const ready = level ? state.vehicles.filter(v => !getTransferBlock(v, true)) : [];
@@ -81,7 +81,7 @@ function renderBranch() {
            </div>`
         : `<div style="color:var(--text-muted); font-size:12px; margin-top:15px">${fleet.length >= getBranchCapacity() ? 'Pobočka je plná. Další auta pošleš, až ji rozšíříš.' : 'Teď nemáš žádné volné sólo ani tahač, které by se daly poslat.'}</div>`;
     el.innerHTML = `
-        <h3 style="color:var(--gold); border-bottom:1px solid var(--border-light); padding-bottom:10px;">🇺🇸 POBOČKA V AMERICE</h3>
+        <h3 style="color:var(--gold); border-bottom:1px solid var(--border-light); padding-bottom:10px;">Pobočka v Americe</h3>
         <div class="card" style="border-top:3px solid var(--gold)"><div class="card-body">
             <p style="margin-top:0; font-size:14px; line-height:1.6; color:var(--text-muted)">Základna v New Yorku s vlastními auty. Trasy po Americe jsou delší a za stejnou vzdálenost se platí o ${pct(BRANCH_PAY - 1)} víc než v Evropě. Auta tu nezabírají místo v garáži v Zájezdu. Auta přes oceán doveze tvoje loď nebo letadlo za ${daysText(BRANCH_SHIPPING_DAYS)}.</p>
             ${level ? `<div style="font-size:14px; margin-bottom:10px">Úroveň <b style="color:var(--gold)">${level} / ${BRANCH_MAX_LEVEL}</b> · auta <b style="color:#fff">${fleet.length} / ${getBranchCapacity()}</b></div>` : ''}

@@ -92,29 +92,29 @@ test('server smí index.html upravit, hra se přesto stáhne', async x => { x.s.
 
 // Záloha
 const pripravZalohu = p => p.evaluate(() => { state.day = 33; state.money = 5000000; state.currentSaveSlot = 1; saveGame(); const b = JSON.parse(JSON.stringify(state)); b.day = 8; b.money = 111; b.currentSaveSlot = 2; localStorage.setItem('jirstan_v66_slot2', JSON.stringify(b)); });
-const otevriZalohu = async (p, text) => { await p.evaluate(() => openSaveManager()); const [f] = await Promise.all([p.waitForEvent('filechooser'), p.click('text=NAČÍST SOUBOR')]); await f.setFiles({ name: 'zaloha.json', mimeType: 'application/json', buffer: Buffer.from(text) }); };
+const otevriZalohu = async (p, text) => { await p.evaluate(() => openSaveManager()); const [f] = await Promise.all([p.waitForEvent('filechooser'), p.click('text=Načíst soubor')]); await f.setFiles({ name: 'zaloha.json', mimeType: 'application/json', buffer: Buffer.from(text) }); };
 test('záloha do souboru a zpět vrátí všechny pozice přesně, i na čistém zařízení', async x => {
   const p = await otevri(x); await ticho(p); await pripravZalohu(p); await p.evaluate(() => openSaveManager());
-  const [d] = await Promise.all([p.waitForEvent('download'), p.click('text=STÁHNOUT ZÁLOHU')]), text = fs.readFileSync(await d.path(), 'utf8');
+  const [d] = await Promise.all([p.waitForEvent('download'), p.click('text=Stáhnout zálohu')]), text = fs.readFileSync(await d.path(), 'utf8');
   const pred = await p.evaluate(() => [1, 2].map(i => localStorage.getItem('jirstan_v66_slot' + i)));
   await p.evaluate(() => { stopGame(); localStorage.clear(); }); await p.reload(); await p.waitForFunction(() => window.gameInterval); await ticho(p);
-  await otevriZalohu(p, text); await p.waitForSelector('text=OBNOVIT ZÁLOHU?'); await p.evaluate(() => { init = () => {}; }); await Promise.all([p.waitForNavigation({ waitUntil: 'commit' }), p.click('.app-buttons .btn-green')]); await p.waitForFunction(() => window.gameInterval);
+  await otevriZalohu(p, text); await p.waitForSelector('text=Obnovit zálohu?'); await p.evaluate(() => { init = () => {}; }); await Promise.all([p.waitForNavigation({ waitUntil: 'commit' }), p.click('.app-buttons .btn-green')]); await p.waitForFunction(() => window.gameInterval);
   const r = await p.evaluate(() => [state.day, Math.round(state.money / 1e5), localStorage.getItem('jirstan_v66_slot2'), state.vehicles.length]), a = JSON.parse(pred[0]);
   return /^jirstan-zaloha-den-33-/.test(d.suggestedFilename()) && r[0] === 33 && Math.abs(r[1] - 50) <= 2 && JSON.stringify(JSON.parse(r[2])) === JSON.stringify(JSON.parse(pred[1])) && r[3] === a.vehicles.length || JSON.stringify([d.suggestedFilename(), r[0], r[1], r[3]]);
 });
 test('po obnově se dá vrátit k předchozímu stavu', async x => {
   const p = await otevri(x); await ticho(p); await pripravZalohu(p); const text = await p.evaluate(() => getBackup()); await p.evaluate(() => { state.day = 99; saveGame(); });
   await otevriZalohu(p, text); await Promise.all([p.waitForNavigation(), p.click('.app-buttons .btn-green')]); await p.waitForFunction(() => window.gameInterval); const a = await p.evaluate(() => state.day);
-  await p.evaluate(() => openSaveManager()); await Promise.all([p.waitForNavigation(), p.click('text=VRÁTIT STAV PŘED OBNOVOU')]); await p.waitForFunction(() => window.gameInterval);
+  await p.evaluate(() => openSaveManager()); await Promise.all([p.waitForNavigation(), p.click('text=Vrátit stav před obnovou')]); await p.waitForFunction(() => window.gameInterval);
   return a === 33 && await p.evaluate(() => state.day) === 99;
 });
 test('záloha jako text jde vložit ručně', async x => {
   const p = await otevri(x); await ticho(p); await pripravZalohu(p); const text = await p.evaluate(() => getBackup()); await p.evaluate(() => { state.day = 50; saveGame(); showBackupText(); });
-  await p.fill('#backup-text', text); await p.click('text=POKRAČOVAT'); await Promise.all([p.waitForNavigation(), p.click('.app-buttons .btn-green')]); await p.waitForFunction(() => window.gameInterval); return await p.evaluate(() => state.day) === 33;
+  await p.fill('#backup-text', text); await p.click('text=Pokračovat'); await Promise.all([p.waitForNavigation(), p.click('.app-buttons .btn-green')]); await p.waitForFunction(() => window.gameInterval); return await p.evaluate(() => state.day) === 33;
 });
 test('cizí nebo poškozený soubor nic nezmění', async x => {
   const p = await otevri(x); await ticho(p); await p.evaluate(() => { state.day = 12; saveGame(); });
-  for (const t of ['ahoj', '{}', '{"sloty":{"1":{"day":5}}}', '{"sloty":null}', '[1]']) { await p.evaluate(z => readBackup(z), t); if (await p.evaluate(() => document.getElementById('modal-content').textContent.includes('OBNOVIT ZÁLOHU'))) return t; }
+  for (const t of ['ahoj', '{}', '{"sloty":{"1":{"day":5}}}', '{"sloty":null}', '[1]']) { await p.evaluate(z => readBackup(z), t); if (await p.evaluate(() => document.getElementById('modal-content').textContent.includes('Obnovit zálohu'))) return t; }
   return p.evaluate(() => state.day === 12 && JSON.parse(readSlot(1)).day === 12 && document.getElementById('toast-box').textContent.includes('není záloha'));
 });
 test('kód schovaný v cizí záloze se nespustí', async x => {

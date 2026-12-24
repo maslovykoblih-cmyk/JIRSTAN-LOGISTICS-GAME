@@ -22,7 +22,7 @@ const ROAD_CAR = '<svg viewBox="0 0 64 39" aria-hidden="true"><rect x="1" y="4" 
 const career = { pick: 0, end: 0, back: null }; // pick = prohlížená kapitola, end = kapitola, jejíž konec je zrovna na obrazovce
 const isFreePlay = () => !!getChapters().volna;
 // Postup jako silnice s autem. share 0 až 1, small = tenká bez auta
-const getRoad = (share, small) => `<div class="road${small ? ' small' : ''}" style="--p:${Math.round(share * 1000) / 10}%"><i></i>${small ? '' : ROAD_CAR}</div>`;
+const getRoad = (share, small) => `<div class="silnice${small ? ' small' : ''}" style="--p:${Math.round(share * 1000) / 10}%"><i></i>${small ? '' : ROAD_CAR}</div>`;
 const getGoalCount = g => g.ok ? 'splněno' : `${String(g.ma).replace('.', ',')} z ${g.cil}`;
 
 // --- Zámky ---
@@ -44,7 +44,7 @@ function refreshLocks() {
     const free = isFreePlay(); document.body.classList.toggle('free-play', free);
     document.querySelectorAll('.nav-btn').forEach(b => { const n = getLock('zalozky', getTabId(b)); b.classList.toggle('locked', !!n); if (n) b.title = getLockText(n); else if (b.title.startsWith('Odemkne')) b.title = ''; });
     const pane = document.querySelector('.tab-pane.active'); if (!pane) return;
-    if (free && pane.id === 'tab-career') openTab('overview'); else renderTabLock(pane.id.slice(4));
+    if (free && pane.id === 'tab-career') openTab('home'); else renderTabLock(pane.id.slice(4));
 }
 
 // --- Nejbližší cíl nahoře. Dokud běží První kroky, mají přednost ony. ---
@@ -137,7 +137,7 @@ function hideChapterEnd() {
     if (!career.end) return;
     const fresh = getChapters().oslava === career.end, box = document.getElementById('chapter-end'); career.end = 0;
     box.hidden = true; box.innerHTML = ''; document.body.classList.remove('chapter-open'); [...document.body.children].forEach(e => { e.inert = false; });
-    if (career.back && career.back.isConnected) career.back.focus({ preventScroll: true, focusVisible: false }); career.back = null;
+    refreshWorld(); if (career.back && career.back.isConnected) career.back.focus({ preventScroll: true, focusVisible: false }); career.back = null;
     if (fresh) { closeChapterEnd(); career.pick = 0; openTab('career'); }
     resumeGame(); startScenes(); renderGoal();
 }

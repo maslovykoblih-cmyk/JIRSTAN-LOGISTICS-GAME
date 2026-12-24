@@ -47,7 +47,7 @@ function closeMenu() {
 // 3D scény stojí, dokud je přes hru otevřené menu nebo konec kapitoly
 function stopScenes() { [base3d.view, map3d.view, salon.view].forEach(v => v && v.stop()); }
 function startScenes() {
-    if (base3d.view && base3d.box.offsetParent && getBaseMode() !== 'flat') base3d.view.start();
+    if (base3d.place === 'world' || !base3d.view) refreshWorld(); else if (base3d.box.offsetParent && getBaseMode() !== 'flat') base3d.view.start();
     if (map3d.view && !isMapFlat() && document.getElementById('tab-dispatch').classList.contains('active')) map3d.view.start();
     if (salon.view) salon.view.wake();
 }
@@ -81,8 +81,10 @@ const MENU_PAGES = {
         return `<h2>Nastavení</h2><div class="mn-set">
             <label><span><b>Hlasitost</b><small id="mn-vol">${getVolumeText(s.volume)}</small></span><input type="range" min="0" max="100" step="5" value="${s.volume}" data-set="volume" aria-label="Hlasitost"></label>
             ${check('calm', isBaseCalm(), 'Méně pohybu', 'auta, lidé ani obrázky se nehýbou')}
-            ${check('fine3d', s.fine3d, 'Vysoká kvalita 3D', 'stíny a jemný obraz, vypni ji na slabším telefonu')}</div>
+            ${check('fine3d', s.fine3d, 'Vysoká kvalita 3D', 'stíny a jemný obraz, vypni ji na slabším telefonu')}
+            ${check('world', getWorldMode() === 'live', 'Živá základna za hrou', 'na slabším zařízení ji zastoupí fotka')}</div>
             <button type="button" data-m="sounds"><b>Zvuky</b><span>co má být slyšet</span></button>
+            <div class="mn-small"><button type="button" data-m="refresh">Obnovit obrazovku</button><button type="button" data-m="reset">Začít tuhle hru znovu</button></div>
             <p class="mn-note">Platí hned a pro všechny uložené hry v tomhle zařízení.</p>${MENU_BACK}`;
     },
     sounds() { return getSoundPage() + (menu.direct ? '<button type="button" class="mn-back" data-m="go"><b>Zpět do hry</b></button>' : MENU_BACK.replace('main', 'settings')); },
@@ -137,6 +139,8 @@ menu.box.addEventListener('click', e => {
     else if (m === 'new') { menu.free = false; showMenuPage('new'); }
     else if (m === 'start') startNewGame(slot);
     else if (m === 'play') playSlot(slot);
+    else if (m === 'refresh') { closeMenu(); manualRefresh(); }
+    else if (m === 'reset') { closeMenu(); resetGame(); }
     else if (m === 'manager') openSaveManager();
     else if (m === 'story') { closeMenu(); openTab('about'); }
     else showMenuPage(m);
@@ -146,6 +150,7 @@ menu.box.addEventListener('input', e => {
     const id = e.target.dataset.set; if (!id) return;
     if (id === 'volume') { saveSettings({ volume: Number(e.target.value) }); menu.box.querySelector('#mn-vol').textContent = getVolumeText(getSettings().volume); }
     else if (id === 'calm') setCalmMode(e.target.checked);
+    else if (id === 'world') setWorldMode(e.target.checked ? 'live' : 'photo');
     else if (id === 'base') { setBaseSound(e.target.checked); showMenuPage('sounds', true); menu.box.querySelector('[data-set=base]').focus({ preventScroll: true }); }
     else saveSettings({ [id]: e.target.checked });
     if (id === 'fine3d') [base3d.view, map3d.view, salon.view].forEach(v => v && v.setFine(e.target.checked));

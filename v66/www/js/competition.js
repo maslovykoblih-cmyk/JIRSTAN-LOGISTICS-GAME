@@ -115,7 +115,7 @@ function renderJirstanDashboard() {
         <div class="competitor-card" style="border:2px solid var(--pink); background:rgba(181, 23, 158, 0.05); box-shadow: 0 0 20px rgba(181, 23, 158, 0.15); padding:20px; border-radius:8px; position:relative;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:20px;">
                 <div style="flex:1; min-width:300px; text-align:left;">
-                    <span style="background:var(--pink); color:white; font-size:10px; font-weight:800; padding:2px 6px; border-radius:4px; font-family:'Orbitron'; letter-spacing:1px;">AI PROTIVNÍK / MONOPOL</span>
+                    <span style="background:var(--pink); color:white; font-size:10px; font-weight:800; padding:2px 6px; border-radius:4px; font-family:'Orbitron'; letter-spacing:1px;">Největší soupeř</span>
                     <h2 style="color:var(--pink); margin:5px 0 10px 0; font-family:'Orbitron'; font-size:24px; text-shadow: 0 0 10px rgba(181, 23, 158, 0.4);">${jDb.n}</h2>
                     <p style="font-size:13px; color:#ccc; margin-bottom:15px; line-height:1.5;">${jDb.desc}</p>
                     
@@ -200,7 +200,7 @@ function renderChallenges() {
             <div class="card-body">
                 <div style="display:flex; justify-content:space-between">
                     <h3 style="color:var(--gold); margin:0">${c.n}</h3>
-                    ${active ? '<span style="color:var(--green); font-weight:bold">HOTOVO</span>' : ''}
+                    ${active ? '<span style="color:var(--green); font-weight:bold">Hotovo</span>' : ''}
                 </div>
                 <p style="font-size:12px; color:var(--text-muted); margin:10px 0">${c.desc}</p>
                 <div class="xp-bar-bg" style="margin-bottom:10px">
