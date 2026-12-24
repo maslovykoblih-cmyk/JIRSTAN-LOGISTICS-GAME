@@ -53,7 +53,19 @@ Makety `finance.html`, `aukce-bazar.html`. Jde jen o rozložení, funkce a čís
 
 ## Kapitoly kariéry
 
-Viz `kapitoly-kariery.md`.
+Viz `kapitoly-kariery.md`. Hotová logika a testy jsou ve složce `kapitoly/`, zbývá zapojit zámky a obrazovky.
+
+## Přehlednější seznamy (udělat jako první)
+
+`git apply podklady/prehledy/zapojeni.patch`, potom `node tools/pwa/sestav.cjs`. Patch sedí na 26b32f2. Před a po: `prehledy/pred-po.jpg`.
+
+- **Vozy a Dílna:** pás aut se šipkami drží nahoře i při rolování a pod ním je karta jen vybraného auta. Výběr je pro obě obrazovky společný. Všechny karty jde rozbalit tlačítkem. Na mobilu jde auto přepnout i tažením po fotce.
+- **Přehled:** filtr Všechna / Na cestě / Volná / Potřebují tě, na mobilu sbalené karty s tlačítkem Víc. Karta se sama obnoví, když auto dojede.
+- **Sekce:** druhé klepnutí na otevřenou sekci vrátí na její první záložku.
+- **Dlouhé seznamy** (burza, mytí, prodejna návěsů, lodě) ukážou začátek a zbytek na klepnutí.
+- Opravené oříznuté texty v tlačítkách tuningu a autobazar na mobilu pod sebou.
+- Nové testy `prehledy.cjs` (16). Dál prošly opravy, propojeni, ridici, udalosti, obchod, ucinky, pwa, menu a v salonu skupina Barvy.
+- Ještě dlouhé: Finance (vyřeší nová maketa financí) a Trh a rivalové.
 
 ## Nový styl hry a šest hlavních bodů
 
