@@ -50,7 +50,8 @@ function createSalon3d(T, host) {
         const inside = (m, a, y, r = ROOM - 0.12) => { m.position.set(Math.sin(a) * r, y, Math.cos(a) * r); m.rotation.y = a + Math.PI; scene.add(m); return m; };
         const warm = new T.MeshBasicMaterial({ color: '#ffcf9a' }), cool = new T.MeshBasicMaterial({ color: '#a99cff' });
         for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; if (i % 3 === 0 && i !== 12) for (const s of [-1, 1]) inside(new T.Mesh(new T.PlaneGeometry(2.3, 4.6), panes), a + s * 0.062, 3.4); else if (i !== 11 && i !== 13 && i !== 12) inside(new T.Mesh(new T.PlaneGeometry(0.14, 6.2), i % 3 === 1 ? warm : cool), a, 4); }
-        inside(sign('JIRSTAN AUTOSALON', 10, 1.35, '', '#ffd9b0'), Math.PI, 5, ROOM - 1); inside(sign('JIRSTAN AUTOSALON', 10, 1.35, '', '#ffd9b0'), 0, 7.2, ROOM - 1);
+        // Na telefonu je nápis menší, aby ho nezakryl přepínač 3D a Fotka
+        for (const [a, y] of [[Math.PI, 5], [0, 7.2]]) { const n = inside(sign('JIRSTAN AUTOSALON', 10, 1.35, '', '#ffd9b0'), a, y, ROOM - 1); n.name = 'napis'; if (phone) n.scale.setScalar(0.74); }
         for (const r of [6, 11.5]) { const ring = new T.Mesh(new T.RingGeometry(r, r + 0.35, 72), warm); ring.rotation.x = Math.PI / 2; ring.position.y = 8.7; scene.add(ring); }
         const k = new BaseKit(T), pot = (x, z, s) => { k.cyl('solid', '#e9e4f5', 0.5 * s, 0.38 * s, 0.75 * s, x, 0, z, 18); for (let i = 0; i < 7; i++) { const a = i * 0.9; k.add('solid', i % 2 ? '#3f8f63' : '#57ab78', new T.SphereGeometry(0.42 * s, 10, 8), x + Math.sin(a) * 0.32 * s, (1.1 + (i % 3) * 0.38) * s, z + Math.cos(a) * 0.32 * s); } };
         pot(-16.8, -8, 1.25); pot(16.8, -8, 1.25); pot(-5.6, -17.2, 1.1); pot(5.6, -17.2, 1.1); pot(-13, 12, 1.1); pot(13, 12, 1.1);
