@@ -3149,7 +3149,7 @@ function createFloors3d(X) {
 // Čtyři regály podle zboží (obilí, ocel, elektronika, čerstvé), balení, ještěrka a dvě nakládací rampy.
 // Palety v regálech odpovídají zásobám. Auta staví BASE_BUILD.truck, lidi roomPerson, takže vypadají stejně jako na základně.
 // Potřebuje: base3d.js, models3d.js, navesy3d.js, tahace3d.js, dodavky3d.js, traffic3d.js, floors3d.js, core.js (CAR_COLORS).
-// Stav hry nečte ani nemění, všechno dostává přes stock(), park(), load() a ship().
+// Stav hry nečte ani nemění, všechno dostává přes stock(), park(), load() a ship(). Řízení ještěrky hráčem spouští play().
 // ============================================================
 
 const SKLAD_RACKS = { food: { x: -11.4, n: 'OBILÍ', c: '#e0a62c' }, parts: { x: -5.2, n: 'OCEL', c: '#5b7fb8' }, electronics: { x: 1, n: 'ELEKTRONIKA', c: '#7a5cd6' }, fresh_food: { x: 7.2, n: 'ČERSTVÉ', c: '#2f9e5a' } };
@@ -3257,7 +3257,7 @@ function createSklad3d(T, host, o = {}) {
         for (let i = 0; i < 3; i++) k.box('solid', C.card, 0.05, 0.8, 0.9, -6.6 - i * 0.09, 0, 3.6, 0, 0, 0.12);
         // Prázdné palety, nabíječka ještěrky, hasicí přístroj, kužely
         for (let i = 0; i < 7; i++) k.box('solid', i % 2 ? '#c4935a' : '#a67843', 1.2, 0.1, 1, 4.4, i * 0.125, 5.6, (i % 3 - 1) * 0.03); for (let i = 0; i < 4; i++) k.box('solid', i % 2 ? '#c4935a' : '#a67843', 1.2, 0.1, 1, 5.9, i * 0.125, 5.7, (i % 3 - 1) * 0.04);
-        soft(k, 'gloss', C.blue, 0.7, 1.3, 0.5, 0.06, 10.2, 0.65, 7.6); k.box('neon', '#3ddc84', 0.2, 0.14, 0.02, 10.2, 1.0, 7.86); k.cyl('gloss', C.red, 0.12, 0.12, 0.52, -8.3, 1.35, B + 0.2, 16).cyl('gloss', C.red, 0.12, 0.12, 0.52, 11.4, 1.35, B + 0.2, 16);
+        soft(k, 'gloss', C.blue, 0.7, 1.3, 0.5, 0.06, 12.8, 0.65, 7.6); k.box('neon', '#3ddc84', 0.2, 0.14, 0.02, 12.8, 1.0, 7.86); k.cyl('gloss', C.red, 0.12, 0.12, 0.52, -8.3, 1.35, B + 0.2, 16).cyl('gloss', C.red, 0.12, 0.12, 0.52, 11.4, 1.35, B + 0.2, 16);
         for (const [x, z] of [[8.6, 7.2], [R - 1, -0.4]]) k.box('solid', C.orange, 0.46, 0.05, 0.46, x, 0, z).rock('solid', C.orange, 0.19, 0.66, x, 0.05, z, 16).cyl('solid', C.white, 0.115, 0.145, 0.13, x, 0.28, z, 16);
         // Ovinovačka: točna se sloupem a rolí fólie
         k.cyl('solid', C.dark, 1.05, 1.1, 0.1, 0.4, 0, 3.8, 28).box('gloss', C.orange, 0.3, 2.6, 0.3, -1.05, 0, 3.8).box('solid', C.dark, 1.0, 0.12, 0.9, -0.95, 0, 3.8).cyl('pane', '#ffffff', 0.12, 0.12, 0.6, -0.78, 0.9, 3.8, 14).cyl('solid', '#dfe9f7', 0.11, 0.11, 0.55, -0.78, 0.92, 3.8, 14).box('neon', '#3ddc84', 0.08, 0.08, 0.02, -1.05, 2.2, 3.96);
@@ -3289,7 +3289,37 @@ function createSklad3d(T, host, o = {}) {
         if (dock === 'pack') return [...list, { go: [2.6, -2.2] }, { go: [2.6, 1.6] }, { face: 0 }, { lift: 0 }, { do: () => { fk.carry = null; } }, { go: [2.6, -1.6], back: 1 }];
         const dz = DOCK[dock]; return [...list, { go: [R - 4.4, dock === 'mine' ? -2.6 : dz] }, { go: [R - 4.4, dz] }, { face: Math.PI / 2 }, { go: [R - 0.6, dz] }, { do: () => { fk.carry = null; if (drop) drop(); } }, { go: [R - 4.4, dz], back: 1 }];
     }
+    // --- Řízení ještěrky hráčem ---
+    // play({ out: [zboží k vyložení], load: [zboží k naložení], on(událost, co) }) → { input(x, y), act(), … }. Události: near, pick, put, bump, done.
+    let pl = null; const rings = [], waiting = {}; for (const g of goods) { const m = meshes(packs[g]); m.position.set(R - 0.9, 0.05, DOCK.firm); m.rotation.y = Math.PI / 2; m.visible = false; scene.add(m); waiting[g] = m; }
+    const SOLID = [[L, 10.6, B, -6.45], [-13.4, -10.6, 3.4, 4.6], [-6.8, -2.8, 3, 4.6], [-1.5, 1.5, 2.75, 4.9], [3.8, 6.6, 5, 6.3], [12.4, 13.2, 7.3, 7.9], [8.35, 8.85, 6.95, 7.45], [R - 1.25, R, -0.7, -0.1], [R - 2.65, R - 2.15, DOCK.mine - 2.85, DOCK.mine - 2.35], [R - 2.45, R - 1.95, DOCK.firm + 2.45, DOCK.firm + 2.95]];
+    const stopAt = (g, dock) => dock ? { dock, g, x: R - 3.6, z: DOCK[dock], a: Math.PI / 2 } : { g, x: rackStop(g), z: -3.7, a: Math.PI };
+    function aims() { if (!pl || fk.ops.length) return []; if (fk.carry) return [pl.from === 'out' ? stopAt(fk.carry) : stopAt(fk.carry, 'mine')]; return [...(pl.out.length ? [stopAt(pl.out[0], 'firm')] : []), ...[...new Set(pl.load)].filter(g => racks[g].want > 0).map(g => stopAt(g))]; }
+    function play(q) {
+        if (!rings.length) for (let i = 0; i < 5; i++) { const g = make(k => k.add('neon', '#2fe08a', new T.TorusGeometry(1.05, 0.07, 8, 40), 0, 0.05, 0, Math.PI / 2)), a = make(k => k.add('neon', '#2fe08a', new T.ConeGeometry(0.34, 0.6, 20), 0, 0, 0, Math.PI), g); rings.push({ g, a }); }
+        jobs.length = 0; Object.assign(fk, F0, { ops: [], carry: null }); pl = { out: [...q.out], load: [...q.load], on: q.on || (() => {}), ix: 0, iz: 0, v: 0, back: 0, bump: 0, near: null, from: '' }; people.forEach(p => { if (p.name === 'Mirek') { p.x = L + 0.7; p.z = 1; p.a = Math.PI / 2; } }); follow(); wake();
+        return { input(x, y) { if (!pl) return; const l = Math.max(1, Math.hypot(x, y)); pl.ix = x / l; pl.iz = -y / l; wake(); }, act, aims, get near() { return pl && pl.near; }, get speed() { return pl ? Math.abs(pl.v) : 0; }, get left() { return pl ? pl.out.length + pl.load.length + (fk.carry ? 1 : 0) : 0; } };
+    }
+    function stopPlay() { pl = null; Object.assign(fk, F0, { ops: [], carry: null, rest: 3 }); rings.forEach(q => { q.g.visible = false; }); for (const g of goods) waiting[g].visible = false; }
+    function act() { // nabrat nebo položit u nejbližšího kruhu, přesné najetí udělá ještěrka sama
+        if (!pl || fk.ops.length || !pl.near) return false; const q = pl.near, g = q.g, put = !!fk.carry, end = ev => { pl.on(ev, g); if (!pl.out.length && !pl.load.length && !fk.carry) pl.on('done'); }; pl.v = 0; pl.near = null; pl.on('near', null);
+        if (!q.dock) { const z = g === 'fresh_food' && cooling > 0 ? -4.35 : -5.1; fk.ops = [{ go: [q.x, -3.4] }, { face: q.a }, { lift: PITCH }, { go: [q.x, z] }, { do: () => { if (put) { fk.carry = null; racks[g].want = Math.min(COLS * levels, racks[g].want + 1); } else { fk.carry = g; pl.from = 'load'; pl.load.splice(pl.load.indexOf(g), 1); racks[g].want--; } shadow = 3; } }, { go: [q.x, -3.0], back: 1 }, { lift: 0.12 }, { do: () => end(put ? 'put' : 'pick') }]; }
+        else fk.ops = [{ go: [q.x, q.z] }, { face: q.a }, { go: [put ? R - 0.6 : R - 2.25, q.z] }, { do: () => { if (put) fk.carry = null; else { fk.carry = g; pl.from = 'out'; pl.out.shift(); } } }, { go: [R - 3.8, q.z], back: 1 }, { do: () => end(put ? 'put' : 'pick') }];
+        return true;
+    }
+    function steer(dt) { // páčka určuje směr jízdy; dozadu chvíli couvá, potom se otočí
+        const m = Math.hypot(pl.ix, pl.iz); let want = 0; if (m > 0.12) { let d = baseWrap(Math.atan2(pl.ix, pl.iz) - fk.a); const rev = Math.abs(d) > 1.95 && pl.back < 1.1; pl.back = rev ? pl.back + dt : Math.abs(d) > 1.2 ? pl.back : 0; if (rev) d = baseWrap(d + Math.PI); fk.a += Math.sign(d) * Math.min(Math.abs(d), 2.9 * dt * (0.5 + m / 2)); want = m * (rev ? -2.6 : 4.8 * Math.max(0.12, Math.cos(d))); } else pl.back = 0;
+        pl.v += (want - pl.v) * Math.min(1, dt * (want ? 4 : 7)); fk.x += Math.sin(fk.a) * pl.v * dt; fk.z += Math.cos(fk.a) * pl.v * dt; fk.y += (0.12 - fk.y) * Math.min(1, dt * 5); pl.bump -= dt; let hit = 0;
+        for (const [ahead, r] of fk.carry ? [[0, 0.72], [1.35, 0.62]] : [[-0.1, 0.72], [1.1, 0.4]]) { const cx = fk.x + Math.sin(fk.a) * ahead, cz = fk.z + Math.cos(fk.a) * ahead; let px = 0, pz = 0; if (cx < L + r) px = L + r - cx; if (cx > R - r) px = R - r - cx; if (cz > F - r) pz = F - r - cz;
+            for (const [a, b, c, d] of SOLID) { const nx = Math.max(a, Math.min(b, cx)), nz = Math.max(c, Math.min(d, cz)), dx = cx - nx, dz = cz - nz, l = Math.hypot(dx, dz); if (l >= r) continue; if (l > 0.001) { px += dx / l * (r - l); pz += dz / l * (r - l); } else { const s = [cx - a, b - cx, cz - c, d - cz], i = s.indexOf(Math.min(...s)); if (i < 2) px += (i ? 1 : -1) * (s[i] + r); else pz += (i > 2 ? 1 : -1) * (s[i] + r); } }
+            fk.x += px; fk.z += pz; hit = Math.max(hit, Math.hypot(px, pz)); }
+        if (hit > 0.004) { if (Math.abs(pl.v) > 2.2 && pl.bump <= 0) { pl.on('bump'); pl.bump = 1.2; } pl.v *= Math.max(0, 1 - dt * 14); }
+        let best = null, bd = 2.1; for (const q of aims()) { const d = Math.min(Math.hypot(q.x - fk.x, q.z - fk.z), Math.hypot(q.x - fk.x - Math.sin(fk.a), q.z - fk.z - Math.cos(fk.a)) + 0.3); if (d < bd) { bd = d; best = q; } } const id = q => q ? q.g + (q.dock || '') : ''; if (id(best) !== id(pl.near)) { pl.near = best; pl.on('near', best); }
+    }
+    function marks() { const l = aims(); rings.forEach(({ g, a }, i) => { const q = l[i]; g.visible = !!q; if (!q) return; const s = 1 + Math.sin(time * 4) * 0.06; g.position.set(q.x, 0, q.z); g.scale.set(s, 1, s); a.position.y = 2.6 + Math.sin(time * 4) * 0.18; }); for (const g of goods) waiting[g].visible = !!pl && pl.out[0] === g; }
+    function follow() { Object.assign(VIEWS.play, { x: Math.max(L + 3, Math.min(R + 1, fk.x)), z: Math.max(-4.5, Math.min(5, fk.z - 0.8)) }); }
     function drive(dt) {
+        if (pl && !fk.ops.length) { steer(dt); marks(); follow(); return true; } if (pl) { marks(); follow(); }
         if (!fk.ops.length && jobs.length) { const j = jobs[0]; if (docks[j.dock].now && docks[j.dock].x === 0 && docks[j.dock].next === undefined) { const last = j.left === 1; fk.ops = trip(j.item, j.dock, j.left === j.trips ? j.pick : null, () => { j.left--; if (j.tick) j.tick(1 - j.left / j.trips); if (last) { jobs.shift(); if (j.done) j.done(); } }); } }
         if (!fk.ops.length) { if (!jobs.length) { fk.rest -= dt; if (fk.rest < 0) { fk.rest = 5; const have = goods.filter(g => racks[g].want > 0); if (have.length) fk.ops = trip(have[fk.n++ % have.length], 'pack'); } } return jobs.length > 0; }
         let left = dt; const op = fk.ops[0], turn = (a, v) => { const d = Math.atan2(Math.sin(a - fk.a), Math.cos(a - fk.a)); if (Math.abs(d) < 0.03) { fk.a = a; return true; } fk.a += Math.sign(d) * Math.min(Math.abs(d), v * left); return false; };
@@ -3318,7 +3348,7 @@ function createSklad3d(T, host, o = {}) {
     function roll(dt) { let busy = false; for (const n in docks) { const d = docks[n]; if (d.next !== undefined) { busy = true; if (!d.now || d.x > 30) { d.now = d.next; d.next = undefined; build(d, d.now); d.x = d.now ? 30 : 0; } else d.x += Math.min(10, 0.7 + d.x * 1.3) * dt; } else if (d.x > 0) { busy = true; d.x = Math.max(0, d.x - Math.max(0.35, Math.min(9, d.x * 1.5)) * dt); } d.g.position.x = R + 0.5 + d.x; } return busy; }
 
     // --- Kamera ---
-    const VIEWS = { all: { x: phone ? -5.4 : 4.4, y: phone ? 2.8 : 3.4, z: 0, w: phone ? 20 : 37.5, h: phone ? 13.5 : 15, a: 0.02, e: phone ? 0.33 : 0.42 }, mine: { x: R + 2.4, y: 1.2, z: 3, w: 14, h: 6.6, a: 0.34, e: 0.24 }, firm: { x: R + 1.8, y: 0.6, z: -4.2, w: 13, h: 7, a: 0.06, e: 0.78 }, pack: { x: -2.6, y: 1.4, z: 3.4, w: 9.5, h: 5.4, a: 0.2, e: 0.3 }, ship: { x: -17, y: 0.6, z: 2, w: 9, h: 6, a: 0.45, e: 0.22 } };
+    const VIEWS = { all: { x: phone ? -5.4 : 4.4, y: phone ? 2.8 : 3.4, z: 0, w: phone ? 20 : 37.5, h: phone ? 13.5 : 15, a: 0.02, e: phone ? 0.33 : 0.42 }, mine: { x: R + 2.4, y: 1.2, z: 3, w: 14, h: 6.6, a: 0.34, e: 0.24 }, firm: { x: R + 1.8, y: 0.6, z: -4.2, w: 13, h: 7, a: 0.06, e: 0.78 }, pack: { x: -2.6, y: 1.4, z: 3.4, w: 9.5, h: 5.4, a: 0.2, e: 0.3 }, ship: { x: -17, y: 0.6, z: 2, w: 9, h: 6, a: 0.45, e: 0.22 }, play: { x: 10, y: 1.2, z: 4, w: phone ? 8.2 : 17, h: phone ? 9.5 : 9.4, a: 0, e: phone ? 0.72 : 0.62 } };
     for (const g of goods) VIEWS[g] = { x: SKLAD_RACKS[g].x, y: 3.5, z: -6, w: 7.4, h: 8.8, a: g === 'food' ? 0.2 : -0.22, e: 0.12 };
     let view = 'all', inset = { left: 0, bottom: 0, top: 0 }, W = 0, HH = 0, turn = { a: 0, e: 0, x: 0, zoom: 1 }, shadow = 3, raf = 0, last = 0, awake = 3; const now = { ...VIEWS.all }, tv = new T.Vector3();
     function aim(snap, dt = 0.016) {
@@ -3329,7 +3359,7 @@ function createSklad3d(T, host, o = {}) {
     function size() { W = host.clientWidth || 800; HH = host.clientHeight || 600; gl.setPixelRatio(Math.min(o.ratio || devicePixelRatio, phone ? 1.75 : 2)); gl.setSize(W, HH, false); cam.aspect = W / HH; cam.updateProjectionMatrix(); wake(); }
     const wake = () => { awake = 3; if (!raf) raf = requestAnimationFrame(tick); };
     function step(dt) { time += dt; const a = roll(dt), b = pallets(dt), c = drive(dt); seatFork(); table.rotation.y += dt * 0.7; for (const p of people) pose(p); return a || b || c; }
-    function draw() { roof.visible = view !== 'all' && view !== 'firm'; gl.render(scene, cam); if (o.onFrame) o.onFrame(); }
+    function draw() { roof.visible = !['all', 'firm', 'play'].includes(view); gl.render(scene, cam); if (o.onFrame) o.onFrame(); }
     function tick(t) { // kreslí se jen, když je sklad vidět; v klidném režimu jen po změně
         raf = 0; if (!canvas.isConnected) return; const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t; const busy = calm ? false : step(dt), moving = aim(false, dt);
         if (!calm || shadow > 0) { gl.shadowMap.needsUpdate = true; shadow--; } draw(); if (busy || moving) awake = 3; else awake--; if (!document.hidden && (!calm || awake > 0)) raf = requestAnimationFrame(tick); else last = 0;
@@ -3337,15 +3367,15 @@ function createSklad3d(T, host, o = {}) {
     // Ovládání: tažení otáčí (v celé hale posouvá), dva prsty nebo kolečko přibližují, klepnutí vybere regál nebo auto
     const pts = new Map(); let moved = 0, gap = 0; const clampTurn = () => { turn.a = Math.max(-0.8, Math.min(0.8, turn.a)); turn.x = Math.max(-14, Math.min(24, turn.x)); turn.e = Math.max(-0.1, Math.min(0.5, turn.e)); turn.zoom = Math.max(0.75, Math.min(2.4, turn.zoom)); wake(); };
     canvas.style.touchAction = 'none'; canvas.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; gap = 0; canvas.setPointerCapture(e.pointerId); });
-    canvas.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy); if (pts.size > 1) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) turn.zoom *= d / gap; gap = d; } else { if (view === 'all') turn.x -= dx * 0.05; else turn.a -= dx * 0.005; turn.e += dy * 0.003; } clampTurn(); });
+    canvas.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p || pl) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy); if (pts.size > 1) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) turn.zoom *= d / gap; gap = d; } else { if (view === 'all') turn.x -= dx * 0.05; else turn.a -= dx * 0.005; turn.e += dy * 0.003; } clampTurn(); });
     const ray = new T.Raycaster(), BOX = {}; for (const g of goods) BOX[g] = new T.Box3(new T.Vector3(SKLAD_RACKS[g].x - 2.9, 0, B), new T.Vector3(SKLAD_RACKS[g].x + 2.9, 8, B + 2.6)); for (const n in DOCK) BOX[n] = new T.Box3(new T.Vector3(R, Y, DOCK[n] - 1.6), new T.Vector3(R + 16, 3, DOCK[n] + 1.6)); BOX.pack = new T.Box3(new T.Vector3(-6.6, 0, 2.6), new T.Vector3(1.6, 2.4, 5)); BOX.ship = new T.Box3(new T.Vector3(-19.4, Y, -2), new T.Vector3(-16.8, 1.7, 4.4));
     const up = e => { if (!pts.delete(e.pointerId) || moved > 8 || e.type !== 'pointerup' || !o.onPick) return; const r = canvas.getBoundingClientRect(), h = new T.Vector3(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); let best = null, d = 1e9; for (const n in BOX) if (ray.ray.intersectBox(BOX[n], h)) { const q = h.distanceTo(cam.position); if (q < d) { d = q; best = n; } } if (best) o.onPick(best); };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('wheel', e => { e.preventDefault(); turn.zoom *= e.deltaY < 0 ? 1.1 : 0.9; clampTurn(); }, { passive: false });
-    canvas.addEventListener('keydown', e => { const k = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key]; if (k) { if (view === 'all') turn.x += k[0] * 16; else turn.a += k[0]; turn.e += k[1]; e.preventDefault(); } else if (e.key === '+') turn.zoom *= 1.15; else if (e.key === '-') turn.zoom /= 1.15; else return; clampTurn(); });
+    canvas.addEventListener('keydown', e => { if (pl) return; const k = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key]; if (k) { if (view === 'all') turn.x += k[0] * 16; else turn.a += k[0]; turn.e += k[1]; e.preventDefault(); } else if (e.key === '+') turn.zoom *= 1.15; else if (e.key === '-') turn.zoom /= 1.15; else return; clampTurn(); });
     const ro = new ResizeObserver(size); ro.observe(host); const seen = () => { if (!document.hidden) wake(); }; document.addEventListener('visibilitychange', seen); stock({}, 500, { now: true }); size(); seatFork(); people.forEach(p => pose(p)); aim(true);
 
     return {
-        stock, park, load, ship, gl, scene, docks, racks, fork: fk, VIEWS, get levels() { return levels; }, get busy() { return jobs.length > 0; },
+        stock, park, load, ship, play, stopPlay, gl, scene, docks, racks, fork: fk, VIEWS, get levels() { return levels; }, get busy() { return jobs.length > 0; },
         look(n, snap) { if (n !== view) { view = n; turn = { a: 0, e: 0, x: 0, zoom: 1 }; } if (snap) aim(true); wake(); },
         // Kde je na obrazovce bod ve skladu. n = regál, rampa (mine, firm), pack nebo ship. Slouží štítkům, na které se dá kliknout.
         at(n, [x, y, z]) { const s = spots[n] || [0, 0, 0], d = docks[n]; tv.set(x + s[0] + (d ? d.x + d.half : 0), y + s[1], z + s[2]).project(cam); return [(tv.x + 1) / 2 * W, (1 - tv.y) / 2 * HH, tv.z < 1]; },

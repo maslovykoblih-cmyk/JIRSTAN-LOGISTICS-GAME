@@ -100,6 +100,20 @@ Schváleno uživatelem 24. 12. 2026. Klikací maketa `sklad.html` (vše vložen�
 - **Co v maketě není a musí zůstat dostupné:** štěrk z lomu (`renderQuarry`), rozvoz nákladu z lodě do vlastních čerpaček (`distributeCargo`), přesný počet kusů, celá tabulka cen ve městech, graf využití skladu a dočasně menší kapacita (`warehouse.penalty`).
 - Asi 100 tisíc trojúhelníků a kolem 50 vykreslení podle množství zboží. Na skutečném telefonu neměřeno.
 
+## Minihra: směna na ještěrce
+
+Čeká na schválení uživatelem. Hratelná ukázka `jesterka.html`, náhled `jesterka.jpg`. **Zadání uživatele:** minihra ve skladu, kde hráč řídí ještěrku, nakládá a vykládá.
+
+- Jízdu, narážení, kruhy i nabírání dělá `play({ out, load, on })` v `modely/sklad3d.js`, ukončí ji `stopPlay()`. Obrazovka jen posílá směr do `input(x, y)` (y nahoru) a tlačítko do `act()`. Pohled `look('play')`.
+- **Ovládání:** palec kdekoli na ploše a jedno velké tlačítko, na počítači šipky nebo WASD a mezerník. K paletě ještěrka přesně dojede sama, stačí být u kruhu.
+- **Klidná hra:** žádný časový limit, prohrát nejde. Hvězdy jsou jen za opatrnost (0 až 1 ťuknutí tři, do 4 dvě, jinak jedna).
+- **Odměna:** stejná jako u Expresního třídění (`MINIGAME_BUFF` na 24 hodin) a společná s ním, jednou denně přes `state.minigamePlayedToday`. Další směny jsou pro radost. Expresní třídění zůstává ve hře, hráč si vybere.
+- **Vstup:** v rozšíření skladu vedle třídění a klepnutím na ještěrku.
+- Zásoby skladu minihra nemění: `stock()` dostane při startu kopii a po konci se vrátí skutečné zásoby. Čas hry během ní může stát.
+- Možné pokračování, až bude základ ve hře: u nakládky vlastního auta tlačítko „Naložím to sám“ se zbožím z té zakázky.
+- Zvuky v ukázce jsou jednoduché tóny, ve hře použít `getAudioContext` a nastavení zvuku hry.
+- Při `prefers-reduced-motion` se jen vypne otřes. Jízda samotná běžet musí, proto se hala nesmí zakládat s `calm: true`.
+
 ## Autoservis Jirstan ve 3D
 
 Schváleno uživatelem 24. 12. 2026. Klikací maketa `autoservis.html` (vše vložené, stačí otevřít), hala `modely/servis3d.js`, náhledy `autoservis-hala.jpg`, `autoservis-pc.jpg`, `autoservis-mobil.jpg`. Nahrazuje rozložení z `dilna-mycka.html`, výpočty a pravidla z oddílu Dílna a myčka platí dál.
