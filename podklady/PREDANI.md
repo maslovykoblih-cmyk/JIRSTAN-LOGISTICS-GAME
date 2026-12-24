@@ -87,7 +87,7 @@ Schváleno uživatelem 24. 12. 2026. Maketa `trh-rivalove.html`, náhledy `trh-r
 
 ## Autoservis Jirstan ve 3D
 
-Klikací maketa `autoservis.html` (vše vložené, stačí otevřít), hala `modely/servis3d.js`, náhledy `autoservis-hala.jpg`, `autoservis-pc.jpg`, `autoservis-mobil.jpg`. Nahrazuje rozložení z `dilna-mycka.html`, výpočty a pravidla z oddílu Dílna a myčka platí dál.
+Schváleno uživatelem 24. 12. 2026. Klikací maketa `autoservis.html` (vše vložené, stačí otevřít), hala `modely/servis3d.js`, náhledy `autoservis-hala.jpg`, `autoservis-pc.jpg`, `autoservis-mobil.jpg`. Nahrazuje rozložení z `dilna-mycka.html`, výpočty a pravidla z oddílu Dílna a myčka platí dál.
 
 **Zadání uživatele:** na dílnu se klepne, otevře se zevnitř do detailu a část věcí je vidět a jde rozkliknout přímo v hale. Servis nabízí opravy i cizím zákazníkům.
 
