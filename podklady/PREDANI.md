@@ -102,7 +102,7 @@ Schváleno uživatelem 24. 12. 2026. Klikací maketa `sklad.html` (vše vložen�
 
 ## Minihra: směna na ještěrce
 
-Čeká na schválení uživatelem. Hratelná ukázka `jesterka.html`, náhled `jesterka.jpg`. **Zadání uživatele:** minihra ve skladu, kde hráč řídí ještěrku, nakládá a vykládá.
+Schváleno uživatelem 24. 12. 2026. Hratelná ukázka `jesterka.html`, náhled `jesterka.jpg`. **Zadání uživatele:** minihra ve skladu, kde hráč řídí ještěrku, nakládá a vykládá.
 
 - Jízdu, narážení, kruhy i nabírání dělá `play({ out, load, on })` v `modely/sklad3d.js`, ukončí ji `stopPlay()`. Obrazovka jen posílá směr do `input(x, y)` (y nahoru) a tlačítko do `act()`. Pohled `look('play')`.
 - **Ovládání:** palec kdekoli na ploše a jedno velké tlačítko, na počítači šipky nebo WASD a mezerník. K paletě ještěrka přesně dojede sama, stačí být u kruhu.
