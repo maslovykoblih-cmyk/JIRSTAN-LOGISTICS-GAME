@@ -513,7 +513,7 @@ function endMinigame(skip) {
 
 const defaultState = {
     version: "V4.0", money: 300000, debt: 0, day: 1, hour: 8, minute: 0, reputation: 100, bankDeposit: 0,
-    fuelPrice: 35.50, fuelTank: 0, fuelHedge: null, fuelHedgeUntil: 0, weather: 'sun', auctionFilter: 'all',
+    fuelPrice: 35.50, fuelTank: 0, fuelHedge: null, fuelHedgeUntil: 0, weather: 'sun', season: 'auto', auctionFilter: 'all',
     contracts: [], availableContracts: [], termDeposits: [],
     factions: { nexus: 0, stavba: 0, fresh: 0 },
     staff: { dispatcher: {active: false, days: 0, level: 1, xp: 0, skills: {}}, mechanic: {active: false, days: 0, level: 1, xp: 0, skills: {}}, accountant: {active: false, days: 0, level: 1, xp: 0, skills: {}, lastAudit: 0} },

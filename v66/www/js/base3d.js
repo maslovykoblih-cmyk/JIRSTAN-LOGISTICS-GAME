@@ -66,7 +66,7 @@ function getBaseModel() {
     site.forEach(s => { if (s.units && !s.level) s.level = 1; });
     if (hasQuarry() || getGravel() > 0) site.push({ id: 'gravel', n: 'Štěrk', level: Math.ceil(getGravel() / getGravelCapacity() * 5) || 1, note: `${getGravel()} / ${getGravelCapacity()} t` });
     const near = list => (list || []).filter(x => !x.job).slice(0, 3).map(x => ({ id: String(x.id), n: x.model })); // lodě a letadla, které stojí doma
-    return { floors: getTowerStack(), site, yard, parked, home, fresh, ships: near(state.ships), planes: near(state.planes), weather: state.weather, night: Math.round(getNightLevel() * 100) / 100, hour: state.hour };
+    return { floors: getTowerStack(), site, yard, parked, home, fresh, ships: near(state.ships), planes: near(state.planes), weather: state.weather, season: getSeasonLook(), night: Math.round(getNightLevel() * 100) / 100, hour: state.hour };
 }
 
 function openBaseItem(id) {
@@ -231,7 +231,7 @@ class BaseKit {
 
 const BASE_PAL = { white: '#eef1f7', wall: '#d5dbe8', navy: '#1c2f63', dark: '#262b45', roof: '#39436b', steel: '#98a3bd', concrete: '#9aa0b3', gold: '#ffc21a', orange: '#ff8f3a', black: '#15171f', glass: '#3f6ea8', warm: '#ffd998', grass: '#4f8f63', asphalt: '#474d66' };
 // Barvy návštěv, které jde pozvat na vrátnici
-const BASE_GUEST_LOOK = { fire: { cab: '#d9342b' }, bins: { cab: '#ff8f3a' } };
+const BASE_GUEST_LOOK = { fire: { cab: '#d9342b' }, bins: { cab: '#ff8f3a' }, garden: { cab: '#4fae62' }, ice: { cab: '#ffd3e2' }, farm: { cab: '#3f8a57' }, plow: { cab: '#ff8f3a' } };
 // Stejné auto má vždy stejnou barvu
 function baseHash(s) { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
 
@@ -250,7 +250,8 @@ const BASE_BUILD = {
         for (let i = 0; i < Math.floor(w / 4); i++) k.box(i % 2 ? 'glass' : 'lit', i % 2 ? P.glass : P.warm, 2.2, 0.25, d * 0.5, -w / 2 + 2.6 + i * 4, h + 0.45, 0);
         for (let z = -d / 2 + 2; z < d / 2 - 1; z += 3) for (const s of [-1, 1]) k.box(((z * 7 + s) & 3) / 4 < lit ? 'lit' : 'glass', ((z * 7 + s) & 3) / 4 < lit ? P.warm : P.glass, 0.1, 0.9, 1.8, s * (w / 2 + 0.03), h * 0.6, z);
     },
-    tree(k, x, z, s = 1) { k.cyl('solid', '#6b4b34', 0.18 * s, 0.26 * s, 1.1 * s, x, 0, z, 6); k.ball('solid', '#3f8a57', 1.25 * s, x, 2 * s, z); k.ball('solid', '#57a56b', 0.85 * s, x + 0.35 * s, 3 * s, z - 0.2 * s); },
+    // Barvu listí dává roční období. more = kolik má strom výrazné barvy (květy, červené listí), jinak si ho každý určí podle místa.
+    tree(k, x, z, s = 1, more = baseHash(x + ':' + z) % 5 / 4) { const leaf = tone => new k.T.Color(tone, more * (0.6 + tone * 0.4), 0); k.cyl('solid', '#6b4b34', 0.18 * s, 0.26 * s, 1.1 * s, x, 0, z, 6); k.ball('leaf', leaf(0), 1.25 * s, x, 2 * s, z); k.ball('leaf', leaf(1), 0.85 * s, x + 0.35 * s, 3 * s, z - 0.2 * s); },
     crate(k, i, x, y, z, ry = 0) { const c = ['#c8452f', '#2f66b8', '#e0a21c', '#2f8f6b', '#dfe4ee', '#7a4fc0'][i % 6]; k.box('solid', c, 2.4, 2.5, 6, x, y, z, ry); },
     // Prázdný pozemek: obrys a plus na zemi
     plot(k, w, d) {
@@ -298,7 +299,7 @@ const BASE_BUILD = {
     },
     relax_zone(k, s) {
         const P = BASE_PAL;
-        k.box('solid', '#5fa873', 11, 0.12, 12, 0, 0, 0).cyl('solid', '#cdb58c', 3.1, 3.1, 0.15, 0, 0.05, 1.5, 20).cyl('glass', '#4fb3d9', 2.2, 2.2, 0.22, 0, 0.05, 1.5, 20);
+        k.box('grass', '#5fa873', 11, 0.12, 12, 0, 0, 0).cyl('solid', '#cdb58c', 3.1, 3.1, 0.15, 0, 0.05, 1.5, 20).cyl('glass', '#4fb3d9', 2.2, 2.2, 0.22, 0, 0.05, 1.5, 20);
         k.box('solid', '#8a5a3a', 5, 0.25, 3.6, 0, 3, -3.6); for (const x of [-2.2, 2.2]) for (const z of [-5, -2.2]) k.box('solid', '#8a5a3a', 0.25, 3, 0.25, x, 0, z);
         k.box('lit', P.warm, 3.6, 0.12, 0.2, 0, 2.85, -2.2);
         const spots = [[-4.4, 4.6], [4.4, 4.4], [-4.5, -0.6], [4.6, -1], [-4.3, -5], [4.2, -5], [0, 5.2]];
@@ -364,6 +365,8 @@ const BASE_BUILD = {
             k.box('glass', win, 2.04, 0.55, 0.8, 0, 1.55, 0.55).box('solid', dark, 1.7, 0.35, 0.08, 0, 0.55, 2.46).box('solid', dark, 2.06, 0.18, 5, 0, 0.42, 0).box('solid', '#aab2c5', 0.04, 1.7, 0.05, 0, 0.55, -2.62);
             for (const s of [-1, 1]) k.box('solid', dark, 0.22, 0.32, 0.12, s * 1.13, 1.45, 1.35);
             for (const z of [1.6, -1.7]) for (const s of [-1, 1]) k.tube('solid', P.black, 0.44, 0.34, s * 0.88, 0.44, z, 'x', 14).tube('solid', '#c3cad9', 0.22, 0.38, s * 0.88, 0.44, z, 'x', 8);
+            if (v.paint === 'garden') { k.box('solid', '#8a5a3a', 1.7, 0.3, 2.6, 0, 2.35, -0.9); for (let i = 0; i < 6; i++) { const x = i % 2 ? 0.45 : -0.45, z = -1.8 + Math.floor(i / 2) * 0.9; k.ball('solid', i % 3 ? '#57a56b' : '#3f8a57', 0.42, x, 2.85, z).ball('solid', ['#ff5c8a', '#ffd166', '#b48cff'][i % 3], 0.2, x, 3.2, z); } }
+            if (v.paint === 'ice') { k.box('solid', '#ffffff', 2.04, 0.5, 3.42, 0, 1.75, -0.9).add('solid', '#d99a52', new k.T.ConeGeometry(0.5, 1.2, 12), 0, 2.95, -0.7, Math.PI).ball('solid', '#ff9bbd', 0.52, 0, 3.6, -0.7).ball('solid', '#fff3d6', 0.42, 0, 4.15, -0.7).ball('solid', '#d9342b', 0.14, 0, 4.62, -0.7); }
             tails(-2.62, 1.2); return lamps(2.47);
         }
         const cab = (z, h) => {
@@ -377,6 +380,8 @@ const BASE_BUILD = {
             cab(3, 2.4); k.box('solid', dark, 2, 0.3, 8, 0, 0.6, -0.4); wheels(3, -2.4, -3.5); tails(-4.28);
             if (v.paint === 'fire') { k.box('solid', c, 2.45, 1.9, 5.7, 0, 0.95, -1.4).box('solid', P.white, 2.5, 0.3, 5.74, 0, 1.5, -1.4).box('solid', P.steel, 0.5, 0.25, 6.4, 0, 3, -1); for (let i = 0; i < 6; i++) k.box('solid', P.white, 0.9, 0.1, 0.12, 0, 3.25, -3.8 + i * 1.05); for (const s of [-1, 1]) k.box('solid', P.steel, 0.08, 1.2, 3.8, s * 1.24, 1.2, -1.6); return k.box('neon', '#4f8dff', 1.6, 0.22, 0.35, 0, 3.02, 3.1); }
             if (v.paint === 'bins') { k.box('solid', P.white, 2.45, 2.4, 4.4, 0, 0.95, -0.8).box('solid', c, 2.5, 0.6, 4.44, 0, 1.6, -0.8).box('solid', c, 2.4, 2, 1.3, 0, 0.75, -3.6).box('solid', dark, 1.9, 1, 0.1, 0, 1, -4.26); return k.box('neon', '#ffb020', 0.5, 0.2, 0.3, 0, 3.02, 3.1); }
+            if (v.paint === 'farm') { k.box('solid', '#a5723f', 2.5, 0.2, 5.7, 0, 0.95, -1.4); for (const s of [-1, 1]) k.box('solid', '#8a5a3a', 0.12, 0.9, 5.7, s * 1.2, 1.1, -1.4).box('solid', '#8a5a3a', 2.4, 0.9, 0.12, 0, 1.1, -1.4 + s * 2.8); for (let i = 0; i < 21; i++) k.ball('solid', ['#ee8a2c', '#e07a1f', '#f2a03d'][i % 3], 0.5, -0.8 + (i % 3) * 0.8, 1.65 + (i % 2) * 0.3, -3.7 + Math.floor(i / 3) * 0.76); return; }
+            if (v.paint === 'plow') { k.box('solid', c, 2.3, 1.2, 4.6, 0, 1.3, -1.2).box('solid', '#dfe5ef', 1.9, 0.35, 4.2, 0, 2.4, -1.2).box('solid', P.steel, 1.2, 0.7, 0.6, 0, 0.6, -4.1).box('solid', '#ffc21a', 3, 0.95, 0.16, 0, 0.12, 4.55, 0, -0.25).box('solid', dark, 3, 0.14, 0.2, 0, 0.06, 4.5); return k.box('neon', '#ffb020', 0.5, 0.2, 0.3, 0, 3.02, 3.1); }
             k.box('solid', P.white, 2.5, 2.6, 5.7, 0, 0.95, -1.4).box('solid', P.navy, 2.54, 0.5, 5.74, 0, 1.4, -1.4).box('neon', P.gold, 2.56, 0.1, 5.76, 0, 1.95, -1.4);
             return k.box('solid', c, 2.2, 0.55, 1.2, 0, 3, 2.8, 0, 0.25);
         }
@@ -455,11 +460,12 @@ const BASE_SKY = { night: ['#090a1f', '#221d52'], dusk: ['#3a2a6b', '#ff9d6b'], 
 function createBase3d(T, host) {
     let calm = isBaseCalm(); const phone = matchMedia('(max-width: 768px)').matches;
     host.innerHTML = `<canvas tabindex="0" role="img" aria-label="Základna a věž ve 3D. Šipkami nebo Q a E otáčíš, klávesami W A S D posouváš, plus a minus přibližuješ. Stejná okna otevřou i tlačítka pod obrázkem."></canvas><div class="b3-labels"></div>
-        <div class="b3-info"></div>
+        <button type="button" class="b3-info" title="Kalendář ročních období"></button>
         <div class="b3-tools"><div class="b3-seg b3-drag" role="group" aria-label="Co dělá tah myší"><button type="button" data-do="turn" aria-pressed="true">Otáčet</button><button type="button" data-do="move" aria-pressed="false">Posouvat</button></div>
         <div class="b3-seg"><button type="button" data-do="in" aria-label="Přiblížit">+</button><button type="button" data-do="out" aria-label="Oddálit">−</button><button type="button" data-do="labels" aria-pressed="true">Popisky</button></div></div>
         <div class="b3-ride" hidden><img class="driver-face" alt="" hidden><div><b></b><span class="now"></span><span class="more"></span></div><div class="b3-ride-keys"><button type="button" data-r="prev" aria-label="Předchozí vůz">‹</button><button type="button" data-r="cab">Z kabiny</button><button type="button" data-r="next" aria-label="Další vůz">›</button><button type="button" data-r="go"></button><button type="button" data-r="end">Zpět</button></div></div>`;
     const canvas = host.querySelector('canvas'), labelBox = host.querySelector('.b3-labels'), info = host.querySelector('.b3-info'), card = host.querySelector('.b3-ride');
+    info.onclick = () => openSeasons();
     // Chrome na dotyku připíše klepnutí na malé tlačítko raději velké scéně pod ním (a naopak). Platí to, na co prst opravdu dosedl.
     let touched = null; const over = host.closest('.b3') || host;
     over.addEventListener('pointerdown', e => { touched = e.pointerType === 'touch' ? e.target : null; }, true);
@@ -484,10 +490,14 @@ function createBase3d(T, host) {
         solid: new T.MeshLambertMaterial({ vertexColors: true }), glass: new T.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: '#9fc4ff' }), lit: litMat,
         neon: new T.MeshBasicMaterial({ vertexColors: true }), ghost: new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5 }), ghostfill: new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.05, depthWrite: false })
     };
+    // Co stojí venku, mění se s ročním obdobím (season3d.js). bare = i venku bez sněhu: odklizené cesty a věci pod střechou.
+    const seasons = createSeasonPaint(T), snowy = seasons.paint(mats.solid.clone(), 'solid'), outdoor = g => { g.traverse(o => { if (o.material === mats.solid && !o.userData.bare) o.material = snowy; }); return g; };
+    mats.bare = mats.solid; for (const k of ['grass', 'leaf']) mats[k] = seasons.paint(mats.solid.clone(), k);
+    const LAND = /^(solid|bare|grass|leaf)$/;
     // Vozy mají vlastní materiály, které končí v tunelu za mostem, takže auto v něm plynule zmizí
     const edge = [new T.Plane(new T.Vector3(-1, 0, 0), BASE_ROAD.clip)], carMats = {};
     for (const k of ['solid', 'glass', 'lit', 'neon']) { carMats[k] = mats[k].clone(); carMats[k].onBeforeCompile = mats[k].onBeforeCompile; carMats[k].clippingPlanes = edge; }
-    const meshes = (geo, car) => { const g = new T.Group(); for (const k in geo) { const m = new T.Mesh(geo[k], (car && carMats[k]) || mats[k]); m.castShadow = k === 'solid'; m.receiveShadow = k === 'solid' || k === 'glass'; m.renderOrder = k === 'ghostfill' ? 2 : 0; g.add(m); } return g; };
+    const meshes = (geo, car) => { const g = new T.Group(); for (const k in geo) { const m = new T.Mesh(geo[k], (car && carMats[k]) || mats[k]); m.castShadow = LAND.test(k); m.receiveShadow = m.castShadow || k === 'glass'; m.renderOrder = k === 'ghostfill' ? 2 : 0; if (k === 'bare') m.userData.bare = true; g.add(m); } return g; };
     const make = (name, ...a) => { const k = new BaseKit(T); BASE_BUILD[name](k, ...a); return meshes(k.geometry()); };
     const drop = g => { g.parent && g.parent.remove(g); g.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); };
 
@@ -511,8 +521,8 @@ function createBase3d(T, host) {
         const P = BASE_PAL, k = new BaseKit(T), sh = new T.Shape(), a = 58, b = 43, r = 7;
         sh.moveTo(-a + r, -b); sh.lineTo(a - r, -b); sh.quadraticCurveTo(a, -b, a, -b + r); sh.lineTo(a, b - r); sh.quadraticCurveTo(a, b, a - r, b); sh.lineTo(-a + r, b); sh.quadraticCurveTo(-a, b, -a, b - r); sh.lineTo(-a, -b + r); sh.quadraticCurveTo(-a, -b, -a + r, -b);
         k.add('solid', '#2c2750', new T.ExtrudeGeometry(sh, { depth: 3, bevelEnabled: true, bevelSize: 0.5, bevelThickness: 0.5, bevelSegments: 2, curveSegments: 8 }), 0, -0.72, 0, Math.PI / 2);
-        k.add('solid', P.grass, new T.ShapeGeometry(sh, 8), 0, -0.12, 0, -Math.PI / 2);
-        const flat = (c, w, d, x, z, y = -0.1) => k.box('solid', c, w, 0.1, d, x, y, z);
+        k.add('grass', P.grass, new T.ShapeGeometry(sh, 8), 0, -0.12, 0, -Math.PI / 2);
+        const flat = (c, w, d, x, z, y = -0.1) => k.box('bare', c, w, 0.1, d, x, y, z);
         flat(P.asphalt, 74, 37.4, 4, 18.4); flat(P.asphalt, 58, 10.6, 29, 23.4, -0.09); flat(P.asphalt, 26, 42, -45, 19.4); flat(P.asphalt, 40, 9, 16, -4.6); flat('#5d6072', 17, 11, -24.8, -5.4, -0.1); flat('#555c78', 46, 9, -17, -35.5); flat('#555c78', 34, 12, -40, -20, -0.11);
         flat(P.concrete, 19, 19, -4, -11, -0.06); flat(P.concrete, 9, 56, 38.5, -14, -0.07);
         for (let x = -30; x < 56; x += 5) flat('#dfe5f2', 2.4, 0.25, x, 22.8, -0.03);
@@ -521,7 +531,7 @@ function createBase3d(T, host) {
         for (const d of BASE_DOCKS) if (/ramp/.test(d.id)) for (const s of [-1.9, 1.9]) flat('#ffd166', 0.16, 13, d.x + s, 5, -0.03);
         for (const [x, z, s] of [[-54, -38, 1.2], [-55, -20, 1], [-55.5, -4, 1.1], [-54.8, 39.6, 1.2], [-46, 41, 1], [-41, 40.8, 0.9], [-18, 40, 0.9], [6, 40, 1.2], [18, 40, 0.9], [52, 38, 1.2], [54.5, 37, 0.9], [50, 39.5, 0.8], [25, -41, 1], [12, -41, 1], [-29, -26, 0.9], [-9, -23.4, 0.9], [21.5, -28, 0.8], [5.5, -25, 1]]) BASE_BUILD.tree(k, x, z, s);
         for (const [x, z] of [[-22, 37.3], [-6.5, 37.3], [9, 37.3], [24.4, 37.3], [-32.1, 4.6], [29, 2], [6, -6], [43.6, -34], [43.6, 12.8]]) k.cyl('solid', P.dark, 0.12, 0.18, 7, x, 0, z, 6).box('solid', P.dark, 0.3, 0.2, 2, x, 7, z).box('lit', '#ffe6b0', 0.6, 0.16, 1.2, x, 6.85, z - 0.7);
-        const g = meshes(k.geometry()); g.children.forEach(m => { if (m.material === mats.solid) m.castShadow = true; }); scene.add(g);
+        scene.add(outdoor(meshes(k.geometry())));
     })();
 
     // Kaluže světla pod lampami a hvězdy
@@ -533,6 +543,10 @@ function createBase3d(T, host) {
     // Déšť a sníh
     const drops = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ color: '#dbe9ff', size: 0.5, transparent: true, opacity: 0.75, depthWrite: false }));
     { const p = []; for (let i = 0; i < 700; i++) p.push(((i * 37.7) % 116) - 58, (i * 13.3) % 50, ((i * 71.3) % 86) - 43); drops.geometry.setAttribute('position', new T.Float32BufferAttribute(p, 3)); drops.visible = false; scene.add(drops); }
+    // Co poletuje vzduchem za hezkého počasí: na jaře okvětní lístky, na podzim listí, za letní noci světlušky, ty se drží hlavně u vrátnice
+    const blob = (w, h, turn) => { const e = document.createElement('canvas'), c = e.getContext('2d'); e.width = e.height = 32; c.fillStyle = '#fff'; c.translate(16, 16); c.rotate(turn); c.beginPath(); c.ellipse(0, 0, w, h, 0, 0, 7); c.fill(); return new T.CanvasTexture(e); }, petal = blob(14, 9, 0.7), rainDrop = blob(3.2, 15, 0); drops.material.map = rainDrop;
+    const drift = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ map: petal, size: 0.55, transparent: true, opacity: 0.95, depthWrite: false })), DRIFT = phone ? 40 : 70;
+    { const p = []; for (let i = 0; i < DRIFT; i++) p.push(((i * 41.3) % 112) - 56, (i * 7.7) % 18, ((i * 67.9) % 82) - 41); drift.geometry.setAttribute('position', new T.Float32BufferAttribute(p, 3)); drift.userData.at = i => drift.userData.flies && i % 2 ? [54 + (i * 7.3) % 20 - 10, 24 + (i * 11.9) % 26 - 13] : [((i * 41.3) % 112) - 56, ((i * 67.9) % 82) - 41]; drift.visible = false; drift.frustumCulled = false; scene.add(drift); }
 
     // --- Části závislé na stavu hry ---
     const things = new Map(); // id → { sig, group, spin, born }
@@ -545,7 +559,7 @@ function createBase3d(T, host) {
         const old = things.get(id);
         if (old && old.sig === sig) { old.seen = true; return old; }
         if (old) { drop(old.group); picks.remove(old.pick); }
-        const group = builder(); group.position.set(place[0], place[1], place[2]); scene.add(group);
+        const group = outdoor(builder()); group.position.set(place[0], place[1], place[2]); scene.add(group);
         const t = { sig, group, y0: place[1], seen: true, born: first ? 0 : clock };
         if (box) { t.pick = new T.Mesh(pickGeo, pickMat); t.pick.scale.set(box[0], box[1], box[2]); t.pick.position.set(place[0] + (box[3] || 0), place[1] + box[1] / 2, place[2] + (box[4] || 0)); t.pick.userData = { id, ghost: /ghost/.test(sig) }; t.pick.updateMatrixWorld(); picks.add(t.pick); }
         things.set(id, t);
@@ -615,7 +629,7 @@ function createBase3d(T, host) {
     }
 
     // Brána a dvůr. Vozy drží svoje místo, jezdí k rampám a branou ven a zase se vracejí.
-    const X = { T, scene, picks, mats, meshes, sound: k => baseSound(k), site: id => model && model.site.find(s => s.id === id), drop, make2, sign, sideSign, glowMat: carGlow, pickGeo, pickMat, touch: () => { gl.shadowMap.needsUpdate = true; respin = true; dirty = true; }, riding: () => !!riding, onGone, hasGravel: () => things.has('gravel'), host, cam, gl, things, angle: () => look.a, night: () => Math.max(0, night), steer: (a, e, dt) => { if (turned) return; const k = Math.min(1, dt * 0.9); goal.a += baseWrap(a - goal.a) * k; goal.e += (e - goal.e) * k; }, wake: () => { dirty = true; }, openFloor: id => openFloor(id), setView: v => setView(v), zoomBy: f => zoomBy(f) };
+    const X = { T, scene, picks, mats, meshes, outdoor, sound: k => baseSound(k), site: id => model && model.site.find(s => s.id === id), drop, make2, sign, sideSign, glowMat: carGlow, pickGeo, pickMat, touch: () => { gl.shadowMap.needsUpdate = true; respin = true; dirty = true; }, riding: () => !!riding, onGone, hasGravel: () => things.has('gravel'), host, cam, gl, things, angle: () => look.a, night: () => Math.max(0, night), steer: (a, e, dt) => { if (turned) return; const k = Math.min(1, dt * 0.9); goal.a += baseWrap(a - goal.a) * k; goal.e += (e - goal.e) * k; }, wake: () => { dirty = true; }, openFloor: id => openFloor(id), setView: v => setView(v), zoomBy: f => zoomBy(f) };
     let respin = true, riding = null, busy = false, digging = false;
     const gate = createGate3d(X); X.gate = gate;
     const traffic = createTraffic3d(X), cars = traffic.cars, fleet = createFleet3d(X); X.fleet = fleet; const floors = createFloors3d(X);
@@ -694,7 +708,7 @@ function createBase3d(T, host) {
     function setView(v) {
         if (riding) endRide(true); turned = false;
         if (v !== 'floor') floors.close();
-        view = v; setLens(); host.dataset.view = v; labelBox.classList.remove('tight'); chips.forEach(c => { c.w = 0; });
+        view = v; showDrift(); setLens(); host.dataset.view = v; labelBox.classList.remove('tight'); chips.forEach(c => { c.w = 0; });
         const o = GATE_SPOTS[gateLive.spot] || GATE_SPOTS.gate;
         Object.assign(goal, { v: v === 'tower' ? 1 : 0, g: v === 'gate' ? 1 : 0, n: v === 'floor' ? 1 : 0, f: 0, e: v === 'gate' ? o.e : v === 'floor' ? 0.56 : v === 'tower' ? 0.2 : host.clientWidth < 640 ? 0.72 : isWide() ? 0.46 : 0.52, zoom: 1, px: 0, py: 0, pz: 0 });
         if (v === 'base') { look.a = baseWrap(look.a); goal.a = isWide() ? 0.35 : 0.62; } // Základna vždycky vrátí obraz tam, kde začínal
@@ -839,6 +853,7 @@ function createBase3d(T, host) {
         if (view === 'gate' && id === 'gate') return toggleGate();
         if (id === 'gate:guard') return callGate();
         if (id === 'gate:dog') return petGateDog();
+        if (id === 'gate:season') return tapSeasonCorner();
         if (id === 'tower') return setView('tower');
         if (/^who:/.test(id)) return floors.talk(id === 'who:dog' ? 'dog' : +id.slice(4));
         if (/^floor/.test(id)) return openFloor(+id.slice(5));
@@ -906,10 +921,14 @@ function createBase3d(T, host) {
         sun.position.set(Math.cos(arc) * 80, 40 + Math.sin(arc) * 60, 62); sun.color.set(mix(mix('#fff3df', '#ffb27a', dusk), '#8fa4ff', night)); sun.intensity = (bad ? 1.3 : 2.5) * (1 - night) + 0.7 * night;
         hemi.color.set(mix('#e6efff', '#6f78d8', night)); hemi.groundColor.set(mix('#7a7891', '#2c2a55', night)); hemi.intensity = (bad ? 1.9 : 1.55) * (1 - night) + 0.95 * night;
         litMat.emissiveIntensity = night * 1.0; litMat.color.set(mix('#5d86b8', '#1d2440', night)); carMats.lit.emissiveIntensity = Math.max(0.25, night); carMats.lit.color.set(mix('#c9d3e6', '#1d2440', night)); glowMat.opacity = night * 0.75; carGlow.opacity = night * 0.9; starMat.opacity = bad ? 0 : night * 0.8;
-        drops.visible = bad; drops.material.size = m.weather === 'snow' ? 0.75 : 0.4; drops.userData.v = m.weather === 'snow' ? 7 : 55;
+        drops.visible = bad; drops.material.map = m.weather === 'snow' ? petal : rainDrop; drops.material.size = m.weather === 'snow' ? 0.8 : 1.7; drops.userData.v = m.weather === 'snow' ? 7 : 55;
         gl.shadowMap.needsUpdate = true; dirty = true;
-        const w = WEATHER_TYPES.find(x => x.id === m.weather) || WEATHER_TYPES[0];
-        info.textContent = `Den ${state.day}, ${String(m.hour).padStart(2, '0')} h · ${night > 0.6 && w.id === 'sun' ? '🌙 Jasná noc' : w.n}`;
+        info.textContent = `Den ${state.day}, ${String(m.hour).padStart(2, '0')} h · ${getSeason().n} · ${getWeatherName()}`;
+    }
+    const showDrift = () => { drift.visible = !!drift.userData.on && view !== 'floor'; }; // v otevřené místnosti nic nepoletuje
+    function applySeason(m) {
+        const s = SEASONS.find(x => x.id === m.season.to), flies = s.id === 'summer'; if (seasons.set(m.season)) dirty = true;
+        drift.userData.on = !calm && m.weather === 'sun' && (flies ? night > 0.6 : s.id !== 'winter' && night < 0.6); drift.userData.flies = flies; drift.material.color.set(s.look.fall); drift.material.size = flies ? 0.6 : 0.7; showDrift();
     }
 
     let jump = true;
@@ -917,12 +936,13 @@ function createBase3d(T, host) {
         const m = getBaseModel(), text = JSON.stringify(m), skip = jump; jump = false;
         if (riding) fillCard();
         if (text === modelText) return;
-        const sky = !model || model.weather !== m.weather || model.hour !== m.hour || model.night !== m.night;
+        const sky = !model || model.weather !== m.weather || model.season.to !== m.season.to || model.hour !== m.hour || model.night !== m.night;
         modelText = text; model = m;
         things.forEach(t => { t.seen = t === yardLabel; });
         applySite(m); applyTower(m); applyYard(m, skip);
         things.forEach((t, id) => { if (!t.seen) { drop(t.group); if (t.pick) picks.remove(t.pick); things.delete(id); } });
         if (sky) { night = m.night; applySky(m); fleet.sky(); }
+        applySeason(m);
         applyLabels(m); first = false; respin = true;
     }
     function findSpinning() {
@@ -941,6 +961,7 @@ function createBase3d(T, host) {
         spinning.forEach(o => { const u = o.userData; if (u.spin) o.rotation.y += u.spin * dt; if (u.blink) o.visible = clock % 1.6 < 1; if (u.swing) o.rotation.y = Math.sin(clock * 0.28) * 1.1 - 1.7; if (u.dig && digging) o.rotation.y = 0.6 + Math.sin(clock * 1.1) * 1.06; if (u.hook) o.position.y = 1.2 + Math.sin(clock * 0.5) * 1.6; if (u.float !== undefined) o.position.y = 0.2 + Math.sin(clock * 1.1 + u.float) * 0.09; });
         things.forEach(t => { if (!t.born || !t.group) return; const k = Math.min(1, (clock - t.born) / 0.7); t.group.scale.y = k < 1 ? 1 - Math.pow(1 - k, 3) * Math.cos(k * 7) : 1; if (k >= 1) t.born = 0; busy = true; });
         if (drops.visible) { const p = drops.geometry.attributes.position; for (let i = 1; i < p.array.length; i += 3) { p.array[i] -= drops.userData.v * dt * (0.8 + (i % 7) * 0.06); if (p.array[i] < 0) p.array[i] += 50; } p.needsUpdate = true; }
+        if (drift.visible) { const p = drift.geometry.attributes.position, a = p.array, { at, flies } = drift.userData; for (let i = 0; i < DRIFT; i++) { const j = i * 3, q = at(i); a[j] = q[0] + Math.sin(clock * (0.35 + i % 5 * 0.06) + i) * 2.2; a[j + 2] = q[1]; if (flies) a[j + 1] = 1.4 + i % 4 * 0.7 + Math.sin(clock * 0.6 + i * 1.7) * 0.8; else { a[j + 1] -= dt * (0.8 + i % 7 * 0.08); if (a[j + 1] < 0) a[j + 1] += 18; } } p.needsUpdate = true; dirty = true; }
         if (busy && (!phone || ++frameNo % 2)) gl.shadowMap.needsUpdate = true; // na telefonu stačí stíny v každém druhém snímku
     }
     let size = '';
@@ -987,5 +1008,5 @@ function createBase3d(T, host) {
     new ResizeObserver(() => { if (canvas.offsetParent) { resize(); if (calm) draw(0); } }).observe(host);
     setView('base'); Object.assign(look, goal); if (!getSettings().fine3d) setFine(false);
     const expect = id => { traffic.expect(id); modelText = ''; refresh(); };
-    return { start, stop, setFine, get fine() { return !low; }, setView, refresh, expect, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
+    return { start, stop, setFine, get fine() { return !low; }, setView, refresh, expect, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, drift, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
 }

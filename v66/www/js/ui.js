@@ -95,6 +95,7 @@ function updateUI() {
     if (window.__IS_SIMULATION__) return;
     const uiMoney = document.getElementById('ui-money');
     if (uiMoney) uiMoney.innerText = Math.floor(state.money || 0).toLocaleString();
+    renderSeasonChip();
     if (typeof salon !== 'undefined' && salon.box) renderSalon(); // na co teď peníze a garáž stačí
     if(document.getElementById('bank-debt')) document.getElementById('bank-debt').innerText = (state.debt || 0).toLocaleString();
     if(document.getElementById('bank-deposit-val')) document.getElementById('bank-deposit-val').innerText = Math.floor(state.bankDeposit || 0).toLocaleString();

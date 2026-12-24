@@ -132,7 +132,8 @@ const buildMapTable = (() => {
 
     return function (T, name, { phone = false } = {}) {
         const r = MAP_TABLES[name], scene = new T.Scene(), rnd = random(5), trash = [], keep = o => { trash.push(o); return o; };
-        const mats = { solid: new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }), win: new T.MeshLambertMaterial({ color: '#6f93c4', emissive: '#ffcf87', emissiveIntensity: 0 }) };
+        const mats = { solid: new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }), town: new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }), win: new T.MeshLambertMaterial({ color: '#6f93c4', emissive: '#ffcf87', emissiveIntensity: 0 }) };
+        const seasons = createSeasonPaint(T, { lat: r.c[1], k: r.k }); seasons.paint(mats.town, 'solid');
         const tex = c => { const t = keep(new T.CanvasTexture(c)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
         const build = (parts, cast = true) => { const g = new T.Group(); for (const k in parts) { const m = new T.Mesh(parts[k], mats[k] || mats.solid); m.castShadow = m.receiveShadow = cast; g.add(m); } scene.add(g); return g; };
         const names = Object.keys(CITIES).filter(n => r.has(mapRoutes.at(n)) && (!r.sea || (getMapTown(n)[0] > 5 && (CITIES[n].isPort || CITIES[n].isAirport))));
@@ -142,7 +143,7 @@ const buildMapTable = (() => {
         const geo = new T.ExtrudeGeometry(shapes, { depth: GROUND, bevelEnabled: false }), P = geo.attributes.position, U = geo.attributes.uv;
         for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) / r.w + 0.5, P.getY(i) / r.h + 0.5);
         geo.rotateX(-Math.PI / 2);
-        const ground = new T.Mesh(geo, [new T.MeshLambertMaterial({ map: tex(paintLand(r, phone || r.sea ? 2048 : 3584)) }), new T.MeshLambertMaterial({ color: '#c9b48a' })]);
+        const ground = new T.Mesh(geo, [seasons.paint(new T.MeshLambertMaterial({ map: tex(paintLand(r, phone || r.sea ? 2048 : 3584)) }), 'land'), new T.MeshLambertMaterial({ color: '#c9b48a' })]);
         ground.castShadow = ground.receiveShadow = true; scene.add(ground);
         const water = new T.Mesh(new T.PlaneGeometry(r.w, r.h).rotateX(-Math.PI / 2), new T.MeshPhongMaterial({ map: tex(paintSea(r)), shininess: 60, specular: '#33507a' }));
         water.position.y = WATER; water.receiveShadow = true; scene.add(water);
@@ -166,18 +167,19 @@ const buildMapTable = (() => {
                 kit.at();
             }
         });
-        names.forEach((n, i) => { const [x, z] = r.xz(mapRoutes.at(n)); kit.base.makeScale(r.s, r.s, r.s).setPosition(x, GROUND, z); town(kit, getMapTown(n)[1], i + 1); }); kit.at();
+        // Města a hory: v zimě na nich leží sníh
+        const up = new BaseKit(T); names.forEach((n, i) => { const [x, z] = r.xz(mapRoutes.at(n)); up.base.makeScale(r.s, r.s, r.s).setPosition(x, GROUND, z); town(up, getMapTown(n)[1], i + 1); }); up.at();
         MAP_HILLS.forEach(([lng, lat, h]) => {
             if (!r.has([lng, lat], 0.4)) return;
             const [x, z] = r.xz([lng, lat]), H = h * r.s;
-            for (let i = 0; i < 4; i++) { const a = i * 1.9 + lng, d = i ? (0.5 + rnd() * 0.8 * h) * r.s : 0, s = H * (i ? 0.45 + rnd() * 0.35 : 1), px = x + Math.cos(a) * d * 1.3, pz = z + Math.sin(a) * d; if (!map.land(px, pz)) continue; kit.add('solid', '#7f8aa0', new T.ConeGeometry(s * 0.92, s * 1.6, 6), px, GROUND + s * 0.8, pz, 0, a); if (s > 0.8 * r.s) kit.add('solid', '#f6f8fc', new T.ConeGeometry(s * 0.38, s * 0.64, 6), px, GROUND + s * 1.285, pz, 0, a); }
+            for (let i = 0; i < 4; i++) { const a = i * 1.9 + lng, d = i ? (0.5 + rnd() * 0.8 * h) * r.s : 0, s = H * (i ? 0.45 + rnd() * 0.35 : 1), px = x + Math.cos(a) * d * 1.3, pz = z + Math.sin(a) * d; if (!map.land(px, pz)) continue; up.add('solid', '#7f8aa0', new T.ConeGeometry(s * 0.92, s * 1.6, 6), px, GROUND + s * 0.8, pz, 0, a); if (s > 0.8 * r.s) up.add('solid', '#f6f8fc', new T.ConeGeometry(s * 0.38, s * 0.64, 6), px, GROUND + s * 1.285, pz, 0, a); }
         });
-        build(kit.geometry());
+        build(kit.geometry()); { const { solid, ...rest } = up.geometry(); build({ town: solid, ...rest }); }
         // Lesy
         const spots = [], want = phone ? 650 : 1500;
         for (let i = 0; i < 26000 && spots.length < want; i++) { const x = (rnd() - 0.5) * r.w, z = (rnd() - 0.5) * r.h, wood = Math.sin(x * 0.31 + 1) + Math.cos(z * 0.37 + x * 0.1) + rnd() * 1.6; if (wood > 0.9 && map.free(x, z)) spots.push([x, z, (0.7 + rnd() * 0.6) * r.s]); }
         const tree = new T.InstancedMesh(new T.ConeGeometry(0.24, 0.78, 6).translate(0, 0.42, 0), new T.MeshLambertMaterial({ color: '#ffffff', flatShading: true }), spots.length), o = new T.Object3D(), tint = new T.Color();
-        spots.forEach(([x, z, s], i) => { o.position.set(x, GROUND, z); o.scale.setScalar(s); o.updateMatrix(); tree.setMatrixAt(i, o.matrix); tree.setColorAt(i, tint.set(['#3f7f52', '#4b8f58', '#356f4c', '#5a9a5c'][i % 4])); });
+        spots.forEach(([x, z, s], i) => { o.position.set(x, GROUND, z); o.scale.setScalar(s); o.updateMatrix(); tree.setMatrixAt(i, o.matrix); tree.setColorAt(i, tint.set('#4b8f58')); });
         tree.castShadow = !phone; tree.receiveShadow = true; scene.add(tree); keep(tree);
         // Mraky
         const clouds = [], fluff = new T.MeshLambertMaterial({ color: '#ffffff', flatShading: true, transparent: true, opacity: 0.8 }), puff = new T.IcosahedronGeometry(1, 1);
@@ -189,6 +191,13 @@ const buildMapTable = (() => {
         const glow = document.createElement('canvas'); glow.width = glow.height = 64; { const g = glow.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,205,130,1)'); q.addColorStop(0.45, 'rgba(255,190,105,.38)'); q.addColorStop(1, 'rgba(255,180,90,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); }
         const shine = new T.MeshBasicMaterial({ map: tex(glow), transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 }), disc = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), lamps = new T.Group(); lamps.visible = false; scene.add(lamps);
         names.forEach(n => { const m = new T.Mesh(disc, shine), [x, z] = r.xz(mapRoutes.at(n)), s = (getMapTown(n)[0] > 5 ? 5.4 : 3.4) * r.s; m.position.set(x, GROUND + 0.06, z); m.scale.set(s, 1, s); lamps.add(m); });
+        // Listí na mapě: severní lesy zasněží, na jihu zůstanou zelené i v zimě
+        const WOODS = { spring: ['#4b8f58', '#63a85c', '#7dbb62', '#f0b3cd'], summer: ['#3f7f52', '#4b8f58', '#356f4c', '#5a9a5c'], autumn: ['#c9772d', '#dda13c', '#a9482f', '#6f8a45'], winter: ['#dfe8f2', '#c4d3d8', '#e9f0f8', '#aac0bd'] }, other = new T.Color();
+        function season(look) {
+            if (!seasons.set(look)) return false;
+            const at = (id, i, z) => id === 'winter' && r.c[1] - z / r.k < 43.5 ? WOODS.summer[i % 4] : WOODS[id][id === 'spring' && i % 12 === 3 ? 3 : i % (id === 'spring' ? 3 : 4)];
+            spots.forEach(([, z], i) => tree.setColorAt(i, tint.set(at(look.from, i, z)).lerp(other.set(at(look.to, i, z)), look.t))); tree.instanceColor.needsUpdate = true; return true;
+        }
         const mix = (a, b, t) => tint.set(a).lerp(new T.Color(b), t);
         function night(t) { // 0 den, 1 noc
             hemi.color.copy(mix('#e6efff', '#6f78d8', t)); hemi.groundColor.copy(mix('#7a7891', '#2c2a55', t)); hemi.intensity = 1.75 - 0.35 * t; sun.color.copy(mix('#fff3df', '#8fa4ff', t)); sun.intensity = 2.7 - 1.7 * t;
@@ -221,6 +230,6 @@ const buildMapTable = (() => {
         const spotOf = n => { const [x, z] = r.xz(mapRoutes.at(n)), t = getMapTown(n); return new T.Vector3(x, GROUND + (t[1] === 'base' ? 2.7 : t[0] > 5 ? 2.1 : 1.1) * r.s, z); };
         const drift = dt => clouds.forEach((c, i) => { c.position.x += dt * (0.25 + i * 0.03) * r.s; if (c.position.x > r.w / 2 - 2) c.position.x = -r.w / 2 + 2; });
         function dispose() { scene.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) [].concat(m.material).forEach(x => x.dispose()); }); Object.values(forms).forEach(g => g.dispose()); trash.forEach(t => t.dispose()); if (sun.shadow.map) sun.shadow.map.dispose(); }
-        return { r, name, scene, names, night, addCar, dropCar, route, spotOf, drift, dispose, sun, GROUND, WATER, bridges };
+        return { r, name, scene, names, night, season, addCar, dropCar, route, spotOf, drift, dispose, sun, GROUND, WATER, bridges };
     };
 })();

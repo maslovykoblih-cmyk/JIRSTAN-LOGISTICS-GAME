@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="road.css">
 <link rel="stylesheet" href="week.css">
 <link rel="stylesheet" href="salon.css">
+<link rel="stylesheet" href="season.css">
 <link rel="stylesheet" href="menu.css">
 <link rel="stylesheet" href="pwa.css">
 </head>
@@ -139,8 +140,8 @@
         <div class="hud-stat-header"><span class="hud-stat-icon">⭐</span> REPUTACE FIRMY</div>
         <div class="hud-stat-value rep-val"><span id="ui-rep">100</span><span class="hud-unit">%</span></div>
       </div>
-      <div class="hud-stat-box">
-        <div class="hud-stat-header"><span class="hud-stat-icon">☀️</span> METEO & POČASÍ</div>
+      <div class="hud-stat-box hud-season" role="button" tabindex="0" title="Kalendář ročních období" onclick="openSeasons()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openSeasons(); }">
+        <div class="hud-stat-header"><span class="hud-stat-icon">☀️</span> <span id="ui-season">Jaro, 1. den</span></div>
         <div class="hud-stat-value weather-val" id="ui-weather">☀️ Slunečno</div>
       </div>
     </div>
@@ -1006,6 +1007,7 @@
 <script src="js/engine.js"></script>
 <script src="js/road.js"></script>
 <script src="js/week.js"></script>
+<script src="js/season.js"></script>
 <script src="js/bazaar.js"></script>
 <script src="js/simulation.js"></script>
 <script src="js/fleet.js"></script>
@@ -1019,6 +1021,7 @@
 <script src="js/trade.js"></script>
 <script src="js/start.js"></script>
 <script src="js/hq_tower.js"></script>
+<script src="js/season3d.js"></script>
 <script src="js/traffic3d.js"></script>
 <script src="js/gate.js"></script>
 <script src="js/fleet3d.js"></script>

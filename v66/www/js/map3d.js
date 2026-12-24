@@ -104,11 +104,12 @@ function getMapCrew(c) {
 
 function createMap3d(T, host) {
     const phone = matchMedia('(max-width:768px), (pointer:coarse)').matches, el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; if (tag === 'button') e.type = 'button'; return e; };
-    host.innerHTML = `<canvas tabindex="0" role="img" aria-label="3D mapa s vozy. Šipkami se posouváš, plus a minus přibližují. Stejné jízdy jsou i v seznamu vedle mapy."></canvas><div class="b3-labels m3-labels" aria-hidden="true"></div><div class="b3-info"></div>
+    host.innerHTML = `<canvas tabindex="0" role="img" aria-label="3D mapa s vozy. Šipkami se posouváš, plus a minus přibližují. Stejné jízdy jsou i v seznamu vedle mapy."></canvas><div class="b3-labels m3-labels" aria-hidden="true"></div><button type="button" class="b3-info" title="Kalendář ročních období"></button>
         <section class="m3-card" aria-live="polite" hidden></section>
         <div class="b3-seg m3-places" role="group" aria-label="Která část světa">${Object.entries(MAP_TABLES).map(([id, r]) => `<button type="button" data-t="${id}">${r.n}</button>`).join('')}</div>
         <div class="b3-seg m3-zoom"><button type="button" data-z="turn" aria-label="Otočit">↻</button><button type="button" data-z="out" aria-label="Oddálit">−</button><button type="button" data-z="in" aria-label="Přiblížit">+</button></div>`;
     const canvas = host.querySelector('canvas'), box = host.querySelector('.m3-labels'), info = host.querySelector('.b3-info'), cardBox = host.querySelector('.m3-card'), places = host.querySelector('.m3-places');
+    info.onclick = () => openSeasons();
     // Chrome na dotyku připíše klepnutí na malé tlačítko raději velké scéně pod ním. Platí to, na co prst opravdu dosedl.
     let touched = null;
     host.addEventListener('pointerdown', e => { touched = e.pointerType === 'touch' ? e.target : null; }, true);
@@ -153,7 +154,8 @@ function createMap3d(T, host) {
         Object.values(groups).forEach(g => { g.sort((a, b) => b.p - a.p); g.forEach((c, i) => { c.rank = i; c.ahead = g[i - 1]; }); });
         Object.values(cities).forEach(x => ['truck', 'ship', 'plane'].forEach(kind => x.here.filter(c => c.kind === kind).forEach((c, i) => { c.slot = i; })));
         const night = getNightLevel(); if (Math.abs(night - dark) > 0.01) { dark = night; table().night(night); host.style.background = `linear-gradient(${mix('#4f93e0', '#090a1f', night)}, ${mix('#cfe5fa', '#221d52', night)})`; dirty = true; }
-        const w = WEATHER_TYPES.find(x => x.id === state.weather), text = `Den ${state.day}, ${String(state.hour).padStart(2, '0')} h${w ? ' · ' + (night > 0.6 && w.id === 'sun' ? '🌙 Jasná noc' : w.n) : ''}`; if (info.textContent !== text) info.textContent = text;
+        if (table().season(getSeasonLook())) dirty = true;
+        const text = `Den ${state.day}, ${String(state.hour).padStart(2, '0')} h · ${getSeason().n} · ${getWeatherName()}`; if (info.textContent !== text) info.textContent = text;
         card(); marks();
     }
     const mix = (a, b, t) => '#' + new T.Color(a).lerp(new T.Color(b), t).getHexString();

@@ -21,8 +21,14 @@ const GATE_GUESTS = [
     { n: 'Dodávka', i: '🚐', hi: ['Dobrý den, tady dodávka. Vezu balík. Můžu dovnitř?', 'Haló, tady dodávka. Dneska mám tři balíky a jeden dopis.', 'Dobrý den, tady dodávka. Otevřete mi, prosím.'], v: { type: 'van', model: 'Balík 3' } },
     { n: 'Autobus', i: '🚌', hi: ['Dobrý den, tady autobus. Vezu lidi na prohlídku firmy.', 'Haló, tady autobus. Všichni se těší, až uvidí věž.', 'Dobrý den, tady autobus. Mám plno, otevřete nám, prosím.'], v: { type: 'bus', model: 'Autobus', paint: 1 } },
     { n: 'Hasiči', i: '🚒', hi: ['Dobrý den, tady hasiči. Nehoří, jedeme jen na návštěvu.', 'Haló, tady hasiči. Jedeme zkontrolovat hydranty.', 'Dobrý den, tady hasiči. Auto máme čerstvě umyté.'], v: { type: 'solo', model: 'Hasiči', paint: 'fire' } },
-    { n: 'Popeláři', i: '🗑️', hi: ['Dobrý den, tady popeláři. Jedeme pro popelnice.', 'Haló, tady popeláři. Dneska bereme papír.', 'Dobrý den, tady popeláři. Budeme hned hotovi.'], v: { type: 'solo', model: 'Popeláři', paint: 'bins' } }
+    { n: 'Popeláři', i: '🗑️', hi: ['Dobrý den, tady popeláři. Jedeme pro popelnice.', 'Haló, tady popeláři. Dneska bereme papír.', 'Dobrý den, tady popeláři. Budeme hned hotovi.'], v: { type: 'solo', model: 'Popeláři', paint: 'bins' } },
+    // Tihle jezdí jen ve svém období (season.js)
+    { n: 'Zahradníci', i: '🪴', season: 'spring', hi: ['Dobrý den, tady zahradníci. Vezeme sazenice a hlínu.', 'Haló, tady zahradníci. Jdeme zasadit květiny.', 'Dobrý den, tady zahradníci. Máme plné auto tulipánů.'], v: { type: 'van', model: 'Zahradníci', paint: 'garden' } },
+    { n: 'Zmrzlinář', i: '🍦', season: 'summer', hi: ['Dobrý den, tady zmrzlinář. Dneska mám jahodovou a vanilkovou.', 'Haló, tady zmrzlinář. Kdo si dá kopeček?', 'Dobrý den, tady zmrzlinář. Otevřete mi, ať to neroztaje.'], v: { type: 'van', model: 'Zmrzlinář', paint: 'ice' } },
+    { n: 'Farmář', i: '🎃', season: 'autumn', hi: ['Dobrý den, tady farmář. Vezu dýně.', 'Haló, tady farmář. Letos se urodilo.', 'Dobrý den, tady farmář. Mám plnou korbu dýní.'], v: { type: 'solo', model: 'Farmář', paint: 'farm' } },
+    { n: 'Sypač', i: '❄️', season: 'winter', hi: ['Dobrý den, tady sypač. Odhrnu vám sníh ze dvora.', 'Haló, tady sypač. Cesta k vám už je čistá.', 'Dobrý den, tady sypač. Vezu sůl a písek.'], v: { type: 'solo', model: 'Sypač', paint: 'plow' } }
 ];
+const isGuestNow = x => !x.season || x.season === getSeason().id;
 const GATE_ASKS = [
     { q: 'Dobrý den!', a: () => gateNext('hello', [`Dobrý den, tady vrátnice. U telefonu ${getGate().guard}.`, 'Dobrý den! To mám radost, že voláš.', () => getNightLevel() > 0.6 ? 'Dobrý večer! Na vrátnici je klid.' : 'Dobrý den, dobrý den! Jak se daří?', `Zdravím! ${getGate().guard} je na svém místě.`]) },
     { q: 'Otevřete bránu, prosím.', a: () => getGate().open ? gateNext('isOpen', ['Brána už je otevřená.', 'Podívej, už je dokořán.']) : (setGateOpen(true), gateNext('open', GATE_OPENING)) },
@@ -30,7 +36,8 @@ const GATE_ASKS = [
     { q: 'Co je nového?', a: () => gateNext('chat', GATE_CHAT) },
     { q: 'Kdo přijede?', a: () => { const v = (state.vehicles || []).filter(x => x.job && !x.isBroken && !isBranchVehicle(x)).sort((a, b) => numOr(b.progress, 0) - numOr(a.progress, 0))[0]; return v ? `Na cestě je ${v.model}. Má za sebou ${Math.floor(numOr(v.progress, 0))} procent cesty.` : 'Teď není na cestě nikdo. Můžeš někoho pozvat.'; } },
     { q: 'Kolik aut je doma?', a: () => { const n = getBaseYard().parked; return n === 0 ? 'Doma teď není žádné auto.' : n === 1 ? 'Doma stojí jedno auto.' : n < 5 ? `Doma stojí ${n} auta.` : `Doma stojí ${n} aut.`; } },
-    { q: 'Jaké je počasí?', a: () => ({ rain: 'Prší. Mám zavřené okno.', storm: 'Je bouřka, ale v budce je teplo.', snow: 'Sněží. Všechno je krásně bílé.' }[state.weather] || (getNightLevel() > 0.6 ? 'Je jasná noc a svítí hvězdy.' : 'Je hezky, svítí sluníčko.')) }
+    { q: 'Jaké je počasí?', a: () => ({ rain: 'Prší. Mám zavřené okno.', storm: 'Je bouřka, ale v budce je teplo.', snow: 'Sněží. Všechno je krásně bílé.' }[state.weather] || (getNightLevel() > 0.6 ? 'Je jasná noc a svítí hvězdy.' : 'Je hezky, svítí sluníčko.')) },
+    { q: 'Jaké je období?', a: () => getSeasonTalk() }
 ];
 
 const GATE_OPENING = ['Jasně, otevírám bránu.', 'Otevírám. Za dvě vteřiny je dokořán.', 'Už to jede, otevírám!', 'Mačkám zelené tlačítko a otevírám.'];
@@ -48,7 +55,8 @@ const GATE_CHAT = [
     () => { const v = (state.vehicles || []).find(x => x.isBroken); return v && `${v.model} má poruchu. Mechanici to spraví.`; }, () => `Dneska je ${state.day}. den naší firmy.`, () => { const n = (state.tower && state.tower.floors || []).length; return n > 0 && `Z okna vidím věž. Má už ${n + 1}. patro nad přízemím.`; }, () => state.tower && state.tower.underConstruction && 'Na věži se staví. Jeřáb se točí celý den.',
     () => (state.ships || []).length > 0 && 'Z budky je hezky vidět na lodě v přístavu.', () => (state.planes || []).length > 0 && 'Dneska jsem viděl letadlo. Bylo krásně bílé.',
     () => hasGateUp('flowers') ? 'Zaléval jsem květiny. Rostou jako z vody.' : 'Kdyby u budky rostly květiny, bylo by tu veselo. Klepni na Vylepšit.', () => hasGateUp('dog') ? 'Brok dostal piškot a vrtí ocasem.' : 'Moc by se mi líbil hlídací pes. Najdeš ho pod tlačítkem Vylepšit.', () => hasGateUp('flags') && 'Vlajky se dneska krásně vlní.', () => hasGateUp('lights') && 'Světýlka na bráně svítí všechna. Zkontroloval jsem je.', () => hasGateUp('barrier') && 'Závora se zvedá spolu s bránou. Ani neskřípe.',
-    () => hasGateUp('beacon') && 'Maják se točí, jen když se brána hýbe.', () => hasGateUp('horn') && 'Houkačka funguje. Dělá pořádné tůůů!', () => hasGateUp('camera') && 'Na kameře vidím celou cestu až k mostu.', () => hasGateUp('booth') ? 'Z horního patra budky vidím až k myčce.' : 'Z většího patra bych viděl celý dvůr. Zkus tlačítko Vylepšit.'
+    () => hasGateUp('beacon') && 'Maják se točí, jen když se brána hýbe.', () => hasGateUp('horn') && 'Houkačka funguje. Dělá pořádné tůůů!', () => hasGateUp('camera') && 'Na kameře vidím celou cestu až k mostu.', () => hasGateUp('booth') ? 'Z horního patra budky vidím až k myčce.' : 'Z většího patra bych viděl celý dvůr. Zkus tlačítko Vylepšit.',
+    ...[0, 1, 2].map(i => () => SEASON_CORNER[getSeason().id][i])
 ];
 // Další věta ze seznamu. Žádná se nezopakuje, dokud nezazní všechny ostatní, a první je vždy ta první.
 function gateNext(key, list) {
@@ -181,8 +189,10 @@ function renderGatePanel() {
     const btn = (on, text, extra = '') => `<button type="button" class="btn btn-dark" onclick="${on}"${extra}>${text}</button>`, icon = i => `<span aria-hidden="true">${i}</span> `;
     box.innerHTML = `<div class="gate-cards">
             <section class="gate-card"><header>${GUARD_FACE}<div><h3>${gateEsc(g.guard)}</h3><p>Vrátný. Zeptej se ho, na co chceš.</p></div></header><div class="gate-row">${GATE_ASKS.map((x, i) => btn(`askGate(${i})`, x.q)).join('')}</div></section>
-            <section class="gate-card"><header><i aria-hidden="true">👋</i><div><h3>Pozvat návštěvu</h3><p>Přijede k bráně, zavolá a projede se po dvoře.</p></div></header><div class="gate-row">${GATE_GUESTS.map((x, i) => btn(`inviteGuest(${i})`, icon(x.i) + x.n)).join('')}${g.up.horn ? btn('hootGate()', icon('📯') + 'Zatroubit') : ''}</div></section>
+            <section class="gate-card"><header><i aria-hidden="true">👋</i><div><h3>Pozvat návštěvu</h3><p>Přijede k bráně, zavolá a projede se po dvoře.</p></div></header><div class="gate-row">${GATE_GUESTS.map((x, i) => isGuestNow(x) ? btn(`inviteGuest(${i})`, icon(x.i) + x.n) : '').join('')}${g.up.horn ? btn('hootGate()', icon('📯') + 'Zatroubit') : ''}</div></section>
         </div>
+        <h2>Roční období</h2>
+        <section class="gate-card sn-card">${getSeasonScene(getSeason().id)}<div><h3>${getSeason().i} ${isSeasonFixed() ? getSeason().n : `${getSeason().n}, ${getSeasonDay()}. den`}</h3><p>${getSeasonNote()}</p></div>${btn('openSeasons()', 'Kalendář')}</section>
         <h2>Vylepšení brány</h2>
         <div class="b3-buildings">${GATE_UP_DB.map(u => `<div class="hq-building gate-up${g.up[u.id] ? ' own hq-maxed' : ''}"><i aria-hidden="true">${u.i}</i><h3>${u.n}</h3><p>${u.d}</p><div><b>${g.up[u.id] ? 'Postaveno' : kc(u.c)}</b>${g.up[u.id] ? '' : `<button type="button" class="btn btn-green" data-price="${u.c}" onclick="buyGateUp('${u.id}')">Koupit</button>`}</div></div>`).join('')}</div>
         <h2>Nastavení</h2>
@@ -229,7 +239,7 @@ function updateGateHud() {
     const g = getGate(), b = hud.querySelector('[data-g=open]'), text = g.open ? 'Zavřít bránu' : 'Otevřít bránu';
     if (b.textContent !== text) b.textContent = text;
     b.classList.toggle('ask', gateLive.waiting && !g.open); hud.querySelector('[data-g=shop]').setAttribute('aria-expanded', gateLive.shop); hud.classList.toggle('shopping', gateLive.shop);
-    const spots = [['gate', 'Brána'], ['guard', 'Vrátný'], ...(g.up.camera ? [['top', 'Shora']] : [])].map(([id, n]) => `<button type="button" data-spot="${id}" aria-pressed="${gateLive.spot === id}">${n}</button>`).join(''), s = hud.querySelector('.gate-spots');
+    const spots = [['gate', 'Brána'], ['guard', 'Vrátný'], ['season', SEASON_SPOT[getSeason().id]], ...(g.up.camera ? [['top', 'Shora']] : [])].map(([id, n]) => `<button type="button" data-spot="${id}" aria-pressed="${gateLive.spot === id}">${n}</button>`).join(''), s = hud.querySelector('.gate-spots');
     s.hidden = hud.querySelector('.gate-zoom').hidden = !gateIn3d(); if (s.dataset.html !== spots) { s.dataset.html = spots; s.innerHTML = spots; }
 }
 function renderGateTalk() {
@@ -243,8 +253,8 @@ function renderFlatGate(flat) {
     const g = getGate();
     if (!flat.querySelector('.gf')) flat.innerHTML = `<div class="gf"><div class="gf-road"></div><div class="gf-car" hidden></div><div class="gf-leaf l"></div><div class="gf-leaf r"></div><div class="gf-post l"></div><div class="gf-post r"></div><div class="gf-sign"></div><div class="gf-booth">${GUARD_FACE}<i>VRÁTNICE</i></div><div class="gf-extra" aria-hidden="true"></div></div>`;
     const el = flat.querySelector('.gf'), live = gateLive.flat;
-    el.style.setProperty('--gate', GATE_COLORS[g.color][1]); el.querySelector('.gf-sign').textContent = g.sign;
-    el.querySelector('.gf-extra').textContent = GATE_UP_DB.filter(u => g.up[u.id]).map(u => u.i).join(' ');
+    el.style.setProperty('--gate', GATE_COLORS[g.color][1]); el.dataset.season = getSeason().id; el.querySelector('.gf-sign').textContent = g.sign;
+    el.querySelector('.gf-extra').textContent = [getSeason().i, ...GATE_UP_DB.filter(u => g.up[u.id]).map(u => u.i)].join(' ');
     el.classList.toggle('open', g.open || !!(live && live.open));
 }
 function inviteFlatGuest(x) {
@@ -271,26 +281,29 @@ function inviteFlatGuest(x) {
 const GATE_SPOTS = {
     gate: { x: [44, 51], y: [0, 8.6], z: [14.2, 28.8], a: 0.86, e: 0.3 },
     guard: { x: [47.6, 51.2], y: [1.4, 4.6], z: [16, 18.6], a: 0.55, e: 0.24 },
+    season: { x: [55.2, 62.4], y: [0, 5], z: [14, 17.6], a: 0.5, e: 0.27 },
     top: { x: [36, 62], y: [0, 5], z: [15, 31], a: 1.2, e: 0.95 }
 };
 
 function createGate3d(X) {
-    const { T, scene, picks, meshes, drop, make2, sign, pickGeo, pickMat } = X, P = BASE_PAL;
+    const { T, scene, picks, meshes, drop, make2, sign, pickGeo, pickMat, outdoor } = X, P = BASE_PAL, CORNER = [59, 15.8];
     let group = null, sig = '', p = 0, target = 0, near = [], leaves = [], arms = [], beacons = [], flags = [], guard = null, dog = null, eye = null, clock = 0, movingSound = false;
     const pick = (id, w, h, d, x, y, z) => { const m = new T.Mesh(pickGeo, pickMat); m.scale.set(w, h, d); m.position.set(x, y + h / 2, z); m.userData = { id }; m.updateMatrixWorld(); picks.add(m); return m; };
-    pick('gate', 1.6, 7, 10.5, 44.4, 0, 23.6); pick('gate:guard', 4.4, 5.4, 4.4, 49.1, 0, 16.3); const dogPick = pick('gate:dog', 2.4, 2, 2.4, 53, 0, 18);
+    pick('gate', 1.6, 7, 10.5, 44.4, 0, 23.6); pick('gate:guard', 4.4, 5.4, 4.4, 49.1, 0, 16.3); const dogPick = pick('gate:dog', 2.4, 2, 2.4, 53, 0, 18); pick('gate:season', 7, 4, 3.4, CORNER[0], 0, CORNER[1]);
 
     // Most a tunel, kterým se odjíždí do světa
-    scene.add(make2(k => {
-        k.box('solid', P.asphalt, 44, 0.9, 11.4, 79.6, -1, 23.4);
-        for (let x = 60; x < 100; x += 5) k.box('solid', '#dfe5f2', 2.4, 0.06, 0.25, x, -0.09, 22.8);
+    scene.add(outdoor(make2(k => {
+        k.box('bare', P.asphalt, 44, 0.9, 11.4, 79.6, -1, 23.4);
+        for (let x = 60; x < 100; x += 5) k.box('bare', '#dfe5f2', 2.4, 0.06, 0.25, x, -0.09, 22.8);
+        // Dřevěná plošina mezi mostem a hrází, stojí na ní věci podle ročního období
+        for (let i = 0; i < 8; i++) k.box('solid', i % 2 ? '#a5723f' : '#b27d48', 0.58, 0.2, 3.3, 58.45 + i * 0.6, -0.26, 15.85); for (const x of [58.6, 62.4]) for (const z of [14.6, 17]) k.cyl('solid', '#6b4b34', 0.16, 0.16, 3, x, -3.2, z, 7);
         for (const z of [17.9, 28.9]) { k.box('solid', '#d5dbe8', 44, 0.16, 0.2, 79.6, 0.95, z).box('solid', '#d5dbe8', 44, 0.35, 0.4, 79.6, -0.1, z); for (let x = 58.5; x < 102; x += 3.6) k.box('solid', P.steel, 0.18, 1.05, 0.18, x, -0.1, z); }
         for (const x of [66, 80, 94]) k.box('solid', '#7d8398', 2, 16, 7, x, -17, 23.4);
         k.box('solid', '#8b90a3', 3, 8.4, 3, 101.5, -1, 16.4).box('solid', '#8b90a3', 3, 8.4, 3, 101.5, -1, 30.4).box('solid', '#8b90a3', 3, 1.8, 17, 101.5, 6.4, 23.4).box('neon', P.gold, 0.1, 0.25, 11, 99.95, 6.3, 23.4);
-        k.box('neon', '#07060f', 0.2, 8, 12, 110.4, -0.5, 23.4).box('neon', '#0b0a17', 9, 7, 0.2, 106.5, -0.2, 17.8).box('neon', '#0b0a17', 9, 7, 0.2, 106.5, -0.2, 29).box('neon', '#0b0a17', 9, 0.2, 12, 106.5, 6.4, 23.4).box('solid', P.asphalt, 12, 0.5, 12, 106, -0.65, 23.4);
-        k.rock('solid', '#4f8f63', 15, 13, 110, 6.2, 23.4, 8).rock('solid', '#5a6480', 9, 17, 110, -6, 9.5, 7).rock('solid', '#5a6480', 9, 15, 110, -6, 37.5, 7).rock('solid', '#4f8f63', 7, 12, 105.5, -2, 9, 7).rock('solid', '#4f8f63', 6.4, 10, 105.5, -2, 37.4, 7);
+        k.box('neon', '#07060f', 0.2, 8, 12, 110.4, -0.5, 23.4).box('neon', '#0b0a17', 9, 7, 0.2, 106.5, -0.2, 17.8).box('neon', '#0b0a17', 9, 7, 0.2, 106.5, -0.2, 29).box('neon', '#0b0a17', 9, 0.2, 12, 106.5, 6.4, 23.4).box('bare', P.asphalt, 12, 0.5, 12, 106, -0.65, 23.4);
+        k.rock('grass', '#4f8f63', 15, 13, 110, 6.2, 23.4, 8).rock('solid', '#5a6480', 9, 17, 110, -6, 9.5, 7).rock('solid', '#5a6480', 9, 15, 110, -6, 37.5, 7).rock('grass', '#4f8f63', 7, 12, 105.5, -2, 9, 7).rock('grass', '#4f8f63', 6.4, 10, 105.5, -2, 37.4, 7);
         k.add('solid', '#2c2750', new T.ConeGeometry(18, 26, 8), 110, -18, 23.4, Math.PI);
-    }));
+    })));
 
     const person = () => { // vrátný: tělo stojí, ruce se hýbou
         const g = new T.Group(), skin = '#e8b58c', suit = '#24407f';
@@ -303,21 +316,21 @@ function createGate3d(X) {
     };
 
     function build() {
-        const g = getGate(), up = g.up, c = GATE_COLORS[g.color][1], text = JSON.stringify([g.color, g.sign, up]);
+        const g = getGate(), up = g.up, c = GATE_COLORS[g.color][1], season = getSeason().id, text = JSON.stringify([g.color, g.sign, up, season]);
         if (text === sig) return; sig = text;
         if (group) drop(group);
         group = new T.Group(); leaves = []; arms = []; beacons = []; flags = []; dog = null; eye = null;
         const add = (m, x = 0, y = 0, z = 0) => { m.position.set(x, y, z); group.add(m); return m; }, big = !!up.booth;
-        add(make2(k => {
+        add(outdoor(make2(k => {
             // sloupky a nápis
             for (const z of [18.6, 28.6]) k.box('solid', c, 1, 5.4, 1, 44, 0, z).box('solid', P.concrete, 1.4, 0.5, 1.4, 44, 0, z).box('solid', P.white, 1.1, 0.18, 1.1, 44, 5, z);
             k.box('solid', c, 1.2, 1.6, 11, 44, 5.2, 23.6);
             // budka: vyvýšená, otevřené okno dopředu a k cestě
-            k.box('solid', P.concrete, 4.2, 1.1, 4.2, 49.1, 0, 16.2); for (let i = 0; i < 3; i++) k.box('solid', '#b6bbcb', 0.45, 0.35 * (i + 1), 1.6, 45.9 + i * 0.4, 0, 15.6);
+            k.box('bare', P.concrete, 4.2, 1.1, 4.2, 49.1, 0, 16.2); for (let i = 0; i < 3; i++) k.box('bare', '#b6bbcb', 0.45, 0.35 * (i + 1), 1.6, 45.9 + i * 0.4, 0, 15.6);
             k.box('solid', P.white, 3.7, 0.95, 0.16, 49.1, 1.1, 18).box('solid', P.white, 0.16, 0.95, 3.7, 50.9, 1.1, 16.2).box('solid', P.white, 3.7, 2.9, 0.16, 49.1, 1.1, 14.4).box('solid', P.white, 0.16, 2.9, 3.7, 47.3, 1.1, 16.2).box('neon', '#e6c48c', 3.4, 2.7, 0.04, 49.1, 1.2, 14.5).box('neon', '#d9b47a', 0.04, 2.7, 3.4, 47.4, 1.2, 16.2);
             k.box('solid', c, 3.76, 0.3, 0.2, 49.1, 1.3, 18.02).box('solid', c, 0.2, 0.3, 3.76, 50.92, 1.3, 16.2);
             for (const [x, z] of [[47.3, 18], [50.9, 18], [50.9, 14.4]]) k.box('solid', P.white, 0.2, 2.9, 0.2, x, 1.1, z);
-            k.box('solid', '#8a5a3a', 3.4, 0.1, 0.8, 49.1, 2.05, 17.5).box('solid', P.black, 0.75, 0.5, 0.08, 47.95, 2.2, 17.4).box('neon', '#8fdcff', 0.65, 0.4, 0.02, 47.95, 2.25, 17.34).box('solid', '#d9342b', 0.35, 0.14, 0.25, 50.2, 2.15, 17.5).box('neon', '#fff0c4', 1.6, 0.08, 0.5, 49.1, 3.9, 16.2);
+            k.box('bare', '#8a5a3a', 3.4, 0.1, 0.8, 49.1, 2.05, 17.5).box('bare', P.black, 0.75, 0.5, 0.08, 47.95, 2.2, 17.4).box('neon', '#8fdcff', 0.65, 0.4, 0.02, 47.95, 2.25, 17.34).box('bare', '#d9342b', 0.35, 0.14, 0.25, 50.2, 2.15, 17.5).box('neon', '#fff0c4', 1.6, 0.08, 0.5, 49.1, 3.9, 16.2);
             k.box('solid', c, 4.7, 0.35, 4.7, 49.1, 4, 16.2).box('neon', P.gold, 4.74, 0.1, 4.74, 49.1, 4, 16.2);
             if (big) {
                 k.box('solid', P.white, 3.6, 0.8, 3.6, 49.1, 4.35, 16.2).box('glass', '#79c6e6', 3.5, 1.5, 3.5, 49.1, 5.15, 16.2).box('solid', c, 4.3, 0.3, 4.3, 49.1, 6.65, 16.2).box('neon', P.gold, 4.34, 0.1, 4.34, 49.1, 6.65, 16.2).cyl('solid', P.white, 0.05, 0.08, 2.4, 50.6, 6.9, 14.8, 6);
@@ -329,7 +342,8 @@ function createGate3d(X) {
             if (up.dog) k.box('solid', '#a5643a', 1.8, 1.3, 1.6, 54.2, 0, 15.9).box('solid', '#1b1b22', 0.8, 0.9, 0.1, 54.2, 0, 16.7).add('solid', '#7a2f22', new T.ConeGeometry(1.5, 0.9, 4), 54.2, 1.75, 15.9, 0, Math.PI / 4);
             if (up.camera) k.box('solid', P.steel, 0.12, 1, 0.12, 44, 6.8, 21.4);
             if (up.barrier) for (const z of [18.9, 28.3]) k.box('solid', P.gold, 0.55, 1.2, 0.55, 42.2, 0, z);
-        }));
+        })));
+        add(outdoor(make2(k => SEASON_BUILD[season](k))), CORNER[0], 0, CORNER[1]);
         for (const s of [-1, 1]) { const m = sign(g.sign, 10.6, 1.3, c, '#ffc21a'); add(m, 44 + s * 0.62, 6, 23.6).rotation.y = s * Math.PI / 2; }
         const name = sign('VRÁTNICE', 3.6, 0.72, c, '#ffffff'); add(name, 49.1, big ? 7.35 : 4.78, 18.3); const name2 = sign('VRÁTNICE', 3.6, 0.72, c, '#ffffff'); add(name2, 51.3, big ? 7.35 : 4.78, 16.2).rotation.y = Math.PI / 2;
         // křídla brány

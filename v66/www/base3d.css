@@ -12,6 +12,8 @@
   .b3-stage [data-view=gate] .b3-tools { display:flex; } [data-view=gate] .b3-tools [data-do=labels], [data-place=gate] .gate-zoom { display:none; }
   .gate-bar .gate-spots { position:absolute; left:50%; bottom:58px; transform:translateX(-50%); }
 }
+/* Na užším okně počítače se tlačítka brány nevejdou vedle ostatních, tak jsou o patro výš */
+@media (min-width:769px) and (max-width:1200px) and (min-height:501px) { .gate-bar { bottom:64px; } }
 @media (min-width:1500px) { .b3-chip b { font-size:14px; } .b3-chip span { font-size:13px; } .b3-chip { max-width:220px; } }
 
 /* Základna přes celé okno */
@@ -133,7 +135,8 @@
 .gate-color[aria-pressed=true] { box-shadow:0 0 0 3px var(--accent); }
 
 /* Plochá vrátnice */
-.gf { --w:min(46%, 300px); position:relative; height:clamp(360px, 62vh, 640px); overflow:hidden; border-radius:20px; background:linear-gradient(#4f93e0, #cfe5fa 58%, #4f8f63 58%); }
+.gf { --w:min(46%, 300px); position:relative; height:clamp(360px, 62vh, 640px); overflow:hidden; border-radius:20px; background:linear-gradient(#4f93e0, #cfe5fa 58%, var(--land, #5b9654) 58%); }
+.gf[data-season=spring] { --land:#5ea75c; } .gf[data-season=autumn] { --land:#8c9450; } .gf[data-season=winter] { --land:#e6edf6; }
 .gf-road { position:absolute; left:0; right:0; bottom:20%; height:16%; background:#474d66; }
 .gf-post { position:absolute; bottom:28%; width:26px; height:44%; background:var(--gate); border-radius:4px 4px 0 0; }
 .gf-post.l, .gf-leaf.l { right:calc(50% + var(--w) / 2); } .gf-post.r, .gf-leaf.r { left:calc(50% + var(--w) / 2); }

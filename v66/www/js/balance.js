@@ -42,6 +42,10 @@ const OFFER_FREE = { van: 0.70, solo: 0.45, semi: 0.35 }; // jaká část zakáz
 const OFFER_CITY = 0.15, CITY_PAY = 1.10;             // zvláštní zakázka města: jak často a o kolik platí líp
 const OFFER_SERIES = 0.12, SERIES_RIDES = 3, SERIES_BONUS = 0.50; // stejná cesta víckrát za sebou, za poslední jízdu je navíc část odměny
 
+// --- Roční období (season.js) ---
+const SEASON_DAYS = 7;                                // kolik dní trvá jedno období
+const SEASON_SHARE = 0.35, SEASON_PAY = 1.15;         // jaká část zakázek bez licence je sezónních a o kolik platí líp
+
 // --- Začátek hry: než firma doveze prvních pár zakázek, má na burze něco navíc ---
 const START_DELIVERIES = 20, START_OFFERS = 8, START_PAY = 1.50, START_KM = 450; // do kolika doručení, kolik zakázek, kolikrát líp platí a jak jsou nejdál
 const START_STOCK = defaultState.warehouse.stock;     // první zboží, které už leží ve skladu nové firmy

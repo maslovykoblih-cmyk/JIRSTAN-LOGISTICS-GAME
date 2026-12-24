@@ -43,6 +43,8 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | map3d.js | mapa jako 3D stůl: kamera, vozy na trase, karta vozu a města, přepnutí na kreslenou mapu (stav hry jen čte) |
 | salon.js | autosalon: výběr auta, pravdivé údaje, srovnání s vlastním autem, tlačítko na nákup, fotka místo 3D. Vzhled v `salon.css` |
 | salon3d.js | 3D scéna autosalonu: hala, točna, kabina, světla, ovládání (stav hry jen čte) |
+| season.js | roční období: které právě je, počasí, sezónní náklady, kalendář, řeči vrátného. Vzhled v `season.css`, čísla v `balance.js` |
+| season3d.js | roční období ve 3D: barva trávy a listí, sníh, kout u vrátnice |
 | journey.js | cesta vozu: přepíná základnu, bránu a mapu do jedné jízdy (`goWithCar`, `followOnMap`, `waitAtGate`), stav hry nemění |
 | drivers.js | řidiči: tváře, jména, tři zájemci o práci, velká karta v záložce Lidé, přesedání mezi auty, oblíbené auto |
 | assets.js | benzínky, IPO, autobusy, automyčka |

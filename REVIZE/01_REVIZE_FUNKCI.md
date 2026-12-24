@@ -632,3 +632,28 @@ Opravené chyby, na které se při tom přišlo:
 Soubory: `js/salon.js` (výběr, údaje, nákup), `js/salon3d.js` (scéna), `salon.css`. Uložené hry se nemění, salon si do nich nic nepíše. Knihovna 3D se stahuje až po otevření záložky a scéna se kreslí jen když je vidět.
 
 Testy: `node tools/testy/salon.cjs` (54).
+
+## 27. Roční období ve `v66`
+
+Každý týden ve hře patří jednomu období: den 1 až 7 jaro, 8 až 14 léto, 15 až 21 podzim, 22 až 28 zima a znovu. Počítá se přímo ze dne hry, takže stará uložená hra nic nepotřebuje.
+
+| Co | Jak to funguje |
+|---|---|
+| Krajina | Na základně, na Vrátnici i na 3D stole s mapou se mění tráva, listí a sníh. První dopoledne období se to přelévá pozvolna. Sníh leží jen na plochách, které míří vzhůru, silnice a dvůr jsou odklizené. Na mapě na jihu Evropy sníh neleží. |
+| Počasí | Sněží jen v zimě, ve zbytku roku prší. Průměrná rychlost aut za celý rok je stejná jako dřív a nákup strojů se zaplatí za podobně dlouho. |
+| Kalendář | Otevře ho údaj o počasí v horní liště, štítek se dnem přímo ve 3D nebo karta na Vrátnici. Ukazuje, kolikátý je den, za kolik dní přijdou ostatní období, jaké bývá počasí a co se vozí. |
+| Volba | V kalendáři jde nechat střídání po týdnu, nebo si jedno období nechat napořád (`state.season`). |
+| Burza | Čtyři druhy sezónního zboží v každém období. Mají štítek Sezóna, platí o 15 % líp a nepotřebují licenci. Kola, stany a zahradní nářadí, které jezdily celý rok, jsou teď jen ve svém období. |
+| Vrátnice | Kout u budky: tulipány s ptačí budkou, bazének se slunečníkem, dýně s listím, sněhulák se stromečkem. Má vlastní tlačítko, které na něj natočí kameru. Vrátný o něm mluví a odpoví na otázku, jaké je období. V každém období může přijet jedna návštěva navíc: zahradníci, zmrzlinář, farmář, sypač. |
+| Ve vzduchu | Na jaře lístky, na podzim listí, za letní noci světlušky. Jen za hezkého počasí, pomalu, a v klidném režimu vůbec. |
+| Změna období | O půlnoci přijde jedna klidná zpráva a řádek dole v liště. Žádné okno se neotevírá a nic se nemusí stihnout. |
+
+Opravené chyby, na které se při tom přišlo:
+
+- Počasí v horní liště se nikdy neměnilo, vždycky tam stálo Slunečno. Teď ukazuje to, se kterým hra opravdu počítá.
+- Na užším okně počítače se na Vrátnici dole překrývala tlačítka.
+- Sněhové vločky a kapky deště ve 3D byly hranaté.
+
+Soubory: `js/season.js` (pravidla, kalendář, texty), `js/season3d.js` (barvy a sníh ve 3D, kout u vrátnice), `season.css`, čísla v `js/balance.js` (`SEASON_DAYS`, `SEASON_SHARE`, `SEASON_PAY`). Barvy se nanášejí až při kreslení, budovy se kvůli období nestaví znovu.
+
+Testy: `node tools/testy/obdobi.cjs` (38).

@@ -101,7 +101,7 @@ function hourly() {
     // 6. Náhodná změna počasí (20% šance za hodinu)
     if (Math.random() < 0.20) {
         const oldW = state.weather || 'sun';
-        const wTypes = ['sun', 'sun', 'rain', 'storm', 'snow'];
+        const wTypes = getSeason().sky; // v zimě sněží, ve zbytku roku prší
         const newW = wTypes[Math.floor(Math.random() * wTypes.length)];
         if (newW !== oldW) {
             state.weather = newW;
@@ -771,6 +771,7 @@ function daily() {
         }
     }
 
+    seasonDaily();
     weekDaily();
     checkAchievements(); renderInvestments(); renderIPO(); renderStaffHire(); drawMarketChart(); drawWarehouseChart(); renderStats(); renderContracts(); saveGame();
 }

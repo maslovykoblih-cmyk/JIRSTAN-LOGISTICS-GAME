@@ -649,7 +649,7 @@ function genOffers(force = false) {
         let isBM = false, special = false;
 
         if (start) {
-            cargo = any(CARGO_TYPES.none);
+            cargo = any(getCommonCargo());
             pay = Math.floor(pay * START_PAY);
         } else if (!site && LOAD_PIECES[type] && CITY_SPECIALS[dest] && Math.random() < OFFER_CITY) {
             cargo = CITY_SPECIALS[dest];
@@ -662,7 +662,7 @@ function genOffers(force = false) {
         } else if (type === 'van') {
             // Dodávky: 70% běžný náklad bez licence (Early game přístupnost), 30% lehký expres
             if (Math.random() < OFFER_FREE.van) {
-                const commonList = CARGO_TYPES['none'] || ['Palety papíru', 'Minerální voda', 'Elektronika', 'Díly pro Škoda Auto', 'Hračky'];
+                const commonList = CARGO_TYPES['none'] ? getCommonCargo() : ['Palety papíru', 'Minerální voda', 'Elektronika', 'Díly pro Škoda Auto', 'Hračky'];
                 cargo = commonList[Math.floor(Math.random() * commonList.length)];
                 reqLic = null;
             } else {
@@ -683,7 +683,7 @@ function genOffers(force = false) {
                 cargo = BLACK_MARKET_CARGO[Math.floor(Math.random() * BLACK_MARKET_CARGO.length)];
                 pay = Math.floor(pay * 1.4); // +40% za černej trh
             } else {
-                cargo = Math.random() < OFFER_FREE[type] ? any(CARGO_TYPES.none) : any(licensedCargoes);
+                cargo = Math.random() < OFFER_FREE[type] ? any(getCommonCargo()) : any(licensedCargoes);
                 reqLic = cargoToLicenseMap[cargo] || null;
                 if (reqLic) pay = Math.floor(pay * 1.15); // +15% za specializovanou licenci
             }
@@ -694,6 +694,10 @@ function genOffers(force = false) {
             pay = Math.floor(pay * 0.75);
         }
         
+        // Sezónní náklad: místo běžného zboží bez licence, platí o něco líp
+        const seasonal = LOAD_PIECES[type] && !reqLic && !special && !isBM && Math.random() < SEASON_SHARE;
+        if (seasonal) { cargo = any(getSeason().goods); pay = Math.floor(pay * SEASON_PAY); }
+
         let isVIP = false;
         if (!start && state.reputation >= 100 && Math.random() < 0.20) {
             isVIP = true;
@@ -705,7 +709,7 @@ function genOffers(force = false) {
         if (factionId) pay = Math.floor(pay * partnerPay);
         
         const series = !start && !site && !isBM && LOAD_PIECES[type] && Math.random() < OFFER_SERIES;
-        state.offers.push({ id: Date.now() + i, type, dest, pay, cargo, reqLic, isBlackMarket: isBM, isVIP, dist, factionId, ...(usa ? { region: 'usa' } : {}), ...(start ? { starter: true } : {}), ...(special ? { special: true } : {}), ...(series ? { series: SERIES_RIDES } : {}) });
+        state.offers.push({ id: Date.now() + i, type, dest, pay, cargo, reqLic, isBlackMarket: isBM, isVIP, dist, factionId, ...(usa ? { region: 'usa' } : {}), ...(start ? { starter: true } : {}), ...(special ? { special: true } : {}), ...(seasonal ? { season: getSeason().id } : {}), ...(series ? { series: SERIES_RIDES } : {}) });
     }
 
     state.auctionFilter = 'all';
@@ -744,7 +748,7 @@ function renderAuction() {
         el.innerHTML = offers.map(o => {
             let cardClass = o.isBlackMarket ? 'bm-card' : (o.isVIP ? 'vip-card' : '');
             let titleColor = o.isBlackMarket ? 'var(--red)' : (o.isVIP ? 'var(--gold)' : 'var(--orange)');
-            let extra = (o.starter ? '<span class="lic-badge offer-start">Do začátku</span>' : '') + (o.special ? '<span class="lic-badge offer-special">Zvláštní zakázka</span>' : '') + (o.series > 1 ? `<span class="lic-badge offer-series">${o.series}× za sebou, na konci navíc ${getSeriesBonus(o).toLocaleString('cs-CZ')} Kč</span>` : '');
+            let extra = (o.starter ? '<span class="lic-badge offer-start">Do začátku</span>' : '') + (o.special ? '<span class="lic-badge offer-special">Zvláštní zakázka</span>' : '') + (o.season ? `<span class="lic-badge offer-season">${(SEASONS.find(s => s.id === o.season) || getSeason()).i} Sezóna</span>` : '') + (o.series > 1 ? `<span class="lic-badge offer-series">${o.series}× za sebou, na konci navíc ${getSeriesBonus(o).toLocaleString('cs-CZ')} Kč</span>` : '');
             let badgeHtml = extra + (o.isVIP ? '<span class="lic-badge" style="background:var(--gold);color:black">⭐ VIP ZAKÁZKA</span>' : (o.reqLic ? '<span class="lic-badge">'+LICENSES.find(l=>l.id===o.reqLic).n+'</span>' : (extra ? '' : '<span style="color:var(--text-muted); font-size:11px;">📦 Běžný náklad</span>')));
             let borderStyle = o.isVIP ? 'border-top: 3px solid var(--gold);' : (o.isBlackMarket ? 'border-left: 3px solid var(--red);' : '');
             let distKm = o.dist || Math.floor(Math.random() * 400 + 200);

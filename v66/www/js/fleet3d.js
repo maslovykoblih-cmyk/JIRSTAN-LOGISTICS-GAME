@@ -72,19 +72,19 @@ function createFleet3d(X) {
 
     // --- Moře, plavební dráha a skalní brána. Lodě mají vlastní materiály, které za bránou končí. ---
     const edge = [new T.Plane(new T.Vector3(0, 0, 1), PORT_CLIP)], wet = {}; for (const k of ['solid', 'glass', 'lit', 'neon']) { wet[k] = mats[k].clone(); wet[k].onBeforeCompile = mats[k].onBeforeCompile; wet[k].clippingPlanes = edge; }
-    box.add(build(k => {
+    box.add(X.outdoor(build(k => {
         const rim = '#8d93a8', deep = '#2c2750', sea = '#1f6f9e';
         k.box('solid', deep, 15.4, 3.4, 58, 65.6, -3.75, -15).box('solid', deep, 31, 3.4, 44, 57.8, -3.75, -66);
-        const s = new T.Shape(); s.moveTo(43.1, -13.9); s.lineTo(72.6, -13.9); s.lineTo(72.6, 87); s.lineTo(43.1, 87); k.add('solid', sea, new T.ShapeGeometry(s), 0, 0.06, 0, -Math.PI / 2);
+        const s = new T.Shape(); s.moveTo(43.1, -13.9); s.lineTo(72.6, -13.9); s.lineTo(72.6, 87); s.lineTo(43.1, 87); k.add('bare', sea, new T.ShapeGeometry(s), 0, 0.06, 0, -Math.PI / 2);
         k.box('solid', rim, 0.8, 0.9, 102, 72.9, -0.4, -37).box('solid', rim, 15, 0.9, 0.8, 65.6, -0.4, 13.7).box('solid', rim, 0.8, 0.9, 44, 42.8, -0.4, -65.4);
-        for (let i = 0; i < 16; i++) k.box('solid', '#3a8fbf', 2.4 + i % 3, 0.03, 0.18, 46 + (i * 7) % 24, 0.07, -74 + i * 5.3);
+        for (let i = 0; i < 16; i++) k.box('bare', '#3a8fbf', 2.4 + i % 3, 0.03, 0.18, 46 + (i * 7) % 24, 0.07, -74 + i * 5.3);
         // Skalní brána: vpředu otvor, vzadu plná stěna, lodě mizí uvnitř
         const hill = hole => { const o = new T.Shape(); [[42.4, -1], [42.8, 5], [45, 8.6], [47.4, 11.6], [50.6, 13], [54, 15.4], [58, 16.2], [62, 14.6], [65.6, 13.2], [68.6, 9.6], [71.6, 7.4], [73.2, 3], [73.3, -1]].forEach((q, n) => n ? o.lineTo(...q) : o.moveTo(...q)); if (hole) { const h = new T.Path(); h.moveTo(50.4, -0.9); h.lineTo(50.4, 6.4); h.absarc(PORT_LANE, 6.4, 6.6, Math.PI, 0, true); h.lineTo(63.6, -0.9); o.holes.push(h); } return new T.ExtrudeGeometry(o, { depth: hole ? 7 : 2, bevelEnabled: false, curveSegments: 10 }).toNonIndexed(); };
         k.add('solid', '#6f7390', hill(true), 0, 0, -87).add('solid', '#5d6180', hill(false), 0, 0, -89.2).box('solid', '#1a2140', 13.4, 13, 0.1, PORT_LANE, -0.5, -87.1);
         for (const [x, z, r, h] of [[45.4, -80, 3.4, 5], [48.2, -82, 2.4, 9], [68.6, -80.4, 3.6, 6], [66, -82, 2.2, 9.5], [45, -90, 4.6, 9], [69.6, -90, 4.4, 8], [57, -91, 6, 14]]) k.rock('solid', '#777c9a', r, h, x, -1, z, 6);
         for (const [x, z] of [[51.5, -76], [62.5, -76], [71.4, -44], [71.4, -8]]) k.cyl('solid', x < 60 ? '#2f9e5f' : '#d9342b', 0.5, 0.7, 1, x, 0, z, 10).cyl('lit', '#fff3c9', 0.18, 0.18, 0.35, x, 1, z, 8); // bóje
-        for (const x of [PORT_CRANE.x - 1.8, PORT_CRANE.x + 1.8]) k.box('solid', '#5b6380', 0.22, 0.06, 41, x, 0, -9.4); // kolej jeřábu
-    }));
+        for (const x of [PORT_CRANE.x - 1.8, PORT_CRANE.x + 1.8]) k.box('bare', '#5b6380', 0.22, 0.06, 41, x, 0, -9.4); // kolej jeřábu
+    })));
 
     // --- Kontejnery: všechny v jedné síti, ať to stihne i telefon ---
     const MAX = 60, canGeo = (() => { const k = new BaseKit(T); k.box('solid', '#ffffff', 2.1, 1.66, 3.8, 0, 0, 0); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) k.box('solid', '#d4d8e4', 0.06, 1.4, 0.16, s * 1.05, 0.12, -1.5 + i * 0.75); k.box('solid', '#c3cad9', 1.7, 1.3, 0.06, 0, 0.16, 1.9); return k.geometry().solid; })();

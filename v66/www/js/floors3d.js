@@ -165,7 +165,7 @@ const ROOM_SCREENS = {
     company: { every: 2, size: 512, draw(c, w, h) { roomPaper(c, w, h, 'NAŠE FIRMA'); [['Doručené zakázky', numOr(state.stats && state.stats.deliveries, 0)], ['Vozy', (state.vehicles || []).length], ['Řidiči', (state.drivers || []).length], ['Reputace', Math.round(numOr(state.reputation, 0))]].forEach(([n, v], i) => { const y = 92 + i * (h - 96) / 4; roomText(c, n, 24, y + 22, 26, '#c9d2ea'); c.textAlign = 'right'; roomText(c, v.toLocaleString('cs-CZ'), w - 24, y + 24, 34, '#ffc21a'); c.textAlign = 'left'; }); } },
     // Jízda v trenažéru
     road: { every: 0.07, size: 384, draw(c, w, h, t) {
-        const H = h * 0.42, bend = Math.sin(t * 0.25) * w * 0.16, mid = q => w / 2 + bend * (1 - q) * (1 - q), g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4f93e0'); g.addColorStop(1, '#cfe5fa'); c.fillStyle = g; c.fillRect(0, 0, w, H + 1); c.fillStyle = '#4f8f63'; c.fillRect(0, H, w, h - H);
+        const H = h * 0.42, bend = Math.sin(t * 0.25) * w * 0.16, mid = q => w / 2 + bend * (1 - q) * (1 - q), g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4f93e0'); g.addColorStop(1, '#cfe5fa'); c.fillStyle = g; c.fillRect(0, 0, w, H + 1); c.fillStyle = getSeason().id === 'winter' ? '#dfe8f2' : getSeason().look.grass; c.fillRect(0, H, w, h - H);
         for (let y = Math.floor(H); y < h; y += 3) { const q = (y - H) / (h - H), rw = w * (0.03 + q * 0.52), z = 1 / (q + 0.06) + t * 1.6; c.fillStyle = '#474d66'; c.fillRect(mid(q) - rw, y, rw * 2, 3); c.fillStyle = '#eef1f7'; c.fillRect(mid(q) - rw, y, rw * 0.06, 3); c.fillRect(mid(q) + rw * 0.94, y, rw * 0.06, 3); if (z % 1.6 < 0.8) c.fillRect(mid(q) - rw * 0.03, y, rw * 0.06, 3); }
         c.fillStyle = '#15171f'; c.fillRect(0, h * 0.9, w, h * 0.1);
     } },
