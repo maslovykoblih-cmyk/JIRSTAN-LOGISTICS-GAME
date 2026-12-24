@@ -11,7 +11,7 @@ const houseLook = (h, c, s, top, pants, o) => roomLook(h, c, s, top, pants, o);
 // Řidiči, kteří zrovna nikam nejedou
 const houseDrivers = () => { const busy = new Set((state.vehicles || []).filter(v => v.job).map(v => String(v.driverId))); return (state.drivers || []).filter(d => !busy.has(String(d.id))); };
 const houseCars = () => (state.vehicles || []).filter(v => !v.job && !isBranchVehicle(v));
-const houseModel = v => ({ type: v.type, model: v.model, trailer: v.trailer ? String(v.trailer.n || '') : '' });
+const houseModel = v => ({ type: v.type, model: v.model, color: v.color, trailer: v.trailer ? String(v.trailer.n || '') : '' });
 // Vozy, které jsou doma, ale na dvůr se už nevešly
 function houseInside() { const out = new Set(getBaseYard().yard.map(c => c.id)); return houseCars().filter(v => !out.has(String(v.id)) && v.type !== 'bus').slice(0, 3); }
 const houseBroken = () => { const all = houseCars().filter(v => v.type !== 'bus'); return all.find(v => v.isBroken) || all.slice().sort((a, b) => numOr(b.wear, 0) - numOr(a.wear, 0))[0]; };

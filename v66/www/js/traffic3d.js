@@ -209,7 +209,7 @@ function createTraffic3d(X) {
 
     // --- Vozy ---
     function carGeo(v) {
-        const key = [v.type, v.model, v.trailer, v.paint].join('|');
+        const key = [v.type, v.model, v.trailer, v.paint, v.color].join('|');
         if (!geos[key]) {
             const rig = getBaseRig(v), part = p => { const k = new BaseKit(T); v.type === 'bus' ? BASE_BUILD.bus(k, v.paint || 0) : BASE_BUILD.truck(k, v, p); return k.geometry(); };
             geos[key] = { rig, cab: part('cab'), tail: rig.tow ? part('trailer') : null };

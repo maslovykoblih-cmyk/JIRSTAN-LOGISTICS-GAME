@@ -49,7 +49,7 @@ body.shell .vip-photo { height:200px !important; } body.shell .vip-photo img[src
 .driver-face { width:26px; height:26px; border-radius:50%; object-fit:cover; object-position:50% 15%; background:#1c1a30; vertical-align:middle; flex:none; }
 .m3-card .driver-face { float:left; width:48px; height:48px; margin:0 12px 4px 0; } .m3-card .driver-face ~ .m3-bar, .m3-card .driver-face ~ .m3-keys { clear:both; }
 .b3-ride .driver-face { width:52px; height:52px; } .b3-ride .driver-face[hidden] { display:none; } .b3-ride .driver-face + div { flex:1; min-width:180px; }
-.vz-pod:has(.vz-kdo) { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.vz-pod { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
 .vz-kdo { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px 0 6px; border:1px solid var(--hrana, var(--border-glow)); border-radius:99px; background:#ffffff0f; color:var(--text-main); font-size:14px; font-weight:600; cursor:pointer; } .vz-kdo:hover { background:#ffffff24; } .vz-kdo img { width:32px; height:32px; border-radius:50%; object-fit:cover; object-position:50% 15%; }
 
 @media (max-width:1180px) { .pe-card { grid-template-columns:minmax(200px,260px) minmax(0,1fr); } .pe-side { grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; } .pe-lic { grid-column:1 / -1; } }

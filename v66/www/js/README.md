@@ -6,7 +6,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 
 | Soubor | Obsah |
 |---|---|
-| core.js | SysLog, audio, DB konstanty, minihra, `defaultState` |
+| core.js | SysLog, audio, DB konstanty (i barvy aut `CAR_COLORS`), minihra, `defaultState` |
 | balance.js | vyvážení: všechny sazby, ceny, lhůty a odměny na jednom místě a texty, které se z nich skládají |
 | effects.js | účinky všech vylepšení: skládání popisů z čísel `fx`, výsledné násobitele vozu a odměn, slevy a ceny |
 | state.js | `init`, `deepMerge`, `loadGame`, `saveGame`, `renderAll` |
@@ -41,7 +41,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | models3d.js | podoba jednotlivých modelů aut ve 3D, sdílí ji základna i mapa |
 | table3d.js | 3D stůl: pevnina, města, silnice, moře pro Evropu, Ameriku a oceán |
 | map3d.js | mapa jako 3D stůl: kamera, vozy na trase, karta vozu a města, přepnutí na kreslenou mapu (stav hry jen čte) |
-| salon.js | autosalon: výběr auta, pravdivé údaje, srovnání s vlastním autem, tlačítko na nákup, fotka místo 3D. Vzhled v `salon.css` |
+| salon.js | autosalon: výběr auta a barvy, pravdivé údaje, srovnání s vlastním autem, tlačítko na nákup, fotka místo 3D. Vzhled v `salon.css` |
 | salon3d.js | 3D scéna autosalonu: hala, točna, kabina, světla, ovládání (stav hry jen čte) |
 | season.js | roční období: které právě je, počasí, sezónní náklady, kalendář, řeči vrátného. Vzhled v `season.css`, čísla v `balance.js` |
 | season3d.js | roční období ve 3D: barva trávy a listí, sníh, kout u vrátnice |

@@ -18,6 +18,11 @@
 .sa-row button, .sa-link { min-height:40px; padding:0 4px; border:0; background:none; color:var(--accent); font:inherit; font-size:14px; text-decoration:underline; cursor:pointer; }
 .sa-buy { margin:2px 0 4px; } .sa-buy p { margin:0 0 8px; color:var(--text-main); font-size:14px; line-height:1.45; } .sa-buy .btn { width:100%; min-height:48px; margin:0; font-size:15px; }
 .sa-buy .btn:disabled { background:var(--surface-2) !important; color:var(--text-main) !important; box-shadow:none !important; opacity:1; cursor:default; }
+.sa-colors p { display:flex; justify-content:space-between; gap:10px; margin:0; color:var(--text-muted); font-size:14px; } .sa-colors p b { color:var(--text-main); } .sa-colors > div { display:grid; grid-template-columns:repeat(10, 1fr); margin:2px -4px 0; }
+.sa-colors button { position:relative; height:40px; padding:0; border:0; border-radius:12px; background:none; cursor:pointer; } .sa-colors button::before { content:''; position:absolute; left:50%; top:50%; width:22px; height:22px; margin:-11px; border-radius:50%; background:var(--c); box-shadow:inset 0 0 0 1px #ffffff52; }
+.sa-colors button:first-child::before { border-radius:7px; } /* tovární je hranatá, ať se neplete se stejnou barvou z nabídky */
+.sa-colors button:hover::before { box-shadow:inset 0 0 0 1px #ffffff52, 0 0 0 2px var(--surface-1), 0 0 0 3px var(--text-muted); } .sa-colors button[aria-pressed=true]::before { box-shadow:inset 0 0 0 1px #ffffff52, 0 0 0 2px var(--surface-1), 0 0 0 4px var(--accent); }
+.lak { display:inline-flex; align-items:center; gap:6px; color:var(--text-muted); font-size:13px; } .lak i { flex:none; width:12px; height:12px; border-radius:50%; background:var(--c); box-shadow:inset 0 0 0 1px #ffffff66; } .vz-pas .lak { display:inline-block; padding:0; margin-right:6px; vertical-align:-1px; overflow:visible; } .vz-pas .lak i { display:block; }
 .sa-strip { grid-column:1 / -1; position:relative; display:flex; gap:10px; overflow-x:auto; padding:3px 3px 8px; scrollbar-width:thin; }
 .sa-strip button { flex:0 0 218px; display:flex; align-items:center; gap:10px; min-height:62px; padding:6px 12px 6px 6px; border:1px solid var(--border-light); border-radius:14px; background:var(--surface-1); color:var(--gold); font:inherit; font-size:13px; text-align:left; cursor:pointer; } .sa-strip button:hover { background:var(--surface-hover); }
 .sa-strip button[aria-pressed=true] { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); background:var(--surface-2); }
@@ -25,10 +30,11 @@
 .sa button:focus-visible, .sa input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 #dealer-list { margin:0 0 14px; }
 
+@media (max-width:1100px) { .sa-colors > div { grid-template-columns:repeat(5, 1fr); margin:4px 0 0; } .sa-colors button { height:44px; } .sa-colors button::before { width:28px; height:28px; margin:-14px; } }
 @media (max-width:1100px) and (min-width:769px) { .sa { grid-template-columns:minmax(0,1fr) 300px; } }
 @media (max-width:768px) {
   .sa-title { margin:0 0 10px !important; line-height:1.3; } .sa { grid-template-columns:minmax(0,1fr); gap:10px; } .sa-groups { display:flex; justify-self:stretch; } .sa-groups button { flex:1; padding:0 6px; }
   .sa-stage { min-height:0; height:min(46vh, 340px); } .sa-zoom { display:none; } .sa-tools { left:8px; right:8px; bottom:8px; } .sa-tools .b3-seg { flex:1; } .sa-tools button { flex:1; padding:0 6px; white-space:nowrap; } .sa-mode { right:8px; top:8px; }
   .sa-step { width:40px; height:56px; margin-top:-34px; } .sa-step[data-step="-1"] { left:6px; } .sa-step[data-step="1"] { right:6px; }
-  .sa-panel { padding:16px; border-radius:16px; } .sa-strip button { flex-basis:200px; }
+  .sa-panel { padding:16px; border-radius:16px; } .sa-colors { order:-1; } /* hned pod scénou, ať je při vybírání vidět auto */ .sa-strip button { flex-basis:200px; }
 }

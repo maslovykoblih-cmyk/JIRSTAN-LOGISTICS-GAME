@@ -27,7 +27,7 @@
         <div class="vz-info">
           <span class="vz-stav ${trida}">${stav}</span>
           <div><h2>${esc(v.model)}</h2>
-            <div class="vz-pod">${ridic ? `<button type="button" class="vz-kdo" data-kdo="${ridic.id}"><img src="${esc(getDriverPortrait(ridic))}" alt="">${driverWord(ridic)} ${esc(ridic.name)}</button>` : '<span>Bez řidiče</span>'}<span>${esc(v.job ? (v.job.cargo || 'Náklad') + ' → ' + v.job.dest : v.loc || '')}</span></div></div>
+            <div class="vz-pod">${ridic ? `<button type="button" class="vz-kdo" data-kdo="${ridic.id}"><img src="${esc(getDriverPortrait(ridic))}" alt="">${driverWord(ridic)} ${esc(ridic.name)}</button>` : '<span>Bez řidiče</span>'}<span>${esc(v.job ? (v.job.cargo || 'Náklad') + ' → ' + v.job.dest : v.loc || '')}</span>${getCarColorTag(v)}</div></div>
           <div class="vz-cisla">${cisla.map(([n, x]) => `<div><span>${n}</span><b>${x} %</b><i style="--v:${x}%;--c:${barva(x)}"></i></div>`).join('')}</div>
           <div class="vz-akce">
             <button type="button" data-jdi="auction">Najít zakázku</button>
@@ -37,7 +37,7 @@
         <div class="vz-foto"><img src="${esc(obrazek(v))}" alt="${esc(v.model)}"></div>
       </div>`;
     }
-    html += `<div class="vz-pas">${vozy.map(x => `<button type="button" data-vuz="${x.id}" aria-pressed="${x === v}"><img src="${esc(obrazek(x))}" alt=""><span>${esc(x.model)}</span></button>`).join('')}<button type="button" class="vz-plus" data-jdi="dealer">+ Koupit vůz</button></div>`;
+    html += `<div class="vz-pas">${vozy.map(x => `<button type="button" data-vuz="${x.id}" aria-pressed="${x === v}"><img src="${esc(obrazek(x))}" alt=""><span>${getCarColorTag(x, false)}${esc(x.model)}</span></button>`).join('')}<button type="button" class="vz-plus" data-jdi="dealer">+ Koupit vůz</button></div>`;
     if (html === posledni) return; // beze změny se nepřekresluje, ať obraz nebliká
     const nove = document.createElement('div'), casti = (kde, co) => co.map(x => kde.querySelector(x)); nove.innerHTML = posledni = html;
     const pevne = ['.vz-foto', '.vz h2', '.vz-pas'], stare = casti(box, pevne), dalsi = casti(nove, pevne);

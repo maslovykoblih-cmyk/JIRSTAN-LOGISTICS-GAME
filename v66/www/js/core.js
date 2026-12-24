@@ -311,6 +311,16 @@ const CAR_DB = [
     {cat: 'semi', model: "Goliath TITAN 8x8", price: 8500000, load: 1.7, spd: 2.0, img: 'semi_titan.jpg'}
 ];
 
+// Barvy z autosalonu. Vůz si ukládá jen id (v.color), bez něj má tovární barvu svého modelu.
+const CAR_COLORS = [
+    { id: 'white', n: 'Bílá', c: '#f3f4f6' }, { id: 'silver', n: 'Stříbrná', c: '#a9b1bb' }, { id: 'black', n: 'Černá', c: '#1b1c22' },
+    { id: 'red', n: 'Červená', c: '#d4202a' }, { id: 'orange', n: 'Oranžová', c: '#f0701c' }, { id: 'yellow', n: 'Žlutá', c: '#f6b81a' },
+    { id: 'green', n: 'Zelená', c: '#2f9e4a' }, { id: 'blue', n: 'Modrá', c: '#1f66d0' }, { id: 'purple', n: 'Fialová', c: '#7446d8' }
+];
+function getCarColor(id) { return CAR_COLORS.find(x => x.id === id) || null; }
+// Kolečko s barvou a jejím jménem pro obrazovku Vozy. Tovární barva je vidět na fotce, proto se nevypisuje.
+function getCarColorTag(v, name = true) { const x = getCarColor(v.color); return x ? `<span class="lak"${name ? '' : ` title="${x.n}"`}><i style="--c:${x.c}"></i>${name ? x.n : ''}</span>` : ''; }
+
 const FLIP_CAR_DB = [
     {id:'hatch', n:'Hatchback', basePrice:150000, img:'car_hatch.jpg'},
     {id:'sedan', n:'Sedan', basePrice:400000, img:'car_sedan.jpg'},

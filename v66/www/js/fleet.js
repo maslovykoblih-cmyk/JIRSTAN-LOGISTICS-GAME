@@ -331,7 +331,7 @@ function renderFleet() {
         return `<div class="card" style="${v.isBroken ? 'border: 2px solid var(--red);' : ''}">
                     ${imgHtml}
                     <div class="card-body">
-                        <h3 style="margin:0; color:var(--blue)">${v.model}</h3>
+                        <h3 style="margin:0; color:var(--blue)">${v.model}</h3>${getCarColorTag(v)}
                         <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px; margin-top:5px">Typ podvozku: ${v.type.toUpperCase()}</div>
                         <div style="font-size:12px; margin-bottom:6px">${cleanlinessText} | Díly: <b>${partsText}</b></div>
                         ${v.job ? `<div style="font-size:12px; margin-bottom:6px">📦 ${v.job.cargo || 'Náklad'} → <b>${v.job.dest}</b> (${Math.floor(v.progress || 0)} %)${renderDeadline(v)}</div>` : ''}

@@ -37,7 +37,7 @@ function getNightLevel(hour = state.hour + state.minute / 60) {
 // home = čísla všech doma, fresh = vozy, které právě dostaly zakázku a teprve vyjíždějí.
 function getBaseYard() {
     const own = (state.vehicles || []).filter(v => !isBranchVehicle(v) && !(v.handlingUntil > getGameMinute())), home = own.filter(v => !v.job);
-    const card = v => ({ id: String(v.id), type: v.type, model: v.model, row: v.type === 'semi' ? 'long' : 'short', trailer: v.trailer ? String(v.trailer.n || '') : '', broken: !!v.isBroken });
+    const card = v => ({ id: String(v.id), type: v.type, model: v.model, color: v.color, row: v.type === 'semi' ? 'long' : 'short', trailer: v.trailer ? String(v.trailer.n || '') : '', broken: !!v.isBroken });
     const yard = [], n = { long: 0, short: 0 };
     home.forEach(v => { const c = card(v); if (n[c.row] < BASE_YARD_ROWS[c.row]) { n[c.row]++; yard.push(c); } });
     const fresh = own.filter(v => v.job && !v.isBroken && isJustStarted(v) && isStartingHome(v)).sort((a, b) => (String(b.id) === base3d.want) - (String(a.id) === base3d.want)).slice(0, 3).map(v => ({ ...card(v), job: getBaseJobKey(v) }));
@@ -357,7 +357,7 @@ const BASE_BUILD = {
     },
     // Předek vozu míří na +z. part: 'cab' je tahač, 'trailer' návěs, který se za ním natáčí. Dodávka a sólo jsou jen 'cab'.
     truck(k, v, part = 'cab') {
-        const P = BASE_PAL, look = BASE_GUEST_LOOK[v.paint], c = look ? look.cab : ['#f4f6fa', '#2456a8', '#d23a2e', '#ffb020', '#2f9e5f', '#2a3040', '#7c9cff', '#e8702a'][baseHash(v.model) % 8], dark = '#2a3040', win = '#2b3f63';
+        const P = BASE_PAL, look = BASE_GUEST_LOOK[v.paint], own = getCarColor(v.color), c = look ? look.cab : own ? own.c : ['#f4f6fa', '#2456a8', '#d23a2e', '#ffb020', '#2f9e5f', '#2a3040', '#7c9cff', '#e8702a'][baseHash(v.model) % 8], dark = '#2a3040', win = '#2b3f63';
         const wheels = (...zs) => zs.forEach(z => { for (const s of [-1, 1]) k.tube('solid', P.black, 0.52, 0.5, s * 1, 0.52, z, 'x', 14).tube('solid', '#c3cad9', 0.27, 0.54, s * 1, 0.52, z, 'x', 8); });
         const lamps = (z, y = 0.85) => k.box('lit', '#fff3c9', 0.5, 0.25, 0.08, -0.8, y, z).box('lit', '#fff3c9', 0.5, 0.25, 0.08, 0.8, y, z);
         const tails = (z, y = 0.75) => k.box('neon', '#e0303f', 0.45, 0.2, 0.06, -0.95, y, z).box('neon', '#e0303f', 0.45, 0.2, 0.06, 0.95, y, z);

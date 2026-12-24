@@ -32,12 +32,15 @@ const TRUCK_LOOKS = {
     'Tesla Semi':          { c: '#c4cbd4', roof: 3.8, shape: 'aero', plate: 'TESLA' },
     'Goliath TITAN':       { c: '#b8241c', roof: 3.5, shape: 'heavy', plate: 'TITAN' }
 };
-// Ojetiny z bazaru mají za názvem přívažek, proto stačí shoda začátku
-function getTruckLook(model) { const k = Object.keys(TRUCK_LOOKS).find(n => String(model).startsWith(n)); return k ? TRUCK_LOOKS[k] : null; }
+// Ojetiny z bazaru mají za názvem přívažek, proto stačí shoda začátku. color = v.color
+function getTruckLook(model, color) {
+    const k = Object.keys(TRUCK_LOOKS).find(n => String(model).startsWith(n)), own = getCarColor(color);
+    return !k ? null : own ? { ...TRUCK_LOOKS[k], c: own.c } : TRUCK_LOOKS[k];
+}
 
 // Nápis značky na masce: kde má být a jak velký. null = model ho nemá (hvězda, neznámý).
 function getTruckPlate(v) {
-    const s = getTruckLook(v.model);
+    const s = getTruckLook(v.model, v.color);
     if (!s || !s.plate || v.paint) return null;
     const light = parseInt(s.c.slice(1, 3), 16) + parseInt(s.c.slice(3, 5), 16) + parseInt(s.c.slice(5), 16) > 520;
     const at = v.type === 'van' ? { w: 0.9, h: 0.22, y: 0.98, z: 2.56 }
@@ -175,7 +178,7 @@ function baseProfile(k, kind, color, points, width) {
 
     const stock = BASE_BUILD.truck;
     BASE_BUILD.truck = function (k, v, part = 'cab') {
-        const s = !v.paint && part === 'cab' && getTruckLook(v.model);
+        const s = !v.paint && part === 'cab' && getTruckLook(v.model, v.color);
         if (!s) return stock.call(this, k, v, part);
         return v.type === 'van' ? van(k, s) : v.type === 'solo' ? solo(k, s) : tractor(k, s);
     };

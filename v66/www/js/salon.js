@@ -12,10 +12,12 @@ const SALON_TYPES = {
     semi: { one: 'Tahač', no: 'Tahač zatím nemáš', text: 'Vozí zakázky pro kamiony. Potřebuje k tomu návěs, ten se kupuje zvlášť.' }
 };
 // key = 'new:číslo v ceníku' nebo 'used:id z bazaru', bought = klíč auta, které si hráč právě koupil
-const salon = { box: null, view: null, loading: false, mode: '', why: '', key: 'new:0', group: 'van', bought: '', trailer: false, html: {} };
+const salon = { box: null, view: null, loading: false, mode: '', why: '', key: 'new:0', group: 'van', bought: '', trailer: false, color: '', html: {} }; // color = id z CAR_COLORS, prázdné je tovární barva
 
 const getSalonList = group => group === 'used' ? (state.usedCars || []).map(c => ({ key: 'used:' + c.id, used: c, model: String(c.model).replace(' (Ojetina)', ''), type: c.cat, img: c.img, spd: c.spd, price: c.price }))
     : CAR_DB.map((c, i) => ({ key: 'new:' + i, i, model: c.model, type: c.cat, img: c.img, spd: c.spd, price: c.price })).filter(c => c.type === group);
+// Ojeté auto se bere v barvě, ve které přijelo
+const getSalonColor = c => c.used ? undefined : salon.color || undefined;
 function getSalonCar() { return getSalonList(salon.key.startsWith('used') ? 'used' : (CAR_DB[salon.key.slice(4)] || CAR_DB[0]).cat).find(c => c.key === salon.key) || null; }
 
 function getSalonMode() {
@@ -56,12 +58,21 @@ function getSalonDeal(c) {
     return { price, garage: `${used} z ${room}`, act: 'buy', label: `Koupit za ${kc(price)}`, off: state.money < price, note: state.money < price ? `Zbývá našetřit ${kc(price - state.money)}.` : '' };
 }
 
+// Výběr barvy. Hned po koupi zmizí, jinak by to vypadalo, že se přebarvuje už koupené auto.
+function getSalonColors(c, bought) {
+    if (c.used) return '<p class="sa-text">Ojeté auto má tovární barvu.</p>';
+    if (bought) return '';
+    const own = getCarColor(salon.color), look = getTruckLook(c.model), dot = (id, n, hex) => `<button type="button" data-color="${id}" style="--c:${hex}" title="${n}" aria-label="${n}" aria-pressed="${salon.color === id}"></button>`;
+    return `<div class="sa-colors"><p><span>Barva: <b>${own ? own.n : 'Tovární'}</b></span><span>v ceně auta</span></p><div role="group" aria-label="Barva auta">${dot('', 'Tovární', look ? look.c : '#8d929a')}${CAR_COLORS.map(x => dot(x.id, x.n, x.c)).join('')}</div>${own && isSalonPhoto() ? '<p class="sa-text">Na fotce zůstává tovární barva, auto přijede ve vybrané.</p>' : ''}</div>`;
+}
+
 function getSalonPanel(c) {
     if (!c) return '<h3>Bazar je teď prázdný</h3><p class="sa-text">Další ojetá auta přijedou nejpozději za tři dny. Zatím si můžeš prohlédnout nová.</p>';
     const t = SALON_TYPES[c.type], load = getMachineLoad(c), spd = numOr(c.spd, 1), mine = getSalonRival(c), d = getSalonDeal(c), free = (state.trailers || []).filter(x => !state.vehicles.some(v => v.trailer && String(v.trailer.id) === String(x.id))).length;
     const row = (n, v) => `<div><dt>${n}</dt><dd>${v}</dd></div>`, est = c.used && Math.round(c.used.estimatedCond !== undefined ? c.used.estimatedCond : c.used.cond);
     const same = mine && mine.model === c.model, bought = salon.bought === c.key;
     return `<small>${t.one}${c.used ? ', ojetá z bazaru' : ''}</small><h3>${txt(c.model)}</h3><p class="sa-text">${t.text}</p>
+        ${getSalonColors(c, bought)}
         <div class="sa-buy">${bought ? '<p role="status"><b>Auto je tvoje a stojí v garáži.</b> Teď mu vyber řidiče.</p><button type="button" class="btn btn-green" data-sa="fleet">Vybrat řidiče</button><button type="button" class="sa-link" data-sa="more">Koupit další</button>'
         : `${d.note ? `<p>${d.note}</p>` : ''}<button type="button" class="btn btn-green" data-sa="${d.act}" ${d.off ? 'disabled' : ''}>${d.label}</button>`}</div>
         <dl>${row('Peníze za zakázku', load > 1 ? '+' + Math.round((load - 1) * 100) + '\u00A0%' : 'základní')}${row('Rychlost', '×\u00A0' + spd.toLocaleString('cs-CZ', { maximumFractionDigits: 2 }))}${row('Zboží ze skladu', getLoadPieces(c) + '\u00A0kusů')}${row('Spotřeba', FUEL_USE[c.type] + '\u00A0l/100\u00A0km')}${c.used ? row('Odhad stavu', `${est}\u00A0% (±\u00A0${c.used.deviation})`) : ''}${row('Garáž', d.garage)}</dl>
@@ -71,9 +82,9 @@ function getSalonPanel(c) {
 
 function buySalonCar() {
     const c = getSalonCar(), n = state.vehicles.length; if (!c) return;
-    if (c.used) buyUsedCar(c.used.id); else buyCar(c.i);
+    if (c.used) buyUsedCar(c.used.id); else buyCar(c.i, salon.color);
     if (state.vehicles.length === n) return renderSalon();
-    if (c.used) { salon.key = 'new:' + CAR_DB.findIndex(x => x.model === c.model); salon.group = c.type; } // z bazaru zmizelo, dál se ukazuje jako stejný model z ceníku
+    if (c.used) { salon.color = ''; salon.key = 'new:' + CAR_DB.findIndex(x => x.model === c.model); salon.group = c.type; } // z bazaru zmizelo, dál se ukazuje jako stejný model z ceníku
     salon.bought = salon.key; renderSalon();
     if (salon.view) salon.view.greet();
 }
@@ -97,6 +108,7 @@ function buildSalon() {
         if (d.step) return stepSalon(Number(d.step));
         if (d.group) return chooseSalonGroup(d.group);
         if (d.key) return chooseSalonCar(d.key);
+        if (d.color !== undefined) { salon.color = d.color; return renderSalon(); }
         if (d.sa === 'buy') return buySalonCar();
         if (d.sa === 'slot') { buyGarageSlot(); return renderSalon(); }
         if (d.sa === 'more') { salon.bought = ''; return renderSalon(); }

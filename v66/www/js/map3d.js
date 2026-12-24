@@ -71,7 +71,7 @@ function getMapFleet() {
     const now = getGameMinute(), out = [], add = (list, kind) => (list || []).forEach(v => {
         if (!v || (kind === 'truck' && !v.job && v.handlingUntil > now)) return;
         const from = getTripStart(v, kind), to = v.job && CITIES[v.job.dest] ? v.job.dest : null;
-        out.push({ key: kind + ':' + v.id, kind, id: String(v.id), type: v.type, model: v.model, trailer: kind === 'truck' && v.trailer ? String(v.trailer.n || ' ') : '', from, to, p: Math.max(0, Math.min(100, numOr(v.progress, 0))) / 100, broken: !!v.isBroken, vip: !!(v.job && v.job.isVIP), v });
+        out.push({ key: kind + ':' + v.id, kind, id: String(v.id), type: v.type, model: v.model, color: v.color, trailer: kind === 'truck' && v.trailer ? String(v.trailer.n || ' ') : '', from, to, p: Math.max(0, Math.min(100, numOr(v.progress, 0))) / 100, broken: !!v.isBroken, vip: !!(v.job && v.job.isVIP), v });
     });
     add(state.vehicles, 'truck'); add(state.ships, 'ship'); add(state.planes, 'plane');
     return out;
@@ -172,7 +172,7 @@ function createMap3d(T, host) {
     function move(now) {
         const t = table(), { r, cars } = t, zoom = look[name].zoom, big = Math.max(1, Math.min(1.5, 2.7 / zoom)), night = dark > 0.35;
         fleet.forEach((c, key) => {
-            let o = cars.get(key); const land = c.kind === 'truck', form = [c.type, c.model, c.trailer].join('|');
+            let o = cars.get(key); const land = c.kind === 'truck', form = [c.type, c.model, c.trailer, c.color].join('|');
             const off = (land && r.sea) || (!c.path && c.slot >= MAP_PARKED), q = off ? null : where(c, now);
             c.on = !!q && r.has(q.p, 0.5); if (!c.on) { if (o) o.g.visible = false; return; }
             if (o && o.form !== form) { t.dropCar(o); o = null; }

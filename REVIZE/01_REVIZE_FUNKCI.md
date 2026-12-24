@@ -631,7 +631,7 @@ Opravené chyby, na které se při tom přišlo:
 
 Soubory: `js/salon.js` (výběr, údaje, nákup), `js/salon3d.js` (scéna), `salon.css`. Uložené hry se nemění, salon si do nich nic nepíše. Knihovna 3D se stahuje až po otevření záložky a scéna se kreslí jen když je vidět.
 
-Testy: `node tools/testy/salon.cjs` (54).
+Testy: `node tools/testy/salon.cjs` (barvy aut přidala kapitola 29).
 
 ## 27. Roční období ve `v66`
 
@@ -683,3 +683,23 @@ Nový zvuk se přidává do `SOUND_KIT` v `js/sound.js`, musí nabíhat pozvolna
 Soubory: `js/sound.js`, `sound.css`, nastavení v `js/core.js` (`SETTINGS`), zvonek, houkačky a hlasy v `js/gate.js`.
 
 Testy: `node tools/testy/zvuky.cjs` (34).
+
+## 29. Barvy aut ve `v66`
+
+V autosalonu se nové auto dá před koupí obarvit. Na výběr je tovární barva a devět dalších, všechny v ceně auta. Auto na točně se přebarví hned a barva mu zůstane napořád.
+
+| Co | Jak to funguje |
+|---|---|
+| Výběr | Kolečka vedle auta, na telefonu hned pod scénou, aby bylo při vybírání vidět auto. První je hranaté a znamená tovární barvu. Vybraná barva platí i pro další auta, dokud si hráč nevybere jinou. |
+| Kde je barva vidět | Na točně, na dvoře, na Vrátnici, na 3D mapě, v garáži, dílně a myčce. Ve Vozech je u auta kolečko a jméno barvy. |
+| Fotky | Zůstávají v tovární barvě. Když je v autosalonu zapnutá fotka, je to u výběru napsané. |
+| Ojetá auta | Mají tovární barvu a přebarvit nejdou. |
+| Uložené hry | Auto si pamatuje jen jméno barvy (`v.color`, třeba `red`). Auta bez něj, tedy všechna starší, mají dál tovární barvu a uloží se úplně stejně jako dřív. Neznámé jméno barvy se bere jako tovární. |
+
+Nová barva se přidá jedním řádkem do `CAR_COLORS` v `js/core.js`. Každý nový 3D model auta si musí barvu vzít přes `getTruckLook(v.model, v.color)`, samotné `getTruckLook(v.model)` vrací vždycky tovární.
+
+Opravená chyba, na kterou se při tom přišlo: ve Vozech se u auta bez řidiče slepovaly údaje pod jménem („Bez řidičeZájezd“).
+
+Soubory: `js/core.js` (barvy), `js/salon.js` a `salon.css` (výběr), `js/models3d.js` (nanesení na auto).
+
+Testy: `node tools/testy/salon.cjs` (69, z toho 15 na barvy).

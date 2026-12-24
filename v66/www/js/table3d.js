@@ -206,8 +206,8 @@ const buildMapTable = (() => {
 
         // --- Vozy ---
         const forms = {}, UNIT = { van: 0.3, solo: 0.25, semi: 0.18, ship: 0.19, plane: 0.24 };
-        function form(v) { // v = { kind, type, model, trailer, id }
-            const key = v.kind === 'truck' ? [v.type, v.model, v.trailer].join('|') : v.kind + baseHash(v.id) % 3;
+        function form(v) { // v = { kind, type, model, color, trailer, id }
+            const key = v.kind === 'truck' ? [v.type, v.model, v.trailer, v.color].join('|') : v.kind + baseHash(v.id) % 3;
             if (!forms[key]) { const k = new BaseKit(T); if (v.kind === 'ship') BASE_BUILD.ship(k, baseHash(v.id) % 3); else if (v.kind === 'plane') BASE_BUILD.plane(k, baseHash(v.id) % 3); else { BASE_BUILD.truck(k, v, 'cab'); if (v.trailer) BASE_BUILD.truck(k, v, 'trailer'); } forms[key] = merge(T, k.parts); }
             return forms[key];
         }

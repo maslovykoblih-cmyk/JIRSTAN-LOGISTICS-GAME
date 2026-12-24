@@ -87,9 +87,11 @@ function createSalon3d(T, host) {
     }
 
     // --- Auto ---
-    const geos = {};
-    const geoOf = (v, part) => geos[[v.type, v.model, part].join('|')] = geos[[v.type, v.model, part].join('|')] || make(k => BASE_BUILD.truck(k, v, part));
-    const asCar = c => ({ type: c.type, model: c.model, trailer: c.type === 'semi' && salon.trailer ? 'PLACHTA' : '' });
+    const geos = new Map(); let turnNo = 0; // u tvaru je číslo výměny, při které byl naposledy vidět
+    function geoOf(v, part) { const k = [v.type, v.model, v.color, part].join('|'), g = geos.get(k) || { g: make(k => BASE_BUILD.truck(k, v, part)) }; g.at = turnNo; geos.set(k, g); return g.g; }
+    // Aut krát barev je přes dvě stě, proto se dávno nepoužité tvary uvolňují
+    function tidy() { if (geos.size > 36) geos.forEach((x, k) => { if (x.at < turnNo) { Object.values(x.g).forEach(g => g.dispose()); geos.delete(k); } }); }
+    const asCar = c => ({ type: c.type, model: c.model, color: getSalonColor(c), trailer: c.type === 'semi' && salon.trailer ? 'PLACHTA' : '' });
     function sideSigns(g, text, w, h, x, y, z) { for (const s of [-1, 1]) { const m = sign(text, w, h, BASE_PAL.navy, '#ffc21a'); m.position.set(s * x, y, z); m.rotation.y = s * Math.PI / 2; g.add(m); } }
     function build(v, mats, own) {
         const g = meshes(geoOf(v, 'cab'), mats), p = getTruckPlate(v);
@@ -116,11 +118,11 @@ function createSalon3d(T, host) {
         return [0.42, Math.min(2.15, s.roof - 1) + 0.45, rig.front - 0.6];
     }
     function show(c) {
-        const own = c && salon.bought === c.key, next = c ? [c.key, c.model, salon.trailer && c.type === 'semi', own].join('|') : '';
-        if (next === sig) return; const fresh = !c || !sig.startsWith(c.key + '|'); sig = next;
+        const own = c && salon.bought === c.key, next = c ? [c.key, c.model, getSalonColor(c), salon.trailer && c.type === 'semi', own].join('|') : '';
+        if (next === sig) return; turnNo++; const fresh = !c || !sig.startsWith(c.key + '|'); sig = next;
         if (car) { drop(car.g); drop(car.shade); } car = null; sides.forEach(g => { while (g.children.length) drop(g.children[0]); });
         if (inCab && fresh) sit(false);
-        canvas.setAttribute('aria-label', c ? `${c.model} na točně. Šipkami vlevo a vpravo autem otáčíš, nahoru a dolů měníš výšku pohledu, plus a minus přibližuješ.` : 'Prázdná točna');
+        canvas.setAttribute('aria-label', c ? `${c.model}${getCarColor(getSalonColor(c)) ? `, ${getCarColor(getSalonColor(c)).n.toLowerCase()} barva,` : ''} na točně. Šipkami vlevo a vpravo autem otáčíš, nahoru a dolů měníš výšku pohledu, plus a minus přibližuješ.` : 'Prázdná točna');
         dirty = true; gl.shadowMap.needsUpdate = true; if (!c) return;
         const v = asCar(c), rig = getBaseRig(v), wear = c.used ? (100 - numOr(c.used.estimatedCond, 60)) / 100 : 0;
         paint.solid.color.set('#ffffff').lerp(new T.Color('#a08f78'), wear * 0.75); paint.solid.roughness = 0.42 + wear * 0.45; mirror.solid.color.copy(paint.solid.color); mirror.solid.roughness = paint.solid.roughness;
@@ -134,8 +136,8 @@ function createSalon3d(T, host) {
         const r = car.R + 1.6; seller.position.set(r * 0.84, 0, -r * 0.54); seller.rotation.y = -0.4;
         // Vedle stojí předchozí a další auto ze stejného výběru
         const list = getSalonList(salon.group), i = list.findIndex(x => x.key === c.key);
-        if (!phone && !v.trailer && list.length > 2) sides.forEach((s, n) => { const x = list[(i + (n ? 1 : -1) + list.length) % list.length], w = { type: x.type, model: x.model, trailer: '' }, q = getBaseRig(w), m = build(w, others); m.position.z = -(q.front + q.rear) / 2; s.add(m); s.position.set(n ? 10 : -10, 0, -10.5); s.rotation.y = n ? -0.75 : 0.75; });
-        fit(); if (fresh) { roll = calm || !look.dist ? 0 : 1; goal.zoom = 1; } if (!look.dist) look.dist = car.dist;
+        if (!phone && !v.trailer && list.length > 2) sides.forEach((s, n) => { const x = list[(i + (n ? 1 : -1) + list.length) % list.length], w = { ...asCar(x), trailer: '' }, q = getBaseRig(w), m = build(w, others); m.position.z = -(q.front + q.rear) / 2; s.add(m); s.position.set(n ? 10 : -10, 0, -10.5); s.rotation.y = n ? -0.75 : 0.75; });
+        tidy(); fit(); if (fresh) { roll = calm || !look.dist ? 0 : 1; goal.zoom = 1; } if (!look.dist) look.dist = car.dist;
         if (inCab) sit(true); // stejné auto s návěsem nebo bez něj: hráč zůstává sedět
     }
     // Vzdálenost, ze které se auto vejde do obrazu v každém natočení
@@ -177,7 +179,7 @@ function createSalon3d(T, host) {
     }
     function talk() {
         const v = car && car.v, lines = ['Dobrý den! Kupovat nemusíte, klidně se jen dívejte.', 'Zkuste si sednout do kabiny, dveře jsou otevřené.'];
-        if (v) lines.push(`Ze skladu uveze ${getLoadPieces(v)} kusů zboží.`, v.type === 'semi' ? 'K tahači budete potřebovat i návěs. Zaškrtněte vedle, jak spolu vypadají.' : v.type === 'solo' ? 'Skříň je součástí auta, návěs k němu nekupujete.' : 'S dodávkou se dobře začíná. Stačí jí řidič.', 'Zkuste rozsvítit světla, hned vypadá jinak.');
+        if (v) lines.push(`Ze skladu uveze ${getLoadPieces(v)} kusů zboží.`, v.type === 'semi' ? 'K tahači budete potřebovat i návěs. Zaškrtněte vedle, jak spolu vypadají.' : v.type === 'solo' ? 'Skříň je součástí auta, návěs k němu nekupujete.' : 'S dodávkou se dobře začíná. Stačí jí řidič.', 'Zkuste rozsvítit světla, hned vypadá jinak.'); if (v && salon.key.startsWith('new')) lines.push('Barvu si vyberte, jakou chcete. Všechny jsou v ceně.');
         say('Prodavač: ' + lines[lineNo++ % lines.length]);
     }
     function tap(e) { const h = hitAt(e); if (h === 'seller') talk(); else if (h === 'prev' || h === 'next') stepSalon(h === 'next' ? 1 : -1); }

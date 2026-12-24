@@ -120,11 +120,11 @@ function renderDealer() {
     renderSalon();
 }
 
-function buyCar(idx) {
+function buyCar(idx, color) { // color = id z CAR_COLORS, bez něj tovární barva
     let c = CAR_DB[idx];
     if(getHomeFleetCount() >= (state.garageCapacity || 5)) return notify("GARÁŽ", "Tvá garáž je plná! Přikup nová stání.", "warning");
     const price = getBuyPrice(c.price);
-    if(state.money >= price) { addMoney(-price, 'asset'); state.vehicles.push({id: Date.now(), type: c.cat, model: c.model, driverId: null, loc: 'Zájezd', job: null, queue: [], progress: 0, cond: 100, wear: 0, cleanliness: 100, fuel: 100, spd: c.spd, upgrades: [], trailer: null, buyPrice: price}); notify("NÁKUP", "Auto úspěšně zakoupeno!", "success"); checkAchievements(); renderDealer(); renderFleet(); saveGame(); }
+    if(state.money >= price) { addMoney(-price, 'asset'); state.vehicles.push({id: Date.now(), type: c.cat, model: c.model, driverId: null, loc: 'Zájezd', job: null, queue: [], progress: 0, cond: 100, wear: 0, cleanliness: 100, fuel: 100, spd: c.spd, upgrades: [], trailer: null, buyPrice: price, ...(getCarColor(color) ? { color } : {})}); notify("NÁKUP", "Auto úspěšně zakoupeno!", "success"); checkAchievements(); renderDealer(); renderFleet(); saveGame(); }
     else notify("FINANCE", "Nemáš peníze!", "warning");
 }
 
