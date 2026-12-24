@@ -917,3 +917,16 @@ Podle schválené makety `podklady/sklad.html`, hala je z `podklady/modely/sklad
 - **Klepnutí na sklad, dílnu nebo myčku na základně** vede rovnou do haly. Slabší zařízení otevře malou místnost jako dřív.
 - **První kroky** nemají ve skladu lištu, krok „Pošli zboží ze skladu“ připomene karta s tipem.
 - **Společné věci hal** (otevření, štítky, přepínač 3D a seznamu, úklid paměti) jsou v `js/hala.js`. Nikdy neběží dvě haly najednou.
+
+## 40. Směna na ještěrce ve `v66`
+
+Minihra podle schválené ukázky `podklady/jesterka.html`. Jízdu, narážení a nabírání palet dělá `play()` v `js/sklad3d.js`, obrazovku kolem a odměnu `js/jesterka.js`, vzhled `jesterka.css`.
+
+- **Kde je:** Sklad → Rozšíření → Směna na ještěrce, na počítači i klepnutím na ještěrku v hale.
+- **Co se dělá:** vyložit dodávku u rampy 2 do regálů a naložit naše auto u rampy 1. Krátká směna má 4 palety, dlouhá 8.
+- **Ovládání:** palec kdekoli na ploše a zelené tlačítko, na počítači šipky nebo WASD a mezerník, případně tažení myší. Escape směnu ukončí.
+- **Bez spěchu:** žádný odpočet a prohrát nejde. Hvězdy jsou za opatrnost: nejvýš jedno ťuknutí tři, nejvýš čtyři dvě, jinak jedna.
+- **Odměna** je společná s Expresním tříděním a platí jednou denně. Kdo ji už má, může jezdit dál pro radost. Třídění zůstalo beze změny.
+- **Zásoby skladu se nemění**, regály se na jízdu jen dorovnají, aby bylo co nakládat. Čas ve hře během směny stojí.
+- **Zvuky** jsou krátké a tiché. Vypnout jdou přímo při jízdě i v nabídce Zvuky (Ještěrka).
+- **Kdo má sklad jako seznam nebo klidný režim**, dostane halu jen na jízdu. V klidném režimu se obraz při ťuknutí neotřese. Když zařízení 3D neumí, hra to řekne a zůstane ve skladu.

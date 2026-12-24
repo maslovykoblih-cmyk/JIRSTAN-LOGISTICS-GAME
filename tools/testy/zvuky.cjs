@@ -12,7 +12,7 @@ const mereni = `const vykresli = async (len, f) => { const ctx = new OfflineAudi
 
 let s = '1 Vypínače';
 vm(s, 'nic se nemění na hlasitosti a starém nastavení, nové zvuky jsou zapnuté', `const vse = SOUND_GROUPS.every(g => getSettings()[g.id] === true) && getSettings().base; localStorage.setItem(SETTINGS_KEY, JSON.stringify({ volume: 35, clicks: false, fine3d: true })); getSettings.now = null; const n = getSettings(); return vse && n.volume === 35 && n.clicks === false && n.news && n.base && n.sky || [vse, n];`);
-vm(s, 'každý vypínač umlčí jen svoje zvuky', `hrac(); plocha(); await cekej(50); const zle = [], deje = { gate: () => baseSound('bell'), voices: () => gateSpeak('guard', 'Ahoj'), cars: () => baseSound('horn'), news: () => playNews('phone') };
+vm(s, 'každý vypínač umlčí jen svoje zvuky', `hrac(); plocha(); await cekej(50); const zle = [], deje = { gate: () => baseSound('bell'), voices: () => gateSpeak('guard', 'Ahoj'), cars: () => baseSound('horn'), news: () => playNews('phone'), ride: () => playRide('forkPick') };
   const prostredi = id => { state.weather = id === 'sky' ? 'rain' : 'sun'; state.hour = 12; const w = getAirWant(); return !!w && (id === 'sky' ? w.rain > 0 && w.wind > 0 : w.sea > 0 && w.song === 'spring'); };
   const slysi = id => deje[id] ? zkus(deje[id]) : prostredi(id), skupiny = SOUND_GROUPS.map(g => g.id).filter(id => id !== 'clicks');
   for (const vyp of ['', ...skupiny]) { if (vyp) nej({ [vyp]: false }); for (const id of skupiny) if (slysi(id) !== (id !== vyp)) zle.push([vyp || 'vše zapnuto', id]); if (vyp) nej({ [vyp]: true }); } return !zle.length || zle;`);

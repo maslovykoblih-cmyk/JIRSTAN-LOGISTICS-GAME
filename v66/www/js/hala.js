@@ -10,7 +10,7 @@ const HALL_ICONS = {
     pohodli: '<path d="M7 4v9h8a2 2 0 0 1 2 2v2H7a3 3 0 0 1-3-3V6a2 2 0 0 1 3-2zM8 17v3M15 17v3"/>', vydrz: '<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2.200 2.200L15.500 10"/>', vosk: '<path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM18.500 16l.8 2.200 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"/>',
     obili: '<path d="M12 21V8M12 8c-2-1.500-2-4 0-5.500 2 1.500 2 4 0 5.500M12 13c-3 0-4.500-1.500-4.500-4C10.500 9 12 10.500 12 13c0-2.500 1.500-4 4.500-4 0 2.500-1.500 4-4.500 4M12 18c-3 0-4.500-1.500-4.500-4 3 0 4.500 1.500 4.500 4 0-2.500 1.500-4 4.500-4 0 2.500-1.500 4-4.500 4"/>', ocel: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="5.500"/><circle cx="12" cy="12" r="2.500"/>',
     cip: '<rect x="3.500" y="5" width="17" height="11.500" rx="2"/><path d="M9 20h6M12 16.500V20"/>', jablko: '<path d="M12 8c-2-1.800-7-1.500-7 4 0 4 2.500 8 5 8 1 0 1.300-.5 2-.5s1 .5 2 .5c2.500 0 5-4 5-8 0-5.500-5-5.800-7-4zM12 8c0-2 .8-3.500 2.500-4.500"/>', snih: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500"/>',
-    krabice: HOME_ICONS.bedna, misto: '<path d="M12 21c-4-5-6.500-8-6.500-11.500a6.500 6.500 0 0 1 13 0C18.500 13 16 16 12 21z"/><circle cx="12" cy="9.500" r="2.300"/>', lod: '<path d="M4 14h16l-2 5H6zM7 14V8h10v6M12 8V4"/>', kamen: '<path d="M4 18l3-8 5-4 5 3 3 9z"/><path d="M7 10l5 3 5-4M12 13v5"/>'
+    jesterka: '<path d="M4 16V9h5l3 5v2M12 16V5M12 16h8M9 9V5H5v4"/><circle cx="6" cy="18" r="1.800"/><circle cx="11" cy="18" r="1.800"/>', krabice: HOME_ICONS.bedna, misto: '<path d="M12 21c-4-5-6.500-8-6.500-11.500a6.500 6.500 0 0 1 13 0C18.500 13 16 16 12 21z"/><circle cx="12" cy="9.500" r="2.300"/>', lod: '<path d="M4 14h16l-2 5H6zM7 14V8h10v6M12 8V4"/>', kamen: '<path d="M4 18l3-8 5-4 5 3 3 9z"/><path d="M7 10l5 3 5-4M12 13v5"/>'
 };
 const hallIcon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${HALL_ICONS[n]}</svg>`;
 
@@ -53,7 +53,8 @@ function getHallMode(h) {
     return h.mode = h.mode === '3d' || h.mode === 'list' ? h.mode : 'auto';
 }
 // Bez vlastní volby platí totéž co pro základnu za hrou: slabší zařízení ukáže obrázek a všechno udělá z panelu
-function isHallFlat(h) { const m = getHallMode(h); return m === 'list' || (m === 'auto' && (!!h.why || getWorldMode() !== 'live')); }
+const isHallBusy = h => !!h.busy && h.busy(); // celou halu si zrovna půjčila minihra
+function isHallFlat(h) { if (isHallBusy(h)) return false; const m = getHallMode(h); return m === 'list' || (m === 'auto' && (!!h.why || getWorldMode() !== 'live')); }
 function setHallMode(h, mode) { h.mode = mode; h.why = ''; try { localStorage.setItem(h.key, mode); } catch (e) { /* volba platí jen teď */ } h.render(); }
 // Volá se při každém přepnutí záložky (svet.js): ukáže halu otevřené stránky a ostatní zastaví
 function refreshHalls() {
@@ -74,12 +75,12 @@ function startHall(h) {
     if (h.hall) { if (!h.host.isConnected) { box.prepend(h.host); h.frames = []; h.hall.look(h.place); } return; }
     if (h.loading) return; Object.values(halls).forEach(x => { if (x !== h && x.hall) dropHall(x); }); // dvě haly najednou by telefonu zabraly moc paměti
     h.loading = true; box.classList.add('wait'); const ready = () => { h.loading = false; if (getActiveTab() === h.page) box.classList.remove('wait'); };
-    const fail = why => { ready(); h.why = why; h.mode = 'auto'; h.hall = null; if (h.host) h.host.remove(); h.render(); };
+    const fail = why => { ready(); if (isHallBusy(h)) { h.hall = null; if (h.host) h.host.remove(); return h.failed(); } h.why = why; h.mode = 'auto'; h.hall = null; if (h.host) h.host.remove(); h.render(); };
     const run = () => setTimeout(() => {
         if (getActiveTab() !== h.page || isHallFlat(h)) return ready();
         try {
             h.host = document.createElement('div'); h.host.className = 'hl-scene'; box.prepend(h.host); h.phone = phone; h.frames = [];
-            h.hall = h.build(window.THREE, h.host, { calm: isBaseCalm(), phone, onFrame: () => moveHallTags(h), onPick: n => { if (h.place !== 'all') return; const t = h.tags.find(q => q.n === n); if (t && t.act) t.act(); } });
+            h.hall = h.build(window.THREE, h.host, { calm: isBaseCalm(), phone, onFrame: () => moveHallTags(h), onPick: n => { if (h.place !== 'all' || isHallBusy(h)) return; const t = h.tags.find(q => q.n === n); if (t && t.act) t.act(); else if (h.pickMore) h.pickMore(n); } });
             h.fill(true); aimHall(h, true); putHallTags(h); ready();
         } catch (e) { console.warn('3D hala:', e); fail('Tohle zařízení 3D neumí, ukazuju seznam.'); }
     }, 30);
@@ -99,7 +100,7 @@ function watchHallSpeed(h) {
 }
 // Vzadu zůstane volné místo vedle panelu, na telefonu nad ním
 function aimHall(h, snap) {
-    if (!isHallOn(h)) return; const panel = getHallPanel(h).getBoundingClientRect(), top = document.querySelector('.subbar').getBoundingClientRect().bottom;
+    if (!isHallOn(h) || isHallBusy(h)) return; const panel = getHallPanel(h).getBoundingClientRect(), top = document.querySelector('.subbar').getBoundingClientRect().bottom;
     h.hall.inset(h.phone ? { bottom: Math.max(0, innerHeight - panel.top), top } : { left: panel.right, top: top - 30 }); h.hall.look(h.place, snap);
 }
 // Překreslí všechno kolem scény. Volá se na konci render() každé stránky.
@@ -109,7 +110,7 @@ function drawHall(h) { refreshHalls(); if (isHallOn(h)) { h.fill(); aimHall(h); 
 // { n: věc ve scéně, at: bod u ní, icon, html, act: co udělá klepnutí, cls, c: barva kolečka, car: jede s autem, on: zapnuté, far: o kolik smí být věc za okrajem }
 const hallTag = (n, at, icon, html, act, more) => ({ n, at, icon, html, act, cls: '', ...more });
 function putHallTags(h) {
-    if (!isHallOn(h)) return; const box = document.querySelector('#hala .hl-tags'), list = h.labels();
+    if (!isHallOn(h) || isHallBusy(h)) return; const box = document.querySelector('#hala .hl-tags'), list = h.labels();
     while (box.children.length > list.length) box.lastChild.remove();
     list.forEach((t, i) => {
         let e = box.children[i]; const tag = t.act ? 'BUTTON' : 'DIV'; if (!e || e.tagName !== tag) { const q = document.createElement(tag); if (t.act) q.type = 'button'; e ? e.replaceWith(q) : box.append(q); e = q; }
@@ -119,7 +120,7 @@ function putHallTags(h) {
     h.tags = list; layHallTags(h);
 }
 // Volá se po každém snímku: štítky jdou za scénou, a když auto dojede na místo, vymění se
-function moveHallTags(h) { watchHallSpeed(h); const s = h.sign(); if (s !== h.stand) { h.stand = s; return putHallTags(h); } layHallTags(h); }
+function moveHallTags(h) { if (isHallBusy(h)) return h.paint(); watchHallSpeed(h); const s = h.sign(); if (s !== h.stand) { h.stand = s; return putHallTags(h); } layHallTags(h); }
 function layHallTags(h) {
     if (!h.hall || !h.tags.length) return; const panel = getHallPanel(h).getBoundingClientRect(), sky = document.querySelector('.subbar').getBoundingClientRect().bottom + 8, small = h.phone, left = small ? 6 : panel.right + 10, floor = small ? panel.top - 6 : innerHeight - 10, keys = document.querySelector(`#${h.box} .sv-mode`).getBoundingClientRect(), hot = [];
     h.tags.map(t => ({ t, p: h.hall.at(t.n, t.at, t.car) })).sort((a, b) => a.p[1] - b.p[1]).forEach(({ t, p }) => {

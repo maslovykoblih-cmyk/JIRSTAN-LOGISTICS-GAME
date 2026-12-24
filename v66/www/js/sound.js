@@ -12,6 +12,7 @@ const SOUND_GROUPS = [
     { id: 'sky', base: true, n: 'Počasí', d: 'déšť a vítr, bez hromů' },
     { id: 'nature', base: true, n: 'Příroda', d: 'ptáci ve dne, cvrčci v noci, vlnky' },
     { id: 'news', n: 'Peníze a zprávy', d: 'cinknutí za zakázku, telefon, úspěch' },
+    { id: 'ride', n: 'Ještěrka', d: 'tichý motor a palety při směně ve skladu' },
     { id: 'clicks', n: 'Kliknutí', d: 'tiché cvaknutí tlačítek' }
 ];
 const SOUND_KINDS = { gate: 'gate', bell: 'gate', bark: 'gate' }; // ostatní zvuky základny patří k autům
@@ -68,6 +69,8 @@ const SOUND_KIT = {
     buy: k => [523, 659, 784].forEach((f, i) => k.tone('triangle', f, i * 0.13, i === 2 ? 0.7 : 0.3, 0.045)),
     win: k => [392, 523, 659, 784].forEach((f, i) => k.tone('triangle', f, i * 0.16, i === 3 ? 1.1 : 0.4, 0.04)) || k.tone('sine', 523, 0.64, 1.1, 0.025, { up: 0.1 }),
     broken: k => [440, 370, 311].forEach((f, i) => k.tone('sine', f, i * 0.24, 0.36, 0.04, { up: 0.05 })),
+    forkNear: k => k.tone('sine', 660, 0, 0.12, 0.018), forkPick: k => k.tone('triangle', 300, 0, 0.16, 0.035).tone('triangle', 420, 0.09, 0.2, 0.035), forkPut: k => k.tone('sine', 520, 0, 0.18, 0.035).tone('sine', 780, 0.1, 0.26, 0.035),
+    forkBump: k => k.tone('triangle', 110, 0, 0.22, 0.05, { to: 80, up: 0.03 }),
     phone: k => [0, 0.75].forEach(s => { for (let i = 0; i < 8; i++) k.tone('sine', i % 2 ? 659 : 523, s + i * 0.055, 0.075, 0.035, { up: 0.02 }); }),
     ice: k => [784, 988, 1175, 988, 880, 1047, 784].forEach((f, i) => k.tone('sine', f, i * 0.24, i === 6 ? 0.9 : 0.42, 0.035).tone('sine', f * 2, i * 0.24, 0.2, 0.007)),
     cricket: k => { for (let i = 0; i < 4; i++) k.tone('sine', 4300, i * 0.062, 0.042, 0.0055, { low: 9000, up: 0.012 }); }
@@ -191,7 +194,7 @@ function openSoundPage() { openMenu(); menu.direct = true; showMenuPage('sounds'
 
 // Ukázka hraje i s vypnutým vypínačem, hráč si o ni řekl. Dlouhé zvuky znějí čtyři vteřiny.
 const SOUND_TRY = {
-    gate: { kit: k => SOUND_KIT.gate(k), len: 2.2 }, news: { kit: k => SOUND_KIT.win(k), len: 1.8 }, clicks: { run: () => playClickSound(), len: 0.3 },
+    ride: { kit: k => { SOUND_KIT.forkPick(k); k.tone('triangle', 110, 0.3, 0.8, 0.03, { to: 150, up: 0.2 }); }, len: 1.2 }, gate: { kit: k => SOUND_KIT.gate(k), len: 2.2 }, news: { kit: k => SOUND_KIT.win(k), len: 1.8 }, clicks: { run: () => playClickSound(), len: 0.3 },
     cars: { air: { motor: { hz: 62, vol: 0.05, pan: 0 } }, len: 4 }, sky: { air: { rain: 0.06, wind: 0.05 }, len: 4 },
     nature: { air: { sea: 0.022 }, kit: k => { SOUND_BIRDS.blackbird(k); }, len: 4 }
 };

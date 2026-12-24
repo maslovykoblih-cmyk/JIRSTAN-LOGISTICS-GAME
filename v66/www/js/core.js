@@ -61,7 +61,7 @@ function getAudioContext() {
 
 // --- Nastavení hráče ---
 // Platí pro celé zařízení, proto neleží v uložené hře. Mění se v úvodním menu (menu.js).
-const SETTINGS_KEY = 'jirstan_nastaveni', SETTINGS = { volume: 70, clicks: true, fine3d: true, base: true, gate: true, voices: true, cars: true, sky: true, nature: true, news: true }; // od base dál vypínače zvuků, viz sound.js
+const SETTINGS_KEY = 'jirstan_nastaveni', SETTINGS = { volume: 70, clicks: true, fine3d: true, base: true, gate: true, voices: true, cars: true, sky: true, nature: true, news: true, ride: true }; // od base dál vypínače zvuků, viz sound.js
 function getSettings() {
     if (!getSettings.now) { getSettings.now = { ...SETTINGS }; try { const s = JSON.parse(localStorage.getItem(SETTINGS_KEY)); for (const k in SETTINGS) if (s && typeof s[k] === typeof SETTINGS[k]) getSettings.now[k] = s[k]; } catch (e) { /* zůstanou výchozí */ } }
     return getSettings.now;

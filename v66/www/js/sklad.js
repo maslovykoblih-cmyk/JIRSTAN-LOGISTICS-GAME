@@ -12,8 +12,9 @@ const SKLAD_GOALS = 4, SKLAD_STAY = 3800; // kolik měst je vidět hned a jak dl
 const sklad = addHall('warehouse', {
     box: 'sklad-box', key: 'jirstan_sklad', wait: 'Otevírám sklad…', tab: 'goods', item: '', firm: '', car: '', goal: '', qty: 0, all: false, work: null, typing: true,
     render: () => renderWarehouse(), click: clickSklad, back: () => { if (sklad.item || sklad.firm || sklad.place !== 'all') openSklad(sklad.tab); }, labels: () => getSkladTags(), fill: fillSklad,
-    build: (T, host, o) => createSklad3d(T, host, o), sign: () => sklad.place + (sklad.hall ? !!sklad.hall.docks.mine.now + '' + !!sklad.hall.docks.firm.now : ''),
-    leave: () => { if (sklad.work) { sklad.work = null; sklad.place = 'all'; dropHall(sklad); } } // auto už dávno jede, příště hala začne v pořádku
+    build: (T, host, o) => createSklad3d(T, host, { ...o, calm: sklad.still = o.calm && !ride.on }), sign: () => sklad.place + (sklad.hall ? !!sklad.hall.docks.mine.now + '' + !!sklad.hall.docks.firm.now : ''),
+    busy: () => ride.on, paint: () => paintRide(), pickMore: n => { if (n === 'fork') openRide(); }, failed: () => { closeRide(); notify('SKLAD', 'Tohle zařízení 3D neumí, na ještěrce se tu svézt nejde.', 'info'); },
+    leave: () => { if (ride.on) closeRide(); if (sklad.work) { sklad.work = null; sklad.place = 'all'; dropHall(sklad); } } // auto už dávno jede, příště hala začne v pořádku
 });
 
 // --- Co, kam a čím ---
@@ -83,7 +84,8 @@ function getSkladMore() {
     const list = [['size', 'krabice', '#ffd97a', 'Větší sklad', `Přibude místo na 500 ks${(w.level || 1) < 3 ? ' a další patro regálů' : ''}.`, [['size', poor(size), state.money >= size]]],
         ['cold', 'snih', '#bfe6ff', cold ? 'Lepší chlazení' : 'Chladicí box', cold < 3 ? `Přes noc se zkazí ${getSpoil(cold + 1)}\u00A0% čerstvého místo ${getSpoil(cold)}\u00A0%.` : 'Čerstvé zboží už se nekazí.', cold < 3 ? [['cold', poor(2000000), state.money >= 2000000]] : 'Máš']];
     (w.shipCargo || []).forEach((c, i) => { const left = 7 - (state.day - c.storedDay), bad = left < 0; list.push(['ship', 'lod', '#a9d8ff', txt(c.name), bad ? 'Náklad z lodě se zkazil, prodat jde už jen za zlomek ceny.' : `Náklad z lodě. ${left ? `Zbývá ${daysText(left)}, potom ztratí cenu.` : 'Zítra ztratí cenu.'} ${canSpread ? 'Rozvoz do tvých čerpaček zvedne na dva dny příjem o 30 %.' : 'S vlastním motorestem ho půjde i rozvézt.'}`, [[`cargo-${i}`, '+' + kc(getStoredCargoPrice(c)), true], ...(canSpread && !bad ? [[`spread-${i}`, 'Rozvézt', true]] : [])]]); });
-    list.push(['sort', 'krabice', '#ffc4d8', 'Třídění zásilek', `Krátká hra u balicího stolu. Výhra zvedne odměny o ${pct(MINIGAME_BUFF)} na celý den.`, played ? 'Zítra zase' : [['sort', 'Hrát', true]]]);
+    list.push(['sort', 'krabice', '#ffc4d8', 'Třídění zásilek', `Krátká hra u balicího stolu. Výhra zvedne odměny o ${pct(MINIGAME_BUFF)} na celý den.`, played ? 'Zítra zase' : [['sort', 'Hrát', true]]],
+        ['ride', 'jesterka', '#ffe08a', 'Směna na ještěrce', played ? 'Dnešní odměnu už máš, jízda je pro radost.' : 'Vylož dodávku a nalož naše auto. Odměna je stejná jako za třídění, jednou za den.', [['ride', 'Jet', true]]]);
     if (hasQuarry() || getGravel() > 0) { const t = getGravel(), day = Math.floor(getQuarryTons()); list.push(['gravel', 'kamen', '#d9cfc0', `Štěrk: ${t.toLocaleString('cs-CZ')} z ${getGravelCapacity().toLocaleString('cs-CZ')} t`, `${day ? `Denně vytěžíš ${day.toLocaleString('cs-CZ')} t. ` : ''}${isGravelStored() ? 'Ukládá se na skládku' : 'Prodává se rovnou z lomu'}, tuna za ${kc(GRAVEL_PRICE)}. ${getQuarryHint()}`, [['stone-sell', t ? '+' + kc(t * GRAVEL_PRICE) : 'Prázdná', t > 0], ['stone-keep', isGravelStored() ? 'Neukládat' : 'Ukládat', true]]]); }
     return list;
 }
@@ -93,7 +95,7 @@ function renderSkladMore() {
 }
 function renderWarehouse() {
     ensureCityPrices(); getDemand(); // ceny a poptávka se připraví i bez otevřené stránky
-    if (getActiveTab() !== 'warehouse') return; const f = getSkladFirm(); if (sklad.firm && !f) { sklad.firm = ''; if (!sklad.work) sklad.place = 'all'; }
+    if (getActiveTab() !== 'warehouse' || ride.plan) return; const f = getSkladFirm(); if (sklad.firm && !f) { sklad.firm = ''; if (!sklad.work) sklad.place = 'all'; }
     const w = sklad.work, watch = w && sklad.place === w.dock;
     putHallPanel(sklad, watch ? renderSkladWork(w) : sklad.item ? renderSkladItem() : f ? renderSkladFirm(f) : ({ wish: renderSkladWish, more: renderSkladMore }[sklad.tab] || renderSkladGoods)());
     drawHall(sklad);
@@ -112,7 +114,7 @@ function clickSklad(k) {
     if (a === 'auto') { sklad.car = x; sklad.qty = 0; return renderWarehouse(); } if (a === 'goal') { sklad.goal = x; sklad.qty = 0; return renderWarehouse(); } if (a === 'all') { sklad.all = !sklad.all; return renderWarehouse(); }
     if (a === 'buy' || a === 'sell') { const [item, n] = x.split('-'); (a === 'buy' ? buyCommodity : sellCommodity)(item, Number(n)); const b = document.querySelector(`#sklad-box [data-k^="${a}-${item}"]:not(:disabled)`); if (b && document.activeElement === document.body) b.focus({ preventScroll: true, focusVisible: false }); return; }
     if (a === 'send') return sendFromSklad(); if (a === 'give') return giveToFirm();
-    if (a === 'do') { const [q, n] = x.split('-'); ({ size: upgradeWarehouse, cold: () => { sklad.place = 'fresh_food'; upgradeColdStorage(); }, cargo: () => sellStoredCargo(+n), spread: () => distributeCargo(+n), sort: startMinigame, stone: () => n === 'sell' ? sellGravel() : toggleGravelStore() })[q](); renderWarehouse(); }
+    if (a === 'do') { const [q, n] = x.split('-'); ({ size: upgradeWarehouse, cold: () => { sklad.place = 'fresh_food'; upgradeColdStorage(); }, cargo: () => sellStoredCargo(+n), spread: () => distributeCargo(+n), sort: startMinigame, ride: openRide, stone: () => n === 'sell' ? sellGravel() : toggleGravelStore() })[q](); renderWarehouse(); }
 }
 // Přesný počet se bere hned při psaní, panel se kvůli tomu nepřekresluje
 document.getElementById('sklad-box').addEventListener('input', e => {
@@ -150,7 +152,7 @@ function getSkladDocks() {
     return { mine: dock('mine') || { car, model: car && !car.job ? getSkladModel(car) : null }, firm: dock('firm') || { firm, model: firm ? getFirmModel(firm) : null } };
 }
 function fillSklad(now) {
-    if (!isHallOn(sklad)) return; const w = sklad.work, d = getSkladDocks(), stock = Object.fromEntries(goodsKeys.map(k => [k, getStock(k) + (w && !w.picked && w.item === k ? w.qty : 0)])); // zboží zmizí z regálu, až ho ještěrka odveze
+    if (!isHallOn(sklad) || ride.plan) return; const w = sklad.work, d = getSkladDocks(), stock = Object.fromEntries(goodsKeys.map(k => [k, getStock(k) + (w && !w.picked && w.item === k ? w.qty : 0)])); // zboží zmizí z regálu, až ho ještěrka odveze
     sklad.hall.stock(stock, getWarehouseCapacity(), { level: state.warehouse.level, cold: state.warehouse.cold_storage, now }); sklad.hall.park('mine', d.mine.model, now); sklad.hall.park('firm', d.firm.model, now); sklad.hall.ship((state.warehouse.shipCargo || []).length > 0);
 }
 function getSkladTags() {
@@ -158,6 +160,7 @@ function getSkladTags() {
     if (all) {
         goodsKeys.forEach(k => add(k, [0, h.levels * 1.72 * 0.7, 0.6], SKLAD_LOOK[k].icon, piecesText(getStock(k)), () => openSkladItem(k), { c: SKLAD_LOOK[k].c }));
         if ((state.warehouse.shipCargo || []).length) add('ship', [0, 2.9, 0], 'lod', 'Z lodě<small>k prodeji</small>', () => openSklad('more', 'ship'), { c: '#a9d8ff' });
+        if (!sklad.phone && !w) add('fork', [0, 2.5, 0], 'jesterka', 'Svézt se', () => openRide(), { c: '#ffe08a' });
         const n = getDemand().length + getSkladFirms().length; if (n) add('boss', [0, 2.1, 0], 'misto', `Kdo co chce<small>${n} ${n === 1 ? 'zájemce' : n < 5 ? 'zájemci' : 'zájemců'}</small>`, () => openSklad('wish'), { c: '#ffc4d8' });
     }
     if ((all || sklad.place === 'mine') && h.docks.mine.now && (d.mine.model || d.mine.busy)) { const c = d.mine.car, y = (d.mine.busy ? w.car : d.mine.model).v.type === 'van' ? 2.9 : 4.2; add('mine', [sklad.phone ? -2 : 0, y, 0], d.mine.busy ? 'krabice' : 'auto', d.mine.busy ? `${txt(w.label)}${w.gone ? '<small>odjíždí</small>' : bar()}` : `${txt(c.model)}<small>uveze ${piecesText(getLoadPieces(c))}</small>`, all ? () => { if (d.mine.busy) { sklad.place = 'mine'; return renderWarehouse(); } const b = getSkladBest(c); openSkladItem(b.item, b.key); } : null, { c: '#ffe08a', far: 120 }); }
