@@ -36,14 +36,14 @@ function setWorldPhoto(n) {
 }
 // Volá se při přepnutí záložky, po překreslení hry a po zavření menu
 function refreshWorld() {
-    const box = document.getElementById('svet'); if (!box) return;
+    const box = document.getElementById('svet'); if (!box) return; refreshServisMode();
     const tab = getActiveTab(), framed = tab === 'tower' || tab === 'gate', live = getWorldMode() === 'live';
     world.front = tab === 'home'; box.classList.toggle('front', world.front); setWorldPhoto(getWorldStage());
     if (world.front) placeWorldCard();
     if (framed || !live) { box.classList.remove('live'); if (!live && base3d.place === 'world' && base3d.view) base3d.view.stop(); return; }
     renderBase3d(true); // scénu přinese sem dozadu
     // Na mapě a v autosalonu běží jiná 3D scéna, na telefonu stránka základnu zakryje. Vzadu pak zůstane stát poslední obraz.
-    const still = ['dispatch', 'dealer'].includes(tab) || (!world.front && matchMedia('(max-width: 768px)').matches) || !document.getElementById('menu').hidden;
+    const still = ['dispatch', 'dealer', 'workshop'].includes(tab) || (!world.front && matchMedia('(max-width: 768px)').matches) || !document.getElementById('menu').hidden;
     if (base3d.view && still) setTimeout(() => { if (base3d.place === 'world' && getActiveTab() === tab) base3d.view.stop(); }, 400);
 }
 // Karta budovy nebo vozu na Domů patří hned pod lištu záložek, ta má podle šířky okna jeden nebo dva řádky

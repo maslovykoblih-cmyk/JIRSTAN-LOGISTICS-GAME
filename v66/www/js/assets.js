@@ -380,70 +380,9 @@ function upgradeBus(busId, type) {
     renderBuses(); saveGame();
 }
 
-// ====== NEW: AUTOMYČKA JIRSTAN ======
-function renderCarwash() {
-    const el = document.getElementById('tab-carwash');
-    if (!el || !el.classList.contains('active')) return;
-
-    // Compute average cleanliness
-    let totalClean = 0;
-    let activeVehicles = state.vehicles.length + state.ships.length + state.buses.length;
-    state.vehicles.forEach(v => { totalClean += numOr(v.cleanliness, 100); });
-    state.ships.forEach(s => { totalClean += numOr(s.cleanliness, 100); });
-    state.buses.forEach(b => { totalClean += numOr(b.cleanliness, 100); });
-    let avgClean = activeVehicles > 0 ? Math.floor(totalClean / activeVehicles) : 100;
-
-    // Update status section
-    document.getElementById('cw-level').innerText = state.carwash.level;
-    document.getElementById('cw-avg-cleanliness').innerText = avgClean;
-    document.getElementById('cw-wax-status').innerText = state.carwash.waxActivated ? ('✅ Aktivní (' + (state.carwash.waxUntil - state.day) + ' dní)') : '❌ NE';
-    document.getElementById('cw-auto-staff-status').innerText = state.carwash.autoWashStaff ? '✅ Aktivní' : '❌ NENÍ';
-
-    const washCostDisplay = document.getElementById('cw-wash-cost');
-    if (washCostDisplay) washCostDisplay.innerText = getWashPrice().toLocaleString();
-    const washInfo = document.getElementById('cw-level-info');
-    if (washInfo) washInfo.innerText = `Každá úroveň zlevní mytí o ${WASH_DISCOUNT.toLocaleString()} Kč.`;
-
-    // Upgradable buttons
-    document.getElementById('cw-upgrade-level-btn').innerText = state.carwash.level >= 5 ? '✅ MAX ÚROVEŇ' : `Koupit upgrade (+1 level) (${kc(CARWASH_COST.level * state.carwash.level)})`;
-    document.getElementById('cw-upgrade-level-btn').disabled = state.carwash.level >= 5;
-    
-    document.getElementById('cw-wax-btn').innerText = state.carwash.waxActivated ? '✅ JIŽ KOUPEN' : `Koupit voskování (${kc(CARWASH_COST.wax)})`;
-    document.getElementById('cw-wax-btn').disabled = state.carwash.waxActivated;
-    
-    document.getElementById('cw-auto-staff-btn').innerText = state.carwash.autoWashStaff ? '✅ JIŽ KOUPEN' : `Koupit tým (${kc(CARWASH_COST.staff)})`;
-    document.getElementById('cw-auto-staff-btn').disabled = state.carwash.autoWashStaff;
-
-    document.getElementById('cw-public-access-btn').innerText = state.carwash.publicAccess ? '✅ Aktivní' : `Koupit veřejný provoz (${kc(CARWASH_COST.publicAccess)})`;
-    document.getElementById('cw-public-access-btn').disabled = state.carwash.publicAccess;
-
-    document.getElementById('cw-recycle-water-btn').innerText = state.carwash.recycleWater ? '✅ Aktivní' : `Koupit recyklaci vody (${kc(CARWASH_COST.recycle)})`;
-    document.getElementById('cw-recycle-water-btn').disabled = state.carwash.recycleWater;
-
-    // Manual wash list (sorted by dirtiness)
-    const allVehicles = [];
-    state.vehicles.forEach(v => { allVehicles.push({...v, vType: 'truck', driverId: v.driverId || null}); });
-    state.ships.forEach(s => { allVehicles.push({...s, vType: 'ship'}); });
-    state.buses.forEach(b => { allVehicles.push({...b, vType: 'bus'}); });
-    
-    allVehicles.sort((a, b) => numOr(a.cleanliness, 100) - numOr(b.cleanliness, 100)); // Nejšpinavěji nahoře
-
-    const manualList = document.getElementById('carwash-manual-list');
-    manualList.innerHTML = allVehicles.map(v => {
-        const washCost = getWashPrice();
-        let icon = v.vType === 'truck' ? '🚛' : (v.vType === 'ship' ? '🚢' : '🚌');
-        return `
-            <div style="background:var(--surface-1); border:1px solid var(--border-light); border-radius:8px; padding:12px; display:flex; justify-content:space-between; align-items:center">
-                <div style="flex:1">
-                    <h4 style="margin:0; color:${numOr(v.cleanliness, 100) < 50 ? 'var(--red)' : 'white'}">${icon} ${v.model}</h4>
-                    <div style="font-size:12px; color:var(--text-muted); margin:5px 0">Čistota: <b style="color:${numOr(v.cleanliness, 100) < 50 ? 'var(--red)' : 'var(--green)'}">${Math.floor(numOr(v.cleanliness, 100))}%</b></div>
-                </div>
-                <button class="btn btn-sm btn-teal" onclick="manualWashVehicle(${v.id}, '${v.vType}', ${washCost})">Umýt (${washCost.toLocaleString()} Kč)</button>
-            </div>
-        `;
-    }).join('') || '<div style="color:var(--text-muted); text-align:center; padding:20px">Žádná vozidla nejsou dostupná.</div>';
-}
-
+// ====== AUTOMYČKA JIRSTAN: mytí a vylepšení, stránku kreslí servis.js ======
+// Umyje stroj a po voskování mu nechá lesk
+function washMachine(v) { v.cleanliness = 100; if (state.carwash.waxActivated && state.carwash.waxUntil > state.day) v.shinyUntil = state.day + 3; }
 function manualWashVehicle(vehicleId, vType, cost) {
     if (state.money < cost) {
         return notify("AUTOMYČKA", `Nemáš dost peněz! Potřebuješ ${cost.toLocaleString()} Kč.`, "warning");
@@ -451,33 +390,8 @@ function manualWashVehicle(vehicleId, vType, cost) {
 
     addMoney(-cost);
     
-    if (vType === 'truck') {
-        const v = state.vehicles.find(x => x.id === vehicleId);
-        if (v) {
-            v.cleanliness = 100;
-            if (state.carwash.waxActivated && state.carwash.waxUntil > state.day) {
-                v.shinyUntil = state.day + 3; // +5% bonus
-            }
-        }
-    } else if (vType === 'ship') {
-        const s = state.ships.find(x => x.id === vehicleId);
-        if (s) {
-            s.cleanliness = 100;
-            if (state.carwash.waxActivated && state.carwash.waxUntil > state.day) {
-                s.shinyUntil = state.day + 3;
-            }
-        }
-    } else if (vType === 'bus') {
-        const b = state.buses.find(x => x.id === vehicleId);
-        if (b) {
-            b.cleanliness = 100;
-            if (state.carwash.waxActivated && state.carwash.waxUntil > state.day) {
-                b.shinyUntil = state.day + 3;
-            }
-        }
-    }
-
     let vObj = vType === 'truck' ? state.vehicles.find(x=>x.id===vehicleId) : (vType === 'ship' ? state.ships.find(x=>x.id===vehicleId) : state.buses.find(x=>x.id===vehicleId));
+    if (vObj) washMachine(vObj);
     let vName = vObj ? (vObj.spz || vObj.plate || vObj.model) : "Vozidlo";
     pushToTicker(`<b>[FLOTILA]</b> 🚿 Vozidlo ${vName} bylo kompletně umyto a je připraveno na cestu.`, "success");
     notify("AUTOMYČKA", "Vozidlo bylo umyto na 100% čistotu!", "success");

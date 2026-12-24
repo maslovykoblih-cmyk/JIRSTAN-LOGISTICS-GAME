@@ -26,7 +26,6 @@ body.shell .content .grid.pv-jedna { grid-template-columns:minmax(0,1fr) !import
   .vehicle-glass-card { position:relative; } .vehicle-glass-card:has(> .pv-vic):not(.pv-otevrena) > :is(.vcard-right, .vcard-actions), .vehicle-glass-card:has(> .pv-vic):not(.pv-otevrena) :is(.vcard-btn-disp-on, .vcard-btn-disp-off) { display:none !important; }
   .pv-vic { display:block; position:absolute; top:10px; right:10px; min-width:56px; min-height:44px; padding:0 12px; border:1px solid var(--hrana, var(--border-glow)); border-radius:99px; background:#ffffff14; color:var(--text-main); font-size:13px; font-weight:600; cursor:pointer; } .vehicle-glass-card:has(> .pv-vic) .vcard-identity { padding-right:64px; }
   /* Drobná tlačítka vedle sebe, ne každé přes celou šířku */
-  body.shell #workshop-grid div:has(> .tuning-btn) { grid-template-columns:repeat(2, minmax(0,1fr)) !important; }
   body.shell #tab-bank div:has(> .market-tab-btn) { display:flex !important; flex-wrap:wrap; gap:8px; } body.shell #tab-bank .market-tab-btn { width:auto; flex:1 1 40%; }
 }
 

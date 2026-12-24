@@ -483,13 +483,6 @@ function renderBalanceTexts() {
     set('savings-rate', pct(getSavingsRate()) + ' denně');
     set('vip-cfo-rate', '📈 Spoření: ' + pct(getSavingsRate()) + ' denně');
     TERM_DEPOSITS.forEach(t => set('term-opt-' + t.days, `${daysText(t.days)} (+${pct((t.rate - 1) * getGlobalFx().interest)})`));
-    set('cw-price-level', kc(CARWASH_COST.level) + ' × úroveň');
-    set('cw-price-wax', kc(CARWASH_COST.wax));
-    set('cw-price-staff', kc(CARWASH_COST.staff));
-    set('cw-price-public', kc(CARWASH_COST.publicAccess));
-    set('cw-price-recycle', kc(CARWASH_COST.recycle));
-    set('cw-auto-staff-desc', `Myčka automaticky umývá vozidla s čistotou pod ${AUTO_WASH_BELOW} %, takže na špínu si nikdo nestěžuje.`);
-    set('cw-income-public', kc(CARWASH_INCOME));
     Object.keys(CAMPAIGNS).forEach(k => {
         const c = CAMPAIGNS[k];
         const what = k === 'crisis' ? 'reputace zpět na 100' : `+${c.rep} reputace` + (c.daily ? `, pak ${daysText(c.days)} +${c.daily.toLocaleString('cs-CZ')} denně` : '');

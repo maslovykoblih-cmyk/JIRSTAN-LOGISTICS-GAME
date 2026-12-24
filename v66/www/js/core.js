@@ -197,18 +197,18 @@ const TRAITS = [
 
 // 2. KOMPLETNÍ DATABÁZE VYLEPŠENÍ, VÝZKUMŮ A BUDOV
 const UPGRADES_DB = [
-    {id: 'chip', n: 'CHIP ST.1', cost: 50000, fx: {speed: 0.25}},
-    {id: 'chip2', n: 'CHIP ST.2', cost: 120000, fx: {speed: 0.40}, requires: 'chip', replaces: 'chip', note: 'Nahradí ST.1.'},
-    {id: 'ecotires', n: 'ÉKO PNEU', cost: 40000, fx: {fuel: -0.10}},
-    {id: 'aero', n: 'AEROKYT', cost: 60000, fx: {fuel: -0.15}},
-    {id: 'seats', n: 'MASÁŽNÍ SED.', cost: 30000, fx: {fatigue: -0.10}},
-    {id: 'bed', n: 'MATRACE', cost: 25000, fx: {fatigue: -0.10}},
-    {id: 'ac', n: 'KLIMATIZACE', cost: 40000, fx: {fatigue: -0.15}},
-    {id: 'coffee', n: 'KÁVOVAR', cost: 15000, fx: {fatigue: -0.05}},
-    {id: 'fridge', n: 'LEDNICE', cost: 18000, fx: {fatigue: -0.03}},
-    {id: 'gps', n: 'SMART GPS', cost: 45000, fx: {speed: 0.10}},
-    {id: 'frame', n: 'ZESÍLENÝ RÁM', cost: 150000, fx: {wear: -0.50}},
-    {id: 'bigtank', n: 'MEGA NÁDRŽ', cost: 85000, fx: {fuel: -0.50}}
+    {id: 'chip', n: 'Čip 1. stupně', cost: 50000, fx: {speed: 0.25}},
+    {id: 'chip2', n: 'Čip 2. stupně', cost: 120000, fx: {speed: 0.40}, requires: 'chip', replaces: 'chip', note: 'Nahradí 1. stupeň.'},
+    {id: 'ecotires', n: 'Úsporné pneumatiky', cost: 40000, fx: {fuel: -0.10}},
+    {id: 'aero', n: 'Aerodynamické kryty', cost: 60000, fx: {fuel: -0.15}},
+    {id: 'seats', n: 'Masážní sedačka', cost: 30000, fx: {fatigue: -0.10}},
+    {id: 'bed', n: 'Pohodlná matrace', cost: 25000, fx: {fatigue: -0.10}},
+    {id: 'ac', n: 'Klimatizace', cost: 40000, fx: {fatigue: -0.15}},
+    {id: 'coffee', n: 'Kávovar', cost: 15000, fx: {fatigue: -0.05}},
+    {id: 'fridge', n: 'Lednička', cost: 18000, fx: {fatigue: -0.03}},
+    {id: 'gps', n: 'Chytrá navigace', cost: 45000, fx: {speed: 0.10}},
+    {id: 'frame', n: 'Zesílený rám', cost: 150000, fx: {wear: -0.50}},
+    {id: 'bigtank', n: 'Velká nádrž', cost: 85000, fx: {fuel: -0.50}}
 ];
 
 const TECH_DB = [

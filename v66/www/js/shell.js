@@ -3,7 +3,7 @@
 (function () {
   const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const SEKCE = [
-    ['Domů', '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>', ['home', 'tower', 'gate', 'workshop', 'carwash', 'warehouse', 'gas', 'overseas', 'buses', 'machines', 'tech', 'growth']],
+    ['Domů', '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>', ['home', 'tower', 'gate', 'workshop', 'warehouse', 'gas', 'overseas', 'buses', 'machines', 'tech', 'growth']],
     ['Kariéra', '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.500 3.500 0 0 0 0-7H8a3.500 3.500 0 0 1 0-7h8"/>', ['career']],
     ['Vozy', '<path d="M2 7h11v9H2zM13 10h4l4 3v3h-8"/><circle cx="6" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>', ['fleet', 'overview', 'trailers', 'dealer', 'bazaar']],
     ['Mapa', '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', ['dispatch']],

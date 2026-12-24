@@ -76,7 +76,7 @@ function openBaseItem(id) {
     if (floor) return +floor[1] === 0 ? showGarageModal() : +floor[1] === 1 ? showOfficeModal() : showTowerFloorModal(+floor[1]);
     if (id === 'garage' || id === 'fuel_depot') return showGarageModal();
     if (id === 'crypto') return showCryptoModal();
-    const tab = { carwash: 'carwash', warehouse: 'warehouse', gravel: 'machines', yard: 'fleet' }[id];
+    const tab = { workshop: 'workshop', carwash: 'carwash', warehouse: 'warehouse', gravel: 'machines', yard: 'fleet' }[id];
     tab ? openTab(tab) : showHqModal(id);
 }
 
@@ -796,7 +796,7 @@ function createBase3d(T, host) {
         put('.now', (c.phase || (c.v.broken ? 'Má poruchu, čeká na dílnu' : 'Stojí na dvoře')) + (v && v.job && /brán|cestu/.test(c.phase) ? ' · pak pokračuje na mapě' : ''));
         put('.more', !v ? 'Přijeli na návštěvu' : v.job ? `${d ? d.name + ' · ' : ''}${v.job.cargo || 'Náklad'} → ${v.job.dest}` : `${d ? d.name : 'Bez řidiče'} · palivo ${Math.round(numOr(v.fuel, 100))} % · technický stav ${Math.round(100 - numOr(v.wear, 0))} %`);
         const face = card.querySelector('.driver-face'), src = d ? getDriverPortrait(d) : ''; face.hidden = !src; if (src && face.getAttribute('src') !== src) face.src = src;
-        put('[data-r=cab]', inCab ? 'Zvenku' : 'Z kabiny'); put('[data-r=go]', !v ? '' : v.job ? 'Na mapu' : c.v.broken ? 'Do dílny' : 'Najít zakázku'); card.querySelector('[data-r=go]').hidden = !v;
+        put('[data-r=cab]', inCab ? 'Zvenku' : 'Z kabiny'); put('[data-r=go]', !v ? '' : v.job ? 'Na mapu' : c.v.broken ? 'Do servisu' : 'Najít zakázku'); card.querySelector('[data-r=go]').hidden = !v;
     }
     card.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return; const r = b.dataset.r;

@@ -16,7 +16,7 @@
 
   function kresli() {
     const vozy = state.vehicles || [];
-    const v = vozy.find(x => x.id === vybrany) || vozy[0];
+    const v = vozy.find(x => String(x.id) === String(vybrany)) || vozy[0];
     let html = '';
     if (v) {
       const ridic = (state.drivers || []).find(d => d.id == v.driverId);
@@ -31,7 +31,7 @@
           <div class="vz-cisla">${cisla.map(([n, x]) => `<div><span>${n}</span><b>${x} %</b><i style="--v:${x}%;--c:${barva(x)}"></i></div>`).join('')}</div>
           <div class="vz-akce">
             <button type="button" data-jdi="auction">Najít zakázku</button>
-            ${v.job ? `<button type="button" data-jet="${v.id}">Jet s ním</button>` : '<button type="button" data-jdi="workshop">Do dílny</button>'}
+            ${v.job ? `<button type="button" data-jet="${v.id}">Jet s ním</button>` : '<button type="button" data-jdi="workshop">Do servisu</button>'}
           </div>
         </div>
         <div class="vz-foto"><img src="${esc(obrazek(v))}" alt="${esc(v.model)}"></div>
@@ -55,6 +55,7 @@
     if (!b) return;
     if (b.dataset.kdo) return openDriver(b.dataset.kdo);
     if (b.dataset.jet) return goWithCar(b.dataset.jet);
+    if (b.dataset.jdi === 'workshop' && state.vehicles.length) return openServisCar(vybraneAuto());
     if (b.dataset.jdi) return switchTab(b.dataset.jdi, document.querySelector(`.nav-btn[onclick*="'${b.dataset.jdi}'"]`));
     vyberAuto(vozy_id(b.dataset.vuz));
   });
@@ -62,7 +63,7 @@
 
   // Vybrané auto je společné i pro Dílnu a pás nahoře (prehledy.js)
   window.obrazekAuta = obrazek;
-  window.vybraneAuto = () => ((state.vehicles || []).find(x => x.id === vybrany) || (state.vehicles || [])[0] || {}).id;
+  window.vybraneAuto = () => ((state.vehicles || []).find(x => String(x.id) === String(vybrany)) || (state.vehicles || [])[0] || {}).id;
   window.vyberAuto = id => { vybrany = id; kresli(); dispatchEvent(new Event('vybrane-auto')); };
 
   const puvodni = window.renderFleet;

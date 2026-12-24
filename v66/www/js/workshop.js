@@ -5,41 +5,13 @@ function getRepairPrice(v, type, fx = getGlobalFx()) {
     return Math.floor(getServiceBase(v) * fx.service * fx.repair);
 }
 
-function renderWorkshop() {
-    const el = document.getElementById('workshop-grid'); if(!el) return;
-    let html = '';
-    const fx = getGlobalFx();
-    const renderItem = (v, type) => {
-        if(getRepairPrice(v, type, fx) === 0 && type !== 'truck') return ''; // Auta ukazujeme vždy kvůli tuningu
-        const cost = getRepairPrice(v, type, fx);
-
-        let icon = type==='ship'?'🚢':type==='plane'?'✈️':'🚛';
-        
-        return `<div class="card"><div class="card-body"><div style="display:flex;justify-content:space-between"><h3>${icon} ${v.model}</h3><b style="color:${v.cond<50?'var(--red)':'var(--green)'}">Stav: ${Math.floor(v.cond)}%</b></div>${v.cond<100 ? `<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center"><span>Oprava: <b>${cost.toLocaleString()} Kč</b></span><button class="btn btn-sm btn-green" onclick="repairVehicle(${v.id}, '${type}', ${cost})">Opravit</button></div>` : '<div style="margin-top:10px;color:var(--text-muted);font-size:12px">V perfektním stavu</div>'} ${type==='truck' ? renderTruckStats(v, fx) + renderUpgrades(v) : ''}</div></div>`;
-    };
-    state.vehicles.forEach(v => html += renderItem(v, 'truck'));
-    state.ships.forEach(v => html += renderItem(v, 'ship'));
-    state.planes.forEach(v => html += renderItem(v, 'plane'));
-    el.innerHTML = html || '<div style="color:#555">Flotila je plně opravena.</div>';
-}
-
 // Výsledek všech bonusů na jednom voze: 100 % = vůz a řidič bez vylepšení
 function renderTruckStats(v, fx) {
     const d = state.drivers.find(x => x.id == v.driverId);
     const s = getTruckStats(v, d, fx);
     const pct = x => Math.round(x * 100) + '\u00A0%';
-    return `<div style="margin-top:12px;font-size:12px;line-height:1.7;color:var(--text-muted)" title="Bonusy vozu, řidiče, výzkumu, věže a partnerů dohromady. Vůz jede nejvýš 80 km/h, rychlost navíc zkracuje nakládku a zdržení.">
-        Rychlost zakázek <b style="color:var(--green)">${pct(s.speed * (v.spd || 1))}</b> · Spotřeba <b style="color:var(--teal)">${pct(s.fuel)}</b> · Opotřebení <b style="color:var(--teal)">${pct(s.wear)}</b>${d ? ` · Únava <b style="color:var(--teal)">${pct(s.fatigue)}</b>` : ''}</div>`;
-}
-
-function renderUpgrades(v) {
-    if(!v.upgrades) v.upgrades = [];
-    return `<div style="margin-top:15px;padding-top:10px;border-top:1px solid var(--border-light)"><div style="font-size:11px;color:#888;margin-bottom:5px">Tuning</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px">` + UPGRADES_DB.map(u => {
-        const has = v.upgrades.includes(u.id);
-        const missing = !has && u.requires && !v.upgrades.includes(u.requires) ? UPGRADES_DB.find(x => x.id === u.requires).n : '';
-        const price = has ? '✅ Koupeno' : (missing ? `🔒 Nejdřív ${missing}` : getBuyPrice(u.cost).toLocaleString() + ' Kč');
-        return `<button class="btn btn-sm tuning-btn ${has||missing?'btn-dark':'btn-purple'}" ${has||missing?'disabled':''} onclick="upgradeVehicle(${v.id}, '${u.id}')"><b>${u.n}</b><span>${u.desc}</span><span class="tuning-price">${price}</span></button>`;
-    }).join('') + `</div></div>`;
+    return `<p title="Bonusy vozu, řidiče, výzkumu, věže a partnerů dohromady. Vůz jede nejvýš 80 km/h, rychlost navíc zkracuje nakládku a zdržení.">
+        Rychlost zakázek <b style="color:var(--green)">${pct(s.speed * (v.spd || 1))}</b> · Spotřeba <b style="color:var(--teal)">${pct(s.fuel)}</b> · Opotřebení <b style="color:var(--teal)">${pct(s.wear)}</b>${d ? ` · Únava <b style="color:var(--teal)">${pct(s.fatigue)}</b>` : ''}</p>`;
 }
 
 // Ruční oprava srovná stav i opotřebení a zprovozní porouchaný stroj

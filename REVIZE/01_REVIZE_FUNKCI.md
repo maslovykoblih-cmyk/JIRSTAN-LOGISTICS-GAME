@@ -883,3 +883,17 @@ Podle schválené makety `podklady/trh-rivalove.html`. Stránka je v `js/competi
 - **Partneři** (dřív Aliance): vztah jako cesta ke třem bonusům a tlačítko, které na burze ukáže jen jejich zakázky. Bez výzkumu Korporátní sítě vede tlačítko k výzkumu.
 - **Jména firem** jsou normálním písmem. Zprávy ve starých uložených hrách se poznají dál.
 - **Telefon:** detail je přes celou stránku a zpět vede šipka.
+
+---
+
+## 38. Autoservis Jirstan ve `v66`
+
+Podle schválené makety `podklady/autoservis.html`, hala je z `podklady/modely/servis3d.js` beze změny vzhledu. Stránka je v `js/servis.js` a `servis.css`, halu kreslí `js/servis3d.js`.
+
+- **Jedna stránka místo dvou:** Dílna a Myčka jsou teď Autoservis v sekci Domů. Všechna starší tlačítka a odkazy na ně vedou sem.
+- **Hala ve 3D** je přes celou obrazovku za panelem. Auta, která něco potřebují, stojí na zvedácích se štítkem. Klepnutí na štítek otevře auto, klepnutí na Motor, Nádrž a kryty, Kabinu nebo Podvozek ukáže jejich vylepšení. Umyté auto projede myčkou.
+- **Moje auta:** seznam od nejhoršího, i s loděmi, letadly a autobusy. Jedním tlačítkem jde dát do pořádku všechno: opraví se všechny stroje a umyjí se ty s čistotou pod 70 %.
+- **Vybavení:** úroveň dílny, hlavní mechanik Bohumil K., úroveň myčky, recyklace vody, vosk, myčkový tým a provoz pro veřejnost. Ceny a účinky se nezměnily.
+- **Vylepšení aut** mají česká jména (Čip 1. stupně, Úsporné pneumatiky, Velká nádrž). Ceny, účinky ani vnitřní názvy v uložené hře se nezměnily.
+- **Bez 3D** jde udělat úplně všechno z panelu, vzadu je obrázek haly. Přepínač „3D hala / Seznam“ je vpravo dole a hra si volbu pamatuje. Slabší zařízení dostane seznam samo, stejně jako když se hala začne trhat.
+- **Paměť:** po odchodu ze stránky se hala přestane kreslit a za minutu se uklidí.

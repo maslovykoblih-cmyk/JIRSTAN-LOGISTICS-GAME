@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="career.css">
 <link rel="stylesheet" href="styl.css">
 <link rel="stylesheet" href="competition.css">
+<link rel="stylesheet" href="servis.css">
 </head>
 <body>
 
@@ -51,6 +52,8 @@
 
 <!-- Základna za celou hrou (js/svet.js) -->
 <div id="svet" aria-hidden="true"></div>
+<!-- Hala autoservisu (js/servis.js) -->
+<div id="hala" hidden><p class="hl-wait">Otevírám servis…</p><div class="hl-tags"></div></div>
 
 <!-- Konec kapitoly přes celou obrazovku (js/career.js) -->
 <section id="chapter-end" role="dialog" aria-modal="true" aria-labelledby="chapter-end-t" hidden></section>
@@ -107,9 +110,8 @@
       <div class="nav-category-title">MANAGEMENT</div>
       <button class="nav-btn" onclick="switchTab('hr', this)"><span class="nav-icon">👥</span> Personál</button>
       <button class="nav-btn" onclick="switchTab('bank', this)"><span class="nav-icon">🏦</span> Finance a banka</button>
-      <button class="nav-btn" onclick="switchTab('carwash', this)"><span class="nav-icon">🧽</span> Myčka</button>
       <button class="nav-btn" onclick="switchTab('warehouse', this)"><span class="nav-icon">📦</span> Sklad</button>
-      <button class="nav-btn" onclick="switchTab('workshop', this)"><span class="nav-icon">🔧</span> Dílna a servis</button>
+      <button class="nav-btn" onclick="switchTab('workshop', this)"><span class="nav-icon">🔧</span> Autoservis</button>
       <button class="nav-btn" onclick="switchTab('bazaar', this)"><span class="nav-icon">🚗</span> Autobazar</button>
       <button class="nav-btn" onclick="switchTab('dealer', this)"><span class="nav-icon">💰</span> Autosalon</button>
       <button class="nav-btn" onclick="switchTab('stats', this)"><span class="nav-icon">📈</span> Statistiky</button>
@@ -252,115 +254,6 @@
     </div>
 
     <!-- CARWASH (NEW ENDGAME) -->
-    <div id="tab-carwash" class="tab-pane">
-      <h2 style="color:var(--teal)">Automyčka Jirstan</h2>
-      <p style="color:var(--text-muted); margin-bottom:30px; font-size:15px">Správa čistoty vozidel, manuální mytí, upgrady myčky a automatizace. Špinavá vozidla ztrácejí na výdělcích!</p>
-      
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:30px">
-        <!-- Status sekce -->
-        <div style="background:var(--surface-1); border:1px solid var(--border-light); border-radius:12px; padding:20px">
-          <h3 style="color:var(--teal); margin-top:0">Jak na tom myčka je</h3>
-          <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-size:14px">
-            <span style="color:var(--text-muted)">Úroveň myčky:</span>
-            <b style="color:var(--orange); font-size:18px"><span id="cw-level">1</span>/5</b>
-          </div>
-          <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-size:14px">
-            <span style="color:var(--text-muted)">Průměrná čistota flotily:</span>
-            <b style="color:var(--green); font-size:18px"><span id="cw-avg-cleanliness">100</span>%</b>
-          </div>
-          <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-size:14px">
-            <span style="color:var(--text-muted)">Voskování aktivní:</span>
-            <b style="color:var(--gold); font-size:14px" id="cw-wax-status">❌ NE</b>
-          </div>
-          <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-size:14px">
-            <span style="color:var(--text-muted)">Automatický personál:</span>
-            <b style="color:var(--blue); font-size:14px" id="cw-auto-staff-status">❌ NENÍ</b>
-          </div>
-        </div>
-
-        <!-- Náklady a příjmy -->
-        <div style="background:var(--surface-1); border:1px solid var(--border-light); border-radius:12px; padding:20px">
-          <h3 style="color:var(--green); margin-top:0">Kolik myčka vydělává</h3>
-          <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-size:14px">
-            <span style="color:var(--text-muted)">Cena za jedno mytí (standard):</span>
-            <b style="color:var(--orange)"><span id="cw-wash-cost">2 400</span> Kč</b>
-          </div>
-          <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-size:14px">
-            <span style="color:var(--text-muted)">Bonus k zisku (WAX):</span>
-            <b style="color:var(--gold)">+5% po 3 dny</b>
-          </div>
-          <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-size:14px">
-            <span style="color:var(--text-muted)">Penalizace za špinu:</span>
-            <b style="color:var(--red)">-10% za každých 10% pod 50%</b>
-          </div>
-          <div style="height:1px; background:var(--border-light); margin:15px 0"></div>
-          <div style="font-size:12px; color:var(--text-muted); line-height:1.6">
-            💡 <b>Tip:</b> Nižší čistota vozidel = nižší tržby. Vysoká čistota = reputace a zisky!
-          </div>
-        </div>
-      </div>
-
-      <h3 style="border-bottom:1px solid var(--border-light); padding-bottom:10px; margin-top:0">Umýt auto (nejšpinavější nahoře)</h3>
-      <div id="carwash-manual-list" style="display:flex; flex-direction:column; gap:12px; margin-bottom:30px"></div>
-
-      <h3 style="border-bottom:1px solid var(--border-light); padding-bottom:10px">Vylepšení myčky</h3>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:20px">
-        <div class="card" style="border-left:4px solid var(--orange)">
-          <div class="card-body">
-            <h4 style="color:var(--orange); margin:0 0 10px 0">🔧 Upgrade Úrovně Myčky (1-5)</h4>
-            <p style="font-size:12px; color:var(--text-muted); margin:0 0 15px 0" id="cw-level-info">Každá úroveň zlevní mytí.</p>
-            <div style="margin-bottom:12px">
-              <div style="font-size:12px; color:var(--text-muted); margin-bottom:5px">Cena upgradu: <b style="color:var(--orange)" id="cw-price-level"></b></div>
-              <button class="btn btn-orange" style="width:100%" onclick="upgradeCarwashLevel()" id="cw-upgrade-level-btn">Koupit upgrade (+1 level)</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" style="border-left:4px solid var(--gold)">
-          <div class="card-body">
-            <h4 style="color:var(--gold); margin:0 0 10px 0">✨ Voskování PREMIUM</h4>
-            <p style="font-size:12px; color:var(--text-muted); margin:0 0 15px 0">Umytá vozidla získají +5% zisk na 3 dny.</p>
-            <div style="margin-bottom:12px">
-              <div style="font-size:12px; color:var(--text-muted); margin-bottom:5px">Cena: <b style="color:var(--gold)" id="cw-price-wax"></b></div>
-              <button class="btn btn-gold" style="width:100%" onclick="buyCarwashWax()" id="cw-wax-btn">Koupit voskování</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" style="border-left:4px solid var(--blue)">
-          <div class="card-body">
-            <h4 style="color:var(--blue); margin:0 0 10px 0">🤖 Automatický Personál</h4>
-            <p style="font-size:12px; color:var(--text-muted); margin:0 0 15px 0" id="cw-auto-staff-desc">Myčka automaticky umývá vozidla.</p>
-            <div style="margin-bottom:12px">
-              <div style="font-size:12px; color:var(--text-muted); margin-bottom:5px">Investice: <b style="color:var(--blue); font-size:14px" id="cw-price-staff"></b></div>
-              <button class="btn btn-blue" style="width:100%" onclick="buyAutoWashStaff()" id="cw-auto-staff-btn">Koupit tým</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" style="border-left:4px solid var(--cyan)">
-          <div class="card-body">
-            <h4 style="color:var(--cyan); margin:0 0 10px 0">🏪 Veřejný provoz</h4>
-            <p style="font-size:12px; color:var(--text-muted); margin:0 0 15px 0">Odemkne zákazníky a generuje +<span id="cw-income-public"></span>/den.</p>
-            <div style="margin-bottom:12px">
-              <div style="font-size:12px; color:var(--text-muted); margin-bottom:5px">Cena: <b style="color:var(--cyan); font-size:14px" id="cw-price-public"></b></div>
-              <button class="btn btn-cyan" style="width:100%" onclick="buyPublicAccessCarwash()" id="cw-public-access-btn">Koupit veřejný provoz</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" style="border-left:4px solid var(--green)">
-          <div class="card-body">
-            <h4 style="color:var(--green); margin:0 0 10px 0">💧 Recyklace vody</h4>
-            <p style="font-size:12px; color:var(--text-muted); margin:0 0 15px 0">Manuální i automatické mytí je zdarma.</p>
-            <div style="margin-bottom:12px">
-              <div style="font-size:12px; color:var(--text-muted); margin-bottom:5px">Cena: <b style="color:var(--green); font-size:14px" id="cw-price-recycle"></b></div>
-              <button class="btn btn-green" style="width:100%" onclick="buyRecycleWaterUpgrade()" id="cw-recycle-water-btn">Koupit recyklaci vody</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
     <div id="tab-trailers" class="tab-pane">
       <div class="banner">
         <img src="trailers_hub.jpg" onerror="this.style.display='none'">
@@ -438,32 +331,10 @@
 
     <!-- WORKSHOP -->
     <div id="tab-workshop" class="tab-pane">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin:0; color:var(--purple); font-family:'Orbitron', sans-serif;">Autodílna Zájezd</h2>
-        <button class="btn btn-green btn-sm" style="font-size:13px; padding:10px 20px; font-family:'Orbitron';" onclick="repairAll()">Opravit všechno i s loděmi a letadly</button>
+      <div id="servis-box">
+        <section class="sv-panel glass"></section>
+        <div class="sv-side-box"><p class="sv-why glass" hidden></p><div class="sv-mode glass" role="group" aria-label="Jak servis ukázat"><button type="button" data-k="mode-3d">3D hala</button><button type="button" data-k="mode-list">Seznam</button></div></div>
       </div>
-
-      <!-- VIP Medailonek hlavního mechanika Bohumila K. -->
-      <div class="card chief-mechanic-card" style="margin-bottom:24px; border-left:4px solid var(--purple); background:rgba(22, 25, 32, 0.75); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-radius:16px; padding:18px 22px; box-shadow:0 8px 30px rgba(0,0,0,0.35);">
-        <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
-          <div style="width:68px; height:68px; border-radius:50%; background:linear-gradient(135deg, rgba(168,85,247,0.35), rgba(59,130,246,0.25)); border:2px solid var(--purple); display:flex; align-items:center; justify-content:center; font-size:32px; box-shadow:0 0 22px rgba(168,85,247,0.45); flex-shrink:0;">
-            👨‍🔧
-          </div>
-          <div style="flex:1; min-width:280px;">
-            <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap;">
-              <h3 style="margin:0; color:#fff; font-family:'Orbitron', sans-serif; font-size:17px; letter-spacing:0.5px;">Bohumil K. (58 let)</h3>
-              <span class="badge" style="background:rgba(168,85,247,0.2); border:1px solid var(--purple); color:var(--purple); font-size:11.5px; padding:3px 10px; border-radius:6px; font-weight:800; font-family:'Orbitron';">
-                ⭐ ŠÉFMECHANIK & MISTR DÍLNY
-              </span>
-            </div>
-            <div style="font-size:13.5px; color:#cbd5e1; line-height:1.5; font-style:italic;">
-              „Srdce a mozek dílny. Veterán, který dokáže spravit zadřený motor poslepu a udrží na cestě i to nejvíce ojeté auto v naší flotile. Když chybí náhradní díly, prostě si je sám vyrobí ve své uzavřené 3D tiskárně.“
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid" id="workshop-grid"></div>
     </div>
 
     <!-- DEALER -->
@@ -1034,6 +905,8 @@
 <script src="js/requests.js"></script>
 <script src="js/today.js"></script>
 <script src="js/svet.js"></script>
+<script src="js/servis3d.js"></script>
+<script src="js/servis.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/vozy.js"></script>
 <script src="js/prehledy.js"></script>

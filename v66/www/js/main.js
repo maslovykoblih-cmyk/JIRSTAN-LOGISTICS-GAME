@@ -14,6 +14,10 @@ function switchTab(tabId, btn) {
         tabId = 'tower';
         btn = document.querySelector('.nav-btn[onclick*="tower"]');
     }
+    if (tabId === 'carwash') { // myčka je teď součást autoservisu
+        tabId = 'workshop';
+        btn = document.querySelector('.nav-btn[onclick*="workshop"]');
+    }
     const partners = tabId === 'factions';
     if (partners) {
         tabId = 'competition';
@@ -56,13 +60,12 @@ function switchTab(tabId, btn) {
     else if (tabId === 'gas') { renderGasNetwork(); }
     else if (tabId === 'competition') { openMarket(partners ? 'partners' : ''); }
     // Ceny v obchodech závisí na slevách, proto se při otevření vždy přepočítají
-    else if (tabId === 'workshop') { renderWorkshop(); }
+    else if (tabId === 'workshop') { openServis(); }
     else if (tabId === 'dealer') { renderDealer(); }
     else if (tabId === 'fleet') { renderFleet(); }
     else if (tabId === 'trailers') { renderTrailers(); }
     else if (tabId === 'machines') { renderMachines(); }
     else if (tabId === 'buses') { renderBuses(); }
-    else if (tabId === 'carwash') { renderCarwash(); }
     else if (tabId === 'bank') { renderBank(); renderInsurance(); updateFuelUI(); drawMarketChart(); drawFuelChart(); }
     else if (tabId === 'overseas') { renderOverseas(); }
     else if (tabId === 'achievements') { renderAchievements(); }
@@ -868,7 +871,7 @@ document.body.addEventListener('click', function(e) {
 
     // Blokace pouze pro případ poruchy
     if (vehicle.isBroken) {
-        if (typeof notify === 'function') notify("CHYBA", "Porouchané auto nelze umýt v myčce, pošli ho do dílny!", "warning");
+        if (typeof notify === 'function') notify("CHYBA", "Porouchané auto nelze umýt v myčce, pošli ho do servisu!", "warning");
         return;
     }
 

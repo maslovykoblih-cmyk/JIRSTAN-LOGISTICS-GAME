@@ -35,7 +35,7 @@ function upgradeHQ(id, cost) {
 let tycoonCanvasEngine = null;
 
 // Kam patří která budova: záložka, kde se její přínos používá
-const HQ_TABS = { workshop: ['workshop', '🔧 Přejít do dílny'], logistics_center: ['auction', '📦 Přejít na burzu zakázek'], office: ['auction', '📋 Přejít na burzu zakázek'], relax_zone: ['hr', '☕ Přejít k řidičům'], port_hub: ['overseas', '🚢 Přejít do Zámoří'], airport_hangar: ['overseas', '✈️ Přejít do Zámoří'], bus_terminal: ['buses', '🚌 Přejít k autobusům'], garage: ['fleet', '🚛 Přejít k vozům'], fuel_depot: ['bank', '⛽ Koupit naftu do nádrže'] };
+const HQ_TABS = { workshop: ['workshop', '🔧 Přejít do autoservisu'], logistics_center: ['auction', '📦 Přejít na burzu zakázek'], office: ['auction', '📋 Přejít na burzu zakázek'], relax_zone: ['hr', '☕ Přejít k řidičům'], port_hub: ['overseas', '🚢 Přejít do Zámoří'], airport_hangar: ['overseas', '✈️ Přejít do Zámoří'], bus_terminal: ['buses', '🚌 Přejít k autobusům'], garage: ['fleet', '🚛 Přejít k vozům'], fuel_depot: ['bank', '⛽ Koupit naftu do nádrže'] };
 
 const HQ_FROM_START = ['garage', 'office', 'workshop', 'fuel_depot']; // stojí od prvního dne, dají se jen vylepšit
 
@@ -1521,7 +1521,7 @@ function showGarageModal() {
             <button class="btn btn-green" onclick="buyGarageSlot(); setTimeout(showGarageModal, 100);">➕ Přikoupit stání (+1 místo / ${getGarageSlotCost().toLocaleString()} Kč)</button>
             <button class="btn btn-green" onclick="upgradeHQ('garage'); setTimeout(showGarageModal, 100);" ${garageLvl >= garageDef.maxLvl ? 'disabled' : ''}>🏗️ Vyšší úroveň garáže (+2 místa / ${(garageDef.baseCost * (garageLvl + 1)).toLocaleString()} Kč)</button>
             <button class="btn btn-orange" onclick="upgradeHQ('fuel_depot', ${fuelCost}); updateFuelUI(); setTimeout(showGarageModal, 100);" ${fuelLvl >= 5 ? 'disabled' : ''}>⛽ Vylepšit nádrž (${fuelCost.toLocaleString()} Kč)</button>
-            <button class="btn btn-blue" onclick="closeModal(); switchTab('workshop');">🔧 Přejít do Dílny</button>
+            <button class="btn btn-blue" onclick="closeModal(); switchTab('workshop');">🔧 Přejít do autoservisu</button>
         </div>
         <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>
     `;

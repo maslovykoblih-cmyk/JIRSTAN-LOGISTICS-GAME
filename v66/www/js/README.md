@@ -30,7 +30,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | freight.js | cena za přepravu podle nafty a zboží a její důvody (`offer.why`), náklady na cestu zpátky, naložení jízdy na auto (`loadRide`). Čísla v `balance.js` |
 | customers.js | pět stálých zákazníků: nálada, objednávky, zboží z našeho skladu, záložka Zákazníci a smlouvy (`state.customers`). Vzhled v `customers.css` |
 | contracts.js | dodavatelské řetězce, smlouvy a jejich jízdy (`getContractRides`), frakce, stroje |
-| workshop.js | dílna, autosalon |
+| workshop.js | opravy, vylepšení aut a nákup aut (výpočty a akce, stránku dílny kreslí `servis.js`) |
 | auction.js | dražba tahačů: jeden každé ráno, začne, až hráč přijde, a čeká na něj (`state.liveAuction`). Čísla v `balance.js`, vzhled v `bazaar.css` |
 | now.js | přehled „Co na tebe čeká“ vedle mapy, co právě platí (počasí, Apex, dočasné výhody) a okno Zprávy (`pushToTicker`, `state.messages`). Vzhled v `now.css` |
 | warehouse.js | velkosklad: nákup, prodej, expedice, B2B, graf |
@@ -62,8 +62,10 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | competition.js | stránka Trh a rivalové: žebříček, detail firmy, obrana, výzvy a partneři (`renderCompetition`, `openMarket`, `showRival`, `showTakeover`) |
 | main.js | modaly, `switchTab`, sloty, multiplayer, `window.onload = init` |
 | shell.js | nový vzhled: 6 sekcí a podzáložky, původní tlačítka jen přesouvá |
+| servis3d.js | hala autoservisu ve 3D: zvedáky, brzdová stolice, myčka, lidé (`createServis3d`). Potřebuje modely z `base3d.js`, `models3d.js`, `tahace3d.js`, `dodavky3d.js`, `traffic3d.js` a `floors3d.js` |
+| servis.js | stránka Autoservis: panel s auty a vybavením, hala a její štítky (`renderServis`, `openServis`, `openServisCar`). Vzhled v `servis.css` |
 | vozy.js | nový vzhled: velká karta vozu a pás náhledů nad flotilou |
-| prehledy.js | přehlednější seznamy: pás aut nahoře ve Vozech a v Dílně (vybrané auto je společné, `vybraneAuto()` a `vyberAuto(id)` z `vozy.js`), filtr v Přehledu, zkrácené dlouhé seznamy. Stav hry nemění. Vzhled v `prehledy.css` |
+| prehledy.js | přehlednější seznamy: pás aut nahoře ve Vozech (vybrané auto je společné, `vybraneAuto()` a `vyberAuto(id)` z `vozy.js`), filtr v Přehledu, zkrácené dlouhé seznamy. Stav hry nemění. Vzhled v `prehledy.css` |
 | kapitoly.js | kapitoly kariéry: cíle, odměny a zámky (`getChapters`, `getChapterGoals`, `getNextGoal`, `checkChapters`, `getLock(druh, id)`). Jen pravidla, nic nekreslí. Stav je v `state.kapitoly`, volná hra a staré uložené pozice mají `volna: true` |
 | career.js | obrazovka Kariéra, lišta s nejbližším cílem, zámky na záložkách a při nákupu (`isCarLocked`, `renderTabLock`), konec kapitoly přes celou obrazovku, zlatý lak. Fotky `styl/firma_1..6.webp`. Vzhled v `career.css` |
 | requests.js | žádosti řidičů: jedna otevřená žádost (`prepareAsk`, `getRequest`, `answerRequest`), portréty bez pozadí (`getCutout`, `getFaceColor`). Stav je v `state.ask` a `state.askNext` |

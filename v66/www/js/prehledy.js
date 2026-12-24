@@ -44,7 +44,6 @@
     hlidej(el, uprav); casti.push([tab, uprav, kresli, stav]);
   }
   sekce('fleet', 'fleet-grid', () => $('vozy-hero'), () => $('vozy-hero'));
-  sekce('workshop', 'workshop-grid', () => $('workshop-grid'), () => $('workshop-grid'));
   window.addEventListener('vybrane-auto', () => casti.forEach(([, uprav]) => uprav()));
   setInterval(() => { if (!document.hidden) casti.forEach(([tab, , kresli]) => { if (otevrena(tab)) kresli(); }); }, 1000);
   // Tažením po fotce se přejde na další auto
@@ -85,5 +84,5 @@
     const uprav = () => { const L = [...el.children], n = malo.matches ? mobil : stul, navic = L.length - n; L.forEach((k, i) => k.classList.toggle('pv-skryte', !vse && navic > 1 && i >= n)); b.hidden = navic <= 1; b.textContent = vse ? 'Ukázat míň' : `Ukázat další (${navic})`; };
     malo.addEventListener('change', uprav); hlidej(el, uprav);
   }
-  zkrat('auction-list', 6, 12); zkrat('carwash-manual-list', 5, 8); zkrat('trailers-shop', 4, 9); zkrat('overview-overseas-body', 3, 6); zkrat('overseas-shop-grid', 4, 9);
+  zkrat('auction-list', 6, 12); zkrat('trailers-shop', 4, 9); zkrat('overview-overseas-body', 3, 6); zkrat('overseas-shop-grid', 4, 9);
 })();

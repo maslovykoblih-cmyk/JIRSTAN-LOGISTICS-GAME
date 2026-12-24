@@ -27,7 +27,7 @@ function getWaiting() {
     if (state.raid) add('🛡️', `${niceName(getRivalDb(state.raid.by).n)} skupuje tvoje akcie`, `Drží už ${state.raid.share} %. Můžeš je odkoupit zpátky.`, 'competition', { hot: true });
     if (state.money < 0) add('💰', 'Firma je v mínusu', `Chybí ${kc(-state.money)}. Pomůže zakázka, prodej nebo banka.`, 'bank', { hot: true });
     const broken = cars.filter(v => v.isBroken), sea = [...(state.ships || []), ...(state.planes || [])].filter(v => v.isBroken);
-    if (broken.length) add('🔧', one(broken, v => `${v.model} stojí s poruchou`, n => `${carsText(n)} stojí s poruchou`), broken.length > 1 ? names(broken) : 'V dílně ho dají dohromady.', 'workshop', { hot: true, car: broken[0].id });
+    if (broken.length) add('🔧', one(broken, v => `${v.model} stojí s poruchou`, n => `${carsText(n)} stojí s poruchou`), broken.length > 1 ? names(broken) : 'V servisu ho dají dohromady.', 'workshop', { hot: true, car: broken[0].id });
     if (sea.length) add('🔧', one(sea, v => `${v.model} stojí s poruchou`, n => `${n} stroje v zámoří stojí s poruchou`), 'Oprava je v zámořské flotile.', 'overseas', { hot: true });
     const due = L.dev.reduce((sum, l) => sum + getLoanDue(l).due, 0);
     if (due > cash) add('🏦', `Zítra je splátka ${kc(due)}`, `Na účtu je teď ${kc(Math.max(0, cash))}.`, 'bank', { hot: true });
@@ -44,7 +44,7 @@ function getWaiting() {
     const worn = cars.filter(v => !v.isBroken && (numOr(v.wear, 0) > 80 || numOr(v.cond, 100) < 40));
     if (worn.length) add('🔧', one(worn, v => `${v.model} potřebuje servis`, n => `${carsText(n)} ${n < 5 ? 'potřebují' : 'potřebuje'} servis`), worn.length > 1 ? names(worn) : 'Bez něj se může porouchat.', 'workshop', { car: worn[0].id });
     const dirty = state.carwash && state.carwash.autoWashStaff ? [] : cars.filter(v => numOr(v.cleanliness, 100) <= 40);
-    if (dirty.length) add('🧽', one(dirty, v => `${v.model} chce umýt`, n => `${carsText(n)} ${n < 5 ? 'chtějí' : 'chce'} umýt`), 'Za špinavé auto zákazníci platí míň.', 'carwash');
+    if (dirty.length) add('🧽', one(dirty, v => `${v.model} chce umýt`, n => `${carsText(n)} ${n < 5 ? 'chtějí' : 'chce'} umýt`), 'Za špinavé auto zákazníci platí míň.', 'carwash', { car: dirty.length === 1 ? dirty[0].id : '' });
     const dry = state.gasNetwork && state.gasNetwork.autoSupply === false ? getStations().filter(s => s.fuel < STATION_TANK * STATION_RESERVE + 1) : [];
     if (dry.length) add('⛽', 'Dochází nafta na stanicích', dry.map(s => s.city).join(', '), 'gas');
     const a = state.liveAuction;
@@ -80,6 +80,7 @@ function openWaiting(tab, view, car) {
     if (view) setBazaarView(view);
     const v = car && state.vehicles.find(x => String(x.id) === String(car));
     if (v) vyberAuto(v.id);
+    if (v && (tab === 'workshop' || tab === 'carwash')) return openServisCar(v.id);
     openTab(tab);
 }
 function renderNow() {

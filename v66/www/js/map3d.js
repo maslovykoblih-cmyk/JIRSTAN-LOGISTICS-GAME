@@ -280,7 +280,7 @@ function createMap3d(T, host) {
         if (n === 'Zájezd') rows.push('Tady je tvoje základna i dílna. Porouchané stroje se odtahují sem.');
         if (x.coming.length) rows.push('Míří sem: ' + list(x.coming)); if (x.here.length) rows.push('Stojí tu: ' + list(x.here)); if (!x.coming.length && !x.here.length && !wish) rows.push('Zrovna sem nikdo nejede.');
         offers.forEach(o => keys.append(button(`${getCustomerName(o)}${String(o.cargo || 'Zakázka').replace('⭐ VIP ', '★ VIP ')} · ${numOr(o.pay, 0).toLocaleString('cs-CZ')}\u00A0Kč`, () => takeJobModal(o.id), o.isVIP ? 'offer vip' : 'offer')));
-        if (n === 'Zájezd') keys.append(button('Na základnu', () => { setMapBig(false); openTab('tower'); }, 'big'), button('Do dílny', () => { setMapBig(false); openTab('workshop'); }));
+        if (n === 'Zájezd') keys.append(button('Na základnu', () => { setMapBig(false); openTab('tower'); }, 'big'), button('Do autoservisu', () => { setMapBig(false); openTab('workshop'); }));
         cardBox.replaceChildren(shut(), el('b', n === 'Zájezd' ? 'Zájezd · základna JIRSTAN' : n), ...rows.map(t => el('p', t)), ...(offers.length ? [el('span', 'Zakázky, které sem vedou:')] : []), keys);
     }
 
