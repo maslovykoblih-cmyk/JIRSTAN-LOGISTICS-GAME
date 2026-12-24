@@ -148,24 +148,11 @@ function updateUI() {
     // Dluh, limit a důvěra banky na kartě půjček
     renderCreditBox();
     
-    // Manage Jirstan Economic Pressure Alert Banner
-    const prBanner = document.getElementById('jirstan-pressure-banner');
+    // Tlak firmy Apex: klidný řádek nahoře, u mapy je ve vlastním přehledu (now.js)
+    const prBanner = document.getElementById('jirstan-pressure-banner'), press = getPressure();
     if (prBanner) {
-        if (state.jirstanPressure && state.jirstanPressure.daysLeft > 0) {
-            prBanner.style.display = 'flex';
-            let desc = '';
-            if (state.jirstanPressure.eventType === 'dumping') {
-                desc = `APEX MONOLITH nasadil dumpingové ceny v oblasti: <b>${state.jirstanPressure.targetCity}</b>. Odměny za zakázky z/do této oblasti jsou sníženy o 40%!`;
-            } else if (state.jirstanPressure.eventType === 'fuel_monopoly') {
-                desc = `APEX MONOLITH skoupil palivové rezervy! Globální cena nafty je uměle navýšena a zmrazena na <b>45.00 Kč/l</b>!`;
-            } else if (state.jirstanPressure.eventType === 'pr_sabotage') {
-                desc = `APEX MONOLITH spustil diskreditační kampaň! Dokud trvá, doručené zakázky nepřidávají reputaci a stížnosti bolí ${SABOTAGE_FACTOR}×!`;
-            }
-            document.getElementById('jirstan-pressure-desc').innerHTML = desc;
-            document.getElementById('jirstan-pressure-timer').innerText = `ZBYVÁ: ${state.jirstanPressure.daysLeft} D${state.jirstanPressure.daysLeft === 1 ? 'EN' : state.jirstanPressure.daysLeft < 5 ? 'NY' : 'NÍ'}`;
-        } else {
-            prBanner.style.display = 'none';
-        }
+        prBanner.style.display = press ? 'flex' : 'none';
+        if (press) { document.getElementById('jirstan-pressure-desc').textContent = `${press.t}. ${press.s}`; document.getElementById('jirstan-pressure-timer').textContent = `Ještě ${press.days}`; }
     }
 }
 

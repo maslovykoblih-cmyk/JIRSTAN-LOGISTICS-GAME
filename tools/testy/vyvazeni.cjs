@@ -61,7 +61,7 @@ const vynos = ({ model, dny, od, do: max }) => { T.ticho(); checkAchievements = 
     else if (!v.job && !v.isBroken && m % 10 === 0) { const o = state.offers.filter(x => x.type === c.cat && getEligibility(v, x).eligible).sort((a, b) => b.pay / (b.dist + 40) - a.pay / (a.dist + 40))[0]; if (o) assignJobToVehicle(5, o.id, c.cat); else genOffers() } }
   const n = cena / ((state.money - 1e9) / dny); return n > od && n < max || `návratnost ${Math.round(n)} dní, má být ${od}–${max}` };
 for (const [model, od, max] of [['Fiat Ducato', 15, 35], ['MB Sprinter 319', 18, 40], ['Iveco Eurocargo', 30, 60], ['Scania R450 (Ojetá)', 35, 70], ['Scania S770 V8', 40, 80], ['Pobřežní trajekt', 40, 95], ['Oceánský ropný tanker', 40, 100], ['Cessna 208 Caravan', 45, 95], ['Boeing 747-8 Freighter', 40, 90], ['Městský autobus', 40, 80], ['Super Luxusní Autobus', 40, 85]])
-  test('7 Návratnost strojů', `${model}: zaplatí se za ${od}–${max} dní`, vynos, { data: { model, dny: /trajekt|tanker/.test(model) ? 45 : 20, od, do: max } });
+  test('7 Návratnost strojů', `${model}: zaplatí se za ${od}–${max} dní`, vynos, { data: { model, dny: /trajekt|tanker/.test(model) ? 45 : /R450/.test(model) ? 60 : 20 /* ojetá Scania vydělává nejvíc nahodile, krátké měření kolísá o deset dní */, od, do: max } });
 
 // ---- 8 Průběh hry
 const hra = ({ dny, rezim, semeno }) => { T.ticho = null; clearInterval(window.gameInterval); clearInterval(window.liveAuctionTimer); let a = semeno; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };

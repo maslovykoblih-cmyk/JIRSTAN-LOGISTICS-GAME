@@ -801,3 +801,25 @@ Kdyby se to na telefonu sekalo, nejvíc pomůže kreslit na mapě a v zadní č�
 | Tři auta, burza i zákazníci a smlouvy (14 dní) | – | 125 500 Kč |
 
 **Staré uložené hry** dostanou všech pět zákazníků v náladě Zkouší tě, nic jiného se nemění. Nové položky: `state.customers`, `state.takeBack` (vypínač cest zpátky), `state.backTaken`. Test dispečera v `obchod.cjs` teď běží bez objednávek, protože zákazníci mají přednost před burzou.
+
+---
+
+## 33. Dražba a přehled místo terminálu ve `v66`
+
+**Co bylo špatně (naměřeno):** dražba běžela pořád podle skutečných vteřin, i když u ní nikdo nebyl. Za hodinu hraní se ohlásila 40× a pokaždé tvrdila, že přítomnost hráče je nutná. Kdo přihodil v poslední vteřině, vyhrál 200× z 200. Terminál u mapy proto ukazoval hlavně aukce, stejná zpráva byla ještě v pruhu dole a jako hláška. Pruh o tlaku firmy Apex pulzoval červeně a na telefonu zabral půl obrazovky.
+
+| Soubor | Co dělá |
+|---|---|
+| `js/auction.js` | dražba tahačů |
+| `js/bazaar.js`, `bazaar.css` | stránka Autobazar podle schválené makety: Aukce, Trh ojetin, Moje garáž |
+| `js/now.js`, `now.css` | přehled „Co na tebe čeká“, co právě platí a okno Zprávy |
+
+**Dražba.** Každé ráno přijede jeden tahač. Dražba začne prvním příhozem hráče a mezi příhozy čeká bez odpočtu. Draží dva soupeři ze hry a jeden malý zájemce, každý má svůj strop (45 až 76 % ceny nového). Kdo na strop narazí, dál nejde. Když nikdo nepřihodí, zazní poprvé, podruhé, prodáno. Hráč kupuje v průměru asi za 70 % ceny nového, tedy stejně jako dřív, ale některé auto se vyplatí a jiné ne. Převzaté firmy už nedraží. Příhoz nejde, když je plná garáž nebo chybí peníze, a stránka řekne proč. Dřív šlo vydražit auto i do plné garáže.
+
+**Co na tebe čeká.** Přehled se počítá z toho, co je právě pravda: porucha, auto bez řidiče, návěsu nebo práce, servis, mytí, objednávky zákazníků, končící smlouva, splátka, lichvář, nafta na stanicích, útok soupeře a dražba. Hotová věc sama zmizí a klepnutí vede tam, kde se to vyřeší. Pod tím je, co právě platí a jak dlouho ještě: počasí, tlak Apexu a dočasné výhody. Události z cesty a týdenní přehled mají svoje okna, proto se tu neopakují.
+
+**Zprávy.** Co dřív psal terminál, je v okně Zprávy u mapy. Posledních 60 se ukládá s hrou (`state.messages`), stejná zpráva se spojí do jedné. Je tam i zkouška telefonátu z cesty. Pruh dole zmizel.
+
+**Drobnosti.** Novinky dne jsou česky (dřív třeba „Aviation Strike!“). Kvalita dílů je zase „Standardní“, po výměně jmen tam zůstalo „Radimrdní“.
+
+**Staré uložené hry** dostanou novou dražbu a prázdné zprávy, peníze ani auta se nemění.

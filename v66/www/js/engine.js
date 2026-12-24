@@ -764,40 +764,7 @@ function tick() {
     if (state.minute % 5 === 0 && document.getElementById('tab-dispatch')?.classList.contains('active')) renderDispatch();
     if (document.getElementById('tab-hr')?.classList.contains('active')) renderPeople();
     renderCustomers();
-}
-
-function pushToTicker(msg, type) {
-    if (window.__IS_SIMULATION__) return;
-    const timeStr = `D${state.day} ${pad(state.hour)}:${pad(state.minute)}`;
-    
-    // 1. Spodní statický panel Live Feed (max 3 položky, nejnovější nahoře)
-    const track = document.getElementById('ticker-track');
-    if (track) {
-        const row = document.createElement('div');
-        row.className = `ticker-item ${type || 'info'}`;
-        row.innerHTML = `<span class="ticker-time">[${timeStr}]</span> <span class="ticker-text">${msg}</span>`;
-        track.insertBefore(row, track.firstChild);
-        while (track.children.length > 3) {
-            track.removeChild(track.lastChild);
-        }
-    }
-
-    // 2. Dispečerský Terminál
-    const term = document.getElementById('dispatch-terminal');
-    if (term) {
-        if(term.innerHTML.includes("Čekám na události")) term.innerHTML = "";
-        let color = "var(--text-main)";
-        if(type === 'success') color = "var(--green)";
-        if(type === 'warning') color = "var(--gold)";
-        if(type === 'danger') color = "var(--red)";
-        if(type === 'info') color = "#38bdf8";
-        
-        const log = document.createElement('div');
-        log.style.cssText = `border-left: 3px solid ${color}; padding-left: 12px; background: rgba(255,255,255,0.04); padding-top: 8px; padding-bottom: 8px; border-radius: 0 6px 6px 0; animation: fadeInScale 0.3s ease-out forwards;`;
-        log.innerHTML = `<span style="color:#888; font-family:'Orbitron'; font-size:11px; margin-right:8px; display:block; margin-bottom:4px">[${timeStr}]</span> <span style="color:${color}; font-weight:600">${msg}</span>`;
-        term.prepend(log);
-        if(term.children.length > 50) term.removeChild(term.lastChild);
-    }
+    if (document.getElementById('tab-dispatch')?.classList.contains('active')) renderNow(); // přehled vedle mapy (now.js)
 }
 
 // Řidič zavolá z cesty a hráč mu poradí. Všechny situace a jejich účinky jsou v road.js.

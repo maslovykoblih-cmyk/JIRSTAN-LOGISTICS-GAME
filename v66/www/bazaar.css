@@ -1,0 +1,25 @@
+/* Autobazar: dražba, trh ojetin a vlastní garáž (js/bazaar.js, js/auction.js). Rozložení podle makety podklady/aukce-bazar.html */
+.bz-tip { margin:0 0 14px; font-size:14px; color:var(--text-muted); }
+body.shell .bz-tabs { display:inline-flex; max-width:100%; } body.shell .bz-tabs .filter-btn { min-height:44px; padding:0 20px; font-size:14px; text-transform:none; white-space:nowrap; }
+#baz-auction[hidden], .bz-cars[hidden], .bz-calls[hidden] { display:none; }
+.bz-lot { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:28px; max-width:1100px; padding:20px; border:1px solid var(--hrana); border-radius:var(--r-l); background:var(--sklo); box-shadow:var(--lesk); }
+.bz-lot img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:var(--r-m); } body.shell .bz-lot h3 { margin:14px 0 4px; font-size:20px; } body.shell .bz-lot h4 { margin:20px 0 6px; font-size:13px; font-weight:600; color:var(--text-muted); }
+.bz-lot p { margin:0; font-size:14px; line-height:1.5; color:var(--text-muted); } .bz-lot small { font-size:13px; color:var(--text-muted); } .bz-lot p.bz-why { margin-top:10px; color:var(--orange); }
+.bz-lot dl { display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:12px; margin:14px 0 0; } .bz-lot dt { font-size:13px; color:var(--text-muted); } .bz-lot dd { margin:0; font-size:15px; font-weight:600; }
+.bz-bid { display:block; margin:2px 0 4px; font-size:clamp(28px, 3.4vw, 40px); line-height:1.15; color:var(--gold); font-variant-numeric:tabular-nums; } .bz-bid.mine { color:var(--green); }
+.bz-calls { display:flex; gap:8px; margin:14px 0 0; padding:0; list-style:none; } .bz-calls li { flex:1; padding:6px 4px; border-radius:10px; background:#ffffff0d; font-size:13px; text-align:center; color:var(--text-muted); transition:background-color .4s, color .4s; } .bz-calls li.on { background:color-mix(in srgb, var(--green) 26%, transparent); color:var(--text-main); }
+.bz-keys { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; } .bz-keys .btn { flex:1 1 150px; width:auto; min-height:48px; margin:0; font-size:14px; text-transform:none; } .bz-keys.low { margin-top:10px; min-height:48px; }
+.bz-who, .bz-log { margin:0; padding:0; list-style:none; font-size:14px; } .bz-who li, .bz-log li { display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px solid #ffffff14; } .bz-who li:last-child, .bz-log li:last-child { border:0; }
+.bz-who span:last-child, .bz-log li:not(:first-child) { color:var(--text-muted); } .bz-who .lead span:last-child { color:var(--gold); } .bz-who .out { color:var(--text-muted); } .bz-log span:last-child { font-variant-numeric:tabular-nums; } .bz-log .mine { color:var(--green) !important; }
+
+.bz-cars { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap:14px; }
+.bz-car { position:relative; display:flex; flex-direction:column; gap:8px; padding:12px; border:1px solid var(--hrana); border-radius:var(--r-m); background:var(--sklo); box-shadow:var(--lesk); }
+.bz-car img, .bz-none { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:var(--r-s); } .bz-none { display:grid; place-items:center; background:#ffffff0d; font-size:44px; font-style:normal; }
+.bz-car em { position:absolute; top:20px; left:20px; padding:4px 10px; border-radius:99px; background:#15122ae0; font-size:13px; font-style:normal; font-weight:600; color:var(--gold); }
+body.shell .bz-car h3 { margin:4px 0 0; font-size:16px; } .bz-car p { margin:0; font-size:13px; line-height:1.5; color:var(--text-muted); }
+.bz-bar { display:block; height:8px; border-radius:9px; background:#ffffff18; overflow:hidden; } .bz-bar i { display:block; height:100%; border-radius:9px; background:var(--green); } .bz-bar.mid i { background:var(--orange); } .bz-bar.bad i { background:var(--red); }
+.bz-car footer { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:auto; padding-top:4px; } .bz-car footer strong { font-size:17px; color:var(--accent); font-variant-numeric:tabular-nums; }
+.bz-car .btn { width:auto; min-height:44px; margin:0; font-size:14px; text-transform:none; } .bz-do { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .bz-do .btn { padding:0 8px; }
+.bz-empty { grid-column:1/-1; padding:36px 16px; border:1px solid var(--hrana); border-radius:var(--r-m); background:var(--sklo); text-align:center; font-size:14px; color:var(--text-muted); } .bz-empty b { font-size:16px; color:var(--text-main); } .bz-empty p { margin:6px 0 14px; } .bz-empty .btn { width:auto; min-height:44px; text-transform:none; }
+/* Na telefonu je hned pod fotkou cena a tlačítka, podrobnosti o autě až pod nimi */
+@media (max-width:820px) { .bz-lot { grid-template-columns:minmax(0,1fr); gap:10px; padding:14px; } .bz-lot > div:first-child { display:contents; } .bz-lot > div:last-child { order:1; } .bz-lot > div:first-child > p { order:2; } .bz-lot dl { order:3; margin:0; } .bz-lot img { aspect-ratio:2/1; } body.shell .bz-lot h3 { margin:0; } body.shell .bz-tabs { display:flex; } body.shell .bz-tabs .filter-btn { padding:0 12px; } }

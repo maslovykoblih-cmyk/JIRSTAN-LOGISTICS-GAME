@@ -5,6 +5,7 @@ function init() {
         menu.fresh = !loadGame() && menu.open; // nový hráč nic neukládá, dokud v menu neklikne na Začít hrát
         console.log("JIRSTAN: Načtení z localStorage úspěšné. Stav:", state);
         
+        prepareMessages(); // starší zprávy (now.js)
         prepareCustomers(); // stálí zákazníci a jejich první objednávky (customers.js)
         if (state.offers.length < 5) genOffers(true);
         if (state.availableContracts.length === 0) genContracts();
@@ -320,6 +321,7 @@ function loadGame(slot) {
         }
     });
     
+    prepareMessages(); // starší zprávy (now.js)
     prepareCustomers(); // stálí zákazníci, i pro hru uloženou dřív, než tu byli (customers.js)
     // Zamezení NaN chyb u investic z historických verzí uložení
     ['conservative', 'stock', 'crypto', 'realestate', 'techstocks'].forEach(k => {

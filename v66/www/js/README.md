@@ -20,7 +20,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | road.js | události na cestě: řidič zavolá, osm situací s volbami a jejich účinky, lišta s telefonem, okno a obrázky |
 | week.js | týdenní přehled: sčítání týdne, titulek, řidič týdne, lišta, okno a řádek ve Statistikách. Druh platby předává `addMoney`. Vzhled v `week.css` |
 | menu.js | úvodní menu: pokračovat, nová hra, uložené hry, nastavení, o hře. Dokud je otevřené, čas stojí. Vzhled v `menu.css` |
-| bazaar.js | bazar ojetin |
+| bazaar.js | bazar ojetin a stránka Autobazar se třemi částmi: Aukce, Trh ojetin, Moje garáž. Vzhled v `bazaar.css` |
 | simulation.js | `hourly`, `daily` |
 | fleet.js | přehled, dispečink, flotila, zámoří, přívěsy, `genOffers`, aukce zakázek |
 | branch.js | pobočka v Americe: otevření, převoz aut přes oceán, přehled v Zámoří |
@@ -30,7 +30,9 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | freight.js | cena za přepravu podle nafty a zboží a její důvody (`offer.why`), náklady na cestu zpátky, naložení jízdy na auto (`loadRide`). Čísla v `balance.js` |
 | customers.js | pět stálých zákazníků: nálada, objednávky, zboží z našeho skladu, záložka Zákazníci a smlouvy (`state.customers`). Vzhled v `customers.css` |
 | contracts.js | dodavatelské řetězce, smlouvy a jejich jízdy (`getContractRides`), frakce, stroje |
-| workshop.js | dílna, autosalon, bazar UI, živá aukce |
+| workshop.js | dílna, autosalon |
+| auction.js | dražba tahačů: jeden každé ráno, začne, až hráč přijde, a čeká na něj (`state.liveAuction`). Čísla v `balance.js`, vzhled v `bazaar.css` |
+| now.js | přehled „Co na tebe čeká“ vedle mapy, co právě platí (počasí, Apex, dočasné výhody) a okno Zprávy (`pushToTicker`, `state.messages`). Vzhled v `now.css` |
 | warehouse.js | velkosklad: nákup, prodej, expedice, B2B, graf |
 | trade.js | obchod ze skladu: co se dnes vyplatí, města, která něco shánějí, okno pro naložení auta (`state.warehouse.demand`) |
 | start.js | První kroky na začátku hry a jejich odměny (`state.start`) |

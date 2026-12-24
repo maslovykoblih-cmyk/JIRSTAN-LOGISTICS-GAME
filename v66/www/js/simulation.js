@@ -108,18 +108,10 @@ function hourly() {
             const wObj = WEATHER_TYPES.find(x => x.id === newW) || WEATHER_TYPES[0];
             if (newW !== 'sun') {
                 const speedLoss = Math.round((1 - (wObj.speedMod || 1.0)) * 100);
-                pushToTicker(`<b>[METEO]</b> Zhoršené podmínky na trase (${wObj.n}): Rychlost přepravy snížena o -${speedLoss} %!`, 'warning');
+                pushToTicker(`<b>POČASÍ:</b> ${wObj.n.split(' ')[1]}. Auta jedou o ${speedLoss} % pomaleji.`, 'info');
                 notify("POČASÍ", `Změna počasí na: ${wObj.n}!`, "info");
-                
-                // Varování pro aktivní vozy na cestě
-                const activeTrucks = (state.vehicles || []).filter(v => v.job);
-                if (activeTrucks.length > 0) {
-                    const sampleTruck = activeTrucks[0];
-                    const ident = sampleTruck.spz || sampleTruck.plate || sampleTruck.model;
-                    pushToTicker(`<b>[METEO]</b> Zhoršené podmínky na trase, doručení zakázky pro vůz ${ident} se prodlužuje.`, 'warning');
-                }
             } else {
-                pushToTicker(`<b>[METEO]</b> Vyjasnilo se (${wObj.n}). Cesty jsou suché a průjezdné na 100 %.`, 'success');
+                pushToTicker('<b>POČASÍ:</b> Vyjasnilo se, cesty jsou suché.', 'info');
             }
             updateUI();
         }
@@ -206,6 +198,7 @@ function daily() {
 
     refreshDemand(); // města, která zrovna něco shánějí (trade.js)
     customersDaily(); // ranní objednávky stálých zákazníků (customers.js)
+    auctionDaily(); // nový tahač do dražby (auction.js)
 
     // B2B korporátní požadavky každé 3 dny
     state.warehouse.b2bContracts = (state.warehouse.b2bContracts || []).filter(c => c.expiresDay >= state.day);
@@ -551,24 +544,24 @@ function daily() {
     // Denní náhodné události (10% šance)
     if (Math.random() < 0.1) {
         const dailyEvents = [
-            { msg: "Aviation Strike! Letecké zakázky mají 50% bonus na příští 3 dny.", type: "good", effect: () => { state.planeBonus = { active: true, endDay: state.day + 3, multiplier: 1.5 }; } },
-            { msg: "Fuel Discount! Cena nafty klesla o 20% na příští 2 dny.", type: "good", effect: () => { state.fuelDiscount = { active: true, endDay: state.day + 2, discount: 0.2 }; } },
-            { msg: "Port Congestion! Lodní zakázky trvají 2 dny o 50% déle.", type: "bad", effect: () => { state.shipPenalty = { active: true, endDay: state.day + 2, multiplier: 1.5 }; } },
-            { msg: "Highway Toll Increase! Dražší mýto sníží odměny kamionů na 3 dny o 15%.", type: "bad", effect: () => { state.roadPenalty = { active: true, endDay: state.day + 3, costIncrease: 0.15 }; } },
-            { msg: "Economic Boom! Všechny zakázky mají 25% bonus na příštích 24 hodin.", type: "good", effect: () => { setOrderBuff(0.25, 24); } },
-            { msg: "Weather Delay! Všechny trasy trvají do zítřka o 20% déle.", type: "bad", effect: () => { state.weatherPenalty = { active: true, endDay: state.day + 1, multiplier: 1.2 }; } },
-            { msg: "Driver Bonus Program! Řidiči mají +20 energie.", type: "good", effect: () => { state.drivers.forEach(d => d.energy = Math.min(100, d.energy + 20)); } },
-            { msg: "Insurance Premium Rise! Nové pojištění stojí 5 dní o 50% více.", type: "bad", effect: () => { state.insurancePenalty = { active: true, endDay: state.day + 5, multiplier: 1.5 }; } },
-            { msg: "Market Surplus! Ceny komodit klesly o 15%.", type: "good", effect: () => { Object.keys(COMMODITY_BASE).forEach(k => shiftCommodity(k, 0.85)); } },
-            { msg: `Supply Chain Disruption! Skladovací kapacita je ${daysText(STORAGE_PENALTY_DAYS)} o ${pct(STORAGE_PENALTY)} nižší.`, type: "bad", effect: () => { state.warehouse.penalty = { endDay: state.day + STORAGE_PENALTY_DAYS }; } }
+            { msg: "Letiště stávkují. Letecké zakázky platí tři dny o 50 % víc.", type: "good", effect: () => { state.planeBonus = { active: true, endDay: state.day + 3, multiplier: 1.5 }; } },
+            { msg: "Nafta je dva dny o 20 % levnější.", type: "good", effect: () => { state.fuelDiscount = { active: true, endDay: state.day + 2, discount: 0.2 }; } },
+            { msg: "Přístavy jsou plné. Lodím to dva dny potrvá o 50 % déle.", type: "bad", effect: () => { state.shipPenalty = { active: true, endDay: state.day + 2, multiplier: 1.5 }; } },
+            { msg: "Zdražilo mýto. Kamiony tři dny vydělají o 15 % míň.", type: "bad", effect: () => { state.roadPenalty = { active: true, endDay: state.day + 3, costIncrease: 0.15 }; } },
+            { msg: "Obchodům se daří. Všechny zakázky platí 24 hodin o 25 % víc.", type: "good", effect: () => { setOrderBuff(0.25, 24); } },
+            { msg: "Silnice jsou plné. Všechny cesty trvají do zítřka o 20 % déle.", type: "bad", effect: () => { state.weatherPenalty = { active: true, endDay: state.day + 1, multiplier: 1.2 }; } },
+            { msg: "Řidiči si dobře odpočinuli, mají o 20 bodů energie víc.", type: "good", effect: () => { state.drivers.forEach(d => d.energy = Math.min(100, d.energy + 20)); } },
+            { msg: "Pojišťovny zdražily. Nové pojištění stojí pět dní o 50 % víc.", type: "bad", effect: () => { state.insurancePenalty = { active: true, endDay: state.day + 5, multiplier: 1.5 }; } },
+            { msg: "Zboží je všude dost, jeho ceny klesly o 15 %.", type: "good", effect: () => { Object.keys(COMMODITY_BASE).forEach(k => shiftCommodity(k, 0.85)); } },
+            { msg: `Ve skladu se uklízí. Kapacita je ${daysText(STORAGE_PENALTY_DAYS)} o ${pct(STORAGE_PENALTY)} nižší.`, type: "bad", effect: () => { state.warehouse.penalty = { endDay: state.day + STORAGE_PENALTY_DAYS }; } }
         ];
         
         const event = dailyEvents[Math.floor(Math.random() * dailyEvents.length)];
         event.effect();
         
         const color = event.type === "good" ? "success" : "warning";
-        notify("NEWS FLASH", event.msg, color);
-        pushToTicker(`<b>NEWS FLASH:</b> ${event.msg}`, color);
+        notify("NOVINKY", event.msg, color);
+        pushToTicker(`<b>NOVINKY:</b> ${event.msg}`, color);
         SysLog('SYSTÉM', `📰 Náhodná událost: ${event.msg}`);
     }
 

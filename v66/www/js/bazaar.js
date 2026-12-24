@@ -185,10 +185,10 @@ function repairBazaarCar(idx) {
             
             <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-light); padding:12px; border-radius:6px; cursor:pointer;" onclick="executeBazaarRepair(${idx}, 'standard', ${baseCost})">
                 <div style="display:flex; justify-content:space-between; font-weight:bold; color:white;">
-                    <span>⚪ RADIMRDNÍ (OEM KVALITA)</span>
+                    <span>⚪ STANDARDNÍ (OEM KVALITA)</span>
                     <span>${baseCost.toLocaleString()} Kč</span>
                 </div>
-                <div style="font-size:11px; color:#aaa; margin-top:4px;">Radimrdní vlastnosti a spolehlivost. Bez rizik a bonusů.</div>
+                <div style="font-size:11px; color:#aaa; margin-top:4px;">Standardní vlastnosti a spolehlivost. Bez rizik a bonusů.</div>
             </div>
             
             <div style="background:rgba(0, 255, 102, 0.05); border:1px solid rgba(0, 255, 102, 0.2); padding:12px; border-radius:6px; cursor:pointer;" onclick="executeBazaarRepair(${idx}, 'premium', ${premiumCost})">
@@ -222,7 +222,7 @@ function executeBazaarRepair(idx, quality, cost) {
         car.partQuality = 'standard';
     }
     
-    notify('DÍLNA', `Vůz ${car.model} byl opraven (${quality === 'cheap' ? 'Levné díly - max 75%' : (quality === 'premium' ? 'Prémiové díly - 100%' : 'Radimrdní OEM - 95%')}).`, 'success');
+    notify('DÍLNA', `Vůz ${car.model} byl opraven (${quality === 'cheap' ? 'Levné díly - max 75%' : (quality === 'premium' ? 'Prémiové díly - 100%' : 'Standardní OEM - 95%')}).`, 'success');
     closeModal();
     saveGame();
     renderBazaar();
@@ -386,3 +386,29 @@ function acceptBazaarOffer(carIdx, offerId) {
     renderBazaar();
 }
 
+// --- Stránka Autobazar: dražba, trh ojetin a vlastní garáž (bazaar.css, dražba je v auction.js) ---
+let bazaarView = 'auction';
+const BAZAAR_VIEWS = [['auction', 'Aukce'], ['market', 'Trh ojetin'], ['garage', 'Moje garáž']];
+function setBazaarView(view) { bazaarView = view; renderBazaar(); }
+function renderBazaar() {
+    const tabs = document.getElementById('baz-tabs'), market = document.getElementById('baz-market'), garage = document.getElementById('baz-inventory'); if (!tabs || !market || !garage) return;
+    const count = { auction: '', market: ` (${state.bazaarMarket.length})`, garage: ` (${state.bazaarInventory.length})` };
+    if (!tabs.children.length) BAZAAR_VIEWS.forEach(([id]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'filter-btn'; b.dataset.view = id; b.onclick = () => setBazaarView(id); tabs.append(b); });
+    BAZAAR_VIEWS.forEach(([id, name], i) => { const b = tabs.children[i], on = id === bazaarView; b.textContent = name + count[id]; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+    document.getElementById('baz-auction').hidden = bazaarView !== 'auction'; market.hidden = bazaarView !== 'market'; garage.hidden = bazaarView !== 'garage';
+    renderLiveAuction();
+    const tone = n => n > 65 ? 'good' : n > 35 ? 'mid' : 'bad', photo = c => c.img ? `<img src="${txt(c.img)}" alt="">` : '<i class="bz-none" aria-hidden="true">🚗</i>', bar = n => `<span class="bz-bar ${tone(n)}"><i style="width:${n}%"></i></span>`, full = n => Math.max(0, Math.min(100, Math.round(numOr(n, 0))));
+    const parts = { cheap: 'levné díly', premium: 'prémiové díly' };
+    market.innerHTML = state.bazaarMarket.length ? state.bazaarMarket.map((c, i) => {
+        if (c.estimatedCondition === undefined) c.estimatedCondition = c.condition;
+        if (c.deviation === undefined) c.deviation = 15;
+        const n = full(c.estimatedCondition), look = n > 70 ? 'vypadá dobře' : n > 45 ? 'běžně ojeté' : 'může mít skryté vady', tag = c.isVeteran ? 'Veterán' : c.superDiscount ? 'Výhodně, ale s rizikem' : '';
+        return `<article class="bz-car">${photo(c)}${tag ? `<em>${tag}</em>` : ''}<h3>${txt(c.model)}</h3><p>Stav asi ${n} % (±${c.deviation} %), ${look}. Čistota ${c.cleanliness} %.</p>${bar(n)}<footer><strong>${kc(c.buyPrice)}</strong><button type="button" class="btn btn-gold" onclick="buyBazaarCar(${i})">Koupit</button></footer></article>`;
+    }).join('') : '<p class="bz-empty">Trh je teď prázdný. Nová auta přijedou každé tři dny.</p>';
+    garage.innerHTML = state.bazaarInventory.length ? state.bazaarInventory.map((c, i) => {
+        const n = full(c.condition), extra = [parts[c.partQuality], ...(c.mods || []).map(m => m.toLowerCase())].filter(Boolean).join(', ');
+        return `<article class="bz-car">${photo(c)}${c.isListed ? '<em>Vystavené k prodeji</em>' : ''}<h3>${txt(c.model)}</h3><p>Stav ${n} %, čistota ${c.cleanliness} %${extra ? `, ${txt(extra)}` : ''}.</p>${bar(n)}
+            <div class="bz-do"><button type="button" class="btn btn-dark" onclick="repairBazaarCar(${i})">Opravit</button><button type="button" class="btn btn-dark" onclick="washBazaarCar(${i})">Umýt</button>${c.isListed ? `<button type="button" class="btn btn-dark" onclick="testDriveBazaarCar(${i})" ${c.testDriveUsed ? 'disabled' : ''}>Testovací jízda</button>` : `<button type="button" class="btn btn-dark" onclick="listBazaarCar(${i})">Vystavit</button>`}${n >= 90 ? `<button type="button" class="btn btn-dark" onclick="transferBazaarCarToFleet(${i})">Do flotily</button>` : ''}</div>
+            <footer><strong>${kc(getBazaarSellPrice(c))}</strong><button type="button" class="btn btn-gold" onclick="sellBazaarCar(${i})">Prodat hned</button></footer></article>`;
+    }).join('') : '<div class="bz-empty"><b>Garáž je prázdná</b><p>Kup auto na trhu. Tady ho umyješ, opravíš a prodáš.</p><button type="button" class="btn btn-gold" onclick="setBazaarView(\'market\')">Na trh ojetin</button></div>';
+}

@@ -31,6 +31,7 @@ function switchTab(tabId, btn) {
     
     if (tabId === 'dispatch') { 
         setTimeout(fixMapSize, 50); 
+        renderNow();
         setTimeout(() => {
             if (typeof leafletMap !== 'undefined' && leafletMap !== null) {
                 leafletMap.invalidateSize();
@@ -705,7 +706,7 @@ function runWorldSimulation(days = 30, options = {}) {
             simManageFleet();
         }
 
-        // Radimrdní herní tick
+        // Standardní herní tick
         tick();
 
         // Denní logování

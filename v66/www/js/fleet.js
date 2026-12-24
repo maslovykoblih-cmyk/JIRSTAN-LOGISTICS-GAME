@@ -270,14 +270,14 @@ function giveCoffee(did) {
 }
 
 function renderDispatch() { 
-    const el = document.getElementById('dispatch-grid'); if (!el) return; 
+    const el = document.getElementById('dispatch-grid'); if (!el) return; renderNow();
     let active = [];
     state.vehicles.forEach(v => { if(v.job) active.push({...v, vCat: 'truck'}) });
     state.ships.forEach(s => { if(s.job) active.push({...s, vCat: 'ship'}) });
     state.planes.forEach(p => { if(p.job) active.push({...p, vCat: 'plane'}) });
     
     el.innerHTML = active.length ? active.map(v => {
-        let qText = (v.queue && v.queue.length > 0) ? `<span style="color:var(--gold); font-size:12px; margin-left:10px;">(Další: ${v.queue[0].dest} + ${v.queue.length - 1})</span>` : '';
+        const rest = v.queue && v.queue.length || 0, qText = rest ? `<br>Potom: <span style="color:var(--text-main)">${v.queue[0].dest}${rest > 1 ? ` a ještě ${rest - 1}×` : ''}</span>` : '';
         let bColor = v.job.isBlackMarket ? 'var(--red)' : 'var(--blue)';
         let driverName = state.drivers.find(x=>x.id==v.driverId)?.name || 'Neznámý';
         if(v.vCat === 'ship') { bColor = '#0072ff'; driverName = 'Lodní posádka'; }
@@ -286,19 +286,19 @@ function renderDispatch() {
         let prog = (typeof v.progress === 'number' && !isNaN(v.progress)) ? Math.max(0, Math.min(100, v.progress)) : 0;
         return `<div class="card" style="border-left:4px solid ${bColor}; ${v.job.isBlackMarket ? 'animation: pulseGlow 2s infinite;' : ''}">
             <div class="card-body">
-                <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; margin-bottom:10px">
                     <b style="font-size:16px; color:${bColor}">${v.vCat==='ship'?'🚢':v.vCat==='plane'?'✈️':''} ${v.model}</b>
-                    <b style="color:white; font-size:15px">→ ${v.job.dest} ${qText}</b>
+                    <b style="color:white; font-size:15px">→ ${v.job.dest}</b>
                 </div>
                 <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px">
                     Náklad: <span style="color:${v.job.isBlackMarket ? 'var(--red)' : 'var(--orange)'}; font-weight:bold">${v.job.cargo || 'Zboží'} ${v.job.isBlackMarket ? '☠️' : ''}</span><br>
-                    Posádka: <span style="color:white">${driverName}</span>
+                    Posádka: <span style="color:white">${driverName}</span>${qText}
                 </div>
                 <button class="btn btn-sm btn-dark on-map" onclick="showOnMap('${v.vCat}', '${v.id}')">Ukázat na mapě</button>
                 <div class="xp-bar-bg"><div class="xp-bar-fill" style="width:${prog}%; background:${bColor}; transition:width 1s linear"></div></div>
             </div>
         </div>`;
-    }).join('') : '<div style="color:var(--text-muted); font-style:italic">Nikdo není momentálně na cestě.</div>'; 
+    }).join('') : '<div style="color:var(--text-muted); font-style:italic">Teď nikdo nejede.</div>'; 
 }
 
 function renderFleet() {
@@ -314,7 +314,7 @@ function renderFleet() {
         let cleanlinessColor = cleanliness > 65 ? 'var(--green)' : (cleanliness > 35 ? 'var(--orange)' : 'var(--red)');
         let cleanlinessText = `Čistota: <b style="color:${cleanlinessColor}">${Math.floor(cleanliness)}%</b>`;
         
-        let partsText = v.partQuality === 'cheap' ? '<span style="color:var(--red)">Levné (Druhovýroba)</span>' : (v.partQuality === 'premium' ? '<span style="color:var(--green)">Prémiové</span>' : 'Radimrdní');
+        let partsText = v.partQuality === 'cheap' ? '<span style="color:var(--red)">Levné (Druhovýroba)</span>' : (v.partQuality === 'premium' ? '<span style="color:var(--green)">Prémiové</span>' : 'Standardní');
         
         let statusHtml = '';
         if (v.isBroken) {
@@ -868,12 +868,6 @@ function assignJobToVehicle(vid, offerId, type) {
     state.offers = state.offers.filter(x => String(x.id) !== String(offerId));
     if (now && type !== 'ship' && type !== 'plane') notify('ZAKÁZKA', `${v.model} nakládá a jede do města ${first.dest}.${back ? ` Zpátky přiveze: ${back.cargo} (+${back.pay.toLocaleString('cs-CZ')} Kč).` : ''}${getRideButton(v)}`, 'success');
     
-    if (state.weather && state.weather !== 'sun') {
-        const wObj = WEATHER_TYPES.find(x => x.id === state.weather);
-        const ident = v.spz || v.plate || v.model;
-        pushToTicker(`<b>[METEO]</b> Zhoršené podmínky na trase (${wObj?.n || state.weather}), doručení zakázky pro vůz ${ident} se prodlužuje.`, 'warning');
-    }
-
     closeModal(); renderAuction(); renderCustomers(); renderOverview(); renderDispatch(); doStartSteps(); saveGame();
 }
 

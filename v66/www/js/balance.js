@@ -189,6 +189,8 @@ const BACK_CHANCE = 0.6;               // jak často ve městě čeká náklad n
 const MOOD_START = 35, MOOD_FROM = [0, 20, 55, 85], MOOD_PAY = [0.5, 1, 1.1, 1.2]; // nálada 0 až 100: od kolika bodů platí který stupeň a kolikrát líp se jezdí
 const MOOD_MOVE = { good: 8, clean: 3, late: -12, dirty: -6, peace: 30, deal: 6 }; // včas, k tomu čisté auto, pozdě, špinavé auto, usmíření, splněná smlouva
 const CUSTOMER_SEASON = 0.15;          // o kolik líp zákazník platí v období, kdy má nejvíc práce
+// --- Dražba tahačů (auction.js) ---
+const AUCTION_STEP = 50000, AUCTION_LIMIT = [0.45, 0.76]; // nejmenší příhoz a kolik z ceny nového tahače jsou soupeři ochotní dát. Hráč pak kupuje v průměru asi za 70 %.
 const CUSTOMER_STOCK = 0.4, CUSTOMER_GOODS = 0.7; // jak často chce zboží z našeho skladu a jaký díl přirážky měst za něj dá
 const DEMAND_COUNT = 4, DEMAND_DAYS = [4, 7]; // kolik měst najednou něco shání (denně se ozve nejvýš jedno nové) a jak dlouho počkají
 const DEMAND_LOADS = [0.6, 2];         // kolik toho chtějí: v nákladech tvého největšího auta

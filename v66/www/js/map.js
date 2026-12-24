@@ -67,7 +67,7 @@ function initMap() {
             maxZoom: 18, keepBuffer: 4,
             attribution: 'Tiles &copy; Esri'
         }),
-        "Radimrdní mapa": L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        "Standardní mapa": L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
             maxZoom: 18, keepBuffer: 4,
             attribution: '&copy; CartoDB'
         })

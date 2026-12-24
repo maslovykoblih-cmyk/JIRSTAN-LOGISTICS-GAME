@@ -90,7 +90,7 @@ function renderHR() {
     el.innerHTML = state.drivers.map(d => {
         let energyVal = Math.floor(numOr(d.energy, 100));
         let moraleVal = Math.floor(numOr(d.morale, 100));
-        let traitObj = (typeof TRAITS !== 'undefined' ? TRAITS.find(t => t.id === d.trait) : null) || { n: 'Radimrdní' };
+        let traitObj = (typeof TRAITS !== 'undefined' ? TRAITS.find(t => t.id === d.trait) : null) || { n: 'Standardní' };
         
         let driverImg = getDriverPortrait(d);
 
