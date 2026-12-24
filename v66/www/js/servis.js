@@ -1,12 +1,13 @@
 // ============================================================
 // AUTOSERVIS JIRSTAN
 // Jedna stránka místo Dílny a Myčky: vzadu je hala ve 3D, vpředu panel s auty a vybavením. Všechno jde udělat i z panelu, 3D není podmínka.
-// Ceny a pravidla jsou dál ve workshop.js, assets.js a effects.js, halu kreslí servis3d.js. Předloha podklady/autoservis.html, vzhled servis.css.
+// Ceny a pravidla jsou dál ve workshop.js, assets.js a effects.js, opravy pro cizí v opravny.js, halu kreslí servis3d.js. Předloha podklady/autoservis.html, vzhled servis.css.
 // ============================================================
 
 const SERVIS_KEY = 'jirstan_servis'; // '3d' nebo 'list', bez volby rozhodne zařízení
 const SERVIS_ROWS = 7, SERVIS_WASH = 70; // kolik strojů je v seznamu hned a pod kolik procent čistoty umyje hromadný úklid
 // pick = { kind, id } otevřený stroj, part = otevřená část auta, place = kam se kouká kamera, work = co se zrovna opravuje, wash = co se zrovna myje
+// tab: jobs = zákazníci, cars = moje auta, tools = vybavení; pick.kind 'job' je auto zákazníka
 const servis = { tab: 'cars', pick: null, part: -1, place: 'all', all: false, mode: '', why: '', hall: null, loading: false, phone: false, work: null, wash: null, tags: [], stand: '', frames: [], bye: 0 };
 
 const SERVIS_ICONS = {
@@ -34,7 +35,8 @@ function getServisItem(v, kind, fx = getGlobalFx()) {
     return { v, kind, id: v.id, cond, wear, clean, broken, bad, dirty, price: k.fix ? getRepairPrice(v, kind, fx) : 0, wash: clean < 100, score: (broken ? 1000 : 0) + (100 - cond) + wear + (dirty ? 60 : 0) + (100 - clean) / 100 };
 }
 function getServisList() { const fx = getGlobalFx(); return Object.keys(SERVIS_KINDS).flatMap(kind => (SERVIS_KINDS[kind].list() || []).map(v => getServisItem(v, kind, fx))).sort((a, b) => b.score - a.score); }
-function getServisPick() { const p = servis.pick, v = p && (SERVIS_KINDS[p.kind].list() || []).find(x => String(x.id) === String(p.id)); return v ? getServisItem(v, p.kind) : null; }
+function getServisPick() { const p = servis.pick, v = p && p.kind !== 'job' && (SERVIS_KINDS[p.kind].list() || []).find(x => String(x.id) === String(p.id)); return v ? getServisItem(v, p.kind) : null; }
+function getServisJob() { return servis.pick && servis.pick.kind === 'job' && getServiceJob(servis.pick.id) || null; }
 const getServisBay = v => v.type === 'van' ? 'van' : 'truck';
 function getServisSay(x) {
     if (x.broken) return ['zle', 'porucha']; if (x.bad) return ['zle', x.dirty ? 'chce opravit a umýt' : 'chce opravit']; if (x.dirty) return ['zle', 'chce umýt'];
@@ -46,7 +48,7 @@ function getFleetCare(list = getServisList()) { const wash = list.filter(x => x.
 // --- Panel ---
 const servisBack = n => `<button type="button" class="sv-back" data-k="back">${n}</button>`;
 const servisDone = n => `<span class="sv-done">${servisIcon('ok')}${n}</span>`;
-function renderServisTabs() { return `<div class="sv-tabs" role="tablist">${[['cars', 'Moje auta'], ['tools', 'Vybavení']].map(([id, n]) => `<button type="button" role="tab" aria-selected="${servis.tab === id}" data-k="tab-${id}">${n}</button>`).join('')}</div>`; }
+function renderServisTabs() { return `<div class="sv-tabs" role="tablist">${[['jobs', 'Zákazníci'], ['cars', 'Moje auta'], ['tools', 'Vybavení']].map(([id, n]) => { const ready = id === 'jobs' ? getServiceJobs('done').length : 0; return `<button type="button" role="tab" aria-selected="${servis.tab === id}" data-k="tab-${id}">${n}${ready ? `<b aria-label="hotová auta: ${ready}">${ready}</b>` : ''}</button>`; }).join('')}</div>`; }
 function renderServisCars() {
     const list = getServisList(), care = getFleetCare(list), same = {}, need = list.filter(x => x.bad || x.dirty).length, shown = servis.all ? list : list.slice(0, SERVIS_ROWS), more = list.length - SERVIS_ROWS;
     list.forEach(x => { same[x.v.model] = (same[x.v.model] || 0) + 1; });
@@ -57,6 +59,23 @@ function renderServisCars() {
     return `${renderServisTabs()}<h2>${!list.length ? 'Nic tu nestojí' : need ? need === 1 ? 'Jeden stroj tě potřebuje' : `${need} ${need < 5 ? 'stroje tě potřebují' : 'strojů tě potřebuje'}` : 'Všechno je v pořádku'}</h2><p class="sv-sub">${list.length ? 'Nejhorší jsou nahoře.' : 'Až koupíš auto, uvidíš ho tady.'}</p>
         ${care.cost > 0 ? `<div class="sv-keys"><button type="button" class="${need ? 'sv-main' : 'sv-side'}" data-k="care" ${state.money < care.cost ? 'disabled' : ''}>${state.money < care.cost ? `Na všechno chybí ${kc(care.cost - state.money)}` : `Dát všechna do pořádku za ${kc(care.cost)}`}</button></div>` : ''}
         <div class="sv-rows">${shown.map(row).join('')}${more > 0 ? `<button type="button" class="sv-more" data-k="all">${servis.all ? 'Ukázat jen první' : `Další (${more})`}</button>` : ''}</div>`;
+}
+// --- Zákazníci ---
+const hoursText = n => `${n} ${n === 1 ? 'hodina' : n < 5 ? 'hodiny' : 'hodin'}`;
+function renderServisJobs() {
+    const wait = getServiceJobs('wait'), work = getServiceJobs('work'), done = getServiceJobs('done'), all = [...done, ...wait, ...work], soon = state.day < SERVICE_FROM;
+    const title = wait.length ? wait.length === 1 ? 'Čeká jeden zákazník' : `${wait.length} ${wait.length < 5 ? 'zákazníci čekají' : 'zákazníků čeká'}` : done.length ? done.length === 1 ? 'Auto je hotové' : 'Auta jsou hotová' : work.length ? 'Mechanici pracují' : 'Teď nikdo nečeká';
+    const sub = wait.length ? 'Kdo nechce čekat, přijede jindy. O nic nepřijdeš.' : done.length ? 'Předej je a zákazník zaplatí. Ráno si zbylá vyzvedne sám.' : work.length ? 'Opravy běží i bez tebe.' : soon ? `První zákazníci přijedou ${SERVICE_FROM}. den.` : 'Další zákazníci přijíždějí ráno a přes den.';
+    return `${renderServisTabs()}<h2>${title}</h2><p class="sv-sub">${sub}</p><div class="sv-rows">${all.map(j => `<button type="button" class="sv-row" data-k="car-job-${j.id}" style="--c:${j.bg}">${servisIcon(j.st === 'done' ? 'ok' : j.st === 'work' ? 'klic' : 'auto')}<span><b>${txt(j.n)}</b><small>${j.st === 'done' ? 'hotovo, k předání' : getServiceFault(j).n + (j.st === 'work' ? ', pracuje se' : '')}</small></span><span class="cislo plus">+${kc(j.st === 'wait' ? getServiceProfit(j) : j.pay - j.cost)}</span></button>`).join('')}</div>`;
+}
+function renderServisJob(j) {
+    const f = getServiceFault(j), bay = getServiceBay(j), busy = j.st === 'wait' && getServiceOn(bay), cost = getServiceParts(j), head = `${servisBack('Zákazníci')}<h2>${txt(j.n)}</h2><p class="sv-sub">${txt(j.model)}</p>`;
+    if (j.st === 'work') { const p = Math.round((1 - j.left / (j.hours * 60)) * 100); return `${head}<div class="sv-bars one"><div><div>${f.n}<span class="cislo">ještě ${Math.max(1, Math.ceil(j.left / 60))} h</span></div>${getRoad(p / 100)}</div></div><p class="sv-sub">Vyděláš ${kc(j.pay - j.cost)}. Můžeš odejít, mechanik to dodělá.</p>`; }
+    if (j.st === 'done') return `${head}<div class="sv-say">„Díky, jezdí jako nová!“<small>${j.best ? j.customerId ? 'Nálada zákazníka hodně stoupne.' : 'Pověst firmy trochu stoupne.' : 'Hotovo přesně podle domluvy.'}</small></div><div class="sv-keys"><button type="button" class="sv-main" data-k="hand">Předat, zaplatí ${kc(j.pay)}</button></div>`;
+    const left = busy && busy.st === 'work' ? `Zvedák je obsazený, ještě ${Math.max(1, Math.ceil(busy.left / 60))} h` : 'Na zvedáku čeká hotové auto', poor = state.money < cost;
+    return `${head}<div class="sv-say">„${f.say}“<small>${f.n}, ${hoursText(getServiceHours(j))} práce. Díly teď zaplatíš ty: ${kc(cost)}.</small></div>
+        <div class="sv-choice" role="radiogroup" aria-label="Jaké díly použít">${[0, 1].map(b => `<button type="button" role="radio" aria-checked="${!!j.best === !!b}" data-k="best-${b}"><b>${b ? 'Lepší díly' : 'Běžné díly'}</b><span class="cislo plus">+${kc(getServiceProfit(j, b))}</span><small>${b ? j.customerId ? 'Zákazník bude spokojenější a za jízdy zaplatí víc' : 'Vyděláš míň, ale pověst firmy stoupne' : 'Vyděláš teď víc'}</small></button>`).join('')}</div>
+        <div class="sv-keys"><button type="button" class="sv-main" data-k="start" ${busy || poor ? 'disabled' : ''}>${busy ? left : poor ? `Na díly chybí ${kc(cost - state.money)}` : 'Začít opravu'}</button></div>`;
 }
 function renderServisCar(x) {
     const { v, kind } = x, k = SERVIS_KINDS[kind], first = x.bad, washFirst = !x.bad && x.dirty, wash = getWashPrice(), at = servis.work && String(servis.work.id) === String(v.id);
@@ -80,6 +99,8 @@ function renderServisPart(x) {
 function getServisTools() {
     const cw = state.carwash, m = state.staff.mechanic, lvl = numOr(state.hq.workshop, 0), left = n => `ještě ${daysText(n)}`, hq = HQ_DB.find(h => h.id === 'workshop');
     return [
+        ['pit', 'klic', '#ffc98f', 'Brzdová stolice', 'Práce na brzdách mají vlastní stání a jsou o třetinu rychlejší. Přijede víc zákazníků.', state.service.pit ? 0 : SERVICE_COST.pit, 'Máš', () => buyServiceTool('pit')],
+        ['lift', 'auto', '#8fc4ff', 'Zvedák pro nákladní auta', 'Bereš i velká auta zákazníků, platí víc.', state.service.lift ? 0 : SERVICE_COST.lift, 'Máš', () => buyServiceTool('lift')],
         ['shop', 'klic', '#ffc98f', `Dílna, úroveň ${lvl} z ${hq.maxLvl}`, 'Každá úroveň zlevní opravy o desetinu.', lvl < hq.maxLvl ? hq.baseCost * (lvl + 1) : 0, 'Nejvyšší', () => buyHqUpgrade('workshop', hq.baseCost * (lvl + 1))],
 ['mech', 'klic', '#ffd27a', 'Hlavní mechanik', m.active ? `Opravy jsou o 30 % levnější, ${left(m.days)}. Smlouva se potom sama prodlouží o 30 dní za ${kc(45000)}.` : `Opravy budou o 30 % levnější. První týden, potom ${kc(45000)} měsíčně.`, m.active ? 0 : STAFF_DEFS.mechanic.cost, 'Pracuje', () => hireStaff('mechanic')],
         ['level', 'voda', '#8fd3ff', `Myčka, úroveň ${cw.level} z 5`, cw.recycleWater ? 'Mytí už je napořád zdarma.' : `Další úroveň zlevní mytí o ${kc(WASH_DISCOUNT)}.`, cw.level < 5 && !cw.recycleWater ? CARWASH_COST.level * cw.level : 0, cw.recycleWater ? 'Zdarma' : 'Nejvyšší', upgradeCarwashLevel],
@@ -90,11 +111,11 @@ function getServisTools() {
     ];
 }
 function renderServisTools() {
-    return `${renderServisTabs()}<h2>Vybavení</h2><p class="sv-sub">Co koupíš, platí hned.</p><div class="sv-list tools">${getServisTools().map(([id, icon, c, n, say, cost, done]) => `<div><i class="ikona" style="--c:${c}">${servisIcon(icon)}</i><div><b>${n}</b><p>${say}</p>${id === 'mech' ? '<details class="sv-who"><summary data-k="who">Kdo je Bohumil K.</summary><p>Šéfmechanik a mistr dílny, 58 let. „Srdce a mozek dílny. Veterán, který dokáže spravit zadřený motor poslepu a udrží na cestě i to nejvíce ojeté auto v naší flotile. Když chybí náhradní díly, prostě si je sám vyrobí ve své uzavřené 3D tiskárně.“</p></details>' : ''}</div>${cost ? `<button type="button" data-k="tool-${id}" ${state.money < cost ? 'disabled' : ''}>${state.money < cost ? `Chybí ${kc(cost - state.money)}` : kc(cost)}</button>` : servisDone(done)}</div>`).join('')}</div>`;
+    return `${renderServisTabs()}<h2>Vybavení</h2><p class="sv-sub">Co koupíš, začne platit hned.</p><div class="sv-list tools">${getServisTools().map(([id, icon, c, n, say, cost, done]) => `<div><i class="ikona" style="--c:${c}">${servisIcon(icon)}</i><div><b>${n}</b><p>${say}</p>${id === 'mech' ? '<details class="sv-who"><summary data-k="who">Kdo je Bohumil K.</summary><p>Šéfmechanik a mistr dílny, 58 let. „Srdce a mozek dílny. Veterán, který dokáže spravit zadřený motor poslepu a udrží na cestě i to nejvíce ojeté auto v naší flotile. Když chybí náhradní díly, prostě si je sám vyrobí ve své uzavřené 3D tiskárně.“</p></details>' : ''}</div>${cost ? `<button type="button" data-k="tool-${id}" ${state.money < cost ? 'disabled' : ''}>${state.money < cost ? `Chybí ${kc(cost - state.money)}` : kc(cost)}</button>` : servisDone(done)}</div>`).join('')}</div>`;
 }
 function renderServisPanel() {
-    const el = document.querySelector('#servis-box .sv-panel'), x = getServisPick(); if (!x) { servis.pick = null; servis.part = -1; } else if (x.kind !== 'truck') servis.part = -1;
-    const html = x ? servis.part >= 0 ? renderServisPart(x) : renderServisCar(x) : servis.tab === 'tools' ? renderServisTools() : renderServisCars();
+    const el = document.querySelector('#servis-box .sv-panel'), x = getServisPick(), j = getServisJob(); if (!x && !j) { if (servis.pick) servis.place = 'all'; servis.pick = null; servis.part = -1; } else if (j) servis.part = -1; else if (x.kind !== 'truck') servis.part = -1;
+    const html = j ? renderServisJob(j) : x ? servis.part >= 0 ? renderServisPart(x) : renderServisCar(x) : ({ tools: renderServisTools, jobs: renderServisJobs }[servis.tab] || renderServisCars)();
     if (el.dataset.html === html) return;
     const now = document.activeElement, on = el.contains(now) && now.dataset.k, ring = on && now.matches(':focus-visible'), open = [...el.querySelectorAll('details[open] > summary')].map(s => s.dataset.k); el.dataset.html = html; el.innerHTML = html;
     open.forEach(k => { const s = el.querySelector(`summary[data-k="${k}"]`); if (s) s.parentElement.open = true; });
@@ -109,11 +130,13 @@ function renderCarwash() { renderServis(); }
 
 // --- Klepnutí v panelu ---
 function openServis(kind, id) { // otevře stroj, bez něj celou halu
-    Object.assign(servis, { tab: 'cars', pick: kind ? { kind, id } : null, part: -1 }); servis.place = getServisPlace(); if (kind === 'truck') vyberAuto(id); renderServis(); document.querySelector('#servis-box .sv-panel').scrollTop = 0;
+    Object.assign(servis, { tab: kind === 'job' ? 'jobs' : 'cars', pick: kind ? { kind, id } : null, part: -1 }); servis.place = getServisPlace(); if (kind === 'truck') vyberAuto(id); renderServis(); document.querySelector('#servis-box .sv-panel').scrollTop = 0;
     const back = document.querySelector('#servis-box .sv-back'); if (back) back.focus({ preventScroll: true, focusVisible: false });
 }
 function openServisCar(id) { openTab('workshop'); openServis('truck', id); }
-function getServisPlace() { const x = getServisPick(); return x && x.kind === 'truck' ? getServisBay(x.v) : 'all'; }
+function showServisTab(tab) { Object.assign(servis, { tab, pick: null, part: -1, place: 'all' }); renderServis(); document.querySelector('#servis-box .sv-panel').scrollTop = 0; }
+// Auto zákazníka je vidět na zvedáku, jen když je volný
+function getServisPlace() { const x = getServisPick(), j = getServisJob(); if (j) { const bay = getServiceBay(j), on = getServiceOn(bay); return !on || on === j ? bay : 'all'; } return x && x.kind === 'truck' ? getServisBay(x.v) : 'all'; }
 function backServis() {
     if (servis.part >= 0) { const i = servis.part; servis.part = -1; renderServis(); const b = document.querySelector(`#servis-box [data-k="part-${i}"]`); if (b && b.offsetParent) b.focus({ preventScroll: true, focusVisible: false }); return; }
     const p = servis.pick; Object.assign(servis, { pick: null, place: 'all' }); renderServis();
@@ -140,7 +163,9 @@ document.getElementById('servis-box').addEventListener('click', e => {
     const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k, [a, kind, ...id] = k.split('-');
     if (k === 'back') return backServis(); if (k === 'fix') return fixServisCar(); if (k === 'wash') return washServisCar(); if (k === 'care') return careServisFleet();
     if (k === 'all') { servis.all = !servis.all; return renderServis(); }
-    if (a === 'tab') { Object.assign(servis, { tab: kind, pick: null, part: -1, place: 'all' }); renderServis(); document.querySelector('#servis-box .sv-panel').scrollTop = 0; return; }
+    if (a === 'tab') return showServisTab(kind); const j = getServisJob();
+    if (j && a === 'best') { j.best = +kind; return renderServis(); } if (j && k === 'start') { startServiceJob(j.id, j.best); servis.place = getServisPlace(); return renderServis(); }
+    if (j && k === 'hand') { servis.pick = null; servis.place = 'all'; handOverService(j.id); renderServis(); const t = document.querySelector('#servis-box [data-k=tab-jobs]'); return t.focus({ preventScroll: true, focusVisible: false }); }
     if (a === 'car') return openServis(kind, id.join('-')); if (a === 'part') return showServisPart(+kind);
     if (a === 'buy' && servis.pick) return upgradeVehicle(servis.pick.id, kind);
     if (a === 'tool') { const t = getServisTools().find(x => x[0] === kind); if (t && t[5]) { t[7](); renderServis(); } return; }
@@ -177,7 +202,7 @@ function startServisHall() {
         try {
             servis.host = document.createElement('div'); servis.host.className = 'hl-scene'; box.prepend(servis.host); servis.phone = phone; servis.frames = [];
             servis.hall = createServis3d(window.THREE, servis.host, { calm: isBaseCalm(), phone, onFrame: moveServisTags, onPick: n => { if (servis.place !== 'all') return; const t = servis.tags.find(q => q.n === n); if (t && t.act) t.act(); } });
-            servis.hall.equip({ pit: false }); placeServisCars(true); aimServis(true); putServisTags(); box.classList.remove('wait');
+            servis.pit = null; placeServisCars(true); aimServis(true); putServisTags(); box.classList.remove('wait');
         } catch (e) { console.warn('3D hala:', e); fail('Tohle zařízení 3D neumí, ukazuju seznam.'); }
     }, 30);
     if (window.THREE) return run();
@@ -197,18 +222,21 @@ function watchServisSpeed() {
 
 // --- Co stojí v hale ---
 const getServisDirt = x => servis.wash && String(servis.wash.id) === String(x.id) ? servis.wash.dirt : Math.max(0, Math.min(1, (80 - x.clean) / 56));
-const getServisModel = x => ({ id: 'a' + x.id, v: { type: x.v.type, model: x.v.model, color: x.v.color }, sign: x.v.type === 'van' ? 'JIRSTAN' : 'JIRSTAN LOGISTICS', dirt: getServisDirt(x) });
+const getServisModel = x => x.job ? { id: x.job.id, v: { type: x.job.type, model: x.job.model }, sign: x.job.sign, bg: x.job.bg, fg: '#2a1a3a', dirt: 0.12 } : ({ id: 'a' + x.id, v: { type: x.v.type, model: x.v.model, color: x.v.color }, sign: x.v.type === 'van' ? 'JIRSTAN' : 'JIRSTAN LOGISTICS', dirt: getServisDirt(x) });
 function getServisStands() {
     const cars = getServisList().filter(x => x.kind === 'truck').sort((a, b) => (b.v.job ? 0 : 1) - (a.v.job ? 0 : 1) || b.score - a.score), p = getServisPick(), own = p && p.kind === 'truck' ? p : null, stand = { van: null, truck: null, pit: null, wash: null };
-    for (const bay of ['van', 'truck']) stand[bay] = own && servis.place !== 'wash' && getServisBay(own.v) === bay ? own : cars.find(x => getServisBay(x.v) === bay && x.bad && !(own && String(own.id) === String(x.id))) || null;
+    const jobs = state.service.jobs, picked = getServisJob(), on = bay => { const j = getServiceOn(bay) || (picked && picked.st === 'wait' && getServiceBay(picked) === bay ? picked : null); return j ? { job: j } : null; };
+    stand.pit = on('pit'); for (const bay of ['van', 'truck']) stand[bay] = own && servis.place !== 'wash' && getServisBay(own.v) === bay ? own : on(bay) || cars.find(x => getServisBay(x.v) === bay && x.bad && !(own && String(own.id) === String(x.id))) || null;
     if (own && servis.place === 'wash') stand.wash = own;
+    const inside = Object.values(stand).map(x => x && x.job); stand.yard = jobs.filter(j => !inside.includes(j)).slice(0, SERVICE_WAIT).map(job => ({ job })); // moje auto má přednost, cizí zatím počká venku
     return stand;
 }
 function placeServisCars(now) {
     if (!servis.hall || !servis.host.isConnected) return; const stand = getServisStands();
-    for (const bay in stand) {
+    if (servis.pit !== state.service.pit) servis.hall.equip({ pit: servis.pit = state.service.pit }); servis.hall.yard(stand.yard.map(getServisModel));
+    for (const bay of ['van', 'truck', 'pit', 'wash']) {
         const x = stand[bay]; servis.hall.park(bay, x && getServisModel(x), now);
-        if (bay === 'van' || bay === 'truck') servis.hall.lift(bay, !!x && (x.bad || !!servis.work && String(servis.work.id) === String(x.id)), now);
+        if (bay === 'van' || bay === 'truck') servis.hall.lift(bay, !!x && (x.job ? x.job.st === 'work' : x.bad || !!servis.work && String(servis.work.id) === String(x.id)), now);
     }
 }
 function aimServis(snap) {
@@ -219,11 +247,17 @@ function aimServis(snap) {
 // --- Štítky v hale. Jsou to skutečná tlačítka a jezdí s tím, k čemu patří. ---
 const PART_SPOTS = { van: [[-0.6, 1.35, 2.3], [-1.1, 0.55, -0.6], [-0.9, 2.5, 0.9], [-1, 0.45, -1.6]], solo: [[-0.8, 1.5, 4.1], [-1.3, 0.8, -0.4], [-1.1, 2.8, 2.9], [-1.2, 0.5, -2.9]], semi: [[-0.9, 1.7, 2.9], [-1.3, 0.8, -0.3], [-1.1, 3.2, 1.9], [-1.2, 0.6, -1.7]] };
 function getServisTags() {
-    const list = [], add = (n, at, icon, html, act, more = {}) => list.push({ n, at, icon, html, act, cls: '', ...more }), x = getServisPick(), stand = getServisStands();
+    const list = [], add = (n, at, icon, html, act, more = {}) => list.push({ n, at, icon, html, act, cls: '', ...more }), x = getServisPick(), j = getServisJob(), stand = getServisStands();
     if (servis.place === 'all') {
-        for (const bay of ['van', 'truck']) { const c = stand[bay]; if (c) add(bay, [0, bay === 'van' ? 5.7 : 5.9, 0], 'klic', `${txt(c.v.model)}<small>${getServisSay(c)[1]}</small>`, () => openServis('truck', c.id), { cls: 'zle' }); }
+        add('', [-21.6, 3.6, -1], 'lide', 'Příjem', () => showServisTab('jobs'));
+        stand.yard.forEach((y, i) => add('yard' + i, [0, y.job.type === 'van' ? 2.9 : 3.6, 0], 'auto', `${txt(y.job.n)}<small>${getServiceFault(y.job).n}</small>`, () => openServis('job', y.job.id)));
+        for (const bay of ['van', 'truck', 'pit']) { const q = stand[bay] && stand[bay].job; if (q) add(bay, [0, bay === 'van' ? 5.7 : bay === 'pit' ? 4.4 : 5.9, 0], q.st === 'done' ? 'ok' : 'klic', q.st === 'done' ? `${getServiceFault(q).n}<small>hotovo, k předání</small>` : `${getServiceFault(q).n}<small>${txt(q.n)}</small><i style="--p:${Math.round((1 - q.left / (q.hours * 60)) * 20) * 5}%"></i>`, () => openServis('job', q.id), { cls: q.st === 'done' ? 'ok' : '' }); }
+        if (!state.service.pit) add('pit', [0, 2.6, 0], 'plus', `Brzdová stolice<small>${kc(SERVICE_COST.pit)}</small>`, () => showServisTab('tools'));
+        for (const bay of ['van', 'truck']) { const c = stand[bay]; if (c && !c.job) add(bay, [0, bay === 'van' ? 5.7 : 5.9, 0], 'klic', `${txt(c.v.model)}<small>${getServisSay(c)[1]}</small>`, () => openServis('truck', c.id), { cls: 'zle' }); }
         const dirty = getServisList().filter(c => c.kind === 'truck' && c.dirty).sort((a, b) => a.clean - b.clean);
-        add('wash', [0, 5.9, 0], 'voda', dirty.length ? `Myčka<small>${dirty.length === 1 ? 'jedno auto chce umýt' : `${carsText(dirty.length)} ${dirty.length < 5 ? 'chtějí' : 'chce'} umýt`}</small>` : 'Myčka', () => { if (dirty.length) return openServis('truck', dirty[0].id); Object.assign(servis, { tab: 'tools', pick: null, part: -1 }); renderServis(); }, { cls: dirty.length ? '' : 'ok' });
+        add('wash', [0, 5.9, 0], 'voda', dirty.length ? `Myčka<small>${dirty.length === 1 ? 'jedno auto chce umýt' : `${carsText(dirty.length)} ${dirty.length < 5 ? 'chtějí' : 'chce'} umýt`}</small>` : 'Myčka', () => { if (dirty.length) return openServis('truck', dirty[0].id); showServisTab('tools'); }, { cls: dirty.length ? '' : 'ok' });
+    } else if (j && servis.hall && servis.hall.still(servis.place)) {
+        const bay = servis.place, f = getServiceFault(j), spot = PART_SPOTS[j.type][f.spot]; if (stand[bay] && stand[bay].job === j) add(bay, spot, j.st === 'done' ? 'ok' : 'klic', j.st === 'done' ? 'Opraveno' : f.n, null, { car: true, cls: j.st === 'done' ? 'ok' : 'zle' });
     } else if (x && x.kind === 'truck' && servis.hall && servis.hall.still(servis.place)) {
         if (servis.wash) add(servis.place, [0, 4.4, 0], 'voda', 'Myje se…', null);
         else if (servis.work) add(servis.place, PART_SPOTS[x.v.type][0], 'klic', 'Mechanik pracuje…', null, { car: true });
@@ -244,11 +278,14 @@ function putServisTags() {
 // Volá se po každém snímku: štítky jdou za scénou, a když auto dojede na místo, vymění se
 function moveServisTags() { watchServisSpeed(); const s = servis.place + (servis.place === 'all' || servis.hall && servis.hall.still(servis.place)); if (s !== servis.stand) { servis.stand = s; return putServisTags(); } layServisTags(); }
 function layServisTags() {
-    if (!servis.hall || !servis.tags.length) return; const panel = document.querySelector('#servis-box .sv-panel').getBoundingClientRect(), sky = document.querySelector('.subbar').getBoundingClientRect().bottom + 8, small = servis.phone, left = small ? 6 : panel.right + 10, floor = small ? panel.top - 6 : innerHeight - 10, hot = [];
+    if (!servis.hall || !servis.tags.length) return; const panel = document.querySelector('#servis-box .sv-panel').getBoundingClientRect(), sky = document.querySelector('.subbar').getBoundingClientRect().bottom + 8, small = servis.phone, left = small ? 6 : panel.right + 10, floor = small ? panel.top - 6 : innerHeight - 10, keys = document.querySelector('#servis-box .sv-mode').getBoundingClientRect(), hot = [];
     servis.tags.map(t => ({ t, p: servis.hall.at(t.n, t.at, t.car) })).sort((a, b) => a.p[1] - b.p[1]).forEach(({ t, p }) => {
         let x = p[0] - t.w / 2, y = p[1] - t.h - 8; const away = p[0] < left - (small ? 0 : 20) || p[0] > innerWidth + (small ? 0 : 20); x = Math.max(left, Math.min(innerWidth - t.w - 6, x)); y = Math.max(sky, y);
         for (let i = 0; i < 6; i++) { const k = hot.find(q => x < q[0] + q[2] && x + t.w > q[0] && y < q[1] + q[3] + 6 && y + t.h + 6 > q[1]); if (!k) break; y = k[1] + k[3] + 7; }
-        const seen = !away && y + t.h < floor; t.e.style.visibility = seen ? '' : 'hidden'; if (seen) hot.push([x, y, t.w, t.h]); t.e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+        // Přepínač 3D a seznamu zůstává volný, štítek se zvedne nad něj
+        if (x + t.w > keys.left - 6 && x < keys.right + 6 && y + t.h > keys.top - 6 && y < keys.bottom) y = keys.top - t.h - 8;
+        const free = !hot.some(q => x < q[0] + q[2] && x + t.w > q[0] && y < q[1] + q[3] && y + t.h > q[1]);
+        const seen = !away && free && y + t.h < floor; t.e.style.visibility = seen ? '' : 'hidden'; if (seen) hot.push([x, y, t.w, t.h]); t.e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
     });
 }
 window.addEventListener('resize', () => { if (getActiveTab() === 'workshop') renderServis(); });

@@ -9,8 +9,8 @@ const SERVICE_FROM = 3; // od kterého dne jezdí první zákazníci
 const SERVICE_RATE = { van: 900, solo: 1300, semi: 1800 }, SERVICE_MARGIN = 1.25, SERVICE_BEST = 1.4; // sazba za hodinu, přirážka na díly, kolikrát dražší jsou lepší díly
 const SERVICE_COST = { pit: 450000, lift: 600000 }, SERVICE_WAIT = 4; // brzdová stolice, zvedák pro nákladní auta, kolik aut se vejde na parkoviště
 const SERVICE_MOOD = [2, 6], SERVICE_REP = 1; // o kolik potěší stálého zákazníka běžné a lepší díly, co udělají lepší díly s pověstí u ostatních
-const SERVICE_SLOTS = { small: [8, 11, 14], big: [9, 15], pit: [13] }; // hodiny, kdy může někdo přijet: dodávky, velká auta se zvedákem, brzdy se stolicí
-const SERVICE_SIZE = { van: [1, 1], solo: [1.3, 2], semi: [1.5, 2.6] }; // kolikrát delší práce a dražší díly
+const SERVICE_SLOTS = { small: [8, 13], big: [9, 15], pit: [11] }; // hodiny, kdy může někdo přijet: dodávky, velká auta se zvedákem, brzdy se stolicí
+const SERVICE_SCALE = { van: [1, 1], solo: [1.3, 2], semi: [1.5, 2.6] }; // kolikrát delší práce a dražší díly
 // h = hodiny práce, d = díly u dodávky, spot = kde je závada na autě (pořadí jako PART_SPOTS v servis.js), brake = práce na brzdách
 const SERVICE_FAULTS = [
     { id: 'brzdy', n: 'Brzdy vpředu', say: 'Při brzdění to píská.', h: 4, d: 4800, spot: 3, brake: 1 },
@@ -36,17 +36,18 @@ function prepareService() {
     const jobs = (Array.isArray(s.jobs) ? s.jobs : []).filter(j => j && SERVICE_RATE[j.type] && getServiceFault(j) && ['wait', 'work', 'done'].includes(j.st));
     jobs.forEach(j => { j.left = Math.max(0, numOr(j.left, 0)); j.until = numOr(j.until, numOr(state.day, 1) + 1); });
     state.service = { ...s, jobs, n: numOr(s.n, 0), lift: !!s.lift, pit: !!s.pit, done: numOr(s.done, 0), earned: numOr(s.earned, 0) };
+    jobs.forEach(j => { if (j.st === 'wait') return; if (!(j.pay > 0)) j.pay = getServicePay(j); if (!(j.hours > 0)) j.hours = getServiceHours(j); j.cost = numOr(j.cost, 0); j.bay = SERVIS_BAYS[j.bay] ? j.bay : j.type === 'van' ? 'van' : 'truck'; });
 }
 const getServiceFault = j => SERVICE_FAULTS.find(f => f.id === j.fault);
 const getServiceJob = id => state.service.jobs.find(j => String(j.id) === String(id));
-const getServiceJobs = st => state.service.jobs.filter(j => j.st === st);
+const getServiceJobs = st => (state.service ? state.service.jobs : []).filter(j => j.st === st);
 // Na kterém stání se oprava dělá. Brzdy mají se stolicí svoje.
 function getServiceBay(j) { return j.st !== 'wait' && j.bay ? j.bay : state.service.pit && getServiceFault(j).brake ? 'pit' : j.type === 'van' ? 'van' : 'truck'; }
 function getServiceOn(bay) { return state.service.jobs.find(j => j.st !== 'wait' && j.bay === bay); }
-const getServiceHours = j => { const f = getServiceFault(j), h = f.h * SERVICE_SIZE[j.type][0]; return Math.max(1, Math.round(f.brake && state.service.pit ? h * 2 / 3 : h)); }; // stolice zkrátí práci na brzdách o třetinu
-const getServiceParts = (j, best = j.best) => Math.round(getServiceFault(j).d * SERVICE_SIZE[j.type][1] * (best ? SERVICE_BEST : 1) / 10) * 10;
+const getServiceHours = j => { const f = getServiceFault(j), h = f.h * SERVICE_SCALE[j.type][0]; return Math.max(1, Math.round(f.brake && state.service.pit ? h * 2 / 3 : h)); }; // stolice zkrátí práci na brzdách o třetinu
+const getServiceParts = (j, best = j.best) => Math.round(getServiceFault(j).d * SERVICE_SCALE[j.type][1] * (best ? SERVICE_BEST : 1) / 10) * 10;
 // Zákazník platí stejně, ať je stolice nebo ne, takže se vyplatí
-const getServicePay = j => Math.round((getServiceFault(j).h * SERVICE_SIZE[j.type][0] * SERVICE_RATE[j.type] + getServiceParts(j, 0) * SERVICE_MARGIN) / 10) * 10;
+const getServicePay = j => Math.round((getServiceFault(j).h * SERVICE_SCALE[j.type][0] * SERVICE_RATE[j.type] + getServiceParts(j, 0) * SERVICE_MARGIN) / 10) * 10;
 const getServiceProfit = (j, best = j.best) => getServicePay(j) - getServiceParts(j, best);
 
 // --- Kdo přijede. Rozhoduje den a hodina, takže nahraná hra dá pokaždé totéž. ---

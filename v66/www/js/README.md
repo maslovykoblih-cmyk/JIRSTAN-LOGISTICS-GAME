@@ -62,6 +62,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | competition.js | stránka Trh a rivalové: žebříček, detail firmy, obrana, výzvy a partneři (`renderCompetition`, `openMarket`, `showRival`, `showTakeover`) |
 | main.js | modaly, `switchTab`, sloty, multiplayer, `window.onload = init` |
 | shell.js | nový vzhled: 6 sekcí a podzáložky, původní tlačítka jen přesouvá |
+| opravny.js | opravy pro cizí zákazníky: kdo přijede, průběh práce, předání, zvedák a brzdová stolice (`state.service`, `prepareService`, `serviceHourly`, `serviceMinute`) |
 | servis3d.js | hala autoservisu ve 3D: zvedáky, brzdová stolice, myčka, lidé (`createServis3d`). Potřebuje modely z `base3d.js`, `models3d.js`, `tahace3d.js`, `dodavky3d.js`, `traffic3d.js` a `floors3d.js` |
 | servis.js | stránka Autoservis: panel s auty a vybavením, hala a její štítky (`renderServis`, `openServis`, `openServisCar`). Vzhled v `servis.css` |
 | vozy.js | nový vzhled: velká karta vozu a pás náhledů nad flotilou |

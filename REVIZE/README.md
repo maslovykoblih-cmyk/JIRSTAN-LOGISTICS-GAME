@@ -32,7 +32,7 @@
 | Automatické testy kapitol kariéry: cíle, odměny, zámky, obrazovky a odehraná kariéra | `node tools/testy/kapitoly.cjs` |
 | Automatické testy nového stylu: Domů, svět za hrou, denní zakázka, žádosti řidičů, Tehdy a teď a čitelnost | `node tools/testy/styl.cjs` |
 | Automatické testy stránky Trh a rivalové: žebříček, detail firmy, obrana, výzvy, partneři a telefon | `node tools/testy/trh.cjs` |
-| Automatické testy autoservisu: moje auta, části auta, vybavení, hala ve 3D a telefon | `node tools/testy/servis.cjs` |
+| Automatické testy autoservisu: moje auta, části auta, vybavení, hala ve 3D, telefon, zákazníci a vyvážení jejich oprav | `node tools/testy/servis.cjs` |
 | Automatické testy aplikace: bez internetu, nová verze, záloha | `node tools/testy/pwa.cjs` |
 | Seznam souborů pro běh bez internetu, spustit po každé změně hry | `node tools/pwa/sestav.cjs` |
 | Záložní kopie hry na Vercelu, připraví složku jen se soubory hry | `node tools/pwa/vercel.cjs --slozka X` |

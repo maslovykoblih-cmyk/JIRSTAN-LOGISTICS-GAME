@@ -3,6 +3,7 @@ function hourly() {
 
     processTransfers(); // auta objednaná k převozu přes oceán
     rivalsHourly();
+    serviceHourly(); // zákazníci autoservisu (opravny.js)
 
     // 1. Idle & resting driver passive energy regeneration
     const absTime = state.day * 1440 + state.hour * 60 + state.minute;

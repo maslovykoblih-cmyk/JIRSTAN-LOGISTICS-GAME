@@ -8,7 +8,7 @@ function init() {
         getChapters(); // stará rozehraná hra zůstane bez zámků, nová začne první kapitolou (kapitoly.js)
         prepareMessages(); // starší zprávy (now.js)
         prepareCustomers(); // stálí zákazníci a jejich první objednávky (customers.js)
-        prepareDaily(); prepareAsk(); // denní zakázka a žádosti řidičů (today.js, requests.js)
+        prepareDaily(); prepareAsk(); prepareService(); // denní zakázka, žádosti řidičů a zákazníci autoservisu (today.js, requests.js, opravny.js)
         if (state.offers.length < 5) genOffers(true);
         if (state.availableContracts.length === 0) genContracts();
         
@@ -325,7 +325,7 @@ function loadGame(slot) {
     
     prepareMessages(); // starší zprávy (now.js)
     prepareCustomers(); // stálí zákazníci, i pro hru uloženou dřív, než tu byli (customers.js)
-    prepareDaily(); prepareAsk(); // denní zakázka a žádosti řidičů, i ve starší hře (today.js, requests.js)
+    prepareDaily(); prepareAsk(); prepareService(); // denní zakázka, žádosti řidičů a zákazníci autoservisu, i ve starší hře (today.js, requests.js, opravny.js)
     // Zamezení NaN chyb u investic z historických verzí uložení
     ['conservative', 'stock', 'crypto', 'realestate', 'techstocks'].forEach(k => {
         if (isNaN(state.investments[k]) || state.investments[k] === undefined) {

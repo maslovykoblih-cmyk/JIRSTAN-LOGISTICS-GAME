@@ -895,5 +895,9 @@ Podle schválené makety `podklady/autoservis.html`, hala je z `podklady/modely/
 - **Moje auta:** seznam od nejhoršího, i s loděmi, letadly a autobusy. Jedním tlačítkem jde dát do pořádku všechno: opraví se všechny stroje a umyjí se ty s čistotou pod 70 %.
 - **Vybavení:** úroveň dílny, hlavní mechanik Bohumil K., úroveň myčky, recyklace vody, vosk, myčkový tým a provoz pro veřejnost. Ceny a účinky se nezměnily.
 - **Vylepšení aut** mají česká jména (Čip 1. stupně, Úsporné pneumatiky, Velká nádrž). Ceny, účinky ani vnitřní názvy v uložené hře se nezměnily.
+- **Zákazníci** (`js/opravny.js`): od 3. dne přijíždějí na opravu stálí zákazníci a občas někdo neznámý. Hráč vybere běžné nebo lepší díly, zaplatí je a oprava běží v herním čase i bez něj. Zákazník platí při předání: hodiny práce krát sazba (900, 1 300 a 1 800 Kč podle velikosti auta) a díly s přirážkou čtvrtiny. Lepší díly dají míň peněz, ale zvednou náladu stálého zákazníka, u neznámého pověst firmy.
+- **Nic nejde pokazit:** kdo se nedočká, odjede a nestojí to peníze ani náladu. Nepředané auto si zákazník ráno vyzvedne a zaplatí sám. Vlastní auta se opravují hned i při plném zvedáku.
+- **Vybavení pro zákazníky:** zvedák pro nákladní auta za 600 000 Kč (bez něj jezdí jen dodávky) a brzdová stolice za 450 000 Kč (brzdy mají vlastní stání, jsou o třetinu rychlejší a přijede víc lidí).
+- **Vyvážení** hlídá `servis.cjs`. Při práci bez přestávky vydělá servis s dodávkami asi 6 500 Kč denně (jedna jezdící dodávka asi 11 100 Kč) a plně vybavený asi 27 400 Kč (dodávka s tahačem asi 41 300 Kč). Zvedák se vrátí zhruba za 40 dní, stolice za 75.
 - **Bez 3D** jde udělat úplně všechno z panelu, vzadu je obrázek haly. Přepínač „3D hala / Seznam“ je vpravo dole a hra si volbu pamatuje. Slabší zařízení dostane seznam samo, stejně jako když se hala začne trhat.
 - **Paměť:** po odchodu ze stránky se hala přestane kreslit a za minutu se uklidí.

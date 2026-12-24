@@ -659,6 +659,7 @@ function tick() {
     state.minute++;
     if (state.minute >= 60) { state.minute = 0; state.hour++; hourly(); }
     if (state.hour >= 24) { state.hour = 0; state.day++; daily(); }
+    serviceMinute(); // práce v autoservisu běží i bez hráče (opravny.js)
 
     const absTime = state.day * 1440 + state.hour * 60 + state.minute;
     const w = WEATHER_TYPES.find(x => x.id === state.weather) || WEATHER_TYPES[0];

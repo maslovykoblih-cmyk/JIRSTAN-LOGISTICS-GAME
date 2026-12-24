@@ -44,7 +44,10 @@ function getWaiting() {
     const worn = cars.filter(v => !v.isBroken && (numOr(v.wear, 0) > 80 || numOr(v.cond, 100) < 40));
     if (worn.length) add('🔧', one(worn, v => `${v.model} potřebuje servis`, n => `${carsText(n)} ${n < 5 ? 'potřebují' : 'potřebuje'} servis`), worn.length > 1 ? names(worn) : 'Bez něj se může porouchat.', 'workshop', { car: worn[0].id });
     const dirty = state.carwash && state.carwash.autoWashStaff ? [] : cars.filter(v => numOr(v.cleanliness, 100) <= 40);
-    if (dirty.length) add('🧽', one(dirty, v => `${v.model} chce umýt`, n => `${carsText(n)} ${n < 5 ? 'chtějí' : 'chce'} umýt`), 'Za špinavé auto zákazníci platí míň.', 'carwash', { car: dirty.length === 1 ? dirty[0].id : '' });
+    if (dirty.length) add('🧽', one(dirty, v => `${v.model} chce umýt`, n => `${carsText(n)} ${n < 5 ? 'chtějí' : 'chce'} umýt`), 'Za špinavé auto zákazníci platí míň.', 'workshop', { car: dirty.length === 1 ? dirty[0].id : '' });
+    const ready = getServiceJobs('done'), guests = getServiceJobs('wait');
+    if (ready.length) add('🔧', ready.length === 1 ? `${ready[0].n}: auto je hotové` : `V servisu jsou hotová auta: ${ready.length}`, 'Předej je a zákazník zaplatí.', 'workshop', { view: 'jobs' });
+    else if (guests.length) add('🔧', guests.length === 1 ? `${guests[0].n} chce opravit auto` : `V autoservisu ${guests.length < 5 ? 'čekají' : 'čeká'} ${guests.length} ${guests.length < 5 ? 'zákazníci' : 'zákazníků'}`, 'Kdo se nedočká, přijede jindy.', 'workshop', { view: 'jobs' });
     const dry = state.gasNetwork && state.gasNetwork.autoSupply === false ? getStations().filter(s => s.fuel < STATION_TANK * STATION_RESERVE + 1) : [];
     if (dry.length) add('⛽', 'Dochází nafta na stanicích', dry.map(s => s.city).join(', '), 'gas');
     const a = state.liveAuction;
@@ -77,6 +80,7 @@ function getHappening() {
 
 // Dílna se otevře rovnou na autě, o které jde (vozy.js), autobazar na správné části
 function openWaiting(tab, view, car) {
+    if (tab === 'workshop' && view) { openTab(tab); return showServisTab(view); }
     if (view) setBazaarView(view);
     const v = car && state.vehicles.find(x => String(x.id) === String(car));
     if (v) vyberAuto(v.id);
