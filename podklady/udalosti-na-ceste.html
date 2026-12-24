@@ -10,6 +10,7 @@ nav button{border:1px solid #ffffff22;background:#ffffff10;border-radius:99px;pa
 nav button[aria-pressed=true]{background:#ff9a52;border-color:#ff9a52;color:#2a1606}
 article{width:min(640px,calc(100vw - 24px));border-radius:28px;overflow:hidden;background:#221a40;border:1px solid #ffffff1f;box-shadow:0 30px 70px #0008}
 .scena{display:block;width:100%;height:auto}
+.foto{display:block;width:100%;aspect-ratio:3/1;object-fit:cover}
 .telo{padding:22px}
 .kdo{display:flex;gap:14px;align-items:center;margin-bottom:14px}
 .kdo img{width:64px;height:64px;border-radius:50%;border:3px solid var(--c)}
@@ -35,6 +36,7 @@ output:empty{display:none}
     <g transform="translate(150 92)"><rect width="150" height="62" rx="6" fill="#f4f6fa"/><rect y="38" width="150" height="10" fill="#ffc21a"/><path d="M158 12h34l20 26v30h-54Z" fill="var(--c)"/><path d="M182 18h9l13 18h-22Z" fill="#2b3f63"/><rect y="64" width="212" height="6" fill="#171a24"/><g fill="#12141c" stroke="#98a3bd" stroke-width="5"><circle cx="28" cy="72" r="13"/><circle cx="62" cy="72" r="13"/><circle cx="188" cy="72" r="13"/></g></g>
     <g id="prvek"></g>
   </svg>
+  <img class="foto" id="obr" alt="" hidden>
   <div class="telo">
     <div class="kdo"><img id="foto" alt=""><div><small id="kde"></small><h1 id="nazev"></h1></div></div>
     <blockquote id="rec"></blockquote>
@@ -44,18 +46,19 @@ output:empty{display:none}
 </article>
 <script>
 const U=[
-{tab:'Objížďka',c:'#ffb020',nebe:'#4f6fae',ridic:1,kde:'Josef Vrána · D1, km 112',nazev:'Uzavírka na dálnici',rec:'„Šéfe, před námi stojí kolona. Vypadá to na dvě hodiny. Co s tím?“',
+{tab:'Objížďka',obr:'udalost_objizdka.jpg',c:'#ffb020',nebe:'#4f6fae',ridic:1,kde:'Josef Vrána · D1, km 112',nazev:'Uzavírka na dálnici',rec:'„Šéfe, před námi stojí kolona. Vypadá to na dvě hodiny. Co s tím?“',
  prvek:'<g transform="translate(440 130)" fill="#ff7a2f"><path d="M14 0l14 40H0Z"/><path d="M74 0l14 40H60Z"/><path d="M134 0l14 40h-28Z"/><g fill="#fff"><path d="M9 16h10l3 8H6ZM69 16h10l3 8H66ZM129 16h10l3 8h-16Z"/></g></g>',
  volby:[['Objet to po okreskách',['+40 min','−600 Kč nafta'],'Josef našel cestu přes vesnice. Zpoždění je malé a zákazník je spokojený.'],['Počkat v koloně',['+2 h','pokuta za zpoždění'],'Kolona se rozjela až za dvě hodiny. Zakázka dorazila pozdě.'],['Zavolat zákazníkovi',['−5 % odměna','+ reputace'],'Zákazník ocenil, že o zpoždění ví předem, a posunul vykládku.']]},
-{tab:'Kontrola',c:'#5fa8ff',nebe:'#34406e',ridic:2,kde:'Kuba Sýkora · hraniční přechod Rozvadov',nazev:'Silniční kontrola',rec:'„Policajti mě stahují na odpočívadlo. Tachograf… no, pauzu jsem trochu zkrátil.“',
+{tab:'Kontrola',obr:'udalost_kontrola.jpg',c:'#5fa8ff',nebe:'#34406e',ridic:2,kde:'Kuba Sýkora · hraniční přechod Rozvadov',nazev:'Silniční kontrola',rec:'„Policajti mě stahují na odpočívadlo. Tachograf… no, pauzu jsem trochu zkrátil.“',
  prvek:'<g transform="translate(450 108)"><rect y="18" width="112" height="34" rx="10" fill="#e9edf5"/><path d="M22 18l14-18h40l16 18Z" fill="#e9edf5"/><rect y="32" width="112" height="9" fill="#2a62c9"/><rect x="42" y="-9" width="14" height="9" fill="#3f8cff"/><rect x="56" y="-9" width="14" height="9" fill="#ff4355"/><g fill="#12141c"><circle cx="26" cy="54" r="11"/><circle cx="88" cy="54" r="11"/></g></g>',
  volby:[['Přiznat to a spolupracovat',['−3 000 Kč','+ reputace'],'Pokuta byla nízká. Kuba si musel odpočinout, ale záznam je čistý.'],['Zkusit to okecat',['riziko 50 %','pokuta až 12 000 Kč'],'Tentokrát to nevyšlo. Pokuta 12 000 Kč a Kuba je nevrlý.'],['Poslat náhradního řidiče',['−2 500 Kč','+1 h'],'Kolega převzal jízdu a Kuba se vyspal. Náklad dorazil jen o hodinu později.']]},
-{tab:'Porucha',c:'#ff5d6c',nebe:'#3a2d55',ridic:4,kde:'Martin Kos · noční úsek u Jihlavy',nazev:'Píchlá pneumatika',rec:'„Rána jak z děla. Zadní kolo je pryč. Naštěstí mám kafe.“',
+{tab:'Porucha',obr:'udalost_porucha.jpg',c:'#ff5d6c',nebe:'#3a2d55',ridic:4,kde:'Martin Kos · noční úsek u Jihlavy',nazev:'Píchlá pneumatika',rec:'„Rána jak z děla. Zadní kolo je pryč. Naštěstí mám kafe.“',
  prvek:'<g transform="translate(470 104)"><path d="M30 0l32 54H-2Z" fill="none" stroke="#ff4355" stroke-width="7" stroke-linejoin="round"/><rect x="27" y="18" width="6" height="18" fill="#f4f6fb"/><circle cx="30" cy="44" r="4" fill="#f4f6fb"/></g><g fill="#c9c4e4" opacity=".6"><circle cx="140" cy="150" r="11"/><circle cx="118" cy="142" r="8"/><circle cx="100" cy="150" r="6"/></g>',
  volby:[['Zavolat odtahovku',['−8 000 Kč','+1 h'],'Kolo vyměnili rychle a odborně. Vůz je v pořádku.'],['Vyměnit kolo sám',['−energie řidiče','+2 h'],'Martin to zvládl, ale je unavený. Potřebuje delší pauzu.'],['Dojet pomalu do servisu',['levnější','riziko poškození'],'Dojel, ale utrpěl i disk. Technický stav vozu klesl.']]}];
 const $=i=>document.getElementById(i),nav=document.querySelector('nav'),out=document.querySelector('output');
 function ukaz(n){const u=U[n];document.documentElement.style.setProperty('--c',u.c);$('nebe').setAttribute('fill',u.nebe);$('prvek').innerHTML=u.prvek;$('foto').src=`portrety/ridic_${u.ridic}.jpg`;
 for(const k of ['kde','nazev','rec'])$(k).textContent=u[k];out.textContent='';
+$('obr').hidden=!u.obr;document.querySelector('.scena').style.display=u.obr?'none':'';if(u.obr)$('obr').src=u.obr;
 $('volby').innerHTML=u.volby.map((v,i)=>`<button class="volba" onclick="vyber(${n},${i})">${v[0]}<span class="stitky">${v[1].map(s=>`<i class="${/^\+ /.test(s)||s==='levnější'?'plus':/−|riziko|pokuta|\+\d/.test(s)?'minus':''}">${s}</i>`).join('')}</span></button>`).join('');
 [...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n))}
 function vyber(n,i){[...$('volby').children].forEach((b,j)=>{b.disabled=true;b.classList.toggle('ano',i===j)});out.textContent=U[n].volby[i][2]}

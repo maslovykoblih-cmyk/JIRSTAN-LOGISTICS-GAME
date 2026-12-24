@@ -1,0 +1,132 @@
+# Předání pro programující vlákno
+
+Stav ověřen proti `claude/gracious-davinci-ahymd5` (244f376). Sloučení s `claude/youthful-carson-5o75d1` je čisté.
+3D modely, ostré fotky a starší podklady už máš (be544a7). Po něm přibylo: portréty jsou ve stejné složce, navíc `tydenni-prehled.html`, `ridic-tydne.jpg`, `tydenni-noviny.html`.
+
+Makety jsou jen vzhled. **Jména, čísla, ceny a dopady v nich jsou vymyšlené.** Po každé změně hry `node tools/pwa/sestav.cjs` a testy v `tools/testy/`.
+
+## Pořadí
+1. Řidiči, 2. Události, 3. Úvodní menu, 4. Týdenní přehled. Řidiči a události stavějí na hotovém kódu, proto první.
+
+## 1. Řidiči (`obrazovka-ridice.html`)
+Hra už má `state.drivers`, `TRAITS` (core.js) a `renderHR()` (management.js). **Nezakládej druhý systém.**
+- `renderHR` čte `d.img`: zkopíruj `portrety/` do `v66/www/` a nastav ho.
+- Povahy: portrét 1 `iron`, 2 `racer`, 3 `eco`, 4 `nightowl`, 5 `normal`, 6 `safe`.
+- Ženské portréty jsou 3 a 5. `hireNewDriver` losuje jméno z `NAMES_F` + `NAMES_L`; `NAMES_F` jsou navzdory názvu mužská křestní jména, pro ženy je potřeba vlastní seznam, ať portrét sedí k jménu.
+- Stávající řidiči (Radim, Vojtěch, Oldřich, Ríša) zůstávají, jen dostanou obrázek. Staré uložené hry `img` nemají, doplň ho při načtení.
+- Ukazatele z makety: Energie = `energy`, Nálada = `morale`, Zkušenosti = `level`/`xp`. „Šetrnost“ ve hře není: odvoď ji z `TRAITS.cons`, nebo vynech.
+- Oblíbený vůz je nové pole (např. `favModel`); bonus zatím neexistuje.
+
+## 2. Události na cestě (`udalosti-na-ceste.html`)
+Hra už má `triggerInteractiveEvent()` v engine.js (3 scénáře v modálním okně, volá se náhodně ze simulation.js).
+- Přidej objížďku, kontrolu a poruchu jako další scénáře a okno oblékni podle makety.
+- Událost navaž na konkrétní jedoucí vůz a jeho řidiče (teď dopady platí pro všechny jedoucí).
+- Peníze `addMoney`, pověst `addReputation`, pokuty násob `getGlobalFx().damage` jako stávající kód.
+- Obrázky: `udalost_objizdka.jpg`, `udalost_kontrola.jpg`, `udalost_porucha.jpg`. Patří k řidičům s portrétem 1, 2 a 4; kreslená scéna v maketě se už nepoužívá.
+- Ceny je potřeba vyvážit (`tools/testy/vyvazeni.cjs`).
+
+## 3. Úvodní menu (`uvodni-menu.html`, `menu-pozadi.jpg`)
+- Pokračovat = `loadGame()`, Uložené hry = stávající správce slotů (main.js), Nová hra = stávající reset se zvoleným slotem.
+- Údaj „Den · peníze“ číst z uloženého slotu.
+- Režimy (kariéra, výzvy) zatím neexistují: tlačítka nepřidávat, dokud nejsou.
+- Nastavení: hlasitost a vypnutí zvuků je nové; `playClickSound`/`playCashSound` v core.js.
+
+## 4. Týdenní přehled (`tydenni-prehled.html`, `ridic-tydne.jpg`)
+Vybraná varianta. `tydenni-noviny.html` je zamítnutý vzhled.
+- Vyvolat z `daily()` po sedmém dni.
+- `state.stats` drží jen celkové součty: ulož si snímek na začátku týdne a zobraz rozdíl.
+- `ridic-tydne.jpg` je jen pro řidiče s portrétem 1. Pro ostatní ukaž jejich portrét.
+
+## Fotky vozů
+- `fotky/van_mb.jpg` a `fotky/solo_volvo.jpg` **do hry nevkládat**, chybí licence (`fotky/zdroje.md`).
+- Ve hře zůstávají původní fotky; u Sprinteru a Volva FL jsou vidět cizí vodoznaky. Majitel o tom ví.
+
+## Majitel chce
+Česky, nic nerozbít a nemazat, `v65/` neměnit. Zvuky zařadit až doprostřed plánu (`rozvoj-prozitek.md`).
+
+## Finance, aukce a bazar (přehlednost)
+
+Makety `finance.html`, `aukce-bazar.html`. Jde jen o rozložení, funkce a čísla zůstávají ze hry a žádná se neodstraňuje.
+
+- **Finance** (`tab-bank`): nahoře čtyři souhrnná čísla, pod nimi záložky Přehled, Banka, Nafta, Investice, Firma. Přehled ukazuje jen to, co teď stojí za pozornost. Grafy nafty a investic patří do svých záložek. Termínovaný vklad potřebuje skutečné pole na částku a výběr doby (maketa je jen naznačuje).
+- **Autobazar** (`tab-bazaar`): záložky Aukce, Trh ojetin, Moje garáž. Odpočet aukce je vidět i na záložce.
+
+## Kapitoly kariéry
+
+Viz `kapitoly-kariery.md`.
+
+## Nový styl hry a šest hlavních bodů
+
+Maketa `styl-hry.html` (obrazovky přes `#domu`, `#kariera`, `#ridici`, `#zakaznici`, `#dnes`, `#rust`). Schváleno uživatelem 24. 12. 2026 jako styl celé hry.
+
+**Zásady stylu**
+- Základna ve 3D je pozadí celé hry, panely leží nad ní. Fotky `styl/firma_1..6.jpg` jsou snímky skutečné scény z `base3d.js`; ve hře má běžet živá scéna, fotky jen jako záloha pro slabší telefony.
+- Každá kapitola má svoje světlo (roční období, hodina).
+- Panely jsou světlé barevné sklo s tmavým textem. Každá sekce má svoji barvu `--s` (Domů oranžová, Kariéra fialová, Řidiči růžová, Zákazníci zelená, Dnes žlutá, Růst modrá) a z ní se počítá sklo, tlačítko i silnice. Přechod barvy mezi sekcemi je plynulý (`@property --s`). Červená tečka = něco čeká na hráče.
+- Rohy: `corner-shape:squircle` tam, kde ho prohlížeč umí, jinak obyčejné zaoblení. Velikosti jen přes `--r-panel`, `--r-blok`, `--r-ikona`; tlačítka jsou pilulky.
+- Pohyb: panely přijíždějí po sobě, obsah se při přepnutí prolne, při `prefers-reduced-motion` vše stojí.
+- Portréty bez pozadí jsou v `styl/ridic_1..6.webp`, každý řidič má svoji barvu pozadí.
+- Postup se všude ukazuje jako silnice s autem. Jiné ukazatele postupu nepřidávat.
+- Písmo Barlow a Barlow Semi Condensed (`styl/pismo`, licence OFL), jde přibalit do offline verze.
+- Jeden panel bez krabiček uvnitř, na obrazovce nejvýš jedno hlavní tlačítko.
+
+**Co už hra má a co je nové** (stav 42dcf9d)
+| Bod | Ve hře | Nové |
+|---|---|---|
+| Cíl pro každou chvíli | První kroky (`start.js`) | navazující cíl i po nich, vidět na všech obrazovkách |
+| Kapitoly | nic | viz `kapitoly-kariery.md`, závěrečná obrazovka kapitoly |
+| Řidiči | portréty, `morale`, hovory v `road.js` | žádosti (volno, plat, vlastní vůz); vztah = stávající `morale`, nepřidávat druhé číslo |
+| Stálí zákazníci | smlouvy (`contracts.js`) bez jmen | pět firem se čtyřmi stupni nálady, navázat na smlouvy |
+| Viditelný růst | základna roste sama podle stavu | srovnání tehdy a teď |
+| Důvod se vrátit | sezóny, týdenní přehled | denní zakázka, bez trestu za vynechaný den |
+
+Čísla v maketě (odměny, změny vztahu) jsou ukázková.
+
+## 3D návěsy (`modely/navesy3d.js`, náhledy `navesy-nahled.jpg`, `navesy-ve-hre.jpg`)
+
+Hotový modul pro všech deset návěsů z `TRAILERS_DB`. Schváleno uživatelem 24. 12. 2026. Zapojení:
+
+1. Zkopírovat do `v66/www/js/navesy3d.js` a v `index.html` načíst hned po `models3d.js`. Obaluje `BASE_BUILD.truck`, takže základna i stoly a mapa ve 3D ho převezmou samy.
+2. `traffic3d.js`, funkce `dress`: podmínku s výčtem návěsů a pevným nápisem nahradit za
+   `const ts = c.tail && getTrailerSign(c.v.trailer); if (ts) c.tail.add(X.sideSign(ts.text, ts.w, ts.h, ts.x, ts.y, ts.z - c.rig.ref));`
+3. `salon3d.js`, funkce `build`: pevný `sideSigns(...)` u návěsu nahradit za
+   `const ts = getTrailerSign(v.trailer); if (ts) sideSigns(g, ts.text, ts.w, ts.h, ts.x, ts.y, ts.z);`
+4. Spustit `tools/pwa/sestav.cjs`, ať se nový soubor dostane do seznamu pro hraní bez internetu (`sw.js`).
+
+Délka se vejde do `getBaseRig` (z od -8,1 do 4,13), jízdy se nemění. Jeden návěs má 2 400 až 6 500 trojúhelníků. Vyzkoušeno v kopii hry nad d4aafcb: opravy 40/40, brana 30/30, vez3d 48/48, salon 55/55; propojeni 68/68 a ucinky 108/108 před poslední úpravou znaku na boku a před bodem 3. Sada pwa neběžela, na skutečném telefonu nezkoušeno. Autosalon staví vždy jen plachtu.
+
+## 3D tahače (`modely/tahace3d.js`, náhledy `tahace-nahled.jpg`, `tahace-ve-hre.jpg`, `tahace-autosalon.jpg`)
+
+Hotový modul pro všech dvanáct tahačů z `CAR_DB`. Schváleno uživatelem 24. 12. 2026. Zpřístupňuje stavebnici `TRUCK_KIT` pro `dodavky3d.js`.
+
+1. Zkopírovat do `v66/www/js/tahace3d.js` a v `index.html` načíst po `models3d.js` a `navesy3d.js`. Jiný zásah do kódu není potřeba: obaluje `BASE_BUILD.truck` i `getTruckPlate` (názvy značek sedí na nových maskách). Barvy a výšky střech bere dál z `TRUCK_LOOKS`.
+2. Spustit `tools/pwa/sestav.cjs`.
+
+Předek končí na z 7,36 (mez je 7,35, dosud přesahovaly podobně), jízdy se nemění. Jeden tahač má 4 500 až 6 700 trojúhelníků. Vyzkoušeno spolu s návěsy v kopii hry nad d6d98e1: opravy 40/40, propojeni 68/68, brana 30/30, vez3d 48/48, ucinky 108/108, mapa3d 36/36, pwa 28/28. Salon měl jednu chybu (světla Titanu), po opravě znovu prošly skupiny 4 a 5. Na skutečném telefonu nezkoušeno.
+
+## 3D dodávky a menší náklaďáky (`modely/dodavky3d.js`, náhledy `dodavky-nahled.jpg`, `dodavky-ze-stran.jpg`, `dodavky-ve-hre.jpg`, `dodavky-autosalon.jpg`)
+
+Hotový modul pro pět dodávek a šest sólo vozů z `CAR_DB`. Schváleno uživatelem 24. 12. 2026. Hosté na vrátnici se nemění.
+
+1. Zkopírovat do `v66/www/js/dodavky3d.js` a načíst až po `tahace3d.js` (bere z něj `TRUCK_KIT`). Pořadí: models3d, navesy3d, tahace3d, dodavky3d. Jiný zásah do kódu není potřeba, firemní nápisy sedí na původních místech.
+2. Spustit `tools/pwa/sestav.cjs`.
+
+Rozměry drží meze z `getBaseRig` (sólo přesahuje předkem nejvýš o centimetr), jízdy se nemění. Jeden vůz má 6 600 až 9 500 trojúhelníků. Střechy dodávek jsou nižší než v `TRUCK_LOOKS` a Sprinter má světlejší černou, obojí je v tabulce `MORE` v modulu. Vyzkoušeno spolu s návěsy a tahači v kopii hry nad 490789c: opravy 40/40, propojeni 68/68, brana 30/30, ucinky 108/108, mapa3d 36/36, pwa 28/28, salon 55/55. Sada vez3d 48/48. Po úplně poslední úpravě (podběhy) znovu běžela jen skupina 4 v sadě salon. Na skutečném telefonu nezkoušeno: po zapojení ohlídat plynulost s velkým vozovým parkem.
+
+Tahače i dodávky respektují barvu vybranou v autosalonu (`v.color`, od d5d4539). Ověřeno pro všech 23 vozů a 9 barev, takže je potřeba vzít aktuální verze `tahace3d.js` a `dodavky3d.js`.
+
+## 3D lodě a letadla (`modely/lode3d.js`, náhledy `lode-nahled.jpg`, `letadla-nahled.jpg`, `lode-letadla-ve-hre.jpg`)
+
+Čtyři lodě ze `SHIP_DB` a čtyři letadla z `PLANE_DB`. Schváleno uživatelem 24. 12. 2026.
+
+1. Zkopírovat do `v66/www/js/lode3d.js` a načíst až po `dodavky3d.js` (bere `TRUCK_KIT` z `tahace3d.js`).
+2. Použít `modely/zapojeni-modelu.patch` (`git apply`, připravený nad 210c561). **Zapojuje všechny modely najednou**: načtení čtyř souborů v `index.html`, nápisy na návěsech (`traffic3d.js`, `salon3d.js`), jméno modelu lodi a letadla pro základnu a mapu (`fleet3d.js`, `table3d.js`) a klikací plochu vedlejších aut v autosalonu (`salon3d.js`, jinak se dá klepnout do mezery za kabinou a nic se nestane). Ručně se pak už nic nepřidává, jen se zkopírují čtyři soubory `*3d.js` do `v66/www/js/`.
+3. Spustit `tools/pwa/sestav.cjs`.
+
+**Změna chování:** jeřáb překládá kontejnery jen na kontejnerové lodi (`shipHasCans`). Trajekt, tanker a jachta mají na palubě vlastní vybavení. Když u mola kontejnerová loď není, jeřáb stojí.
+
+**Změny v testech (jsou v patchi):** dva testy jeřábu v `zivot.cjs` teď používají kontejnerovou loď. Původní zadání mělo u mola trajekt, na který se kontejnery už nedávají, a druhý z nich by čekal donekonečna. Test barvy v `salon.cjs` hlídá, že je značka čitelná (rozdíl jasu písma a pole). Dřív hlídal, že se u světlé a tmavé barvy změní pozadí, jenže nové masky mají pole vždy tmavé.
+
+Rozměry: lodě drží délku a šířku původní lodi (trajekt a jachta mají plošinu na zádi o metr dál), letadla špičku nosu 7,6 kvůli tahači. Rozpětí je nejvýš 14,8 (dřív 13), na stání po 12 metrech s měřítkem 0,78 se vejdou. Jeden model má 3 200 až 7 800 trojúhelníků. V noci svítí okna a u Leviathana i linka u hladiny. Na mapě mají všechny lodě a letadla svůj vlastní tvar.
+
+Vyzkoušeno se všemi modely v kopii hry nad 210c561: zivot 42/42, salon 70/70, vez3d 48/48, ucinky 108/108, propojeni 68/68, mapa3d 36/36, opravy 40/40, obdobi 38/38, brana 30/30, pwa 28/28 (zivot a salon po skupinách). Samostatně ověřen jeřáb, odplutí, návrat i vyhlídkový let. Na skutečném telefonu nezkoušeno.
