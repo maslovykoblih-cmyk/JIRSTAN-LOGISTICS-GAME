@@ -64,6 +64,7 @@
       else s.r.removeAttribute('aria-current');
     });
     document.body.dataset.tab = id;
+    if (typeof base3d !== 'undefined' && base3d.box) fitBaseHeight(); // záložky teď můžou mít jiný počet řádků, scéna základny se srovná hned, ne až po překreslení
   }
   const hlidac = new MutationObserver(sync);
   document.querySelectorAll('.tab-pane').forEach(p => hlidac.observe(p, { attributes: true, attributeFilter: ['class'] }));
