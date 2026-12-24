@@ -61,10 +61,14 @@ Maketa `styl-hry.html` (obrazovky přes `#domu`, `#kariera`, `#ridici`, `#zakazn
 
 **Zásady stylu**
 - Základna ve 3D je pozadí celé hry, panely leží nad ní. Fotky `styl/firma_1..6.jpg` jsou snímky skutečné scény z `base3d.js`; ve hře má běžet živá scéna, fotky jen jako záloha pro slabší telefony.
-- Každá kapitola má svoje světlo (roční období, hodina) a barvu `--svetlo`. Oranžová patří jen hlavnímu tlačítku a tomu, co čeká na hráče.
+- Každá kapitola má svoje světlo (roční období, hodina).
+- Panely jsou světlé barevné sklo s tmavým textem. Každá sekce má svoji barvu `--s` (Domů oranžová, Kariéra fialová, Řidiči růžová, Zákazníci zelená, Dnes žlutá, Růst modrá) a z ní se počítá sklo, tlačítko i silnice. Přechod barvy mezi sekcemi je plynulý (`@property --s`). Červená tečka = něco čeká na hráče.
+- Rohy: `corner-shape:squircle` tam, kde ho prohlížeč umí, jinak obyčejné zaoblení. Velikosti jen přes `--r-panel`, `--r-blok`, `--r-ikona`; tlačítka jsou pilulky.
+- Pohyb: panely přijíždějí po sobě, obsah se při přepnutí prolne, při `prefers-reduced-motion` vše stojí.
+- Portréty bez pozadí jsou v `styl/ridic_1..6.webp`, každý řidič má svoji barvu pozadí.
 - Postup se všude ukazuje jako silnice s autem. Jiné ukazatele postupu nepřidávat.
 - Písmo Barlow a Barlow Semi Condensed (`styl/pismo`, licence OFL), jde přibalit do offline verze.
-- Jeden panel bez krabiček uvnitř, na obrazovce nejvýš jedno oranžové tlačítko.
+- Jeden panel bez krabiček uvnitř, na obrazovce nejvýš jedno hlavní tlačítko.
 
 **Co už hra má a co je nové** (stav 42dcf9d)
 | Bod | Ve hře | Nové |
