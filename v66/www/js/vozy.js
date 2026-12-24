@@ -56,10 +56,14 @@
     if (b.dataset.kdo) return openDriver(b.dataset.kdo);
     if (b.dataset.jet) return goWithCar(b.dataset.jet);
     if (b.dataset.jdi) return switchTab(b.dataset.jdi, document.querySelector(`.nav-btn[onclick*="'${b.dataset.jdi}'"]`));
-    vybrany = vozy_id(b.dataset.vuz);
-    kresli();
+    vyberAuto(vozy_id(b.dataset.vuz));
   });
   const vozy_id = id => (state.vehicles.find(x => String(x.id) === id) || {}).id;
+
+  // Vybrané auto je společné i pro Dílnu a pás nahoře (prehledy.js)
+  window.obrazekAuta = obrazek;
+  window.vybraneAuto = () => ((state.vehicles || []).find(x => x.id === vybrany) || (state.vehicles || [])[0] || {}).id;
+  window.vyberAuto = id => { vybrany = id; kresli(); dispatchEvent(new Event('vybrane-auto')); };
 
   const puvodni = window.renderFleet;
   window.renderFleet = function () { puvodni.apply(this, arguments); kresli(); };

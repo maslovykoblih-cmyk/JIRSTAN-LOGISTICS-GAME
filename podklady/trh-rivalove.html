@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maketa: Trh a rivalové</title>
+<!-- Stavy: #rivalove (výchozí) · #rival-greenroad (jiná firma) · #tlak · #utok · #prevzeti · #moje · #vyzvy · #partneri. Čísla a ceny počítá stejně jako js/rivals.js. -->
+<style>
+@font-face{font-family:Barlow;font-weight:400;src:url(styl/pismo/barlow-latin-ext-400-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Barlow;font-weight:400;src:url(styl/pismo/barlow-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2212,U+20AC}
+@font-face{font-family:Barlow;font-weight:500;src:url(styl/pismo/barlow-latin-ext-500-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Barlow;font-weight:500;src:url(styl/pismo/barlow-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2212,U+20AC}
+@font-face{font-family:Barlow;font-weight:600;src:url(styl/pismo/barlow-latin-ext-600-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Barlow;font-weight:600;src:url(styl/pismo/barlow-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2212,U+20AC}
+@font-face{font-family:Cedule;font-weight:700;src:url(styl/pismo/barlow-semi-condensed-latin-ext-700-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Cedule;font-weight:700;src:url(styl/pismo/barlow-semi-condensed-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2212,U+20AC}
+@font-face{font-family:Cedule;font-weight:600;src:url(styl/pismo/barlow-semi-condensed-latin-ext-600-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Cedule;font-weight:600;src:url(styl/pismo/barlow-semi-condensed-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2212,U+20AC}
+@property --s{syntax:'<color>';inherits:true;initial-value:#ff8a3c}
+@property --c{syntax:'<color>';inherits:true;initial-value:#ffd27a}
+:root{
+ --r-panel:38px;--r-blok:22px;--r-ikona:17px;--pero:cubic-bezier(.3,1.35,.45,1);
+ --inkoust:#1f1547;--text:#1f1547;--tlumeny:#554a7d;--linka:#1f15471f;--vrstva:#1f154710;--vrstva2:#1f154722;
+ --dobre:#08734a;--zle:#b8264a;--svetlo:#ff9fc4;
+ --s:#ff8a3c;--na:#2b1402;--klid:cubic-bezier(.22,.8,.28,1)}
+body{--akce:var(--s);--na-akci:var(--na);--sklo:linear-gradient(150deg,color-mix(in srgb,var(--s) 62%,#ffffffd0),color-mix(in srgb,var(--s) 22%,#ffffffde) 46%,color-mix(in srgb,var(--s) 7%,#ffffffde))}
+body{transition:--s .7s var(--klid)}#zakaznik{transition:--c .5s var(--klid)}
+@supports(corner-shape:squircle){.list,#menu,#trasa,.volba,.firma,.ikona,#parta button,#parta img,#obdobi button,#hlava .cil,.tyden i,#zpravy img,#menu,#menu .znak,#menu svg{corner-shape:squircle}:root{--r-panel:64px;--r-blok:34px;--r-ikona:26px}#obdobi button{border-radius:44px!important}#parta button,#parta img{border-radius:38px!important}.tyden i{border-radius:22px!important}#menu svg{border-radius:20px!important}#menu .znak{border-radius:26px!important}#menu,#trasa{border-radius:52px!important}#hlava .cil{border-radius:44px!important}#zakaznik header .firma{border-radius:40px!important}}
+/* Každá sekce má svoji barvu: --s plocha, --na text na ní */
+body[data-s=kariera]{--s:#8f74ff;--na:#160a45}body[data-s=ridici]{--s:#ff6f9f;--na:#3a0319}body[data-s=zakaznici]{--s:#2fcf9b;--na:#02301f}
+body[data-s=dnes]{--s:#ffc42e;--na:#332200}body[data-s=rust]{--s:#3fb0ff;--na:#021f38}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:400 16px/1.45 Barlow,system-ui,sans-serif;color:var(--text);background:var(--inkoust);overflow:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.cislo{font-family:Cedule,Barlow,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(30px,3.1vw,44px);letter-spacing:-.012em}h2{font-size:25px;letter-spacing:-.005em}h3{font-size:19px}
+.cislo{font-variant-numeric:tabular-nums}
+p{color:var(--tlumeny);text-wrap:pretty}
+button{font:600 16px/1.2 Barlow,sans-serif;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Svět: skutečná 3D základna přes celou obrazovku */
+#svet{position:fixed;inset:-4px}
+#svet img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 50%;filter:saturate(1.18) brightness(1.06);opacity:0;transform:scale(1.045);transition:opacity 1.1s var(--klid),transform 2.2s var(--klid)}
+#svet img.on{opacity:1;transform:none}
+#stin{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,#120c2866,#120c2800 18%)}
+
+/* Horní lišta */
+#hlava{position:fixed;z-index:5;top:0;left:104px;right:0;padding:20px 28px 0 0;display:flex;align-items:center;gap:16px}
+#hlava .cil{flex:1;max-width:560px;display:grid;gap:7px;padding:12px 22px 14px;border-radius:26px;background:var(--sklo);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+#hlava .cil[hidden]{display:none}
+.cil span{display:flex;justify-content:space-between;gap:12px;font-weight:600}.cil em{font-style:normal;color:var(--tlumeny);font-weight:500;white-space:nowrap}
+#penize{color:#fff;margin-left:auto;text-align:right;text-shadow:0 1px 3px #120c2899,0 1px 18px #120c28}
+#penize .cislo{font-size:30px}#penize small{display:block;font-size:15px;color:#efeaff;font-weight:500}
+
+/* Silnice k cíli: jediný ukazatel postupu v celé hře */
+.silnice{position:relative;height:16px;border-radius:9px;background:#3a3357}
+.silnice::before{content:"";position:absolute;left:12px;right:12px;top:7px;height:2px;background:repeating-linear-gradient(90deg,#ffffff59 0 12px,transparent 12px 22px)}
+.silnice i{position:absolute;left:0;top:0;bottom:0;width:var(--p);min-width:16px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--s) 65%,#fff),var(--s));transition:width 1.1s var(--klid)}
+.silnice svg{position:absolute;left:var(--p);top:50%;width:46px;height:28px;transform:translate(-78%,-62%);filter:drop-shadow(0 3px 5px #0008);transition:left 1.1s var(--klid)}
+.silnice.velka{height:22px;border-radius:12px;margin:20px 0 10px}.silnice.velka::before{top:10px}.silnice.velka i{border-radius:12px}.silnice.velka svg{width:64px;height:39px}
+.silnice.mala{height:12px;background:var(--vrstva2)}.silnice.mala::before{display:none}
+
+/* Navigace */
+#menu{position:fixed;z-index:6;left:20px;top:20px;bottom:20px;width:68px;display:flex;flex-direction:column;gap:6px;align-items:center;padding:12px 0;border-radius:34px;background:#ffffffd6;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+#menu .znak{width:44px;height:44px;border-radius:18px;margin-bottom:12px;background:var(--inkoust);color:#fff;display:grid;place-items:center;font:700 23px Cedule}
+#menu button{position:relative;width:60px;padding:6px 0;border-radius:16px;display:grid;justify-items:center;gap:3px;color:var(--tlumeny);font-size:12.5px;transition:background .25s,color .25s}
+#menu svg{width:38px;height:34px;padding:6px;border-radius:14px;background:color-mix(in srgb,var(--b) 32%,#fff);color:color-mix(in srgb,var(--b) 42%,#1f1547);transition:background .25s}
+#menu button:hover svg{background:color-mix(in srgb,var(--b) 60%,#fff)}#menu button[aria-current=page]{color:var(--inkoust)}#menu button[aria-current=page] svg{background:var(--b);color:var(--inkoust)}
+#menu button b{position:absolute;top:2px;right:7px;width:13px;height:13px;border-radius:9px;background:#f0325c;border:2px solid #fff}
+
+/* Plochy */
+main{position:fixed;z-index:3;inset:0;padding:112px 28px 28px 116px;pointer-events:none}
+main>section{display:none;height:100%}main>section.on{display:flex;gap:18px;align-items:flex-end;}main>section.on>*{animation:vjezd .6s var(--klid) both}main>section.on>*:nth-child(2){animation-delay:.08s}
+.nove>*{animation:obsah .4s var(--klid) both}@keyframes obsah{from{opacity:0;transform:translateX(12px)}}
+@keyframes vjezd{from{opacity:0;transform:translateY(26px) scale(.985)}}
+.list{pointer-events:auto;box-shadow:inset 0 0 0 1px #ffffffb0,0 18px 50px #120c2840;background:var(--sklo);backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2);border-radius:var(--r-panel);padding:32px;width:480px;max-height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#1f154740 transparent}
+.list.vysoky{align-self:stretch}
+.hlavni{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border-radius:99px;background:var(--akce);color:var(--na-akci);font-size:17px;transition:filter .2s,transform .35s var(--pero);box-shadow:0 8px 20px color-mix(in srgb,var(--akce) 40%,transparent)}
+.hlavni:hover{filter:brightness(1.06);transform:translateY(-2px)}.hlavni:active{transform:scale(.97)}
+.vedle{min-height:54px;padding:0 24px;border-radius:99px;background:var(--vrstva)}.vedle:hover{background:var(--vrstva2)}
+.tl{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.radky>*{display:flex;align-items:center;gap:14px;width:100%;padding:14px 0;border-top:1px solid var(--linka)}.radky>*:first-child{border:0}
+.radky .t{flex:1;min-width:0}.radky .t b{display:block;font-weight:600}.radky .t span{color:var(--tlumeny);font-size:15px}
+.plus{color:var(--dobre)}.minus{color:var(--zle)}
+
+/* Konec kapitoly */
+main,#hlava,#menu{transition:opacity .4s}.slavi main,.slavi #hlava,.slavi #menu{opacity:0;visibility:hidden}body[data-s=rust] #penize{display:none}
+#konec{color:#fff;position:fixed;inset:0;z-index:20;display:none;place-items:end center;padding:0 24px 8vh;text-align:center;background:linear-gradient(0deg,#120c28f7 8%,#120c28b8 42%,#120c2800 78%)}
+#konec.on{display:grid;animation:rozsvit .8s}@keyframes rozsvit{from{opacity:0}}
+#konec h1{font-size:clamp(42px,6vw,84px);margin-bottom:12px}#konec p{font-size:19px;max-width:44ch;margin:auto;color:#ece6ff}
+#konec .tl{justify-content:center}
+.novinky{display:flex;justify-content:center;flex-wrap:wrap;gap:12px 34px;margin-top:26px;font-weight:600;font-size:17px}.novinky div{display:flex;gap:10px;align-items:center}.novinky svg{color:#ffc42e}#konec .hlavni{background:#ff8a3c;color:#2b1402}
+#konec.on h1,#konec.on p,#konec.on .novinky,#konec.on .tl{animation:vjezd .8s var(--klid) both}#konec.on p{animation-delay:.15s}#konec.on .novinky{animation-delay:.3s}#konec.on .tl{animation-delay:.45s}
+
+
+body{--s:#3fb0ff;--na:#021f38}
+[hidden]{display:none!important}
+.znacka{width:48px;height:48px;border-radius:var(--r-ikona);background:var(--c);color:#1b1230;display:grid;place-items:center;flex:none;font:700 21px Cedule}.znacka svg{width:28px;height:28px}
+main>section.on{justify-content:space-between}
+#seznam{width:500px;padding:26px 16px 16px}#seznam>h1,#seznam>p{padding:0 14px}#seznam>p{margin-top:6px}
+.prepinac{display:flex;gap:4px;margin:0 10px 20px;padding:4px;border-radius:99px;background:var(--vrstva)}.prepinac button{flex:1;min-height:44px;text-align:center;border-radius:99px;position:relative}.prepinac [aria-selected=true]{background:#fff;box-shadow:0 2px 8px #1f154722}
+.prepinac b{position:absolute;top:6px;right:12px;width:10px;height:10px;border-radius:50%;background:#f0325c}
+#radky{margin-top:14px;display:grid;gap:2px}
+.radek{display:grid;grid-template-columns:24px 48px 1fr auto;align-items:center;gap:12px;width:100%;padding:9px 14px;border-radius:var(--r-blok);transition:background .2s}button.radek:hover{background:#ffffff80}.radek[aria-pressed=true]{background:#fff;box-shadow:0 2px 10px #1f154718}
+.radek .por{font:700 19px Cedule;color:var(--tlumeny);text-align:center}.radek b{display:block}.radek small{display:block;font-size:15px;font-weight:400;color:var(--tlumeny)}.radek .cislo{text-align:right;font-size:19px}
+.radek.ja{background:var(--inkoust);color:#fff}.radek.ja small,.radek.ja .por{color:#d9d0f7}.radek small.alarm{color:var(--zle);font-weight:600}
+#detail{--s:var(--c);width:540px;padding:0;background:linear-gradient(155deg,color-mix(in srgb,var(--c) 70%,#ffffffe8),color-mix(in srgb,var(--c) 18%,#fffffff0) 55%,#ffffffec)}
+#detail .vnitrek{padding:26px 28px 28px}#detail header{display:flex;align-items:center;gap:16px}#detail header .znacka{width:64px;height:64px;background:#fff}#detail header p{color:var(--inkoust)}
+#detail .hlavni{flex:1;background:var(--inkoust);color:#fff;box-shadow:none}#detail .hlavni:disabled{opacity:.5;cursor:default;transform:none;filter:none}
+#zpet{display:none}
+.vlajka{position:relative;margin:22px 0 6px}.vlajka>div:first-child{display:flex;justify-content:space-between;font-weight:600;margin-bottom:12px}.vlajka .silnice i{background:var(--inkoust);opacity:.92}.vlajka .silnice{background:#1f154726}.vlajka .silnice em{position:absolute;left:calc(var(--p) + 0%);width:var(--k);top:0;bottom:0;background:repeating-linear-gradient(115deg,var(--inkoust) 0 5px,transparent 5px 10px);opacity:.5;border-radius:0 9px 9px 0;transition:width .3s var(--klid)}
+.vlajka .cilova{position:absolute;left:51%;top:-9px;bottom:-6px;width:3px;border-radius:3px;background:var(--dobre)}.vlajka .pod{position:relative;height:24px;margin-top:9px;font-size:15px;color:var(--tlumeny)}.vlajka .pod span{position:absolute;left:51%;transform:translateX(-50%);white-space:nowrap;color:var(--dobre);font-weight:600}
+.kolik{display:grid;grid-template-columns:50px 1fr 50px;align-items:center;gap:12px;margin-top:14px;padding:8px;border-radius:99px;background:#ffffffa8}.kolik button{width:50px;height:50px;border-radius:50%;background:#fff;text-align:center;font-size:26px;box-shadow:0 1px 4px #1f154722}.kolik button:disabled{opacity:.35;cursor:default}.kolik div{text-align:center;font-weight:600}.kolik small{display:block;font-weight:400;font-size:15px;color:var(--tlumeny)}
+.auta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.auta div{position:relative;height:84px;border-radius:18px;overflow:hidden;background:#fff}.auta img{width:100%;height:100%;object-fit:cover;display:block}.auta span{position:absolute;left:7px;bottom:7px;padding:2px 9px;border-radius:99px;background:#fff;font:700 15px Cedule}
+.ziskas{list-style:none;padding:0;margin-top:10px}.ziskas li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--linka)}.ziskas li:first-child{border:0}.ziskas span{color:var(--tlumeny)}.ziskas b{font-weight:600;text-align:right}
+#detail h3{margin-top:22px}
+details{margin-top:14px;border-top:1px solid var(--linka)}summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;font-weight:600;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:6px}details[open] summary::after{transform:rotate(-135deg)}
+.moznost{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--linka)}.moznost p{font-size:15px}.moznost button{min-height:46px;padding:0 18px;border-radius:99px;background:#ffffffc4;white-space:nowrap}.moznost button:hover{background:#fff}.moznost button:disabled{opacity:.5}
+.vyzva{padding:16px 14px;border-top:1px solid var(--linka)}.vyzva:first-child{border:0}.vyzva>div:first-child{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-bottom:9px}.vyzva em{font-style:normal;font-weight:500;color:var(--tlumeny);white-space:nowrap}.vyzva p{margin-top:8px;font-size:15px}.vyzva .hlavni{width:100%;margin-top:14px;min-height:50px}
+.st{display:grid;gap:12px;list-style:none;padding:0;margin-top:20px}.st li{display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:center}.st i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 17px Cedule;font-style:normal;background:#1f15471f}.st .on i{background:var(--inkoust);color:#fff}.st small{display:block;font-size:15px;color:var(--tlumeny)}
+#utok h1{color:var(--zle)}.vlajka .silnice em{pointer-events:none}
+@media(max-width:1180px) and (min-width:761px){#seznam{width:44%}#detail{width:54%}}
+@media(max-width:760px){
+ #svet img{object-position:49% 50%}#hlava{left:0;padding:14px 16px 0}#penize{margin:0;text-align:left;width:100%;display:flex;justify-content:space-between;align-items:baseline}#penize .cislo{font-size:27px}
+ #menu{top:auto;left:10px;right:10px;bottom:10px;width:auto;flex-direction:row;justify-content:space-between;padding:6px;gap:0;border-radius:30px}#menu .znak{display:none}#menu button{flex:1;width:auto;font-size:12px;min-width:0}#menu button b{right:calc(50% - 24px)}
+ main{padding:66px 10px 92px}main>section.on{align-items:flex-end}.list{width:100%!important;border-radius:30px}h1{font-size:28px}
+ #seznam{padding:16px 8px 8px}.prepinac{margin:0 6px 14px}.radek{padding:8px 10px;gap:10px;grid-template-columns:18px 44px 1fr auto}.radek .cislo{font-size:17px}.znacka{width:44px;height:44px}
+ #detail{display:none}body.detail #detail{display:block}body.detail #seznam{display:none}
+ #detail .vnitrek{padding:18px 20px 22px}#zpet{display:flex;align-items:center;gap:8px;min-height:44px;margin:-6px 0 6px}#zpet::before{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}#detail header .znacka{width:54px;height:54px}.auta div{height:70px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="svet" aria-hidden="true"><img class="on" src="styl/firma_4.jpg" alt=""></div><div id="stin"></div>
+<nav id="menu" aria-label="Hlavní menu"><div class="znak" aria-hidden="true">J</div></nav>
+<header id="hlava"><div id="penize"><div class="cislo">1 640 000 Kč</div><small>Zima, den 66, 10:40</small></div></header>
+<main><section class="on"><div class="list" id="seznam"></div><div class="list" id="detail"></div></section></main>
+<div id="konec" role="dialog" aria-modal="true" aria-labelledby="konec-n"><div><h1 id="konec-n"></h1><p></p><div class="novinky"></div><div class="tl"><button class="hlavni" id="dal">Podívat se na nová auta</button></div></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-domu" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-kariera" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/></symbol>
+ <symbol id="i-ridici" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.4 3.8-6.5 8-6.5s7.400 2.100 8 6.500"/></symbol>
+ <symbol id="i-zakaznici" viewBox="0 0 24 24"><path d="M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0A2.700 2.700 0 0 0 20 9M10 20v-5h4v5"/></symbol>
+ <symbol id="i-dnes" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></symbol>
+ <symbol id="i-rust" viewBox="0 0 24 24"><path d="M4 20h16M6 20v-5h4v5M10 20V10h4v10M14 20V4h4v16"/></symbol>
+ <symbol id="i-auto" viewBox="0 0 24 24"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17.500" cy="18" r="2"/></symbol>
+ <symbol id="i-klic" viewBox="0 0 24 24"><path d="M14.500 6.500a4.500 4.500 0 0 1 5.700-1.200l-3 3 .5 2 2 .5 2-2a4.500 4.500 0 0 1-6 5.200L8 21.500 3.500 17l7.500-7.500"/></symbol>
+ <symbol id="i-banka" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/></symbol>
+ <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+ <symbol id="i-zamek" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+ <symbol id="vuz" viewBox="0 0 64 39"><rect x="1" y="4" width="38" height="25" rx="4" fill="#fff"/><path d="M41 9h9.500a5 5 0 0 1 4.300 2.500l5.300 9a6 6 0 0 1 .9 3V29H41z" fill="#ff9f58"/><path d="M46 13h4.300l4.300 7.500H46z" fill="#17112e"/><rect x="1" y="26" width="60" height="4" rx="2" fill="#2e2553"/><g fill="#17112e" stroke="#d9d2f3" stroke-width="2.500"><circle cx="14" cy="31" r="5.500"/><circle cx="49" cy="31" r="5.500"/></g></symbol>
+ <symbol id="r-fastex" viewBox="0 0 24 24"><path d="M13.500 2L5 13.500h5.500L9.500 22 19 10h-6z" fill="currentColor"/></symbol>
+ <symbol id="r-greenroad" viewBox="0 0 24 24"><path d="M4 20C3 10 9 4 21 3c0 12-5 17-13 15" fill="currentColor"/><path d="M4 21c2-6 6-9 11-12" stroke="var(--c)" stroke-width="1.800" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="r-atlas" viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="currentColor"/><path d="M3.500 7.300L12 12l8.500-4.700M12 12v9.500" stroke="var(--c)" stroke-width="1.700" fill="none"/></symbol>
+ <symbol id="r-premium" viewBox="0 0 24 24"><path d="M6.500 4h11L22 10 12 21 2 10z" fill="currentColor"/><path d="M2.500 10h19M9 10l3 10 3-10-3-6z" stroke="var(--c)" stroke-width="1.400" fill="none" stroke-linejoin="round"/></symbol>
+ <symbol id="r-jirstan" viewBox="0 0 24 24"><path d="M9 21V2h6v19zM3 21V10h5v11zM16 21v-8h5v8z" fill="currentColor"/></symbol>
+ <symbol id="r-nexus" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.500" fill="currentColor"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="r-stavba" viewBox="0 0 24 24"><g fill="currentColor"><rect x="3" y="5" width="8" height="4" rx="1"/><rect x="13" y="5" width="8" height="4" rx="1"/><rect x="3" y="15" width="8" height="4" rx="1"/><rect x="13" y="15" width="8" height="4" rx="1"/><rect x="7.500" y="10" width="9" height="4" rx="1"/></g></symbol>
+ <symbol id="r-fresh" viewBox="0 0 24 24"><path d="M12 7c-5-3-9 0-9 5s4 10 6.500 10c1 0 1.500-.6 2.500-.6s1.500.6 2.500.6C17 22 21 17 21 12s-4-8-9-5z" fill="currentColor"/><path d="M12 6c0-2 1.500-4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg>
+<script>
+const $=s=>document.querySelector(s),I=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`,G=n=>`<svg aria-hidden="true"><use href="#r-${n}"/></svg>`;
+const cis=n=>Math.round(n).toLocaleString('cs-CZ'),kc=n=>n>=1e9?(n/1e9).toLocaleString('cs-CZ',{maximumFractionDigits:2})+' mld. Kč':n>=1e6?(n/1e6).toLocaleString('cs-CZ',{maximumFractionDigits:1})+' mil. Kč':cis(n)+' Kč';
+// Stav hráče a firem (hodnoty, trasy, dluhy a vozy jsou opravdové ze hry, podíly a hotovost jsou příklad)
+const PREMIE=0.05;
+const HRAC={penize:1640000,hodnota:14500000};
+const R=[
+ {id:'jirstan',n:'Apex Monolith',c:'#c79bff',m:'Praha',o:'Obr, který určuje ceny celému trhu.',v:1832300000,t:20000000,d:350000000,p:0,a:[[10,'Goliath TITAN','semi_titan'],[6,'Tesla Semi','semi_tesla'],[5,'lodě a letadla','ship_leviathan']],k:16,s:91615000},
+ {id:'premium',n:'Premium Links',c:'#ffd257',m:'Vídeň',o:'Vozí ceniny, léky a těžké náklady.',v:76520000,t:750000,d:22000000,p:0,a:[[6,'Scania S770 V8','semi_scania'],[2,'Volvo FH16','semi_volvo'],[1,'Cessna 208','plane_cessna']],k:8,s:3826000},
+ {id:'atlas',n:'Obsidian Logistics',c:'#7cc8ff',m:'Hamburk',o:'Velké objemy, dálky a vlastní trajekt.',v:38490000,t:330000,d:15000000,p:0,a:[[4,'MAN TGX','semi_man'],[3,'Renault T-High','semi_renault'],[1,'Pobřežní trajekt','ship_ferry']],k:7,s:1924500},
+ {id:'fastex',n:'Apex Global Freight',c:'#ff9aa8',m:'Drážďany',o:'Bleskové dodávky, vždycky ve spěchu.',v:12575000,t:110000,d:5000000,p:10,a:[[3,'MB Sprinter','van_mb'],[2,'Mercedes Atego','solo_mb'],[3,'Volvo FH 460','semi_volvo460']],k:8,s:1000000},
+ {id:'greenroad',n:'Vanguard Transport',c:'#6fdba0',m:'Brno',o:'Úsporná flotila a slušní řidiči.',v:5956000,t:45000,d:2000000,p:43,a:[[3,'VW Crafter','van_vw'],[2,'DAF LF','solo_daf'],[1,'Iveco S-Way','semi_iveco']],k:6,s:1000000}];
+const V=[['Zlatá trasa','Vydělej celkem 1 milion Kč',1000000,1000000,'150 000 Kč a 10 bodů reputace','Kč'],['Mistr smluv','Dokonči 3 firemní smlouvy',2,3,'500 000 Kč a 20 bodů reputace',''],['Logistický magnát','Vydělej celkem 50 milionů Kč',11400000,50000000,'5 milionů Kč a 50 bodů reputace','Kč']];
+const F=[
+ {id:'nexus',n:'Nexus Tech',c:'#8fd3ff',o:'Elektronika, servery a součástky',r:310,s:[[250,'Zakázky o 5 % rychlejší'],[500,'Spotřeba o 10 % nižší'],[1000,'Zakázky o 15 % rychlejší, spotřeba o 20 % nižší']]},
+ {id:'stavba',n:'Global Stavba',c:'#ffb07a',o:'Sypké náklady, ADR, nadrozměr a auta',r:120,s:[[250,'Za ADR a sypké o 10 % víc'],[500,'Opotřebení o 20 % nižší'],[1000,'Za nadrozměr a auta o 30 % víc']]},
+ {id:'fresh',n:'Fresh Foods',c:'#8fe08a',o:'Chlazené zboží, expres a nápoje',r:40,s:[[250,'Únava řidičů o 10 % nižší'],[500,'Za chlazené a expres o 20 % víc'],[1000,'Řidiči spí o 2 hodiny kratší dobu']]}];
+// Stejný vzorec jako getSharePrice(): každé další procento je o procento dražší, nejvýš o 51 %
+const cena=(r,n)=>{let s=0;for(let i=0;i<n;i++)s+=r.v/100*(1+Math.min(.51,(r.p+i)/100));return Math.ceil(s)};
+let sekce='rivalove',vyb='greenroad',kol=8,vybF='nexus',stav='';
+const vuz='<svg aria-hidden="true"><use href="#vuz"/></svg>';
+const Z=['','jedné','dvou','tří','čtyř','pěti','šesti'],PORADI=['první','druhý','třetí','čtvrtý','pátý','šestý'];
+$('#menu').insertAdjacentHTML('beforeend',[['domu','Domů','#ff8a3c'],['kariera','Kariéra','#8f74ff'],['ridici','Řidiči','#ff6f9f'],['zakaznici','Zákazníci','#2fcf9b'],['dnes','Dnes','#ffc42e'],['rust','Firma','#3fb0ff']].map(([i,n,b])=>`<button style="--b:${b}"${i==='rust'?' aria-current="page"':''}>${I(i)}${n}</button>`).join(''));
+
+function prepinac(){return `<div class="prepinac" role="tablist">${[['rivalove','Soupeři'],['vyzvy','Výzvy'],['partneri','Partneři']].map(([i,n])=>`<button role="tab" aria-selected="${sekce===i}" data-sekce="${i}">${n}${i==='vyzvy'?'<b aria-hidden="true"></b><span hidden>odměna čeká</span>':''}</button>`).join('')}</div>`}
+function seznam(){
+ const e=$('#seznam');$('#detail').hidden=sekce==='vyzvy';
+ if(sekce==='rivalove'){
+  const L=[...R.filter(r=>!r.moje),{ja:1,v:HRAC.hodnota}].sort((a,b)=>b.v-a.v),i=L.findIndex(x=>x.ja),nad=L[i-1];
+  e.innerHTML=prepinac()+`<h1>${L.length===1?'Trh patří tobě':`Jsi ${PORADI[i]} ze ${Z[L.length]}`.replace(/ze (jedné|dvou|tří|pěti)/,'z $1')}</h1><p>${nad?`${nad.n} má před tebou náskok ${kc(nad.v-HRAC.hodnota)}.`:'Nikdo větší už na trhu není.'}</p><div id="radky">${L.map((r,j)=>r.ja
+   ?`<div class="radek ja"><span class="por">${j+1}</span><span class="znacka" style="--c:#ff8a3c">JS</span><span><b>Jirstan Logistics</b><small>tvoje firma</small></span><span class="cislo">${kc(r.v)}</span></div>`
+   :`<button class="radek" data-r="${r.id}" aria-pressed="${vyb===r.id}" style="--c:${r.c}"><span class="por">${j+1}</span><span class="znacka">${G(r.id)}</span><span><b>${r.n}</b>${stav==='tlak'&&r.id==='jirstan'?'<small class="alarm">sráží ceny v Brně, ještě 3 dny</small>':stav==='utok'&&r.id==='jirstan'?'<small class="alarm">skupuje tvoji firmu</small>':`<small>${r.p?`máš ${r.p} %`:r.m}</small>`}</span><span class="cislo">${kc(r.v)}</span></button>`).join('')}${R.filter(r=>r.moje).map((r,j)=>`${j?'':'<h3 style="padding:14px 14px 4px">Tvoje firmy</h3>'}<button class="radek" data-r="${r.id}" aria-pressed="${vyb===r.id}" style="--c:${r.c};grid-template-columns:48px 1fr auto"><span class="znacka">${G(r.id)}</span><span><b>${r.n}</b><small>máš ${r.p} %</small></span><span class="cislo plus">+${kc(r.t*r.p/100)} denně</span></button>`).join('')}</div>`}
+ else if(sekce==='vyzvy')e.innerHTML=prepinac()+`<h1>Jedna odměna čeká</h1><p>Počítá se všechno od prvního dne firmy.</p><div id="radky">${V.map(([n,o,a,b,d,j])=>`<div class="vyzva"><div>${n}<em>${a>=b?'splněno':(j?kc(a)+' z '+kc(b):a+' z '+b)}</em></div><div class="silnice mala" style="--p:${Math.min(100,a/b*100)}%"><i></i></div><p>${o}. Dostaneš ${d}.</p>${a>=b?'<button class="hlavni">Vyzvednout odměnu</button>':''}</div>`).join('')}<div class="vyzva"><p>Hotovo: Rychlostní výzva, Cestovatel</p></div></div>`;
+ else e.innerHTML=prepinac()+`<h1>Tři velcí partneři</h1><p>Za každou jejich zakázku roste vztah a s ním trvalé bonusy.</p><div id="radky">${F.map(f=>{const h=f.s.filter(q=>f.r>=q[0]).length;return `<button class="radek" data-f="${f.id}" aria-pressed="${vybF===f.id}" style="--c:${f.c};grid-template-columns:48px 1fr auto"><span class="znacka">${G(f.id)}</span><span><b>${f.n}</b><small>${f.o}</small></span><span class="cislo">${h} ze 3</span></button>`}).join('')}</div>`;
+ detail()}
+
+const zpet=t=>`<button id="zpet">${t}</button>`;
+function detail(){const e=$('#detail');if(sekce==='vyzvy')return;
+ if(sekce==='partneri'){const f=F.find(x=>x.id===vybF),dal=f.s.find(q=>f.r<q[0]);e.style.setProperty('--c',f.c);
+  e.innerHTML=`<div class="vnitrek">${zpet('Partneři')}<header style="--c:${f.c}"><div class="znacka">${G(f.id)}</div><div><h2>${f.n}</h2><p>${f.o}</p></div></header>
+   <div class="vlajka"><div>Vztah<span class="cislo">${f.r} z ${dal[0]}</span></div><div class="silnice" style="--p:${f.r/dal[0]*100}%"><i></i>${vuz}</div></div>
+   <ul class="st">${f.s.map((q,i)=>`<li class="${f.r>=q[0]?'on':''}"><i>${f.r>=q[0]?I('ok'):i+1}</i><div><b>${q[1]}</b><small>${f.r>=q[0]?'platí pořád':'od '+q[0]+' bodů vztahu'}</small></div></li>`).join('')}</ul>
+   <div class="tl"><button class="hlavni">Zakázky od ${f.n}</button></div></div>`;return}
+ if(stav==='utok'&&vyb==='jirstan'){const jedno=HRAC.hodnota/100*(1+PREMIE);e.style.setProperty('--c','#ff9aa8');
+  e.innerHTML=`<div class="vnitrek" id="utok">${zpet('Soupeři')}<h1>Monolith skupuje tvoji firmu</h1><p style="margin-top:8px;color:var(--inkoust)">Za 8 dní bude mít většinu. Pak si vezme čtvrtinu hotovosti a čtvrtinu aut.</p>
+   <div class="vlajka"><div>Jeho podíl u tebe<span class="cislo">27 %</span></div><div class="silnice" style="--p:27%"><i style="background:var(--zle)"></i><b class="cilova" style="background:var(--zle)"></b></div><div class="pod"><span style="color:var(--zle)">51 % = většina</span></div></div>
+   <h3>Jak se ubránit</h3>
+   <div class="moznost" style="border:0"><div><b>Dokoupit 10 % vlastní firmy</b><p>Budeš mít polovinu a nikdo tě nepřevezme.</p></div><button>${kc(jedno*10)}</button></div>
+   <div class="moznost"><div><b>Vykoupit jeho podíl</b><p>Skončí to hned, ale chce o pětinu víc.</p></div><button>${kc(jedno*27*1.2)}</button></div>
+   <div class="moznost"><div><b>Převzít Monolith dřív</b><p>Akcie se ti vrátí i s jeho firmou.</p></div><button data-r="jirstan" data-klid="1">Ukázat firmu</button></div></div>`;return}
+ const m=R.find(x=>x.id===vyb);if(m.moje){const zb=100-m.p,n=kol=Math.max(1,Math.min(kol,10,zb)),v=m.v,c=cena({v:m.t*80,p:m.p},n),ma=HRAC.penize>=c;e.style.setProperty('--c',m.c);
+  e.innerHTML=`<div class="vnitrek">${zpet('Soupeři')}<header style="--c:${m.c}"><div class="znacka">${G(m.id)}</div><div><h2>${m.n}</h2><p>Patří tobě.</p></div></header>
+   <div class="vlajka"><div>Tvůj podíl<span class="cislo">${m.p} %</span></div><div class="silnice" style="--p:${m.p}%;--k:${zb?n:0}%"><i></i><em></em></div></div>
+   <ul class="ziskas"><li><span>Trasy ti vydělávají</span><b class="plus">+${kc(m.t*m.p/100)} denně</b></li>${zb?`<li><span>Ostatním akcionářům jde</span><b>${kc(m.t*zb/100)} denně</b></li>`:''}</ul>
+   ${zb?`<div class="kolik"><button data-o="-1" aria-label="Méně" ${n<=1?'disabled':''}>−</button><div aria-live="polite"><span class="cislo">${n} %</span> za ${kc(c)}<small>přidá ${kc(m.t*n/100)} denně</small></div><button data-o="1" aria-label="Víc" ${n>=Math.min(10,zb)?'disabled':''}>+</button></div>
+   <div class="tl" style="margin-top:12px"><button class="hlavni" id="koupit" ${ma?'':'disabled'}>${ma?`Vyplatit ${n} %`:`Chybí ${kc(c-HRAC.penize)}`}</button></div>`:''}</div>`;return}
+ const r=R.find(x=>x.id===vyb),max=Math.min(10,Math.max(1,51-r.p));kol=Math.min(kol,max);const n=kol,c=cena(r,n),chce=r.p+n>=51,ma=HRAC.penize>=c;e.style.setProperty('--c',r.c);
+ e.innerHTML=`<div class="vnitrek">${zpet('Soupeři')}<header style="--c:${r.c}"><div class="znacka">${G(r.id)}</div><div><h2>${r.n}</h2><p>${r.o}</p></div></header>
+  <div class="vlajka"><div>Tvůj podíl<span class="cislo">${r.p} %</span></div><div class="silnice" style="--p:${r.p}%;--k:${n}%"><i ${r.p?'':'style="min-width:0"'}></i><em></em><b class="cilova"></b></div><div class="pod"><span>51 % = firma je tvoje</span></div></div>
+  <div class="kolik"><button data-o="-1" aria-label="Méně" ${n<=1?'disabled':''}>−</button><div aria-live="polite"><span class="cislo">${n} %</span> za ${kc(c)}<small>${r.p+n<51?`budeš mít ${r.p+n} %, `:''}${max<10&&n===max?'víc není potřeba':'dnes je na prodej 10 %'}</small></div><button data-o="1" aria-label="Víc" ${n>=max?'disabled':''}>+</button></div>
+  <div class="tl" style="margin-top:12px"><button class="hlavni" id="koupit" ${ma?'':'disabled'}>${!ma?`Chybí ${kc(c-HRAC.penize)}`:chce?'Převzít firmu':`Koupit ${n} %`}</button></div>
+  <h3>Co s firmou získáš</h3><div class="auta">${r.a.map(([k,m,f])=>`<div><img src="../v66/www/${f}.jpg" alt="${m}"><span>${k}×</span></div>`).join('')}</div>
+  <ul class="ziskas"><li><span>${r.k} ${r.k<5?'auta':'aut'} i s řidiči a garáží</span></li><li><span>Výdělek tras při 51 %</span><b class="plus">+${kc(r.t*.51)} denně</b></li><li><span>Dluh ${kc(r.d)}, splácí se 30 dní</span><b class="minus">−${kc(r.d/30)} denně</b></li></ul>
+  <details><summary>Další možnosti</summary>${r.p?`<div class="moznost"><div><b>Prodat celý podíl</b><p>Teď ti nese ${kc(r.t*r.p/100*.5)} denně.</p></div><button>+${kc(r.v/100*r.p*.95)}</button></div>`:''}${r.id==='jirstan'?`<div class="moznost"><div><b>Společný podnik</b><p>Vynáší 150 000 Kč denně a nátlak bude poloviční.</p></div><button disabled>15 mil. Kč</button></div>`:''}
+  <div class="moznost"><div><b>Sabotáž</b><p>V 7 případech z 10 firma o desetinu zeslábne. Jinak ztratíš 20 bodů reputace.</p></div><button ${HRAC.penize>=r.s?'':'disabled'}>${kc(r.s)}</button></div></details></div>`}
+
+function prevzeti(r=R.find(x=>x.id==='greenroad')){$('#konec-n').textContent=`${r.n} patří tobě`;$('#konec p').textContent='Auta i s řidiči už míří na základnu. Trasy vydělávají dál, teď pro tebe.';
+ $('#konec .novinky').innerHTML=`<div>${I('auto')}${r.k} aut s řidiči</div><div>${I('domu')}místa v garáži</div><div>${I('banka')}+${kc(r.t*.51)} denně</div>`;document.body.classList.add('slavi');$('#konec').classList.add('on');$('#dal').focus()}
+const zavri=()=>{document.body.classList.remove('slavi');$('#konec').classList.remove('on')};$('#dal').onclick=zavri;
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#konec').classList.contains('on'))zavri();else document.body.classList.remove('detail')});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.sekce){sekce=d.sekce;document.body.classList.remove('detail');seznam();$(`[data-sekce=${sekce}]`).focus()}
+ else if(d.r){if(d.klid)stav='';vyb=d.r;kol=10;seznam();document.body.classList.add('detail');$('#detail').scrollTop=0;if(innerWidth<761)$('#zpet').focus();else{const q=$(`#seznam [data-r=${vyb}]`);q&&q.focus()}}
+ else if(d.f){vybF=d.f;seznam();document.body.classList.add('detail');if(innerWidth<761)$('#zpet').focus()}
+ else if(d.o){kol+=+d.o;detail();const q=$(`[data-o="${d.o}"]`);(q.disabled?$('#koupit'):q).focus()}
+ else if(b.id==='zpet')document.body.classList.remove('detail');
+ else if(b.id==='koupit'){const r=R.find(x=>x.id===vyb);const c=r.moje?cena({v:r.t*80,p:r.p},kol):cena(r,kol);HRAC.penize-=c;r.p+=kol;const nova=!r.moje&&r.p>=51;if(nova)r.moje=true;{$('#penize .cislo').textContent=cis(HRAC.penize)+' Kč';seznam()}if(nova)prevzeti(r)}});
+const h=location.hash.slice(1);if(h==='vyzvy'||h==='partneri')sekce=h;if(h==='tlak'){stav='tlak';vyb='jirstan'}if(h==='utok'){stav='utok';vyb='jirstan';HRAC.hodnota=64000000;HRAC.penize=9200000;$('#penize .cislo').textContent='9 200 000 Kč'}if(h==='moje'){const r=R.find(x=>x.id==='greenroad');r.p=51;r.moje=true;kol=5}if(h.startsWith('rival-')){vyb=h.slice(6);kol=vyb==='greenroad'?8:5}
+seznam();if(/^(utok|rival-|moje)/.test(h))document.body.classList.add('detail');if(h==='prevzeti')prevzeti();
+</script></body></html>

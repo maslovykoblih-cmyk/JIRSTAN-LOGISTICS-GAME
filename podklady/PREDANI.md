@@ -53,7 +53,72 @@ Makety `finance.html`, `aukce-bazar.html`. Jde jen o rozložení, funkce a čís
 
 ## Kapitoly kariéry
 
-Viz `kapitoly-kariery.md`.
+Schváleno uživatelem 24. 12. 2026. Viz `kapitoly-kariery.md`. Hotová logika a testy jsou ve složce `kapitoly/`, zbývá zapojit zámky a obrazovky.
+
+## Přehlednější seznamy (udělat jako první)
+
+Schváleno uživatelem 24. 12. 2026.
+
+`git apply podklady/prehledy/zapojeni.patch`, potom `node tools/pwa/sestav.cjs`. Patch sedí na 26b32f2. Před a po: `prehledy/pred-po.jpg`.
+
+- **Vozy a Dílna:** pás aut se šipkami drží nahoře i při rolování a pod ním je karta jen vybraného auta. Výběr je pro obě obrazovky společný. Všechny karty jde rozbalit tlačítkem. Na mobilu jde auto přepnout i tažením po fotce.
+- **Přehled:** filtr Všechna / Na cestě / Volná / Potřebují tě, na mobilu sbalené karty s tlačítkem Víc. Karta se sama obnoví, když auto dojede.
+- **Sekce:** druhé klepnutí na otevřenou sekci vrátí na její první záložku.
+- **Dlouhé seznamy** (burza, mytí, prodejna návěsů, lodě) ukážou začátek a zbytek na klepnutí.
+- Opravené oříznuté texty v tlačítkách tuningu a autobazar na mobilu pod sebou.
+- Nové testy `prehledy.cjs` (16). Dál prošly opravy, propojeni, ridici, udalosti, obchod, ucinky, pwa, menu a v salonu skupina Barvy.
+- Ještě dlouhé: Finance (vyřeší nová maketa financí) a Trh a rivalové.
+
+## Trh a rivalové
+
+Schváleno uživatelem 24. 12. 2026. Maketa `trh-rivalove.html`, náhledy `trh-rivalove-pc.jpg` a `trh-rivalove-mobil.jpg`. Stavy: `#rivalove`, `#rival-greenroad` (nebo jiné id), `#tlak`, `#utok`, `#prevzeti`, `#moje`, `#vyzvy`, `#partneri`. Pravidla hry se nemění, čísla dávají funkce z `rivals.js`.
+
+- **Tři podzáložky:** Soupeři, Výzvy, Partneři. Červená tečka jen tam, kde čeká odměna nebo hrozí útok.
+- **Žebříček** podle `getRivalValue(id)`, hráč podle `getNetWorth()`. Převzaté firmy se přesunou dolů do „Tvoje firmy“ s výnosem `getRivalMachine(id).inc`. Vypadl tržní podíl z reputace a koeficient síly, pořadí podle hodnoty řekne totéž srozumitelněji.
+- **Detail:** na počítači vedle seznamu, na mobilu přes něj s návratem nahoře. Přepínač množství 1 až `min(getRivalFloat(id), 51 − podíl)`, po převzetí 1 až `getRivalFloat(id)`. Cena `getSharePrice`, nákup `buyShares`. Jediné hlavní tlačítko: Koupit / Převzít firmu / Chybí X Kč. Když je dnešní nabídka prázdná: „Další akcie budou zítra“.
+- **Co s firmou získáš:** vozy z `db.fleet`, výdělek tras při 51 % a splátka `db.debt / RIVAL_DEBT_DAYS`. Splátka je u většiny firem vyšší než výdělek tras a hra to dnes hráči neřekne.
+- **Další možnosti** (sbalené): prodej podílu `sellShares`, sabotáž `sabotageCompetitor` i s rizikem, u Monolithu společný podnik `establishJointVenture`. Prodej i převzetí se dál potvrzují.
+- **Nátlak** (`state.jirstanPressure`): věta u Monolithu v žebříčku a nahoře v jeho detailu. Texty: sráží ceny v {město} / drží naftu na 45 Kč / pomlouvá tě, a kolik dní zbývá.
+- **Útok na tvoji firmu** (`state.raid`): detail se otevře sám na obraně. Tlačítka `buyBackShares(n)` a `buyOutRaid()`. Když útok jen hrozí (`canBeRaided()`), stačí věta pod žebříčkem.
+- **Výzvy** nejsou týdenní, počítají se od začátku hry. Slovo „týdenní“ zmizí, splněné se sbalí do jednoho řádku a „Cestovatel týdne“ bude „Cestovatel“. Pořadí: k vyzvednutí, nejbližší, ostatní.
+- **Partneři** (`FACTIONS_DB`): bez výzkumu Korporátní sítě zůstanou vidět, hlavní tlačítko je „Vyzkoumat Korporátní sítě“.
+- Jména psát normálně (Vanguard Transport), ne velkými písmeny.
+- `propojeni.cjs` hledá dnešní texty a tlačítka v této záložce, bude potřeba ho upravit.
+
+## Autoservis Jirstan ve 3D
+
+Schváleno uživatelem 24. 12. 2026. Klikací maketa `autoservis.html` (vše vložené, stačí otevřít), hala `modely/servis3d.js`, náhledy `autoservis-hala.jpg`, `autoservis-pc.jpg`, `autoservis-mobil.jpg`. Nahrazuje rozložení z `dilna-mycka.html`, výpočty a pravidla z oddílu Dílna a myčka platí dál.
+
+**Zadání uživatele:** na dílnu se klepne, otevře se zevnitř do detailu a část věcí je vidět a jde rozkliknout přímo v hale. Servis nabízí opravy i cizím zákazníkům.
+
+- **Vstup:** klepnutí na dílnu nebo myčku na základně (`base3d.js`), z menu i starými `switchTab('workshop')` a `switchTab('carwash')`.
+- **`createServis3d(THREE, prvek, volby)`** používá `BASE_BUILD.truck`, `roomPerson` a `roomLook`, stav hry nečte. Funkce: `park(stání, vůz)`, `lift(stání, nahoru)`, `wash(hotovo)`, `yard([vozy])`, `equip({pit: false})`, `look(pohled)`, `at(stání, [x,y,z], na_voze)` pro štítky, `inset()` podle panelu, `dispose()` při zavření. Stání: `van`, `truck`, `pit`, `wash`; pohledy navíc `all`, `desk`.
+- Vůz do `park` je `{ id, v: { type, model, color }, sign, bg, fg, dirt }`, `dirt` 0 až 1 podle čistoty. Špína je v materiálu, při mytí mizí sama.
+- Celá scéna má v pohledu na halu asi 60 tisíc trojúhelníků a kolem 60 vykreslení. Kreslí se, jen když je stránka vidět. **Na skutečném telefonu neměřeno**, na slabém je potřeba nabídnout seznam bez 3D.
+- Malé depo v přízemí věže (`floors3d.js`, `ROOMS[0]`) zůstává beze změny.
+- **Štítky v hale:** auto a jeho závada, průběh práce, čekající zákazníci na parkovišti, nekoupené vybavení s cenou. U vlastního auta čtyři části: motor (rychlost), nádrž a kryty (spotřeba), kabina (únava), podvozek (opotřebení). Vše jde udělat i z panelu, 3D není podmínka, jen vylepšení částí auta potřebuje bez 3D tlačítka v panelu (jsou v `dilna-mycka.html`).
+
+**Opravy pro zákazníky jsou nové, hra je nemá.** Návrh pravidel, čísla k vyvážení testem `vyvazeni`:
+- Přijíždí stálí zákazníci z `customers.js` a občas náhodný řidič. Čekají, dokud mají chuť, odchod nic nestojí.
+- Zákazník platí `hodiny × sazba + díly × 1,25`. Sazba 900 Kč dodávka, 1 300 Kč menší nákladní, 1 800 Kč tahač. Lepší díly stojí 1,4×, zvednou náladu zákazníka (`state.customers[id].mood`).
+- Jeden zvedák, jedno auto. Vlastní auta mají mít možnost jet hned: buď přednost, nebo druhé stání. V maketě musí počkat.
+- Práce běží v herním čase a dokončí se i bez hráče, peníze přijdou při předání.
+- V maketě si zvedák pro nákladní auta hráč už koupil. Navržené ceny: zvedák 600 000 Kč, brzdová stolice 450 000 Kč, ostatní ceny jsou ze hry.
+- Oprava pro cizí nesmí vynášet víc než jízdy, jinak se přestane vyplácet dopravovat.
+
+## Dílna a myčka
+
+Maketa `dilna-mycka.html`, náhledy `dilna-mycka-pc.jpg` a `dilna-mycka-mobil.jpg`. Stavy: `#auta`, `#auto-1` až `#auto-6`, `#tuning`, `#zarizeni`. Záložky `workshop` a `carwash` se spojí do jedné, pravidla a ceny zůstávají. Fotky v pozadí `staff_mechanic.jpg` a `mycka jirstan.jpg` už ve hře jsou.
+
+- **Dvě podzáložky:** Auta a Vybavení. Oba staré odkazy (`switchTab('workshop')`, `switchTab('carwash')`, patra budovy, mapa) musí dál fungovat: první otevře Auta, druhý také Auta.
+- **Seznam** řadí nejhorší nahoru: porucha (`isBroken`), pak stav, opotřebení a špína pod 50 %. Klíč = opravit, kapka = umýt, fajfka = v pořádku. Patří sem i lodě a letadla (oprava) a autobusy (mytí), v maketě jsou jen auta. Co stroj neumí, to se u něj neukáže: letadlo se nemyje, autobus se tu neopravuje, tuning mají jen auta.
+- **Dát všechna do pořádku** = `repairAll()` a umytí všeho pod 70 % čistoty. Hromadné mytí ve hře není, je potřeba dopsat (stačí smyčka přes `manualWashVehicle` s jedinou hláškou). Cena musí být součet `getRepairPrice` a `getWashPrice()`.
+- **Detail:** stav `cond`, opotřebení `wear` (nad 80 % hrozí porucha), čistota `cleanliness` (pod 50 % spotřeba +15 % a klesá nálada řidiče). Zvýrazněné tlačítko je to, co auto potřebuje víc, u auta v pořádku není zvýrazněné žádné.
+- **Špína na fotce** je jen CSS vrstva s průhledností podle čistoty. Po umytí přejede kartáč a špína zmizí, při omezeném pohybu bez animace. Ve hře ji jde použít i nad 3D modelem.
+- **Vylepšení** (`UPGRADES_DB`, `upgradeVehicle`) jsou ve čtyřech skupinách podle `fx`: rychlost, spotřeba, únava, výdrž. Součet skupiny dává `getVehicleFx(v)`. Druhý čip nahrazuje první, proto se první po jeho koupi neukazuje. Názvy psát normálně, ne zkratkou velkými písmeny.
+- **Vybavení:** úroveň myčky, recyklace vody, veřejný provoz, myčkový tým, vosk (`CARWASH_COST`) a hlavní mechanik (`hireStaff('mechanic')`, prvních 7 dní za 75 000 Kč, potom 45 000 Kč za 30 dní). Po koupi recyklace nemá další úroveň myčky smysl, tlačítko se skryje.
+- Medailonek mechanika Bohumila K. v maketě není. Nemazat, přesunout do Vybavení k řádku Hlavní mechanik.
+- Testy, které se dílny nebo myčky dotýkají: `ucinky`, `vyvazeni`, `patra`, `mapa3d`, `vez3d`, `zivot`.
 
 ## Nový styl hry a šest hlavních bodů
 

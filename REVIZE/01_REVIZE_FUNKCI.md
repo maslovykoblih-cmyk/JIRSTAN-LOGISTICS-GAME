@@ -823,3 +823,15 @@ Kdyby se to na telefonu sekalo, nejvíc pomůže kreslit na mapě a v zadní č�
 **Drobnosti.** Novinky dne jsou česky (dřív třeba „Aviation Strike!“). Kvalita dílů je zase „Standardní“, po výměně jmen tam zůstalo „Radimrdní“.
 
 **Staré uložené hry** dostanou novou dražbu a prázdné zprávy, peníze ani auta se nemění.
+
+---
+
+## 34. Přehlednější seznamy ve `v66`
+
+Podle schváleného návrhu v `podklady/prehledy/`. Hra ani uložené pozice se nemění, jen se jinak ukazují (`js/prehledy.js`, `prehledy.css`).
+
+- **Vozy a Dílna:** pás aut se šipkami drží nahoře i při rolování, pod ním je jen vybrané auto. Výběr je pro obě stránky společný, na telefonu jde přejet i tažením po fotce. Tečka u auta: červená porucha, oranžová pozor, modrá na cestě. Všechny karty jde rozbalit tlačítkem.
+- **Přehled:** filtr Všechna, Na cestě, Volná, Potřebují tě. Na telefonu je karta krátká a zbytek ukáže tlačítko Víc.
+- **Dlouhé seznamy** (burza, mytí, prodejna návěsů, lodě) ukážou začátek a zbytek na klepnutí.
+- **Druhé klepnutí na otevřenou sekci** vrátí na její první záložku.
+- Porucha nebo servis v přehledu u mapy otevře dílnu rovnou na tom autě.

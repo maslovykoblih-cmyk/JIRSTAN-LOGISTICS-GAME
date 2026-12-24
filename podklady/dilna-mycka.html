@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maketa: Dílna a myčka</title>
+<!-- Stavy: #auta (výchozí) · #auto-1 až #auto-6 · #tuning · #zarizeni. Ceny a účinky počítá stejně jako js/workshop.js a js/effects.js. -->
+<style>
+@font-face{font-family:Barlow;font-weight:400;src:url(styl/pismo/barlow-latin-ext-400-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Barlow;font-weight:400;src:url(styl/pismo/barlow-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2212,U+20AC}
+@font-face{font-family:Barlow;font-weight:500;src:url(styl/pismo/barlow-latin-ext-500-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Barlow;font-weight:500;src:url(styl/pismo/barlow-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2212,U+20AC}
+@font-face{font-family:Barlow;font-weight:600;src:url(styl/pismo/barlow-latin-ext-600-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Barlow;font-weight:600;src:url(styl/pismo/barlow-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2212,U+20AC}
+@font-face{font-family:Cedule;font-weight:700;src:url(styl/pismo/barlow-semi-condensed-latin-ext-700-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Cedule;font-weight:700;src:url(styl/pismo/barlow-semi-condensed-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2212,U+20AC}
+@font-face{font-family:Cedule;font-weight:600;src:url(styl/pismo/barlow-semi-condensed-latin-ext-600-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Cedule;font-weight:600;src:url(styl/pismo/barlow-semi-condensed-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2212,U+20AC}
+@property --s{syntax:'<color>';inherits:true;initial-value:#ff8a3c}
+@property --c{syntax:'<color>';inherits:true;initial-value:#ffd27a}
+:root{
+ --r-panel:38px;--r-blok:22px;--r-ikona:17px;--pero:cubic-bezier(.3,1.35,.45,1);
+ --inkoust:#1f1547;--text:#1f1547;--tlumeny:#554a7d;--linka:#1f15471f;--vrstva:#1f154710;--vrstva2:#1f154722;
+ --dobre:#08734a;--zle:#b8264a;--svetlo:#ff9fc4;
+ --s:#ff8a3c;--na:#2b1402;--klid:cubic-bezier(.22,.8,.28,1)}
+body{--akce:var(--s);--na-akci:var(--na);--sklo:linear-gradient(150deg,color-mix(in srgb,var(--s) 62%,#ffffffd0),color-mix(in srgb,var(--s) 22%,#ffffffde) 46%,color-mix(in srgb,var(--s) 7%,#ffffffde))}
+body{transition:--s .7s var(--klid)}#zakaznik{transition:--c .5s var(--klid)}
+@supports(corner-shape:squircle){.list,#menu,#trasa,.volba,.firma,.ikona,#parta button,#parta img,#obdobi button,#hlava .cil,.tyden i,#zpravy img,#menu,#menu .znak,#menu svg{corner-shape:squircle}:root{--r-panel:64px;--r-blok:34px;--r-ikona:26px}#obdobi button{border-radius:44px!important}#parta button,#parta img{border-radius:38px!important}.tyden i{border-radius:22px!important}#menu svg{border-radius:20px!important}#menu .znak{border-radius:26px!important}#menu,#trasa{border-radius:52px!important}#hlava .cil{border-radius:44px!important}#zakaznik header .firma{border-radius:40px!important}}
+/* Každá sekce má svoji barvu: --s plocha, --na text na ní */
+body[data-s=kariera]{--s:#8f74ff;--na:#160a45}body[data-s=ridici]{--s:#ff6f9f;--na:#3a0319}body[data-s=zakaznici]{--s:#2fcf9b;--na:#02301f}
+body[data-s=dnes]{--s:#ffc42e;--na:#332200}body[data-s=rust]{--s:#3fb0ff;--na:#021f38}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:400 16px/1.45 Barlow,system-ui,sans-serif;color:var(--text);background:var(--inkoust);overflow:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.cislo{font-family:Cedule,Barlow,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(30px,3.1vw,44px);letter-spacing:-.012em}h2{font-size:25px;letter-spacing:-.005em}h3{font-size:19px}
+.cislo{font-variant-numeric:tabular-nums}
+p{color:var(--tlumeny);text-wrap:pretty}
+button{font:600 16px/1.2 Barlow,sans-serif;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Svět: skutečná 3D základna přes celou obrazovku */
+#svet{position:fixed;inset:-4px}
+#svet img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 50%;filter:saturate(1.18) brightness(1.06);opacity:0;transform:scale(1.045);transition:opacity 1.1s var(--klid),transform 2.2s var(--klid)}
+#svet img.on{opacity:1;transform:none}
+#stin{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,#120c2866,#120c2800 18%)}
+
+/* Horní lišta */
+#hlava{position:fixed;z-index:5;top:0;left:104px;right:0;padding:20px 28px 0 0;display:flex;align-items:center;gap:16px}
+#hlava .cil{flex:1;max-width:560px;display:grid;gap:7px;padding:12px 22px 14px;border-radius:26px;background:var(--sklo);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+#hlava .cil[hidden]{display:none}
+.cil span{display:flex;justify-content:space-between;gap:12px;font-weight:600}.cil em{font-style:normal;color:var(--tlumeny);font-weight:500;white-space:nowrap}
+#penize{color:#fff;margin-left:auto;text-align:right;text-shadow:0 1px 3px #120c2899,0 1px 18px #120c28}
+#penize .cislo{font-size:30px}#penize small{display:block;font-size:15px;color:#efeaff;font-weight:500}
+
+/* Silnice k cíli: jediný ukazatel postupu v celé hře */
+.silnice{position:relative;height:16px;border-radius:9px;background:#3a3357}
+.silnice::before{content:"";position:absolute;left:12px;right:12px;top:7px;height:2px;background:repeating-linear-gradient(90deg,#ffffff59 0 12px,transparent 12px 22px)}
+.silnice i{position:absolute;left:0;top:0;bottom:0;width:var(--p);min-width:16px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--s) 65%,#fff),var(--s));transition:width 1.1s var(--klid)}
+.silnice svg{position:absolute;left:var(--p);top:50%;width:46px;height:28px;transform:translate(-78%,-62%);filter:drop-shadow(0 3px 5px #0008);transition:left 1.1s var(--klid)}
+.silnice.velka{height:22px;border-radius:12px;margin:20px 0 10px}.silnice.velka::before{top:10px}.silnice.velka i{border-radius:12px}.silnice.velka svg{width:64px;height:39px}
+.silnice.mala{height:12px;background:var(--vrstva2)}.silnice.mala::before{display:none}
+
+/* Navigace */
+#menu{position:fixed;z-index:6;left:20px;top:20px;bottom:20px;width:68px;display:flex;flex-direction:column;gap:6px;align-items:center;padding:12px 0;border-radius:34px;background:#ffffffd6;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+#menu .znak{width:44px;height:44px;border-radius:18px;margin-bottom:12px;background:var(--inkoust);color:#fff;display:grid;place-items:center;font:700 23px Cedule}
+#menu button{position:relative;width:60px;padding:6px 0;border-radius:16px;display:grid;justify-items:center;gap:3px;color:var(--tlumeny);font-size:12.5px;transition:background .25s,color .25s}
+#menu svg{width:38px;height:34px;padding:6px;border-radius:14px;background:color-mix(in srgb,var(--b) 32%,#fff);color:color-mix(in srgb,var(--b) 42%,#1f1547);transition:background .25s}
+#menu button:hover svg{background:color-mix(in srgb,var(--b) 60%,#fff)}#menu button[aria-current=page]{color:var(--inkoust)}#menu button[aria-current=page] svg{background:var(--b);color:var(--inkoust)}
+#menu button b{position:absolute;top:2px;right:7px;width:13px;height:13px;border-radius:9px;background:#f0325c;border:2px solid #fff}
+
+/* Plochy */
+main{position:fixed;z-index:3;inset:0;padding:112px 28px 28px 116px;pointer-events:none}
+main>section{display:none;height:100%}main>section.on{display:flex;gap:18px;align-items:flex-end;}main>section.on>*{animation:vjezd .6s var(--klid) both}main>section.on>*:nth-child(2){animation-delay:.08s}
+.nove>*{animation:obsah .4s var(--klid) both}@keyframes obsah{from{opacity:0;transform:translateX(12px)}}
+@keyframes vjezd{from{opacity:0;transform:translateY(26px) scale(.985)}}
+.list{pointer-events:auto;box-shadow:inset 0 0 0 1px #ffffffb0,0 18px 50px #120c2840;background:var(--sklo);backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2);border-radius:var(--r-panel);padding:32px;width:480px;max-height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#1f154740 transparent}
+.list.vysoky{align-self:stretch}
+.hlavni{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border-radius:99px;background:var(--akce);color:var(--na-akci);font-size:17px;transition:filter .2s,transform .35s var(--pero);box-shadow:0 8px 20px color-mix(in srgb,var(--akce) 40%,transparent)}
+.hlavni:hover{filter:brightness(1.06);transform:translateY(-2px)}.hlavni:active{transform:scale(.97)}
+.vedle{min-height:54px;padding:0 24px;border-radius:99px;background:var(--vrstva)}.vedle:hover{background:var(--vrstva2)}
+.tl{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.radky>*{display:flex;align-items:center;gap:14px;width:100%;padding:14px 0;border-top:1px solid var(--linka)}.radky>*:first-child{border:0}
+.radky .t{flex:1;min-width:0}.radky .t b{display:block;font-weight:600}.radky .t span{color:var(--tlumeny);font-size:15px}
+.plus{color:var(--dobre)}.minus{color:var(--zle)}
+
+
+body{--s:#8fc4ff;--na:#06213f}
+.ikona{width:48px;height:48px;border-radius:var(--r-ikona);display:grid;place-items:center;background:var(--c);color:var(--inkoust);flex:none}
+[hidden]{display:none!important}
+#svet img{filter:none;object-position:50% 50%}#stin{background:linear-gradient(180deg,#0b132499,#0b132433 30%,#0b132455)}
+main>section.on{justify-content:space-between}
+.prepinac{display:flex;gap:4px;margin:0 10px 18px;padding:4px;border-radius:99px;background:var(--vrstva)}.prepinac button{flex:1;min-height:44px;text-align:center;border-radius:99px}.prepinac [aria-selected=true]{background:#fff;box-shadow:0 2px 8px #1f154722}
+#seznam{width:440px;padding:22px 14px 16px}#seznam>h1,#seznam>p{padding:0 14px}#seznam>p{margin-top:6px}#seznam .tl{margin:14px 10px 0}#seznam .hlavni{flex:1;background:var(--inkoust);color:#fff;box-shadow:none}
+#seznam{display:flex;flex-direction:column;overflow:hidden}#seznam>*{flex:none}#radky{margin-top:12px;display:grid;gap:2px;flex:0 1 auto!important;min-height:0;overflow-y:auto;scrollbar-width:none}
+.radek{display:grid;grid-template-columns:82px 1fr auto;align-items:center;gap:14px;width:100%;padding:6px 12px 6px 8px;border-radius:var(--r-blok);transition:background .2s}.radek:hover{background:#ffffff80}.radek[aria-pressed=true]{background:#fff;box-shadow:0 2px 10px #1f154718}
+.radek>img{width:82px;height:52px;border-radius:16px;object-fit:cover}.radek b{display:block}.radek small{display:block;font-size:15px;font-weight:400;color:var(--tlumeny)}.radek small.zle{color:var(--zle);font-weight:600}.radek small.pozor{color:#8a4300;font-weight:600}
+.znaky{display:flex;gap:5px}.znaky svg{width:30px;height:30px;padding:6px;border-radius:50%;background:#ffd9a8;color:#6b3400}.znaky svg.zle{background:#ffc0cc;color:#8e1536}.znaky svg.ok{background:#bdeed6;color:#08533a}
+#detail{width:600px;padding:0;background:linear-gradient(155deg,color-mix(in srgb,var(--s) 52%,#ffffffee),#fffffff2 48%)}
+#foto{position:relative;height:210px;overflow:hidden;background:#dfe6ef}#foto img{width:100%;height:100%;object-fit:cover;object-position:50% 58%;display:block}
+/* Špína: hnědý prach odspodu, sílí s klesající čistotou */
+#foto::before{content:"";position:absolute;z-index:1;inset:0;opacity:var(--spina);background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27600%27 height=%27210%27%3E%3Cfilter id=%27a%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.035 .05%27 numOctaves=%275%27 seed=%274%27/%3E%3CfeColorMatrix values=%270 0 0 0 .40 0 0 0 0 .27 0 0 0 0 .12 0 0 0 5 -2.1%27/%3E%3C/filter%3E%3Crect width=%27600%27 height=%27210%27 filter=%27url(%23a)%27/%3E%3C/svg%3E") 0 100%/600px 210px,linear-gradient(0deg,#6e4b23d9,#8a673a8c 55%,#9d7f5266);-webkit-mask:linear-gradient(0deg,#000 40%,#0006);mask:linear-gradient(0deg,#000 40%,#0006);transition:opacity 1.1s .25s var(--klid)}
+#foto::after{content:"";position:absolute;z-index:2;inset:-20% auto -20% -45%;width:42%;transform:skewX(-14deg);opacity:0;background:repeating-linear-gradient(90deg,#1f58c8 0 16px,#fff 16px 32px);filter:blur(3px)}
+#foto.myje::after{animation:kartac 1.25s var(--klid)}@keyframes kartac{0%{left:-45%;opacity:.9}90%{opacity:.9}100%{left:112%;opacity:0}}
+#foto div{position:absolute;z-index:3;inset:auto 0 0;padding:60px 28px 16px;color:#fff;background:linear-gradient(0deg,#0b1324d9,#0b132400)}#foto p{color:#fff}
+#detail .vnitrek{padding:20px 28px 26px}
+.mery{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}.mery>div>div:first-child{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;margin-bottom:7px}.mery .silnice i{background:var(--b);transition:width .9s var(--klid),background .5s}.mery p{font-size:15px;margin-top:7px;line-height:1.3}
+#detail .tl{margin-top:16px;flex-wrap:nowrap}#detail .tl button{flex:1;text-align:center;justify-content:center;white-space:nowrap}#detail .tl .hlavni{background:var(--inkoust);color:#fff;box-shadow:none}#detail .tl .vedle{background:#fff;box-shadow:0 1px 5px #1f154726}#detail .tl .klid{background:none;box-shadow:none;color:var(--dobre);display:flex;align-items:center;gap:8px;cursor:default}
+#detail h3{margin:20px 0 10px}
+.skup{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.skup button{display:grid;gap:2px;padding:12px 12px 11px;border-radius:20px;background:#ffffffc9;box-shadow:0 1px 4px #1f15471c;font-size:15px;font-weight:500}.skup button:hover{background:#fff}.skup button[aria-expanded=true]{background:var(--s);color:var(--na)}.skup .cislo{font-size:21px}.skup svg{width:24px;height:24px;margin-bottom:3px}
+#dily>div{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--linka)}#dily>div:first-child{border:0;margin-top:6px}#dily p{font-size:15px}#dily button,.vyb button{min-height:46px;padding:0 18px;border-radius:99px;background:#fff;box-shadow:0 1px 4px #1f154722;white-space:nowrap}#dily button:hover:not(:disabled),.vyb button:hover:not(:disabled){box-shadow:0 0 0 3px var(--s)}button:disabled{opacity:.5;cursor:default}
+.hotovo{display:flex;align-items:center;gap:6px;color:var(--dobre);font-weight:600;font-size:15px;white-space:nowrap}
+#vybaveni{width:640px;padding:24px 22px 18px}#vybaveni h1,#vybaveni>p{padding:0 10px}#vybaveni .prepinac{max-width:410px;margin-left:0}
+.vyb{display:grid;grid-template-columns:48px 1fr auto;gap:14px;align-items:center;padding:13px 10px;border-top:1px solid var(--linka)}.vyb p{font-size:15px}.vyb:first-child{border:0}
+#zpet{display:none}
+@media(max-width:1180px) and (min-width:761px){#seznam{width:40%}#detail{width:58%}}
+@media(max-width:760px){
+ #hlava{left:0;padding:14px 16px 0}#penize{margin:0;text-align:left;width:100%;display:flex;justify-content:space-between;align-items:baseline}#penize .cislo{font-size:27px}
+ #menu{top:auto;left:10px;right:10px;bottom:10px;width:auto;flex-direction:row;justify-content:space-between;padding:6px;gap:0;border-radius:30px}#menu .znak{display:none}#menu button{flex:1;width:auto;font-size:12px;min-width:0}#menu button b{right:calc(50% - 24px)}
+ main{padding:62px 10px 92px}main>section.on{align-items:flex-end}.list{width:100%!important;border-radius:30px}h1{font-size:27px}
+ #seznam{padding:14px 8px 12px}.prepinac{margin:0 6px 12px!important;max-width:none!important}.radek{grid-template-columns:70px 1fr auto;gap:12px;padding:6px 10px 6px 6px}.radek>img{width:70px;height:48px}
+ #detail{display:none}body.detail #detail{display:block}body.detail #seznam{display:none}
+ #zpet{display:flex;align-items:center;gap:8px;position:absolute;z-index:5;left:12px;top:12px;min-height:44px;padding:0 16px 0 14px;border-radius:99px;background:#ffffffe6}#zpet::before{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}
+ #foto{height:168px}#foto div{padding:40px 20px 12px}#detail .vnitrek{padding:16px 18px 20px}
+ .mery{grid-template-columns:1fr;gap:11px}.mery p{display:none}.mery p.dulezite{display:block;margin-top:4px}.mery>div>div:first-child{margin-bottom:5px}
+ #detail .tl button{padding:0 10px;font-size:16px}#detail h3{margin:16px 0 8px}.skup{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.skup button{padding:9px 4px 8px;justify-items:center;text-align:center;border-radius:16px;font-size:13px}.skup svg{width:21px;height:21px;margin:0}.skup .cislo{font-size:16px}
+ #vybaveni{padding:14px 10px 10px}.vyb{grid-template-columns:40px 1fr auto;gap:10px;padding:10px 8px}.vyb .ikona{width:40px;height:40px;border-radius:14px}.vyb button{padding:0 14px}
+}
+@media(prefers-reduced-motion:reduce){*,#foto::before,#foto::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="svet" aria-hidden="true"><img class="on" src="../v66/www/staff_mechanic.jpg" alt=""><img src="../v66/www/mycka%20jirstan.jpg" alt=""></div><div id="stin"></div>
+<nav id="menu" aria-label="Hlavní menu"><div class="znak" aria-hidden="true">J</div></nav>
+<header id="hlava"><div id="penize"><div class="cislo"></div><small>Zima, den 66, 10:40</small></div></header>
+<main><section class="on"><div class="list" id="seznam"></div><div class="list" id="detail"></div><div class="list" id="vybaveni"></div></section></main>
+<div id="hlas" role="status" style="position:fixed;left:-9999px"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-domu" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-kariera" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/></symbol>
+ <symbol id="i-ridici" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.4 3.8-6.5 8-6.5s7.400 2.100 8 6.500"/></symbol>
+ <symbol id="i-zakaznici" viewBox="0 0 24 24"><path d="M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0A2.700 2.700 0 0 0 20 9M10 20v-5h4v5"/></symbol>
+ <symbol id="i-dnes" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></symbol>
+ <symbol id="i-rust" viewBox="0 0 24 24"><path d="M4 20h16M6 20v-5h4v5M10 20V10h4v10M14 20V4h4v16"/></symbol>
+ <symbol id="i-auto" viewBox="0 0 24 24"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17.500" cy="18" r="2"/></symbol>
+ <symbol id="i-klic" viewBox="0 0 24 24"><path d="M14.500 6.500a4.500 4.500 0 0 1 5.700-1.200l-3 3 .5 2 2 .5 2-2a4.500 4.500 0 0 1-6 5.200L8 21.500 3.500 17l7.500-7.500"/></symbol>
+ <symbol id="i-banka" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/></symbol>
+ <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+ <symbol id="i-zamek" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+ <symbol id="vuz" viewBox="0 0 64 39"><rect x="1" y="4" width="38" height="25" rx="4" fill="#fff"/><path d="M41 9h9.500a5 5 0 0 1 4.300 2.500l5.300 9a6 6 0 0 1 .9 3V29H41z" fill="#ff9f58"/><path d="M46 13h4.300l4.300 7.500H46z" fill="#17112e"/><rect x="1" y="26" width="60" height="4" rx="2" fill="#2e2553"/><g fill="#17112e" stroke="#d9d2f3" stroke-width="2.500"><circle cx="14" cy="31" r="5.500"/><circle cx="49" cy="31" r="5.500"/></g></symbol>
+ <symbol id="i-kapka" viewBox="0 0 24 24"><path d="M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z"/></symbol>
+ <symbol id="i-rychlost" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 15l4-6"/><circle cx="12" cy="15.500" r="1.300"/></symbol>
+ <symbol id="i-nafta" viewBox="0 0 24 24"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M3 20h13M7.500 8h4M14 11h2.500a1.500 1.500 0 0 1 1.500 1.500V16a1.700 1.700 0 0 0 3.400 0V9l-3-3"/></symbol>
+ <symbol id="i-pohodli" viewBox="0 0 24 24"><path d="M7 4v9h8a2 2 0 0 1 2 2v2H7a3 3 0 0 1-3-3V6a2 2 0 0 1 3-2zM8 17v3M15 17v3"/></symbol>
+ <symbol id="i-vydrz" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2.200 2.200L15.500 10"/></symbol>
+</defs></svg>
+<script>
+const $=s=>document.querySelector(s),I=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const cis=n=>Math.round(n).toLocaleString('cs-CZ'),kc=n=>n>=1e6?(n/1e6).toLocaleString('cs-CZ',{maximumFractionDigits:1})+' mil. Kč':cis(n)+' Kč';
+let penize=428000;
+// typ, stav (cond), opotřebení (wear), čistota, tuning; stejné pojmy jako ve hře
+const A=[
+ {n:'MB Sprinter 319',f:'van_mb',t:'van',s:22,o:86,c:58,u:[],k:'Stojí u Kolína s poruchou',zle:1},
+ {n:'Volvo FH 460',f:'semi_volvo460',t:'semi',s:41,o:63,c:34,u:['chip','gps','frame'],k:'Čeká na základně'},
+ {n:'Iveco Eurocargo',f:'solo_iveco',t:'solo',s:60,o:40,c:78,u:['ecotires'],k:'Veze nábytek do Brna'},
+ {n:'Fiat Ducato',f:'van_fiat',t:'van',s:80,o:20,c:44,u:['chip','seats'],k:'Čeká na základně'},
+ {n:'VW Crafter 35',f:'van_vw',t:'van',s:95,o:5,c:91,u:[],k:'Veze květiny do Plzně'},
+ {n:'Scania S770 V8',f:'semi_scania',t:'semi',s:98,o:4,c:88,u:['chip','chip2','gps','aero','bigtank'],k:'Jede z Mnichova'}];
+const SIZE={van:.3,solo:.55,semi:.8},MYTI=2400;
+const oprava=a=>a.s>=100&&!a.o&&!a.zle?0:Math.floor(((100-a.s)*300+a.o*200)*SIZE[a.t]);
+const D={chip:['Čip 1. stupně',50000,.25],chip2:['Čip 2. stupně',120000,.4],gps:['Chytrá navigace',45000,.1],ecotires:['Úsporné pneumatiky',40000,-.1],aero:['Aerodynamické kryty',60000,-.15],bigtank:['Velká nádrž',85000,-.5],seats:['Masážní sedačka',30000,-.1],bed:['Pohodlná matrace',25000,-.1],ac:['Klimatizace',40000,-.15],coffee:['Kávovar',15000,-.05],fridge:['Lednička',18000,-.03],frame:['Zesílený rám',150000,-.5]};
+const S=[['rychlost','Rychlost',['chip','chip2','gps'],'rychlejší zakázky'],['nafta','Spotřeba',['ecotires','aero','bigtank'],'menší spotřeba'],['pohodli','Únava',['seats','bed','ac','coffee','fridge'],'menší únava'],['vydrz','Výdrž',['frame'],'delší výdrž, opotřebuje se pomaleji']];
+// Rychlost se sčítá (druhý čip nahradí první), ostatní se násobí
+const ucinek=(a,i)=>i?1-S[i][2].filter(d=>a.u.includes(d)).reduce((x,d)=>x*(1+D[d][2]),1):S[0][2].filter(d=>a.u.includes(d)&&!(d==='chip'&&a.u.includes('chip2'))).reduce((x,d)=>x+D[d][2],0);
+const V={uroven:1,rec:0,tym:0,ver:0,vosk:0,mech:0};
+let sekce='auta',vyb=1,skup=-1;
+const myti=()=>V.rec?0:MYTI-300*(V.uroven-1),cenaO=a=>Math.floor(oprava(a)*.75*(V.mech?.7:1)) /* .75 = sleva provozního ředitele, má ji každá nová hra */;
+const spatne=a=>a.zle||a.s<50||a.o>=80,spina=a=>a.c<50;
+const naleh=a=>(a.zle?1000:0)+(100-a.s)+a.o+(spina(a)?60:0);
+
+$('#menu').insertAdjacentHTML('beforeend',[['domu','Domů','#ff8a3c'],['kariera','Kariéra','#8f74ff'],['ridici','Řidiči','#ff6f9f'],['auto','Vozy','#8fc4ff'],['dnes','Dnes','#ffc42e'],['rust','Firma','#3fb0ff']].map(([i,n,b])=>`<button style="--b:${b}"${i==='auto'?' aria-current="page"':''}>${I(i)}${n}</button>`).join(''));
+const prep=()=>`<div class="prepinac" role="tablist">${[['auta','Auta'],['vybaveni','Vybavení']].map(([i,n])=>`<button role="tab" aria-selected="${sekce===i}" data-sekce="${i}">${n}</button>`).join('')}</div>`;
+const veta=a=>a.zle?['zle','porucha na cestě']:a.s<50&&spina(a)?['zle','potřebuje opravit a umýt']:spatne(a)?['zle','potřebuje opravit']:spina(a)?['pozor','je špinavé']:a.s<70?['','brzy bude chtít opravu']:['','v pořádku'];
+const SLOVY=['Žádné','Jedno','Dvě','Tři','Čtyři'];
+function kresli(){
+ document.body.dataset.sekce=sekce;$('#penize .cislo').textContent=cis(penize)+' Kč';
+ $('#seznam').hidden=$('#detail').hidden=sekce!=='auta';$('#vybaveni').hidden=sekce==='auta';document.querySelectorAll('#svet img').forEach((e,i)=>e.classList.toggle('on',i===(sekce==='auta'?0:1)));
+ if(sekce==='vybaveni')return vybav();
+ const p=A.filter(a=>spatne(a)||spina(a)).length,co=A.reduce((x,a)=>x+cenaO(a),0)+A.filter(a=>a.c<70).length*myti();
+ $('#seznam').innerHTML=prep()+`<h1>${p?p>4?p+' aut potřebuje péči':`${SLOVY[p]} ${p===1?'auto potřebuje':'auta potřebují'} péči`:'Všechno je v pořádku'}</h1><p>${p?'Nejhorší jsou nahoře.':'Auta jsou opravená a čistá.'}</p>
+ <div id="radky">${A.map((a,i)=>[a,i]).sort((x,y)=>naleh(y[0])-naleh(x[0])).map(([a,i])=>{const [t,v]=veta(a);return `<button class="radek" data-a="${i}" aria-pressed="${i===vyb}"><img src="../v66/www/${a.f}.jpg" alt=""><span><b>${a.n}</b><small class="${t}">${v}</small></span><span class="znaky">${spatne(a)?I('klic','zle'):a.s<70?I('klic'):''}${spina(a)?I('kapka'):''}${!spatne(a)&&!spina(a)&&a.s>=70?I('ok','ok'):''}</span></button>`}).join('')}</div>
+ ${co?`<div class="tl"><button class="hlavni" id="vse" ${penize>=co?'':'disabled'}>Dát všechna do pořádku za ${kc(co)}</button></div>`:''}`;
+ detail()}
+const barva=(x,m)=>x<m?'#e0446a':x<m+20?'#f0a030':'#22b07d';
+function detail(){const a=A[vyb],co=cenaO(a),m=myti();
+ if(!$('#foto')||$('#foto').dataset.a!==String(vyb)){$('#detail').innerHTML=`<button id="zpet">Auta</button><div id="foto" data-a="${vyb}"><img src="../v66/www/${a.f}.jpg" alt=""><div><h1>${a.n}</h1><p></p></div></div><div class="vnitrek"></div>`}
+ $('#foto').style.setProperty('--spina',Math.max(0,Math.min(.9,(75-a.c)/48)));$('#foto p').textContent=a.k;
+ const mery=[['Technický stav',a.s,barva(a.s,50),a.zle?'Stojí a nikam nedojede.':a.s<50?'Čím horší stav, tím dražší oprava.':'Motor i brzdy drží.',a.zle],['Opotřebení',a.o,a.o>=80?'#e0446a':a.o>=50?'#f0a030':'#22b07d',a.o>=80?'Nad 80 % hrozí porucha na cestě.':`Do rizika poruchy zbývá ${80-a.o} %.`,a.o>=80],['Čistota',a.c,barva(a.c,50),a.c<50?'Pod 50 % bere o 15 % víc nafty a řidiči klesá nálada.':'Zákazníci si nestěžují.',a.c<50]];
+ const v=$('#detail .vnitrek');if(!v.children.length)v.innerHTML=`<div class="mery">${mery.map(q=>`<div><div>${q[0]}<span class="cislo"></span></div><div class="silnice mala"><i></i></div><p></p></div>`).join('')}</div><div class="tl"></div><h3>Vylepšení</h3><div class="skup"></div><div id="dily"></div>`;
+ v.querySelectorAll('.mery>div').forEach((e,i)=>{const q=mery[i];e.querySelector('.cislo').textContent=q[1]+' %';const s=e.querySelector('.silnice');s.style.setProperty('--p',q[1]+'%');s.style.setProperty('--b',q[2]);e.querySelector('p').textContent=q[3];e.querySelector('p').className=q[4]?'dulezite':''});
+ v.querySelector('.tl').innerHTML=(co?`<button class="${spatne(a)||(a.s<70&&!spina(a))?'hlavni':'vedle'}" id="oprav" ${penize>=co?'':'disabled'}>Opravit za ${kc(co)}</button>`:`<button class="klid" disabled style="opacity:1">${I('ok')}Opravené</button>`)+(a.c<100?`<button class="${!spatne(a)&&spina(a)?'hlavni':'vedle'}" id="umyj" ${penize>=m?'':'disabled'}>Umýt ${m?'za '+kc(m):'zdarma'}</button>`:`<button class="klid" disabled style="opacity:1">${I('ok')}Čisté</button>`);
+ v.querySelector('.skup').innerHTML=S.map(([ik,n],i)=>{const x=Math.round(ucinek(a,i)*100);return `<button data-s="${i}" aria-expanded="${skup===i}">${I(ik)}<span>${n}</span><span class="cislo">${!x?'bez úprav':i===3?'2× delší':(i?'−':'+')+x+' %'}</span></button>`}).join('');
+ $('#dily').innerHTML=skup<0?'':S[skup][2].filter(d=>!(d==='chip'&&a.u.includes('chip2'))).map(d=>{const [n,c,x]=D[d],ma=a.u.includes(d),ceka=d==='chip2'&&!a.u.includes('chip');return `<div><div><b>${n}</b><p>${skup===3?'Opotřebuje se o polovinu pomaleji':Math.abs(x)*100+' % '+S[skup][3]}${d==='chip2'&&!ma?', nahradí 1. stupeň':''}</p></div>${ma?`<span class="hotovo">${I('ok')}Namontováno</span>`:`<button data-d="${d}" ${ceka||penize<c?'disabled':''}>${ceka?'Nejdřív 1. stupeň':kc(c)}</button>`}</div>`}).join('')}
+function vybav(){const L=[
+ ['kapka','#8fd3ff',`Myčka, úroveň ${V.uroven} z 5`,V.rec?'Mytí je zdarma, další úroveň už nic nepřidá.':V.uroven<5?`Umytí jednoho auta zlevní z ${kc(myti())} na ${kc(myti()-300)}.`:'Nejvyšší úroveň.',V.uroven<5&&!V.rec?50000*V.uroven:0,'uroven'],
+ ['klic','#ffd27a','Hlavní mechanik','Opravy o 30 % levnější. Pak 45 000 Kč měsíčně.',V.mech?0:75000,'mech'],
+ ['kariera','#8fe0b8','Recyklace vody','Mytí bude napořád zdarma.',V.rec?0:600000,'rec'],
+ ['banka','#c4b2ff','Myčka i pro veřejnost','Vydělá 25 000 Kč denně, zaplatí se za 60 dní.',V.ver?0:1500000,'ver'],
+ ['ridici','#ffb0c8','Myčkový tým','Sám umyje každé auto, které klesne pod 45 % čistoty.',V.tym?0:2000000,'tym'],
+ ['auto','#ffcf9a','Prémiový vosk na 3 dny','Auta umytá během té doby vydělají 3 dny o 5 % víc.',V.vosk?0:25000,'vosk']];
+ $('#vybaveni').innerHTML=prep()+`<h1>Vybavení dílny a myčky</h1><p style="margin-top:6px">Pomáhá všem autům najednou.</p><div style="margin-top:8px">${L.map(([ik,c,n,t,k,id])=>`<div class="vyb"><div class="ikona" style="--c:${c}">${I(ik)}</div><div><b>${n}</b><p>${t}</p></div>${k?`<button data-v="${id}" data-c="${k}" ${penize>=k?'':'disabled'}>${kc(k)}</button>`:`<span class="hotovo">${I('ok')}Máš</span>`}</div>`).join('')}</div>`}
+const rekni=t=>$('#hlas').textContent=t;
+const umyj=a=>{a.c=100},opravA=a=>{a.s=100;a.o=0;if(a.zle){a.zle=0;a.k='Opravené, může jet dál'}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,a=A[vyb],id=b.id;let zpetna='';
+ if(d.sekce){sekce=d.sekce;document.body.classList.remove('detail');kresli();zpetna=`[data-sekce=${sekce}]:not([hidden] *)`}
+ else if(d.a){vyb=+d.a;skup=-1;kresli();document.body.classList.add('detail');$('#detail').scrollTop=0;zpetna=innerWidth<761?'#zpet':`[data-a="${vyb}"]`}
+ else if(id==='zpet')document.body.classList.remove('detail');
+ else if(d.s){skup=skup===+d.s?-1:+d.s;detail();zpetna=`[data-s="${d.s}"]`;const q=$('#dily').lastElementChild;if(q)q.scrollIntoView({block:'nearest'})}
+ else if(d.d){penize-=D[d.d][1];a.u.push(d.d);kresli();rekni(D[d.d][0]+' namontováno');zpetna=`[data-s="${skup}"]`}
+ else if(id==='oprav'){penize-=cenaO(a);opravA(a);kresli();rekni(a.n+' je opravené')}
+ else if(id==='umyj'){penize-=myti();umyj(a);const f=$('#foto');f.classList.remove('myje');void f.offsetWidth;f.classList.add('myje');kresli();rekni(a.n+' je čisté')}
+ else if(id==='vse'){A.forEach(x=>{penize-=cenaO(x);opravA(x);if(x.c<70){penize-=myti();umyj(x)}});kresli();rekni('Všechna auta jsou v pořádku')}
+ else if(d.v){penize-=+d.c;V[d.v]=d.v==='uroven'?V.uroven+1:1;kresli()}
+ if(zpetna){const q=document.querySelector(zpetna.split(':not')[0]);if(sekce==='vybaveni'&&d.sekce)$('#vybaveni [aria-selected=true]').focus();else if(q)q.focus({preventScroll:true})}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('detail')});
+const h=location.hash.slice(1);if(h==='zarizeni')sekce='vybaveni';if(h.startsWith('auto-')){vyb=h.slice(5)-1;document.body.classList.add('detail')}if(h==='tuning'){vyb=3;skup=0;document.body.classList.add('detail')}kresli();
+</script></body></html>

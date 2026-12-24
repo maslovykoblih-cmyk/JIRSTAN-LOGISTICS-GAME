@@ -27,7 +27,7 @@ function getWaiting() {
     if (state.raid) add('🛡️', `${niceName(getRivalDb(state.raid.by).n)} skupuje tvoje akcie`, `Drží už ${state.raid.share} %. Můžeš je odkoupit zpátky.`, 'competition', { hot: true });
     if (state.money < 0) add('💰', 'Firma je v mínusu', `Chybí ${kc(-state.money)}. Pomůže zakázka, prodej nebo banka.`, 'bank', { hot: true });
     const broken = cars.filter(v => v.isBroken), sea = [...(state.ships || []), ...(state.planes || [])].filter(v => v.isBroken);
-    if (broken.length) add('🔧', one(broken, v => `${v.model} stojí s poruchou`, n => `${carsText(n)} stojí s poruchou`), broken.length > 1 ? names(broken) : 'V dílně ho dají dohromady.', 'workshop', { hot: true });
+    if (broken.length) add('🔧', one(broken, v => `${v.model} stojí s poruchou`, n => `${carsText(n)} stojí s poruchou`), broken.length > 1 ? names(broken) : 'V dílně ho dají dohromady.', 'workshop', { hot: true, car: broken[0].id });
     if (sea.length) add('🔧', one(sea, v => `${v.model} stojí s poruchou`, n => `${n} stroje v zámoří stojí s poruchou`), 'Oprava je v zámořské flotile.', 'overseas', { hot: true });
     const due = L.dev.reduce((sum, l) => sum + getLoanDue(l).due, 0);
     if (due > cash) add('🏦', `Zítra je splátka ${kc(due)}`, `Na účtu je teď ${kc(Math.max(0, cash))}.`, 'bank', { hot: true });
@@ -42,7 +42,7 @@ function getWaiting() {
     if (!auto && idle.length) add('🚚', one(idle, v => `${v.model} čeká na práci`, n => `${carsText(n)} ${n < 5 ? 'čekají' : 'čeká'} na práci`), 'Zakázky jsou na burze.', 'auction');
     if (orders.length) { const who = orders.map(o => CUSTOMERS.find(c => c.id === o.customerId).n); add('📦', orders.length === 1 ? `${who[0]} čeká na auto` : `${orders.length} ${orders.length < 5 ? 'zákazníci čekají' : 'zákazníků čeká'} na auto`, orders.length === 1 ? `${orders[0].cargo}, ${orders[0].dest}` : who.slice(0, 2).join(', ') + (who.length > 2 ? ' a další' : ''), 'customers'); }
     const worn = cars.filter(v => !v.isBroken && (numOr(v.wear, 0) > 80 || numOr(v.cond, 100) < 40));
-    if (worn.length) add('🔧', one(worn, v => `${v.model} potřebuje servis`, n => `${carsText(n)} ${n < 5 ? 'potřebují' : 'potřebuje'} servis`), worn.length > 1 ? names(worn) : 'Bez něj se může porouchat.', 'workshop');
+    if (worn.length) add('🔧', one(worn, v => `${v.model} potřebuje servis`, n => `${carsText(n)} ${n < 5 ? 'potřebují' : 'potřebuje'} servis`), worn.length > 1 ? names(worn) : 'Bez něj se může porouchat.', 'workshop', { car: worn[0].id });
     const dirty = state.carwash && state.carwash.autoWashStaff ? [] : cars.filter(v => numOr(v.cleanliness, 100) <= 40);
     if (dirty.length) add('🧽', one(dirty, v => `${v.model} chce umýt`, n => `${carsText(n)} ${n < 5 ? 'chtějí' : 'chce'} umýt`), 'Za špinavé auto zákazníci platí míň.', 'carwash');
     const dry = state.gasNetwork && state.gasNetwork.autoSupply === false ? getStations().filter(s => s.fuel < STATION_TANK * STATION_RESERVE + 1) : [];
@@ -75,11 +75,17 @@ function getHappening() {
     return list;
 }
 
-function openWaiting(tab, view) { if (view && typeof setBazaarView === 'function') setBazaarView(view); openTab(tab); }
+// Dílna se otevře rovnou na autě, o které jde (vozy.js), autobazar na správné části
+function openWaiting(tab, view, car) {
+    if (view) setBazaarView(view);
+    const v = car && state.vehicles.find(x => String(x.id) === String(car));
+    if (v) vyberAuto(v.id);
+    openTab(tab);
+}
 function renderNow() {
     const el = document.getElementById('now-list'); if (!el) return;
     const wait = getWaiting(), now = getHappening(), cars = getRides(() => true).filter(x => x.v.job === x.j).length;
-    const html = (wait.length ? `<div class="nw-list">${wait.slice(0, NOW_ROWS).map(x => `<button type="button" class="nw${x.hot ? ' hot' : ''}" data-key="${txt(x.t)}" onclick="openWaiting('${x.tab}'${x.view ? `, '${x.view}'` : ''})"><i aria-hidden="true">${x.i}</i><span><b>${txt(x.t)}</b><small>${txt(x.s)}</small></span></button>`).join('')}</div>`
+    const html = (wait.length ? `<div class="nw-list">${wait.slice(0, NOW_ROWS).map(x => `<button type="button" class="nw${x.hot ? ' hot' : ''}" data-key="${txt(x.t)}" onclick="openWaiting('${x.tab}', '${x.view || ''}', '${txt(x.car || '')}')"><i aria-hidden="true">${x.i}</i><span><b>${txt(x.t)}</b><small>${txt(x.s)}</small></span></button>`).join('')}</div>`
         : `<p class="nw-calm"><b>Všechno běží.</b> ${cars ? 'Teď na tebe nic nečeká.' : 'Teď na tebe nic nečeká, můžeš se porozhlédnout po zakázkách.'}</p>`)
         + (now.length ? `<h4>Právě platí</h4>${now.map(x => `<p class="nw-now"><i aria-hidden="true">${x.i}</i><span><b>${txt(x.t)}</b><small>${txt(x.s)}</small></span></p>`).join('')}` : '');
     if (el.dataset.html === html) return; // když se nic nezmění, seznam se nehne a neztratí se ani vybraný řádek

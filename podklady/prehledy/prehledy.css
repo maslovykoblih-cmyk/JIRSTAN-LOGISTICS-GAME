@@ -1,0 +1,36 @@
+/* Přehlednější seznamy (js/prehledy.js) */
+.pv-skryte { display:none !important; }
+.pv-pas { position:sticky; top:-20px; z-index:20; display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:8px; margin:0 0 14px; padding:10px; border:1px solid var(--hrana, var(--border-light)); border-radius:var(--r-m, 16px); background:color-mix(in srgb, var(--bg-sub, #15122a) 90%, transparent); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); box-shadow:0 10px 26px #0006; }
+.pv-pas[hidden] { display:none; }
+.pv-rada { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; position:relative; } .pv-rada::-webkit-scrollbar { display:none; }
+.pv-rada button { position:relative; flex:0 0 118px; padding:0; border:2px solid transparent; border-radius:12px; overflow:hidden; background:#ffffff0f; color:var(--text-muted); font-size:12px; font-weight:600; text-align:left; cursor:pointer; }
+.pv-rada button[aria-pressed=true] { border-color:var(--accent); color:var(--text-main); }
+.pv-rada img { display:block; width:100%; height:56px; object-fit:cover; } .pv-rada span { display:block; padding:4px 8px 5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pv-rada i { position:absolute; top:6px; right:6px; width:12px; height:12px; border-radius:50%; border:2px solid #15122a; background:var(--blue); } .pv-rada i.zle { background:var(--red); } .pv-rada i.pozor { background:var(--orange); }
+.pv-sip { width:44px; height:56px; border:1px solid var(--hrana, var(--border-glow)); border-radius:14px; background:#ffffff14; color:var(--text-main); font-size:26px; line-height:1; cursor:pointer; } .pv-sip:hover { background:#ffffff2b; }
+.pv-kolik { grid-column:1 / -1; margin:-4px 0 -4px; text-align:center; font-size:12px; color:var(--text-muted); }
+.pv-pas button:focus-visible, .pv-vse:focus-visible, .pv-filtr button:focus-visible, .pv-vic:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+#vozy-hero .vz-pas button[data-vuz] { display:none; } #vozy-hero .vz-pas { margin-bottom:14px; } #vozy-hero .vz-pas .vz-plus { flex:1; min-height:46px; }
+.pv-vse { display:block; min-height:44px; margin:14px auto 26px; padding:0 22px; border:1px solid var(--hrana, var(--border-glow)); border-radius:99px; background:#ffffff0f; color:var(--text-main); font-size:14px; font-weight:600; cursor:pointer; } .pv-vse:hover { background:#ffffff24; } .pv-vse[hidden] { display:none; }
+body.shell .content .grid.pv-jedna { grid-template-columns:minmax(0,1fr) !important; }
+#fleet-grid.pv-jedna .card-img, #fleet-grid.pv-jedna h3 { display:none; }
+
+.pv-filtr { display:flex; gap:8px; overflow-x:auto; padding:2px 0 12px; scrollbar-width:none; }
+.pv-filtr button { flex:none; min-height:44px; padding:0 16px; border:1px solid var(--hrana, var(--border-glow)); border-radius:99px; background:#ffffff0f; color:var(--text-main); font-size:14px; font-weight:600; cursor:pointer; } .pv-filtr b { opacity:.7; margin-left:4px; } .pv-filtr button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+.pv-nic { padding:24px 0; text-align:center; color:var(--text-muted); } .pv-nic[hidden] { display:none; } .pv-vic { display:none; }
+
+@media (max-width:768px) {
+  .pv-pas { top:-14px; grid-template-columns:40px minmax(0,1fr) 40px; gap:6px; padding:8px 6px; margin:0 0 10px; } .pv-sip { width:40px; } .pv-rada button { flex-basis:92px; } .pv-rada img { height:46px; }
+  body.shell .vz-foto { min-height:150px; margin:8px 8px 0; } body.shell .vz-info { margin:8px; padding:14px; gap:12px; } body.shell .content .vz h2 { font-size:26px; } .vz-cisla b { font-size:22px; } #vozy-hero .vz { margin-bottom:10px; }
+  /* Karta v Přehledu: auto, trasa a průběh, zbytek po klepnutí */
+  .vehicle-glass-card { position:relative; } .vehicle-glass-card:has(> .pv-vic):not(.pv-otevrena) > :is(.vcard-right, .vcard-actions), .vehicle-glass-card:has(> .pv-vic):not(.pv-otevrena) :is(.vcard-btn-disp-on, .vcard-btn-disp-off) { display:none !important; }
+  .pv-vic { display:block; position:absolute; top:10px; right:10px; min-width:56px; min-height:44px; padding:0 12px; border:1px solid var(--hrana, var(--border-glow)); border-radius:99px; background:#ffffff14; color:var(--text-main); font-size:13px; font-weight:600; cursor:pointer; } .vehicle-glass-card:has(> .pv-vic) .vcard-identity { padding-right:64px; }
+  /* Drobná tlačítka vedle sebe, ne každé přes celou šířku */
+  body.shell #workshop-grid div:has(> .tuning-btn) { grid-template-columns:repeat(2, minmax(0,1fr)) !important; }
+  body.shell #tab-bank div:has(> .market-tab-btn) { display:flex !important; flex-wrap:wrap; gap:8px; } body.shell #tab-bank .market-tab-btn { width:auto; flex:1 1 40%; }
+}
+
+/* Tlačítka tuningu mají víc řádků, v plně kulatém tlačítku se ořezávaly rohy textu */
+body.shell .btn.tuning-btn { border-radius:14px !important; padding:10px 12px; }
+#vozy-hero .vz-pas .vz-plus { flex:0 0 auto; padding:0 22px; margin:0 auto; border-radius:99px; }
+@media (max-width:768px) { body.shell #tab-bazaar div:has(> #baz-market) { flex-direction:column; } body.shell #baz-inventory { min-height:0 !important; } }

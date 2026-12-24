@@ -232,12 +232,12 @@ const $=s=>document.querySelector(s),I=n=>`<svg class="i" aria-hidden="true"><us
 const S=[['domu','Domů',0,'#ff8a3c'],['kariera','Kariéra',0,'#8f74ff'],['ridici','Řidiči',1,'#ff6f9f'],['zakaznici','Zákazníci',0,'#2fcf9b'],['dnes','Dnes',1,'#ffc42e'],['rust','Růst',0,'#3fb0ff']];
 // Každá kapitola má svoje světlo: fotka základny + barva silnice
 const K=[
- {n:'Jedna dodávka',sv:'#ff9fc4',o:'Vozíš po okolí a učíš se, co vynáší.',c:[['Vezmi první zakázku',1,1],['Doruč deset zakázek',10,10],['Kup druhou dodávku',1,1]],d:'70 000 Kč',u:'Autobazar a najímání řidičů'},
- {n:'Parta z dvora',sv:'#8fd3ff',o:'Z jednoho člověka je firma. Dodávky jezdí po městě a dispečink hledá lidi.',c:[['Dodávky na dvoře',2,3],['Řidiči, kteří ti věří',2,3],['Doručené zakázky',19,30]],d:'150 000 Kč',u:'Sólo vozy, dílna a banka'},
- {n:'Po celé republice',sv:'#ffb366',o:'První větší náklady a trasy z Aše až do Ostravy.',c:[['Sólo vozy',0,2],['Doručené zakázky',19,100],['Reputace v procentech',72,90]],d:'400 000 Kč',u:'Tahače, návěsy, sklad a aukce'},
- {n:'Kamiony do Evropy',sv:'#c4dcff',o:'Tahače míří za hranice, i když doma sněží.',c:[['Tahače',0,3],['Zahraniční jízdy',0,10],['Hodnota firmy v milionech',1,15]],d:'1,5 milionu Kč',u:'Autobusy, investice a další patra věže'},
- {n:'Dopravní skupina',sv:'#ff9d7a',o:'Z firmy je značka. Přístav otevírá cestu za moře.',c:[['Vozy celkem',2,10],['Patra věže',0,3],['Hodnota firmy v milionech',1,50]],d:'5 milionů Kč',u:'Burza, lodě a zámoří'},
- {n:'Impérium',sv:'#a99bff',o:'Věž svítí do noci a letadla startují za ní.',c:[['Lodě',0,1],['Letadla',0,1],['Patra věže',0,8]],d:'Zlatý vůz do sbírky',u:'Volná hra bez omezení'}];
+ {n:'Jedna dodávka',sv:'#ff9fc4',o:'Vozíš po okolí a učíš se, co vynáší.',c:[['Doručené zakázky',10,10],['Auta na dvoře',2,2],['Auta s řidičem',2,2]],d:'50 000 Kč',u:[['auto','Autobazar']],e:['Už na to nejsi sám','Dvě auta, dva řidiči a deset spokojených zákazníků. Tohle už je firma.','Dát dohromady partu']},
+ {n:'Parta z dvora',sv:'#8fd3ff',o:'Z jednoho člověka je firma. Dodávky jezdí po městech a dvůr se plní.',c:[['Dodávky na dvoře',2,3],['Řidiči na úrovni 5',3,4],['Doručené zakázky',79,120]],d:'150 000 Kč',u:[['auto','Sólo vozy']],e:['Parta z dvora je kompletní','Tři dodávky, čtyři zkušení řidiči a sto dvacet zakázek za vámi. Teď se vejdeš i na větší náklady.','Vyrazit po republice']},
+ {n:'Po celé republice',sv:'#ffb366',o:'První větší náklady a trasy od Karlových Varů až do Ostravy.',c:[['Sólo vozy',0,2],['Česká města sólo vozem',0,8],['Místa v garáži',5,7]],d:'400 000 Kč',u:[['auto','Tahače'],['auto','Návěsy']],e:['Znají tě od Varů po Ostravu','Osm měst, dva sólo vozy a garáž, do které se vejdou tahače. Republika je ti malá.','Přejet hranice']},
+ {n:'Kamiony do Evropy',sv:'#c4dcff',o:'Tahače míří za hranice, i když doma sněží.',c:[['Tahače s návěsem',0,2],['Evropská města tahačem',0,12],['Hodnota firmy v milionech',1,12]],d:'1,5 milionu Kč',u:[['rust','Patra věže'],['auto','Autobusy'],['klic','Stroje a servery']],e:['Evropa ví, kdo jsi','Dvanáct měst za hranicemi a tahače, které se doma skoro nezastaví. Je čas stavět do výšky.','Založit skupinu']},
+ {n:'Dopravní skupina',sv:'#ff9d7a',o:'Z firmy je značka. Nad dvorem roste věž.',c:[['Vozy celkem',3,10],['Patra věže',0,3],['Hodnota firmy v milionech',1,50]],d:'5 milionů Kč',u:[['kariera','Lodě a letadla'],['domu','Pobočka v Americe']],e:['Z firmy je skupina','Deset vozů, vlastní věž a hodnota, která otevírá dveře burzy. Dál už vede cesta jen přes moře.','Vyplout']},
+ {n:'Impérium',sv:'#a99bff',o:'Věž svítí do noci a letadla startují za ní.',c:[['Lodě',0,1],['Letadla',0,1],['Patra věže',0,5]],d:'Zlatý vůz do sbírky',u:[['auto','Zlatý vůz do sbírky']],e:['Začalo to jednou dodávkou','Po silnici, po moři i vzduchem. Tohle všechno jsi postavil z jednoho Fiatu Ducato.','Hrát dál']}];
 const TED=1;
 const R=[
  {n:'Josef Vrána',p:'Mazák',v:'Fiat Ducato',r:'Šéfe, v pátek má vnučka vystoupení. Mohl bych skončit dřív?',m:78,x:'Za 12 zakázek z něj bude mistr a začne učit nováčky.',o:[['Jasně, běž','+10 vztah, jedna zakázka stojí'],['Jen když odjedeš ranní trasu','+4 vztah'],['Tentokrát ne','−8 vztah']],b:1},
@@ -261,9 +261,12 @@ $('#menu').insertAdjacentHTML('beforeend',S.map(([i,n,b,c])=>`<button style="--b
 $('.cil').innerHTML=`<span>Třetí dodávka<em>chybí 40 000 Kč</em></span><div class="silnice" style="--p:84%"><i></i>${vuz}</div>`;
 function kap(i){const k=K[i],st=i<TED?'hotovo':i===TED?'ted':'';svet(i);
  $('#kap').innerHTML=`<h1>${k.n}</h1><p style="margin-top:8px">${k.o}</p><ul class="cile">${k.c.map(([n,a,b])=>`<li><div>${n}<em class="cislo">${a>=b?'splněno':a+' z '+b}</em></div><div class="silnice mala" style="--p:${Math.min(100,a/b*100)}%"><i ${a?'':'style="min-width:0"'}></i></div></li>`).join('')}</ul>
- <div class="dostanes"><b>${k.d}</b><p>${st==='hotovo'?'Odemčeno: ':'Odemkne se: '}${k.u}</p></div>${i===TED?'<div class="tl"><button class="vedle" id="ukaz">Ukázat konec kapitoly</button></div>':''}`;
+ <div class="dostanes"><b>${k.d}</b><p>${st==='hotovo'?'Odemčeno: ':'Odemkne se: '}${k.u.map((q,j)=>j?q[1][0].toLowerCase()+q[1].slice(1):q[1]).join(', ')}</p></div><div class="tl"><button class="vedle" id="ukaz">Ukázat konec kapitoly</button></div>`;
  $('#trasa').innerHTML=K.map((q,j)=>`<button class="${j<TED?'hotovo':j===TED?'ted':''}" aria-pressed="${i===j}" aria-label="${j+1}. ${q.n}" data-k="${j}"><i>${j<TED?I('ok'):j===TED?j+1:I('zamek')}</i><span>${q.n}</span></button>`).join('');
- const u=$('#ukaz');if(u)u.onclick=()=>{svet(2);document.body.classList.add('slavi');$('#konec').classList.add('on');$('#dal').focus()}}
+ $('#ukaz').onclick=()=>konec(i)}
+// Konec kapitoly: za kartou už je vidět firma z té další
+let KON=1;function konec(i){const k=K[i];KON=i;svet(Math.min(i+1,5));$('#konec-n').textContent=k.e[0];$('#konec p').textContent=k.e[1];$('#dal').textContent=k.e[2];
+ $('#konec .novinky').innerHTML=k.u.map(([ik,n])=>`<div>${I(ik)}${n}</div>`).join('')+(i<5?`<div>+${k.d}</div>`:'');document.body.classList.add('slavi');$('#konec').classList.add('on');$('#dal').focus()}
 const B=['#ff8f5a','#4db8ff','#ffcf4a','#5fd6a4','#b59bff','#ff8fb8'];
 function ridic(i){const r=R[i];$('#ridic').innerHTML=`<div class="foto" style="--b:${B[i]}"><img src="styl/ridic_${i+1}.webp" alt=""><div><h2>${r.n}</h2><p>${r.p}, ${r.v}</p></div></div><div class="telo"><div class="rec">„${r.r}“</div>${r.o.map(o=>`<button class="volba" aria-pressed="false">${o[0]}<span class="${/^\+/.test(o[1])?'plus':/^−|odejde|riziko/.test(o[1])?'minus':''}">${o[1]}</span></button>`).join('')}
  <div class="vztah"><div>Vztah k firmě<span class="cislo">${r.m} ze 100</span></div><div class="silnice mala" style="--p:${r.m}%"><i></i></div><p>${r.x}</p></div></div>`;
@@ -284,10 +287,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.jdi)jdi(d.jdi);else if(d.k){kap(+d.k);znovu($('#kap'))}else if(d.r){ridic(+d.r);znovu($('#ridic'))}else if(d.f){firma(+d.f);znovu($('#zakaznik'))}
  else if(d.o){document.querySelectorAll('#obdobi button').forEach(q=>q.setAttribute('aria-pressed',q===b));svet(SV[d.o])}
  else if(b.classList.contains('volba'))document.querySelectorAll('.volba').forEach(q=>q.setAttribute('aria-pressed',q===b))});
-$('#dal').onclick=()=>{document.body.classList.remove('slavi');$('#konec').classList.remove('on');kap(2)};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#konec').classList.contains('on')){document.body.classList.remove('slavi');$('#konec').classList.remove('on');kap(TED)}});
+$('#dal').onclick=()=>{document.body.classList.remove('slavi');$('#konec').classList.remove('on');kap(Math.min(KON+1,5))};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#konec').classList.contains('on')){document.body.classList.remove('slavi');$('#konec').classList.remove('on');kap(KON)}});
 const tah=$('#tah'),posun=()=>document.documentElement.style.setProperty('--x',tah.value+'%');tah.oninput=posun;posun();
 tah.onfocus=()=>$('#delic').classList.toggle('f',tah.matches(':focus-visible'));tah.onblur=()=>$('#delic').classList.remove('f');
 const znovu=e=>{e.classList.remove('nove');void e.offsetWidth;e.classList.add('nove')};
-ridic(0);firma(0);jdi(location.hash.slice(1));
+const KH=location.hash.match(/^#konec-([1-6])$/);ridic(0);firma(0);jdi(KH?'kariera':location.hash.slice(1));if(KH)konec(KH[1]-1);
 </script></body></html>

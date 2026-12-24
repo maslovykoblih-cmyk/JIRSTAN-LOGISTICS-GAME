@@ -63,4 +63,5 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | main.js | modaly, `switchTab`, sloty, multiplayer, `window.onload = init` |
 | shell.js | nový vzhled: 6 sekcí a podzáložky, původní tlačítka jen přesouvá |
 | vozy.js | nový vzhled: velká karta vozu a pás náhledů nad flotilou |
+| prehledy.js | přehlednější seznamy: pás aut nahoře ve Vozech a v Dílně (vybrané auto je společné, `vybraneAuto()` a `vyberAuto(id)` z `vozy.js`), filtr v Přehledu, zkrácené dlouhé seznamy. Stav hry nemění. Vzhled v `prehledy.css` |
 | pwa.js | aplikace: instalace, nová verze, záloha a obnova hry, hlídání druhého okna |
