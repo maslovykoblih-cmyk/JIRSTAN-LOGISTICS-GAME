@@ -1,0 +1,211 @@
+diff --git a/tools/testy/prehledy.cjs b/tools/testy/prehledy.cjs
+new file mode 100644
+index 0000000..ede3e76
+--- /dev/null
++++ b/tools/testy/prehledy.cjs
+@@ -0,0 +1,26 @@
++// Testy přehlednějších seznamů: pás aut nahoře, jedno auto najednou, filtr v Přehledu, sbalené seznamy.
++//   node tools/testy/prehledy.cjs [složka www] [část názvu]
++const { test, spust } = require('./spoustec.cjs');
++const zaklad = `T.ticho(); clearInterval(window.gameInterval); state.money = 1e8; state.start.hidden = true;
++  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], cekej = ms => new Promise(o => setTimeout(o, ms)), vidi = e => !!e && e.getClientRects().length > 0;
++  state.vehicles = []; for (let i = 0; i < 14; i++) T.vuz(CAR_DB[i % CAR_DB.length].model, { id: 7000 + i }); renderAll(); await cekej(20);
++  const klik = (tab, id) => $('#tab-' + tab + ' .pv-pas [data-id="' + id + '"]').click(), sip = (tab, o) => $('#tab-' + tab + ' .pv-sip[data-o="' + o + '"]').click(); `;
++const p = (s, n, telo, opt = {}) => test(s, n, new Function(`return (async () => { ${zaklad} ${telo} })()`), opt);
++
++p('1 Vozy', 'pás aut je nad kartou a při rolování zůstane na očích', `openTab('fleet'); await cekej(400); const c = $('.content'), b = $('#tab-fleet .pv-pas'); if (b.getBoundingClientRect().top > $('#vozy-hero').getBoundingClientRect().top) return 'pod kartou'; $('#tab-fleet .pv-vse').click(); c.scrollTo({ top: 1500, behavior: 'instant' }); await cekej(60); const y = b.getBoundingClientRect(), k = c.getBoundingClientRect(); return y.top >= k.top - 1 && y.bottom <= k.top + 140 || [y.top, k.top].join();`);
++p('1 Vozy', 'klepnutí vybere auto nahoře i kartu pod ním', `openTab('fleet'); klik('fleet', 7005); const k = $$('#fleet-grid > .card').filter(vidi); return $('.vz h2').textContent === state.vehicles[5].model && k.length === 1 && k[0].innerHTML.includes('assignDriver(7005,');`);
++p('1 Vozy', 'šipky jdou dokola a vybrané auto je v pásu vždy vidět', `openTab('fleet'); sip('fleet', -1); const a = vybraneAuto(); await cekej(60); const r = $('#tab-fleet .pv-rada').getBoundingClientRect(), b = $('#tab-fleet .pv-pas [aria-pressed=true]').getBoundingClientRect(); sip('fleet', 1); return a === 7013 && b.left >= r.left - 1 && b.right <= r.right + 1 && vybraneAuto() === 7000 || [a, b.left, b.right, r.right].join();`);
++p('1 Vozy', 'běžící hra pás ani jeho posun nezmění', `openTab('fleet'); const r = $('#tab-fleet .pv-rada'); r.scrollLeft = 300; const x = r.scrollLeft, u = r.children[4]; for (let i = 0; i < 20; i++) tick(); renderFleet(); await cekej(1200); return x > 0 && r.scrollLeft === x && r.children[4] === u;`);
++p('1 Vozy', 'prodané auto zmizí a vybere se jiné', `openTab('fleet'); klik('fleet', 7003); state.vehicles.splice(3, 1); renderFleet(); await cekej(20); return vybraneAuto() === 7000 && $$('#tab-fleet .pv-rada button').length === 13 && $$('#fleet-grid > .card').filter(vidi).length === 1;`);
++p('1 Vozy', 's jedním autem pás ani přepínač nepřekáží', `state.vehicles.length = 1; openTab('fleet'); await cekej(20); return !vidi($('#tab-fleet .pv-pas')) && !vidi($('#tab-fleet .pv-vse')) && $$('#fleet-grid > .card').filter(vidi).length === 1;`);
++p('1 Vozy', 'všechny karty se dají rozbalit a zase sbalit', `openTab('fleet'); await cekej(20); const n = () => $$('#fleet-grid > .card').filter(vidi).length, b = $('#tab-fleet .pv-vse'); b.click(); const a = n(); renderFleet(); await cekej(20); const c = n(); b.click(); return a === 14 && c === 14 && n() === 1;`);
++p('2 Dílna', 'pamatuje si auto vybrané ve Vozech a ukáže jen jeho tuning', `openTab('fleet'); klik('fleet', 7006); openTab('workshop'); await cekej(20); const k = $$('#workshop-grid > .card').filter(vidi); return k.length === 1 && k[0].innerHTML.includes('upgradeVehicle(7006,');`);
++p('2 Dílna', 'po koupi tuningu zůstane otevřené stejné auto', `openTab('workshop'); klik('workshop', 7002); upgradeVehicle(7002, UPGRADES_DB[0].id); await cekej(20); const k = $$('#workshop-grid > .card').filter(vidi); return state.vehicles[2].upgrades.length === 1 && k.length === 1 && k[0].innerHTML.includes('Koupeno');`);
++p('2 Dílna', 'poškozená loď zůstane vidět i při jednom autě', `state.ships = [{ ...SHIP_DB[0], id: 9100, type: 'ship', loc: 'Hamburk', cond: 40, wear: 0, queue: [], progress: 0, fuel: 100 }]; openTab('workshop'); await cekej(20); return $$('#workshop-grid > .card').filter(vidi).some(k => k.textContent.includes(SHIP_DB[0].model)) || 'loď schovaná';`);
++p('3 Přehled', 'filtr ukáže správná auta a počty', `state.vehicles[1].job = { id: 1, dest: 'Brno', dist: 264, pay: 5000, type: 'van', cargo: 'Hračky' }; state.vehicles[2].isBroken = true; openTab('overview'); renderOverview(); await cekej(20); $('.pv-filtr [data-f=jede]').click(); const a = $$('#overview-body > *').filter(vidi).length; $('.pv-filtr [data-f=vse]').click(); return a === 1 && $$('#overview-body > *').filter(vidi).length === 14 && $('.pv-filtr [data-f=jede] b').textContent === '1';`);
++p('3 Přehled', 'průběh cesty se hýbe sám a karta se nepřekresluje', `const v = state.vehicles[1]; v.job = { id: 1, dest: 'Brno', dist: 264, pay: 5000, type: 'van', cargo: 'Hračky' }; openTab('overview'); renderOverview(); await cekej(1100); const k = $('#overview-body').children[1]; v.progress = 63; await cekej(1200); return k === $('#overview-body').children[1] && k.querySelector('.vcard-progress-meta b').textContent === '63%';`);
++p('3 Přehled', 'když auto dojede, karta to do dvou sekund ukáže', `const v = state.vehicles[1]; v.job = { id: 1, dest: 'Brno', dist: 264, pay: 5000, type: 'van', cargo: 'Hračky' }; openTab('overview'); renderOverview(); await cekej(1100); v.job = null; await cekej(1300); return !$('#overview-body').children[1].textContent.includes('Hračky');`);
++p('3 Přehled', 'na mobilu je karta krátká a Víc ukáže zbytek', `openTab('overview'); renderOverview(); await cekej(400); const k = $('#overview-body').children[0], a = k.offsetHeight; k.querySelector('.pv-vic').click(); const b = k.offsetHeight; renderOverview(); await cekej(20); return innerWidth < 700 && a < 190 && b > a + 80 && $('#overview-body').children[0].offsetHeight === b || [innerWidth, a, b].join();`, { okno: [390, 844], dotyk: true });
++p('4 Seznamy', 'mytí ukáže začátek a zbytek na klepnutí', `openTab('carwash'); await cekej(20); const el = $('#carwash-manual-list'), n = () => [...el.children].filter(vidi).length, a = n(); el.nextElementSibling.click(); return a === 8 && n() === el.children.length || [a, n()].join();`);
++p('4 Seznamy', 'druhé klepnutí na sekci vrátí na její první záložku', `const b = $$('.rail-btn').find(x => x.textContent.includes('Vozy')); openTab('dealer'); await cekej(20); b.click(); return $('.tab-pane.active').id === 'tab-fleet' || $('.tab-pane.active').id;`);
++spust();
+diff --git a/v66/www/index.html b/v66/www/index.html
+index ad7e468..766a376 100644
+--- a/v66/www/index.html
++++ b/v66/www/index.html
+@@ -29,6 +29,7 @@
+ <link rel="stylesheet" href="menu.css">
+ <link rel="stylesheet" href="sound.css">
+ <link rel="stylesheet" href="pwa.css">
++<link rel="stylesheet" href="prehledy.css">
+ </head>
+ <body>
+ 
+@@ -1050,6 +1051,7 @@
+ <script src="js/main.js"></script>
+ <script src="js/shell.js"></script>
+ <script src="js/vozy.js"></script>
++<script src="js/prehledy.js"></script>
+ <script src="js/sound.js"></script>
+ <script src="js/menu.js"></script>
+ <script src="js/pwa.js"></script>
+diff --git a/v66/www/js/prehledy.js b/v66/www/js/prehledy.js
+new file mode 100644
+index 0000000..0aa77b7
+--- /dev/null
++++ b/v66/www/js/prehledy.js
+@@ -0,0 +1,89 @@
++// ============================================================
++// PŘEHLEDNĚJŠÍ SEZNAMY
++// Vozy a Dílna: pás aut drží nahoře a pod ním je jen vybrané auto. Přehled: filtr a sbalené karty. Dlouhé seznamy se rozbalí na klepnutí.
++// Stav hry nemění a původní vykreslování nepřepisuje, jen schovává a ukazuje to, co nakreslilo. Načíst po vozy.js.
++// ============================================================
++(function () {
++  const $ = id => document.getElementById(id), malo = matchMedia('(max-width:768px)');
++  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
++  const cislo = (x, jinak) => typeof x === 'number' && !isNaN(x) ? x : jinak;
++  const otevrena = id => $('tab-' + id).classList.contains('active');
++  // Kdykoli se seznam překreslí, uspořádá se znovu
++  const hlidej = (el, fn) => { if (el) { new MutationObserver(fn).observe(el, { childList: true }); fn(); } };
++  const tlacitko = (trida, text, klik) => { const b = document.createElement('button'); b.type = 'button'; b.className = trida; b.textContent = text; b.onclick = klik; return b; };
++
++  // --- Pás aut se šipkami. Vybrané auto je společné pro Vozy i Dílnu ---
++  function pas(kam, pred, zaklad) {
++    const box = document.createElement('div'); box.className = 'pv-pas';
++    box.innerHTML = '<button type="button" class="pv-sip" data-o="-1" aria-label="Předchozí auto">‹</button><div class="pv-rada"></div><button type="button" class="pv-sip" data-o="1" aria-label="Další auto">›</button><p class="pv-kolik"></p>';
++    kam.insertBefore(box, pred);
++    const rada = box.querySelector('.pv-rada'); let bylo = '', stred = null;
++    box.addEventListener('click', e => {
++      const b = e.target.closest('button'); if (!b) return;
++      const L = state.vehicles, i = L.findIndex(v => v.id === vybraneAuto());
++      if (b.dataset.o) vyberAuto(L[(i + +b.dataset.o + L.length) % L.length].id); else if (b.dataset.id) vyberAuto(L.find(v => String(v.id) === b.dataset.id).id);
++      const obsah = document.querySelector('.content');
++      if (obsah && box.dataset.drzi) obsah.scrollTop += zaklad().getBoundingClientRect().top - box.getBoundingClientRect().bottom - 10; // nové auto se ukáže od začátku
++    });
++    return function kresli() {
++      const L = state.vehicles || [], id = vybraneAuto(), i = L.findIndex(v => v.id === id);
++      const html = L.map(v => { const znak = v.isBroken ? 'zle' : isCalling(v) || cislo(v.cond, 100) < 50 ? 'pozor' : v.job ? 'jede' : ''; return `<button type="button" data-id="${v.id}" aria-pressed="${v.id === id}" title="${esc(v.model)}"><img src="${esc(obrazekAuta(v))}" alt="">${znak ? `<i class="${znak}"></i>` : ''}<span>${esc(v.model)}</span></button>`; }).join('');
++      if (html !== bylo) { const x = rada.scrollLeft; rada.innerHTML = bylo = html; rada.scrollLeft = x; box.querySelector('.pv-kolik').textContent = L.length ? `${i + 1} z ${L.length}` : ''; box.hidden = L.length < 2; }
++      const b = rada.children[i]; if (b && stred !== id && rada.clientWidth) { stred = id; rada.scrollTo({ left: b.offsetLeft - (rada.clientWidth - b.offsetWidth) / 2, behavior: 'auto' }); }
++      const obsah = document.querySelector('.content'); if (obsah) box.dataset.drzi = obsah.scrollTop > 60 ? '1' : '';
++    };
++  }
++
++  // Ze seznamu, kde první karty jsou auta v pořadí jako ve flotile, nechá jen kartu vybraného auta
++  function jenVybrane(el, stav) { const i = state.vehicles.findIndex(v => v.id === vybraneAuto()), n = state.vehicles.length; [...el.children].forEach((k, j) => k.classList.toggle('pv-skryte', !stav.vse && j < n && j !== i)); el.classList.toggle('pv-jedna', !stav.vse); }
++  const casti = [];
++  function sekce(tab, grid, pred, zaklad) {
++    const el = $(grid), stav = { vse: false }, pane = $('tab-' + tab), kresli = pas(pane, pred(pane), () => zaklad() || el);
++    const vse = tlacitko('pv-vse', '', () => { stav.vse = !stav.vse; uprav(); }); el.after(vse);
++    const uprav = () => { jenVybrane(el, stav); vse.textContent = stav.vse ? 'Ukázat jen vybrané auto' : 'Karty všech aut pod sebou'; vse.hidden = state.vehicles.length < 2; kresli(); };
++    hlidej(el, uprav); casti.push([tab, uprav, kresli, stav]);
++  }
++  sekce('fleet', 'fleet-grid', () => $('vozy-hero'), () => $('vozy-hero'));
++  sekce('workshop', 'workshop-grid', () => $('workshop-grid'), () => $('workshop-grid'));
++  window.addEventListener('vybrane-auto', () => casti.forEach(([, uprav]) => uprav()));
++  setInterval(() => { if (!document.hidden) casti.forEach(([tab, , kresli]) => { if (otevrena(tab)) kresli(); }); }, 1000);
++  // Tažením po fotce se přejde na další auto
++  let od = null; const hero = $('vozy-hero');
++  hero.addEventListener('touchstart', e => { od = e.target.closest('.vz-foto') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
++  hero.addEventListener('touchend', e => { if (!od) return; const dx = e.changedTouches[0].clientX - od[0], dy = e.changedTouches[0].clientY - od[1], L = state.vehicles, i = L.findIndex(v => v.id === vybraneAuto()); od = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) vyberAuto(L[(i + (dx < 0 ? 1 : -1) + L.length) % L.length].id); });
++
++  // --- Přehled: filtr a sbalené karty, průběh cesty se hýbe i bez překreslení ---
++  const prehled = $('overview-body'), otevrene = new Set(), FILTR = [['vse', 'Všechna', () => true], ['jede', 'Na cestě', v => v.job && !v.isBroken], ['volne', 'Volná', v => !v.job && !v.isBroken], ['resit', 'Potřebují tě', v => v.isBroken || isCalling(v) || !v.driverId || cislo(v.fuel, 100) < 15 || cislo(v.cond, 100) < 50]];
++  let filtr = 'vse'; const lista = document.createElement('div'); lista.className = 'pv-filtr'; prehled.before(lista);
++  const prazdno = document.createElement('p'); prazdno.className = 'pv-nic'; prazdno.textContent = 'Tady teď žádné auto není.'; prehled.after(prazdno);
++  function srovnejPrehled() {
++    const plati = FILTR.find(f => f[0] === filtr)[2]; let videt = 0;
++    const html = FILTR.map(([id, n, f]) => `<button type="button" data-f="${id}" aria-pressed="${id === filtr}">${n} <b>${state.vehicles.filter(f).length}</b></button>`).join(''); if (lista.dataset.h !== html) { lista.innerHTML = html; lista.dataset.h = html; }
++    [...prehled.children].forEach((k, i) => {
++      const v = state.vehicles[i]; if (!v) return; const ano = !!plati(v); if (ano) videt++; k.classList.toggle('pv-skryte', !ano); k.classList.toggle('pv-otevrena', otevrene.has(v.id));
++      if (!k.querySelector('.pv-vic')) { const b = tlacitko('pv-vic', 'Víc', () => { otevrene.has(v.id) ? otevrene.delete(v.id) : otevrene.add(v.id); srovnejPrehled(); }); k.append(b); }
++      const b = k.querySelector('.pv-vic'), o = otevrene.has(v.id); b.textContent = o ? 'Míň' : 'Víc'; b.setAttribute('aria-expanded', o); b.setAttribute('aria-label', `${o ? 'Sbalit' : 'Rozbalit'} ${v.model}`);
++      const p = Math.floor(Math.max(0, Math.min(100, cislo(v.progress, 0)))), cara = k.querySelector('.vcard-progress-fill'), pct = k.querySelector('.vcard-progress-meta b'); if (cara) cara.style.width = p + '%'; if (pct && pct.textContent !== p + '%') pct.textContent = p + '%';
++    });
++    prazdno.hidden = videt > 0 || !state.vehicles.length;
++  }
++  lista.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { filtr = b.dataset.f; srovnejPrehled(); } });
++  hlidej(prehled, srovnejPrehled);
++  // Kdo dostal zakázku nebo dojel, tomu se karta překreslí celá, jinak jen průběh
++  let otisk = ''; setInterval(() => { if (document.hidden || !otevrena('overview')) return; const o = state.vehicles.map(v => [v.id, v.driverId, v.isBroken, v.job && v.job.id, v.queue && v.queue.length]).join('|'); if (otisk && o !== otisk) renderOverview(); else srovnejPrehled(); otisk = o; }, 1000);
++
++  // Sekce si pamatuje poslední záložku. Druhé klepnutí na otevřenou sekci vrátí na její začátek, ať se přehled neztratí za autosalonem
++  document.addEventListener('click', e => {
++    const b = e.target.closest('.rail-btn'); if (!b || b.getAttribute('aria-current') !== 'page') return;
++    const prvni = document.querySelector('.subgroup.on .nav-btn'); if (!prvni) return;
++    e.stopPropagation(); prvni.click(); document.querySelector('.content').scrollTo(0, 0);
++  }, true);
++
++  // --- Dlouhé seznamy: nejdřív jen začátek, zbytek na klepnutí ---
++  function zkrat(id, mobil, stul) {
++    const el = $(id); if (!el) return; let vse = false; const b = tlacitko('pv-vse', '', () => { vse = !vse; uprav(); if (!vse) el.scrollIntoView({ block: 'start' }); }); el.after(b);
++    const uprav = () => { const L = [...el.children], n = malo.matches ? mobil : stul, navic = L.length - n; L.forEach((k, i) => k.classList.toggle('pv-skryte', !vse && navic > 1 && i >= n)); b.hidden = navic <= 1; b.textContent = vse ? 'Ukázat míň' : `Ukázat další (${navic})`; };
++    malo.addEventListener('change', uprav); hlidej(el, uprav);
++  }
++  zkrat('auction-list', 6, 12); zkrat('carwash-manual-list', 5, 8); zkrat('trailers-shop', 4, 9); zkrat('overview-overseas-body', 3, 6); zkrat('overseas-shop-grid', 4, 9);
++})();
+diff --git a/v66/www/js/vozy.js b/v66/www/js/vozy.js
+index 2df3963..d72a305 100644
+--- a/v66/www/js/vozy.js
++++ b/v66/www/js/vozy.js
+@@ -56,11 +56,15 @@
+     if (b.dataset.kdo) return openDriver(b.dataset.kdo);
+     if (b.dataset.jet) return goWithCar(b.dataset.jet);
+     if (b.dataset.jdi) return switchTab(b.dataset.jdi, document.querySelector(`.nav-btn[onclick*="'${b.dataset.jdi}'"]`));
+-    vybrany = vozy_id(b.dataset.vuz);
+-    kresli();
++    vyberAuto(vozy_id(b.dataset.vuz));
+   });
+   const vozy_id = id => (state.vehicles.find(x => String(x.id) === id) || {}).id;
+ 
++  // Vybrané auto je společné i pro Dílnu a pás nahoře (prehledy.js)
++  window.obrazekAuta = obrazek;
++  window.vybraneAuto = () => ((state.vehicles || []).find(x => x.id === vybrany) || (state.vehicles || [])[0] || {}).id;
++  window.vyberAuto = id => { vybrany = id; kresli(); dispatchEvent(new Event('vybrane-auto')); };
++
+   const puvodni = window.renderFleet;
+   window.renderFleet = function () { puvodni.apply(this, arguments); kresli(); };
+   kresli();
+diff --git a/v66/www/prehledy.css b/v66/www/prehledy.css
+new file mode 100644
+index 0000000..802d609
+--- /dev/null
++++ b/v66/www/prehledy.css
+@@ -0,0 +1,36 @@
++/* Přehlednější seznamy (js/prehledy.js) */
++.pv-skryte { display:none !important; }
++.pv-pas { position:sticky; top:-20px; z-index:20; display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:8px; margin:0 0 14px; padding:10px; border:1px solid var(--hrana, var(--border-light)); border-radius:var(--r-m, 16px); background:color-mix(in srgb, var(--bg-sub, #15122a) 90%, transparent); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); box-shadow:0 10px 26px #0006; }
++.pv-pas[hidden] { display:none; }
++.pv-rada { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; position:relative; } .pv-rada::-webkit-scrollbar { display:none; }
++.pv-rada button { position:relative; flex:0 0 118px; padding:0; border:2px solid transparent; border-radius:12px; overflow:hidden; background:#ffffff0f; color:var(--text-muted); font-size:12px; font-weight:600; text-align:left; cursor:pointer; }
++.pv-rada button[aria-pressed=true] { border-color:var(--accent); color:var(--text-main); }
++.pv-rada img { display:block; width:100%; height:56px; object-fit:cover; } .pv-rada span { display:block; padding:4px 8px 5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
++.pv-rada i { position:absolute; top:6px; right:6px; width:12px; height:12px; border-radius:50%; border:2px solid #15122a; background:var(--blue); } .pv-rada i.zle { background:var(--red); } .pv-rada i.pozor { background:var(--orange); }
++.pv-sip { width:44px; height:56px; border:1px solid var(--hrana, var(--border-glow)); border-radius:14px; background:#ffffff14; color:var(--text-main); font-size:26px; line-height:1; cursor:pointer; } .pv-sip:hover { background:#ffffff2b; }
++.pv-kolik { grid-column:1 / -1; margin:-4px 0 -4px; text-align:center; font-size:12px; color:var(--text-muted); }
++.pv-pas button:focus-visible, .pv-vse:focus-visible, .pv-filtr button:focus-visible, .pv-vic:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
++#vozy-hero .vz-pas button[data-vuz] { display:none; } #vozy-hero .vz-pas { margin-bottom:14px; } #vozy-hero .vz-pas .vz-plus { flex:1; min-height:46px; }
++.pv-vse { display:block; min-height:44px; margin:14px auto 26px; padding:0 22px; border:1px solid var(--hrana, var(--border-glow)); border-radius:99px; background:#ffffff0f; color:var(--text-main); font-size:14px; font-weight:600; cursor:pointer; } .pv-vse:hover { background:#ffffff24; } .pv-vse[hidden] { display:none; }
++body.shell .content .grid.pv-jedna { grid-template-columns:minmax(0,1fr) !important; }
++#fleet-grid.pv-jedna .card-img, #fleet-grid.pv-jedna h3 { display:none; }
++
++.pv-filtr { display:flex; gap:8px; overflow-x:auto; padding:2px 0 12px; scrollbar-width:none; }
++.pv-filtr button { flex:none; min-height:44px; padding:0 16px; border:1px solid var(--hrana, var(--border-glow)); border-radius:99px; background:#ffffff0f; color:var(--text-main); font-size:14px; font-weight:600; cursor:pointer; } .pv-filtr b { opacity:.7; margin-left:4px; } .pv-filtr button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
++.pv-nic { padding:24px 0; text-align:center; color:var(--text-muted); } .pv-nic[hidden] { display:none; } .pv-vic { display:none; }
++
++@media (max-width:768px) {
++  .pv-pas { top:-14px; grid-template-columns:40px minmax(0,1fr) 40px; gap:6px; padding:8px 6px; margin:0 0 10px; } .pv-sip { width:40px; } .pv-rada button { flex-basis:92px; } .pv-rada img { height:46px; }
++  body.shell .vz-foto { min-height:150px; margin:8px 8px 0; } body.shell .vz-info { margin:8px; padding:14px; gap:12px; } body.shell .content .vz h2 { font-size:26px; } .vz-cisla b { font-size:22px; } #vozy-hero .vz { margin-bottom:10px; }
++  /* Karta v Přehledu: auto, trasa a průběh, zbytek po klepnutí */
++  .vehicle-glass-card { position:relative; } .vehicle-glass-card:has(> .pv-vic):not(.pv-otevrena) > :is(.vcard-right, .vcard-actions), .vehicle-glass-card:has(> .pv-vic):not(.pv-otevrena) :is(.vcard-btn-disp-on, .vcard-btn-disp-off) { display:none !important; }
++  .pv-vic { display:block; position:absolute; top:10px; right:10px; min-width:56px; min-height:44px; padding:0 12px; border:1px solid var(--hrana, var(--border-glow)); border-radius:99px; background:#ffffff14; color:var(--text-main); font-size:13px; font-weight:600; cursor:pointer; } .vehicle-glass-card:has(> .pv-vic) .vcard-identity { padding-right:64px; }
++  /* Drobná tlačítka vedle sebe, ne každé přes celou šířku */
++  body.shell #workshop-grid div:has(> .tuning-btn) { grid-template-columns:repeat(2, minmax(0,1fr)) !important; }
++  body.shell #tab-bank div:has(> .market-tab-btn) { display:flex !important; flex-wrap:wrap; gap:8px; } body.shell #tab-bank .market-tab-btn { width:auto; flex:1 1 40%; }
++}
++
++/* Tlačítka tuningu mají víc řádků, v plně kulatém tlačítku se ořezávaly rohy textu */
++body.shell .btn.tuning-btn { border-radius:14px !important; padding:10px 12px; }
++#vozy-hero .vz-pas .vz-plus { flex:0 0 auto; padding:0 22px; margin:0 auto; border-radius:99px; }
++@media (max-width:768px) { body.shell #tab-bazaar div:has(> #baz-market) { flex-direction:column; } body.shell #baz-inventory { min-height:0 !important; } }
