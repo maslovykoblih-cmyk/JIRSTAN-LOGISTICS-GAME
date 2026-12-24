@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maketa: aukce a bazar</title><style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,sans-serif}
+body{min-height:100dvh;background:radial-gradient(900px 600px at 80% 0,#2c2350,#140f2a 70%) #140f2a;color:#f4f6fb;padding:clamp(10px,3vw,28px);font-size:14px}
+main{max-width:1000px;margin:auto;display:grid;gap:14px}
+h1{font-size:24px}h2{font-size:16px}small,.m{color:#b9b4d6;font-size:12px}
+.sklo{background:#ffffff0f;border:1px solid #ffffff1d;border-radius:20px;padding:18px}
+.cisla{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.cisla b{display:block;font-size:clamp(17px,2.4vw,24px);color:var(--c,#f4f6fb)}
+nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid #ffffff22;background:#ffffff10;border-radius:99px;padding:9px 16px;font-weight:700;white-space:nowrap}
+nav button[aria-selected=true],.hl{background:linear-gradient(135deg,#ffc085,#ff9a52);border-color:transparent;color:#2a1606}
+section[data-t]{display:none;gap:12px}section[data-t].on{display:grid}
+.dva{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.radek{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff14}.radek:last-child{border:0}
+.akce{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.radek .akce{margin:0;justify-content:flex-end}
+.pruh{height:8px;border-radius:9px;background:#ffffff18;overflow:hidden;margin:6px 0}.pruh b{display:block;height:100%;background:var(--c,#5fe0c8)}
+.velke{font-size:30px;font-weight:800;margin:6px 0}
+@media(max-width:700px){.cisla,.dva{grid-template-columns:1fr 1fr}.dva{grid-template-columns:1fr}.radek{flex-direction:column;align-items:flex-start}.radek .akce{justify-content:flex-start}}
+.lot{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}.lot img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px}.auta{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.auta img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:8px}@media(max-width:700px){.lot{grid-template-columns:1fr}}</style></head><body><main>
+<header><h1>Autobazar</h1><small>Maketa · čísla jsou na ukázku. Kupuj ojetá auta, opravuj a prodávej se ziskem.</small></header>
+<nav role="tablist"><button>Aukce · 59 s</button><button>Trh ojetin (4)</button><button>Moje garáž (0)</button></nav>
+<section data-t>
+ <div class="sklo lot">
+  <div><img src="../v66/www/semi_volvo.jpg" alt="Volvo FH16"><h2 style="margin-top:10px">Volvo FH16 750 Globetrotter XXL</h2><small>Exekuce a insolvence · tržní cena 3 400 000 Kč · rychlost 1,70× · stav 98 %</small></div>
+  <div><small>Nejvyšší nabídka</small><div class="velke" style="color:#ffd66b;font-size:40px">480 000 Kč</div><small>Vede: vyvolávací cena</small>
+   <div class="pruh" style="--c:#8be07a;margin-top:16px"><b style="width:98%"></b></div><small>Zbývá 59 s</small>
+   <div class="akce"><button class="hl" style="flex:1;padding:14px">Přihodit 50 tis.</button><button style="flex:1;padding:14px">Přihodit 150 tis.</button></div>
+   <div class="radek m"><span>Insolvenční správce Brno</span><span>480 000 Kč</span></div>
+   <div class="akce"><button>Nový lot</button></div></div>
+ </div>
+</section>
+<section data-t><div class="auta" id="trh"></div></section>
+<section data-t><div class="sklo" style="text-align:center;padding:40px"><h2>Garáž je prázdná</h2><p class="m">Kup auto na trhu nebo vyhraj aukci. Tady ho umyješ, opravíš a prodáš.</p><div class="akce" style="justify-content:center"><button class="hl" onclick="tab(1)">Na trh ojetin</button></div></div></section>
+<script>
+document.getElementById('trh').innerHTML=[['SUV',91,42,'605 494','car_suv'],['Sedan',81,26,'261 211','car_sedan'],['Sedan',66,60,'277 004','car_sedan'],['Sedan',48,12,'298 154','car_sedan']].map(a=>`<div class="sklo" style="padding:12px"><img src="../v66/www/${a[4]}.jpg" alt=""><h2>${a[0]}</h2><small>Stav ${a[1]}&nbsp;% (odhad ±15&nbsp;%) · čistota ${a[2]}&nbsp;%</small><div class="pruh" style="--c:${a[1]>60?'#8be07a':'#ffb020'}"><b style="width:${a[1]}%"></b></div><div class="radek" style="flex-direction:row;padding-bottom:0"><b style="color:#ff9a52;font-size:17px">${a[3]} Kč</b><button>Koupit</button></div></div>`).join('');
+</script>
+<script>const n=document.querySelector("nav");function tab(i){[...n.children].forEach((b,j)=>b.setAttribute("aria-selected",i===j));document.querySelectorAll("section[data-t]").forEach((s,j)=>s.classList.toggle("on",i===j))}[...n.children].forEach((b,i)=>b.onclick=()=>tab(i));tab(0)</script></main></body></html>

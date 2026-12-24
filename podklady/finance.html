@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maketa: finance</title><style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,sans-serif}
+body{min-height:100dvh;background:radial-gradient(900px 600px at 80% 0,#2c2350,#140f2a 70%) #140f2a;color:#f4f6fb;padding:clamp(10px,3vw,28px);font-size:14px}
+main{max-width:1000px;margin:auto;display:grid;gap:14px}
+h1{font-size:24px}h2{font-size:16px}small,.m{color:#b9b4d6;font-size:12px}
+.sklo{background:#ffffff0f;border:1px solid #ffffff1d;border-radius:20px;padding:18px}
+.cisla{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.cisla b{display:block;font-size:clamp(17px,2.4vw,24px);color:var(--c,#f4f6fb)}
+nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid #ffffff22;background:#ffffff10;border-radius:99px;padding:9px 16px;font-weight:700;white-space:nowrap}
+nav button[aria-selected=true],.hl{background:linear-gradient(135deg,#ffc085,#ff9a52);border-color:transparent;color:#2a1606}
+section[data-t]{display:none;gap:12px}section[data-t].on{display:grid}
+.dva{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.radek{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff14}.radek:last-child{border:0}
+.akce{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.radek .akce{margin:0;justify-content:flex-end}
+.pruh{height:8px;border-radius:9px;background:#ffffff18;overflow:hidden;margin:6px 0}.pruh b{display:block;height:100%;background:var(--c,#5fe0c8)}
+.velke{font-size:30px;font-weight:800;margin:6px 0}
+@media(max-width:700px){.cisla,.dva{grid-template-columns:1fr 1fr}.dva{grid-template-columns:1fr}.radek{flex-direction:column;align-items:flex-start}.radek .akce{justify-content:flex-start}}
+</style></head><body><main>
+<header><h1>Finance</h1><small>Maketa · čísla jsou na ukázku</small></header>
+<div class="cisla">
+ <div class="sklo"><small>Pokladna</small><b style="--c:#8be07a">300 000 Kč</b></div>
+ <div class="sklo"><small>Dluhy</small><b style="--c:#ff8f8f">0 Kč</b></div>
+ <div class="sklo"><small>Uloženo a investováno</small><b style="--c:#5fe0c8">0 Kč</b></div>
+ <div class="sklo"><small>Hodnota firmy</small><b style="--c:#ffd66b">550 000 Kč</b></div>
+</div>
+<nav role="tablist"><button>Přehled</button><button>Banka</button><button>Nafta</button><button>Investice</button><button>Firma</button></nav>
+<section data-t>
+ <div class="sklo"><h2>Co stojí za pozornost</h2>
+  <div class="radek"><div><b>Flotila není pojištěná</b><br><small>Pokuty a poruchy platíš v plné výši.</small></div><button class="hl">Pojistit na 7 dní · 150 000 Kč</button></div>
+  <div class="radek"><div><b>Nádrž je prázdná</b><br><small>Nafta teď stojí 35,50 Kč za litr.</small></div><button>Koupit naftu</button></div>
+  <div class="radek"><div><b>Volné peníze neleží ladem</b><br><small>Spořicí účet nese 0,15 % denně.</small></div><button>Uložit</button></div>
+ </div>
+</section>
+<section data-t>
+ <div class="dva">
+  <div class="sklo"><h2>Půjčka</h2><div class="velke">0 Kč</div><small>Volný limit 275 000 Kč z 275 000 Kč</small><div class="pruh" style="--c:#ff8f8f"><b style="width:0"></b></div>
+   <div class="akce"><button class="hl">Kontokorent</button><button>Rozvojový úvěr</button><button>Lichvář</button></div>
+   <div class="akce"><small style="align-self:center">Splatit:</small><button>1 mil.</button><button>10 mil.</button><button>Vše</button></div></div>
+  <div class="sklo"><h2>Spořicí účet · 0,15 % denně</h2><div class="velke">0 Kč</div><small>Vybrat můžeš kdykoli</small>
+   <div class="akce"><button class="hl">Vložit 100 tis.</button><button>Vložit 1 mil.</button><button>Vybrat 100 tis.</button><button>Vybrat vše</button></div></div>
+ </div>
+ <div class="sklo"><h2>Termínovaný vklad</h2><small>Vyšší úrok, peníze jsou po dobu vkladu zamčené.</small><div class="akce"><button>Částka: 100 000 Kč</button><button>3 dny · +0,6 %</button><button class="hl">Uložit</button></div></div>
+</section>
+<section data-t>
+ <div class="dva">
+  <div class="sklo"><small>Burzovní cena</small><div class="velke" style="color:#ffd66b">35,50 Kč/l</div><small>Tvoje cena po slevách 35,50 Kč/l</small>
+   <svg viewBox="0 0 300 80" style="width:100%;margin-top:10px"><polyline points="0,62 60,40 120,8 180,34 240,22 300,62" fill="none" stroke="#ffd66b" stroke-width="3"/></svg></div>
+  <div class="sklo"><h2>Firemní nádrž</h2><div class="velke">0 / 5 000 l</div><div class="pruh" style="--c:#ffd66b"><b style="width:2%"></b></div>
+   <div class="akce"><button class="hl">Koupit 1 000 l</button><button>Koupit 10 000 l</button><button>Zajistit cenu na 14 dní · 20 000 Kč</button></div></div>
+ </div>
+</section>
+<section data-t><div class="sklo" id="inv"><h2>Portfolio: 0 Kč</h2></div></section>
+<section data-t>
+ <div class="dva">
+  <div class="sklo"><h2>Pojišťovna</h2><p class="m">Kryje 80 % škod, pokut a poruch.</p><div class="akce"><button class="hl">Na 7 dní · 150 000 Kč</button></div></div>
+  <div class="sklo"><h2>Vstup na burzu</h2><p class="m">Otevře od hodnoty firmy 50 mil. Kč. Prodáš 60 % a denně vyplácíš část zisku.</p><div class="pruh"><b style="width:1.1%"></b></div><small>550 000 z 50 000 000 Kč</small></div>
+ </div>
+ <div class="sklo" id="pr"><h2>Reklama · reputace 100 %</h2></div>
+</section>
+<script>
+const r=(a,b,c)=>`<div class="radek"><div><b>${a}</b><br><small>${b}</small></div><div class="akce">${c}</div></div>`;
+document.getElementById('inv').insertAdjacentHTML('beforeend',[['JirstanCoin','50 Kč'],['Bitcoin','1 250 000 Kč'],['Tech index','200 Kč'],['Logistics ETF','500 Kč'],['Nemovitostní fond','1 000 Kč'],['Státní dluhopisy','100 Kč']].map(a=>r(a[0],`Kurz ${a[1]} · 0,00 % · vlastníš 0 ks`,'<button>+50 tis.</button><button>+250 tis.</button><button>+1 mil.</button><button>Max</button>')).join(''));
+document.getElementById('pr').insertAdjacentHTML('beforeend',[['Lokální tisk','+2, pak 3 dny +0,5 denně','15 000'],['Rádio','+5, pak 5 dní +1 denně','45 000'],['Sociální sítě','+12','100 000'],['Televize','+12, pak 7 dní +2 denně','180 000'],['Sponzor esportu','+40','400 000'],['Virální kampaň','+70','750 000'],['Krizový management','reputace zpět na 100','250 000']].map(a=>r(a[0],'Reputace '+a[1],`<button>${a[2]} Kč</button>`)).join(''));
+</script>
+<script>const n=document.querySelector("nav");function tab(i){[...n.children].forEach((b,j)=>b.setAttribute("aria-selected",i===j));document.querySelectorAll("section[data-t]").forEach((s,j)=>s.classList.toggle("on",i===j))}[...n.children].forEach((b,i)=>b.onclick=()=>tab(i));tab(0)</script></main></body></html>

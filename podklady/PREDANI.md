@@ -43,3 +43,14 @@ Vybraná varianta. `tydenni-noviny.html` je zamítnutý vzhled.
 
 ## Majitel chce
 Česky, nic nerozbít a nemazat, `v65/` neměnit. Zvuky zařadit až doprostřed plánu (`rozvoj-prozitek.md`).
+
+## Finance, aukce a bazar (přehlednost)
+
+Makety `finance.html`, `aukce-bazar.html`. Jde jen o rozložení, funkce a čísla zůstávají ze hry a žádná se neodstraňuje.
+
+- **Finance** (`tab-bank`): nahoře čtyři souhrnná čísla, pod nimi záložky Přehled, Banka, Nafta, Investice, Firma. Přehled ukazuje jen to, co teď stojí za pozornost. Grafy nafty a investic patří do svých záložek. Termínovaný vklad potřebuje skutečné pole na částku a výběr doby (maketa je jen naznačuje).
+- **Autobazar** (`tab-bazaar`): záložky Aukce, Trh ojetin, Moje garáž. Odpočet aukce je vidět i na záložce.
+
+## Kapitoly kariéry
+
+Viz `kapitoly-kariery.md`.
