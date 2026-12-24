@@ -71,7 +71,7 @@ Schváleno uživatelem 24. 12. 2026.
 
 ## Trh a rivalové
 
-Maketa `trh-rivalove.html`, náhledy `trh-rivalove-pc.jpg` a `trh-rivalove-mobil.jpg`. Stavy: `#rivalove`, `#rival-greenroad` (nebo jiné id), `#tlak`, `#utok`, `#prevzeti`, `#moje`, `#vyzvy`, `#partneri`. Pravidla hry se nemění, čísla dávají funkce z `rivals.js`.
+Schváleno uživatelem 24. 12. 2026. Maketa `trh-rivalove.html`, náhledy `trh-rivalove-pc.jpg` a `trh-rivalove-mobil.jpg`. Stavy: `#rivalove`, `#rival-greenroad` (nebo jiné id), `#tlak`, `#utok`, `#prevzeti`, `#moje`, `#vyzvy`, `#partneri`. Pravidla hry se nemění, čísla dávají funkce z `rivals.js`.
 
 - **Tři podzáložky:** Soupeři, Výzvy, Partneři. Červená tečka jen tam, kde čeká odměna nebo hrozí útok.
 - **Žebříček** podle `getRivalValue(id)`, hráč podle `getNetWorth()`. Převzaté firmy se přesunou dolů do „Tvoje firmy“ s výnosem `getRivalMachine(id).inc`. Vypadl tržní podíl z reputace a koeficient síly, pořadí podle hodnoty řekne totéž srozumitelněji.
