@@ -117,7 +117,7 @@ Tahače i dodávky respektují barvu vybranou v autosalonu (`v.color`, od d5d453
 
 ## 3D lodě a letadla (`modely/lode3d.js`, náhledy `lode-nahled.jpg`, `letadla-nahled.jpg`, `lode-letadla-ve-hre.jpg`)
 
-Čtyři lodě ze `SHIP_DB` a čtyři letadla z `PLANE_DB`. Vzhled čeká na schválení uživatelem.
+Čtyři lodě ze `SHIP_DB` a čtyři letadla z `PLANE_DB`. Schváleno uživatelem 24. 12. 2026.
 
 1. Zkopírovat do `v66/www/js/lode3d.js` a načíst až po `dodavky3d.js` (bere `TRUCK_KIT` z `tahace3d.js`).
 2. Použít `modely/zapojeni-modelu.patch` (`git apply`, připravený nad 210c561). **Zapojuje všechny modely najednou**: načtení čtyř souborů v `index.html`, nápisy na návěsech (`traffic3d.js`, `salon3d.js`), jméno modelu lodi a letadla pro základnu a mapu (`fleet3d.js`, `table3d.js`) a klikací plochu vedlejších aut v autosalonu (`salon3d.js`, jinak se dá klepnout do mezery za kabinou a nic se nestane). Ručně se pak už nic nepřidává, jen se zkopírují čtyři soubory `*3d.js` do `v66/www/js/`.
