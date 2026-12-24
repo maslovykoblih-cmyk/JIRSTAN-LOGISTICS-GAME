@@ -85,6 +85,27 @@ Schváleno uživatelem 24. 12. 2026. Maketa `trh-rivalove.html`, náhledy `trh-r
 - Jména psát normálně (Vanguard Transport), ne velkými písmeny.
 - `propojeni.cjs` hledá dnešní texty a tlačítka v této záložce, bude potřeba ho upravit.
 
+## Autoservis Jirstan ve 3D
+
+Klikací maketa `autoservis.html` (vše vložené, stačí otevřít), hala `modely/servis3d.js`, náhledy `autoservis-hala.jpg`, `autoservis-pc.jpg`, `autoservis-mobil.jpg`. Nahrazuje rozložení z `dilna-mycka.html`, výpočty a pravidla z oddílu Dílna a myčka platí dál.
+
+**Zadání uživatele:** na dílnu se klepne, otevře se zevnitř do detailu a část věcí je vidět a jde rozkliknout přímo v hale. Servis nabízí opravy i cizím zákazníkům.
+
+- **Vstup:** klepnutí na dílnu nebo myčku na základně (`base3d.js`), z menu i starými `switchTab('workshop')` a `switchTab('carwash')`.
+- **`createServis3d(THREE, prvek, volby)`** používá `BASE_BUILD.truck`, `roomPerson` a `roomLook`, stav hry nečte. Funkce: `park(stání, vůz)`, `lift(stání, nahoru)`, `wash(hotovo)`, `yard([vozy])`, `equip({pit: false})`, `look(pohled)`, `at(stání, [x,y,z], na_voze)` pro štítky, `inset()` podle panelu, `dispose()` při zavření. Stání: `van`, `truck`, `pit`, `wash`; pohledy navíc `all`, `desk`.
+- Vůz do `park` je `{ id, v: { type, model, color }, sign, bg, fg, dirt }`, `dirt` 0 až 1 podle čistoty. Špína je v materiálu, při mytí mizí sama.
+- Celá scéna má v pohledu na halu asi 60 tisíc trojúhelníků a kolem 60 vykreslení. Kreslí se, jen když je stránka vidět. **Na skutečném telefonu neměřeno**, na slabém je potřeba nabídnout seznam bez 3D.
+- Malé depo v přízemí věže (`floors3d.js`, `ROOMS[0]`) zůstává beze změny.
+- **Štítky v hale:** auto a jeho závada, průběh práce, čekající zákazníci na parkovišti, nekoupené vybavení s cenou. U vlastního auta čtyři části: motor (rychlost), nádrž a kryty (spotřeba), kabina (únava), podvozek (opotřebení). Vše jde udělat i z panelu, 3D není podmínka, jen vylepšení částí auta potřebuje bez 3D tlačítka v panelu (jsou v `dilna-mycka.html`).
+
+**Opravy pro zákazníky jsou nové, hra je nemá.** Návrh pravidel, čísla k vyvážení testem `vyvazeni`:
+- Přijíždí stálí zákazníci z `customers.js` a občas náhodný řidič. Čekají, dokud mají chuť, odchod nic nestojí.
+- Zákazník platí `hodiny × sazba + díly × 1,25`. Sazba 900 Kč dodávka, 1 300 Kč menší nákladní, 1 800 Kč tahač. Lepší díly stojí 1,4×, zvednou náladu zákazníka (`state.customers[id].mood`).
+- Jeden zvedák, jedno auto. Vlastní auta mají mít možnost jet hned: buď přednost, nebo druhé stání. V maketě musí počkat.
+- Práce běží v herním čase a dokončí se i bez hráče, peníze přijdou při předání.
+- V maketě si zvedák pro nákladní auta hráč už koupil. Navržené ceny: zvedák 600 000 Kč, brzdová stolice 450 000 Kč, ostatní ceny jsou ze hry.
+- Oprava pro cizí nesmí vynášet víc než jízdy, jinak se přestane vyplácet dopravovat.
+
 ## Dílna a myčka
 
 Maketa `dilna-mycka.html`, náhledy `dilna-mycka-pc.jpg` a `dilna-mycka-mobil.jpg`. Stavy: `#auta`, `#auto-1` až `#auto-6`, `#tuning`, `#zarizeni`. Záložky `workshop` a `carwash` se spojí do jedné, pravidla a ceny zůstávají. Fotky v pozadí `staff_mechanic.jpg` a `mycka jirstan.jpg` už ve hře jsou.
