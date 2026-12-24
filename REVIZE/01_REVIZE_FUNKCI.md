@@ -739,3 +739,31 @@ Sazby jsou v `js/balance.js`. Soubory: `js/loans.js`, `loans.css`, tlačítko v 
 Testy: `node tools/testy/pujcky.cjs` (50). Dva testy exekuce v `opravy.cjs` počítají s odkladem a s kontokorentem, který mínus dorovná.
 
 Opraveno při tom: 3D scéna základny si po otevření spočítala výšku dřív, než se nad ní přepnuly záložky, a na okamžik přesahovala o jeden řádek záložek. Teď sedí hned (`js/shell.js`, test ve `vez3d.cjs`).
+
+## 31. 3D modely vozidel ve `v66`
+
+Návěsy, tahače, dodávky, menší náklaďáky, lodě a letadla mají podrobnější modely podle schválených podkladů (`podklady/PREDANI.md`, části „3D“). Základna, vrátnice, autosalon i mapa si je berou ze stejného místa, takže auto vypadá všude stejně.
+
+| Soubor | Co kreslí |
+|---|---|
+| `js/navesy3d.js` | 10 návěsů |
+| `js/tahace3d.js` | tahače |
+| `js/dodavky3d.js` | dodávky a menší náklaďáky |
+| `js/lode3d.js` | 4 lodě a 4 letadla |
+
+Načítají se hned za `js/models3d.js`. Napojení je v `fleet3d.js`, `traffic3d.js`, `salon3d.js` a `table3d.js`.
+
+**Co se změnilo v chování:** jeřáb v přístavu překládá kontejnery jen na kontejnerové lodi. U trajektu a tankeru stojí. Je to záměr a podle něj jsou upravené dva testy v `zivot.cjs` a jeden v `salon.cjs`. Barva z autosalonu platí na všech 23 autech.
+
+**Plynulost.** Měřeno bez grafické karty, čísla proto slouží jen k porovnání starých a nových modelů. Na skutečném telefonu zatím nezkoušeno.
+
+| 40 aut, 3 lodě, 3 letadla | Trojúhelníky dřív → teď | Jeden snímek dřív → teď | Bez stínů dřív → teď |
+|---|---|---|---|
+| Základna, počítač | 67 000 → 271 000 | 282 → 406 ms | 70 → 115 ms |
+| Mapa, počítač | 95 000 → 262 000 | 297 → 322 ms | 107 → 120 ms |
+| Základna, velikost telefonu | 67 000 → 271 000 | 182 → 322 ms | 40 → 83 ms |
+| Mapa, velikost telefonu | 79 000 → 246 000 | 206 → 297 ms | 48 → 81 ms |
+
+Počet kreslicích volání se skoro nezměnil. Postavit jeden model trvá průměrně 10 ms, na čtyřikrát zpomaleném procesoru 36 ms, a to jen poprvé. Data modelů při 40 autech zaberou 27 MB (dřív 6 MB). Když se základna nestíhá kreslit, hra sama vypne stíny a jemný obraz, v krajním případě přejde na plochou verzi. Ručně to jde v MENU → Nastavení → Vysoká kvalita 3D.
+
+Kdyby se to na telefonu sekalo, nejvíc pomůže kreslit na mapě a v zadní části dvora zjednodušené modely. Vzhled zblízka by zůstal stejný.
