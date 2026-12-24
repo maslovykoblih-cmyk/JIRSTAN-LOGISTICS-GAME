@@ -702,4 +702,4 @@ Opravená chyba, na kterou se při tom přišlo: ve Vozech se u auta bez řidič
 
 Soubory: `js/core.js` (barvy), `js/salon.js` a `salon.css` (výběr), `js/models3d.js` (nanesení na auto).
 
-Testy: `node tools/testy/salon.cjs` (69, z toho 15 na barvy).
+Testy: `node tools/testy/salon.cjs` (70, z toho 15 na barvy).
