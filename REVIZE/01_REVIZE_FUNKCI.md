@@ -970,3 +970,13 @@ Záložka Benzínky ukazuje stanici ve 3D. Scénu kreslí `js/pumpy3d.js`, strá
 - **Jedna stanice** jde doplnit i samostatně, za stejnou cenu za litr jako všechny najednou.
 - **Seznam místo 3D:** přepínač vpravo dole vrátí původní karty. Slabší zařízení je dostane samo.
 - **Klidný režim:** auta stojí, cisterna nejezdí, nádrž se přepíše hned.
+
+## 44. Mapa, prokliky, nápověda a Tehdy a teď ve `v66`
+
+Úpravy po zkoušení na počítači. Pravidla hry ani uložené pozice se nemění.
+
+- **Mapa:** vedle mapy je jeden panel se dvěma přepínači, Na cestě a Čeká na tebe, u obou je počet. Dřív tu byly dva seznamy pod sebou a karty se na nízkém okně uřízly. Po otevření mapy se ukáže ten, který má co říct. Jízda řádky nepřekresluje, mění se jen procenta.
+- **Prokliky** (`js/prokliky.js`): jméno auta vede všude na kartu auta, jméno řidiče na kartu řidiče a cíl jízdy na mapu. Řádky mají na Domů, u mapy i v nápovědě stejný vzhled.
+- **Opravená chyba:** Ukázat na mapě z jiné záložky neudělalo nic. Teď mapu nejdřív otevře.
+- **Nápověda** (`js/napoveda.js`): tlačítko nahoře. Ukáže další krok, co čeká, k čemu je otevřená stránka a jak na sebe navazuje auto, řidič, zakázka, cesta a peníze. Místo, kde firma právě stojí, je označené. Vše jde rozkliknout.
+- **Tehdy a teď:** neviditelné táhlo zakrývalo horní záložky, takže nešlo odejít. Záložky jsou teď nad ním, přibylo tlačítko Zpět a klávesa Escape. Obě strany mají stejné polední světlo a dnešní auta stojí doma, takže je vidět jen rozdíl ve firmě. Dokud firma nevyrostla, stránka to řekne a nabídne další krok.

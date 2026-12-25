@@ -64,13 +64,22 @@ function refreshDots() {
 // TEHDY A TEĎ: vlevo první den firmy, vpravo dnešek, mezi nimi jezdec
 // ------------------------------------------------------------
 
-const growth = { x: 50, timer: 0 };
+const growth = { x: 50, timer: 0, back: 'home' }; // back = odkud sem hráč přišel
 // Stav nové hry, ať první den vypadá přesně jako doopravdy. Hra se u toho nemění.
-function getFirstDayModel() { const now = state; try { state = JSON.parse(JSON.stringify(defaultState)); state.hour = 9; state.weather = 'sun'; state.season = getCalendarSeason(0).id; return getBaseModel(); } finally { state = now; } }
-function hideThen() { const box = document.getElementById('svet'), t = box && box.querySelector('.sv-then'); if (t) t.remove(); }
+function getFirstDayModel() { const now = state; try { state = JSON.parse(JSON.stringify(defaultState)); setGrowthLight(now); return getBaseModel(); } finally { state = now; } }
+// Obě fotky mají stejné období, poledne a sluníčko, ať je rozdíl jen ve firmě. Na té dnešní jsou všechna auta doma, jinak by dvůr zel prázdnotou.
+function setGrowthLight(now) { state.hour = 12; state.weather = 'sun'; state.season = now.season; state.day = now.day; }
+function getTodayModel() { const now = state; try { state = { ...now, vehicles: now.vehicles.map(v => ({ ...v, job: null, handlingUntil: 0 })) }; setGrowthLight(now); return getBaseModel(); } finally { state = now; } }
+// Co je proti prvnímu dni navíc. Dokud nic, není co srovnávat.
+function getGrown() {
+    const d = defaultState, list = [], n = (k, one, few, many) => k > 0 && list.push(`${k} ${plural(k, one, few, many)}`), up = Object.keys(d.hq).reduce((a, k) => a + Math.max(0, numOr(state.hq[k], 0) - d.hq[k]), 0);
+    n(state.vehicles.length - d.vehicles.length, 'auto', 'auta', 'aut'); n(state.tower.floors.length, 'patro věže', 'patra věže', 'pater věže'); n(state.ships.length, 'loď', 'lodě', 'lodí'); n(state.planes.length, 'letadlo', 'letadla', 'letadel');
+    n(numOr(state.garageCapacity, 5) - d.garageCapacity, 'místo v garáži', 'místa v garáži', 'míst v garáži'); n(up, 'vylepšení budov', 'vylepšení budov', 'vylepšení budov'); return list;
+}
+function hideThen() { document.querySelectorAll('#svet :is(.sv-then, .sv-now)').forEach(t => t.remove()); }
 function showThen() {
     hideThen(); const box = document.getElementById('svet'), t = document.createElement('div'); t.className = 'sv-then'; const img = document.createElement('img'); img.alt = ''; img.src = WORLD_PHOTOS[0];
-    if (getWorldMode() === 'live' && base3d.view && base3d.place === 'world') try { base3d.view.setView('base'); base3d.view.snap(); const s = base3d.view.shoot(getFirstDayModel()); img.src = s.img; img.className = 'exact'; t.style.background = s.sky; } catch (e) { console.warn('Tehdy a teď:', e); }
+    if (getWorldMode() === 'live' && base3d.view && base3d.place === 'world') try { base3d.view.setView('base'); base3d.view.snap(); const s = base3d.view.shoot(getFirstDayModel()), d = base3d.view.shoot(getTodayModel()), now = document.createElement('div'), pic = document.createElement('img'); img.src = s.img; img.className = 'exact'; t.style.background = s.sky; now.className = 'sv-now'; now.style.background = d.sky; pic.alt = ''; pic.src = d.img; now.append(pic); box.append(now); } catch (e) { console.warn('Tehdy a teď:', e); }
     t.append(img); box.append(t); box.style.setProperty('--x', growth.x + '%');
 }
 function getGrowthToday() {
@@ -78,10 +87,14 @@ function getGrowthToday() {
     n(f, 'patro věže', 'patra věže', 'pater věže'); n(state.ships.length, 'loď', 'lodě', 'lodí'); n(state.planes.length, 'letadlo', 'letadla', 'letadel'); return list.join(', ');
 }
 function renderGrowth() {
-    document.getElementById('growth-box').innerHTML = `<div class="gr-tag glass"><h2>První den</h2><p>Jedna dodávka, prázdný dvůr</p></div><div class="gr-tag glass"><h2>Dnes, den ${getToday()}</h2><p>${getGrowthToday()}</p></div>
+    const grown = getGrown(), box = document.getElementById('growth-box'), back = '<button type="button" class="btn gr-back" data-g="back">Zpět</button>';
+    if (!grown.length || getWorldMode() !== 'live' && getWorldStage() === 1) { hideThen(); box.innerHTML = `<section class="glass gr-same"><h2>Zatím je to jako první den</h2><p>Až přibude další auto, patro věže nebo budova, uvidíš tu vedle sebe první den a dnešek.</p><div class="hm-keys">${back}<button type="button" class="btn btn-green" data-g="goal">${getHomeGoal().b}</button></div></section>`; return; }
+    document.getElementById('growth-box').innerHTML = `<div class="gr-tag glass"><h2>První den</h2><p>Jedna dodávka, prázdný dvůr</p>${back}</div><div class="gr-tag glass"><h2>Dnes, den ${getToday()}</h2><p>${getGrowthToday()}</p></div><p class="gr-how">Táhni doleva a doprava</p>
         <input type="range" min="0" max="100" value="${growth.x}" aria-label="Posunout mezi prvním dnem a dneškem"><span class="gr-line" aria-hidden="true"><i><svg class="i" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></i></span>`;
     document.getElementById('growth-box').style.setProperty('--x', growth.x + '%'); showThen();
 }
+document.getElementById('growth-box').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; if (b.dataset.g === 'goal') getHomeGoal().go(); else openTab(growth.back); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && getActiveTab() === 'growth' && !menu.open && getComputedStyle(document.getElementById('modal-overlay')).display === 'none') openTab(growth.back); });
 document.getElementById('growth-box').addEventListener('input', e => { growth.x = Number(e.target.value); [document.getElementById('svet'), e.currentTarget].forEach(b => b.style.setProperty('--x', growth.x + '%')); });
 window.addEventListener('resize', () => { clearTimeout(growth.timer); growth.timer = setTimeout(() => { if (getActiveTab() === 'growth') showThen(); }, 300); });
 
@@ -91,6 +104,7 @@ window.addEventListener('resize', () => { clearTimeout(growth.timer); growth.tim
 
 const HOME_ROWS = 4;
 const HOME_ICONS = {
+    mapa: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', budova: '<path d="M5 21V4h9v17M14 10h5v11M3 21h18M8 8h3M8 12h3M8 16h3"/>',
     auto: '<path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17.500" cy="18" r="2"/>', klic: '<path d="M14.500 6.500a4.500 4.500 0 0 1 5.700-1.200l-3 3 .5 2 2 .5 2-2a4.500 4.500 0 0 1-6 5.200L8 21.500 3.500 17l7.500-7.500"/>',
     banka: '<path d="M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/>', clovek: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.600-4.400 3.800-6.500 8-6.500s7.400 2.100 8 6.500"/>',
     obchod: '<path d="M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0A2.700 2.700 0 0 0 20 9M10 20v-5h4v5"/>', bedna: '<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',
@@ -98,7 +112,7 @@ const HOME_ICONS = {
     kladivo: '<path d="M13 5l6 6-3 3-6-6zM10.500 10.500L3 18l3 3 7.500-7.500M12 21h9"/>', nafta: '<path d="M5 20V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 20h14M8 7h4M15 9h2a2 2 0 0 1 2 2v5a1.500 1.500 0 0 0 3 0V9l-3-3"/>', lod: '<path d="M4 14h16l-2 5H6zM7 14V8h10v6M12 8V4"/>'
 };
 // Kam řádek vede, takovou má ikonu a barvu
-const HOME_LOOK = { workshop: ['klic', '#ffb07a'], bank: ['banka', '#ffd27a'], hr: ['clovek', '#ffa9c6'], trailers: ['auto', '#8fd3ff'], auction: ['bedna', '#7fe3bf'], customers: ['obchod', '#5fdcb0'], today: ['den', '#ffd27a'], carwash: ['voda', '#8fd3ff'], competition: ['stit', '#ffa9c6'], bazaar: ['kladivo', '#ffd27a'], gas: ['nafta', '#ffb07a'], overseas: ['lod', '#8fd3ff'] };
+const HOME_LOOK = { workshop: ['klic', '#ffb07a'], bank: ['banka', '#ffd27a'], hr: ['clovek', '#ffa9c6'], trailers: ['auto', '#8fd3ff'], auction: ['bedna', '#7fe3bf'], customers: ['obchod', '#5fdcb0'], today: ['den', '#ffd27a'], carwash: ['voda', '#8fd3ff'], competition: ['stit', '#ffa9c6'], bazaar: ['kladivo', '#ffd27a'], gas: ['nafta', '#ffb07a'], overseas: ['lod', '#8fd3ff'], fleet: ['auto', '#8fd3ff'], dispatch: ['mapa', '#7fdcd8'], warehouse: ['bedna', '#ffd27a'], tower: ['budova', '#c9b8ff'] };
 const homeIcon = id => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${HOME_ICONS[id]}</svg>`;
 
 // Jedna velká věta, silnice k ní a jedno hlavní tlačítko
@@ -119,7 +133,7 @@ function getHomeNews() {
 function renderHome() {
     const box = document.getElementById('home-box'); if (!box || getActiveTab() !== 'home') return;
     const g = getHomeGoal(), news = getHomeNews(), more = news.length - HOME_ROWS;
-    const html = `<section class="hm-goal glass"><h2>${g.t}</h2>${getRoad(g.part)}<p>${g.s}</p><div class="hm-keys"><button type="button" class="btn btn-green" data-h="go">${g.b}</button>${getChapters().volna ? '<button type="button" class="btn" data-h="cars">Moje auta</button>' : '<button type="button" class="btn" data-h="career">Celá cesta</button>'}${g.first ? '<button type="button" class="hm-hide" data-h="hide">Nechci radit</button>' : ''}</div></section>
+    const html = `<section class="hm-goal glass"><h2>${g.t}</h2>${getRoad(g.part)}<p>${g.s}</p><div class="hm-keys"><button type="button" class="btn btn-green" data-h="go">${g.b}</button>${getChapters().volna ? '' : '<button type="button" class="btn" data-h="career">Celá cesta</button>'}<button type="button" class="${getChapters().volna ? 'btn' : 'hm-hide'}" data-h="help">Jak to funguje</button>${g.first ? '<button type="button" class="hm-hide" data-h="hide">Nechci radit</button>' : ''}</div></section>
         <section class="hm-news glass" aria-label="Co na tebe čeká">${news.length ? news.slice(0, HOME_ROWS).map((x, i) => { const [icon, c] = HOME_LOOK[x.tab] || ['bedna', '#7fe3bf']; return `<button type="button" data-n="${i}">${x.img ? `<img src="${x.img}" alt="" style="--c:${x.c}">` : `<i class="ikona" style="--c:${c}">${homeIcon(icon)}</i>`}<span><b>${txt(x.t)}</b><small>${txt(x.s)}</small></span></button>`; }).join('') : '<p><b>Všechno běží.</b> Teď na tebe nic nečeká.</p>'}${more > 0 ? `<button type="button" class="hm-more" data-h="more">Další (${more})</button>` : ''}</section>`;
     if (box.dataset.html === html) return;
     const on = box.contains(document.activeElement) ? document.activeElement.dataset : null; box.dataset.html = html; box.innerHTML = html;
@@ -128,5 +142,5 @@ function renderHome() {
 document.getElementById('home-box').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.n) { const x = getHomeNews()[b.dataset.n]; return x.who ? openDriver(x.who) : openWaiting(x.tab, x.view, x.car); }
-    ({ go: () => getHomeGoal().go(), career: () => openTab('career'), cars: () => openTab('fleet'), hide: () => { hideStartSteps(); renderHome(); renderGoal(); }, more: () => openTab('dispatch') })[b.dataset.h]();
+    ({ go: () => getHomeGoal().go(), career: () => openTab('career'), help: openHelp, hide: () => { hideStartSteps(); renderHome(); renderGoal(); }, more: () => { openTab('dispatch'); setMapSide('ceka'); } })[b.dataset.h]();
 });

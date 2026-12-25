@@ -135,7 +135,7 @@ function renderPeople() {
     const train = Math.floor(20000 * (d.level || 1)), main = { call: ['answer', 'Zvednout telefon'], hold: ['map', 'Ukázat na mapě'], road: ['ride', `Jet s ${bySex(d, 'ním', 'ní')}`], free: ['job', 'Najít zakázku'], nocar: ['seat', 'Posadit do auta'], broken: ['tow', `Odtáhnout do dílny (${kc(getTowPrice())})`], rest: v && v.job ? ['map', 'Ukázat na mapě'] : null }[s.id];
     const keys = [main, s.id !== 'rest' && ['rest', `Odpočinek (${getSleepHours(8)} h)`], d.energy < 100 && ['coffee', `Káva (${kc(5000)})`], ['train', `Vycvičit (${kc(train)})`], ['school', 'Kurzy a licence'], v && !v.job && !v.isBroken && ['seat', 'Jiné auto'], ['fire', 'Propustit']].filter(Boolean);
     put('.pe-keys', keys.map(([id, t], i) => `<button type="button" class="${i === 0 && main ? 'big' : id === 'fire' ? 'quiet' : ''}" data-do="${id}">${t}</button>`).join(''));
-    put('.pe-side', `<div class="pe-car"><img src="${txt(v ? v.img || getCarPhoto(v.model) : 'fleet_base.jpg')}" alt="" onerror="imgFallback(this)"><div><small>${v ? 'Jezdí s autem' : 'Auto'}</small><b>${v ? txt(v.model) : 'Zatím žádné'}</b><span>${!v ? `Vyber ${to} ho tlačítkem Posadit do auta.` : v.job ? `${txt(v.job.cargo || 'Náklad')} → ${txt(v.job.dest)}` : `Stojí: ${txt(v.loc || 'Zájezd')}`}</span></div></div>
+    put('.pe-side', `<div class="pe-car"><img src="${txt(v ? v.img || getCarPhoto(v.model) : 'fleet_base.jpg')}" alt="" onerror="imgFallback(this)"><div><small>${v ? 'Jezdí s autem' : 'Auto'}</small><b>${v ? jit('auto', v.id, v.model) : 'Zatím žádné'}</b><span>${!v ? `Vyber ${to} ho tlačítkem Posadit do auta.` : v.job ? `${txt(v.job.cargo || 'Náklad')} → ${jit('jizda', v.id, v.job.dest)}` : `Stojí: ${txt(v.loc || 'Zájezd')}`}</span></div></div>
         ${inFav ? `<div class="pe-fav on"><b>♥ Oblíbené auto</b><span>Za jízdy ${to} v něm roste nálada o ${fxNumber(FAV_MORALE * 60).slice(1)} % za hodinu.</span></div>` : `<div class="pe-car pe-fav"><img src="${txt(getCarPhoto(fav))}" alt="" onerror="imgFallback(this)"><div><small>♥ Oblíbené auto</small><b>${txt(fav)}</b><span>${hasFav ? `Firma ho má. Když ${him} do něj posadíš, poroste ${to} za jízdy nálada.` : `Firma ho zatím nemá. Nálada by ${to} v něm za jízdy rostla.`}</span></div></div>`}
         <p class="pe-lic"><small>Smí vozit</small>${(d.lic || []).map(l => `<span>${txt((LICENSES.find(x => x.id === l) || { n: l }).n)}</span>`).join('') || '<span>Zatím jen běžné zboží</span>'}</p>`);
 }
@@ -152,7 +152,7 @@ function showPeopleCard() {
 }
 
 document.getElementById('people').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
+    const b = e.target.closest('button'); if (!b || b.dataset.jit) return;
     if (b.dataset.who) { people.pick = b.dataset.who; people.talk = 0; renderPeople(); return showPeopleCard(); }
     if (b.dataset.ask) return answerRequest(Number(b.dataset.ask));
     const d = getPeoplePick(), v = d && getDriverCar(d);

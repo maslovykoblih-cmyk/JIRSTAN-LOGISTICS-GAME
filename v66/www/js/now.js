@@ -87,12 +87,22 @@ function openWaiting(tab, view, car) {
     if (v && (tab === 'workshop' || tab === 'carwash')) return openServisCar(v.id);
     openTab(tab);
 }
+// Vedle mapy je vždycky jen jeden seznam: kdo jede, nebo co čeká na hráče. Po otevření mapy ten, který má co ukázat.
+const mapSide = { tab: 'cesta' };
+function setMapSide(tab) {
+    mapSide.tab = tab; const box = document.getElementById('map-side'); if (!box) return;
+    box.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', b.dataset.side === tab)); document.getElementById('dispatch-grid').hidden = tab !== 'cesta'; document.getElementById('now-list').hidden = tab !== 'ceka';
+}
+function setMapSideCount(tab, n, hot = false) { const b = document.querySelector(`#map-side [data-side=${tab}]`); if (!b) return; b.classList.toggle('hot', hot); const t = n ? String(n) : ''; if (b.lastElementChild.textContent !== t) b.lastElementChild.textContent = t; }
+function openMapSide() { renderDispatch(); setMapSide([...state.vehicles, ...state.ships, ...state.planes].some(v => v.job) || !getWaiting().length ? 'cesta' : 'ceka'); }
+document.getElementById('map-side').addEventListener('click', e => { const b = e.target.closest('[data-side]'); if (b) setMapSide(b.dataset.side); });
 function renderNow() {
     const el = document.getElementById('now-list'); if (!el) return;
     const wait = getWaiting(), now = getHappening(), cars = getRides(() => true).filter(x => x.v.job === x.j).length;
-    const html = (wait.length ? `<div class="nw-list">${wait.slice(0, NOW_ROWS).map(x => `<button type="button" class="nw${x.hot ? ' hot' : ''}" data-key="${txt(x.t)}" onclick="openWaiting('${x.tab}', '${x.view || ''}', '${txt(x.car || '')}')"><i aria-hidden="true">${x.i}</i><span><b>${txt(x.t)}</b><small>${txt(x.s)}</small></span></button>`).join('')}</div>`
-        : `<p class="nw-calm"><b>Všechno běží.</b> ${cars ? 'Teď na tebe nic nečeká.' : 'Teď na tebe nic nečeká, můžeš se porozhlédnout po zakázkách.'}</p>`)
-        + (now.length ? `<h4>Právě platí</h4>${now.map(x => `<p class="nw-now"><i aria-hidden="true">${x.i}</i><span><b>${txt(x.t)}</b><small>${txt(x.s)}</small></span></p>`).join('')}` : '');
+    setMapSideCount('ceka', wait.length, wait.some(x => x.hot)); setMapSideCount('cesta', cars + [...state.ships, ...state.planes].filter(v => v.job).length);
+    const html = (wait.length ? `<div class="radky">${wait.slice(0, NOW_ROWS).map(x => getRow({ tab: x.tab, t: x.t, s: x.s, cls: `nw${x.hot ? ' hot' : ''}`, attr: `data-key="${txt(x.t)}" onclick="openWaiting('${x.tab}', '${x.view || ''}', '${txt(x.car || '')}')"` })).join('')}</div>`
+        : `<p class="ms-none"><b>Všechno běží.</b> ${cars ? 'Teď na tebe nic nečeká.' : 'Teď na tebe nic nečeká, můžeš se porozhlédnout po zakázkách.'}</p>`)
+        + (now.length ? `<h4>Právě platí</h4>${now.map(x => `<p class="nw-now"><i class="ikona emo" aria-hidden="true">${x.i}</i><span><b>${txt(x.t)}</b><small>${txt(x.s)}</small></span></p>`).join('')}` : '') + '<button type="button" class="ms-old" onclick="showMessages()">Starší zprávy</button>';
     if (el.dataset.html === html) return; // když se nic nezmění, seznam se nehne a neztratí se ani vybraný řádek
     const key = el.contains(document.activeElement) && document.activeElement.dataset.key; el.dataset.html = html; el.innerHTML = html;
     if (key) { const b = [...el.querySelectorAll('.nw')].find(x => x.dataset.key === key); if (b) b.focus({ preventScroll: true }); }

@@ -38,6 +38,7 @@
 <link rel="stylesheet" href="competition.css">
 <link rel="stylesheet" href="hala.css">
 <link rel="stylesheet" href="jesterka.css">
+<link rel="stylesheet" href="napoveda.css">
 </head>
 <body>
 
@@ -171,6 +172,7 @@
     
     <div class="hud-actions-container top-bar-actions">
       <button class="hud-btn hud-btn-default hud-short" onclick="openMenu()" title="Úvodní menu a nastavení" aria-label="Menu"><span style="font-size:13px">☰</span> <span>Menu</span></button>
+      <button class="hud-btn hud-btn-default hud-short" onclick="openHelp()" title="Co teď a jak to funguje" aria-label="Nápověda"><span class="hud-help" aria-hidden="true">?</span> <span>Nápověda</span></button>
       <button class="hud-btn hud-btn-default hud-short" onclick="manualRefresh()" title="Obnovit data" aria-label="Refresh"><span style="font-size:13px">🔄</span> <span>REFRESH</span></button>
       <button class="hud-btn hud-btn-primary-blue" onclick="skipTime(1)" title="Posunout čas o 1 hodinu"><span style="font-size:13px">⏩</span> <span>+1 h</span></button>
       <button class="hud-btn hud-btn-primary-green hud-short" onclick="openSaveManager()" title="Uložit stav hry" aria-label="Uložit"><span style="font-size:13px">💾</span> <span>Uložit</span></button>
@@ -212,13 +214,12 @@
               <canvas id="weatherCanvas" class="weather-overlay"></canvas>
           </div>
           <!-- CO SE DĚJE VE FIRMĚ (js/now.js) -->
-          <section class="nw-box" aria-label="Co na tebe čeká">
-              <header><h3>Co na tebe čeká</h3><button type="button" class="btn btn-xs btn-dark" onclick="showMessages()">Zprávy</button></header>
+          <section id="map-side" aria-label="Kdo jede a co na tebe čeká">
+              <div class="ms-seg" role="group" aria-label="Co ukázat vedle mapy"><button type="button" data-side="cesta">Na cestě <b></b></button><button type="button" data-side="ceka">Čeká na tebe <b></b></button></div>
+              <div id="dispatch-grid"></div>
               <div id="now-list"></div>
           </section>
       </div>
-      <h3 style="margin-top:15px; color:var(--text-main); font-family:'Orbitron'">Právě na cestě</h3>
-      <div class="grid" id="dispatch-grid"></div>
     </div>
 
     <!-- KARIÉRA -->
@@ -903,7 +904,9 @@
 <script src="js/career.js"></script>
 <script src="js/requests.js"></script>
 <script src="js/today.js"></script>
+<script src="js/prokliky.js"></script>
 <script src="js/svet.js"></script>
+<script src="js/napoveda.js"></script>
 <script src="js/opravny.js"></script>
 <script src="js/hala.js"></script>
 <script src="js/servis3d.js"></script>

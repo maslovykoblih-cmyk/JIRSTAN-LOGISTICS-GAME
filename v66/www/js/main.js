@@ -10,6 +10,7 @@ function showModal(html) {
 // SYSTÉM (TABS, UTILS, SAVING)
 // ==========================================
 function switchTab(tabId, btn) {
+    const before = getActiveTab(); if (tabId === 'growth' && before && before !== 'growth') growth.back = before; // kam vede Zpět ze srovnání
     if (tabId === 'hq') {
         tabId = 'tower';
         btn = document.querySelector('.nav-btn[onclick*="tower"]');
@@ -36,7 +37,7 @@ function switchTab(tabId, btn) {
     
     if (tabId === 'dispatch') { 
         setTimeout(fixMapSize, 50); 
-        renderNow();
+        openMapSide();
         setTimeout(() => {
             if (typeof leafletMap !== 'undefined' && leafletMap !== null) {
                 leafletMap.invalidateSize();

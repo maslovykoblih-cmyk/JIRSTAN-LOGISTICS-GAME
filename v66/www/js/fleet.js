@@ -42,10 +42,10 @@ function renderOverview() {
               <span class="vcard-type-tag">${typeLabel}${v.trailer ? ' + návěs' : ''}</span>
             </div>
             <div class="vcard-identity">
-              <div class="vcard-model">${v.model}</div>
+              <div class="vcard-model">${jit('auto', v.id, v.model)}</div>
               <div class="vcard-driver">
                 ${d ? `<img class="driver-face" src="${txt(getDriverPortrait(d))}" alt="" onerror="imgFallback(this)">` : '<span class="driver-icon">👤</span>'}
-                ${d ? `<span class="driver-name">${d.name}</span> ${dTitle}` : '<span class="no-driver-alert">Bez řidiče</span>'}
+                ${d ? `<span class="driver-name">${jit('ridic', d.id, d.name)}</span> ${dTitle}` : '<span class="no-driver-alert">Bez řidiče</span>'}
               </div>
               ${autoDispBtn}
             </div>
@@ -58,7 +58,7 @@ function renderOverview() {
                 <div class="route-path">
                   <span class="route-city">🚩 ${v.job.from || getTripStart(v)}</span>
                   <span class="route-arrow">➔</span>
-                  <span class="route-city dest">🏁 ${v.job.dest}</span>
+                  <span class="route-city dest">🏁 ${jit('jizda', v.id, v.job.dest)}</span>
                 </div>
                 <div class="route-details">
                   <span class="route-cargo">${v.job.isBlackMarket ? '☠️ Tajný náklad' : '📦 ' + (v.job.cargo || 'Zakázka')}</span>
@@ -175,7 +175,7 @@ function renderOverview() {
                 <div class="route-path">
                   <span class="route-city">🚩 ${v.job.from || (isShip ? 'Rotterdam' : 'Praha')}</span>
                   <span class="route-arrow">➔</span>
-                  <span class="route-city dest">🏁 ${v.job.dest}</span>
+                  <span class="route-city dest">🏁 ${jit('jizda', v.id, v.job.dest)}</span>
                 </div>
                 <div class="route-details">
                   <span class="route-cargo">📦 ${v.job.cargo || (isShip ? 'Zámořský kontejner' : 'Expresní letecký náklad')}</span>
@@ -276,29 +276,17 @@ function renderDispatch() {
     state.ships.forEach(s => { if(s.job) active.push({...s, vCat: 'ship'}) });
     state.planes.forEach(p => { if(p.job) active.push({...p, vCat: 'plane'}) });
     
-    el.innerHTML = active.length ? active.map(v => {
-        const rest = v.queue && v.queue.length || 0, qText = rest ? `<br>Potom: <span style="color:var(--text-main)">${v.queue[0].dest}${rest > 1 ? ` a ještě ${rest - 1}×` : ''}</span>` : '';
-        let bColor = v.job.isBlackMarket ? 'var(--red)' : 'var(--blue)';
-        let driverName = state.drivers.find(x=>x.id==v.driverId)?.name || 'Neznámý';
-        if(v.vCat === 'ship') { bColor = '#0072ff'; driverName = 'Lodní posádka'; }
-        if(v.vCat === 'plane') { bColor = '#ffffff'; driverName = 'Piloti a obsluha'; }
-        
-        let prog = (typeof v.progress === 'number' && !isNaN(v.progress)) ? Math.max(0, Math.min(100, v.progress)) : 0;
-        return `<div class="card" style="border-left:4px solid ${bColor}; ${v.job.isBlackMarket ? 'animation: pulseGlow 2s infinite;' : ''}">
-            <div class="card-body">
-                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; margin-bottom:10px">
-                    <b style="font-size:16px; color:${bColor}">${v.vCat==='ship'?'🚢':v.vCat==='plane'?'✈️':''} ${v.model}</b>
-                    <b style="color:white; font-size:15px">→ ${v.job.dest}</b>
-                </div>
-                <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px">
-                    Náklad: <span style="color:${v.job.isBlackMarket ? 'var(--red)' : 'var(--orange)'}; font-weight:bold">${v.job.cargo || 'Zboží'} ${v.job.isBlackMarket ? '☠️' : ''}</span><br>
-                    Posádka: <span style="color:white">${driverName}</span>${qText}
-                </div>
-                <button class="btn btn-sm btn-dark on-map" onclick="showOnMap('${v.vCat}', '${v.id}')">Ukázat na mapě</button>
-                <div class="xp-bar-bg"><div class="xp-bar-fill" style="width:${prog}%; background:${bColor}; transition:width 1s linear"></div></div>
-            </div>
-        </div>`;
-    }).join('') : '<div style="color:var(--text-muted); font-style:italic">Teď nikdo nejede.</div>'; 
+    const crew = v => v.vCat === 'ship' ? 'Lodní posádka' : v.vCat === 'plane' ? 'Piloti a obsluha' : (state.drivers.find(x => String(x.id) === String(v.driverId)) || { name: 'Bez řidiče' }).name;
+    const part = v => Math.floor(Math.max(0, Math.min(100, numOr(v.progress, 0)))), rows = active.map(v => {
+        const rest = (v.queue || []).length, then = rest ? ` · potom ${v.queue[0].dest}${rest > 1 ? ` a ještě ${rest - 1}×` : ''}` : '', bad = v.isBroken ? 'Stojí s poruchou' : v.job.isBlackMarket ? 'Nelegální náklad' : '';
+        return getRow({ tab: v.vCat === 'truck' ? 'fleet' : 'overseas', img: v.vCat === 'truck' ? v.img || getCarPhoto(v.model) : '', t: v.model, s: `→ ${v.job.dest}, ${bad ? bad.toLowerCase() : String(v.job.cargo || 'zboží').replace('⭐ VIP ', '★ VIP ')}${then}`, cls: `on-map${bad ? ' zle' : ''}`, attr: `title="${txt(crew(v))}. Ukázat na mapě" data-ride="${v.vCat}:${txt(v.id)}" onclick="showOnMap('${v.vCat}', '${txt(v.id)}')"`, more: '<span class="ms-line"><i></i></span>', end: '<span class="ms-proc"></span>' });
+    });
+    const html = rows.length ? `<div class="radky">${rows.join('')}</div>` : '<div class="ms-none"><b>Teď nikdo nejede.</b> Vyber autu zakázku a uvidíš ho tady i na mapě.<br><button type="button" class="btn btn-green" onclick="openTab(\'auction\'); showMyOffers()">Najít zakázku</button></div>';
+    if (el.dataset.html !== html) { // jede se dál, řádky zůstanou stát a mění se jen čísla, takže klepnutí nikdy nemine
+        const on = el.contains(document.activeElement) && document.activeElement.dataset.ride; el.dataset.html = html; el.innerHTML = html;
+        if (on) { const b = [...el.querySelectorAll('.on-map')].find(x => x.dataset.ride === on); if (b) b.focus({ preventScroll: true }); }
+    }
+    el.querySelectorAll('.on-map').forEach((b, i) => { const p = part(active[i]) + ' %'; if (b.dataset.p === p) return; b.dataset.p = p; b.querySelector('.ms-proc').textContent = p; b.querySelector('.ms-line i').style.width = part(active[i]) + '%'; });
 }
 
 function renderFleet() {

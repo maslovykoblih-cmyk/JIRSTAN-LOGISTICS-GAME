@@ -58,6 +58,7 @@ function setMapBig(on) {
 
 // Z karty v seznamu jízd rovnou na mapu
 function showOnMap(kind, id) {
+    if (!document.getElementById('tab-dispatch').classList.contains('active')) return followOnMap(id, false, kind); // odjinud se mapa nejdřív otevře
     if (isMapFlat()) return showOnFlatMap(kind, id);
     if (!map3d.view) return;
     map3d.view.choose({ key: kind + ':' + id }, true);
@@ -237,6 +238,8 @@ function createMap3d(T, host) {
     // --- Karta vozu a města ---
     let cardKeys = '';
     const button = (text, run, cls) => { const b = el('button', text, cls); b.onclick = run; return b; };
+    // Text, ve kterém jde na jméno auta nebo řidiče kliknout (prokliky.js)
+    const link = (tag, where, text, part = text) => { const e = el(tag, text); if (where && text.includes(part)) { const b = el('button', part, 'jit'); b.type = 'button'; b.dataset.jit = where; const [a, ...z] = text.split(part); e.replaceChildren(a, b, z.join(part)); } return e; };
     const shut = () => { const b = button('×', () => choose(null), 'shut'); b.setAttribute('aria-label', 'Zavřít kartu'); return b; };
     function route() { const c = pick && pick.key && fleet.get(pick.key), t = table(); t.route(c && c.path && !(c.kind === 'truck' && t.r.sea) ? c.path.pts : null, c && c.kind === 'ship'); }
     // Na kterém stole vůz právě je. Loď na otevřeném moři jen na Oceánu.
@@ -270,7 +273,7 @@ function createMap3d(T, host) {
             const x = shut();
             const had = cardBox.contains(document.activeElement) ? [...cardBox.querySelectorAll('button')].indexOf(document.activeElement) : -1;
             const who = c.kind === 'truck' && state.drivers.find(d => String(d.id) === String(c.v.driverId)), face = who && el('img', '', 'driver-face'); if (face) { face.src = getDriverPortrait(who); face.alt = ''; }
-            cardBox.replaceChildren(x, ...(face ? [face] : []), el('b', rows[0]), el('p', rows[1]), ...(rows[2] ? [el('p', rows[2])] : []), ...(c.path ? [bar] : []), el('span', rows[3]), keys); if (had >= 0) (cardBox.querySelectorAll('button')[had] || canvas).focus({ preventScroll: true });
+            cardBox.replaceChildren(x, ...(face ? [face] : []), link('b', c.kind === 'truck' && 'auto:' + c.id, rows[0]), link('p', who && 'ridic:' + who.id, rows[1], who && who.name), ...(rows[2] ? [el('p', rows[2])] : []), ...(c.path ? [bar] : []), el('span', rows[3]), keys); if (had >= 0) (cardBox.querySelectorAll('button')[had] || canvas).focus({ preventScroll: true });
             return;
         }
         const n = pick.city, q = CITIES[n], x = cities[n] || { here: [], coming: [] }, wish = getDemand().find(d => d.city === n), offers = [...getOpenOrders().filter(o => o.dest === n), ...(state.offers || []).filter(o => o && o.dest === n).sort((a, b) => !!b.isVIP - !!a.isVIP || b.pay - a.pay).slice(0, 3)], now = [n, x.here.map(c => c.key), x.coming.map(c => c.key), offers.map(o => o.id), wish && [wish.qty, state.warehouse.stock[wish.item]]].join('|'); if (now === cardKeys) return; cardKeys = now;

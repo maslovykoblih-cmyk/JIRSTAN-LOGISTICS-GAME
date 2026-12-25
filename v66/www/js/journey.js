@@ -47,14 +47,14 @@ function goWithCar(id) {
 }
 
 // Mapa s kamerou u vozu. fromGate = právě projel bránou, takže se jede od základny.
-function followOnMap(id, fromGate = false) {
+function followOnMap(id, fromGate = false, kind = 'truck') {
     const big = base3d.big, flat = isMapFlat();
     openTab('dispatch');
-    if (flat) return void setTimeout(() => showOnFlatMap('truck', id), 120);
+    if (flat) return void setTimeout(() => showOnFlatMap(kind, id), 120);
     whenView('dispatch', () => map3d.view || isMapFlat(), () => {
-        if (isMapFlat()) return showOnFlatMap('truck', id);
+        if (isMapFlat()) return showOnFlatMap(kind, id);
         if (big) setMapBig(true);
-        map3d.view.refresh(); showOnMap('truck', id); if (fromGate) map3d.view.depart();
+        map3d.view.refresh(); showOnMap(kind, id); if (fromGate) map3d.view.depart();
     });
 }
 
