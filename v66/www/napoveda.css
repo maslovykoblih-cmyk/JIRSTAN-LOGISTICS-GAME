@@ -10,7 +10,7 @@ body.shell .radek > img { border-radius:var(--r-ikona) !important; } .radek > im
 .radek:not(.on-map)::after, .hm-news button:not(.hm-more)::after { content:''; flex:none; width:8px; height:8px; margin:0 4px 0 2px; border:solid var(--text-muted); border-width:2px 2px 0 0; transform:rotate(45deg); opacity:.6; }
 .jit { display:inline; margin:0; padding:0; border:0; background:none; color:inherit; font:inherit; font-weight:inherit; text-align:inherit; cursor:pointer; text-decoration:underline; text-decoration-color:color-mix(in srgb, currentColor 30%, transparent); text-underline-offset:3px; text-decoration-thickness:1px; }
 .jit:hover { text-decoration-color:currentColor; }
-@media (pointer:coarse) { .jit { padding:9px 0; margin:-9px 0; } }
+body.shell button.jit { min-height:0; padding:12px 0; margin:-12px 0; }
 
 /* Vedle mapy: vždycky jen jeden seznam, zato celý vysoký */
 #map-side { display:flex; flex-direction:column; min-height:0; padding:12px 18px 6px; border:0; border-radius:var(--r-blok); background:var(--plocha); box-shadow:none; }
