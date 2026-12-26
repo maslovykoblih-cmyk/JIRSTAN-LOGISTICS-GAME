@@ -73,6 +73,7 @@ function getCompanyValue() {
     return (isNaN(assets) || assets <= 0) ? 1000000 : assets;
 }
 
+// Která auta dispečer řídí a které zakázky nechá hráči, rozhoduje dispecer.js
 function autoDispatch(absTime) {
     state.staff = state.staff || {};
     state.staff.dispatcher = state.staff.dispatcher || { active: false, level: 1, days: 0, skills: { negotiator: false, routing: false } };
@@ -88,16 +89,16 @@ function autoDispatch(absTime) {
 
     // 1. Ensure there are offers to choose from
     if (!state.offers || state.offers.length === 0) {
-        genOffers(true);
+        renewOffers();
         pushToTicker(`<b>DISPEČER:</b> Žádné nabídky, právě hledám nové zakázky...`, "info");
         SysLog('DISPEČINK', `Burza byla prázdná, vygenerováno ${state.offers.length} nových nabídek.`);
     } else if (state.offers.length < 5) {
-        genOffers(true);
+        renewOffers();
         SysLog('DISPEČINK', `Nízký počet nabídek, doplněno na ${state.offers.length}.`);
     }
 
     // 2. Find all vehicles that can accept more jobs
-    const availableVehicles = state.vehicles.filter(v => {
+    const availableVehicles = getDispatchedCars().filter(v => {
         if (v.autoDispatch === false) {
             return false; // Player explicitly disabled auto-dispatch for this vehicle
         }
@@ -138,7 +139,7 @@ function autoDispatch(absTime) {
     if (availableVehicles.length === 0) return;
 
     let assignedCount = dispatchOwnRides(availableVehicles); // nejdřív stálí zákazníci a smlouvy (customers.js)
-    const sortedOffers = [...state.offers].sort((a, b) => (b.pay || 0) - (a.pay || 0));
+    const sortedOffers = getDispatcherOffers();
     let offersToRemove = [];
 
     const filters = state.staff.dispatcher.filters || { minPay: 0, minPayPerKm: 0, allowBlackMarket: false };
@@ -492,7 +493,7 @@ function completeJob(v, type) {
         }
     }
     
-    gainDispatcherXP(15);
+    gainDispatcherXP(DISPATCH_XP);
     if (v.base !== 'usa') progressContracts(v.loc, v.job); // smlouvy se plní zbožím z Evropy
     if (v.job.customerId) customerDelivered(v, v.job, late, dirtyPenalty > 0);
     if (v.job.daily) dailyDelivered(v.job); // denní zakázka (today.js)
@@ -614,7 +615,7 @@ function finishShipJob(v) {
         renderCompetition(); renderServis(); renderWarehouse(); renderGarage();
     }
     
-    gainDispatcherXP(15);
+    gainDispatcherXP(DISPATCH_XP);
     
     // Progress active contracts
     progressContracts(v.loc, v.job);

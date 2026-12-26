@@ -989,3 +989,16 @@ Záložka Benzínky ukazuje stanici ve 3D. Scénu kreslí `js/pumpy3d.js`, strá
 - **Garáž, autoservis, sklad a benzínky na telefonu:** scéna má asi polovinu obrazovky, tlačítko Větší panel a Větší 3D místo přerozdělí. Přepínač 3D a seznamu už neleží přes auta a první kroky nepřekrývají scénu, zůstaly na Domů a v Nápovědě.
 - **Záložky:** vybraná se posune doprostřed, takže jsou vidět i sousední.
 - **Barvy:** boční lišta, záložky a tlačítka nahoře jsou tmavé, panely sytější a řádky na nich bílé. Každá stránka pod Domů má vlastní barvu. Čitelnost písma je změřená na všech stránkách, na telefonu i na počítači.
+
+## 46. Kratší první jízdy a dispečer, který roste, ve `v66`
+
+Tempo hry zůstává klidné, jedna minuta ve hře jsou pořád 3 vteřiny. Mění se jen začátek a dispečer.
+
+- **První jízdy:** do třetí doručené zakázky vedou nabídky Do začátku nejdál 100 km, do desáté 200 km, potom jako dřív 450 km (`START_NEAR` v `balance.js`). První jízda je tak doma do několika skutečných minut. Dřív mohla trvat kolem 17.
+- **Kdy dispečer přijde:** po deseti doručených zakázkách, v kariéře s koncem první kapitoly. Dřív šel najmout hned a řídil celou flotilu.
+- **Kolik aut zvládne:** na první úrovni 2, s každou další úrovní o 1 víc. Ostatní auta řídí hráč. Která to budou, se vybírá v okně dispečera (Lidé) nebo na Přehledu vozidel.
+- **Lepší zakázky:** VIP, zvláštní zakázky měst a série nechává hráči. Na burze počkají den, jsou nahoře a hra na ně upozorní na Domů. Jde přepnout, aby je bral sám.
+- **Výběr:** podle ceny, nebo krátké cesty.
+- **Staré uložené hry:** dispečer si nechá všechna auta, která už řídil. Nové položky jsou `cars`, `best` a `near` ve `state.staff.dispatcher`.
+
+Kód je v `dispecer.js` a `dispecer.css`.

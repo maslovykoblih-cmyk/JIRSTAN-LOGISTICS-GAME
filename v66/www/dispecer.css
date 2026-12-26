@@ -1,0 +1,9 @@
+/* Okno dispečera a jeho tlačítka u aut (js/dispecer.js) */
+.dp { display:grid; gap:14px; } .dp h2, .dp h3, .dp p { margin:0; } .dp h3 { margin-top:6px; }
+.dp-lead { font-size:16px; line-height:1.5; } .dp-lock { padding:14px 16px; border-radius:var(--r-blok); background:var(--plocha); font-weight:600; }
+.dp-pick { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; } .dp-pick .sv-tabs { flex:0 1 320px; }
+.dp-cars { display:grid; gap:6px; } .dp-car { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; padding:10px 12px; border-radius:var(--r-blok); background:var(--plocha); }
+.dp-car img { width:52px; height:40px; border-radius:12px; object-fit:cover; } .dp-car > span { flex:1 1 130px; min-width:0; } .dp-car b, .dp-car small { display:block; overflow-wrap:anywhere; } .dp-car small { margin-top:2px; font-size:13px; color:var(--text-muted); } .dp-car .sv-tabs { flex:0 1 220px; }
+@media (max-width:768px) { .dp-pick .sv-tabs, .dp-car .sv-tabs { flex:1 1 100%; } .dp-car { gap:8px 12px; } }
+.dp .sv-tabs { margin:0; background:#1f154726; } .dp .sv-tabs button { padding:0 10px; white-space:nowrap; } .dp .sv-tabs button[aria-pressed=true] { background:#1c1342; color:#fff; } .dp .sv-tabs button:disabled { opacity:.5; }
+.staff-lock { margin:12px 0; padding:12px 14px; border-radius:var(--r-blok); background:var(--plocha); color:var(--text-main); font-weight:600; }

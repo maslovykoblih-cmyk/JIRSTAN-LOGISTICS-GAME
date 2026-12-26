@@ -213,6 +213,7 @@ function loadGame(slot) {
     if (!state.quarry) state.quarry = { store: true };
     if (state.warehouse.cold_storage === undefined) state.warehouse.cold_storage = 0;
     if (!state.warehouse.b2bContracts) state.warehouse.b2bContracts = [];
+    prepareDispatcher(); // kolik aut už řídil (dispecer.js)
     prepareSeason(); // střídání ročních období (season.js)
     prepareTrade(ld); // poptávka měst a první zboží pro prázdný sklad (trade.js)
     if (!ld.start) state.start = { done: [], hidden: state.day > 5 || getDeliveries() >= 10, map: false }; // zavedená firma první kroky nepotřebuje

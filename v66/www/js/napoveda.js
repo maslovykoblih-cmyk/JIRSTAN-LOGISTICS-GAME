@@ -47,6 +47,7 @@ function getHelpLoop() {
 }
 const HELP_AROUND = [
     ['workshop', 'Autoservis', 'Opravené a čisté auto se míň porouchá a zákazník zaplatí celou cenu.'],
+    ['hr', 'Dispečer', 'Přijde po deseti zakázkách. Běžné jízdy rozdělí za tebe, ty lepší nechá tobě.'],
     ['customers', 'Zákazníci', 'Komu vozíš dobře, ten platí víc a nabídne smlouvu.'],
     ['warehouse', 'Sklad', 'Když není dobrá zakázka, pošli do města vlastní zboží.'],
     ['gas', 'Benzínky', 'Levnější nafta pro tvoje auta a výdělek z těch cizích.'],

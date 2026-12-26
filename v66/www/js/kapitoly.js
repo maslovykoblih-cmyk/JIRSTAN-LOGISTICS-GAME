@@ -19,7 +19,7 @@ const CHAPTERS = [
         { n: 'Auta na dvoře', kolik: () => state.vehicles.length, cil: 2, chybi: () => 'Kup druhé auto', kam: 'dealer' },
         { n: 'Auta s řidičem', kolik: () => state.vehicles.filter(v => v.driverId).length, cil: 2, chybi: () => 'Posaď do druhého auta řidiče', kam: 'fleet' }],
       konec: ['Už na to nejsi sám', 'Dvě auta, dva řidiči a deset spokojených zákazníků. Tohle už je firma.', 'Dát dohromady partu'],
-      odemkne: { popis: ['Autobazar'], zalozky: ['bazaar'] } },
+      odemkne: { popis: ['Autobazar', 'Dispečer'], zalozky: ['bazaar'], veci: ['dispecer'] } },
     { n: 'Parta z dvora', o: 'Z jednoho člověka je firma. Dodávky jezdí po městech a dvůr se plní.', pay: 150000,
       cile: [
         { n: 'Dodávky na dvoře', kolik: () => carsOf('van'), cil: 3, chybi: x => x === 1 ? 'Chybí jedna dodávka' : `Chybí ${x} dodávky`, kam: 'dealer' },
@@ -89,7 +89,7 @@ function closeChapterEnd() { getChapters().oslava = 0; saveGame(); }
 
 // Kdo už takovou věc má (dar, převzatá firma), tomu se její záložka nezamkne, jinak by s ní nemohl nic dělat
 const LOCK_OWNED = { trailers: () => carsOf('semi') + (state.trailers || []).length, overseas: () => state.ships.length + state.planes.length, buses: () => (state.buses || []).length, machines: () => (state.machines || []).length };
-// Číslo kapitoly, po které se věc odemkne, nebo 0 = je volná. druh: 'zalozky' (id záložky) | 'vozy' (van, solo, semi) | 'veci' (patra)
+// Číslo kapitoly, po které se věc odemkne, nebo 0 = je volná. druh: 'zalozky' (id záložky) | 'vozy' (van, solo, semi) | 'veci' (patra, dispecer)
 function getLock(druh, id) {
     const k = getChapters(); if (k.volna) return 0;
     if (druh === 'zalozky' && LOCK_OWNED[id] && LOCK_OWNED[id]()) return 0;

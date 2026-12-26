@@ -164,7 +164,9 @@ function gainDispatcherXP(amount) {
     if(state.staff.dispatcher.xp >= reqXp) {
         state.staff.dispatcher.xp -= reqXp;
         state.staff.dispatcher.level++;
-        pushToTicker(`<b>PERSONÁL:</b> Hlavní dispečer postoupil na Level ${state.staff.dispatcher.level}! Bude nacházet lepší zakázky častěji.`, "success");
+        const can = carsText(getDispatcherLimit());
+        pushToTicker(`<b>PERSONÁL:</b> Dispečer je na úrovni ${state.staff.dispatcher.level} a zvládne ${can}.`, "success");
+        notify("DISPEČER", `Je na úrovni ${state.staff.dispatcher.level} a zvládne ${can}.`, "success");
         updateUI();
     }
 }
@@ -325,6 +327,7 @@ function renderStaffHire() {
                 <div class="staff-content"><h3 style="margin:0; color:var(--orange)">${s.n} <span style="color:var(--green); float:right; font-size:14px; background:rgba(0,242,96,0.1); padding:4px 10px; border-radius:12px">Level ${st.level}</span></h3>
                     <p style="font-size:12px; color:var(--text-muted); margin:4px 0 8px 0; line-height:1.4;">${s.desc}</p>
                     ${extHtml}
+                    ${k === 'dispatcher' ? `<button type="button" class="btn btn-green" onclick="openDispatcher()">Kdo vybírá zakázky: řídí ${getDispatchedCars().length} z ${getDispatcherLimit()} aut</button>` : ''}
                     ${k === 'accountant' ? `<div style="display:flex;gap:8px; margin-bottom:8px"><button class="btn btn-pink btn-sm" onclick="runAudit()" title="Jednou denně najde malou část vlastní hotovosti, nejvýš ${getAuditCap().toLocaleString()} Kč">🔎 AUDIT (max ${getAuditCap().toLocaleString()} Kč)</button><button class="btn btn-orange btn-sm" onclick="buyChocolate()">Koupit čokoládu (5 tisíc)</button></div>` : ''}
                     <div style="margin-top:auto"><div style="font-size:11px; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:1px">Speciální dovednosti:</div><div class="staff-skills" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">${skHtml}</div></div>
                 </div></div>`;
@@ -332,12 +335,12 @@ function renderStaffHire() {
             return `<div class="card staff-card" style="opacity:0.85; border:1px dashed var(--border-light)"><img src="${s.img}" class="staff-img" style="filter:grayscale(1)" onerror="this.src=DEFAULT_SILHOUETTE">
                 <div class="staff-content" style="justify-content:center; text-align:center"><h3 style="margin:0; color:var(--text-muted)">${s.n}</h3><p style="font-size:13px; color:#888">${s.desc}</p>
                     <div style="background:rgba(0,0,0,0.5); border:1px solid var(--border-light); border-radius:8px; padding:15px; margin:15px 0"><div style="font-size:11px; color:#aaa; margin-bottom:6px">Nástupní bonus a smlouva na 7 dní</div><b style="color:var(--orange); font-size:24px; font-family:'Rajdhani'">${s.cost.toLocaleString()} Kč</b></div>
-                    <button class="btn btn-green" onclick="hireStaff('${k}')">Podepsat smlouvu</button>
+                    ${k === 'dispatcher' && getDispatcherLock() ? `<p class="staff-lock">${getDispatcherLock()}</p>` : `<button class="btn btn-green" onclick="hireStaff('${k}')">Podepsat smlouvu</button>`}
                 </div></div>`;
         }
     }).join('');
 }
-function hireStaff(role) { const sDef = STAFF_DEFS[role]; if (state.money >= sDef.cost) { addMoney(-sDef.cost); state.staff[role].active = true; state.staff[role].days = 7; notify("HR", `${sDef.n} najat na 7 dní.`, "success"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nedostatek peněz", "warning"); }
+function hireStaff(role) { const sDef = STAFF_DEFS[role], lock = role === 'dispatcher' && getDispatcherLock(); if (lock) return notify('DISPEČER', lock, 'info'); if (state.money >= sDef.cost) { addMoney(-sDef.cost); state.staff[role].active = true; state.staff[role].days = 7; notify("HR", `${sDef.n} najat na 7 dní.`, "success"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nedostatek peněz", "warning"); }
 function extendStaff(role, days, cost) { if (state.money >= cost) { addMoney(-cost); state.staff[role].days += days; notify("HR", `Smlouva prodloužena o ${days} dní.`, "success"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nemáš peníze na prodloužení!", "warning"); }
 function learnStaffSkill(role, skillId, cost) { if (state.money >= cost) { addMoney(-cost); state.stats.totalSpent += cost; state.staff[role].skills[skillId] = true; notify("HR", `Dovednost naučena!`, "pink"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nemáš dost peněz!", "warning"); }
 // Audit najde jednou denně malou část vlastní hotovosti (půjčené peníze se nepočítají), nejvýš do stropu za úroveň účetní

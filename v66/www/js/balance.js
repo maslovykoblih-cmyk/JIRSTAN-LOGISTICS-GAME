@@ -66,6 +66,8 @@ const SEASON_SHARE = 0.35, SEASON_PAY = 1.15;         // jaká část zakázek b
 
 // --- Začátek hry: než firma doveze prvních pár zakázek, má na burze něco navíc ---
 const START_DELIVERIES = 20, START_OFFERS = 8, START_PAY = 1.50, START_KM = 450; // do kolika doručení, kolik zakázek, kolikrát líp platí a jak jsou nejdál
+const START_NEAR = [[3, 100], [10, 200]];             // do kolika doručení jsou zakázky do začátku jen kousek od základny (km), ať je první jízda za pár minut doma
+function getStartKm() { const n = START_NEAR.find(x => getDeliveries() < x[0]); return n ? n[1] : START_KM; }
 const START_STOCK = defaultState.warehouse.stock;     // první zboží, které už leží ve skladu nové firmy
 
 // --- Lhůta zakázky: dvojnásobek čisté jízdy a k tomu rezerva na spánek a nakládku ---

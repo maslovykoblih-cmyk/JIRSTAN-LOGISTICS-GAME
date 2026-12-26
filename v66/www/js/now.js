@@ -38,8 +38,10 @@ function getWaiting() {
     const bare = cars.filter(v => v.type === 'semi' && !v.trailer && !v.job);
     if (bare.length) add('🚛', one(bare, v => `${v.model} nemá návěs`, n => `${carsText(n)} ${n < 5 ? 'nemají' : 'nemá'} návěs`), 'Bez návěsu nemůže nic vézt.', 'trailers');
     const auto = !!(state.staff && state.staff.dispatcher && state.staff.dispatcher.active);
-    const idle = cars.filter(v => v.driverId && !v.job && !v.isBroken && !(v.type === 'semi' && !v.trailer) && !v.moveTo && !(v.handlingUntil > getGameMinute())), orders = auto ? [] : getOpenOrders();
-    if (!auto && idle.length) add('🚚', one(idle, v => `${v.model} čeká na práci`, n => `${carsText(n)} ${n < 5 ? 'čekají' : 'čeká'} na práci`), 'Zakázky jsou na burze.', 'auction');
+    const helped = getDispatchedCars(), idle = cars.filter(v => v.driverId && !helped.includes(v) && !v.job && !v.isBroken && !(v.type === 'semi' && !v.trailer) && !v.moveTo && !(v.handlingUntil > getGameMinute())), orders = auto && cars.every(v => !v.driverId || helped.includes(v)) ? [] : getOpenOrders();
+    if (idle.length) add('🚚', one(idle, v => `${v.model} čeká na práci`, n => `${carsText(n)} ${n < 5 ? 'čekají' : 'čeká'} na práci`), 'Zakázky jsou na burze.', 'auction');
+    const saved = getSavedOffers();
+    if (saved.length) add('🧑‍💻', saved.length === 1 ? 'Dispečer ti nechal lepší zakázku' : `Dispečer ti nechal lepší zakázky: ${saved.length}`, `${saved[0].cargo} do města ${saved[0].dest} za ${kc(saved[0].pay)}.`, 'auction');
     if (orders.length) { const who = orders.map(o => CUSTOMERS.find(c => c.id === o.customerId).n); add('📦', orders.length === 1 ? `${who[0]} čeká na auto` : `${orders.length} ${orders.length < 5 ? 'zákazníci čekají' : 'zákazníků čeká'} na auto`, orders.length === 1 ? `${orders[0].cargo}, ${orders[0].dest}` : who.slice(0, 2).join(', ') + (who.length > 2 ? ' a další' : ''), 'customers'); }
     const worn = cars.filter(v => !v.isBroken && (numOr(v.wear, 0) > 80 || numOr(v.cond, 100) < 40));
     if (worn.length) add('🔧', one(worn, v => `${v.model} potřebuje servis`, n => `${carsText(n)} ${n < 5 ? 'potřebují' : 'potřebuje'} servis`), worn.length > 1 ? names(worn) : 'Bez něj se může porouchat.', 'workshop', { car: worn[0].id });
