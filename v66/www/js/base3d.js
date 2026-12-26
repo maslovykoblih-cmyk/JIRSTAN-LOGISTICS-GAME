@@ -109,7 +109,8 @@ function fitBaseHeight() {
     let top = 0; for (let e = box; e && e !== page; e = page.contains(e.offsetParent) ? e.offsetParent : null) top += e.offsetTop; // bez posunu, který dělá náběh záložky
     if (getComputedStyle(page).position === 'static') top -= page.offsetTop;
     const down = box.querySelector('.b3-down'), hint = box.querySelector('.b3-hint'); // nápověda se v užším okně láme na dva řádky, i ty mají být vidět celé
-    box.style.setProperty('--b3-h', Math.floor(page.clientHeight - top - Math.max(down ? down.offsetHeight : 28, Math.min(hint.offsetHeight, 50)) - 16) + 'px');
+    const phone = matchMedia('(max-width: 768px)').matches, under = phone ? (down ? down.offsetHeight : 0) + 4 : Math.max(down ? down.offsetHeight : 28, Math.min(hint.offsetHeight, 50)); // na telefonu je pod obrazem vidět tlačítko k budovám, text až po posunutí
+    box.style.setProperty('--b3-h', Math.floor(page.clientHeight - top - under - 16) + 'px');
 }
 
 // Volá se z renderTower() a renderGate(). Scéna je jen jedna a stěhuje se mezi oběma záložkami. behind = scéna leží za celou hrou (svet.js).
@@ -183,7 +184,6 @@ function setBaseHint() {
     else if (view === 'floor') p.textContent = 'Klepni na člověka a něco ti řekne. ' + (house && house.hint || '') + 'Tahem se rozhlédneš, ' + (mouse ? 'kolečkem' : 'dvěma prsty') + ' přiblížíš.';
     else if (view === 'tower') p.textContent = 'Klepni na patro a uvidíš, co se děje uvnitř. Tahem věž otáčíš' + (mouse ? ', kolečkem přiblížíš.' : '.');
     else p.textContent = (base3d.place === 'gate' ? 'Klepni na bránu a otevře se. Klepnout jde i na vrátného a na auta. ' : 'Klepni na budovu nebo na auto. ') + (mouse ? 'Kolečko přibližuje, tahem otáčíš, pravým tlačítkem nebo klávesami W A S D se posouváš.' : 'Tahem otáčíš, dvěma prsty posouváš a přibližuješ.');
-    if (!mouse) return;
     const down = document.createElement('button'); down.type = 'button'; down.className = 'btn btn-sm btn-dark b3-down'; down.textContent = base3d.place === 'gate' ? 'Povídání a vylepšení ↓' : 'Budovy základny ↓';
     down.onclick = () => { const next = base3d.box.nextElementSibling; if (next) next.scrollIntoView({ block: 'start', behavior: isBaseCalm() ? 'instant' : 'smooth' }); };
     p.prepend(down); // první v řádku, aby ho dlouhý text neodsunul pod okraj

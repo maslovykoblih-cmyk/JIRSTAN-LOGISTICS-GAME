@@ -62,7 +62,7 @@
       const on = !!b && s.g.contains(b);
       s.g.classList.toggle('on', on);
       s.r.classList.toggle('on', on);
-      if (on) { document.body.dataset.sekce = s.nazev; s.r.setAttribute('aria-current', 'page'); s.posledni = b; b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+      if (on) { document.body.dataset.sekce = s.nazev; s.r.setAttribute('aria-current', 'page'); s.posledni = b; b.scrollIntoView({ block: 'nearest', inline: 'center' }); }
       else s.r.removeAttribute('aria-current');
     });
     document.body.dataset.tab = id;

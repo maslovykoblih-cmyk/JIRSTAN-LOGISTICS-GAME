@@ -21,9 +21,10 @@ const hallIcon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${H
 const halls = {};
 function addHall(page, o) {
     const h = halls[page] = { page, place: 'all', mode: '', why: '', hall: null, host: null, loading: false, phone: false, tags: [], stand: '', frames: [], bye: 0, ...o };
+    const grab = document.createElement('button'); grab.type = 'button'; grab.className = 'sv-grab'; grab.dataset.k = 'grow'; grab.setAttribute('aria-expanded', 'false'); grab.innerHTML = '<span class="off">Větší panel</span><span class="on">Větší 3D</span>'; document.querySelector(`#${h.box} .sv-side-box`).prepend(grab);
     document.getElementById(h.box).addEventListener('click', e => {
         const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k;
-        if (k === 'mode-3d' || k === 'mode-list') return setHallMode(h, k.slice(5)); if (k === 'back') return h.back(); h.click(k, b);
+        if (k === 'mode-3d' || k === 'mode-list') return setHallMode(h, k.slice(5)); if (k === 'grow') return growHall(h); if (k === 'back') return h.back(); h.click(k, b);
     });
     return h;
 }
@@ -46,6 +47,9 @@ function putHallPanel(h, html) {
 document.addEventListener('keydown', e => { const h = e.key === 'Escape' && halls[getActiveTab()]; if (h && !document.querySelector('dialog[open]') && document.getElementById('modal-overlay').style.display !== 'flex' && !career.end) h.back(); });
 window.addEventListener('resize', () => { const h = halls[getActiveTab()]; if (h) h.render(); });
 
+// Na telefonu se scéna a panel dělí o obrazovku. Tlačítko dá víc místa jednomu, nebo druhému.
+function growHall(h) { const box = document.getElementById(h.box), on = box.classList.toggle('tall'); box.querySelector('.sv-grab').setAttribute('aria-expanded', on); aimHall(h); putHallTags(h); }
+
 // --- 3D nebo seznam ---
 // Klepnutí na budovu na základně vede rovnou do haly, když ji zařízení ukáže
 function isHallHouse(id) { const h = halls[{ workshop: 'workshop', carwash: 'workshop', warehouse: 'warehouse' }[id]]; return !!h && !isHallFlat(h); }
@@ -64,7 +68,7 @@ function refreshHalls() {
     Object.values(halls).forEach(x => { if (x !== h) stopHall(x); });
     box.hidden = !h || flat && !!h.old; box.classList.toggle('flat', flat); if (!h) return; box.dataset.hall = h.page; box.querySelector('.hl-wait').textContent = h.wait; box.classList.toggle('wait', h.loading);
     document.querySelectorAll(`#${h.box} .sv-mode button`).forEach(b => b.setAttribute('aria-pressed', (b.dataset.k === 'mode-list') === flat));
-    const why = document.querySelector(`#${h.box} .sv-why`); why.textContent = flat ? h.why : ''; why.hidden = !why.textContent;
+    document.getElementById(h.box).classList.toggle('je-3d', !flat); const why = document.querySelector(`#${h.box} .sv-why`); why.textContent = flat ? h.why : ''; why.hidden = !why.textContent;
     !flat && document.getElementById('menu').hidden ? startHall(h) : stopHall(h);
 }
 
@@ -102,8 +106,8 @@ function watchHallSpeed(h) {
 }
 // Vzadu zůstane volné místo vedle panelu, na telefonu nad ním
 function aimHall(h, snap) {
-    if (!isHallOn(h) || isHallBusy(h)) return; const panel = getHallPanel(h).getBoundingClientRect(), top = document.querySelector('.subbar').getBoundingClientRect().bottom;
-    h.hall.inset(h.phone ? { bottom: Math.max(0, innerHeight - panel.top), top } : { left: panel.right, top: top - 30 }); h.hall.look(h.place, snap);
+    if (!isHallOn(h) || isHallBusy(h)) return; const panel = getHallPanel(h).getBoundingClientRect(), keys = document.querySelector(`#${h.box} .sv-side-box`).getBoundingClientRect(), top = document.querySelector('.subbar').getBoundingClientRect().bottom;
+    h.hall.inset(h.phone ? { bottom: Math.max(0, innerHeight - keys.top), top } : { left: panel.right, top: top - 30 }); h.hall.look(h.place, snap);
 }
 // Překreslí všechno kolem scény. Volá se na konci render() každé stránky.
 function drawHall(h) { refreshHalls(); if (isHallOn(h)) { h.fill(); aimHall(h); putHallTags(h); } }
@@ -124,7 +128,7 @@ function putHallTags(h) {
 // Volá se po každém snímku: štítky jdou za scénou, a když auto dojede na místo, vymění se
 function moveHallTags(h) { if (isHallBusy(h)) return h.paint(); watchHallSpeed(h); const s = h.sign(); if (s !== h.stand) { h.stand = s; return putHallTags(h); } layHallTags(h); }
 function layHallTags(h) {
-    if (!h.hall || !h.tags.length) return; const panel = getHallPanel(h).getBoundingClientRect(), sky = document.querySelector('.subbar').getBoundingClientRect().bottom + 8, small = h.phone, left = small ? 6 : panel.right + 10, floor = small ? panel.top - 6 : innerHeight - 10, keys = document.querySelector(`#${h.box} .sv-mode`).getBoundingClientRect(), hot = [];
+    if (!h.hall || !h.tags.length) return; const panel = getHallPanel(h).getBoundingClientRect(), sky = document.querySelector('.subbar').getBoundingClientRect().bottom + 8, small = h.phone, left = small ? 6 : panel.right + 10, keys = document.querySelector(`#${h.box} .sv-mode`).getBoundingClientRect(), floor = small ? keys.top - 4 : innerHeight - 10, hot = [];
     h.tags.map(t => ({ t, p: h.hall.at(t.n, t.at, t.car) })).sort((a, b) => a.p[1] - b.p[1]).forEach(({ t, p }) => {
         let x = p[0] - t.w / 2, y = p[1] - t.h - 8; const away = p[0] < left - (small ? 0 : 20) || p[0] > innerWidth + (t.far || (small ? 0 : 20)); x = Math.max(left, Math.min(innerWidth - t.w - 6, x)); y = Math.max(sky, y);
         for (let i = 0; i < 6; i++) { const k = hot.find(q => x < q[0] + q[2] && x + t.w > q[0] && y < q[1] + q[3] + 6 && y + t.h + 6 > q[1]); if (!k) break; y = k[1] + k[3] + 7; }

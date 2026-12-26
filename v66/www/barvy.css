@@ -1,0 +1,53 @@
+/* ============================================================
+   BARVY STRÁNEK. Načítá se po styl.css a hala.css: tmavé lišty, sytější panely a na nich bílé karty.
+   Každá sekce má svoji barvu --s, stránky pod Domů mají každá vlastní, ať je na první pohled vidět, kde hráč je. --na = písmo na té barvě.
+   ============================================================ */
+body.shell {
+  --text-muted:#3b3062; --plocha:#ffffffd1; --plocha2:#fff; --linka:#1f154726;
+  --sklo:linear-gradient(165deg, color-mix(in srgb, var(--s) 84%, #fff), color-mix(in srgb, var(--s) 52%, #fff) 190px, color-mix(in srgb, var(--s) 31%, #fff) 560px, color-mix(in srgb, var(--s) 24%, #fff)); --hrana:#ffffff80; --lesk:inset 0 0 0 1.5px #ffffff8c; --stin:0 18px 50px #120c2847;
+}
+body.shell[data-sekce="Domů"] { --s:#ff8527; --na:#2b1402; }
+body.shell[data-sekce="Kariéra"] { --s:#957aff; --na:#160a45; }
+body.shell[data-sekce="Vozy"] { --s:#35a6ff; --na:#021f38; }
+body.shell[data-sekce="Mapa"] { --s:#22c3bd; --na:#012c2b; }
+body.shell[data-sekce="Zakázky"] { --s:#23c68d; --na:#02301f; }
+body.shell[data-sekce="Lidé"] { --s:#ff6698; --na:#3a0319; }
+body.shell[data-sekce="Firma"] { --s:#ffb914; --na:#332200; }
+/* Stránky pod Domů */
+body.shell[data-tab="tower"] { --s:#8796ff; --na:#0d1145; }
+body.shell[data-tab="gate"] { --s:#58c76c; --na:#04290e; }
+body.shell[data-tab="workshop"] { --s:#ff7a66; --na:#3a0803; }
+body.shell[data-tab="warehouse"] { --s:#ffc21f; --na:#332200; }
+body.shell[data-tab="gas"] { --s:#a5cf35; --na:#1d2a00; }
+body.shell[data-tab="overseas"] { --s:#35a6ff; --na:#021f38; }
+body.shell[data-tab="buses"] { --s:#f57fc4; --na:#3a0329; }
+body.shell[data-tab="machines"] { --s:#2fc8d6; --na:#012c31; }
+body.shell[data-tab="tech"] { --s:#a98aff; --na:#170a45; }
+.rail-btn[data-s="Domů"] { --b:#ff8527; } .rail-btn[data-s="Kariéra"] { --b:#a78fff; } .rail-btn[data-s="Vozy"] { --b:#4fb3ff; } .rail-btn[data-s="Mapa"] { --b:#2fd0ca; } .rail-btn[data-s="Zakázky"] { --b:#35d79c; } .rail-btn[data-s="Lidé"] { --b:#ff7aa6; } .rail-btn[data-s="Firma"] { --b:#ffc42e; }
+
+/* Lišty: tmavé, aby se nepletly s obsahem */
+body.shell .sidebar { background:#1c1342f2; box-shadow:0 10px 34px #120c2859; }
+body.shell .rail-btn, body.shell .rail-btn:hover { color:#d5cdf3; } body.shell .rail-btn.on { color:#fff; }
+body.shell .rail-btn svg { background:#ffffff14; color:var(--b); } body.shell .rail-btn:hover svg { background:#ffffff2b; } body.shell .rail-btn.on svg { background:var(--b); color:#1c1342; }
+.rail-btn > b { border-color:#1c1342; }
+.subbar .subgroup.on { background:#1c1342eb; box-shadow:0 8px 24px #120c2847; }
+body.shell .subbar .nav-btn { color:#d5cdf3 !important; } body.shell .subbar .nav-btn:hover { background:#ffffff24; color:#fff !important; } body.shell .subbar .nav-btn.active, body.shell .subbar .nav-btn.active:hover { background:var(--s) !important; color:var(--na) !important; }
+body.shell .hud-btn { background:#1c1342eb !important; color:#fff !important; } body.shell .hud-btn:hover { background:#33256b !important; }
+body.shell :is(.rail-btn, .nav-btn, .hud-btn):focus-visible { outline-color:#fff; box-shadow:0 0 0 6px #1c1342; }
+
+/* Řádky na panelech jsou bílé karty */
+.sv-rows, .radky { display:grid; gap:6px; } .sv-row, .radek { background:var(--plocha); border-top:0 !important; border-radius:var(--r-blok) !important; } .sv-row:hover, .radek:hover { background:#fff; } #map-side .radek { padding-left:10px !important; padding-right:10px !important; }
+.hm-news { display:grid; gap:6px; padding:12px !important; } .hm-news button:not(.hm-more) { padding:10px 14px 10px 10px !important; border:0 !important; border-radius:var(--r-blok); background:var(--plocha); } .hm-news button:not(.hm-more):hover { background:#fff; }
+.sv-tabs { background:#1f154726; } .sv-tabs button:hover { background:#ffffff80; }
+body.shell .modal-box { background:linear-gradient(165deg, color-mix(in srgb, var(--s) 66%, #fff), color-mix(in srgb, var(--s) 30%, #fff) 230px, color-mix(in srgb, var(--s) 13%, #fff) 620px); }
+
+/* Údaje nahoře se čtou na jakékoli obloze */
+#hala::after { z-index:1; } #svet::after, #hala::after { background:linear-gradient(180deg,#120c28b3,#120c2866 90px,#120c2800 190px); }
+body.shell :is(#_, .vcard-btn-disp-on) { background:color-mix(in srgb, #2fcf9b 34%, #fff) !important; color:#065a39 !important; }
+/* Burza: karty leží rovnou na barvě, filtry a hlavní tlačítko jsou vidět */
+body.shell #tab-auction > div > div:last-child { background:none !important; } body.shell .filter-group { background:none !important; } body.shell .filter-btn:not(.active) { background:var(--plocha) !important; } body.shell .filter-btn:not(.active):hover { background:#fff !important; }
+body.shell #auction-list .btn-blue:not(:disabled) { background:var(--s) !important; color:var(--na) !important; }
+.radek { padding-left:10px !important; padding-right:12px !important; }
+body.shell .content [style*="rgba(30,35,45"] { background:var(--plocha) !important; }
+/* Popisky měst leží na tmavé ploché mapě */
+body.shell .city-label { color:#fff !important; text-shadow:0 1px 3px #0a0720, 0 0 8px #0a0720; } body.shell .city-label * { color:inherit !important; }

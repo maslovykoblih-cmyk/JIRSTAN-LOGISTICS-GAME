@@ -1,0 +1,29 @@
+/* ============================================================
+   TELEFON A 3D STRÁNKY. Věž a Vrátnice vyplní místo mezi záložkami a spodní lištou, haly mají panel, který se dá vytáhnout nahoru.
+   ============================================================ */
+#start-steps { background:var(--plocha); border-color:transparent; } /* na scéně i na panelu je čitelný */
+.sv-grab { display:none; }
+
+@media (max-width:768px) {
+  /* Věž a Vrátnice: scéna až k okrajům, výšku počítá fitBaseHeight() v base3d.js */
+  body.shell .tab-pane.active:is(#tab-tower, #tab-gate) { padding-top:0; } :is(#tab-tower, #tab-gate) > .b3 { margin:0 -14px 18px; }
+  :is(#tab-tower, #tab-gate) .b3-scene { height:max(290px, var(--b3-h, min(68vh, 520px))); border:0; border-radius:var(--r-panel) var(--r-panel) 0 0; }
+  :is(#tab-tower, #tab-gate) .b3-hint { margin:8px 14px 0; } body.shell .b3-hint .b3-down { float:none; display:block; width:100%; margin:0 0 10px; }
+  .b3-info { display:none; } /* den a počasí jsou nahoře v liště */
+  :is(#tab-tower, #tab-gate) > #start-steps { margin-top:14px; }
+
+  /* Haly: nahoře scéna, pod ní řádek s přepínači a panel */
+  .hala-box { gap:8px; } body.shell .content .sv-side-box { display:flex; flex-flow:row wrap; align-items:center; justify-content:space-between; gap:8px; }
+  body.shell .sv-why { flex:1 0 100%; box-sizing:border-box; max-width:none; }
+  body.shell .sv-panel { max-height:52%; } body.shell .sv-panel:has(.sv-choice) { max-height:62%; } body.shell .hala-box.tall .sv-panel { max-height:calc(100% - 60px); }
+  body.shell .hala-box .sv-mode { margin-left:auto; } .sv-mode button { padding:0 14px; }
+  .hala-box .sv-grab { pointer-events:auto; display:inline-flex; align-items:center; gap:9px; min-height:52px; padding:0 18px 0 16px; border:0; border-radius:99px; background:#fffffff0; font-size:15px; font-weight:600; box-shadow:0 4px 16px #1f154733; }
+  .sv-grab::before { content:''; width:9px; height:9px; margin-top:5px; border:solid currentColor; border-width:2.5px 0 0 2.5px; transform:rotate(45deg); } .tall .sv-grab::before { margin-top:-5px; transform:rotate(225deg); }
+  .sv-grab .on, .tall .sv-grab .off { display:none; } .tall .sv-grab .on { display:inline; }
+  .hala-box:not(.je-3d) .sv-grab { display:none; } #hala.flat ~ .app-body .hala-box .sv-panel { max-height:none; }
+  body.shell .hall > #start-steps { display:none; } /* další krok je na Domů a v Nápovědě, tady patří místo hale */
+
+  /* Záložky jdou posouvat: u okraje se ztratí do ztracena */
+  .subbar .subgroup.on { scroll-padding:0 60px; }
+}
+@media (max-width:768px) { .gate-keys button { font-size:14px; white-space:nowrap; } }

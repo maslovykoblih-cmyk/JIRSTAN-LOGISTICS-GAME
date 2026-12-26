@@ -980,3 +980,12 @@ Záložka Benzínky ukazuje stanici ve 3D. Scénu kreslí `js/pumpy3d.js`, strá
 - **Opravená chyba:** Ukázat na mapě z jiné záložky neudělalo nic. Teď mapu nejdřív otevře.
 - **Nápověda** (`js/napoveda.js`): tlačítko nahoře. Ukáže další krok, co čeká, k čemu je otevřená stránka a jak na sebe navazuje auto, řidič, zakázka, cesta a peníze. Místo, kde firma právě stojí, je označené. Vše jde rozkliknout.
 - **Tehdy a teď:** neviditelné táhlo zakrývalo horní záložky, takže nešlo odejít. Záložky jsou teď nad ním, přibylo tlačítko Zpět a klávesa Escape. Obě strany mají stejné polední světlo a dnešní auta stojí doma, takže je vidět jen rozdíl ve firmě. Dokud firma nevyrostla, stránka to řekne a nabídne další krok.
+
+## 45. 3D na telefonu a výraznější barvy ve `v66`
+
+Úpravy po hraní na mobilu. Pravidla hry ani uložené pozice se nemění. Vzhled je ve dvou nových souborech, `barvy.css` a `mobil.css`, načítají se jako poslední.
+
+- **Věž a Vrátnice na telefonu:** scéna vyplní místo mezi záložkami a spodní lištou. Dřív byla vyšší než obrazovka a její přepínače končily pod lištou. Pod scénou je vidět tlačítko k budovám.
+- **Garáž, autoservis, sklad a benzínky na telefonu:** scéna má asi polovinu obrazovky, tlačítko Větší panel a Větší 3D místo přerozdělí. Přepínač 3D a seznamu už neleží přes auta a první kroky nepřekrývají scénu, zůstaly na Domů a v Nápovědě.
+- **Záložky:** vybraná se posune doprostřed, takže jsou vidět i sousední.
+- **Barvy:** boční lišta, záložky a tlačítka nahoře jsou tmavé, panely sytější a řádky na nich bílé. Každá stránka pod Domů má vlastní barvu. Čitelnost písma je změřená na všech stránkách, na telefonu i na počítači.
