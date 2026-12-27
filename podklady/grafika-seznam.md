@@ -18,7 +18,7 @@ Prošlá verze 66.20261227.864c (větev hry, commit 2560cce) na šířku 390. Ob
 11. **O korporaci:** Velké emoji koruny a dlouhý text. Návrh: Vaše portréty a 3D základna v pozadí.
 
 ## Fotky tam, kde by mohlo být 3D
-12. **Návěsy:** Fotky, i když 3D modely návěsů už máme. Návrh: Otáčecí 3D jako v autosalonu. Modely jsou hotové.
+12. **Návěsy:** (podklad hotový, čeká na schválení) Fotky, i když 3D modely návěsů už máme. Návrh: Otáčecí 3D jako v autosalonu. Modely jsou hotové.
 13. **Lodě a letadla:** Také fotky, 3D modely jsou hotové. Návrh: Přístav a letiště ve 3D s nákupem na místě.
 14. **Autobusy:** Fotky, 3D model chybí. Návrh: Dokreslit 4 autobusy a terminál.
 15. **Stroje:** Fotky z různých zdrojů, každá jiná. Návrh: Dokreslit bagr, jeřáb, ještěrku a další.

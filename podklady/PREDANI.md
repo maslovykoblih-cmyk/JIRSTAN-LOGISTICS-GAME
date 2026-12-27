@@ -265,3 +265,12 @@ Schváleno uživatelem 27. 12. 2026. Maketa `zakladna-2d.html`, náhled `zakladn
 - Rychlost bez grafické karty (nejhorší případ): základna 0,5 s, věž 0,15 s, vrátnice 1,5 až 2,5 s, auto návštěvy 0,15 s. Vrátnici proto fotit až při jejím otevření a do té doby ukázat minulou fotku.
 - Autobus v maketě mezi návštěvami není, zkoušené jsou kamion, dodávka a hasiči.
 - Vyzkoušeno: klepnutí na všechny budovy a patra a průjezd bránou na šířku 360, 390 a 1280. Focení nechá scénu i stav hry beze změny. Na skutečném telefonu nezkoušeno.
+
+## Centrum návěsů ve 3D
+Čeká na schválení uživatelem. Maketa `navesy-3d.html`, náhled `navesy-3d.jpg`, scéna `modely/navesy-centrum3d.js`. Nahrazuje obsah záložky `trailers` (`renderTrailers` ve `fleet.js`), stará prodejna ať zůstane v kódu jako záloha.
+- **Nová verze `modely/navesy3d.js`:** přidává `k.cargo` (náklad po kusech zvlášť) a `k.open` (rozhrnutý bok). Bez nich staví stejné trojúhelníky jako verze ve hře (porovnáno u všech deseti, u nadrozměrného je jen jiné pořadí). Stačí přepsat soubor.
+- **Zapojení:** scénu načíst až s knihovnou three.js, stejně jako `salon3d.js`, po `navesy3d.js`, `tahace3d.js` a `floors3d.js`. `createNavesy3d(THREE, host, { calm, phone, night: getNightLevel, onHitch, onTap, onSpin, onLoad })`, pak `show({ trailer, truck: { model, color } | null, label, prev, next })`. Při změně `truck` starý tahač odjede a nový sám přicouvá. Dál `setLoad`, `setOpen`, `setSpin`, `stop`, `wake`, `dispose`. Do `sw.js` přes `sestav.cjs`.
+- **Ve hře už je:** `TRAILERS_DB`, `buyTrailer`, `assignTrailer`, `getBuyPrice`. Připojovat přes `hitchTrailer` z `garaz.js`, hlídá auta na cestě. `buyTrailer` volá `getBuyPrice`, tlačítko ať ukazuje stejnou cenu. Krátká jména jsou v `TRAILER_NAMES`.
+- **Čísla:** ceny a procenta v maketě jsou skutečná, zakázka za 40 000 Kč je příklad. Ve hře počítat s `bonus * getGlobalFx().payTrailer`. Peníze, tahače a vlastněné návěsy jsou vymyšlené.
+- **Pravidla se nemění:** každý návěs veze jakoukoli zakázku pro kamiony, jen štěrk z vlastní skládky chce sklopku. Náklad ve scéně je ukázka. Maketa nabízí jen tahače, dnešní `renderTrailers` pustí návěs i k sólu.
+- Bez 3D zůstanou fotky `trailer_*.jpg`, v seznamu jsou i teď. Sousední návěsy v pozadí se na telefonu nestaví.
