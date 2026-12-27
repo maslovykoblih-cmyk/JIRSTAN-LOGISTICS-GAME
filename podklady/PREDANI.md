@@ -267,7 +267,7 @@ Schváleno uživatelem 27. 12. 2026. Maketa `zakladna-2d.html`, náhled `zakladn
 - Vyzkoušeno: klepnutí na všechny budovy a patra a průjezd bránou na šířku 360, 390 a 1280. Focení nechá scénu i stav hry beze změny. Na skutečném telefonu nezkoušeno.
 
 ## Centrum návěsů ve 3D
-Čeká na schválení uživatelem. Maketa `navesy-3d.html`, náhled `navesy-3d.jpg`, scéna `modely/navesy-centrum3d.js`. Nahrazuje obsah záložky `trailers` (`renderTrailers` ve `fleet.js`), stará prodejna ať zůstane v kódu jako záloha.
+Schváleno uživatelem 27. 12. 2026. Maketa `navesy-3d.html`, náhled `navesy-3d.jpg`, scéna `modely/navesy-centrum3d.js`. Nahrazuje obsah záložky `trailers` (`renderTrailers` ve `fleet.js`), stará prodejna ať zůstane v kódu jako záloha.
 - **Nová verze `modely/navesy3d.js`:** přidává `k.cargo` (náklad po kusech zvlášť) a `k.open` (rozhrnutý bok). Bez nich staví stejné trojúhelníky jako verze ve hře (porovnáno u všech deseti, u nadrozměrného je jen jiné pořadí). Stačí přepsat soubor.
 - **Zapojení:** scénu načíst až s knihovnou three.js, stejně jako `salon3d.js`, po `navesy3d.js`, `tahace3d.js` a `floors3d.js`. `createNavesy3d(THREE, host, { calm, phone, night: getNightLevel, onHitch, onTap, onSpin, onLoad })`, pak `show({ trailer, truck: { model, color } | null, label, prev, next })`. Při změně `truck` starý tahač odjede a nový sám přicouvá. Dál `setLoad`, `setOpen`, `setSpin`, `stop`, `wake`, `dispose`. Do `sw.js` přes `sestav.cjs`.
 - **Ve hře už je:** `TRAILERS_DB`, `buyTrailer`, `assignTrailer`, `getBuyPrice`. Připojovat přes `hitchTrailer` z `garaz.js`, hlídá auta na cestě. `buyTrailer` volá `getBuyPrice`, tlačítko ať ukazuje stejnou cenu. Krátká jména jsou v `TRAILER_NAMES`.
