@@ -246,7 +246,7 @@ Rozměry: lodě drží délku a šířku původní lodi (trajekt a jachta mají 
 Vyzkoušeno se všemi modely v kopii hry nad 210c561: zivot 42/42, salon 70/70, vez3d 48/48, ucinky 108/108, propojeni 68/68, mapa3d 36/36, opravy 40/40, obdobi 38/38, brana 30/30, pwa 28/28 (zivot a salon po skupinách). Samostatně ověřen jeřáb, odplutí, návrat i vyhlídkový let. Na skutečném telefonu nezkoušeno.
 
 ## Události na cestě ve 3D
-Čeká na schválení uživatelem. Maketa `udalosti-3d.html`, scéna `modely/udalosti3d.js`, náhled `udalosti-3d.jpg`. Nahrazuje kreslený obrázek z `getRoadScene` v `road.js`. Texty, volby, ceny a pravidla se nemění, maketa je bere přímo z `ROAD_EVENTS`.
+Schváleno uživatelem 27. 12. 2026. Maketa `udalosti-3d.html`, scéna `modely/udalosti3d.js`, náhled `udalosti-3d.jpg`. Nahrazuje kreslený obrázek z `getRoadScene` v `road.js`. Texty, volby, ceny a pravidla se nemění, maketa je bere přímo z `ROAD_EVENTS`.
 - **Osm scén** v `ROAD_SETS`: uzavirka, kontrola, pneumatika, stopar, hory, celnice, kolega, balik. Klíče jsou stejné jako v `ROAD_EVENTS`.
 - **Auto je to, které volá:** `show({ id, v: { type, model, color, trailer }, look, sign, night, weather, season, label })`. `v` a `look` skládej stejně jako garáž (`fillGarage`, `getGarageLook`), `trailer` je jméno návěsu, `night` z `getNightLevel()`, `season` z ročního období (spring, summer, autumn, winter).
 - **Po volbě** zavolej `go()`: řidič nastoupí, lidé uhnou, závora nebo zábrana se otevře a auto odjede. Když hráč vezme stopaře, `go(true)`.
