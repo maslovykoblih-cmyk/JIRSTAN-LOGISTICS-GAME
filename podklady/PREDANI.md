@@ -256,7 +256,7 @@ Schváleno uživatelem 27. 12. 2026. Maketa `udalosti-3d.html`, scéna `modely/u
 - Vyzkoušeno: všech osm událostí se čtyřmi auty, při odjezdu auto do ničeho nenarazí. Asi 20 až 46 tisíc trojúhelníků. Na skutečném telefonu nezkoušeno.
 
 ## Základna, věž a vrátnice ve 2D
-Čeká na schválení uživatelem. Maketa `zakladna-2d.html`, náhled `zakladna-2d.jpg`. Nahrazuje tabulku pater ze `showFlatBase` a kreslenou bránu z `renderFlatGate`.
+Schváleno uživatelem 27. 12. 2026. Maketa `zakladna-2d.html`, náhled `zakladna-2d.jpg`. Nahrazuje tabulku pater ze `showFlatBase` a kreslenou bránu z `renderFlatGate`.
 - **Jak to funguje:** `modely/zakladna2d-foto.js` vyfotí skutečnou 3D scénu jedním snímkem, `modely/zakladna2d.js` a `zakladna2d.css` z fotky udělají obraz, na který jde klepat. Pak už se nic nepřekresluje. Nic se nemusí kreslit znovu, když se ve 3D změní budova.
 - **Foto:** `createPhoto2d(base3d.view, THREE)` má `base(getBaseModel())`, `tower(getBaseModel())` a `gate()`, pro auto návštěvy `guest(auto)`. Úprava `base3d.js` není potřeba, stačí to, co už `createBase3d` vrací. Vyfotit znovu jen při změně `JSON.stringify(getBaseModel())` nebo `state.gate`, ne častěji než jednou za vteřinu. Před focením zavolat `view.refresh()`, smyčka 3D má stát.
 - **Zobrazení:** `createBase2d(host, { calm, onPick, views })` má `base`, `tower`, `gate`, `setGate(open)`, `arrive(vrstva, hotovo)` a `enter(hotovo)`. `onPick` dostává stejná id jako `openPick`. Na `car:` ve 2D otevřít kartu auta, ne jízdu.

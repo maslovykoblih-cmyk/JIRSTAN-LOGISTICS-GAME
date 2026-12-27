@@ -3,9 +3,9 @@
 Prošlá verze 66.20261227.864c (větev hry, commit 2560cce) na šířku 390. Obrázky a zkouška na telefonu: `grafika-seznam.html`. Uživatel pořadí ani návrhy ještě neschválil.
 
 ## Kreslené od ruky, začal bych tady
-1. **Události na cestě:** Pokaždé stejný placatý náklaďák, i když řidič jede dodávkou nebo Volvem. Návrh: Malá 3D scéna s tvým skutečným autem: kužely, policie, hory, hranice.
-2. **Vrátnice ve 2D:** Hranatá brána a panáček z pár tvarů. Návrh: Obrázek ze 3D vrátnice, brána se na něm pořád otevře.
-3. **Základna ve 2D:** Místo budov tabulka. Popis 8. patra zakrývají tlačítka. Návrh: Obrázek celé základny ze 3D a na něm klepací budovy.
+1. **Události na cestě:** (podklad hotový a schválený 27. 12. 2026) Pokaždé stejný placatý náklaďák, i když řidič jede dodávkou nebo Volvem. Návrh: Malá 3D scéna s tvým skutečným autem: kužely, policie, hory, hranice.
+2. **Vrátnice ve 2D:** (podklad hotový a schválený 27. 12. 2026) Hranatá brána a panáček z pár tvarů. Návrh: Obrázek ze 3D vrátnice, brána se na něm pořád otevře.
+3. **Základna ve 2D:** (podklad hotový a schválený 27. 12. 2026) Místo budov tabulka. Popis 8. patra zakrývají tlačítka. Návrh: Obrázek celé základny ze 3D a na něm klepací budovy.
 4. **Roční období:** Čtyři malůvky, přitom stránka Dnes už má hezké 3D obrázky. Návrh: Použít stejné obrázky jako Dnes. To je rychlé.
 5. **Plochá mapa:** Tmavá, popisky měst leží přes sebe. Návrh: Světlá mapa v barvách hry, menší města se ukážou až po přiblížení.
 6. **Graf peněz:** Neonově zelená čára ze starého vzhledu. Návrh: Stejný graf, jaký už má Nafta.
