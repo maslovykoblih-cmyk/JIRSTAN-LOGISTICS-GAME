@@ -72,17 +72,11 @@ function getQuarryHint() {
 function renderQuarry() {
     if (!hasQuarry() && getGravel() <= 0) return '';
     const tons = getGravel(), cap = getGravelCapacity(), perDay = Math.floor(getQuarryTons());
-    return `<div class="card" style="margin-bottom:20px"><div class="card-body" style="font-size:13px; line-height:1.7">
-        <h3 style="margin-top:0">🪨 Skládka štěrku</h3>
-        <div>Na skládce: <b>${tons.toLocaleString('cs-CZ')} / ${cap.toLocaleString('cs-CZ')} t</b>${perDay ? `, denně vytěžíš ${perDay.toLocaleString('cs-CZ')} t` : ''}</div>
-        <div class="progress-track" style="height:8px; margin:8px 0"><div style="width:${Math.min(100, tons / cap * 100)}%; height:100%; border-radius:4px; background:var(--orange)"></div></div>
-        <div>${isGravelStored() ? `Štěrk se ukládá. Co se nevejde, prodá se hned za ${kc(GRAVEL_PRICE)}/t.` : `Štěrk se prodává rovnou za ${kc(GRAVEL_PRICE)}/t.`}</div>
-        <div style="color:var(--text-muted)">${getQuarryHint()}</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px">
-            <button class="btn btn-sm btn-dark" onclick="toggleGravelStore()">${isGravelStored() ? 'PRODÁVAT ROVNOU' : 'UKLÁDAT NA SKLÁDKU'}</button>
-            <button class="btn btn-sm btn-green" onclick="sellGravel()" ${tons > 0 ? '' : 'disabled'}>PRODAT SKLÁDKU (${kc(tons * GRAVEL_PRICE)})</button>
-        </div>
-    </div></div>`;
+    return `<section class="ma-card"><h3>Skládka štěrku</h3>
+        <p><b>${cs(tons)} z ${cs(cap)} t</b>${perDay ? `, denně přibude ${cs(perDay)} t` : ''}</p>
+        <i class="ma-bar" style="--v:${Math.min(100, tons / cap * 100)}%"></i>
+        <p>${isGravelStored() ? `Co se nevejde, prodá se hned za ${kc(GRAVEL_PRICE)} za tunu.` : `Štěrk se prodává rovnou za ${kc(GRAVEL_PRICE)} za tunu.`} ${getQuarryHint()}</p>
+        <div class="ma-keys"><button type="button" class="btn btn-dark" onclick="sellGravel()" ${tons > 0 ? '' : 'disabled'}>${tons > 0 ? `Prodat skládku za ${kc(tons * GRAVEL_PRICE)}` : 'Skládka je prázdná'}</button><button type="button" class="btn btn-dark" onclick="toggleGravelStore()">${isGravelStored() ? 'Štěrk neukládat' : 'Štěrk ukládat'}</button></div></section>`;
 }
 
 // Řádek u zakázky na burze

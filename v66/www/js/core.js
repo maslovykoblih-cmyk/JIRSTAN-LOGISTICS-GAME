@@ -388,7 +388,7 @@ const MACHINES_DB = [
     {id: 'jerab', n: 'Autojeřáb Liebherr', c: 3500000, inc: 45000, img: 'mach_crane.jpg'},
     {id: 'drtic', n: 'Mobilní drtič kamene', c: 5000000, inc: 70000, img: 'mach_crusher.jpg'},
     {id: 'tezebni', n: 'Těžební rypadlo', c: 15000000, inc: 250000, img: 'mach_mining.jpg'},
-    {id: 'server', n: 'Kryptoměnová farma (Server)', c: 2500000, inc: 0, incCrypto: 30, img: 'mach_server.jpg'}
+    {id: 'server', n: 'Krypto server', c: 2500000, inc: 0, incCrypto: 30, img: 'mach_server.jpg'}
 ];
 
 

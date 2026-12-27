@@ -332,12 +332,12 @@
 
     <!-- MACHINES & MINING -->
     <div id="tab-machines" class="tab-pane">
-      <h2 style="color:var(--orange)">Tvoje stroje a servery</h2>
-      <div id="quarry-summary"></div>
-      <div id="farm-summary"></div>
-      <div class="grid" id="mach-grid" style="margin-bottom:40px"></div>
-      <h3>Prodejna strojů a techniky</h3>
-      <div class="grid" id="mach-shop"></div>
+      <!-- Jeden řádek na každý druh stroje, plní je js/stroje.js -->
+      <h2>Stroje a servery</h2>
+      <p id="mach-say"></p>
+      <div class="ma-top"><div id="quarry-summary"></div><div id="farm-summary"></div></div>
+      <div class="ve-rows" id="mach-shop"></div>
+      <div id="mach-grid"></div>
     </div>
 
     <!-- WORKSHOP -->
@@ -799,6 +799,7 @@
 <script src="js/hala.js"></script>
 <script src="js/vez.js"></script>
 <script src="js/lide.js"></script>
+<script src="js/stroje.js"></script>
 <script src="js/servis3d.js"></script>
 <script src="js/servis.js"></script>
 <script src="js/sklad3d.js"></script>

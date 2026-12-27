@@ -177,38 +177,12 @@ function progressContracts(dest, job) {
     renderContracts();
 }
 
-// MACHINES
-function renderMachines() {
-    const my = document.getElementById('mach-grid'); const shop = document.getElementById('mach-shop');
-    if(!my || !shop) return;
-    const incomes = getMachineIncomes();
-    my.innerHTML = (state.machines || []).map((m, i) => {
-        const sellPrice = m.c ? Math.floor(m.c * MACHINE_SELL) : 0;
-        const income = isFarmServer(m) ? 'těží JirstanCoin (součet nahoře)' : isQuarryMachine(m) ? `${Math.floor(incomes[i] / GRAVEL_PRICE).toLocaleString('cs-CZ')} t štěrku denně (${kc(incomes[i])})` : incomes[i] > 0 ? `+${kc(incomes[i])}/den` : 'z akvizice';
-        return `<div class="card"><div class="card-body"><h3>${m.n}</h3><div style="color:var(--green); margin-bottom:15px">Výnos: ${income}</div>` + 
-        (sellPrice > 0 ? `<button class="btn btn-red btn-sm" onclick="sellMachine('${m.id}', ${sellPrice})">Prodat stroj (${sellPrice.toLocaleString('cs-CZ')} Kč)</button>` : '') +
-        `</div></div>`
-    }).join('') || '<div style="color:#555">Zatím žádné stroje.</div>';
-    const quarry = document.getElementById('quarry-summary');
-    if (quarry) quarry.innerHTML = renderQuarry();
-    const farm = document.getElementById('farm-summary');
-    if (farm) farm.innerHTML = getFarmCount() ? `<div class="card" style="margin-bottom:20px"><div class="card-body" style="font-size:13px; line-height:1.7"><h3 style="margin-top:0">🪙 Krypto farma</h3>${renderFarmSummary()}</div></div>` : '';
-    shop.innerHTML = MACHINES_DB.map((m, i) => {
-        const owned = (state.machines || []).filter(x => getMachineKind(x) === m).length;
-        const price = getBuyPrice(m.c);
-        const gain = m.inc > 0 ? getMachineIncome(m, owned + 1) : getFarmProfit(getFarmCount() + 1) - getFarmProfit();
-        const text = m.inc > 0
-            ? `${owned ? `Další kus vydělá` : 'Vydělá'} +${kc(gain)}/den${owned ? ` (máš ${owned})` : ''}. Každý další stejný stroj má o ${pct(1 - MACHINE_REPEAT)} míň práce.${QUARRY_MACHINES.includes(m.id) ? ` Těží štěrk, který jde prodat nebo vozit na stavby za o ${pct(QUARRY_PAY)} víc.` : ''}`
-            : gain > 0 ? `${owned ? 'Další server' : 'Server'} dnes přidá +${kc(gain)}/den po zaplacení elektřiny${owned ? ` (máš ${owned})` : ''}. Čím víc serverů, tím míň na každý.`
-            : `Další server se teď nevyplatí, elektřina by stála víc, než vytěží (máš ${owned}).`;
-        return `<div class="card"><img src="${m.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${m.n}</h3><div style="font-size:12px;margin-bottom:10px">${text}</div><b style="color:var(--orange)">${price.toLocaleString('cs-CZ')} Kč</b><button class="btn btn-orange" onclick="buyMachine(${i})">Koupit</button></div></div>`;
-    }).join('');
-}
+// STROJE: stránku kreslí js/stroje.js
 
 // Dnešní provoz krypto farmy v číslech (záložka strojů a trezor ve věži)
 function renderFarmSummary() {
     const count = getFarmCount(), price = getCoinPrice();
-    if (!count) return '<div>Nemáš zatím žádný server. Koupíš ho v záložce strojů.</div>';
+    if (!count) return '<div>Nemáš zatím žádný server. Koupíš ho na stránce Stroje a servery.</div>';
     const running = getRunningServers(), coins = getFarmCoins(running), profit = getFarmProfit();
     const usual = MARKET_DB.crypto.base, mood = price > usual * 1.15 ? 'dražší než obvykle, dobrá chvíle prodat' : price < usual * 0.85 ? 'levnější než obvykle, vyplatí se počkat' : 'kolem obvyklé ceny';
     return `<div>Běží <b>${running} z ${count}</b> serverů${running < count ? ' (zbytek stojí, nevydělal by si na elektřinu)' : ''}</div>
@@ -227,7 +201,7 @@ function buyMachine(idx) {
         renderMachines(); 
         saveGame(); 
     }
-    else notify("FINANCE", "Nemáš peníze!", "warning");
+    else notify("FINANCE", `Na ${m.n} chybí ${kc(price - state.money)}.`, "warning");
 }
 
 function sellMachine(id, sellPrice) {

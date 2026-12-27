@@ -56,6 +56,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | season3d.js | roční období ve 3D: barva trávy a listí, sníh, kout u vrátnice |
 | sound.js | zvuky: vypínače, krátké zvuky, okolí základny (motory, počasí, příroda), stránka Zvuky. Vzhled v `sound.css`, hlasitost v `core.js` |
 | journey.js | cesta vozu: přepíná základnu, bránu a mapu do jedné jízdy (`goWithCar`, `followOnMap`, `waitAtGate`), stav hry nemění |
+| stroje.js | stránka Stroje a servery: řádky podle druhu stroje a okno stroje |
 | lide.js | stránka Lidé: záložky Řidiči a Kancelář, okna lidí z kanceláře, kurzy a licence, nálada týmu |
 | drivers.js | řidiči: tváře, jména, tři zájemci o práci, velká karta v záložce Lidé, přesedání mezi auty, oblíbené auto |
 | assets.js | benzínky, IPO, autobusy, automyčka |

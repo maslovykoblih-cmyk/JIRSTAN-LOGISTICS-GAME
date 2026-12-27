@@ -24,7 +24,7 @@ const HELP_PAGES = {
     gate: ['Vrátnice', 'Tudy vyjíždí a vrací se tvoje auta. Bránu můžeš otevírat a vylepšovat, vrátný ti řekne, kdo jede.'],
     overseas: ['Zámoří', 'Lodě a letadla vozí velké zakázky přes moře.'],
     buses: ['Autobusy', 'Autobusy jezdí na linkách samy a vydělávají každý den.'],
-    machines: ['Stroje a servery', 'Vydělávají každý den, ale potřebují údržbu a elektřinu.'],
+    machines: ['Stroje a servery', 'Vydělávají každý den samy. Bagr, drtič a rypadlo těží štěrk pro tvoje sklápěče, servery těží mince a platí elektřinu.'],
     tech: ['Výzkum', 'Co tu objevíš, platí pro celou firmu a napořád.'],
     growth: ['Tehdy a teď', 'Táhlem uprostřed porovnáš první den firmy s dneškem.'],
     bank: ['Finance a banka', 'Půjčky, spoření a investice. Půjčka se hodí na auto, které si na ni samo vydělá.'],

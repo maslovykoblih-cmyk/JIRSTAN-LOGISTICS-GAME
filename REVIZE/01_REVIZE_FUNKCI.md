@@ -1106,3 +1106,15 @@ Asi 140 míst psalo tisíce podle jazyka zařízení, takže na telefonu nebo v 
 - Tři nové testy v `prehledy.cjs` projdou všechny stránky, hlášky i deník v anglickém prohlížeči.
 
 Měnil se jen zápis, žádná cena ani výpočet.
+
+## 53. Kratší stránka Stroje a servery ve `v66`
+
+Každý koupený stroj měl vlastní kartu a pod nimi byl obchod s velkými fotkami, takže tentýž stroj byl na stránce dvakrát. S pěti stroji měla stránka na telefonu 8,2 obrazovky a s každým dalším rostla. Teď má asi dvě, ať máš strojů kolik chceš.
+
+- **Jeden řádek na druh:** fotka, kolik přidá další kus, cena a kolik jich máš.
+- **Okno stroje:** co dělá, kolik vydělávají všechny dohromady, za jak dlouho se další zaplatí, koupě, prodej a odkazy na místa, kde se to používá (stavební zakázky, sklopka, licence, serverovna, burza mincí). Klepnutí na řádek nic neutratí.
+- **Nahoře** jedna věta, co ti stroje denně přinesou, a vedle sebe skládka štěrku a krypto farma.
+- Nápověda tvrdila, že stroje potřebují údržbu. Žádná se neplatí, jen elektřina za servery, text je opravený.
+- Trasy po převzatých firmách mají vlastní řádky dole.
+
+Řádky a okno jsou v `js/stroje.js`, vzhled ve `vez.css`. Ceny, výnosy ani uložené hry se nezměnily.
