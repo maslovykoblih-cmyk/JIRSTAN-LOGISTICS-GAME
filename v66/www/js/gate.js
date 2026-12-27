@@ -5,13 +5,13 @@
 // ============================================================
 
 const GATE_UP_DB = [
-    { id: 'flowers', n: 'Květiny', i: '🌷', c: 6000, d: 'Barevné záhony u budky a u brány.' },
+    { id: 'flowers', n: 'Květiny', i: '🌷', c: 6000, d: 'Barevné záhony u brány.' },
     { id: 'flags', n: 'Vlajky', i: '🚩', c: 9000, d: 'Tři vlajky, které se vlní ve větru.' },
     { id: 'lights', n: 'Světýlka', i: '💡', c: 12000, d: 'Teplá světla přes celou bránu.' },
-    { id: 'barrier', n: 'Závora', i: '🚧', c: 15000, d: 'Červenobílá závora, která se zvedá spolu s bránou.' },
-    { id: 'beacon', n: 'Maják', i: '🟠', c: 15000, d: 'Oranžový maják se pomalu otáčí, když se brána hýbe.' },
-    { id: 'horn', n: 'Houkačka', i: '📯', c: 18000, d: 'Přidá tlačítko Zatroubit. Auta při odjezdu zatroubí na pozdrav.' },
-    { id: 'dog', n: 'Hlídací pes', i: '🐕', c: 20000, d: 'Sedí u budky a vrtí ocasem. Když na něj klepneš, štěkne.' },
+    { id: 'barrier', n: 'Závora', i: '🚧', c: 15000, d: 'Zvedá se spolu s bránou.' },
+    { id: 'beacon', n: 'Maják', i: '🟠', c: 15000, d: 'Pomalu se otáčí, když se brána hýbe.' },
+    { id: 'horn', n: 'Houkačka', i: '📯', c: 18000, d: 'Tlačítko Zatroubit. Auta při odjezdu troubí.' },
+    { id: 'dog', n: 'Hlídací pes', i: '🐕', c: 20000, d: 'Vrtí ocasem. Po klepnutí štěkne.' },
     { id: 'camera', n: 'Kamera', i: '📹', c: 25000, d: 'Přidá pohled na bránu shora.' },
     { id: 'booth', n: 'Větší vrátnice', i: '🏠', c: 60000, d: 'Budka dostane druhé patro s výhledem.' }
 ];
@@ -110,7 +110,7 @@ function toggleGate() {
 
 // --- Povídání a zvuky ---
 
-const gateLive = { talk: [], busy: false, waiting: false, spot: 'gate', timer: 0, wave: 0, bark: 0, flat: null, said: {}, shop: false };
+const gateLive = { talk: [], busy: false, waiting: false, spot: 'gate', timer: 0, wave: 0, bark: 0, flat: null, said: {}, shop: false, part: 'vratny' };
 
 // who: guard = vrátný, me = hráč, jinak jméno auta
 function gateSay(who, text, act) { // act = tlačítko přímo v bublině: { text, run }
@@ -185,31 +185,64 @@ function onGateCall(name, way, guest) {
 
 // --- Záložka ---
 
-function renderGate() { getGate(); renderBase3d(); renderGatePanel(); updateGateHud(); clearInterval(gateLive.timer); gateLive.timer = setInterval(() => { if (!isGateTab()) return clearInterval(gateLive.timer); updateGateHud(); updateGatePrices(); }, 1000); }
+function renderGate() { getGate(); renderBase3d(); renderGatePanel(); updateGateHud(); clearInterval(gateLive.timer); gateLive.timer = setInterval(() => { if (!isGateTab()) return clearInterval(gateLive.timer); updateGateHud(); renderGateRoad(); updateGatePrices(); }, 1000); }
 function refreshGateView() { if (gateIn3d()) base3d.view.refresh(); else if (isGateTab()) renderBase3d(); updateGateHud(); }
 
 const gateEsc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
+// Pod obrazem jsou tři záložky: Vrátný, Brána a Nastavení. Schované zůstávají v dokumentu, jen nejsou vidět.
+const GATE_PARTS = [['vratny', 'Vrátný'], ['brana', 'Brána'], ['nastaveni', 'Nastavení']];
+function showGatePart(part) {
+    gateLive.part = part;
+    document.querySelectorAll('#gate-panel [data-gate]').forEach(b => b.setAttribute('aria-selected', b.dataset.gate === part));
+    document.querySelectorAll('#gate-panel [data-gate-part]').forEach(s => { s.hidden = s.dataset.gatePart !== part; });
+}
+
 function renderGatePanel() {
     const box = document.getElementById('gate-panel'), g = getGate(); if (!box) return;
-    const btn = (on, text, extra = '') => `<button type="button" class="btn btn-dark" onclick="${on}"${extra}>${text}</button>`, icon = i => `<span aria-hidden="true">${i}</span> `;
-    box.innerHTML = `<div class="gate-cards">
-            <section class="gate-card"><header>${GUARD_FACE}<div><h3>${gateEsc(g.guard)}</h3><p>Vrátný. Zeptej se ho, na co chceš.</p></div></header><div class="gate-row">${GATE_ASKS.map((x, i) => btn(`askGate(${i})`, x.q)).join('')}</div></section>
-            <section class="gate-card"><header><i aria-hidden="true">👋</i><div><h3>Pozvat návštěvu</h3><p>Přijede k bráně, zavolá a projede se po dvoře.</p></div></header><div class="gate-row">${GATE_GUESTS.map((x, i) => isGuestNow(x) ? btn(`inviteGuest(${i})`, icon(x.i) + x.n) : '').join('')}${g.up.horn ? btn('hootGate()', icon('📯') + 'Zatroubit') : ''}</div></section>
+    const btn = (key, on, text) => `<button type="button" class="btn btn-dark" data-ve="${key}" onclick="${on}">${text}</button>`, icon = i => `<span aria-hidden="true">${i}</span> `, shut = part => gateLive.part === part ? '' : ' hidden';
+    const either = (key, label, on, yes, no) => `<fieldset><legend>${label}</legend><div class="b3-seg"><button type="button" data-ve="${key}-1" aria-pressed="${on}" onclick="setGateLook('${key}', true)">${yes}</button><button type="button" data-ve="${key}-0" aria-pressed="${!on}" onclick="setGateLook('${key}', false)">${no}</button></div></fieldset>`;
+    box.dataset.key = ''; // políčka se mají vrátit na uloženou hodnotu, i když se jinak nic nezměnilo
+    putTower(box, `<div class="sv-tabs ve-tabs gate-tabs" role="tablist" aria-label="Vrátnice">${GATE_PARTS.map(([id, n]) => `<button type="button" role="tab" data-gate="${id}" data-ve="tab-${id}" aria-selected="${gateLive.part === id}" onclick="showGatePart('${id}')">${n}</button>`).join('')}</div>
+        <div data-gate-part="vratny"${shut('vratny')}>
+            <div class="gate-cards">
+                <section class="gate-card"><header>${GUARD_FACE}<div><h3>${gateEsc(g.guard)}</h3><p>Vrátný. Zeptej se ho, na co chceš.</p></div></header><div class="gate-row">${GATE_ASKS.map((x, i) => btn('ask-' + i, `askGate(${i})`, x.q)).join('')}</div></section>
+                <section class="gate-card"><header><i aria-hidden="true">👋</i><div><h3>Pozvat návštěvu</h3><p>Přijede k bráně, zavolá a projede se po dvoře.</p></div></header><div class="gate-row">${GATE_GUESTS.map((x, i) => isGuestNow(x) ? btn('guest-' + i, `inviteGuest(${i})`, icon(x.i) + x.n) : '').join('')}${g.up.horn ? btn('horn', 'hootGate()', icon('📯') + 'Zatroubit') : ''}</div></section>
+            </div>
+            <div class="ve-rows" id="gate-road"></div>
         </div>
-        <h2>Roční období</h2>
-        <section class="gate-card sn-card">${getSeasonScene(getSeason().id)}<div><h3>${getSeason().i} ${isSeasonFixed() ? getSeason().n : `${getSeason().n}, ${getSeasonDay()}. den`}</h3><p>${getSeasonNote()}</p></div>${btn('openSeasons()', 'Kalendář')}</section>
-        <h2>Vylepšení brány</h2>
-        <div class="b3-buildings">${GATE_UP_DB.map(u => `<div class="hq-building gate-up${g.up[u.id] ? ' own hq-maxed' : ''}"><i aria-hidden="true">${u.i}</i><h3>${u.n}</h3><p>${u.d}</p><div><b>${g.up[u.id] ? 'Postaveno' : kc(u.c)}</b>${g.up[u.id] ? '' : `<button type="button" class="btn btn-green" data-price="${u.c}" onclick="buyGateUp('${u.id}')">Koupit</button>`}</div></div>`).join('')}</div>
-        <h2>Nastavení</h2>
-        <div class="gate-card gate-own">
-            <fieldset><legend>Barva brány</legend><div class="gate-row">${GATE_COLORS.map(([n, c], i) => `<button type="button" class="gate-color" style="--c:${c}" aria-pressed="${g.color === i}" aria-label="${n}" title="${n}" onclick="setGateLook('color', ${i})"></button>`).join('')}</div></fieldset>
-            <label>Nápis na bráně<input type="text" maxlength="22" value="${gateEsc(g.sign)}" onchange="setGateLook('sign', this.value)"></label>
-            <label>Jméno vrátného<input type="text" maxlength="16" value="${gateEsc(g.guard)}" onchange="setGateLook('guard', this.value)"></label>
-            <fieldset><legend>Kdo otevírá autům bránu</legend><div class="b3-seg"><button type="button" aria-pressed="${g.auto}" onclick="setGateLook('auto', true)">Vrátný</button><button type="button" aria-pressed="${!g.auto}" onclick="setGateLook('auto', false)">Já</button></div></fieldset>
-            <fieldset><legend>Zvuk a hlasy</legend><div class="b3-seg"><button type="button" aria-pressed="${isBaseHeard()}" onclick="setGateLook('sound', true)">Zapnuto</button><button type="button" aria-pressed="${!isBaseHeard()}" onclick="setGateLook('sound', false)">Vypnuto</button></div> <button type="button" class="btn btn-dark" onclick="openSoundPage()">Vybrat zvuky</button></fieldset>
-        </div>`;
-    updateGatePrices();
+        <div data-gate-part="brana"${shut('brana')}>
+            <div class="ve-rows">${GATE_UP_DB.map(u => `<div class="ve-row gate-up${g.up[u.id] ? ' own done' : ''}"><i class="ikona" style="--c:#d6f2dc" aria-hidden="true">${u.i}</i><span><b>${u.n}</b><small>${u.d}</small></span>${g.up[u.id] ? `<button type="button" class="btn btn-dark" data-ve="up-${u.id}" aria-label="Ukázat: ${u.n}" onclick="showGateUp('${u.id}')">Ukázat</button>` : `<button type="button" class="btn btn-green" data-ve="up-${u.id}" data-price="${u.c}" aria-label="Koupit: ${u.n}, ${kc(u.c)}" onclick="buyGateUp('${u.id}')">${kc(u.c)}</button>`}</div>`).join('')}</div>
+            <div class="gate-card gate-own">
+                <fieldset><legend>Barva brány</legend><div class="gate-row">${GATE_COLORS.map(([n, c], i) => `<button type="button" class="gate-color" style="--c:${c}" data-ve="color-${i}" aria-pressed="${g.color === i}" aria-label="${n}" title="${n}" onclick="setGateLook('color', ${i})"></button>`).join('')}</div></fieldset>
+                <label>Nápis na bráně<input type="text" maxlength="22" data-ve="sign" value="${gateEsc(g.sign)}" onchange="setGateLook('sign', this.value)"></label>
+            </div>
+        </div>
+        <div data-gate-part="nastaveni"${shut('nastaveni')}>
+            <div class="gate-card gate-own">
+                ${either('auto', 'Kdo otevírá autům bránu', g.auto, 'Vrátný', 'Já')}
+                <label>Jméno vrátného<input type="text" maxlength="16" data-ve="guard" value="${gateEsc(g.guard)}" onchange="setGateLook('guard', this.value)"></label>
+                <div class="gate-snd">${either('sound', 'Zvuk a hlasy', isBaseHeard(), 'Zapnuto', 'Vypnuto')}${btn('sounds', 'openSoundPage()', 'Vybrat zvuky')}</div>
+            </div>
+        </div>`);
+    updateGateAsks(); renderGateRoad(); updateGatePrices();
+}
+// Zavřená brána nabízí jen „Otevřete“, otevřená jen „Zavřete“
+function updateGateAsks() { [[1, false], [2, true]].forEach(([i, open]) => { const b = document.querySelector(`#gate-panel [data-ve="ask-${i}"]`); if (b) b.hidden = getGate().open !== open; }); }
+
+// Kdo se vrátí: tři auta, která mají cestu nejdál za sebou. Klepnutím se jde za nimi. Poslední řádek je roční období.
+const GATE_ROAD = 3;
+function renderGateRoad() {
+    const cars = getMapFleet().filter(c => c.kind === 'truck' && c.v.job && !isBranchVehicle(c.v)).sort((a, b) => b.p - a.p), rest = cars.length - GATE_ROAD, s = getSeason();
+    putTower(document.getElementById('gate-road'), cars.slice(0, GATE_ROAD).map(c => `<button type="button" class="ve-row" data-ve="road-${gateEsc(c.id)}" onclick="goWithCar(this.dataset.ve.slice(5))"><i class="ikona" style="--c:#bfe0ff">${hallIcon('auto')}</i><span><b>${gateEsc(c.model)}</b><small>${getMapStatus(c)}</small></span><em><b>${gateEsc(c.v.job.dest)}</b><small>jet s ním</small></em></button>`).join('')
+        + (rest > 0 ? `<button type="button" class="ve-row" data-ve="map" onclick="openTab('dispatch')"><i class="ikona" style="--c:#bfe0ff">${hallIcon('misto')}</i><span><b>Všechna auta na mapě</b><small>${plural(rest, 'Na cestě je ještě', 'Na cestě jsou ještě', 'Na cestě je ještě')} ${rest} ${plural(rest, 'auto', 'auta', 'aut')}</small></span></button>` : '')
+        + `<button type="button" class="ve-row" data-ve="season" onclick="openSeasons()"><i class="ikona" style="--c:#ffe9b8">${s.i}</i><span><b>${isSeasonFixed() ? s.n : `${s.n}, ${getSeasonDay()}. den`}</b><small>${getSeasonNote()}</small></span><em><small>kalendář</small></em></button>`);
+}
+// Postavené vylepšení: obraz se vrátí na obrazovku a kamera se podívá tím směrem
+function showGateUp(id) {
+    gateLive.spot = ['flowers', 'dog', 'booth', 'horn'].includes(id) ? 'guard' : 'gate';
+    if (gateIn3d()) base3d.view.setView('gate'); updateGateHud();
+    if (base3d.box) base3d.box.scrollIntoView({ block: 'start', behavior: isBaseCalm() ? 'instant' : 'smooth' });
 }
 function updateGatePrices() { document.querySelectorAll('#gate-panel [data-price], .gate-shop [data-price]').forEach(b => { b.classList.toggle('far', state.money < +b.dataset.price); }); }
 
@@ -243,7 +276,7 @@ function mountGateHud(box) {
 function updateGateHud() {
     const hud = base3d.box && base3d.box.querySelector('.gate-hud'); if (!hud) return;
     const g = getGate(), b = hud.querySelector('[data-g=open]'), text = g.open ? 'Zavřít bránu' : 'Otevřít bránu';
-    if (b.textContent !== text) b.textContent = text;
+    if (b.textContent !== text) b.textContent = text; updateGateAsks();
     b.classList.toggle('ask', gateLive.waiting && !g.open); hud.querySelector('[data-g=shop]').setAttribute('aria-expanded', gateLive.shop); hud.classList.toggle('shopping', gateLive.shop);
     const spots = [['gate', 'Brána'], ['guard', 'Vrátný'], ['season', SEASON_SPOT[getSeason().id]], ...(g.up.camera ? [['top', 'Shora']] : [])].map(([id, n]) => `<button type="button" data-spot="${id}" aria-pressed="${gateLive.spot === id}">${n}</button>`).join(''), s = hud.querySelector('.gate-spots');
     s.hidden = hud.querySelector('.gate-zoom').hidden = !gateIn3d(); if (s.dataset.html !== spots) { s.dataset.html = spots; s.innerHTML = spots; }

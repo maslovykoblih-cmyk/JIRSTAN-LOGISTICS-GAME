@@ -38,7 +38,7 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | start.js | První kroky na začátku hry a jejich odměny (`state.start`) |
 | hq_tower.js | `renderHQ`, `showHqModal`, `renderTower`, Tower patra |
 | traffic3d.js | jízdy po dvoře: trasy, hlídání srážek, vozy ve scéně (stav hry jen čte) |
-| gate.js | Vrátnice: brána, vrátný, volání, návštěvy, vylepšení (`state.gate`) |
+| gate.js | Vrátnice: brána, vrátný, volání, návštěvy, vylepšení (`state.gate`), záložky pod obrazem (`GATE_PARTS`) a auta na cestě (`renderGateRoad`) |
 | fleet3d.js | lodě, letadla a jeřáb: trasy, přístav, letiště (stav hry jen čte) |
 | floors3d.js | patra věže a budovy zevnitř: místnosti, lidé, obrazovky (stav hry jen čte) |
 | houses3d.js | obsah jednotlivých budov na dvoře (stav hry jen čte) |

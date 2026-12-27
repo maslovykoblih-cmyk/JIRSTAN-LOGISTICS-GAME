@@ -109,9 +109,8 @@
 .gate-talk p.guard b { color:#ffd166; }
 .gate-talk p.me { align-self:flex-end; border-radius:14px 4px 14px 14px; background:#d8f5e3f2; }
 .b3-seg[hidden] { display:none; }
-#gate-panel > h2 { margin:28px 0 14px; }
-#gate-panel > h2::after { content:''; display:block; width:44px; height:4px; margin-top:8px; border-radius:4px; background:linear-gradient(90deg, var(--accent), transparent); }
-.gate-cards { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:20px; }
+#gate-panel { margin-top:14px; } #gate-panel [hidden] { display:none !important; } #gate-road, #gate-panel .ve-rows + .gate-own { margin-top:14px; }
+.gate-cards { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
 .gate-card { padding:20px; border:1px solid var(--border-light); border-radius:var(--r-m, 14px); background:var(--surface-1); }
 .gate-card header { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
 .gate-card header svg { width:46px; height:46px; border-radius:50%; background:#ffe3ae; flex:none; }
@@ -119,15 +118,12 @@
 .gate-card h3 { margin:0; } .gate-card header p { margin:3px 0 0; color:var(--text-muted); font-size:13px; line-height:1.4; }
 .gate-row { display:flex; flex-wrap:wrap; gap:8px; }
 .gate-row .btn { width:auto; min-height:44px; margin:0; padding:0 16px; font-size:14px; }
-.gate-up { display:flex; flex-direction:column; cursor:default; }
-.gate-up > i { margin-bottom:10px; font-size:32px; line-height:1.2; font-style:normal; }
-.gate-up h3 { margin:0; } .gate-up p { margin:5px 0 14px; color:var(--text-muted); font-size:12px; line-height:1.45; }
-.gate-up > div { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:40px; margin-top:auto; }
-.gate-up b { color:var(--orange); font-size:15px; white-space:nowrap; } .gate-up.own b { color:var(--green); }
-.gate-up .btn { width:auto; min-height:40px; margin:0; padding:0 18px; font-size:13px; }
-.gate-up .btn.far { background:#ffffff14; color:var(--text-muted); box-shadow:none; }
+.gate-up { cursor:default; } .ve-row.gate-up:hover { background:var(--plocha); } .ve-row.gate-up.done:hover { background:color-mix(in srgb, var(--plocha) 60%, transparent); } .gate-up .ikona, #gate-road .ikona { font-size:25px; line-height:1; }
+.gate-up .btn { flex:none; width:auto; min-width:96px; min-height:44px; margin:0; padding:0 14px; font-size:14px; white-space:nowrap; }
+body.shell #gate-panel .gate-up .btn.far { background:#1f154714 !important; color:var(--text-muted) !important; box-shadow:none !important; }
 .gate-own { display:grid; grid-template-columns:repeat(auto-fit, minmax(215px, 1fr)); gap:20px 24px; margin-bottom:28px; }
 .gate-own fieldset { margin:0; padding:0; border:0; min-width:0; }
+.gate-snd { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; } .gate-snd .btn { width:auto; min-height:44px; margin:0; padding:0 18px; }
 .gate-own legend, .gate-own label { padding:0; margin-bottom:8px; color:var(--text-muted); font-size:13px; }
 .gate-own .b3-seg { display:inline-flex; background:#ffffff12; } .gate-own .b3-seg button[aria-pressed=false] { color:var(--text-muted); }
 .gate-own input { display:block; width:100%; box-sizing:border-box; min-height:46px; margin-top:8px; padding:0 14px; border:1px solid var(--border-light); background:#0f0e1a; color:var(--text-main); font-size:16px; }
@@ -163,7 +159,6 @@
   .gate-talk { left:8px; top:60px; width:calc(100% - 16px); } .gate-talk p { font-size:14px; padding:7px 10px; }
   .gate-talk p:nth-last-child(n+3) { display:none; }
   .gate-cards { grid-template-columns:1fr; } .gate-card { padding:16px; } .gate-row .btn { flex:1 1 auto; }
-  body #gate-panel .b3-buildings { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; } #gate-panel .hq-building { padding:12px; } .gate-up > div { flex-wrap:wrap; } .gate-up .btn { flex:1; }
   .gf-post { height:32%; } .gf-leaf { height:22%; } .gf-sign { bottom:58%; }
   .gf { height:min(68vh, 520px); border-radius:16px; } .gf-car { font-size:58px; } .gf-booth { width:82px; } .gf-sign { font-size:15px; }
   .b3-scene { height:min(68vh, 520px); border-radius:16px; }

@@ -1084,3 +1084,14 @@ Stránka měla na telefonu 8,8 obrazovky a na počítači 6,4. Teď má na oboj�
 - Autoservis bez vylepšení má na dvoře popisek „základní“ místo „úroveň 0“.
 
 Řádky, okna a záložky jsou v `js/lide.js`, vzhled v `drivers.css`. Cena samočinného prodloužení smluv je na jednom místě (`STAFF_RENEW` v `balance.js`). Ceny ani uložené hry se nezměnily.
+
+## 51. Přehlednější Vrátnice ve `v66`
+
+Pod obrazem brány byly za sebou otázky, návštěvy, roční období, devět karet vylepšení a nastavení. Na telefonu šest obrazovek i s obrazem, na počítači skoro pět. Teď jsou pod obrazem tři záložky.
+
+- **Vrátný** – otázky, pozvání návštěv, tři auta, která mají cestu nejdál za sebou (klepnutí vede za autem), a roční období s kalendářem. Je-li na cestě aut víc, poslední řádek vede na mapu.
+- **Brána** – vylepšení jako řádky s cenou, barva a nápis. U postaveného vylepšení je „Ukázat“: vrátí obraz na obrazovku a natočí kameru. Na co nejsou peníze, to nesvítí zeleně.
+- **Nastavení** – kdo otevírá, jméno vrátného a zvuky.
+- Vrátný nabízí „Otevřete“, jen když je zavřeno, a „Zavřete“, jen když je otevřeno.
+
+Obraz, brána, ceny ani uložené hry se nezměnily. Tlačítko „Vylepšit“ přímo v obraze zůstalo.
