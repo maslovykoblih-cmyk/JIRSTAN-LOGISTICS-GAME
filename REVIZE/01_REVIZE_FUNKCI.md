@@ -1118,3 +1118,24 @@ Každý koupený stroj měl vlastní kartu a pod nimi byl obchod s velkými fotk
 - Trasy po převzatých firmách mají vlastní řádky dole.
 
 Řádky a okno jsou v `js/stroje.js`, vzhled ve `vez.css`. Ceny, výnosy ani uložené hry se nezměnily.
+
+## 54. Cesta od dodávek k prvnímu sólu ve `v66`
+
+Postřeh ze skutečného hraní: pět dodávek, plné fronty, dispečer na vysoké úrovni, a na sólo se přesto nedá našetřit. Příčina byla ve výběru zakázek, ne v cenách.
+
+- **Dispečer bral nejvyšší částku.** Tu mívají nejdelší cesty, jenže auto je kvůli nim pryč i několik dní. Teď řadí podle výdělku za čas (`getRideRate` v `balance.js`).
+- **Fronta nejvýš 3 jízdy** (`DISPATCH_QUEUE`). Dřív rostla s úrovní dispečera a auta měla na dny dopředu zabrané horší zakázky.
+- **Burza** řadí zakázky, které můžeš vzít, stejně a u nejlepší pro každý druh auta je štítek „Nejvíc vydělá za čas“.
+- **Výběr auta** ukazuje místo délky fronty, kdy bude auto volné, a první je to, které se uvolní nejdřív. Když mají všechna práci na víc než den, hra to řekne.
+- **Kariéra** vyplatí pětinu odměny hned za každý splněný cíl a zbytek na konci kapitoly, celkem stejně jako dřív (`GOAL_SHARE`, `placeno` ve `state.kapitoly`). Kdo měl cíl splněný už dřív, dostane díl po načtení hry.
+- **Rada u sóla a tahače:** kolik stačí mít hned na splátky a jestli je v garáži místo.
+
+Změřeno na třech hrách, pět dodávek pod dispečerem:
+
+| | Dřív | Teď |
+|---|---|---|
+| Čistý výdělek za den | 60 000–65 000 Kč | 113 000–122 000 Kč |
+| První sólo na splátky, začátek se 100 000 Kč | 6.–7. den | 3.–4. den |
+| Druhé sólo | 13.–15. den | 6.–7. den |
+
+Ceny aut, odměny za zakázky ani rychlost času se nezměnily.

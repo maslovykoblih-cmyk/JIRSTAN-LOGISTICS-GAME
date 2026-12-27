@@ -99,8 +99,8 @@ function renderCareer() {
         const past = i < k.cislo, goals = getChapterGoals(i), next = i === k.cislo && getNextGoal();
         card = `<div class="ch-card"><h2>${c.n}</h2><p>${c.o}</p>
             <ul class="ch-goals">${goals.map(g => `<li><div>${g.n}<em>${past ? 'splněno' : i > k.cislo ? g.cil : getGoalCount(g)}</em></div>${getRoad(i > k.cislo ? 0 : g.podil, true)}</li>`).join('')}</ul>
-            <div class="ch-pay"><b>${chapterReward(c)}</b><p>${past ? 'Odemčeno' : 'Odemkne se'}: ${lowerFirst(joinNews(c.odemkne.popis))}</p></div>
-            ${next ? `<p class="ch-next">${next.veta}.</p>` : ''}<div class="ch-keys">${next ? `<button type="button" class="btn btn-green" onclick="openTab('${next.kam}')">${CAREER_GO[next.kam] || 'Ukázat'}</button>` : ''}${past ? `<button type="button" class="btn btn-dark" onclick="showChapterEnd(${i})">Připomenout konec kapitoly</button>` : ''}</div></div>`;
+            <div class="ch-pay"><b>${chapterReward(c)}</b>${c.pay && !past ? `<p>${kc(getGoalPay(c))} hned za každý splněný cíl, zbytek na konci</p>` : ''}<p>${past ? 'Odemčeno' : 'Odemkne se'}: ${lowerFirst(joinNews(c.odemkne.popis))}</p></div>
+            ${next ? `<p class="ch-next">${next.veta}.</p>` : ''}${i === k.cislo ? goals.filter(g => !g.ok && g.rada && g.rada()).map(g => `<p class="ch-tip">${g.n}: ${lowerFirst(g.rada())}</p>`).join('') : ''}<div class="ch-keys">${next ? `<button type="button" class="btn btn-green" onclick="openTab('${next.kam}')">${CAREER_GO[next.kam] || 'Ukázat'}</button>` : ''}${past ? `<button type="button" class="btn btn-dark" onclick="showChapterEnd(${i})">Připomenout konec kapitoly</button>` : ''}</div></div>`;
     }
     const way = CHAPTERS.map((x, j) => `<button type="button" class="${j + 1 < k.cislo ? 'done' : j + 1 === k.cislo ? 'now' : ''}" aria-pressed="${j + 1 === i}" aria-label="${j + 1}. ${x.n}" onclick="career.pick = ${j + 1}; renderCareer()"><i>${j + 1 < k.cislo ? CAREER_OK : j + 1 === k.cislo ? j + 1 : CAREER_LOCK}</i><span>${x.n}</span></button>`).join('');
     const html = `<div class="ch-stage" style="--w:${Math.min(1, (k.cislo - 1) / (all - 1))}"><img class="ch-photo" src="${CAREER_PICS[Math.min(all, i) - 1]}" alt="">${card}
@@ -126,7 +126,7 @@ function isOtherWindow() { return isMenuOpen() || !!document.querySelector('dial
 // Bez čísla jen ten, který hráč ještě neviděl, a počká, až bude zavřené jiné okno
 function showChapterEnd(n) {
     const i = n || getChapters().oslava, c = CHAPTERS[i - 1], box = document.getElementById('chapter-end'); if (!c || career.end || !n && isOtherWindow()) return;
-    const [head, text, key] = c.konec; openMoment({ id: i, img: CAREER_PICS[Math.min(CHAPTERS.length, i + 1) - 1], head, text, key, news: [...c.odemkne.popis.map(x => getNewsIcon(x) + x), ...(c.pay ? [`+${kc(c.pay)}`] : [])] });
+    const [head, text, key] = c.konec; openMoment({ id: i, img: CAREER_PICS[Math.min(CHAPTERS.length, i + 1) - 1], head, text, key, news: [...c.odemkne.popis.map(x => getNewsIcon(x) + x), ...(c.pay ? [`Odměna ${kc(c.pay)}`] : [])] });
 }
 // Velký okamžik: konec kapitoly nebo převzetí firmy (competition.js). Bez obrázku je vzadu základna.
 function openMoment({ id = 'moment', img, head, text, news, key }) {

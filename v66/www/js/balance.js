@@ -71,6 +71,19 @@ const START_NEAR = [[3, 100], [10, 200]];             // do kolika doručení js
 function getStartKm() { const n = START_NEAR.find(x => getDeliveries() < x[0]); return n ? n[1] : START_KM; }
 const START_STOCK = defaultState.warehouse.stock;     // první zboží, které už leží ve skladu nové firmy
 
+// --- Co se vyplatí vézt ---
+const RIDE_EXTRA_KM = 40, DISPATCH_QUEUE = 3; // nakládka a vykládka v přepočtu na cestu; kolik jízd dopředu dispečer autu naplánuje
+// Kolik zakázka vydělá za stejně dlouhou práci. Nejvyšší částku mívají nejdelší cesty, ale auto je kvůli nim pryč i několik dní.
+function getRideRate(o) { return numOr(o.pay, 0) / (numOr(o.dist, 500) + RIDE_EXTRA_KM); }
+// Za kolik hodin asi auto dojede všechno, co má naplánované. Řidič devět hodin jede a devět spí.
+function getBusyHours(v) {
+    if (v.type === 'ship' || v.type === 'plane') return 0;
+    const d = state.drivers.find(x => String(x.id) === String(v.driverId)), km = [v.job, ...(v.queue || [])].reduce((s, j, i) => s + (j ? numOr(j.dist, 500) * (i ? 1 : 1 - numOr(v.progress, 0) / 100) : 0), 0);
+    const drive = km / (BASE_KMH.truck * numOr(v.spd, 1) * (d ? getTruckStats(v, d).speed : 1)), tired = d ? (1 - numOr(d.energy, 100) / 100) * 9 : 0;
+    return drive + Math.floor((drive + tired) / 9) * getSleepHours(9, v);
+}
+const getBusyText = v => { const h = getBusyHours(v); return h < 1 ? 'do hodiny' : h < 24 ? `asi za ${Math.round(h)} h` : `asi za ${daysText(Math.round(h / 24))}`; };
+
 // --- Lhůta zakázky: dvojnásobek čisté jízdy a k tomu rezerva na spánek a nakládku ---
 const DEADLINE_FACTOR = 2, DEADLINE_RESERVE = 12;
 

@@ -127,7 +127,7 @@ function autoDispatch(absTime) {
         }
 
         v.queue = v.queue || [];
-        const maxJobs = 2 + Math.floor(dispatcherLevel / 2);
+        const maxJobs = Math.min(DISPATCH_QUEUE, 2 + Math.floor(dispatcherLevel / 2));
         const currentJobs = (v.job ? 1 : 0) + v.queue.length;
         if (currentJobs >= maxJobs) {
             SysLog('DISPEČINK', `Vozidlo ${v.model}: plná fronta (${currentJobs}/${maxJobs}).`);

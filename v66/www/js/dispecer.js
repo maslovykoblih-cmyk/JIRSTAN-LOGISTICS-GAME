@@ -40,7 +40,7 @@ function renewOffers() {
 // Co z burzy si dispečer vezme a v jakém pořadí
 function getDispatcherOffers() {
     const d = getDispatcher(), list = state.offers.filter(o => d.best || !isBestOffer(o));
-    return list.sort(d.near ? (a, b) => (a.dist || 0) - (b.dist || 0) : (a, b) => (b.pay || 0) - (a.pay || 0));
+    return list.sort(d.near ? (a, b) => (a.dist || 0) - (b.dist || 0) : (a, b) => getRideRate(b) - getRideRate(a));
 }
 
 // --- Okno dispečera ---
@@ -51,7 +51,7 @@ function getDispatcherHtml() {
     const pick = (key, name, on, a, b) => `<div class="dp-pick"><b>${name}</b><div class="sv-tabs" role="group" aria-label="${name}"><button type="button" data-dp="${key}-0" aria-pressed="${!on}">${a}</button><button type="button" data-dp="${key}-1" aria-pressed="${on}">${b}</button></div></div>`;
     const row = v => { const r = state.drivers.find(x => String(x.id) === String(v.driverId)), on = cars.includes(v); return `<div class="dp-car"><img src="${txt(v.img || 'van_fiat.jpg')}" alt="" onerror="imgFallback(this)"><span><b>${txt(v.model)}</b><small>${r ? txt(r.name) : 'zatím bez řidiče'}</small></span><div class="sv-tabs" role="group" aria-label="Kdo řídí ${txt(v.model)}"><button type="button" data-dp="on-${v.id}" aria-pressed="${on}" ${r ? '' : 'disabled'}>Dispečer</button><button type="button" data-dp="off-${v.id}" aria-pressed="${!on}">Já</button></div></div>`; };
     return `<div class="dp"><h2>Dispečer, úroveň ${d.level}</h2><p class="dp-lead">Řídí ${cars.length} z ${limit} aut, která teď zvládne. ${next > limit ? `Za ${ridesText(rides)} přibere další.` : ''}</p>
-        ${pick('best', 'Lepší zakázky', !!d.best, 'Nech je mně', 'Ber je sám')}${pick('near', 'Vybírá', !!d.near, 'Co nejvíc platí', 'Krátké cesty')}
+        ${pick('best', 'Lepší zakázky', !!d.best, 'Nech je mně', 'Ber je sám')}${pick('near', 'Vybírá', !!d.near, 'Co nejvíc vydělá', 'Krátké cesty')}<p class="dp-say">${d.near ? 'Bere nejbližší cesty, auta jsou brzy zpátky.' : 'Bere jízdy, které vydělají nejvíc za čas na cestě. Dlouhá jízda platí víc, ale auto je kvůli ní pryč i několik dní.'} Každému autu plánuje nejvýš ${DISPATCH_QUEUE} jízdy.</p>
         <h3>Kdo vybírá zakázky</h3><div class="dp-cars">${state.vehicles.map(row).join('')}</div><div class="ms-keys">${close}</div></div>`;
 }
 function openDispatcher() { showModal(getDispatcherHtml()); const box = document.querySelector('.modal-box'); if (box) box.scrollTop = 0; }

@@ -1,6 +1,6 @@
 // ============================================================
 // KAPITOLY KARIÉRY: cíle, texty, odměny a zámky. Obrazovky k nim jsou v career.js.
-//   state.kapitoly = { cislo: 1–7 (7 = vše hotovo), hotovo: [splněné cíle této kapitoly], mesta: { solo: { Brno: 4 }, semi: {} }, volna: true = bez zámků, oslava: číslo kapitoly, jejíž konec hráč ještě neviděl }
+//   state.kapitoly = { cislo: 1–7 (7 = vše hotovo), hotovo: [splněné cíle této kapitoly], placeno: ['3-0'] = cíle, za které už přišel díl odměny (kapitola-pořadí), mesta: { solo: { Brno: 4 }, semi: {} }, volna: true = bez zámků, oslava: číslo kapitoly, jejíž konec hráč ještě neviděl }
 // Kapitolu ani splněný cíl nejde ztratit, i když hráč auto prodá. Dílna, myčka, banka, sklad, garáž a lidé se nikdy nezamykají, jinak by se dalo uvíznout.
 // ============================================================
 const CZ_CITIES = ['Praha', 'Brno', 'Plzeň', 'Ostrava', 'Mladá Boleslav', 'Kolín', 'České Budějovice', 'Hradec Králové', 'Ústí nad Labem', 'Liberec', 'Olomouc', 'Karlovy Vary'];
@@ -10,6 +10,15 @@ const plural = (n, one, few, many) => n === 1 ? one : n > 1 && n < 5 ? few : man
 const visited = type => getChapters().mesta[type] || {};
 const chapterCities = (type, home) => Object.keys(visited(type)).filter(m => m !== 'Zájezd' && CITIES[m] && !CITIES[m].isOverseas && CZ_CITIES.includes(m) === home).length;
 const mil = x => Math.floor(x / 1e5) / 10;
+
+const GOAL_SHARE = 0.2; // za každý splněný cíl přijde hned pětina odměny kapitoly, zbytek na jejím konci
+const getGoalPay = c => Math.floor((c.pay || 0) * GOAL_SHARE);
+// Rada ke koupi většího auta: kolik stačí mít hned a jestli je kam ho postavit
+function getBuyHint(type) {
+    const car = CAR_DB.filter(c => c.cat === type).map(c => getBuyPrice(c.price)).sort((a, b) => a - b)[0], o = getCarOffer(car), full = getHomeFleetCount() >= numOr(state.garageCapacity, 5);
+    const buy = state.money >= car ? '' : o.why === 'bank' ? `Na splátky ti banka teď půjčí jen ${kc(getLoanRoom())}. ${state.debt > 0 ? 'Pomůže splatit starší úvěr.' : 'S každou další stovkou tisíc na účtu půjčí víc.'}` : `Nemusíš mít celou cenu. Na splátky stačí hned ${kc(o.down)} a zbytek auto splatí z toho, co vydělá.`;
+    return [buy, full ? `Garáž je plná: přistav stání za ${kc(hqCost(HQ_DB.find(h => h.id === 'garage')))}, nebo prodej nejstarší auto.` : ''].filter(Boolean).join(' ');
+}
 
 // cíl: n = název, kolik = kde hráč je, cil = kolik je potřeba, chybi = věta do horní lišty, kam = záložka, kde se s tím dá něco dělat
 const CHAPTERS = [
@@ -29,7 +38,7 @@ const CHAPTERS = [
       odemkne: { popis: ['Sólo vozy'], vozy: ['solo'] } },
     { n: 'Po celé republice', o: 'První větší náklady a trasy od Karlových Varů až do Ostravy.', pay: 400000,
       cile: [
-        { n: 'Sólo vozy', kolik: () => carsOf('solo'), cil: 2, chybi: x => x === 1 ? 'Chybí jeden sólo vůz' : `Chybí ${x} sólo vozy`, kam: 'dealer' },
+        { n: 'Sólo vozy', kolik: () => carsOf('solo'), cil: 2, chybi: x => x === 1 ? 'Chybí jeden sólo vůz' : `Chybí ${x} sólo vozy`, rada: () => getBuyHint('solo'), kam: 'dealer' },
         { n: 'Česká města sólo vozem', kolik: () => chapterCities('solo', true), cil: 8, chybi: x => `Sólo vůz ještě čeká ${x} ${plural(x, 'české město', 'česká města', 'českých měst')}`, kam: 'auction' },
         { n: 'Místa v garáži', kolik: () => numOr(state.garageCapacity, 5), cil: 7, chybi: () => 'Přistav garáž, ať se vejdou tahače', kam: 'tower' }],
       konec: ['Znají tě od Varů po Ostravu', 'Osm měst, dva sólo vozy a garáž, do které se vejdou tahače. Republika je ti malá.', 'Přejet hranice'],
@@ -37,7 +46,7 @@ const CHAPTERS = [
     { n: 'Kamiony do Evropy', o: 'Tahače míří za hranice, i když doma sněží.', pay: 1500000,
       cile: [
         // Tahač bez návěsu nemá co vozit a jen stojí, proto se počítají až soupravy
-        { n: 'Tahače s návěsem', kolik: () => state.vehicles.filter(v => v.type === 'semi' && v.trailer).length, cil: 2, chybi: x => carsOf('semi') < 2 ? (x === 1 ? 'Chybí druhý tahač' : 'Kup tahač a zapřáhni za něj návěs') : 'Zapřáhni za tahač návěs, bez něj nic neodveze', get kam() { return carsOf('semi') < 2 ? 'dealer' : 'trailers'; } },
+        { n: 'Tahače s návěsem', kolik: () => state.vehicles.filter(v => v.type === 'semi' && v.trailer).length, cil: 2, chybi: x => carsOf('semi') < 2 ? (x === 1 ? 'Chybí druhý tahač' : 'Kup tahač a zapřáhni za něj návěs') : 'Zapřáhni za tahač návěs, bez něj nic neodveze', rada: () => carsOf('semi') < 2 ? getBuyHint('semi') : '', get kam() { return carsOf('semi') < 2 ? 'dealer' : 'trailers'; } },
         { n: 'Evropská města tahačem', kolik: () => chapterCities('semi', false), cil: 12, chybi: x => `Dojeď tahačem do ${x} ${x === 1 ? 'dalšího města' : 'dalších měst'} za hranicemi`, kam: 'auction' },
         { n: 'Hodnota firmy v milionech', kolik: () => mil(getNetWorth()), cil: 12, chybi: x => `Firmě chybí ${String(Math.round(x * 10) / 10).replace('.', ',')} mil. Kč hodnoty`, kam: 'bank' }],
       konec: ['Evropa ví, kdo jsi', 'Dvanáct měst za hranicemi a tahače, které se doma skoro nezastaví. Je čas stavět do výšky.', 'Založit skupinu'],
@@ -62,7 +71,7 @@ const CHAPTERS = [
 function getChapters() {
     let k = state.kapitoly;
     if (!k || typeof k !== 'object') k = state.kapitoly = { volna: state.day > 1 || getDeliveries() > 0 };
-    k.cislo = Math.min(CHAPTERS.length + 1, Math.max(1, Math.floor(numOr(k.cislo, 1)))); if (!Array.isArray(k.hotovo)) k.hotovo = []; if (!k.mesta || typeof k.mesta !== 'object') k.mesta = {};
+    k.cislo = Math.min(CHAPTERS.length + 1, Math.max(1, Math.floor(numOr(k.cislo, 1)))); if (!Array.isArray(k.hotovo)) k.hotovo = []; if (!k.mesta || typeof k.mesta !== 'object') k.mesta = {}; if (!Array.isArray(k.placeno)) k.placeno = [];
     return k;
 }
 // Volá se při doručení zakázky autem (engine.js, hned za v.lastTrip = …)
@@ -71,7 +80,7 @@ function countChapterCity(type, city) { const m = getChapters().mesta, t = m[typ
 // Stav cílů kapitoly pro obrazovku Kariéra a horní lištu
 function getChapterGoals(n = getChapters().cislo) {
     const k = getChapters(), c = CHAPTERS[n - 1]; if (!c) return [];
-    return c.cile.map((g, i) => { const ma = Math.max(0, numOr(g.kolik(), 0)), ok = n < k.cislo || n === k.cislo && (k.hotovo.includes(i) || ma >= g.cil); return { n: g.n, kolik: g.kolik, cil: g.cil, chybi: g.chybi, kam: g.kam, i, ma: ok ? g.cil : ma, ok, podil: ok ? 1 : Math.min(1, ma / g.cil) }; });
+    return c.cile.map((g, i) => { const ma = Math.max(0, numOr(g.kolik(), 0)), ok = n < k.cislo || n === k.cislo && (k.hotovo.includes(i) || ma >= g.cil); return { n: g.n, kolik: g.kolik, cil: g.cil, chybi: g.chybi, rada: g.rada, kam: g.kam, i, ma: ok ? g.cil : ma, ok, podil: ok ? 1 : Math.min(1, ma / g.cil) }; });
 }
 // Jediný cíl nahoře: nesplněný, ke kterému je nejblíž
 function getNextGoal() { const g = getChapterGoals().filter(x => !x.ok).sort((a, b) => b.podil - a.podil)[0]; return g ? { ...g, veta: g.chybi(Math.round((g.cil - g.ma) * 10) / 10) } : null; }
@@ -80,9 +89,12 @@ function getNextGoal() { const g = getChapterGoals().filter(x => !x.ok).sort((a,
 function checkChapters() {
     const k = getChapters(), c = CHAPTERS[k.cislo - 1]; if (k.volna || !c || k.oslava) return false;
     getChapterGoals().forEach(g => { if (g.ok && !k.hotovo.includes(g.i)) k.hotovo.push(g.i); });
-    if (k.hotovo.length < c.cile.length) return false;
+    // Díl odměny hned za cíl. Kdo ho splnil ještě ve starší verzi, dostane ho teď.
+    const part = getGoalPay(c), fresh = part ? k.hotovo.filter(i => !k.placeno.includes(k.cislo + '-' + i)) : [], end = k.hotovo.length >= c.cile.length;
+    fresh.forEach(i => { k.placeno.push(k.cislo + '-' + i); addMoney(part); state.stats.totalEarned += part; if (!end) notify('KARIÉRA', `Splněno: ${c.cile[i].n}. Na účet přišlo ${kc(part)}.`, 'success'); });
+    if (!end) { if (fresh.length) saveGame(); return false; }
     k.oslava = k.cislo; k.cislo++; k.hotovo = [];
-    if (c.pay) { addMoney(c.pay); state.stats.totalEarned += c.pay; }
+    if (c.pay) { const rest = c.pay - part * c.cile.length; addMoney(rest); state.stats.totalEarned += rest; }
     saveGame(); return true; // obrazovka konce kapitoly se otevře, až není otevřené jiné okno
 }
 function closeChapterEnd() { getChapters().oslava = 0; saveGame(); }
