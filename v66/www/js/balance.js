@@ -201,7 +201,7 @@ const BRANCH_COST = 60000000, BRANCH_MAX_LEVEL = 5;   // cena × úroveň
 const BRANCH_TRUCKS = 5;               // míst pro auta v Americe na úroveň
 const BRANCH_OVERSEAS = 1;             // každá úroveň přidá i místo pro jednu loď a jedno letadlo
 const BRANCH_OFFERS = 6;               // amerických zakázek na burze na úroveň
-const BRANCH_PAY = 1.70;               // americká sazba proti evropské na stejně dlouhé trase
+const BRANCH_PAY = 2.30;               // americká sazba proti evropské na stejně dlouhé trase
 const BRANCH_UPKEEP = 60000;           // denní provoz na úroveň
 const BRANCH_SHIPPING = 150000, BRANCH_SHIPPING_DAYS = 3; // převoz auta přes oceán
 const BRANCH_HOME = 'New York';

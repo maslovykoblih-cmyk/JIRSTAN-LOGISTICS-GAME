@@ -1138,4 +1138,6 @@ Změřeno na třech hrách, pět dodávek pod dispečerem:
 | První sólo na splátky, začátek se 100 000 Kč | 6.–7. den | 3.–4. den |
 | Druhé sólo | 13.–15. den | 6.–7. den |
 
-Ceny aut, odměny za zakázky ani rychlost času se nezměnily.
+Lepší výběr pomohl hlavně evropským tahačům, takže by americká pobočka přestala dávat smysl. Americká sazba se proto zvedla z 1,7 na 2,3násobku evropské (`BRANCH_PAY`).
+
+Ceny aut, odměny za ostatní zakázky ani rychlost času se nezměnily.
