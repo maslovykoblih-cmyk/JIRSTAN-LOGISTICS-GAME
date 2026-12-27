@@ -258,9 +258,10 @@ Schváleno uživatelem 27. 12. 2026. Maketa `udalosti-3d.html`, scéna `modely/u
 ## Základna, věž a vrátnice ve 2D
 Čeká na schválení uživatelem. Maketa `zakladna-2d.html`, náhled `zakladna-2d.jpg`. Nahrazuje tabulku pater ze `showFlatBase` a kreslenou bránu z `renderFlatGate`.
 - **Jak to funguje:** `modely/zakladna2d-foto.js` vyfotí skutečnou 3D scénu jedním snímkem, `modely/zakladna2d.js` a `zakladna2d.css` z fotky udělají obraz, na který jde klepat. Pak už se nic nepřekresluje. Nic se nemusí kreslit znovu, když se ve 3D změní budova.
-- **Foto:** `createPhoto2d(base3d.view, THREE)` má `base(getBaseModel())`, `tower(getBaseModel())` a `gate(auto)`. Úprava `base3d.js` není potřeba, stačí to, co už `createBase3d` vrací. Vyfotit znovu jen při změně `JSON.stringify(getBaseModel())` nebo `state.gate`, ne častěji než jednou za vteřinu. Před focením zavolat `view.refresh()`, smyčka 3D má stát.
+- **Foto:** `createPhoto2d(base3d.view, THREE)` má `base(getBaseModel())`, `tower(getBaseModel())` a `gate()`, pro auto návštěvy `guest(auto)`. Úprava `base3d.js` není potřeba, stačí to, co už `createBase3d` vrací. Vyfotit znovu jen při změně `JSON.stringify(getBaseModel())` nebo `state.gate`, ne častěji než jednou za vteřinu. Před focením zavolat `view.refresh()`, smyčka 3D má stát.
 - **Zobrazení:** `createBase2d(host, { calm, onPick, views })` má `base`, `tower`, `gate`, `setGate(open)`, `arrive(vrstva, hotovo)` a `enter(hotovo)`. `onPick` dostává stejná id jako `openPick`. Na `car:` ve 2D otevřít kartu auta, ne jízdu.
-- **Vrátnice:** místo emoji auta přijede skutečné auto. Pro každou návštěvu vyfotit vrstvu `car` podle `GATE_GUESTS[i].v`. Vrátného, rozhovor a obchod s vylepšením nechat, jak jsou.
+- **Vrátnice:** místo emoji auta přijede skutečné auto. Pro každou návštěvu zavolat `guest(GATE_GUESTS[i].v)`. Vrátného, rozhovor a obchod s vylepšením nechat, jak jsou.
 - **Když zařízení 3D vůbec neumí** (`createBase3d` spadne), nechat dnešní tabulku a kreslenou bránu.
+- Rychlost bez grafické karty (nejhorší případ): základna 0,5 s, věž 0,15 s, vrátnice 1,5 až 2,5 s, auto návštěvy 0,15 s. Vrátnici proto fotit až při jejím otevření a do té doby ukázat minulou fotku.
 - Autobus v maketě mezi návštěvami není, zkoušené jsou kamion, dodávka a hasiči.
 - Vyzkoušeno: klepnutí na všechny budovy a patra a průjezd bránou na šířku 360, 390 a 1280. Focení nechá scénu i stav hry beze změny. Na skutečném telefonu nezkoušeno.
