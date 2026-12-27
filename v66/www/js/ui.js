@@ -72,7 +72,7 @@ function updateBankThreatVisuals() {
 function updateUI() {
     if (window.__IS_SIMULATION__) return;
     const uiMoney = document.getElementById('ui-money');
-    if (uiMoney) uiMoney.innerText = Math.floor(state.money || 0).toLocaleString();
+    if (uiMoney) uiMoney.innerText = Math.floor(state.money || 0).toLocaleString('cs-CZ');
     renderSeasonChip();
     if (typeof salon !== 'undefined' && salon.box) renderSalon(); // na co teď peníze a garáž stačí
     if(document.getElementById('bank-deposit-val')) document.getElementById('bank-deposit-val').innerText = Math.floor(state.bankDeposit || 0).toLocaleString('cs-CZ');
@@ -98,9 +98,9 @@ function updateUI() {
     updateBankThreatVisuals();
     renderBalanceTexts(); renderFinance();
     
-    const fuelPriceStr = Number(state.fuelPrice || 35.5).toFixed(2);
+    const fuelPriceStr = Number(state.fuelPrice || 35.5).toFixed(2).replace('.', ',');
     if (document.getElementById('ui-fuel-price')) document.getElementById('ui-fuel-price').innerText = fuelPriceStr;
-    if (document.getElementById('bank-fuel-price')) document.getElementById('bank-fuel-price').innerText = fuelPriceStr.replace('.', ',');
+    if (document.getElementById('bank-fuel-price')) document.getElementById('bank-fuel-price').innerText = fuelPriceStr;
     
     const s = state.staff;
     if(document.getElementById('st-disp')) document.getElementById('st-disp').innerHTML = s.dispatcher.active ? `<span style="color:var(--green)">L${s.dispatcher.level} (${s.dispatcher.days}d)</span>` : '<span style="color:var(--red)">volné místo</span>';

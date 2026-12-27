@@ -1,9 +1,15 @@
 // Testy, že 3D modely neblikají: žádné dvě plochy ve stejné výšce, žádný prázdný snímek po změně velikosti, žádné přeskakující štítky.
 //   node tools/testy/blikani.cjs [složka www] [část názvu]
 const { test, spust } = require('./spoustec.cjs');
+// Sleduje každé 3D plátno od jeho vzniku: jestli se kreslilo, nebo se jen změnila velikost. Musí se zapnout dřív, než si hra načte knihovnu.
+const sleduj = () => {
+  let knihovna; const kresli = window.kresli = [], obal = R => function (o) {
+    const r = new R(o), z = { r, sled: [] }, a = r.render.bind(r), b = r.setSize.bind(r); kresli.push(z);
+    r.render = (sc, c) => { if (!r.getRenderTarget()) { z.scene = sc; z.cam = c; z.sled.push('kresli'); } return window.bezKresleni ? undefined : a(sc, c); };
+    r.setSize = (...x) => { z.sled.push('velikost'); return b(...x); }; return r; };
+  Object.defineProperty(window, 'THREE', { configurable: true, get: () => knihovna, set: v => { let R; Object.defineProperty(v, 'WebGLRenderer', { configurable: true, enumerable: true, get: () => R, set: x => { R = obal(x); } }); knihovna = v; } });
+};
 const zaklad = `T.ticho(); const $ = s => document.querySelector(s), cekej = ms => new Promise(o => setTimeout(o, ms)); state.start.hidden = true; state.weather = 'sun'; state.hour = 12; state.tower.floors = [2, 3, 4]; state.garageCapacity = 8;
-  if (!window.THREE) { const s = document.createElement('script'); s.src = 'lib/three.min.js'; await new Promise(o => { s.onload = o; document.head.append(s); }); }
-  const kresli = [], R = THREE.WebGLRenderer; THREE.WebGLRenderer = function (o) { const r = new R(o), z = { r, sled: [] }, a = r.render.bind(r), b = r.setSize.bind(r); r.render = (sc, c) => { if (!r.getRenderTarget()) { z.scene = sc; z.cam = c; z.sled.push('kresli'); } return a(sc, c); }; r.setSize = (...x) => { z.sled.push('velikost'); return b(...x); }; kresli.push(z); return r; };
   const otevri = async kam => { setWorldMode('photo'); if (halls[kam]) setHallMode(halls[kam], '3d'); localStorage.setItem('jirstan_base3d', '3d'); localStorage.setItem('jirstan_mapa3d', '3d'); if (kam === 'dealer') salon.mode = '3d'; openTab(kam); const ta = () => kresli.find(z => z.scene && z.r.domElement.getClientRects().length && z.r.domElement.clientWidth > 200); for (let i = 0; i < 400 && !ta(); i++) await cekej(50); await cekej(300); if (!ta()) throw new Error('scéna se neotevřela: ' + kresli.map(z => [!!z.scene, z.r.domElement.clientWidth, z.r.domElement.parentElement && z.r.domElement.parentElement.className])); return ta(); }; `;
 // Projde vodorovné plochy po půl metru. Vada = nejvyšší plocha má ve stejné výšce dvě různé barvy, grafika pak neví, kterou nakreslit.
 const prekryvy = `const prekryvy = scene => {
@@ -22,10 +28,10 @@ const prekryvy = `const prekryvy = scene => {
     const vady = {}; let n = 0; pole.forEach((h, k) => { if (h.b.size > 1) { n++; const j = [...h.b].join(' × ') + ' y=' + h.y.toFixed(2); vady[j] = vady[j] || { n: 0 }; vady[j].n++; const [q, w] = k.split(',').map(x => x * K), o = vady[j].oblast = vady[j].oblast || [q, q, w, w]; o[0] = Math.min(o[0], q); o[1] = Math.max(o[1], q); o[2] = Math.min(o[2], w); o[3] = Math.max(o[3], w); } });
     return { ploch: pole.size, n, vady: Object.entries(vady).sort((a, b) => b[1].n - a[1].n).slice(0, 6) };
   }; `;
-const b = (s, nazev, telo, opt = {}) => test(s, nazev, new Function(`return (async () => { ${zaklad} ${prekryvy} ${telo} })()`), { okno: [1000, 640], ...opt });
+const b = (s, nazev, telo, opt = {}) => test(s, nazev, new Function(`return (async () => { ${zaklad} ${prekryvy} ${telo} })()`), { okno: [1000, 640], pred: sleduj, ...opt });
 
 for (const [kam, jmeno] of [['tower', 'základna'], ['fleet', 'garáž'], ['workshop', 'servis'], ['warehouse', 'sklad'], ['gas', 'benzínky'], ['dispatch', 'mapa']])
-  b('1 Plochy', `${jmeno}: žádné dvě barvy neleží ve stejné výšce přes sebe`, `const z = await otevri('${kam}'), r = prekryvy(z.scene); return r.ploch > 500 && r.n < 12 || r;`);
+  b('1 Plochy', `${jmeno}: žádné dvě barvy neleží ve stejné výšce přes sebe`, `window.bezKresleni = true; const z = await otevri('${kam}'), r = prekryvy(z.scene); return r.ploch > 500 && r.n < 12 || r;`);
 
 for (const kam of ['fleet', 'tower', 'dispatch', 'dealer']) b('2 Velikost', `po změně velikosti se obraz hned překreslí, nic na okamžik nezmizí (${kam})`, `const z = await otevri('${kam}'), host = z.r.domElement.parentElement; z.sled.length = 0; let po = null;
     const o = new ResizeObserver(() => { if (z.sled.includes('velikost') && po === null) po = z.sled[z.sled.length - 1]; }); await cekej(100); o.observe(host); await cekej(100); z.sled.length = 0; host.style.height = '300px'; host.style.maxHeight = '300px'; host.style.minHeight = '0'; host.style.bottom = 'auto'; for (let i = 0; i < 40 && po === null; i++) await cekej(50); return po === 'kresli' || [po, z.sled.slice(0, 6), host.className, host.clientHeight];`);
