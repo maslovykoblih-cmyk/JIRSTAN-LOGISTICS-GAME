@@ -453,8 +453,9 @@ function updateFuelUI() {
     state.fuelTank = state.fuelTank || 0;
     const maxTank = getFuelTankCapacity();
     
-    lvlEl.innerText = Math.floor(state.fuelTank).toLocaleString();
-    maxEl.innerText = maxTank.toLocaleString();
+    renderFinance();
+    lvlEl.innerText = Math.floor(state.fuelTank).toLocaleString('cs-CZ');
+    maxEl.innerText = maxTank.toLocaleString('cs-CZ');
     
     let pct = maxTank > 0 ? Math.min(100, (state.fuelTank / maxTank) * 100) : 0;
     if (barEl) barEl.style.width = `${pct}%`;
@@ -479,7 +480,7 @@ function updateFuelUI() {
     let hb = document.getElementById('hedge-btn');
     if (hb) {
         if (state.fuelHedge) {
-            hb.innerText = `CENA FIXOVÁNA (${state.fuelHedge.toFixed(2)} Kč/l, ještě ${daysText(Math.max(1, (state.fuelHedgeUntil || state.day + 1) - state.day))})`;
+            hb.innerText = `Cena je pevná: ${state.fuelHedge.toFixed(2).replace('.', ',')} Kč/l, ještě ${daysText(Math.max(1, (state.fuelHedgeUntil || state.day + 1) - state.day))}`;
             hb.classList.replace('btn-orange', 'btn-green');
             hb.onclick = null;
         } else {

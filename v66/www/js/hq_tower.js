@@ -1540,7 +1540,7 @@ function showCryptoModal() {
             ${renderFarmSummary()}
         </div>
         <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap">
-            <button class="btn btn-purple" onclick="closeModal(); switchTab('bank');">🏦 Prodat mince na burze</button>
+            <button class="btn btn-purple" onclick="closeModal(); openFinance('investice');">🏦 Prodat mince na burze</button>
             <button class="btn btn-orange" onclick="closeModal(); switchTab('machines');">🖥️ Koupit další server</button>
         </div>
         <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>

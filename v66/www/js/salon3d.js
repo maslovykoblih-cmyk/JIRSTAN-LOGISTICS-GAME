@@ -246,7 +246,7 @@ function createSalon3d(T, host) {
     const wake = () => { if (salon.view && !raf && !isSalonPhoto() && !isMenuOpen() && canvas.offsetParent) start(); };
     new IntersectionObserver(e => { onScreen = e[e.length - 1].isIntersecting; if (onScreen) wake(); }).observe(host);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
-    new ResizeObserver(() => { if (canvas.offsetParent) { resize(); wake(); } }).observe(host);
+    new ResizeObserver(() => { if (canvas.offsetParent) { const was = size; resize(); if (size !== was && raf) draw(0); wake(); } }).observe(host);
 
     setSpin(spin); if (!getSettings().fine3d) setFine(false);
     return { start, stop, show, setFine, wake, turn, zoom, sit, setLamps, goal, look, gl, scene, cam, draw, hitAt, sides, seller,

@@ -198,6 +198,7 @@ function createMap3d(T, host) {
     function hold(q) { const r = MAP_TABLES[name]; q.zoom = Math.max(1, Math.min(MAX, q.zoom)); const k = Math.min(1, (q.zoom - 1) * 0.75) / 2; q.x = Math.max(-r.w * k, Math.min(r.w * k, q.x)); q.z = Math.max(-r.h * k, Math.min(r.h * k, q.z)); }
     function place() {
         const v = look[name], r = MAP_TABLES[name], d = Math.max(r.h * 1.28, r.w * 1.04 / Math.max(0.9, cam.aspect)) * 1.42 / v.zoom, tilt = 1.02 - Math.min(0.42, (v.zoom - 1) * 0.13);
+        const near = Math.max(1, d * 0.4); if (Math.abs(near - cam.near) > near * 0.05) { cam.near = near; cam.updateProjectionMatrix(); } // blízká rovina co nejdál, ať silnice a stíny z dálky neblikají
         cam.position.set(v.x + Math.sin(v.yaw) * Math.cos(tilt) * d, Math.sin(tilt) * d, v.z + Math.cos(v.yaw) * Math.cos(tilt) * d); cam.lookAt(v.x, 0.9, v.z); cam.updateMatrixWorld();
         // Na telefonu je karta dole, proto se obraz posune nad ni
         const want = pick && cardBox.offsetWidth > W * 0.8 ? Math.round(cardBox.offsetHeight / 2) : 0; if (want !== lift) { lift = want; dirty = true; lift ? cam.setViewOffset(W, H, 0, lift, W, H) : cam.clearViewOffset(); }
@@ -324,7 +325,7 @@ function createMap3d(T, host) {
     const wake = () => { if (map3d.view && !raf && !isMapFlat() && canvas.offsetParent) start(); };
     new IntersectionObserver(e => { onScreen = e[e.length - 1].isIntersecting; if (onScreen) wake(); }).observe(host);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
-    new ResizeObserver(() => { if (canvas.offsetParent) resize(); }).observe(host);
+    new ResizeObserver(() => { if (!canvas.offsetParent) return; const was = [W, H].join(); resize(); if ([W, H].join() !== was && raf) draw(0); }).observe(host); // změna velikosti plátno smaže, hned se překreslí
 
     // --- Myš, prsty, klávesy ---
     const fingers = new Map(); let travel = 0, press = null, pinch = null;

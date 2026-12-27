@@ -123,9 +123,14 @@ function createGaraz3d(T, host, o = {}) {
     function aim(snap, dt = 0.016) {
         const g = VIEWS[view], k = snap || calm ? 1 : 1 - Math.exp(-dt * 3.4); let far = 0; for (const q in g) { const want = q === 'x' ? g.x + turn.x : q === 'a' ? g.a + turn.a : q === 'e' ? g.e + turn.e : q === 'w' || q === 'h' ? g[q] / turn.zoom : g[q], d = want - now[q]; now[q] += d * k; far = Math.max(far, Math.abs(d)); }
         const aw = Math.max(80, W - inset.left), ah = Math.max(80, HH - inset.bottom - inset.top), t = Math.tan(cam.fov * Math.PI / 360) * 2, dist = Math.max(now.h / (t * ah / HH), now.w / (t * (W / HH) * aw / W)) + 3;
-        tv.set(now.x, now.y, now.z); cam.position.set(tv.x + Math.sin(now.a) * Math.cos(now.e) * dist, Math.max(0.2, tv.y + Math.sin(now.e) * dist), tv.z + Math.cos(now.a) * Math.cos(now.e) * dist); cam.far = dist + 90; cam.lookAt(tv); cam.setViewOffset(W, HH, -inset.left / 2, (inset.bottom - inset.top) / 2, W, HH); return far > 0.004;
+        tv.set(now.x, now.y, now.z); cam.position.set(tv.x + Math.sin(now.a) * Math.cos(now.e) * dist, Math.max(0.2, tv.y + Math.sin(now.e) * dist), tv.z + Math.cos(now.a) * Math.cos(now.e) * dist); cam.near = Math.max(1, dist - 60); cam.far = dist + 90; cam.lookAt(tv); cam.setViewOffset(W, HH, -inset.left / 2, (inset.bottom - inset.top) / 2, W, HH); return far > 0.004;
     }
-    function size() { W = host.clientWidth || 800; HH = host.clientHeight || 600; gl.setPixelRatio(Math.min(o.ratio || devicePixelRatio, phone ? 1.75 : 2)); gl.setSize(W, HH, false); cam.aspect = W / HH; cam.updateProjectionMatrix(); wake(); }
+    let sized = '';
+    // Změna velikosti plátno smaže, proto se hned překreslí. Jinak by hala na okamžik zmizela (na telefonu při každém schování adresního řádku).
+    function size() {
+        if (sized && !host.clientWidth) return; const w = host.clientWidth || 800, h = host.clientHeight || 600, r = Math.min(o.ratio || devicePixelRatio, phone ? 1.75 : 2), s = [w, h, r].join(); if (s === sized) return wake();
+        const again = !!sized; sized = s; W = w; HH = h; gl.setPixelRatio(r); gl.setSize(W, HH, false); cam.aspect = W / HH; cam.updateProjectionMatrix(); if (again) { aim(false, 0); draw(); } wake();
+    }
     const wake = () => { awake = 3; if (!raf) raf = requestAnimationFrame(tick); };
     function step(dt) { time += dt; const a = roll(dt); lift = Math.max(0, Math.min(1, lift + (view === 'all' ? 1 : -1) * dt * 1.5)); for (const p of people.values()) if (p.mesh.visible) pose(p); return a; }
     function draw() { if (calm) lift = view === 'all' ? 1 : 0; roof.visible = lift < 1; roof.position.y = lift * lift * 11; sklo.opacity = 0.3 * (1 - lift); const x = Math.round((view === 'venku' ? (L + garazKonec(cap)) / 2 : now.x) / 4) * 4; if (x !== sunX) { sunX = x; sun.position.x = x - 6; sun.target.position.x = x; gl.shadowMap.needsUpdate = true; } gl.render(scene, cam); if (o.onFrame) o.onFrame(); }

@@ -60,7 +60,7 @@ function buildBaseLand(X) {
         const spans = [[58.6, 66], [68, 78], [80, 89]], side = new T.Shape(); side.moveTo(57.8, -0.1); side.lineTo(90.5, -0.1); side.lineTo(90.5, -4); side.lineTo(89, -4);
         for (const [a, b] of [...spans].reverse()) { for (let i = 0; i <= 12; i++) { const t = i / 12, x = b + (a - b) * t; side.lineTo(x, -4 + 2.9 * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2))); } } side.lineTo(57.8, -4); side.closePath();
         for (const z of [17.5, 28.9]) k.add('solid', STONE, new T.ExtrudeGeometry(side, { depth: 0.4, bevelEnabled: false }), 0, 0, z);
-        for (const x of [67, 79]) k.box('solid', '#aab1c4', 2, 3.6, 12.6, x, -4.6, R).box('solid', STONE, 2.6, 0.5, 13.4, x, -4, R); // pilíře
+        for (const x of [67, 79]) k.box('solid', '#aab1c4', 2, 3.6, 12.6, x, -4.6, R).box('solid', STONE, 2.6, 0.58, 13.4, x, -4, R); // pilíře, hlava kousek nad hladinou
         const A = 61.5, B = 92.5, top = x => 7.4 * (1 - ((x - (A + B) / 2) / ((B - A) / 2)) ** 2), N = 16, W = '#f3f6fb';
         for (const z of [17.3, 29.5]) {
             for (let i = 0; i < N; i++) { const x = A + (B - A) * i / N, q = A + (B - A) * (i + 1) / N, d = Math.hypot(q - x, top(q) - top(x)); k.box('solid', W, d + 0.14, 0.52, 0.46, (x + q) / 2, (top(x) + top(q)) / 2 - 0.2, z, 0, 0, Math.atan2(top(q) - top(x), q - x)); if (i) k.cyl('solid', '#dbe2ee', 0.05, 0.05, top(x), x, 0, z, 5); }

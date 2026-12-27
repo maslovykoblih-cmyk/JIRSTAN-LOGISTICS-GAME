@@ -120,7 +120,7 @@ function putHallTags(h) {
     while (box.children.length > list.length) box.lastChild.remove();
     list.forEach((t, i) => {
         let e = box.children[i]; const tag = t.act ? 'BUTTON' : 'DIV'; if (!e || e.tagName !== tag) { const q = document.createElement(tag); if (t.act) q.type = 'button'; e ? e.replaceWith(q) : box.append(q); e = q; }
-        const html = `${t.img ? `<img src="${txt(t.img)}" alt="">` : hallIcon(t.icon)}<span>${t.html}</span>`; if (t.say) e.setAttribute('aria-label', t.say); else e.removeAttribute('aria-label'); if (e.dataset.html !== html) { e.innerHTML = html; e.dataset.html = html; } e.className = 'hl-tag ' + t.cls; e.style.setProperty('--c', t.c || ''); e.onclick = t.act; e.toggleAttribute('data-on', !!t.on); if (t.on === undefined) e.removeAttribute('aria-pressed'); else e.setAttribute('aria-pressed', t.on);
+        const html = `${t.img ? `<img src="${txt(t.img)}" alt="">` : hallIcon(t.icon)}<span>${t.html}</span>`; if (t.say) e.setAttribute('aria-label', t.say); else e.removeAttribute('aria-label'); if (e.dataset.html !== html) { e.innerHTML = html; e.dataset.html = html; e.hid = e.row = undefined; } e.className = 'hl-tag ' + t.cls; e.style.setProperty('--c', t.c || ''); e.onclick = t.act; e.toggleAttribute('data-on', !!t.on); if (t.on === undefined) e.removeAttribute('aria-pressed'); else e.setAttribute('aria-pressed', t.on);
         t.e = e; t.w = e.offsetWidth; t.h = e.offsetHeight;
     });
     h.tags = list; layHallTags(h);
@@ -129,12 +129,13 @@ function putHallTags(h) {
 function moveHallTags(h) { if (isHallBusy(h)) return h.paint(); watchHallSpeed(h); const s = h.sign(); if (s !== h.stand) { h.stand = s; return putHallTags(h); } layHallTags(h); }
 function layHallTags(h) {
     if (!h.hall || !h.tags.length) return; const panel = getHallPanel(h).getBoundingClientRect(), sky = document.querySelector('.subbar').getBoundingClientRect().bottom + 8, small = h.phone, left = small ? 6 : panel.right + 10, keys = document.querySelector(`#${h.box} .sv-mode`).getBoundingClientRect(), floor = small ? keys.top - 4 : innerHeight - 10, hot = [];
-    h.tags.map(t => ({ t, p: h.hall.at(t.n, t.at, t.car) })).sort((a, b) => a.p[1] - b.p[1]).forEach(({ t, p }) => {
+    const now = performance.now(); // Štítek drží pořadí, dokud se nepohne aspoň o kousek, a po schování chvíli počká. Jinak by vedle jedoucích aut přeskakoval a problikával.
+    h.tags.map(t => { const p = h.hall.at(t.n, t.at, t.car); if (!(Math.abs(t.e.row - p[1]) < 14)) t.e.row = p[1]; return { t, p }; }).sort((a, b) => a.t.e.row - b.t.e.row).forEach(({ t, p }) => {
         let x = p[0] - t.w / 2, y = p[1] - t.h - 8; const away = p[0] < left - (small ? 0 : 20) || p[0] > innerWidth + (t.far || (small ? 0 : 20)); x = Math.max(left, Math.min(innerWidth - t.w - 6, x)); y = Math.max(sky, y);
         for (let i = 0; i < 6; i++) { const k = hot.find(q => x < q[0] + q[2] && x + t.w > q[0] && y < q[1] + q[3] + 6 && y + t.h + 6 > q[1]); if (!k) break; y = k[1] + k[3] + 7; }
         // Přepínač 3D a seznamu zůstává volný, štítek se zvedne nad něj
         if (x + t.w > keys.left - 6 && x < keys.right + 6 && y + t.h > keys.top - 6 && y < keys.bottom) y = keys.top - t.h - 8;
         const free = !hot.some(q => x < q[0] + q[2] && x + t.w > q[0] && y < q[1] + q[3] && y + t.h > q[1]);
-        const seen = !away && free && y + t.h < floor; t.e.style.visibility = seen ? '' : 'hidden'; if (seen) hot.push([x, y, t.w, t.h]); t.e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+        const fits = !away && free && y + t.h < floor, seen = fits && !(now - t.e.hid < 700); if (!seen && t.e.shown) t.e.hid = isBaseCalm() ? undefined : now; t.e.shown = seen; t.e.style.visibility = seen ? '' : 'hidden'; if (seen) hot.push([x, y, t.w, t.h]); t.e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
     });
 }

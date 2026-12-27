@@ -130,13 +130,13 @@ function renderIPO() {
     let html = '';
     if (!ipo.active) {
         const value = getNetWorth(), open = value >= IPO_MIN_VALUE;
-        html = `<p style="font-size:13px;color:var(--text-muted)">Investoři koupí ${IPO_SOLD} % firmy za její skutečnou hodnotu. Peníze přijdou hned, potom jim ale denně vyplácíš část zisku.</p>
-                <p style="font-size:13px">Hodnota firmy: <b>${kc(value)}</b><br>${open ? `Po poplatku ${pct(IPO_FEE)} dostaneš <b style="color:var(--green)">${kc(getIpoCapital())}</b>.` : `Burza otevře od hodnoty <b>${kc(IPO_MIN_VALUE)}</b>.`}</p>
-                <button class="btn btn-gold" style="margin-top:15px" onclick="goPublic()" ${open ? '' : 'disabled'}>Vstoupit na burzu</button>`;
+        html = `<p>Investoři koupí ${IPO_SOLD} % firmy za její skutečnou hodnotu. Peníze přijdou hned, potom jim ale denně vyplácíš část zisku.</p>
+                <p>Hodnota firmy: <b>${kc(value)}</b><br>${open ? `Po poplatku ${pct(IPO_FEE)} dostaneš <b class="ok">${kc(getIpoCapital())}</b>.` : `Burza otevře od hodnoty <b>${kc(IPO_MIN_VALUE)}</b>.`}</p>
+                <div class="fi-bar"><i style="width:${Math.min(100, value / IPO_MIN_VALUE * 100)}%"></i></div><div class="fi-keys"><button class="btn btn-gold" onclick="goPublic()" ${open ? '' : 'disabled'}>Vstoupit na burzu</button></div>`;
     } else {
-        html = `<p style="font-size:13px;color:var(--text-muted)">Tvá firma je nyní veřejně obchodovaná. Vlastníš <b>${ipo.sharesOwned.toFixed(2)}%</b> akcií.</p>
-                <p style="font-size:12px;color:var(--red)">Akcionářům denně vyplácíš ${(getDividendRate() * 100).toFixed(2)} % ze zisku. Čím víc akcií odkoupíš zpět, tím míň platíš.${ipo.lastDividend ? ` Naposledy: ${ipo.lastDividend.toLocaleString()} Kč.` : ''}</p>
-                <button class="btn btn-dark" style="margin-top:15px" onclick="buyBackShares()">Odkoupit 1 % akcií zpět (${kc(getBuybackPrice())})</button>${renderRaidInfo()}`;
+        html = `<p>Firma se obchoduje na burze. Vlastníš <b>${ipo.sharesOwned.toLocaleString('cs-CZ', { maximumFractionDigits: 2 })} %</b> akcií.</p>
+                <p>Akcionářům denně vyplácíš ${(getDividendRate() * 100).toFixed(2)} % ze zisku. Čím víc akcií odkoupíš zpět, tím míň platíš.${ipo.lastDividend ? ` Naposledy: ${ipo.lastDividend.toLocaleString()} Kč.` : ''}</p>
+                <div class="fi-keys"><button class="btn btn-dark" onclick="buyBackShares()">Odkoupit 1 % akcií zpět · ${kc(getBuybackPrice())}</button></div>${renderRaidInfo()}`;
     }
     el.innerHTML = html;
 }

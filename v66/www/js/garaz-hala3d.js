@@ -9,10 +9,10 @@ const GARAZ = { pitch: 4.25, nose: 4.6, L: -7.4, B: -11.5, F: 5.6, W: 2.4, H: 5.
 const garazKonec = n => (n - 1) * GARAZ.pitch + 2.4; // pravý kraj haly s n místy
 const garazSloupy = n => Array.from({ length: n }, (_, i) => i).filter(i => i % 3 === 0).map(i => (i - 0.5) * GARAZ.pitch); // sloupy stojí uvnitř na čarách mezi stáními
 
-// Stěny, sloupy a podlaha
-function garazStavba(k, n) {
+// Stěny, sloupy a podlaha. up = o kolik je podlaha nad nulou: na základně leží na asfaltu a ve stejné výšce by s ním problikávala.
+function garazStavba(k, n, up = 0) {
     const { L, B, F, W: E, H } = GARAZ, dw = E - B, wz = (E + B) / 2, R = garazKonec(n), mid = (L + R) / 2, len = R - L, deep = F - B, mz = (F + B) / 2, W = '#e3e8f2', N = '#1c2f63', I = '#4a5fa6';
-    k.box('solid', '#7f889f', len, 0.12, deep, mid, -0.12, mz);
+    k.box('solid', '#7f889f', len, 0.12, deep, mid, up - 0.12, mz);
     // Zadní stěna s pásem oken, zvenku světlá, zevnitř modrá
     k.box('solid', W, len, H - 1.9, 0.24, mid, 0, B - 0.12).box('solid', N, len + 0.1, 0.9, 0.3, mid, 0, B - 0.14).box('solid', W, len, 0.5, 0.24, mid, H - 0.5, B - 0.12).box('glass', '#7fb6e6', len, 1.4, 0.08, mid, H - 1.9, B - 0.1).box('solid', I, len - 0.4, H - 2, 0.04, mid, 0, B + 0.02).box('solid', '#22346e', len - 0.4, 0.8, 0.06, mid, 0, B + 0.03);
     for (let x = L + 1.4; x < R; x += 2.125) k.box('solid', W, 0.12, 1.4, 0.2, x, H - 1.9, B - 0.1);

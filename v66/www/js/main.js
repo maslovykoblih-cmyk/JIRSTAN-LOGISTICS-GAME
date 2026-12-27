@@ -67,7 +67,7 @@ function switchTab(tabId, btn) {
     else if (tabId === 'trailers') { renderTrailers(); }
     else if (tabId === 'machines') { renderMachines(); }
     else if (tabId === 'buses') { renderBuses(); }
-    else if (tabId === 'bank') { renderBank(); renderInsurance(); updateFuelUI(); drawMarketChart(); drawFuelChart(); }
+    else if (tabId === 'bank') { renderBank(); renderInsurance(); updateFuelUI(); startFinance(); }
     else if (tabId === 'overseas') { renderOverseas(); }
     else if (tabId === 'achievements') { renderAchievements(); }
     else if (tabId === 'multiplayer') { renderMultiplayer(); }

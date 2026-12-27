@@ -41,6 +41,7 @@
 <link rel="stylesheet" href="napoveda.css">
 <link rel="stylesheet" href="barvy.css">
 <link rel="stylesheet" href="dispecer.css">
+<link rel="stylesheet" href="finance.css">
 <link rel="stylesheet" href="mobil.css">
 </head>
 <body>
@@ -631,159 +632,145 @@
 
     <!-- BANK -->
     <div id="tab-bank" class="tab-pane">
-      <div class="banner">
-        <img src="billboard.jpg" onerror="this.style.display='none'">
-        <div class="banner-overlay"><h2>Finance, trh a reklama</h2></div>
+      <!-- Finance: nahoře čtyři čísla, pod nimi pět částí. Přepíná je openFinance() v js/finance.js. -->
+      <div class="fi-top" id="fi-top">
+        <button type="button" onclick="openStatsFromFinance()"><small>Pokladna</small><b id="fi-cash">0</b></button>
+        <button type="button" onclick="openFinance('banka')"><small>Dluhy</small><b id="fi-debt">0</b></button>
+        <button type="button" onclick="openFinance(getFinanceSavings() ? 'banka' : 'investice')"><small>Uloženo a investováno</small><b id="fi-saved">0</b></button>
+        <button type="button" onclick="openFinance('firma')"><small>Hodnota firmy</small><b id="fi-value">0</b></button>
       </div>
 
       <!-- Lichvář Debt Banner (If active) -->
-      <div id="bank-shark-banner" style="display:none; margin-bottom:20px;"></div>
+      <div id="bank-shark-banner" style="display:none"></div>
 
-      <div class="grid finance-grid" style="grid-template-columns:1fr 1fr 1fr 1fr; gap:20px; align-items:flex-start;">
-        
-        <!-- Debt -->
-        <div class="card" style="padding:25px; border-top:4px solid var(--red)">
-          <h3 style="color:var(--red); margin-top:0">Půjčky</h3>
-          <div style="font-size:32px; font-weight:bold; margin-bottom:15px; font-family:'Rajdhani'"><span id="bank-debt">0</span> <span style="font-size:16px">Kč</span></div>
-          
-          <div style="margin-bottom:15px; font-size:11px; color:var(--text-muted); line-height:1.4; background:rgba(0,0,0,0.2); padding:8px; border-radius:4px; border:1px solid rgba(255,255,255,0.05)">
-            <div>Hodnota firmy bez dluhů: <b style="color:white"><span id="bank-company-value">0</span> Kč</b></div>
-            <div>Úvěrový limit (<span id="bank-credit-share">50</span> %): <b style="color:white"><span id="bank-max-credit">0</span> Kč</b></div>
-            <div>Ještě si můžeš půjčit: <b style="color:var(--green)"><span id="bank-avail-credit">0</span> Kč</b></div>
-          </div>
-
-          <p class="lo-note"><b id="bank-trust"></b><br><span id="bank-due"></span></p>
-          <div style="display:grid; grid-template-columns:1fr; gap:8px">
-            <button class="btn btn-orange btn-sm" onclick="openDevLoanModal()">Úvěr na auto</button>
-            <button class="btn btn-blue btn-sm" onclick="openOverdraftModal()">Kontokorent</button>
-            <button class="btn btn-red btn-sm" onclick="openUsurerModal()">Lichvář</button>
-          </div>
-          <div id="bank-pay" hidden style="margin-top:15px; border-top:1px solid rgba(255,255,255,0.1); padding-top:15px;">
-            <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px">Splatit dluh, nejdražší první</div>
-            <div class="lo-pay">
-                <button class="btn btn-dark btn-sm" onclick="payLoan(100000)">100 tis.</button>
-                <button class="btn btn-dark btn-sm" onclick="payLoan(1000000)">1 mil.</button>
-                <button class="btn btn-dark btn-sm" onclick="payLoan(10000000)">10 mil.</button>
-                <button class="btn btn-dark btn-sm" onclick="payLoan('all')">Vše</button>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Fuel -->
-        <div class="card" style="padding:25px; border-top:4px solid var(--orange)">
-          <h3 style="color:var(--orange); margin-top:0">Pohonné hmoty</h3>
-          <div style="margin-bottom:10px; font-size:13px; color:var(--text-muted)">Aktuální burzovní cena: <b style="font-size:24px; color:white; font-family:'Rajdhani'; margin-left:8px" id="bank-fuel-price">0</b> Kč/l<br>Tvoje cena po slevách: <b style="color:var(--green)" id="fuel-my-price">0</b> Kč/l</div>
-          <div style="height:250px; min-height:250px; position:relative; margin-top:12px; background: rgba(0,0,0,0.3); border:1px solid var(--border-light); border-radius:8px; padding:10px;">
-              <canvas id="fuel-chart"></canvas>
-          </div>
-          <div style="margin-top:15px; padding:15px; background:rgba(0,0,0,0.4); border-radius:8px; border:1px solid var(--border-light)">
-              <div style="font-size:12px; margin-bottom:8px">Zásoba firemní nádrže: <b style="color:white"><span id="fuel-tank-lvl">0</span> / <span id="fuel-tank-max">50000</span> l</b></div>
-              <div class="xp-bar-bg" style="height:10px; margin:0">
-                  <div id="fuel-tank-bar" style="background:linear-gradient(90deg, #ff416c, #ff4b2b); height:100%; width:0%; transition:width .5s"></div>
-              </div>
-          </div>
-          <div style="display:grid; gap:8px; margin-top:15px">
-            <button class="btn btn-dark btn-sm" onclick="buyFuelToTank(1000)">Koupit 1 000 l</button>
-            <button class="btn btn-dark btn-sm" onclick="buyFuelToTank(10000)">Koupit 10 000 l</button>
-            <button class="btn btn-orange btn-sm" id="hedge-btn" onclick="hedgeFuel()">Zajistit cenu</button>
-          </div>
-        </div>
-
-        <!-- Market / Trading Terminal -->
-        <div class="card" style="padding:25px; grid-column:span 2; border-top:4px solid var(--blue)">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-            <div>
-              <h3 style="color:var(--blue); margin:0; font-family:'Orbitron', sans-serif; font-size:16px;">Investice a krypto</h3>
-              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Burzovní obchodování s JirstanCoinem, Bitcoinem a indexovými fondy</div>
-            </div>
-            <div style="font-size:12px; color:var(--gold); font-family:'Rajdhani', sans-serif; font-weight:700;">
-              CELKOVÉ PORTFOLIO: <span id="invest-total-val" style="font-size:16px; color:#fff; font-weight:900;">0 Kč</span>
-            </div>
-          </div>
-
-          <!-- Přepínač aktiv nad grafem pro maximální přehlednost -->
-          <div id="market-asset-selector" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
-            <button class="btn btn-xs market-tab-btn active" onclick="selectMarketAsset('all')" id="m-btn-all" style="background:rgba(0, 212, 255, 0.2); border-color:var(--cyan); color:#fff; font-family:'Orbitron', sans-serif; font-size:10.5px;">Všechna aktiva</button>
-            <button class="btn btn-xs market-tab-btn" onclick="selectMarketAsset('crypto')" id="m-btn-crypto" style="background:rgba(0,0,0,0.4); border-color:rgba(255,255,255,0.1); color:#94a3b8; font-family:'Orbitron', sans-serif; font-size:10.5px;">🪙 JIRSTANCOIN</button>
-            <button class="btn btn-xs market-tab-btn" onclick="selectMarketAsset('bitcoin')" id="m-btn-bitcoin" style="background:rgba(0,0,0,0.4); border-color:rgba(255,255,255,0.1); color:#94a3b8; font-family:'Orbitron', sans-serif; font-size:10.5px;">₿ BITCOIN</button>
-            <button class="btn btn-xs market-tab-btn" onclick="selectMarketAsset('techstocks')" id="m-btn-techstocks" style="background:rgba(0,0,0,0.4); border-color:rgba(255,255,255,0.1); color:#94a3b8; font-family:'Orbitron', sans-serif; font-size:10.5px;">💻 Tech index</button>
-            <button class="btn btn-xs market-tab-btn" onclick="selectMarketAsset('stock')" id="m-btn-stock" style="background:rgba(0,0,0,0.4); border-color:rgba(255,255,255,0.1); color:#94a3b8; font-family:'Orbitron', sans-serif; font-size:10.5px;">🚛 Logistics ETF</button>
-            <button class="btn btn-xs market-tab-btn" onclick="selectMarketAsset('realestate')" id="m-btn-realestate" style="background:rgba(0,0,0,0.4); border-color:rgba(255,255,255,0.1); color:#94a3b8; font-family:'Orbitron', sans-serif; font-size:10.5px;">🏢 Nemovitosti</button>
-            <button class="btn btn-xs market-tab-btn" onclick="selectMarketAsset('conservative')" id="m-btn-conservative" style="background:rgba(0,0,0,0.4); border-color:rgba(255,255,255,0.1); color:#94a3b8; font-family:'Orbitron', sans-serif; font-size:10.5px;">🛡️ DLUHOPISY</button>
-          </div>
-
-          <div style="height:280px; min-height:280px; position:relative; margin-bottom:15px; background: rgba(0,0,0,0.3); border:1px solid var(--border-light); border-radius:8px; padding:10px;">
-              <canvas id="market-chart" style="width:100% !important; height:100% !important;"></canvas>
-          </div>
-          <div id="invest-list"></div>
-        </div>
-
-        <!-- Savings -->
-        <div class="card" style="padding:25px; grid-column:span 2; border-top:4px solid var(--green)">
-          <h3 style="color:var(--green); margin-top:0">💰 Spořicí účet (<span id="savings-rate">0,15 % denně</span>)</h3>
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px">Ulož si volné peníze na spořicí účet. Peníze se každý den pasivně zhodnocují úrokem a můžeš je kdykoliv bez poplatku vybrat. Úrok nesou jen vlastní peníze: výše tvých dluhů se od vkladů odečítá.</p>
-          <div style="font-size:36px; font-weight:bold; margin-bottom:20px; font-family:'Rajdhani'; color:white; text-shadow:0 0 15px rgba(255,255,255,0.2)"><span id="bank-deposit-val">0</span> <span style="font-size:18px; color:var(--text-muted)">Kč</span></div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
-            <button class="btn btn-green" onclick="depositMoney(100000)">Vložit 100 tisíc</button>
-            <button class="btn btn-teal" onclick="depositMoney(1000000)">Vložit milion</button>
-            <button class="btn btn-dark" style="color:white" onclick="withdrawMoney(100000)">Vybrat 100 tisíc</button>
-            <button class="btn btn-red" onclick="withdrawMoney('all')">Vybrat všechno</button>
-          </div>
-        </div>
-        
-        <!-- TERMÍNOVANÉ VKLADY (NOVÉ) -->
-        <div class="card" style="padding:25px; grid-column:span 2; border-top:4px solid var(--teal)">
-          <h3 style="color:var(--teal); margin-top:0">Termínované vklady</h3>
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px">Ulož hotovost na fixní dobu s vyšším úrokem (z vlastních, ne půjčených peněz). Během této doby peníze nelze vybrat.</p>
-          <div style="display:flex; gap:10px; margin-bottom:15px;">
-              <input type="number" id="term-amount" placeholder="Částka (Kč)" class="input-dark" style="flex:1">
-              <select id="term-days" class="input-dark" style="width:140px;">
-                  <option value="3" id="term-opt-3">3 dny</option>
-                  <option value="7" id="term-opt-7">7 dní</option>
-                  <option value="14" id="term-opt-14">14 dní</option>
-              </select>
-              <button class="btn btn-teal" onclick="createTermDeposit()">Uložit</button>
-          </div>
-          <div id="term-list" style="max-height:120px; overflow-y:auto; padding-right:5px"></div>
-        </div>
-        
-        <!-- POJIŠŤOVNA -->
-        <div class="card" style="padding:25px; grid-column:span 1; border-top:4px solid var(--cyan)">
-          <h3 style="color:var(--cyan); margin-top:0">Pojišťovna</h3>
-          <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px; line-height:1.4">Chrání tě před pokutami, škodami a poruchami na cestách. Kryje 80 % ztrát.</p>
-          <div id="insurance-status" style="margin-bottom:15px;"></div>
-          <button class="btn btn-cyan" id="insurance-buy" onclick="buyInsurance()">Koupit na 7 dní (150 000 Kč)</button>
-        </div>
-
-        <!-- PR -->
-        <div class="card" style="padding:25px; grid-column:span 1; border-top:4px solid var(--purple)">
-          <h3 style="color:var(--purple); margin-top:0">Reklamní agentura</h3>
-          
-          <div style="font-size:14px; color:var(--text-muted); margin-bottom:8px">Aktuální reputace: <b style="font-size:24px; color:white; font-family:'Rajdhani'; margin-left:10px"><span id="ui-rep2">100</span>%</b></div>
-          <div class="progress-track" style="height:12px; border-radius:6px; background:rgba(255,255,255,0.05); margin-bottom:15px; border:1px solid rgba(181, 23, 158, 0.2)">
-              <div id="ui-rep-bar" style="width:66%; height:100%; border-radius:6px; background:linear-gradient(90deg, #7209b7, #b5179e); box-shadow: 0 0 10px rgba(181, 23, 158, 0.4); transition: width .35s ease;"></div>
-          </div>
-
-          <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px;">Aktivní kampaně:</div>
-          <div id="pr-active-campaigns" style="margin-bottom:15px;"></div>
-
-          <div style="display:flex; flex-direction:column; gap:10px">
-            <button class="btn btn-dark" style="justify-content:flex-start; font-size:12px;" onclick="buyMarketing('paper')"><span style="font-size:14px; margin-right:8px">🗞️</span> <span id="camp-paper">Místní noviny</span></button>
-            <button class="btn btn-dark" style="justify-content:flex-start; font-size:12px;" onclick="buyMarketing('radio')"><span style="font-size:14px; margin-right:8px">📻</span> <span id="camp-radio">Kampaň v rádiu</span></button>
-            <button class="btn btn-dark" style="justify-content:flex-start; font-size:12px;" onclick="buyMarketing('social')"><span style="font-size:14px; margin-right:8px">📱</span> <span id="camp-social">Sociální sítě</span></button>
-            <button class="btn btn-purple" style="justify-content:flex-start; margin-top:5px; font-size:12px;" onclick="buyMarketing('tv')"><span style="font-size:14px; margin-right:8px">📺</span> <span id="camp-tv">TV KAMPAŇ</span></button>
-            <button class="btn btn-dark" style="justify-content:flex-start; margin-top:5px; border-color:var(--gold); color:var(--gold); font-size:12px;" onclick="buyMarketing('esport')"><span style="font-size:14px; margin-right:8px">🎮</span> <span id="camp-esport">Sponzor esportu</span></button>
-            <button class="btn btn-dark" style="justify-content:flex-start; margin-top:5px; border-color:var(--cyan); color:var(--cyan); font-size:12px;" onclick="buyMarketing('viral')"><span style="font-size:14px; margin-right:8px">🚀</span> <span id="camp-viral">Virální kampaň</span></button>
-            <button class="btn btn-dark" style="justify-content:flex-start; margin-top:15px; background:rgba(255,42,85,0.1); border-color:var(--red); color:var(--red); font-size:12px;" onclick="buyMarketing('crisis')"><span style="font-size:14px; margin-right:8px">🔥</span> <span id="camp-crisis">Krizový management</span></button>
-          </div>
-        </div>
-
-        <!-- VSTUP NA BURZU -->
-        <div class="card" style="padding:25px; border-top:4px solid var(--gold)">
-            <h3 style="color:var(--gold); margin-top:0">Vstup na burzu</h3>
-            <div id="ipo-section"></div>
-        </div>
+      <div class="sv-tabs fi-tabs" role="tablist" aria-label="Části financí">
+        <button type="button" role="tab" data-fi-tab="prehled" aria-selected="true" onclick="openFinance('prehled')">Přehled</button>
+        <button type="button" role="tab" data-fi-tab="banka" aria-selected="false" onclick="openFinance('banka')">Banka</button>
+        <button type="button" role="tab" data-fi-tab="nafta" aria-selected="false" onclick="openFinance('nafta')">Nafta</button>
+        <button type="button" role="tab" data-fi-tab="investice" aria-selected="false" onclick="openFinance('investice')">Investice</button>
+        <button type="button" role="tab" data-fi-tab="firma" aria-selected="false" onclick="openFinance('firma')">Firma</button>
       </div>
+
+      <!-- PŘEHLED: jen to, co teď stojí za pozornost -->
+      <section data-fi="prehled"><div id="fi-now" class="fi-rows"></div></section>
+
+      <!-- BANKA -->
+      <section data-fi="banka" class="fi-dva" hidden>
+        <div class="fi-card">
+          <h3>Půjčky</h3>
+          <div class="fi-big"><span id="bank-debt">0</span> Kč</div>
+          <p>Ještě si můžeš půjčit <b><span id="bank-avail-credit">0</span> Kč</b> z <span id="bank-max-credit">0</span> Kč. To je <span id="bank-credit-share">50</span> % hodnoty firmy (<span id="bank-company-value">0</span> Kč).</p>
+          <p class="lo-note"><b id="bank-trust"></b><br><span id="bank-due"></span></p>
+          <div class="fi-keys">
+            <button type="button" class="btn btn-orange" onclick="openDevLoanModal()">Úvěr na auto</button>
+            <button type="button" class="btn btn-dark" onclick="openOverdraftModal()">Kontokorent</button>
+            <button type="button" class="btn btn-dark" onclick="openUsurerModal()">Lichvář</button>
+          </div>
+          <div id="bank-pay" hidden>
+            <h4>Splatit dluh, nejdražší první</h4>
+            <div class="lo-pay fi-keys">
+              <button type="button" class="btn btn-dark" onclick="payLoan(100000)">100 tis.</button>
+              <button type="button" class="btn btn-dark" onclick="payLoan(1000000)">1 mil.</button>
+              <button type="button" class="btn btn-dark" onclick="payLoan(10000000)">10 mil.</button>
+              <button type="button" class="btn btn-dark" onclick="payLoan('all')">Vše</button>
+            </div>
+          </div>
+        </div>
+        <div class="fi-card">
+          <h3>Spořicí účet</h3>
+          <div class="fi-big"><span id="bank-deposit-val">0</span> Kč</div>
+          <p>Úrok <b id="savings-rate">0,15 % denně</b>, vybrat můžeš kdykoli. Úrok nesou jen vlastní peníze: co máš půjčené, to se od vkladu odečte.</p>
+          <h4>Vložit</h4>
+          <div class="fi-keys">
+            <button type="button" class="btn btn-orange" onclick="depositMoney(100000)">100 tis.</button>
+            <button type="button" class="btn btn-dark" onclick="depositMoney(1000000)">1 mil.</button>
+            <button type="button" class="btn btn-dark" onclick="depositMoney()">Jiná částka</button>
+          </div>
+          <div id="fi-take" hidden>
+            <h4>Vybrat</h4>
+            <div class="fi-keys">
+              <button type="button" class="btn btn-dark" onclick="withdrawMoney(100000)">100 tis.</button>
+              <button type="button" class="btn btn-dark" onclick="withdrawMoney('all')">Vše</button>
+              <button type="button" class="btn btn-dark" onclick="withdrawMoney()">Jiná částka</button>
+            </div>
+          </div>
+        </div>
+        <div class="fi-card fi-siroka">
+          <h3>Termínovaný vklad</h3>
+          <p>Vyšší úrok, ale peníze jsou po dobu vkladu zamčené. I tady nesou úrok jen vlastní peníze.</p>
+          <div class="fi-term">
+            <label>Částka v Kč<input type="number" id="term-amount" min="1" step="10000" inputmode="numeric" placeholder="100000" class="input-dark"></label>
+            <label>Doba<select id="term-days" class="input-dark">
+              <option value="3" id="term-opt-3">3 dny</option>
+              <option value="7" id="term-opt-7">7 dní</option>
+              <option value="14" id="term-opt-14">14 dní</option>
+            </select></label>
+            <button type="button" class="btn btn-orange" onclick="createTermDeposit()">Uložit</button>
+          </div>
+          <div id="term-list" class="fi-rows"></div>
+        </div>
+      </section>
+
+      <!-- NAFTA -->
+      <section data-fi="nafta" class="fi-dva" hidden>
+        <div class="fi-card">
+          <h3>Cena na burze</h3>
+          <div class="fi-big"><span id="bank-fuel-price">0</span> Kč/l</div>
+          <p><span id="fi-fuel-say"></span> Po slevách platíš <b><span id="fuel-my-price">0</span> Kč/l</b>.</p>
+          <div class="fi-chart"><canvas id="fuel-chart"></canvas></div>
+        </div>
+        <div class="fi-card">
+          <h3>Firemní nádrž</h3>
+          <div class="fi-big"><span id="fuel-tank-lvl">0</span> / <span id="fuel-tank-max">50000</span> l</div>
+          <div class="fi-bar"><i id="fuel-tank-bar" style="width:0%"></i></div>
+          <p>Auta nejdřív jezdí z nádrže, proto se vyplatí nakoupit, když je nafta levná.</p>
+          <div class="fi-keys">
+            <button type="button" class="btn btn-orange" onclick="buyFuelToTank(1000)">Koupit 1 000 l</button>
+            <button type="button" class="btn btn-dark" onclick="buyFuelToTank(10000)">Koupit 10 000 l</button>
+          </div>
+          <h4>Pevná cena</h4>
+          <div class="fi-keys"><button type="button" class="btn btn-orange" id="hedge-btn" onclick="hedgeFuel()">Zajistit cenu</button></div>
+        </div>
+      </section>
+
+      <!-- INVESTICE: vlevo seznam, vpravo graf a nákup toho, co je vybrané -->
+      <section data-fi="investice" class="fi-dva" hidden>
+        <div class="fi-card">
+          <h3>Tvoje investice: <span id="invest-total-val">0 Kč</span></h3>
+          <div id="market-asset-selector" class="fi-assets"></div>
+        </div>
+        <div class="fi-card">
+          <div id="invest-list"></div>
+          <div class="fi-chart"><canvas id="market-chart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- FIRMA: pojištění, burza, reklama -->
+      <section data-fi="firma" class="fi-dva" hidden>
+        <div class="fi-card">
+          <h3>Pojišťovna</h3>
+          <div id="insurance-status"></div>
+          <div class="fi-keys"><button type="button" class="btn btn-orange" id="insurance-buy" onclick="buyInsurance()">Koupit na 7 dní (150 000 Kč)</button></div>
+        </div>
+        <div class="fi-card">
+          <h3>Vstup na burzu</h3>
+          <div id="ipo-section"></div>
+        </div>
+        <div class="fi-card fi-siroka">
+          <h3>Reklama · reputace <span id="ui-rep2">100</span> %</h3>
+          <div class="fi-bar"><i id="ui-rep-bar" style="width:66%"></i></div>
+          <div id="pr-active-campaigns"></div>
+          <div class="fi-ads">
+            <button type="button" onclick="buyMarketing('paper')"><span id="camp-paper">Místní noviny</span></button>
+            <button type="button" onclick="buyMarketing('radio')"><span id="camp-radio">Kampaň v rádiu</span></button>
+            <button type="button" onclick="buyMarketing('social')"><span id="camp-social">Sociální sítě</span></button>
+            <button type="button" onclick="buyMarketing('tv')"><span id="camp-tv">TV kampaň</span></button>
+            <button type="button" onclick="buyMarketing('esport')"><span id="camp-esport">Sponzor esportu</span></button>
+            <button type="button" onclick="buyMarketing('viral')"><span id="camp-viral">Virální kampaň</span></button>
+            <button type="button" onclick="buyMarketing('crisis')"><span id="camp-crisis">Krizový management</span></button>
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- O KORPORACI (LORE) -->
@@ -874,6 +861,7 @@
 <script src="js/freight.js"></script>
 <script src="js/customers.js"></script>
 <script src="js/dispecer.js"></script>
+<script src="js/finance.js"></script>
 <script src="js/contracts.js"></script>
 <script src="js/workshop.js"></script>
 <script src="js/warehouse.js"></script>

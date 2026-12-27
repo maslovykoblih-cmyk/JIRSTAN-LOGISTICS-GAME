@@ -68,7 +68,7 @@ function createServis3d(T, host, o = {}) {
             d.position.set(SERVIS_BAYS[n].x, 0, B + 0.02); doors[n] = { g: d, open: 0, want: 0 };
         }
         // Co je vidět vraty: zeleň a sousední hala
-        make(k => { k.box('solid', '#cfd7e8', 60, 6, 6, 0, 0, B - 34).box('solid', C.navy, 60, 1, 6.1, 0, 5, B - 34); for (let i = 0; i < 16; i++) k.ball('solid', i % 2 ? '#5fa874' : '#4d9465', 1.7 + (i % 3) * 0.4, -30 + i * 4, 1.4, B - 28 - (i % 4)); });
+        make(k => { k.box('solid', '#cfd7e8', 60, 6, 6, 0, 0, B - 34).box('solid', C.navy, 60.1, 1.05, 6.1, 0, 5, B - 34); for (let i = 0; i < 16; i++) k.ball('solid', i % 2 ? '#5fa874' : '#4d9465', 1.7 + (i % 3) * 0.4, -30 + i * 4, 1.4, B - 28 - (i % 4)); });
     })();
 
     // --- Vybavení po stěnách ---
@@ -222,9 +222,14 @@ function createServis3d(T, host, o = {}) {
     function aim(snap, dt = 0.016) {
         const g = VIEWS[view], k = snap || calm ? 1 : 1 - Math.exp(-dt * 3.4); let far = 0; for (const q in g) { const want = q === 'x' ? g.x + turn.x : q === 'a' ? g.a + turn.a : q === 'e' ? g.e + turn.e : q === 'w' || q === 'h' ? g[q] / turn.zoom : g[q], d = want - now[q]; now[q] += d * k; far = Math.max(far, Math.abs(d)); }
         const aw = Math.max(80, W - inset.left), ah = Math.max(80, HH - inset.bottom - inset.top), t = Math.tan(cam.fov * Math.PI / 360) * 2, dist = Math.max(now.h / (t * ah / HH), now.w / (t * (W / HH) * aw / W)) + 3;
-        tv.set(now.x, now.y, now.z); cam.position.set(tv.x + Math.sin(now.a) * Math.cos(now.e) * dist, Math.max(0.6, tv.y + Math.sin(now.e) * dist), tv.z + Math.cos(now.a) * Math.cos(now.e) * dist); cam.far = dist + 90; cam.lookAt(tv); cam.setViewOffset(W, HH, -inset.left / 2, (inset.bottom - inset.top) / 2, W, HH); return far > 0.004;
+        tv.set(now.x, now.y, now.z); cam.position.set(tv.x + Math.sin(now.a) * Math.cos(now.e) * dist, Math.max(0.6, tv.y + Math.sin(now.e) * dist), tv.z + Math.cos(now.a) * Math.cos(now.e) * dist); cam.near = Math.max(1, dist - 60); cam.far = dist + 90; cam.lookAt(tv); cam.setViewOffset(W, HH, -inset.left / 2, (inset.bottom - inset.top) / 2, W, HH); return far > 0.004;
     }
-    function size() { W = host.clientWidth || 800; HH = host.clientHeight || 600; gl.setPixelRatio(Math.min(o.ratio || devicePixelRatio, phone ? 1.75 : 2)); gl.setSize(W, HH, false); cam.aspect = W / HH; cam.updateProjectionMatrix(); wake(); }
+    let sized = '';
+    // Změna velikosti plátno smaže, proto se hned překreslí. Jinak by hala na okamžik zmizela (na telefonu při každém schování adresního řádku).
+    function size() {
+        if (sized && !host.clientWidth) return; const w = host.clientWidth || 800, h = host.clientHeight || 600, r = Math.min(o.ratio || devicePixelRatio, phone ? 1.75 : 2), s = [w, h, r].join(); if (s === sized) return wake();
+        const again = !!sized; sized = s; W = w; HH = h; gl.setPixelRatio(r); gl.setSize(W, HH, false); cam.aspect = W / HH; cam.updateProjectionMatrix(); if (again) { aim(false, 0); paint(); } wake();
+    }
     const wake = () => { awake = 3; if (!raf) raf = requestAnimationFrame(tick); };
 
     function step(dt) {
@@ -244,9 +249,10 @@ function createServis3d(T, host, o = {}) {
         }
         for (const p of people) if (pose(p)) busy = true; return busy;
     }
+    function paint() { roof.visible = view !== 'all'; outside.visible = yard.visible = !roof.visible; gl.render(scene, cam); if (o.onFrame) o.onFrame(); }
     function tick(t) { // hala se kreslí jen, když je vidět; bez pohybu zůstává stát
         raf = 0; if (!canvas.isConnected) return; const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t; const busy = step(calm ? 0 : dt), moving = aim(false, dt);
-        if (busy || shadow > 0) { gl.shadowMap.needsUpdate = true; shadow--; } roof.visible = view !== 'all'; outside.visible = yard.visible = !roof.visible; gl.render(scene, cam); if (o.onFrame) o.onFrame(); if (busy || moving) awake = 3; else awake--;
+        if (busy || shadow > 0) { gl.shadowMap.needsUpdate = true; shadow--; } paint(); if (busy || moving) awake = 3; else awake--;
         if (!document.hidden && (!calm || awake > 0)) raf = requestAnimationFrame(tick); else last = 0;
     }
     // Ovládání: tažení otáčí, dva prsty nebo kolečko přibližují, klepnutí vybere stání

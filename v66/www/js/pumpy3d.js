@@ -161,9 +161,14 @@ function createPumpy3d(T, host, o = {}) {
     function aim(snap, dt = 0.016) {
         const g = VIEWS[view], k = snap || calm ? 1 : 1 - Math.exp(-dt * 3.4); let far = 0; for (const q in g) { const to = q === 'a' ? g.a + turn.a : q === 'e' ? g.e + turn.e : q === 'w' || q === 'h' ? g[q] / turn.zoom : g[q], d = to - now[q]; now[q] += d * k; far = Math.max(far, Math.abs(d)); }
         const aw = Math.max(80, W - inset.left), ah = Math.max(80, HH - inset.bottom - inset.top), t = Math.tan(cam.fov * Math.PI / 360) * 2, dist = Math.max(now.h / (t * ah / HH), now.w / (t * (W / HH) * aw / W)) + 3;
-        tv.set(now.x, now.y, now.z); cam.position.set(tv.x + Math.sin(now.a) * Math.cos(now.e) * dist, Math.max(0.6, tv.y + Math.sin(now.e) * dist), tv.z + Math.cos(now.a) * Math.cos(now.e) * dist); cam.far = dist + 200; scene.fog.near = dist + 45; scene.fog.far = dist + 230; cam.lookAt(tv); cam.setViewOffset(W, HH, -inset.left / 2, (inset.bottom - inset.top) / 2, W, HH); return far > 0.004;
+        tv.set(now.x, now.y, now.z); cam.position.set(tv.x + Math.sin(now.a) * Math.cos(now.e) * dist, Math.max(0.6, tv.y + Math.sin(now.e) * dist), tv.z + Math.cos(now.a) * Math.cos(now.e) * dist); cam.near = Math.max(1, dist - 80); cam.far = dist + 200; scene.fog.near = dist + 45; scene.fog.far = dist + 230; cam.lookAt(tv); cam.setViewOffset(W, HH, -inset.left / 2, (inset.bottom - inset.top) / 2, W, HH); return far > 0.004;
     }
-    function size() { W = host.clientWidth || 800; HH = host.clientHeight || 600; gl.setPixelRatio(Math.min(o.ratio || devicePixelRatio, phone ? 1.75 : 2)); gl.setSize(W, HH, false); cam.aspect = W / HH; cam.updateProjectionMatrix(); wake(); }
+    let sized = '';
+    // Změna velikosti plátno smaže, proto se hned překreslí. Jinak by hala na okamžik zmizela (na telefonu při každém schování adresního řádku).
+    function size() {
+        if (sized && !host.clientWidth) return; const w = host.clientWidth || 800, h = host.clientHeight || 600, r = Math.min(o.ratio || devicePixelRatio, phone ? 1.75 : 2), s = [w, h, r].join(); if (s === sized) return wake();
+        const again = !!sized; sized = s; W = w; HH = h; gl.setPixelRatio(r); gl.setSize(W, HH, false); cam.aspect = W / HH; cam.updateProjectionMatrix(); if (again) { aim(false, 0); draw(); } wake();
+    }
     const wake = () => { awake = 3; if (!raf) raf = requestAnimationFrame(tick); };
     function step(dt) { time += dt; drive(dt); haul(dt); if (filling()) setLevel(level + Math.max(-dt * 0.25, Math.min(dt * 0.25, want - level))); for (const id in pop) { pop[id] += dt * 1.4; const p = Math.min(1, pop[id]); parts[id].scale.y = 1 - (1 - p) ** 3; if (p === 1) delete pop[id]; } people.forEach(p => { if (p.mesh.visible) pose(p); }); }
     function draw() { gl.render(scene, cam); if (o.onFrame) o.onFrame(); }

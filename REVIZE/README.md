@@ -40,6 +40,8 @@
 | Automatické testy nápovědy, prokliků, panelu u mapy a srovnání Tehdy a teď | `node tools/testy/napoveda.cjs` |
 | Automatické testy 3D stránek na telefonu a barev stránek | `node tools/testy/mobil.cjs` |
 | Automatické testy začátku hry a dispečera | `node tools/testy/dispecer.cjs` |
+| Automatické testy stránky Finance | `node tools/testy/finance.cjs` |
+| Automatické testy, že 3D modely neblikají | `node tools/testy/blikani.cjs` |
 | Automatické testy aplikace: bez internetu, nová verze, záloha | `node tools/testy/pwa.cjs` |
 | Seznam souborů pro běh bez internetu, spustit po každé změně hry | `node tools/pwa/sestav.cjs` |
 | Záložní kopie hry na Vercelu, připraví složku jen se soubory hry | `node tools/pwa/vercel.cjs --slozka X` |

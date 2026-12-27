@@ -527,7 +527,7 @@ function createBase3d(T, host) {
         k.add('solid', '#2c2750', new T.ExtrudeGeometry(sh, { depth: 3, bevelEnabled: true, bevelSize: 0.5, bevelThickness: 0.5, bevelSegments: 2, curveSegments: 8 }), 0, -0.72, 0, Math.PI / 2);
         k.add('grass', P.grass, new T.ShapeGeometry(sh, 8), 0, -0.12, 0, -Math.PI / 2);
         const flat = (c, w, d, x, z, y = -0.1) => k.box('bare', c, w, 0.1, d, x, y, z);
-        flat(P.asphalt, 74, 37.4, 4, 18.4); flat(P.asphalt, 58, 10.6, 29, 23.4, -0.09); flat(P.asphalt, 26, 42, -45, 19.4); flat(P.asphalt, 40, 9, 16, -4.6); flat('#5d6072', 17, 11, -24.8, -5.4, -0.1); flat('#555c78', 46, 9, -17, -35.5); flat('#555c78', 34, 12, -40, -20, -0.11);
+        flat(P.asphalt, 74, 37.4, 4, 18.4); flat(P.asphalt, 58, 10.6, 29, 23.4, -0.09); flat(P.asphalt, 26, 42, -45, 19.4); flat(P.asphalt, 40, 9, 16, -4.6); flat('#5d6072', 17, 11, -24.8, -5.4, -0.09); flat('#555c78', 46, 9, -17, -35.5); flat('#555c78', 34, 12, -40, -20, -0.11);
         flat(P.concrete, 19, 19, -4, -11, -0.06); flat(P.concrete, 9, 56, 38.5, -14, -0.07);
         for (let x = -30; x < 56; x += 5) flat('#dfe5f2', 2.4, 0.25, x, 22.8, -0.03);
         for (let i = 0; i <= 12; i++) flat('#dfe5f2', 0.16, 15.4, -19.625 + i * 4.25, 8.4, -0.03);
@@ -576,7 +576,7 @@ function createBase3d(T, host) {
     function applyHall(m) {
         const n = m.hall, R = garazKonec(n), w = R - GARAZ.L, mid = (R + GARAZ.L) / 2, deep = GARAZ.F - GARAZ.B;
         put('hall', 'h' + n, () => {
-            const g = make2(k => { garazStavba(k, n); garazStrecha(k, n); k.box('solid', '#1c2f63', 7.8, 1.25, 0.2, GARAZ.L + 4.1, GARAZ.H + 0.74, GARAZ.F + 0.1); }), b = sign('GARÁŽ JIRSTAN', 7.6, 1.1, '#1c2f63', '#ffc21a'), s = new T.Mesh(garazSklo(T, n), roofGlass); s.renderOrder = 2; b.position.set(GARAZ.L + 4.1, GARAZ.H + 1.365, GARAZ.F + 0.22); g.add(b, s);
+            const g = make2(k => { garazStavba(k, n, 0.03); garazStrecha(k, n); k.box('solid', '#1c2f63', 7.8, 1.25, 0.2, GARAZ.L + 4.1, GARAZ.H + 0.74, GARAZ.F + 0.1); }), b = sign('GARÁŽ JIRSTAN', 7.6, 1.1, '#1c2f63', '#ffc21a'), s = new T.Mesh(garazSklo(T, n), roofGlass); s.renderOrder = 2; b.position.set(GARAZ.L + 4.1, GARAZ.H + 1.365, GARAZ.F + 0.22); g.add(b, s);
             for (let i = 0; i < n; i++) { const c = sign(String(i + 1), 0.8, 0.8, '#ffc21a', '#1c2f63'); c.position.set(i * GARAZ.pitch, GARAZ.H - 0.32, GARAZ.F + 0.235); g.add(c); }
             return g;
         }, [GARAZ.x, 0, GARAZ.z], [w, 1.2, deep, mid, (GARAZ.F + GARAZ.B) / 2]);
@@ -681,6 +681,7 @@ function createBase3d(T, host) {
         dirty = true;
     }
     const carsOnRoad = () => [...cars.values()].filter(c => c.route && c.phase && c.g.visible);
+    let labelLate = false; // některý popisek čeká, až se smí vrátit
     function layoutLabels() {
         if (labelBox.hidden) return;
         const w = host.clientWidth, h = host.clientHeight, taken = [[w - (w < 640 ? 170 : 210), 0, w, 54], [0, 0, 236, 44]], px = p => { p.project(cam); return [(p.x + 1) / 2 * w, (1 - p.y) / 2 * h]; };
@@ -698,10 +699,13 @@ function createBase3d(T, host) {
         }
         all.sort((a, b) => a.rank - b.rank).forEach(c => {
             if (c.car) { const o = cars.get(c.car); if (!o) { c.el.style.visibility = 'hidden'; return; } c.at.set(o.pick.position.x, 5.2, o.pick.position.z); }
-            const [ax, ay] = px(c.at.clone()), spot = (c.car ? [[0, 0], [0, -0.7], [-0.6, 0.4], [0.6, 0.4], [0, 1.9], [0, -1.4]] : [[0, 0], [0, -0.7], [-0.45, 0], [0.45, 0], [0, 0.6], [0, -1.4]]).map(([i, j]) => [ax + (i - 0.5) * c.w, ay + (j - 1) * c.h])
+            // Popisek drží místo, dokud je volné, a po schování chvíli počká. Vedle jedoucího auta by jinak přeskakoval a problikával.
+            if (!calm && c.hid !== undefined && clock - c.hid < 0.8) { labelLate = true; return; }
+            const [ax, ay] = px(c.at.clone()), spot = (c.car ? [[0, 0], [0, -0.7], [-0.6, 0.4], [0.6, 0.4], [0, 1.9], [0, -1.4]] : [[0, 0], [0, -0.7], [-0.45, 0], [0.45, 0], [0, 0.6], [0, -1.4]]).map(([i, j], n) => [ax + (i - 0.5) * c.w, ay + (j - 1) * c.h, n]).sort((a, b) => !calm && clock - c.since < 1.5 ? (b[2] === c.spot) - (a[2] === c.spot) : 0)
                 .find(([x, y]) => x >= 2 && y >= 2 && x + c.w <= w - 2 && y + c.h <= h - 56 && !taken.some(t => x < t[2] + 3 && x + c.w > t[0] - 3 && y < t[3] + 2 && y + c.h > t[1] - 2));
-            if (!spot) { c.el.style.visibility = 'hidden'; return; }
-            taken.push([spot[0], spot[1], spot[0] + c.w, spot[1] + c.h]); show(c, ...spot);
+            if (!spot) { if (c.el.style.visibility === 'visible') c.hid = clock; c.el.style.visibility = 'hidden'; return; }
+            if (c.spot !== spot[2]) { c.spot = spot[2]; c.since = clock; }
+            taken.push([spot[0], spot[1], spot[0] + c.w, spot[1] + c.h]); show(c, spot[0], spot[1]);
         });
     }
 
@@ -746,7 +750,9 @@ function createBase3d(T, host) {
     }
     let spotAt = null;
     // Pohled z kabiny má širší záběr a vidí i zblízka. Palubní deska končí těsně nad kartou vozu.
-    function setLens() { cam.fov = inCab ? (host.clientWidth < 640 ? 74 : 62) : 30; wheel.position.x = host.clientWidth < 640 ? -0.2 : -0.42; if (inCab) dash.position.y = Math.tan(cam.fov * Math.PI / 360) * (2 * card.offsetHeight / host.clientHeight - 0.86) + 0.53; cam.near = inCab ? 0.25 : view === 'gate' || view === 'floor' ? 1 : 5; cam.updateProjectionMatrix(); dash.visible = inCab; }
+    function setLens() { cam.fov = inCab ? (host.clientWidth < 640 ? 74 : 62) : 30; wheel.position.x = host.clientWidth < 640 ? -0.2 : -0.42; if (inCab) dash.position.y = Math.tan(cam.fov * Math.PI / 360) * (2 * card.offsetHeight / host.clientHeight - 0.86) + 0.53; cam.near = getNear(); cam.updateProjectionMatrix(); dash.visible = inCab; }
+    // Blízká rovina co nejdál od kamery: čáry na asfaltu a tenké věci pak z dálky neblikají
+    const getNear = () => inCab ? 0.25 : view === 'gate' || view === 'floor' ? 1 : riding || look.f > 0.001 || look.g > 0.001 || look.n > 0.001 ? 5 : Math.max(5, camR - 180);
     const dash = make2(k => { const d = '#1d2130'; k.box('solid', d, 3.4, 0.5, 0.6, 0, -1.02, -1).box('solid', '#2c3247', 3.4, 0.05, 0.62, 0, -0.53, -1); });
     const wheel = make2(k => k.add('solid', '#10121b', new T.TorusGeometry(0.25, 0.028, 8, 28), 0, 0, 0).box('solid', '#3a415a', 0.46, 0.05, 0.03, 0, -0.025, 0).box('solid', '#3a415a', 0.05, 0.24, 0.03, 0, -0.24, 0).cyl('solid', '#ffc21a', 0.05, 0.05, 0.04, 0, -0.02, 0)); wheel.position.set(-0.42, -0.5, -0.72); wheel.rotation.x = -0.45; wheel.rotation.order = 'XYZ'; const rim = wheel.children[0]; dash.add(wheel); dash.visible = false; dash.traverse(o => { o.castShadow = o.receiveShadow = false; }); cam.add(dash); scene.add(cam);
     function moveCam(dt) {
@@ -778,6 +784,7 @@ function createBase3d(T, host) {
             r += (N.r - r) * look.n; t.lerp(N.at, look.n); if (q.moving) dirty = true;
         }
         r /= look.zoom; home.copy(t); t.add(V(look.px, look.py, look.pz)); camR = r;
+        const near = getNear(); if (Math.abs(near - cam.near) > near * 0.05) { cam.near = near; cam.updateProjectionMatrix(); }
         if (look.f > 0.001) { if (riding) aim.lerp(V(riding.pick.position.x, 1.6, riding.pick.position.z), calm ? 1 : 1 - Math.exp(-dt * 8)); r += ((narrow ? 46 : 36) / look.zoom - r) * look.f; t.lerp(aim, look.f); }
         cam.position.copy(t).addScaledVector(dir, r); cam.lookAt(t); cam.updateMatrixWorld();
         return true;
@@ -975,7 +982,7 @@ function createBase3d(T, host) {
 
     // --- Smyčka: kreslí jen když je základna na obrazovce ---
     let raf = 0, last = 0, clock = 0, poll = 0, spinning = [], onScreen = true, slow = [], low = false, tested = false;
-    let frameNo = 0, phases = '';
+    let frameNo = 0, phases = '', pace = 33; // pace = kolik milisekund trvá jeden snímek
     function animate(dt) {
         if (respin) findSpinning();
         const go = traffic.step(dt), swings = gate.step(dt), sail = fleet.step(dt); busy = go.busy || swings || sail.busy; digging = go.digging || floors.id === 'gravel'; if (sail.slow && !busy && ++slowNo % (phone ? 8 : 3) === 0) gl.shadowMap.needsUpdate = true;
@@ -986,7 +993,7 @@ function createBase3d(T, host) {
         things.forEach(t => { if (!t.born || !t.group) return; const k = Math.min(1, (clock - t.born) / 0.7); t.group.scale.y = k < 1 ? 1 - Math.pow(1 - k, 3) * Math.cos(k * 7) : 1; if (k >= 1) t.born = 0; busy = true; });
         if (drops.visible) { const p = drops.geometry.attributes.position; for (let i = 1; i < p.array.length; i += 3) { p.array[i] -= drops.userData.v * dt * (0.8 + (i % 7) * 0.06); if (p.array[i] < 0) p.array[i] += 50; } p.needsUpdate = true; }
         if (drift.visible) { const p = drift.geometry.attributes.position, a = p.array, { at, flies } = drift.userData; for (let i = 0; i < DRIFT; i++) { const j = i * 3, q = at(i); a[j] = q[0] + Math.sin(clock * (0.35 + i % 5 * 0.06) + i) * 2.2; a[j + 2] = q[1]; if (flies) a[j + 1] = 1.4 + i % 4 * 0.7 + Math.sin(clock * 0.6 + i * 1.7) * 0.8; else { a[j + 1] -= dt * (0.8 + i % 7 * 0.08); if (a[j + 1] < 0) a[j + 1] += 18; } } p.needsUpdate = true; dirty = true; }
-        if (busy && (!phone || ++frameNo % 2)) gl.shadowMap.needsUpdate = true; // na telefonu stačí stíny v každém druhém snímku
+        if (busy && (!phone || pace < 38 || ++frameNo % 2)) gl.shadowMap.needsUpdate = true; // když telefon nestíhá, stačí stíny v každém druhém snímku. Jinak jedou s autem, ať za ním necukají.
     }
     let size = '';
     function resize() {
@@ -1003,13 +1010,13 @@ function createBase3d(T, host) {
         if (moved && mouseAt && !fingers.size && ++hoverNo % 4 === 0) mark(pickAt(mouseAt)); // obraz se pod myší hýbe, zvýrazněné je pořád to, na co se klikne
         floors.place();
         if (calm && !moved && !dirty) return;
-        dirty = false; gl.render(scene, cam);
+        dirty = labelLate; labelLate = false; gl.render(scene, cam);
     }
     function frame(now) {
         if (!canvas.offsetParent || document.hidden || !onScreen) { raf = 0; return; }
         raf = requestAnimationFrame(frame);
         const behind = base3d.place === 'world' && !world.front, ms = now - last; if (ms < (behind ? 80 : 30)) return; // 30 snímků za vteřinu stačí a šetří baterii, za panely stačí dvanáct
-        last = now; const dt = Math.min(0.1, ms / 1000); clock += dt; poll += dt;
+        last = now; const dt = Math.min(0.1, ms / 1000); clock += dt; poll += dt; pace += (Math.min(200, ms) - pace) * 0.05;
         if (poll > 1) { poll = 0; refresh(); }
         const t0 = performance.now(); draw(dt); watch(behind ? performance.now() - t0 : Math.max(ms - 34, performance.now() - t0));
     }
@@ -1030,7 +1037,7 @@ function createBase3d(T, host) {
     function stop() { cancelAnimationFrame(raf); raf = 0; held.clear(); }
     new IntersectionObserver(e => { onScreen = e[0].isIntersecting; if (onScreen && !raf && canvas.offsetParent) start(); }).observe(host);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf && canvas.offsetParent) start(); });
-    new ResizeObserver(() => { if (canvas.offsetParent) { resize(); if (calm) draw(0); } }).observe(host);
+    new ResizeObserver(() => { if (canvas.offsetParent) { const was = size; resize(); if (calm || size !== was) draw(0); } }).observe(host);
     setView('base'); Object.assign(look, goal); if (!getSettings().fine3d) setFine(false);
     const expect = id => { traffic.expect(id); modelText = ''; refresh(); };
     return { start, stop, shoot, setFine, get fine() { return !low; }, lookAtBridge, setView, refresh, expect, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, drift, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };

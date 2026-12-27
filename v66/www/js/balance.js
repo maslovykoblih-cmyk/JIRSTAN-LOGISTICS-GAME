@@ -43,6 +43,7 @@ const BUYBACK_PREMIUM = 0.05;          // přirážka při zpětném odkupu
 const REP_GAIN = { truck: 0.5, ship: 1.5, plane: 1 };
 const REP_LATE = 2, REP_DIRTY = 1, LATE_PAY_CUT = 0.10, REP_CONTRACT_FAIL = 5;
 const SABOTAGE_DAYS = 3, SABOTAGE_FACTOR = 2; // antikampaň konkurence: stížnosti bolí dvakrát víc a body za doručení nepřibývají
+const CAMPAIGN_NAMES = { paper: 'Místní noviny', radio: 'Kampaň v rádiu', social: 'Sociální sítě', tv: 'Televize', esport: 'Sponzor esportu', viral: 'Virální kampaň', crisis: 'Krizový management' };
 const CAMPAIGNS = {
     paper:  { n: 'LOKÁLNÍ TISK',     cost: 15000,   rep: 2,  days: 3, daily: 0.5 },
     radio:  { n: 'RÁDIO KAMPAŇ',     cost: 45000,   rep: 5,  days: 5, daily: 1 },
@@ -488,6 +489,6 @@ function renderBalanceTexts() {
     Object.keys(CAMPAIGNS).forEach(k => {
         const c = CAMPAIGNS[k];
         const what = k === 'crisis' ? 'reputace zpět na 100' : `+${c.rep} reputace` + (c.daily ? `, pak ${daysText(c.days)} +${c.daily.toLocaleString('cs-CZ')} denně` : '');
-        set('camp-' + k, `${c.n}\n${kc(c.cost)} · ${what}`);
+        set('camp-' + k, `${CAMPAIGN_NAMES[k] || c.n}\n${kc(c.cost)} · ${what}`);
     });
 }

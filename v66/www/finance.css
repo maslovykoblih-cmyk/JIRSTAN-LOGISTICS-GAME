@@ -1,0 +1,34 @@
+/* Finance (js/finance.js): čtyři čísla, pět částí a v nich bílé karty */
+.fi-top { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
+.fi-top button { min-height:64px; padding:10px 16px; border:0; border-radius:var(--r-blok); background:var(--plocha); color:var(--text-main); font-family:inherit; text-align:left; cursor:pointer; }
+.fi-top button:hover { background:#fff; } .fi-top small { display:block; font-size:14.5px; color:var(--text-muted); } .fi-top b { display:block; font:700 23px/1.15 var(--cedule); font-variant-numeric:tabular-nums; }
+#tab-bank .zle { color:var(--red); } #tab-bank .ok { color:var(--green); }
+.sv-tabs.fi-tabs { max-width:720px; margin:0 0 12px; } .fi-tabs button { padding:0 6px; color:var(--text-main); font-family:inherit; cursor:pointer; } #bank-shark-banner { margin-bottom:12px; }
+#tab-bank section[hidden], #tab-bank [hidden] { display:none !important; }
+.fi-dva { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; } .fi-siroka { grid-column:1 / -1; }
+.fi-card { padding:18px 20px 20px; border-radius:var(--r-blok); background:var(--plocha); min-width:0; }
+body.shell .content .fi-card h3 { margin:0; font:600 18px/1.25 var(--ui); } body.shell .content .fi-card h4 { margin:14px 0 6px; font:600 15px/1.3 var(--ui); } .fi-card p { margin:8px 0 0; font-size:15px; line-height:1.45; color:var(--text-muted); text-wrap:pretty; } .fi-card p b { color:var(--text-main); }
+.fi-big { margin-top:4px; font:700 30px/1.15 var(--cedule); font-variant-numeric:tabular-nums; }
+.fi-keys { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; } h4 + .fi-keys { margin-top:0; } body.shell .content .fi-keys .btn { flex:1 1 auto; width:auto; min-height:46px; margin:0; padding:0 16px; font-size:15.5px; text-transform:none; white-space:normal; }
+.fi-bar { height:12px; margin-top:12px; border-radius:99px; background:#1f154722; overflow:hidden; } .fi-bar i { display:block; height:100%; border-radius:99px; background:var(--s) !important; transition:width .5s; }
+.fi-chart { position:relative; height:200px; margin-top:14px; } #tab-bank .fi-chart canvas { width:100% !important; height:100% !important; }
+.fi-term { display:grid; grid-template-columns:1fr 1fr auto; align-items:end; gap:10px; margin-top:12px; max-width:720px; } .fi-term label { font-size:14.5px; color:var(--text-muted); } .fi-term :is(input, select) { display:block; width:100%; min-height:46px; margin-top:4px; box-sizing:border-box; } .fi-term .btn { min-height:46px; margin:0; }
+/* Řádky přehledu a vkladů */
+.fi-rows { display:grid; gap:8px; } #term-list:not(:empty) { margin-top:12px; } .fi-row { display:flex; align-items:center; gap:14px; min-height:60px; padding:10px 12px; border-radius:var(--r-blok); background:var(--plocha); }
+.fi-row .ikona { --c:color-mix(in srgb, var(--s) 45%, #fff); flex:none; } .fi-row.hot .ikona { box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--red); } .fi-row > span { flex:1; min-width:0; } .fi-row b { display:block; font-size:16.5px; line-height:1.25; font-weight:600; } .fi-row small { display:block; margin-top:2px; font-size:15px; line-height:1.35; color:var(--text-muted); }
+body.shell .content .fi-row .btn { flex:none; width:auto; min-height:46px; margin:0; padding:0 18px; font-size:15.5px; text-transform:none; } .fi-ok { margin:0; padding:20px; border-radius:var(--r-blok); background:var(--plocha); font-size:17px; font-weight:600; }
+.fi-week { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 16px; width:100%; min-height:48px; padding:12px 16px; border:0; border-radius:var(--r-blok); background:none; color:var(--text-main); font:500 15.5px/1.35 var(--ui); text-align:left; cursor:pointer; } .fi-week:hover { background:#ffffff80; }
+.fi-row.vklad { background:#1f15470d; min-height:0; }
+/* Investice */
+.fi-assets { display:grid; gap:6px; margin-top:12px; } .fi-assets button { display:flex; align-items:center; gap:12px; min-height:50px; padding:6px 14px; border:0; border-radius:18px; background:#1f15470d; color:var(--text-main); font-family:inherit; text-align:left; cursor:pointer; }
+.fi-assets button:hover { background:#1f15471f; } .fi-assets button[aria-pressed=true] { background:color-mix(in srgb, var(--s) 42%, #fff); box-shadow:inset 0 0 0 2px var(--inkoust); } .fi-assets i { flex:none; width:12px; height:12px; border-radius:50%; } .fi-assets span { flex:1; min-width:0; } .fi-assets b { display:block; font-size:16px; line-height:1.2; font-weight:600; } .fi-assets small { display:block; font-size:14.5px; color:var(--text-muted); font-variant-numeric:tabular-nums; } .fi-assets em { margin-left:6px; font-style:normal; font-weight:600; } .fi-assets strong { font-size:15.5px; font-weight:600; font-variant-numeric:tabular-nums; } .fi-assets .fi-all { justify-content:center; min-height:44px; background:none; font-size:15px; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+/* Reklama */
+.fi-ads { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:8px; margin-top:12px; } .fi-ads button { min-height:62px; padding:9px 16px; border:0; border-radius:18px; background:#1f15470d; color:var(--text-main); font:500 14.5px/1.35 var(--ui); text-align:left; white-space:pre-line; cursor:pointer; } .fi-ads button:hover { background:#1f15471f; } .fi-ads button:disabled { opacity:.55; cursor:default; } .fi-ads span::first-line { font-size:16px; font-weight:600; }
+#pr-active-campaigns { margin-top:10px; }
+@media (max-width:768px) {
+  .fi-top { grid-template-columns:1fr 1fr; gap:8px; } .fi-top button { min-height:58px; padding:8px 14px; } .fi-top b { font-size:20px; } .fi-dva { grid-template-columns:minmax(0,1fr); } .fi-card { padding:16px 16px 18px; } .fi-term { grid-template-columns:1fr 1fr; } .fi-term .btn { grid-column:1 / -1; }
+  .fi-tabs button { flex:1 1 auto; font-size:15px; padding:0 4px; } .fi-row { flex-wrap:wrap; gap:8px 12px; } body.shell .content .fi-row .btn { flex:1 1 100%; } .fi-chart { height:170px; } .fi-ads { grid-template-columns:minmax(0,1fr); }
+}
+/* Lichvář: klidný řádek s červeným okrajem, nic nepulzuje */
+#bank-shark-banner > div, .usurer-threat-active #bank-shark-banner > div { animation:none !important; background:var(--plocha2) !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; border:2px solid var(--red) !important; border-radius:var(--r-blok) !important; }
+#bank-shark-banner .fi-row { flex-wrap:wrap; } #tab-bank #bank-shark-banner b { color:var(--text-main) !important; } #tab-bank.usurer-threat-active { border:0 !important; box-shadow:var(--lesk) !important; }

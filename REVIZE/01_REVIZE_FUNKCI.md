@@ -1002,3 +1002,24 @@ Tempo hry zůstává klidné, jedna minuta ve hře jsou pořád 3 vteřiny. Měn
 - **Staré uložené hry:** dispečer si nechá všechna auta, která už řídil. Nové položky jsou `cars`, `best` a `near` ve `state.staff.dispatcher`.
 
 Kód je v `dispecer.js` a `dispecer.css`.
+
+## 47. Klidný 3D obraz a přehledné Finance ve `v66`
+
+Pravidla hry, ceny ani uložené pozice se nemění.
+
+**Blikání 3D modelů** mělo čtyři příčiny:
+
+- **Plochy ve stejné výšce.** Podlaha garáže ležela přesně v asfaltu základny, střecha přístavku servisu ve střeše haly a hlavice mostu v hladině. Grafika pak v každém snímku vybrala jinou barvu. Plochy jsou teď od sebe.
+- **Malá přesnost do dálky.** Blízká hranice kamery byla zbytečně u kamery, takže se zdálky přely i čáry na asfaltu. Teď se posouvá podle toho, jak daleko kamera je.
+- **Prázdný snímek po změně velikosti.** Plátno se smazalo a čekalo na další kreslení. Teď se překreslí hned.
+- **Štítky a stíny.** Štítky si při pohybu vyměňovaly místo a mizely, teď ho chvíli drží. Stíny na telefonu, který stíhá, se počítají v každém snímku.
+
+Když přibude nová plocha na zemi, dej ji aspoň o centimetr výš nebo níž než tu pod ní. Hlídá to `tools/testy/blikani.cjs`.
+
+**Finance** mají čtyři čísla nahoře a pět částí, stránka na telefonu měla dřív asi 12 obrazovek pod sebou:
+
+- **Přehled:** nejvýš pět řádků, co teď stojí za pozornost, nejdůležitější první. Každý má tlačítko, které to vyřeší nebo otevře správné místo. Pojištění a spoření se připomenou, až na ně firma má.
+- **Banka, Nafta, Investice, Firma:** všechny původní funkce, nic neubylo. V Investicích se vybere jedna a kupuje se vedle ní, termínovaný vklad má pole na částku a výběr doby.
+- **Odkazy odjinud** otevřou rovnou správnou část (`openFinance('investice')`).
+
+Kód je v `finance.js` a `finance.css`.

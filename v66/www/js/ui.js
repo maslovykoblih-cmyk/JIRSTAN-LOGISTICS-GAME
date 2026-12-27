@@ -11,19 +11,8 @@ function renderBank() {
                 let amt = Math.floor(s.amount || 0);
                 let days = s.daysRemaining || 0;
                 sharkBanner.style.display = 'block';
-                sharkBanner.innerHTML = `
-                    <div style="background: linear-gradient(135deg, rgba(255, 42, 85, 0.15) 0%, rgba(45, 15, 25, 0.4) 100%); border: 1px solid rgba(255, 42, 85, 0.5); border-left: 5px solid var(--red); padding: 18px 22px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 8px 30px rgba(255, 42, 85, 0.2);">
-                        <div>
-                            <div style="color: var(--red); font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 800; letter-spacing: 1px; margin-bottom: 4px;">Dluh u lichváře</div>
-                            <div style="font-size: 26px; font-weight: 900; font-family: 'Orbitron', sans-serif; color: #ffffff;">${amt.toLocaleString()} Kč <span style="font-size: 12px; color: var(--text-muted); font-family: 'Rajdhani', sans-serif; font-weight: 600;">(Denní úrok 2%)</span></div>
-                            <div style="color: #cbd5e1; font-size: 13px; margin-top: 4px;">Za <b style="color: var(--orange); font-size: 14px;">${daysText(days)}</b> si ho vybere z účtu, a když nestačí, odveze auta za zbytek.</div>
-                        </div>
-                        <div style="display: flex; gap: 10px;">
-                            <button class="btn btn-green" onclick="repayShark()" style="font-weight: 800; padding: 10px 18px;">${state.money >= amt ? `Splatit ${kc(amt)}` : `Splatit, kolik jde`}</button>
-                            <button class="btn btn-red" onclick="openUsurerModal()" style="font-weight: 800; padding: 10px 16px;">Podrobnosti</button>
-                        </div>
-                    </div>
-                `;
+                sharkBanner.innerHTML = `<div class="fi-row hot"><i class="ikona">${homeIcon('stit')}</i><span><b>Lichvář chce ${kc(amt)}</b><small>Za ${daysText(days)} si peníze vybere z účtu, a když nestačí, odveze auta za zbytek. Každý den přibude úrok ${pct(SHARK_RATE)}.</small></span>
+                    <button type="button" class="btn btn-orange" onclick="repayShark()">${state.money >= amt ? `Splatit ${kc(amt)}` : 'Splatit, kolik jde'}</button><button type="button" class="btn btn-dark" onclick="openUsurerModal()">Podrobnosti</button></div>`;
             } else {
                 sharkBanner.style.display = 'none';
                 sharkBanner.innerHTML = '';
@@ -39,7 +28,7 @@ function renderBank() {
         renderInvestments();
         renderIPO();
         updateFuelUI();
-        updateBankThreatVisuals();
+        updateBankThreatVisuals(); renderFinance();
     } catch(err) {
         console.error("Chyba v renderBank:", err);
     }
@@ -48,13 +37,13 @@ function renderBank() {
 function renderInsurance() {
     const el = document.getElementById('insurance-status');
     if(!el) return;
+    renderFinance();
     const buyBtn = document.getElementById('insurance-buy');
-    if (buyBtn) buyBtn.innerText = `KOUPIT NA 7 DNÍ (${getInsurancePrice().toLocaleString()} Kč)`;
-    if(state.insurance && state.insurance.active) {
-        el.innerHTML = `<div style="background:rgba(0,212,255,0.1); border-left:4px solid var(--blue); padding:10px; border-radius:6px; color:white; font-size:13px"><b style="color:var(--blue)">Auta jsou pojištěná</b><br>Kryje ${Math.round(-INSURANCE_FX.damage * 100)} % pokut, škod a poruch na cestách.<br><span style="color:var(--orange); font-size:12px; margin-top:4px; display:inline-block">Platnost zbývá: ${state.insurance.days || 0} dní</span></div>`;
-    } else {
-        el.innerHTML = `<div style="background:rgba(255,42,85,0.1); border-left:4px solid var(--red); padding:10px; border-radius:6px; color:white; font-size:13px"><b style="color:var(--red)">Auta nejsou pojištěná</b><br>Veškeré defekty a pokuty platíš v plné výši.</div>`;
-    }
+    const ins = state.insurance || {};
+    if (buyBtn) buyBtn.innerText = `${ins.active ? 'Prodloužit o 7 dní' : 'Pojistit na 7 dní'} · ${kc(getInsurancePrice())}`;
+    el.innerHTML = ins.active
+        ? `<p><b class="ok">Auta jsou pojištěná ještě ${daysText(ins.days || 0)}.</b> Pojišťovna zaplatí ${Math.round(-INSURANCE_FX.damage * 100)} % pokut, škod a poruch na cestách.</p>`
+        : `<p><b class="zle">Auta nejsou pojištěná.</b> Poruchy a pokuty platíš v plné výši. S pojištěním by ${Math.round(-INSURANCE_FX.damage * 100)} % zaplatila pojišťovna.</p>`;
 }
 function buyInsurance() {
     const price = getInsurancePrice();
@@ -86,7 +75,7 @@ function updateUI() {
     if (uiMoney) uiMoney.innerText = Math.floor(state.money || 0).toLocaleString();
     renderSeasonChip();
     if (typeof salon !== 'undefined' && salon.box) renderSalon(); // na co teď peníze a garáž stačí
-    if(document.getElementById('bank-deposit-val')) document.getElementById('bank-deposit-val').innerText = Math.floor(state.bankDeposit || 0).toLocaleString();
+    if(document.getElementById('bank-deposit-val')) document.getElementById('bank-deposit-val').innerText = Math.floor(state.bankDeposit || 0).toLocaleString('cs-CZ');
     let repNum = Number(state.reputation !== undefined ? state.reputation : 100);
     if (isNaN(repNum)) repNum = 100;
     let repVal = Math.round(repNum);
@@ -97,38 +86,21 @@ function updateUI() {
     if(document.getElementById('ui-rep-bar')) {
         let pct = Math.max(0, Math.min(100, (repVal / 150) * 100));
         document.getElementById('ui-rep-bar').style.width = `${pct}%`;
-        let barColor = repVal >= 100 ? 'linear-gradient(90deg, #b5179e, #ff0055)' : 'linear-gradient(90deg, #7209b7, #b5179e)';
-        document.getElementById('ui-rep-bar').style.background = barColor;
+        
     }
     
     if(document.getElementById('pr-active-campaigns')) {
-        let activeHTML = '';
-        let campaignKeys = { paper: { n: 'Lokální tisk', color: 'var(--green)' }, radio: { n: 'Rádio kampaň', color: 'var(--blue)' }, tv: { n: 'TV kampaň', color: 'var(--purple)' } };
-        
-        Object.keys(campaignKeys).forEach(k => {
-            let days = state.marketingCampaigns && state.marketingCampaigns[k] ? state.marketingCampaigns[k] : 0;
-            if (days > 0) {
-                activeHTML += `
-                    <div style="display:flex; justify-content:space-between; margin-bottom:4px; background:rgba(255,255,255,0.05); padding:4px 8px; border-radius:4px; border-left:3px solid ${campaignKeys[k].color}; font-size:11px;">
-                        <span>${campaignKeys[k].n}</span>
-                        <b style="color:${campaignKeys[k].color}">+${CAMPAIGNS[k].daily.toLocaleString('cs-CZ')} denně (${daysText(days)})</b>
-                    </div>
-                `;
-            }
-        });
-        
-        if (!activeHTML) {
-            activeHTML = '<div style="text-align:center; font-style:italic; font-size:11px; color:#555;">Žádné aktivní kampaně. Reputace sama neklesá, jen za zpoždění a stížnosti.</div>';
-        }
+        const running = Object.keys(CAMPAIGNS).filter(k => CAMPAIGNS[k].daily && state.marketingCampaigns && state.marketingCampaigns[k] > 0);
+        const activeHTML = running.length ? running.map(k => `<p><b>${document.getElementById('camp-' + k).textContent.split('\n')[0]}</b> běží ještě ${daysText(state.marketingCampaigns[k])}, reputace +${CAMPAIGNS[k].daily.toLocaleString('cs-CZ')} denně.</p>`).join('') : '<p>Žádná kampaň teď neběží. Reputace sama neklesá, jen za zpoždění a stížnosti.</p>';
         document.getElementById('pr-active-campaigns').innerHTML = activeHTML;
     }
     
     updateBankThreatVisuals();
-    renderBalanceTexts();
+    renderBalanceTexts(); renderFinance();
     
     const fuelPriceStr = Number(state.fuelPrice || 35.5).toFixed(2);
     if (document.getElementById('ui-fuel-price')) document.getElementById('ui-fuel-price').innerText = fuelPriceStr;
-    if (document.getElementById('bank-fuel-price')) document.getElementById('bank-fuel-price').innerText = fuelPriceStr;
+    if (document.getElementById('bank-fuel-price')) document.getElementById('bank-fuel-price').innerText = fuelPriceStr.replace('.', ',');
     
     const s = state.staff;
     if(document.getElementById('st-disp')) document.getElementById('st-disp').innerHTML = s.dispatcher.active ? `<span style="color:var(--green)">L${s.dispatcher.level} (${s.dispatcher.days}d)</span>` : '<span style="color:var(--red)">volné místo</span>';
@@ -275,20 +247,12 @@ function createTermDeposit() {
 function renderTermDeposits() {
     const list = document.getElementById('term-list');
     if(!list) return;
+    renderFinance();
     if(!state.termDeposits || state.termDeposits.length === 0) {
-        list.innerHTML = `<div style="color:#555; font-size:12px; font-style:italic">Nemáš žádné aktivní vklady.</div>`;
+        list.innerHTML = '';
         return;
     }
-    list.innerHTML = state.termDeposits.map(d => {
-        let expected = getTermDepositPayout(d);
-        return `<div style="background:rgba(0,255,136,0.1); border:1px solid var(--teal); padding:10px; margin-top:10px; border-radius:6px; font-size:13px;">
-            <div style="display:flex; justify-content:space-between">
-                <b>Vklad: ${d.initialAmount.toLocaleString()} Kč</b>
-                <span style="color:var(--green)">Výnos: ${expected.toLocaleString()} Kč</span>
-            </div>
-            <div style="color:var(--text-muted); margin-top:5px;">Zbývá: <b style="color:white">${d.daysLeft} dní</b></div>
-        </div>`;
-    }).join('');
+    list.innerHTML = state.termDeposits.map(d => `<div class="fi-row vklad"><span><b>Vklad ${kc(d.initialAmount)}</b><small>Za ${daysText(d.daysLeft)} se vrátí ${kc(getTermDepositPayout(d))}</small></span></div>`).join('');
 }
 
 function renderStats() {

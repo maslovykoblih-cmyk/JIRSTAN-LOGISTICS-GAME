@@ -288,57 +288,13 @@ function renderInvestments() {
     const list = document.getElementById('invest-list');
     if(!list) return;
     
-    let totalPortfolioVal = 0;
-    
-    list.innerHTML = Object.keys(MARKET_DB).map(id => {
-        const db = MARKET_DB[id]; 
-        const m = state.market[id] || { price: db.base, history: [db.base] }; 
-        const shares = state.investments[id] || 0;
-        const val = shares * m.price;
-        totalPortfolioVal += val;
-
-        let prevPrice = m.history && m.history.length > 1 ? m.history[m.history.length - 2] : m.price;
-        let diffPct = prevPrice > 0 ? (((m.price - prevPrice) / prevPrice) * 100) : 0;
-        let diffColor = diffPct > 0 ? 'var(--green)' : (diffPct < 0 ? 'var(--red)' : '#aaa');
-        let diffSign = diffPct > 0 ? '+' : '';
-
-        return `
-        <div class="invest-card">
-            <div>
-                <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-                    <b style="color:${db.color}; font-size:16px; font-family:'Orbitron', sans-serif;">${db.n}</b>
-                    <span style="font-size:12px; font-weight:bold; color:${diffColor}; background:rgba(0,0,0,0.3); padding:2px 6px; border-radius:4px;">
-                        ${diffSign}${diffPct.toFixed(2)} %
-                    </span>
-                </div>
-                <div style="font-size:13px; color:#fff; font-weight:600;">Kurz: <span style="color:${db.color}">${m.price.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})} Kč</span> / ks</div>
-                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${db.desc || 'Kapitálové aktivum'}</div>
-            </div>
-            
-            <div style="text-align:right">
-                <div style="color:#fff; font-weight:bold; font-size:16px; font-family:'Rajdhani', sans-serif;">
-                    Hodnota: <b style="color:var(--gold)">${Math.floor(val || 0).toLocaleString()} Kč</b>
-                </div>
-                <div style="font-size:11px; color:#94a3b8; margin-bottom:8px">
-                    Vlastníš: <b>${shares.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:4})}</b> ks
-                </div>
-                
-                <div class="invest-actions">
-                    <button class="btn btn-sm btn-dark" onclick="buyFund('${id}', 50000)" title="Koupit za 50 000 Kč">+50k</button>
-                    <button class="btn btn-sm btn-dark" onclick="buyFund('${id}', 250000)" title="Koupit za 250 000 Kč">+250k</button>
-                    <button class="btn btn-sm btn-dark" onclick="buyFund('${id}', 1000000)" title="Koupit za 1 000 000 Kč">+1M</button>
-                    <button class="btn btn-sm btn-blue" onclick="buyFund('${id}', 'max')" title="Investovat maximum volné hotovosti">MAX</button>
-                    ${shares > 0 ? `
-                        <button class="btn btn-sm btn-orange" onclick="sellFund('${id}', 0.5)" title="Prodat 50% svých podílů">50%</button>
-                        <button class="btn btn-sm btn-red" onclick="sellFund('${id}', 1.0)" title="Prodat veškeré své podíly">VŠE</button>
-                    ` : ''}
-                </div>
-            </div>
-        </div>`;
-    }).join('');
+    const totalPortfolioVal = Object.keys(MARKET_DB).reduce((sum, id) => sum + (state.investments[id] || 0) * (state.market[id] ? state.market[id].price : MARKET_DB[id].base), 0);
+    // Seznam a nákup skládá finance.js. Beze změny se nepřekresluje, ať tlačítko nezmizí pod prstem.
+    const put = (el, html) => { if (el && el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; } };
+    put(document.getElementById('market-asset-selector'), getAssetRows()); put(list, getAssetTrade()); renderFinance();
 
     const totalEl = document.getElementById('invest-total-val');
-    if (totalEl) totalEl.innerText = `${Math.floor(totalPortfolioVal).toLocaleString()} Kč`;
+    if (totalEl) totalEl.innerText = kc(totalPortfolioVal);
 }
 
 function buyFund(id, amount) { 
@@ -412,13 +368,13 @@ function sellFund(id, fraction = 1.0) {
 let chartFinance = null;
 let chartFuel = null;
 let chartMarket = null;
-let selectedMarketAsset = 'all';
+let selectedMarketAsset = 'crypto';
 
 function getMarketDatasets() {
     if (selectedMarketAsset === 'all') {
         return Object.keys(MARKET_DB).map(id => {
             const m = state.market[id] || { history: [MARKET_DB[id].base] };
-            const color = MARKET_DB[id].color || '#00d4ff';
+            const color = ASSET_INK[id] || MARKET_DB[id].color || '#00d4ff';
             let bgColor = 'rgba(255, 255, 255, 0.04)';
             if (color.startsWith('#')) {
                 const r = parseInt(color.slice(1, 3), 16) || 100;
@@ -443,7 +399,7 @@ function getMarketDatasets() {
         const id = selectedMarketAsset;
         const db = MARKET_DB[id] || { n: id, color: '#00d4ff', base: 100 };
         const m = state.market[id] || { history: [db.base] };
-        const color = db.color || '#00d4ff';
+        const color = ASSET_INK[id] || db.color || '#00d4ff';
         let bgColor = 'rgba(0, 212, 255, 0.15)';
         if (color.startsWith('#')) {
             const r = parseInt(color.slice(1, 3), 16) || 100;
@@ -469,19 +425,8 @@ window.getMarketDatasets = getMarketDatasets;
 
 function selectMarketAsset(assetId) {
     selectedMarketAsset = assetId;
-    document.querySelectorAll('.market-tab-btn').forEach(btn => {
-        btn.classList.remove('active');
-        btn.style.background = 'rgba(0,0,0,0.4)';
-        btn.style.borderColor = 'rgba(255,255,255,0.1)';
-        btn.style.color = '#94a3b8';
-    });
-    const activeBtn = document.getElementById('m-btn-' + assetId);
-    if (activeBtn) {
-        activeBtn.classList.add('active');
-        activeBtn.style.background = 'rgba(0, 212, 255, 0.2)';
-        activeBtn.style.borderColor = 'var(--cyan)';
-        activeBtn.style.color = '#fff';
-    }
+    renderInvestments();
+    if (getActiveTab() === 'bank' && matchMedia('(max-width: 768px)').matches) document.getElementById('invest-list').scrollIntoView({ block: 'nearest', behavior: isBaseCalm() ? 'instant' : 'smooth' }); // na telefonu je nákup až pod seznamem
     drawMarketChart();
 }
 window.selectMarketAsset = selectMarketAsset;
@@ -546,12 +491,12 @@ function initCharts() {
                 datasets: [{
                     label: 'Cena nafty (Kč/l)',
                     data: fuelHistory,
-                    borderColor: '#ff9d00', // Gold/orange
-                    backgroundColor: 'rgba(255, 157, 0, 0.15)',
+                    borderColor: '#b45f00', // Gold/orange
+                    backgroundColor: 'rgba(180, 95, 0, 0.12)',
                     borderWidth: 2.5,
                     pointRadius: 3,
                     pointHoverRadius: 6,
-                    pointBackgroundColor: '#ff9d00',
+                    pointBackgroundColor: '#b45f00',
                     tension: 0.35,
                     fill: true
                 }]
@@ -569,14 +514,14 @@ function initCharts() {
                 },
                 scales: {
                     x: { 
-                        grid: { color: 'rgba(255, 255, 255, 0.05)' }, 
-                        ticks: { maxTicksLimit: 6, color: '#94a3b8', font: { family: 'Rajdhani', size: 11 } } 
+                        grid: { color: 'rgba(31, 21, 71, 0.12)' }, 
+                        ticks: { maxTicksLimit: 6, maxRotation: 0, color: '#3b3062', font: { family: 'Barlow', size: 13 } } 
                     },
                     y: { 
-                        grid: { color: 'rgba(255, 255, 255, 0.05)' }, 
+                        grid: { color: 'rgba(31, 21, 71, 0.12)' }, 
                         ticks: { 
-                            color: '#ff9d00', 
-                            font: { family: 'Rajdhani', size: 12 },
+                            color: '#3b3062', 
+                            font: { family: 'Barlow', size: 13 },
                             callback: function(v) { return v + ' Kč'; }
                         } 
                     }
@@ -609,15 +554,15 @@ function initCharts() {
                 },
                 scales: {
                     x: { 
-                        grid: { color: 'rgba(255, 255, 255, 0.05)' }, 
-                        ticks: { maxTicksLimit: 8, color: '#94a3b8', font: { family: 'Rajdhani', size: 11 } } 
+                        grid: { color: 'rgba(31, 21, 71, 0.12)' }, 
+                        ticks: { maxTicksLimit: 6, maxRotation: 0, color: '#3b3062', font: { family: 'Barlow', size: 13 } } 
                     },
                     y: { 
                         type: selectedMarketAsset === 'all' ? 'logarithmic' : 'linear',
-                        grid: { color: 'rgba(255, 255, 255, 0.05)' }, 
+                        grid: { color: 'rgba(31, 21, 71, 0.12)' }, 
                         ticks: { 
-                            color: '#94a3b8',
-                            font: { family: 'Rajdhani', size: 12 },
+                            color: '#3b3062',
+                            font: { family: 'Barlow', size: 13 },
                             callback: function(val) {
                                 if (val >= 1000000) return (val / 1000000).toFixed(1) + 'M Kč';
                                 if (val >= 1000) return (val / 1000).toFixed(0) + 'k Kč';
