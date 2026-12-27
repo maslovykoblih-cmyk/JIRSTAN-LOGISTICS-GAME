@@ -47,7 +47,7 @@ function getHelpLoop() {
 }
 const HELP_AROUND = [
     ['workshop', 'Autoservis', 'Opravené a čisté auto se míň porouchá a zákazník zaplatí celou cenu.'],
-    ['kancelar', 'Dispečer', 'Přijde po deseti zakázkách. Běžné jízdy rozdělí za tebe, ty lepší nechá tobě.'],
+    ['hr', 'Dispečer', 'Přijde po deseti zakázkách. Běžné jízdy rozdělí za tebe, ty lepší nechá tobě.', 'dispatcher'],
     ['customers', 'Zákazníci', 'Komu vozíš dobře, ten platí víc a nabídne smlouvu.'],
     ['warehouse', 'Sklad', 'Když není dobrá zakázka, pošli do města vlastní zboží.'],
     ['gas', 'Benzínky', 'Levnější nafta pro tvoje auta a výdělek z těch cizích.'],
@@ -62,11 +62,11 @@ function getHelpHtml() {
         ${page ? `<h3>K čemu je tahle stránka</h3><p class="np-page"><b>${page[0]}.</b> ${page[1]}</p>` : ''}
         <h3>Jak firma funguje</h3><p>Auto potřebuje řidiče, řidič zakázku. Když dojede, přijdou peníze a za ty koupíš další auto. Klepnutím se tam dostaneš.</p>
         <ol class="np-loop">${getHelpLoop().map(x => `<li class="${x.stuck ? 'stuck' : ''}"><button type="button" data-help="tab-${x.tab}"><i class="ikona" style="--c:${x.c}">${homeIcon(x.icon)}</i><b>${x.t}</b><small>${x.s}</small><em>${txt(x.now)}</em>${x.stuck ? '<strong>Tady to teď stojí</strong>' : ''}</button></li>`).join('')}</ol>
-        <h3>Co firmě pomáhá</h3><div class="radky">${HELP_AROUND.map(([t, n, s]) => getRow({ tab: t === 'kancelar' ? 'hr' : t, t: n, s, attr: `data-help="tab-${t}"` })).join('')}</div>
+        <h3>Co firmě pomáhá</h3><div class="radky">${HELP_AROUND.map(([t, n, s, who]) => getRow({ tab: t, t: n, s, attr: `data-help="${who ? 'office-' + who : 'tab-' + t}"` })).join('')}</div>
         <div class="ms-keys"><button type="button" class="btn btn-dark" data-help="close">Zavřít</button></div></div>`;
 }
 function openHelp() { showModal(getHelpHtml()); const box = document.querySelector('.modal-box'); if (box) box.scrollTop = 0; }
 document.getElementById('modal-content').addEventListener('click', e => {
     const b = e.target.closest('[data-help]'); if (!b) return; const [what, id] = b.dataset.help.split('-'), wait = getWaiting()[id]; closeModal();
-    if (what === 'goal') getHomeGoal().go(); else if (what === 'tab') id === 'kancelar' ? openOffice('dispatcher') : openTab(id); else if (what === 'wait' && wait) openWaiting(wait.tab, wait.view, wait.car);
+    if (what === 'goal') getHomeGoal().go(); else if (what === 'tab') openTab(id); else if (what === 'office') openOffice(id); else if (what === 'wait' && wait) openWaiting(wait.tab, wait.view, wait.car);
 });
