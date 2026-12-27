@@ -19,14 +19,17 @@ const jizda = ({ kod, ceka }) => {
   return !spatne.length || { nesedi: spatne, namereno: r, slibeno: ceka };
 };
 const j = (nazev, kod, ceka) => test('1 Jízda', nazev, jizda, { data: { kod, ceka } });
-j('Chip ST.1: rychlost +25 %', `v.upgrades=['chip']`, { rychlost: 1.25 });
-j('Chip ST.2: rychlost +40 % místo ST.1', `v.upgrades=['chip','chip2']`, { rychlost: 1.40 });
-j('Smart GPS: rychlost +10 %', `v.upgrades=['gps']`, { rychlost: 1.10 });
-j('Éko pneu: spotřeba −10 %', `v.upgrades=['ecotires']`, { spotreba: 0.90 });
-j('Aerokyt: spotřeba −15 %', `v.upgrades=['aero']`, { spotreba: 0.85 });
-j('Mega nádrž: spotřeba −50 %', `v.upgrades=['bigtank']`, { spotreba: 0.50 });
-j('Zesílený rám: opotřebení −50 %', `v.upgrades=['frame']`, { opotrebeni: 0.50 });
-j('Vybavení kabiny: únava podle popisu', `v.upgrades=['seats','bed','ac','coffee','fridge']`, { unava: 0.9 * 0.9 * 0.85 * 0.95 * 0.97 });
+j('Chip ST.1: rychlost +10 %', `v.upgrades=['chip']`, { rychlost: 1.10 });
+j('Chip ST.2: rychlost +18 % místo ST.1', `v.upgrades=['chip','chip2']`, { rychlost: 1.18 });
+j('Navigace: rychlost +5 %', `v.upgrades=['gps']`, { rychlost: 1.05 });
+j('Úsporné pneumatiky: spotřeba −5 %', `v.upgrades=['ecotires']`, { spotreba: 0.95 });
+j('Tempomat: spotřeba kamionu −4 %', `v.type='semi';v.upgrades=['cruise']`, { spotreba: 0.96 * (28 / 400) / (9 / 80) });
+j('Tempomat: spotřeba dodávky −3 %', `v.upgrades=['cruise']`, { spotreba: 0.97 });
+j('Kryty: spotřeba −7 %', `v.upgrades=['aero']`, { spotreba: 0.93 });
+j('Velká nádrž: ubývá pomaleji, protože je o polovinu větší', `v.upgrades=['bigtank']`, { spotreba: 1 / 1.5 });
+j('Zesílené pérování dodávky: opotřebení −20 %', `v.upgrades=['frame']`, { opotrebeni: 0.80 });
+j('Retardér: opotřebení −15 %', `v.upgrades=['retarder']`, { opotrebeni: 0.85 });
+j('Vybavení kabiny dodávky: únava podle popisu', `v.upgrades=['inverter','seats','bed','heater','ac','coffee','fridge']`, { unava: 0.94 * 0.96 * 0.92 * 0.96 * 0.97 });
 j('Výzkum Pokročilá logistika: rychlost +5 %', `state.tech=['logistics']`, { rychlost: 1.05 });
 j('Výzkum Satelitní flotila: rychlost +15 %', `state.tech=['gps_fleet']`, { rychlost: 1.15 });
 j('Výzkum Dronové trasování: rychlost +10 %', `state.tech=['drone_delivery']`, { rychlost: 1.10 });
@@ -61,6 +64,11 @@ test('1 Jízda', 'vůz dál najede nejvýš 80 km za hodinu a 800 km za den', ()
   for (let i = 0; i < 60; i++) processMovement(v, 'truck', { speedMod: 1 }, 5000); const h = v.dayKm; for (let i = 0; i < 1300; i++) { d.energy = 100; processMovement(v, 'truck', { speedMod: 1 }, 5000) } return Math.abs(h - 80) < 0.01 && v.dayKm <= 800.01 || [h, v.dayKm] });
 test('1 Jízda', 'Fresh 3. stupeň: povinný spánek kratší o 2 hodiny', () => {
   T.ticho(); const spi = f => { state.factions.fresh = f; const v = T.vuz('Fiat Ducato', { job: { id: 1, dest: 'Brno', pay: 1, dist: 1e6, type: 'van', cargo: 'x' }, driverId: 900 }), d = { id: 900, name: 'T', level: 1, skills: { spd: 0 }, energy: 0.01, morale: 100, restUntil: 0, lic: [], trait: 'normal' }; state.drivers = [d]; processMovement(v, 'truck', { speedMod: 1 }, 5000); return d.restUntil - 5000 }; const a = spi(0), b = spi(1000); return a === 540 && b === 420 || [a, b] });
+test('1 Jízda', 'pohodlná kabina: nálada za jízdy roste přesně o slíbené procento', () => {
+  T.ticho(); const r = u => { const v = T.vuz('MB Actros 1845', { type: 'semi', upgrades: u, job: { id: 1, dest: 'Brno', pay: 1, dist: 1e6, type: 'semi', cargo: 'x' }, driverId: 900 }), d = { id: 900, name: 'T', level: 1, skills: { spd: 0 }, energy: 100, morale: 50, restUntil: 0, lic: [], trait: 'normal' }; state.drivers = [d]; isFavCar = () => false; for (let i = 0; i < 60; i++) processMovement(v, 'truck', { speedMod: 1 }, 5000); return +(d.morale - 50).toFixed(3) }; const a = r([]), b = r(['inverter']), c = r(['inverter', 'microwave', 'tv', 'heater']); return a === 0 && b === 0.4 && c === 1.9 || [a, b, c] });
+test('1 Jízda', 'matrace: spánek kratší o hodinu, jen v tom autě', () => { const v = T.vuz('Fiat Ducato'), a = getSleepHours(9, v); v.upgrades = ['bed']; return a - getSleepHours(9, v) === 1 && getSleepHours(9) === a });
+test('1 Jízda', 'velká nádrž: plná stojí o 8 % míň za litr a nafta se do ní sama nenalije', () => { T.ticho(); state.fuelTank = 0; state.money = 1e7; const v = T.vuz('Fiat Ducato', { fuel: 0 }), cena = () => { const m = state.money; v.fuel = 0; refuelVehicle(v); return (m - state.money) / getTankLitres(v) }; const a = cena(); v.fuel = 60; upgradeVehicle(v.id, 'bigtank'); const f = v.fuel, b = cena(); return Math.abs(b / a - 0.92) < 0.002 && Math.abs(f - 40) < 0.01 && getTankLitres(v) === 120 || [b / a, f] });
+test('1 Jízda', 'palubní diagnostika: riziko poruchy −20 %', () => { const v = T.vuz('Fiat Ducato'), a = getTruckStats(v).breakdown; v.upgrades = ['diag']; return Math.abs(getTruckStats(v).breakdown / a - 0.8) < 1e-9 });
 test('1 Jízda', 'Mechanik Prevence: riziko poruchy −25 %', () => {
   T.ticho(); const porucha = s => { state.staff.mechanic.active = true; state.staff.mechanic.skills = { preventive: s }; const v = T.vuz('Fiat Ducato', { wear: 90, job: { id: 1, dest: 'Brno', pay: 1, dist: 1e6, type: 'van', cargo: 'x' }, driverId: 1 }); state.drivers[0].energy = 100; const puv = Math.random; Math.random = () => 0.0065; processMovement(v, 'truck', { speedMod: 1 }, 5000); Math.random = puv; return !!v.isBroken }; return porucha(false) && !porucha(true) || [porucha(false), porucha(true)] });
 const more = (typ, kod, ceka) => ({ data: { typ, kod, ceka } });
@@ -158,7 +166,7 @@ test('6 Věž', 'recepce zvedne i morálku řidičů', () => { T.ticho(); state.
 test('6 Věž', 'spokojený tým vydělá víc, nespokojený míň', () => { T.ticho(); const zisk = h => { state.tower = { floors: [2], levels: { 2: 1 }, happiness: h, energy: 80 }; const m = state.money; useTowerFloor(2); return state.money - m }; const a = zisk(20), b = zisk(80), c = zisk(95); return a < b && b < c && b === TOWER_DAILY[2] || [a, b, c] });
 
 // ---- 7 Popisy na obrazovce
-test('7 Popisy', 'tuning ukazuje účinek přímo na tlačítku', () => { switchTab('workshop', document.querySelector(`.nav-btn[onclick*="'workshop'"]`)); state.vehicles[0].upgrades = []; openServisCar(state.vehicles[0].id); showServisPart(0); const t = document.querySelector('#servis-box .sv-panel').innerText; return /25\s*%/.test(t) && /Nejdřív Čip 1/.test(t) || t.slice(0, 300) });
+test('7 Popisy', 'tuning ukazuje účinek přímo na tlačítku', () => { switchTab('workshop', document.querySelector(`.nav-btn[onclick*="'workshop'"]`)); state.vehicles[0].upgrades = []; openServisCar(state.vehicles[0].id); showServisPart(0); const t = document.querySelector('#servis-box .sv-panel').innerText; return /10\s*%/.test(t) && /Nejdřív Čip 1/.test(t) || t.slice(0, 300) });
 test('7 Popisy', 'Chip ST.2 bez ST.1 koupit nejde', () => { state.money = 1e9; const v = state.vehicles[0]; v.upgrades = []; upgradeVehicle(v.id, 'chip2', 120000); const a = v.upgrades.length; upgradeVehicle(v.id, 'chip', 50000); upgradeVehicle(v.id, 'chip2', 120000); return a === 0 && v.upgrades.length === 2 || v.upgrades });
 test('7 Popisy', 'dovednosti zaměstnanců mají na kartě popis', () => { Object.values(state.staff).forEach(s => { s.active = true; s.days = 9 }); renderStaffHire(); const t = document.getElementById('staff-hire-grid').textContent; return /cena nafty/i.test(t) && /bez odtahu/i.test(t) || t.slice(0, 200) });
 test('7 Popisy', 'obchody ukazují cenu, kterou si opravdu vezmou', () => { T.ticho(); state.money = 1e9; checkAchievements(); state.staff.accountant.active = true; learnStaffSkill('accountant', 'costcutter', 1); const cisla = id => (document.getElementById(id).innerText.match(/\d[\d.,\u00a0 ]*(?=\s*Kč)/g) || []).map(x => +x.replace(/\D/g, '')); const jdi = t => switchTab(t, document.querySelector(`.nav-btn[onclick*="'${t}'"]`)); const ch = []; for (const [t, plna] of [['workshop', 45000], ['dealer', CAR_DB[0].price], ['trailers', TRAILERS_DB[0].price], ['machines', MACHINES_DB[0].c]]) { jdi(t); if (t === 'workshop') { openServisCar(state.vehicles[0].id); showServisPart(0) } const c = cisla('tab-' + t); if (!c.includes(Math.floor(plna * 0.9))) ch.push([t, plna, c.slice(0, 6)]) } return !ch.length || ch });

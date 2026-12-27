@@ -13,15 +13,19 @@ const servis = addHall('workshop', {
     build: (T, host, o) => { servis.pit = null; return createServis3d(T, host, o); }, sign: () => servis.place + (servis.place === 'all' || servis.hall && servis.hall.still(servis.place))
 });
 
-// Čtyři části auta, na které se dá v hale klepnout. Každá sdružuje vylepšení se stejným účinkem.
+// Čtyři části auta, na které se dá v hale klepnout. Co do které patří, je v core.js (part), sum = co se ukáže na štítku, první nenulové vyhrává.
 const SERVIS_PARTS = [
-    { n: 'Motor', icon: 'rychlost', fx: 'speed', more: 'rychlejší zakázky', sum: x => `+${x} % rychlost` },
-    { n: 'Nádrž a kryty', icon: 'nafta', fx: 'fuel', more: 'menší spotřeba', sum: x => `−${x} % spotřeba` },
-    { n: 'Kabina', icon: 'pohodli', fx: 'fatigue', more: 'menší únava řidiče', sum: x => `−${x} % únava` },
-    { n: 'Podvozek', icon: 'vydrz', fx: 'wear', more: 'pomalejší opotřebení', sum: x => `−${x} % opotřebení` }
+    { n: 'Motor', icon: 'rychlost', sum: { speed: 'rychlost' } },
+    { n: 'Nádrž a kryty', icon: 'nafta', sum: { fuel: 'spotřeba', fuelPrice: 'cena nafty' } },
+    { n: 'Kabina', icon: 'pohodli', say: 'Pohodlí pro řidiče. Míň se unaví, líp se vyspí a jezdí s lepší náladou.', sum: { fatigue: 'únava', restHours: 'spánek', mood: 'nálada za hodinu' } },
+    { n: 'Podvozek', icon: 'vydrz', sum: { wear: 'opotřebení', breakdown: 'poruchy' } }
 ];
-const getPartUpgrades = i => UPGRADES_DB.filter(u => SERVIS_PARTS[i].fx in u.fx);
-function getPartSum(v, i) { const p = SERVIS_PARTS[i], f = getVehicleFx(v)[p.fx], x = Math.round(Math.abs(FX_ADD.includes(p.fx) ? f : f - 1) * 100); return x ? p.sum(x) : 'bez úprav'; }
+const SERVIS_CAB = 2;
+const getPartUpgrades = (i, v) => (v ? getUpgradesFor(v) : UPGRADES_DB).filter(u => u.part === i);
+function getPartSum(v, i, all) {
+    const f = getVehicleFx(v), sums = Object.entries(SERVIS_PARTS[i].sum).map(([k, n]) => [k, n, FX_ADD.includes(k) ? f[k] : f[k] - 1]).filter(x => Math.abs(x[2]) > 1e-6).map(([k, n, x]) => k === 'restHours' ? `${fxNumber(x)} h ${n}` : `${fxNumber(x, true)} ${n}`);
+    return sums.length ? all ? sums.join(', ') : sums[0] : 'bez úprav';
+}
 
 // --- Co je se kterým strojem ---
 // Letadlo se tu nemyje a autobus neopravuje, tuning mají jen auta
@@ -84,10 +88,11 @@ function renderServisCar(x) {
         ${kind === 'truck' ? `<details class="sv-how"><summary data-k="how">Jak auto jezdí</summary>${renderTruckStats(v, getGlobalFx())}</details>` : ''}`;
 }
 function renderServisPart(x) {
-    const p = SERVIS_PARTS[servis.part], own = x.v.upgrades || [], list = getPartUpgrades(servis.part).filter(u => !UPGRADES_DB.some(o => o.replaces === u.id && own.includes(o.id)));
-    return `${hallBack(txt(x.v.model))}<h2>${p.n}</h2><p class="sv-sub">${getPartSum(x.v, servis.part)}</p><div class="sv-list">${list.map(u => {
-        const has = own.includes(u.id), before = !has && u.requires && !own.includes(u.requires) ? UPGRADES_DB.find(q => q.id === u.requires).n : '', cost = getBuyPrice(u.cost), poor = state.money < cost;
-        return `<div><div><b>${u.n}</b><p>${Math.round(Math.abs(u.fx[p.fx]) * 100)} % ${p.more}${!has && u.note ? '. ' + u.note : ''}</p></div>${has ? hallDone('Máš') : `<button type="button" data-k="buy-${u.id}" ${before || poor ? 'disabled' : ''}>${before ? `Nejdřív ${before}` : poor ? `Chybí ${kc(cost - state.money)}` : kc(cost)}</button>`}</div>`;
+    const i = servis.part, p = SERVIS_PARTS[i], v = x.v, list = getPartUpgrades(i, v).filter(u => !UPGRADES_DB.some(o => o.replaces === u.id && hasUpgrade(v, o.id))), miss = getMissingUpgrades(v, i), short = miss.cost - state.money;
+    return `${hallBack(txt(v.model))}<h2>${p.n}</h2><p class="sv-sub">${p.say && !list.some(u => hasUpgrade(v, u.id)) ? p.say : getPartSum(v, i, true)}</p>
+        ${miss.list.length > 1 ? `<div class="sv-keys"><button type="button" class="sv-side" data-k="fit" ${short > 0 ? 'disabled' : ''}>${short > 0 ? `Na všechno chybí ${kc(short)}` : `Namontovat všechno za ${kc(miss.cost)}`}</button></div>` : ''}<div class="sv-list">${list.map(u => {
+        const has = hasUpgrade(v, u.id), need = !has && u.requires && !hasUpgrade(v, u.requires) ? UPGRADES_DB.find(q => q.id === u.requires) : null, cost = getBuyPrice(u.cost), poor = state.money < cost;
+        return `<div><div><b>${u.n}</b><p>${has ? getUpgradeSay(u) : u.desc}</p></div>${has ? hallDone('Máš') : `<button type="button" data-k="buy-${u.id}" ${need || poor ? 'disabled' : ''}>${need ? `Nejdřív ${need.short || need.n}` : poor ? `Chybí ${kc(cost - state.money)}` : kc(cost)}</button>`}</div>`;
     }).join('')}</div>`;
 }
 // Vybavení: [klíč, ikona, barva, název, co dělá, cena (0 = máš), co ukázat místo ceny, co udělá klepnutí]
@@ -126,6 +131,7 @@ function openServis(kind, id) { // otevře stroj, bez něj celou halu
     const back = document.querySelector('#servis-box .sv-back'); if (back) back.focus({ preventScroll: true, focusVisible: false });
 }
 function openServisCar(id) { openTab('workshop'); openServis('truck', id); }
+function openServisCab(id) { openServisCar(id); if (servis.part !== SERVIS_CAB) showServisPart(SERVIS_CAB); } // rovnou pohodlí řidiče
 function showServisTab(tab) { Object.assign(servis, { tab, pick: null, part: -1, place: 'all' }); renderServis(); document.querySelector('#servis-box .sv-panel').scrollTop = 0; }
 // Auto zákazníka je vidět na zvedáku, jen když je volný
 function getServisPlace() { const x = getServisPick(), j = getServisJob(); if (j) { const bay = getServiceBay(j), on = getServiceOn(bay); return !on || on === j ? bay : 'all'; } return x && x.kind === 'truck' ? getServisBay(x.v) : 'all'; }
@@ -159,6 +165,7 @@ function clickServis(k) {
     if (j && a === 'best') { j.best = +kind; return renderServis(); } if (j && k === 'start') { startServiceJob(j.id, j.best); servis.place = getServisPlace(); return renderServis(); }
     if (j && k === 'hand') { servis.pick = null; servis.place = 'all'; handOverService(j.id); renderServis(); const t = document.querySelector('#servis-box [data-k=tab-jobs]'); return t.focus({ preventScroll: true, focusVisible: false }); }
     if (a === 'car') return openServis(kind, id.join('-')); if (a === 'part') return showServisPart(+kind);
+    if (k === 'fit' && servis.pick) return fitWholePart(servis.pick.id, servis.part);
     if (a === 'buy' && servis.pick) return upgradeVehicle(servis.pick.id, kind);
     if (a === 'tool') { const t = getServisTools().find(x => x[0] === kind); if (t && t[5]) { t[7](); renderServis(); } return; }
 }

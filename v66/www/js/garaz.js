@@ -91,7 +91,8 @@ function renderGarageInfo(v) {
     if (v.job) return `${who}${bars}<div class="ga-road">${getRoad(Math.max(0, Math.min(100, numOr(v.progress, 0))) / 100)}</div><div class="sv-keys">${v.isBroken ? main('tow', state.money < getTowPrice() ? `Na odtah chybí ${kc(getTowPrice() - state.money)}` : `Odtáhnout domů za ${kc(getTowPrice())}`, state.money < getTowPrice()) + side('go-service', 'Opravit na místě') : main('ride', 'Jet s ním') + side('map', 'Ukázat na mapě')}</div>`;
     if (away) return who + bars;
     const no = v.isBroken ? 'Porouchané auto prodat nejde' : getSellBlockReason(v);
-    return `${who}${bars}<div class="sv-keys">${v.isBroken ? main('go-service', 'Do autoservisu') : d ? main('go-auction', 'Najít zakázku') : main('who', 'Vybrat řidiče')}${x.bad && !v.isBroken ? side('go-service', 'Do servisu') : pct(v.cleanliness) < 95 ? side('wash', wash ? `Umýt, ${kc(wash)}` : 'Umýt zdarma', state.money < wash) : v.isBroken ? '' : side('go-service', 'Do servisu')}</div>
+    const cab = getCabKit(v), kit = `<button type="button" class="ga-who" data-k="cab">${hallIcon('pohodli')}<span><b>Pohodlí v kabině</b><small>${cab.say}</small></span><span>${cab.own.length < cab.all.length ? 'Vybavit' : 'Ukázat'}</span></button>`;
+    return `${who}${bars}<div class="sv-keys">${v.isBroken ? main('go-service', 'Do autoservisu') : d ? main('go-auction', 'Najít zakázku') : main('who', 'Vybrat řidiče')}${x.bad && !v.isBroken ? side('go-service', 'Do servisu') : pct(v.cleanliness) < 95 ? side('wash', wash ? `Umýt, ${kc(wash)}` : 'Umýt zdarma', state.money < wash) : v.isBroken ? '' : side('go-service', 'Do servisu')}</div>${kit}
         <button type="button" class="ga-sell" data-k="sell" ${no ? 'disabled' : ''}>${no || `Prodat za ${kc(getVehicleSellPrice(v))}`}</button>`;
 }
 function renderGarageCar(v, b) {
@@ -151,6 +152,7 @@ function openGarageFromBase() { Object.assign(garage, { view: 'venku', cards: fa
 function clickGarage(k) {
     const v = getGarageCar(), [a, ...rest] = k.split('-'), id = rest.join('-'); garage.arrive = false;
     if (a === 'view') return showGarage(id); if (a === 'car') return openGarageCar(id); if (k === 'cards') { garage.cards = true; return renderGarage(); }
+    if (k === 'cab') return openServisCab(v.id);
     if (a === 'go') { if (id === 'service') return openServisCar(v.id); return openTab(id); }
     if (k === 'buy') { const n = state.garageCapacity || 5; buyGarageSlot(); if ((state.garageCapacity || 5) > n) { showGarage('all'); if (garage.hall) garage.hall.slide(Math.min(n + 1, GARAZ.max) - 1); } return; }
     if (!v) return;

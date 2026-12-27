@@ -614,7 +614,7 @@ function runWorldSimulation(days = 30, options = {}) {
                 if (assignedDriver.energy < 15) {
                     telemetry.bottlenecks.idleTrucksFatiguedDriver++;
                     assignedDriver.energy = 0;
-                    assignedDriver.restUntil = absTime + getSleepHours(8) * 60;
+                    assignedDriver.restUntil = absTime + getSleepHours(8, v) * 60;
                     telemetry.events.driverRests++;
                     return;
                 }

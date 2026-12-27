@@ -250,7 +250,7 @@ function transferBazaarCarToFleet(idx) {
         wear: 0,
         fuel: 100,
         spd: car.spd || base.spd || 1.0,
-        upgrades: car.mods || [],
+        upgrades: (car.mods || []).map(m => m === 'CHIPTUNING' ? 'chip' : m), // chip z bazaru platí i ve flotile
         trailer: null,
         cleanliness: numOr(car.cleanliness, 100),
         partQuality: car.partQuality || 'standard',

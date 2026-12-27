@@ -216,6 +216,7 @@ function loadGame(slot) {
     prepareDispatcher(); // kolik aut už řídil (dispecer.js)
     prepareSeason(); // střídání ročních období (season.js)
     prepareTrade(ld); // poptávka měst a první zboží pro prázdný sklad (trade.js)
+    prepareTuning(ld); // nový ceník výbavy (workshop.js)
     if (!ld.start) state.start = { done: [], hidden: state.day > 5 || getDeliveries() >= 10, map: false }; // zavedená firma první kroky nepotřebuje
     if (!state.marketPrices) state.marketPrices = { electronics: 1000, food: 200, parts: 500, fresh_food: 300 };
     if (state.marketPrices.fresh_food === undefined) state.marketPrices.fresh_food = 300;

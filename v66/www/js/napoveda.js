@@ -17,7 +17,7 @@ const HELP_PAGES = {
     customers: ['Zákazníci', 'Stálí zákazníci platí líp, když jim vozíš včas a čistým autem. Smlouva je víc jízd s odměnou na konci.'],
     today: ['Dnes', 'Jedna zakázka denně za dvojnásobek. Za pět splněných dnů v týdnu dostaneš nátěr na auto.'],
     hr: ['Lidé', 'Tvoji řidiči. Každý potřebuje auto, odpočinek a dobrou náladu. Zkušenější vydělá víc.'],
-    workshop: ['Autoservis', 'Auta se jízdou opotřebují a zašpiní. Tady je opravíš a umyješ, a opravovat jde i cizí auta za peníze.'],
+    workshop: ['Autoservis', 'Auta se jízdou opotřebují a zašpiní. Tady je opravíš, umyješ a vylepšíš. V kabině zařídíš řidiči pohodlí, třeba měnič napětí a kávovar.'],
     warehouse: ['Sklad', 'Zboží levně nakoupíš a pošleš do města, které ho zrovna shání. Vezou ho tvoje auta.'],
     gas: ['Benzínky', 'Tvoje auta tu tankují levněji a cizí ti za naftu platí. Hlídej jen, aby nádrž nebyla prázdná.'],
     tower: ['Věž a budovy', 'Každá budova a patro něco zlepší. Klepni na ni a uvidíš co a kolik to stojí.'],

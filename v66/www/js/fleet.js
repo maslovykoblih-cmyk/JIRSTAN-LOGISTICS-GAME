@@ -253,7 +253,7 @@ function clearQueue(vid, type) {
     }
 }
 
-function forceRest(did) { const d = state.drivers.find(x=>x.id==did); if(d) { const absTime = state.day * 1440 + state.hour * 60 + state.minute; const hours = getSleepHours(8); d.restUntil = absTime + (hours * 60); d.energy = 100; notify("ODPOČINEK", `${d.name} ${bySex(d, 'poslán', 'poslána')} spát na ${hours} hodin.`, "info"); renderOverview(); renderHR(); saveGame(); } }
+function forceRest(did) { const d = state.drivers.find(x=>x.id==did); if(d) { const absTime = state.day * 1440 + state.hour * 60 + state.minute; const hours = getSleepHours(8, getDriverCar(d)); d.restUntil = absTime + (hours * 60); d.energy = 100; notify("ODPOČINEK", `${d.name} ${bySex(d, 'poslán', 'poslána')} spát na ${hours} hodin.`, "info"); renderOverview(); renderHR(); saveGame(); } }
 
 function giveCoffee(did) {
     if(state.money >= 5000) {

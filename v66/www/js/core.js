@@ -196,19 +196,29 @@ const TRAITS = [
 ];
 
 // 2. KOMPLETNÍ DATABÁZE VYLEPŠENÍ, VÝZKUMŮ A BUDOV
+// Výbava vozu. Základ platí pro nákladní auta a tahače, `van` je to, čím se liší dodávka (false = do dodávky se nedává).
+// part = část auta v autoservisu (servis.js): 0 motor, 1 nádrž a kryty, 2 kabina, 3 podvozek. Účinky odpovídají zhruba tomu, co díly dělají doopravdy.
+// requires = co musí být namontované dřív, short = jak se tomu krátce říká, ask = co si řidič řekne (requests.js).
 const UPGRADES_DB = [
-    {id: 'chip', n: 'Čip 1. stupně', cost: 50000, fx: {speed: 0.25}},
-    {id: 'chip2', n: 'Čip 2. stupně', cost: 120000, fx: {speed: 0.40}, requires: 'chip', replaces: 'chip', note: 'Nahradí 1. stupeň.'},
-    {id: 'ecotires', n: 'Úsporné pneumatiky', cost: 40000, fx: {fuel: -0.10}},
-    {id: 'aero', n: 'Aerodynamické kryty', cost: 60000, fx: {fuel: -0.15}},
-    {id: 'seats', n: 'Masážní sedačka', cost: 30000, fx: {fatigue: -0.10}},
-    {id: 'bed', n: 'Pohodlná matrace', cost: 25000, fx: {fatigue: -0.10}},
-    {id: 'ac', n: 'Klimatizace', cost: 40000, fx: {fatigue: -0.15}},
-    {id: 'coffee', n: 'Kávovar', cost: 15000, fx: {fatigue: -0.05}},
-    {id: 'fridge', n: 'Lednička', cost: 18000, fx: {fatigue: -0.03}},
-    {id: 'gps', n: 'Chytrá navigace', cost: 45000, fx: {speed: 0.10}},
-    {id: 'frame', n: 'Zesílený rám', cost: 150000, fx: {wear: -0.50}},
-    {id: 'bigtank', n: 'Velká nádrž', cost: 85000, fx: {fuel: -0.50}}
+    {id: 'chip', part: 0, n: 'Čip 1. stupně', cost: 40000, fx: {speed: 0.10}, van: {cost: 20000}},
+    {id: 'chip2', part: 0, n: 'Čip 2. stupně', cost: 80000, fx: {speed: 0.18}, requires: 'chip', replaces: 'chip', note: 'Nahradí 1. stupeň.', van: {cost: 40000}},
+    {id: 'gps', part: 0, n: 'Navigace pro kamiony', cost: 15000, fx: {speed: 0.05}, note: 'Vede mimo nízké podjezdy a úzké ulice.', van: {n: 'Navigace s dopravou', cost: 8000, note: 'Vyhne se kolonám.'}},
+    {id: 'ecotires', part: 1, n: 'Úsporné pneumatiky', cost: 24000, fx: {fuel: -0.05}, van: {cost: 10000}},
+    {id: 'aero', part: 1, n: 'Střešní a boční kryty', cost: 36000, fx: {fuel: -0.07}, note: 'Vzduch auto míň brzdí.', van: false},
+    {id: 'cruise', part: 1, n: 'Předvídavý tempomat', cost: 28000, fx: {fuel: -0.04}, note: 'Zná kopce na trase a zbytečně nepřidává.', van: {n: 'Tempomat', cost: 9000, fx: {fuel: -0.03}, note: 'Drží stálou rychlost.'}},
+    {id: 'bigtank', part: 1, n: 'Velká nádrž', cost: 35000, fx: {fuelPrice: -0.08, tank: 0.5}, note: 'Tankuje jen tam, kde je levně.', van: {cost: 14000}},
+    {id: 'inverter', part: 2, n: 'Měnič napětí z 24 na 230 V', short: 'měnič', cost: 14000, fx: {mood: 0.004}, note: 'Nabije notebook a utáhne spotřebiče v kabině.', ask: 'měnič napětí, ať si mám kde nabít věci', van: {n: 'Měnič napětí z 12 na 230 V', cost: 5000}},
+    {id: 'seats', part: 2, n: 'Vzduchem odpružená sedačka', cost: 30000, fx: {fatigue: -0.08}, ask: 'lepší sedačka, večer mě bolí záda', van: {n: 'Sedačka s bederní opěrkou', cost: 14000, fx: {fatigue: -0.06}}},
+    {id: 'bed', part: 2, n: 'Zdravotní matrace', cost: 12000, fx: {restHours: -1}, note: 'Líp se na ní vyspí a vyrazí dřív.', ask: 'nová matrace, na té staré se špatně spí', van: {n: 'Spací nástavba', cost: 60000, note: 'Postel nad kabinou, nemusí hledat ubytování.', ask: 'spací nástavba, ať nemusím hledat ubytování'}},
+    {id: 'heater', part: 2, n: 'Nezávislé topení', cost: 28000, fx: {fatigue: -0.04, mood: 0.003}, note: 'Hřeje i s vypnutým motorem.', ask: 'nezávislé topení, ráno bývá v kabině zima', van: {cost: 18000}},
+    {id: 'ac', part: 2, n: 'Nezávislá klimatizace', cost: 40000, fx: {fatigue: -0.08}, note: 'Chladí i při stání.', ask: 'klimatizace, v létě je tu horko', van: {n: 'Klimatizace', cost: 22000, note: ''}},
+    {id: 'fridge', part: 2, n: 'Lednička', cost: 14000, fx: {fatigue: -0.03}, note: 'Jede přímo na 24 V, měnič nepotřebuje.', ask: 'lednička na pití a svačinu', van: {n: 'Autochladnička', cost: 6000, note: 'Jede přímo na 12 V, měnič nepotřebuje.'}},
+    {id: 'coffee', part: 2, n: 'Kávovar', cost: 9000, fx: {fatigue: -0.05}, requires: 'inverter', ask: 'kávovar, ať nemusím stavět u každé pumpy', van: {n: 'Malý kávovar', cost: 3500, fx: {fatigue: -0.04}}},
+    {id: 'microwave', part: 2, n: 'Mikrovlnka', cost: 5000, fx: {fatigue: -0.02, mood: 0.004}, requires: 'inverter', note: 'Teplé jídlo i na parkovišti.', ask: 'mikrovlnka na teplé jídlo', van: false},
+    {id: 'tv', part: 2, n: 'Televize', cost: 12000, fx: {mood: 0.008}, requires: 'inverter', note: 'Po směně je co dělat.', ask: 'malá televize na večer', van: false},
+    {id: 'frame', part: 3, n: 'Zesílené pérování', cost: 60000, fx: {wear: -0.25}, van: {cost: 22000, fx: {wear: -0.20}}},
+    {id: 'retarder', part: 3, n: 'Retardér', cost: 45000, fx: {wear: -0.15}, note: 'Zpomaluje auto místo brzd, ty pak vydrží déle.', van: false},
+    {id: 'diag', part: 3, n: 'Palubní diagnostika', cost: 18000, fx: {breakdown: -0.20}, note: 'Ohlásí závadu dřív, než se něco pokazí.', van: {cost: 9000}}
 ];
 
 const TECH_DB = [
@@ -542,6 +552,7 @@ const defaultState = {
     ipo: { active: false, sharesOwned: 100 },
     // První kroky na začátku hry (start.js)
     start: { done: [], hidden: false, map: false },
+    tuning: 2, // podle kterého ceníku je výbava aut (workshop.js, prepareTuning)
     kapitoly: null, // kariéra a její zámky (kapitoly.js), null = nová hra začne první kapitolou
     // NOVÁ AUTOMYČKA
     // Vrátnice: brána, vrátný a jejich vylepšení (jen pro radost, viz gate.js)

@@ -246,7 +246,7 @@ function getServiceSize(v) {
 }
 
 function getTankLitres(v, type = v.type) {
-    if (FUEL_TANK[v.type]) return FUEL_TANK[v.type];
+    if (FUEL_TANK[v.type]) return FUEL_TANK[v.type] * (hasUpgrade(v, 'bigtank') ? getVehicleFx(v).tank : 1);
     return Math.round((getMachineSpec(v).fuelReq || 10) / 10 * (OVERSEAS_RANGE[type] || 1000));
 }
 // Kolik procent nádrže ubude za kilometr
@@ -260,7 +260,7 @@ function refuelVehicle(v, type = v.type) {
     const tank = getTankLitres(v, type), missing = (100 - numOr(v.fuel, 100)) / 100 * tank;
     if (missing <= 0) return false;
     const fromTank = Math.min(missing, Math.max(0, state.fuelTank || 0));
-    const buy = missing - fromTank, unit = getFuelUnitPrice();
+    const buy = missing - fromTank, unit = getFuelUnitPrice() * (FUEL_TANK[v.type] ? getVehicleFx(v).fuelPrice : 1); // velká nádrž tankuje, kde je levně
     if (state.money >= buy * unit) {
         state.fuelTank = (state.fuelTank || 0) - fromTank;
         if (buy > 0) addMoney(-Math.floor(buy * unit));

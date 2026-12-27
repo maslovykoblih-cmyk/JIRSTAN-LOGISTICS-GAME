@@ -1023,3 +1023,22 @@ Když přibude nová plocha na zemi, dej ji aspoň o centimetr výš nebo níž 
 - **Odkazy odjinud** otevřou rovnou správnou část (`openFinance('investice')`).
 
 Kód je v `finance.js` a `finance.css`.
+
+## 48. Kratší autosalon a skutečnější výbava aut ve `v66`
+
+**Autosalon** měl na telefonu asi 24 obrazovek karet. Místo nich je pod vystaveným autem jeden seznam, řazený podle toho, na co firma má: hned, na splátky (zaplatí se 40 %), až našetří. Klepnutím na řádek se auto vystaví a koupí se tlačítkem u něj. Kód je v `salon.js`.
+
+**Výbava aut** (`UPGRADES_DB` v `core.js`) teď odpovídá tomu, co díly dělají doopravdy. Každý díl má variantu pro nákladní auto a pro dodávku (`van`), některé jsou jen pro nákladní auta.
+
+| Část | Díly | Dřív a teď |
+|---|---|---|
+| Motor | čip, navigace | rychlost čipu +25 a +40 %, teď +10 a +18 %; navigace +10 %, teď +5 % |
+| Nádrž a kryty | pneumatiky, kryty, tempomat, velká nádrž | spotřeba −10, −15 a −50 %, teď −5, −7 a −4 % (tempomat je nový); velká nádrž je o polovinu větší a nafta do ní vyjde o 8 % levněji |
+| Kabina | měnič napětí, sedačka, matrace, topení, klimatizace, lednička, kávovar, mikrovlnka, televize | nové jsou měnič, topení, mikrovlnka a televize; matrace zkracuje spánek o hodinu |
+| Podvozek | pérování, retardér, diagnostika | opotřebení −50 %, teď −25 a −15 %; diagnostika snižuje riziko poruch o 20 % |
+
+- **Měnič napětí** ve starších verzích nebyl, je nový. Bez něj nejde koupit kávovar, mikrovlnka ani televize, lednička jede přímo z auta.
+- **Nálada:** část výbavy kabiny ji zvedá za každou hodinu jízdy (účinek `mood`).
+- **Cesta do kabiny** vede z karty řidiče, z karty auta i z garáže (`openServisCab(id)`). Jedním tlačítkem jde namontovat všechno, co v dané části chybí.
+- **Řidič si o výbavu umí říct sám** (`requests.js`, žádost `cab`).
+- **Staré uložené hry:** díly zůstanou namontované. Ceny jsou nižší, rozdíl se jednou vrátí do pokladny (`prepareTuning`, pole `state.tuning`) a kdo už má kávovar, dostane měnič zdarma. Chip z autobazaru dřív po převedení do flotily nic nedělal, teď platí.

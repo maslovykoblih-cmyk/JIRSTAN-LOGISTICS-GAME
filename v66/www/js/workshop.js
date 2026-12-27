@@ -42,16 +42,42 @@ function repairAll() {
     } else notify("FINANCE", "Nemáš dost peněz na kompletní servis!", "warning");
 }
 
+function fitUpgrade(v, id) {
+    const litres = numOr(v.fuel, 100) * getTankLitres(v); v.upgrades = v.upgrades || []; if (!v.upgrades.includes(id)) v.upgrades.push(id);
+    v.fuel = litres / getTankLitres(v); // do větší nádrže se nafta sama nenalije
+}
+// Díly jedné části auta, které ještě chybí, a kolik stojí dohromady
+function getMissingUpgrades(v, part) { const list = getUpgradesFor(v).filter(u => u.part === part && !hasUpgrade(v, u.id) && !getUpgradesFor(v).some(o => o.replaces === u.id && hasUpgrade(v, o.id))); return { list, cost: list.reduce((a, u) => a + getBuyPrice(u.cost), 0) }; }
+function fitWholePart(vid, part) {
+    const v = state.vehicles.find(x => String(x.id) === String(vid)); if (!v) return; const { list, cost } = getMissingUpgrades(v, part); if (!list.length) return;
+    if (state.money < cost) return notify('FINANCE', `Na všechny díly chybí ${kc(cost - state.money)}.`, 'warning');
+    addMoney(-cost, 'asset'); list.forEach(u => fitUpgrade(v, u.id)); notify('AUTOSERVIS', `${v.model}: namontováno ${list.length} ${list.length === 1 ? 'díl' : list.length < 5 ? 'díly' : 'dílů'} za ${kc(cost)}.`, 'success'); renderWorkshop(); saveGame();
+}
+// Vybavení kabiny pro kartu auta a řidiče
+function getCabKit(v) { const all = getUpgradesFor(v).filter(u => u.part === 2), own = all.filter(u => hasUpgrade(v, u.id)); return { all, own, say: own.length ? `${own.length} z ${all.length} dílů` : 'Zatím jen základ', fx: own.length ? fxText({ fatigue: getVehicleFx(v).fatigue - 1 }) : '' }; }
+
+// Výbava ze starších her: účinky jsou teď blíž skutečnosti a ceny nižší, tak se rozdíl v ceně vrátí
+const OLD_TUNING = { chip: 50000, chip2: 120000, ecotires: 40000, aero: 60000, seats: 30000, bed: 25000, ac: 40000, coffee: 15000, fridge: 18000, gps: 45000, frame: 150000, bigtank: 85000 };
+function prepareTuning(ld) {
+    if (ld.tuning) return; state.tuning = 2; let back = 0;
+    (state.vehicles || []).forEach(v => {
+        if (!Array.isArray(v.upgrades)) { v.upgrades = []; return; }
+        v.upgrades = [...new Set(v.upgrades.map(u => u === 'CHIPTUNING' ? 'chip' : u))]; if (!ld.vehicles.find(x => String(x.id) === String(v.id))) return;
+        v.upgrades.forEach(id => { const u = UPGRADES_DB.find(x => x.id === id); if (u && OLD_TUNING[id]) back += Math.max(0, OLD_TUNING[id] - getUpgradeFor(u, v).cost); });
+        if (v.upgrades.includes('coffee') && !v.upgrades.includes('inverter')) v.upgrades.push('inverter'); // kávovar potřebuje měnič, dostane ho zdarma
+    });
+    if (back > 0) { state.money += back; setTimeout(() => notify('AUTOSERVIS', `Výbava aut zlevnila. Za díly, které už máš, se ti vrátilo ${kc(back)}.`, 'success'), 1500); }
+}
+
 function upgradeVehicle(vid, upId) {
-    const def = UPGRADES_DB.find(u => u.id === upId);
-    const v = state.vehicles.find(x => String(x.id) === String(vid));
-    if (!def || !v) return;
+    const v = state.vehicles.find(x => String(x.id) === String(vid)), def = v && getUpgradesFor(v).find(u => u.id === upId);
+    if (!def) return;
     v.upgrades = v.upgrades || [];
     if (v.upgrades.includes(upId)) return;
-    if (def.requires && !v.upgrades.includes(def.requires)) return notify("TUNING", `Nejdřív potřebuješ ${UPGRADES_DB.find(u => u.id === def.requires).n}.`, "warning");
+    if (def.requires && !v.upgrades.includes(def.requires)) { const first = UPGRADES_DB.find(u => u.id === def.requires); return notify("TUNING", `Nejdřív potřebuješ ${first.short || first.n}.`, "warning"); }
     const cost = getBuyPrice(def.cost);
     if(state.money >= cost) {
-        addMoney(-cost, 'asset'); v.upgrades.push(upId); notify("TUNING", `${def.n} je namontovaný. ${def.desc}`, "success"); renderWorkshop(); saveGame();
+        addMoney(-cost, 'asset'); fitUpgrade(v, upId); notify("TUNING", `${def.n} je namontovaný. ${def.desc}`, "success"); renderWorkshop(); saveGame();
     } else notify("FINANCE", "Nemáš peníze!", "warning");
 }
 

@@ -224,7 +224,7 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
         // 3. ZERO ENERGY = STOP (PŘESNĚ 0 KILOMETRŮ, ŽÁDNÝ POSUN)
         if (d.energy <= 0) {
             d.energy = 0;
-            const sleep = getSleepHours(9); // povinný AETR spánek
+            const sleep = getSleepHours(9, v); // povinný AETR spánek
             d.restUntil = absTime + sleep * 60;
             notify(bySex(d, "ŘIDIČ VYČERPÁN", "ŘIDIČKA VYČERPÁNA"), `${d.name} ${bySex(d, 'zastavil', 'zastavila')} na odpočívadle a spí (AETR pauza ${sleep} h).`, "warning");
             SysLog('HR', `💤 ${driverWord(d)} ${d.name} ${bySex(d, 'vyčerpal', 'vyčerpala')} energii (9h jízdy). Automaticky spí na ${sleep}h.`);
@@ -250,6 +250,7 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
         if (v.partQuality === 'cheap') d.morale = Math.max(0, numOr(d.morale, 100) - 0.05);
         else if (v.partQuality === 'premium') d.morale = Math.min(100, numOr(d.morale, 100) + 0.02);
         if (isFavCar(v, d)) d.morale = Math.min(100, numOr(d.morale, 100) + FAV_MORALE);
+        if (stats.mood) d.morale = Math.min(100, numOr(d.morale, 100) + stats.mood * 100 / 60); // pohodlná kabina, číslo je za hodinu
 
         // Spotřeba energie řidiče: 100 energie = ~540 minut (9 hodin jízdy)
         const _eLoss = 0.185 * stats.fatigue;
@@ -258,7 +259,7 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
         
         if (d.energy <= 0) {
             d.energy = 0;
-            const sleep = getSleepHours(9); // povinný AETR spánek
+            const sleep = getSleepHours(9, v); // povinný AETR spánek
             d.restUntil = absTime + sleep * 60;
             notify(bySex(d, "ŘIDIČ VYČERPÁN", "ŘIDIČKA VYČERPÁNA"), `${d.name} ${bySex(d, 'zastavil', 'zastavila')} na odpočívadle a spí ${sleep} hodin.`, "warning");
             SysLog('HR', `💤 ${driverWord(d)} ${d.name} ${bySex(d, 'vyčerpal', 'vyčerpala')} energii (9h jízdy). Automaticky spí na ${sleep}h.`);

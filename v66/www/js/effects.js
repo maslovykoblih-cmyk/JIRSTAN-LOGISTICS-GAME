@@ -13,6 +13,8 @@ const FX_TEXT = {
     fatigue: 'únava řidičů {p}',
     wear: 'opotřebení {p}',
     breakdown: 'riziko poruch {p}',
+    mood: 'nálada řidiče {p} za hodinu jízdy',
+    tank: 'nádrž {p}',
     service: 'cena oprav flotily {p}',
     repair: 'cena ručních oprav v dílně {p}',
     pay: 'odměny za zakázky {p}',
@@ -36,7 +38,7 @@ const FX_TEXT = {
     audit: 'nález auditu {p}'
 };
 // Tyhle účinky se sčítají, všechny ostatní se násobí mezi sebou
-const FX_ADD = ['speed', 'overseasSpeed', 'xp', 'research', 'repDaily', 'restHours', 'audit'];
+const FX_ADD = ['speed', 'overseasSpeed', 'xp', 'research', 'repDaily', 'restHours', 'audit', 'mood'];
 
 const GAS_FX = { level: { fuel: -0.02 }, diner: { fatigue: -0.10 } };
 const INSURANCE_FX = { damage: -0.80 };
@@ -74,7 +76,9 @@ function fxDescription(item) {
     return [item.note, fxSentence(item.fx)].filter(Boolean).join(' ');
 }
 
-UPGRADES_DB.forEach(u => { u.desc = fxDescription(u); });
+// Díl je v jednom autě, proto „řidiče“, ne „řidičů“
+const getUpgradeSay = (u, note) => (note ? fxDescription(u) : fxSentence(u.fx)).replace('řidičů', 'řidiče');
+UPGRADES_DB.forEach(u => { if (u.van) { u.van = { ...u, ...u.van }; u.van.desc = getUpgradeSay(u.van, true); } u.desc = getUpgradeSay(u, true); });
 TECH_DB.forEach(t => { t.desc = fxDescription(t); });
 HQ_DB.forEach(h => {
     if (h.fx) h.bonus = fxSentence(h.fx) + ' za úroveň';
@@ -184,9 +188,15 @@ function getGlobalFx() {
 function getCeoBonus(level) { return (level || 0) * 0.01; }
 function getCooDiscount(level) { return Math.min(COO_REPAIR_MAX, (level || 0) * COO_REPAIR); }
 
+// Vylepšení tak, jak platí pro tenhle vůz: dodávka má u většiny vlastní cenu, název i účinek (core.js)
+const getUpgradeFor = (u, v) => v.type === 'van' && u.van || u;
+const hasUpgrade = (v, id) => (v.upgrades || []).includes(id);
+// Co se do vozu dá namontovat. Co už v něm je ze starší hry, to zůstává.
+const getUpgradesFor = v => UPGRADES_DB.filter(u => v.type !== 'van' || u.van || hasUpgrade(v, u.id)).map(u => getUpgradeFor(u, v));
+
 // Tuning jednoho vozu. Silnější chip nahrazuje slabší, jejich účinky se nesčítají.
 function getVehicleFx(v) {
-    const own = UPGRADES_DB.filter(u => (v.upgrades || []).includes(u.id));
+    const own = getUpgradesFor(v).filter(u => hasUpgrade(v, u.id));
     return combineFx(own.filter(u => !own.some(o => o.replaces === u.id)).map(u => u.fx));
 }
 
@@ -215,7 +225,8 @@ function getTruckStats(v, d, g = getGlobalFx()) {
         fuel: g.fuel * own.fuel * part.fuel * dirty * (Number(trait.cons) || 1),
         fatigue: g.fatigue * own.fatigue * getMoraleFatigue(d) * (Number(trait.fatigue) || 1),
         wear: g.wear * own.wear * part.wear,
-        breakdown: g.breakdown
+        breakdown: g.breakdown * own.breakdown,
+        mood: own.mood
     };
 }
 
@@ -307,4 +318,4 @@ function getTowerMood() {
     return h >= 90 ? 1.25 : (h < 40 ? 0.5 : 1);
 }
 
-function getSleepHours(base) { return base + getGlobalFx().restHours; }
+function getSleepHours(base, v) { return base + getGlobalFx().restHours + (v ? getVehicleFx(v).restHours : 0); } // v = auto, ve kterém řidič spí
