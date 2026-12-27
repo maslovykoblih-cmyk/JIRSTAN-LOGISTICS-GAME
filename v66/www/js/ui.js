@@ -103,9 +103,9 @@ function updateUI() {
     if (document.getElementById('bank-fuel-price')) document.getElementById('bank-fuel-price').innerText = fuelPriceStr;
     
     const s = state.staff;
-    if(document.getElementById('st-disp')) document.getElementById('st-disp').innerHTML = s.dispatcher.active ? `<span style="color:var(--green)">L${s.dispatcher.level} (${s.dispatcher.days}d)</span>` : '<span style="color:var(--red)">volné místo</span>';
-    if(document.getElementById('st-mech')) document.getElementById('st-mech').innerHTML = s.mechanic.active ? `<span style="color:var(--green)">L${s.mechanic.level} (${s.mechanic.days}d)</span>` : '<span style="color:var(--red)">volné místo</span>';
-    if(document.getElementById('st-kat')) document.getElementById('st-kat').innerHTML = s.accountant.active ? `<span style="color:var(--pink)">L${s.accountant.level} (${s.accountant.days}d)</span>` : '<span style="color:var(--red)">volné místo</span>';
+    if(document.getElementById('st-disp')) document.getElementById('st-disp').innerHTML = s.dispatcher.active ? `<span style="color:var(--green)">${daysText(s.dispatcher.days)}</span>` : '<span style="color:var(--red)">volné místo</span>';
+    if(document.getElementById('st-mech')) document.getElementById('st-mech').innerHTML = s.mechanic.active ? `<span style="color:var(--green)">${daysText(s.mechanic.days)}</span>` : '<span style="color:var(--red)">volné místo</span>';
+    if(document.getElementById('st-kat')) document.getElementById('st-kat').innerHTML = s.accountant.active ? `<span style="color:var(--pink)">${daysText(s.accountant.days)}</span>` : '<span style="color:var(--red)">volné místo</span>';
 
     const usaBtn = document.getElementById('filter-usa-btn');
     if (usaBtn) usaBtn.style.display = getBranchLevel() > 0 ? 'block' : 'none';
@@ -268,45 +268,10 @@ function renderStats() {
     drawFinanceChart(); renderWeekNow();
 }
 
-function renderStaffHire() {
-    const el = document.getElementById('staff-hire-grid');
-    if(!el) return;
-    el.innerHTML = Object.keys(STAFF_DEFS).map(k => {
-        const s = STAFF_DEFS[k]; const st = state.staff[k];
-        if(st.active) {
-            const skHtml = s.skills.map(sk => {
-                const has = st.skills[sk.id];
-                return `<div class="skill-btn ${has?'sk-owned':''}" ${has?'':`onclick="learnStaffSkill('${k}', '${sk.id}', ${sk.cost})"`}>
-                    <span class="sk-name">${sk.n}<span class="sk-desc">${sk.desc}</span></span><span class="sk-cost">${has ? '✅ Aktivní' : sk.cost.toLocaleString() + ' Kč'}</span>
-                </div>`;
-            }).join('');
-            
-            const extCost = s.cost / 2;
-            const extHtml = `<div style="display:flex; justify-content:space-between; align-items:center; margin: 12px 0; padding: 12px; background: rgba(0,0,0,0.5); border: 1px solid var(--border-light); border-radius: 8px;">
-                <div><div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px">Smlouva zbývá</div><b style="color:${st.days < 3 ? 'var(--red)' : 'var(--green)'}; font-size:16px">${st.days} dní</b></div>
-                <button class="btn btn-sm btn-orange" style="margin:0" onclick="extendStaff('${k}', 7, ${extCost})">Prodloužit o 7 dní (${extCost.toLocaleString()} Kč)</button>
-            </div>`;
-
-            return `<div class="card staff-card" style="border-left:4px solid var(--orange)"><img src="${s.img}" class="staff-img" onerror="this.src=DEFAULT_SILHOUETTE">
-                <div class="staff-content"><h3 style="margin:0; color:var(--orange)">${s.n} <span style="color:var(--green); float:right; font-size:14px; background:rgba(0,242,96,0.1); padding:4px 10px; border-radius:12px">Level ${st.level}</span></h3>
-                    <p style="font-size:12px; color:var(--text-muted); margin:4px 0 8px 0; line-height:1.4;">${s.desc}</p>
-                    ${extHtml}
-                    ${k === 'dispatcher' ? `<button type="button" class="btn btn-green" onclick="openDispatcher()">Kdo vybírá zakázky: řídí ${getDispatchedCars().length} z ${getDispatcherLimit()} aut</button>` : ''}
-                    ${k === 'accountant' ? `<div style="display:flex;gap:8px; margin-bottom:8px"><button class="btn btn-pink btn-sm" onclick="runAudit()" title="Jednou denně najde malou část vlastní hotovosti, nejvýš ${getAuditCap().toLocaleString()} Kč">🔎 AUDIT (max ${getAuditCap().toLocaleString()} Kč)</button><button class="btn btn-orange btn-sm" onclick="buyChocolate()">Koupit čokoládu (5 tisíc)</button></div>` : ''}
-                    <div style="margin-top:auto"><div style="font-size:11px; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:1px">Speciální dovednosti:</div><div class="staff-skills" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">${skHtml}</div></div>
-                </div></div>`;
-        } else {
-            return `<div class="card staff-card" style="opacity:0.85; border:1px dashed var(--border-light)"><img src="${s.img}" class="staff-img" style="filter:grayscale(1)" onerror="this.src=DEFAULT_SILHOUETTE">
-                <div class="staff-content" style="justify-content:center; text-align:center"><h3 style="margin:0; color:var(--text-muted)">${s.n}</h3><p style="font-size:13px; color:#888">${s.desc}</p>
-                    <div style="background:rgba(0,0,0,0.5); border:1px solid var(--border-light); border-radius:8px; padding:15px; margin:15px 0"><div style="font-size:11px; color:#aaa; margin-bottom:6px">Nástupní bonus a smlouva na 7 dní</div><b style="color:var(--orange); font-size:24px; font-family:'Rajdhani'">${s.cost.toLocaleString()} Kč</b></div>
-                    ${k === 'dispatcher' && getDispatcherLock() ? `<p class="staff-lock">${getDispatcherLock()}</p>` : `<button class="btn btn-green" onclick="hireStaff('${k}')">Podepsat smlouvu</button>`}
-                </div></div>`;
-        }
-    }).join('');
-}
-function hireStaff(role) { const sDef = STAFF_DEFS[role], lock = role === 'dispatcher' && getDispatcherLock(); if (lock) return notify('DISPEČER', lock, 'info'); if (state.money >= sDef.cost) { addMoney(-sDef.cost); state.staff[role].active = true; state.staff[role].days = 7; notify("HR", `${sDef.n} najat na 7 dní.`, "success"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nedostatek peněz", "warning"); }
-function extendStaff(role, days, cost) { if (state.money >= cost) { addMoney(-cost); state.staff[role].days += days; notify("HR", `Smlouva prodloužena o ${days} dní.`, "success"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nemáš peníze na prodloužení!", "warning"); }
-function learnStaffSkill(role, skillId, cost) { if (state.money >= cost) { addMoney(-cost); state.stats.totalSpent += cost; state.staff[role].skills[skillId] = true; notify("HR", `Dovednost naučena!`, "pink"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nemáš dost peněz!", "warning"); }
+// Řádky a okna kanceláře jsou v lide.js
+function hireStaff(role) { const sDef = STAFF_DEFS[role], lock = role === 'dispatcher' && getDispatcherLock(); if (lock) return notify('DISPEČER', lock, 'info'); if (state.money >= sDef.cost) { addMoney(-sDef.cost); state.staff[role].active = true; state.staff[role].days = 7; notify("KANCELÁŘ", `${OFFICE_TEAM[role].n}: smlouva na 7 dní je podepsaná.`, "success"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nedostatek peněz", "warning"); }
+function extendStaff(role, days, cost) { if (state.money >= cost) { addMoney(-cost); state.staff[role].days += days; notify("KANCELÁŘ", `${OFFICE_TEAM[role].n}: smlouva prodloužená o ${daysText(days)}.`, "success"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nemáš peníze na prodloužení!", "warning"); }
+function learnStaffSkill(role, skillId, cost) { if (state.money >= cost) { addMoney(-cost); state.stats.totalSpent += cost; state.staff[role].skills[skillId] = true; notify("KANCELÁŘ", `${OFFICE_TEAM[role].n} se naučí: ${STAFF_DEFS[role].skills.find(s => s.id === skillId).n}.`, "pink"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nemáš dost peněz!", "warning"); }
 // Audit najde jednou denně malou část vlastní hotovosti (půjčené peníze se nepočítají), nejvýš do stropu za úroveň účetní
 function getAuditCap() {
     const a = state.staff.accountant;
@@ -318,7 +283,7 @@ function getAuditFind() {
     const share = (AUDIT_RATE + (state.staff.accountant.level || 1) * AUDIT_LEVEL_RATE) * (1 + getGlobalFx().audit);
     return Math.min(Math.floor(own * share), getAuditCap());
 }
-function runAudit() { if (!state.staff.accountant.active) return; const now = state.day * 1440 + state.hour * 60 + state.minute; if (now - (state.staff.accountant.lastAudit || 0) < 1440) { notify("AUDIT", "Audit lze provést 1x denně.", "warning"); return; } if (state.money <= 0) { notify("AUDIT", "Účet je v mínusu, není co auditovat.", "warning"); return; } let bonus = getAuditFind(); addMoney(bonus); state.stats.totalEarned += bonus; state.staff.accountant.lastAudit = now; notify("AUDIT", `Nalezeno ${bonus.toLocaleString()} Kč!`, "gold"); gainStaffXP('accountant', 10); renderStaffHire(); }
+function runAudit() { if (!state.staff.accountant.active) return; const now = state.day * 1440 + state.hour * 60 + state.minute; if (now - (state.staff.accountant.lastAudit || 0) < 1440) { notify("AUDIT", "Audit lze provést 1x denně.", "warning"); return; } if (state.money <= 0) { notify("AUDIT", "Účet je v mínusu, není co auditovat.", "warning"); return; } let bonus = getAuditFind(); addMoney(bonus); state.stats.totalEarned += bonus; state.staff.accountant.lastAudit = now; notify("AUDIT", `Simona našla ${kc(bonus)}.`, "gold"); gainStaffXP('accountant', 10); renderStaffHire(); }
 // Čokoláda pro Simonu zlepší náladu celého týmu ve věži
 const CHOCOLATE_MOOD = 5;
 function buyChocolate() {

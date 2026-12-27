@@ -90,7 +90,7 @@ Object.values(FACTIONS_DB).forEach(f => f.perks.forEach((p, i) => { p.desc = `St
 Object.values(STAFF_DEFS).forEach(s => {
     if (s.fx) s.desc += ' ' + fxSentence(s.fx) + '.';
     if (s.id === 'mechanic') s.desc += ` Za každou další úroveň ${fxText({ service: MECHANIC_LEVEL_FX })}, nejvýš ${fxNumber(MECHANIC_LEVEL_FX * MECHANIC_LEVEL_MAX, true)}.`;
-    if (s.id === 'accountant') s.desc += ` Úrok spořicího účtu ${fxNumber(SAVINGS_CFO_BONUS, true)} denně za každou úroveň.`;
+    if (s.id === 'accountant') s.desc += ` Úrok spořicího účtu +${pct(SAVINGS_CFO_BONUS)} denně za každou úroveň.`;
     s.skills.forEach(sk => { sk.desc = fxDescription(sk); });
 });
 TRAITS.forEach(t => { t.fx = { speed: t.speed - 1, fuel: t.cons - 1, fatigue: t.fatigue - 1 }; t.desc = fxText(t.fx) || 'bez vlivu na jízdu'; });

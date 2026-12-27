@@ -52,7 +52,7 @@ function getBaseModel() {
     const { yard, parked, home, fresh } = getBaseYard();
     const site = [
         { id: 'garage', n: 'Garáž', level: lvl('garage') + 1, note: `${getHomeFleetCount()} / ${state.garageCapacity || 5} míst` },
-        { id: 'workshop', n: 'Autoservis', level: lvl('workshop') + 1, note: `úroveň ${lvl('workshop')}` },
+        { id: 'workshop', n: 'Autoservis', level: lvl('workshop') + 1, note: lvl('workshop') ? `úroveň ${lvl('workshop')}` : 'základní' },
         { id: 'fuel_depot', n: 'Nádrž', level: lvl('fuel_depot') + 1, note: `${Math.round(numOr(state.fuelTank, 0)).toLocaleString('cs-CZ')} l`, fill: Math.round(numOr(state.fuelTank, 0) / getFuelTankCapacity() * 10) / 10 },
         { id: 'carwash', n: 'Myčka', level: numOr(state.carwash && state.carwash.level, 1), note: `úroveň ${numOr(state.carwash && state.carwash.level, 1)}` },
         { id: 'warehouse', n: 'Velkosklad', level: numOr(w.level, 1), note: `${goods} / ${getWarehouseCapacity()} ks` },

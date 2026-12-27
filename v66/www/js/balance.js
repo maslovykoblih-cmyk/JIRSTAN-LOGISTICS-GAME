@@ -224,7 +224,7 @@ function pct(value, digits = 2) {
     return (Math.round(value * 100 * 1e6) / 1e6).toLocaleString('cs-CZ', { maximumFractionDigits: digits }) + '\u00A0%';
 }
 function kc(value) { return Math.floor(value).toLocaleString('cs-CZ') + '\u00A0Kč'; }
-function daysText(n) { return n + (n === 1 ? ' den' : n < 5 ? ' dny' : ' dní'); }
+function daysText(n) { return n + (n === 1 ? ' den' : n > 0 && n < 5 ? ' dny' : ' dní'); }
 
 // --- Banka ---
 function getSavingsRate() {
@@ -483,6 +483,7 @@ function getGoodsFreight(type, city, qty) {
 }
 
 // --- Personál: účetní a mechanik se učí každý den, dispečer za doručené zakázky ---
+const STAFF_RENEW = { dispatcher: 25000, mechanic: 45000, accountant: 60000 }; // za kolik se smlouva sama prodlouží o 30 dní
 function getStaffLevelXp(role) { return (state.staff[role].level || 1) * 100; }
 function gainStaffXP(role, amount) {
     const st = state.staff && state.staff[role];
@@ -491,7 +492,7 @@ function gainStaffXP(role, amount) {
     while (st.xp >= getStaffLevelXp(role)) {
         st.xp -= getStaffLevelXp(role);
         st.level = (st.level || 1) + 1;
-        pushToTicker(`<b>PERSONÁL:</b> ${STAFF_DEFS[role].n} postoupil(a) na Level ${st.level}.`, 'success');
+        pushToTicker(`<b>PERSONÁL:</b> ${OFFICE_TEAM[role].n} má novou úroveň ${st.level}.`, 'success');
     }
 }
 function getMechanicLevelFx() {
@@ -503,7 +504,6 @@ function getMechanicLevelFx() {
 function renderBalanceTexts() {
     const set = (id, text) => { const el = document.getElementById(id); if (el && el.dataset.text !== text) { el.dataset.text = text; el.innerText = text; } };
     set('savings-rate', pct(getSavingsRate()) + ' denně');
-    set('vip-cfo-rate', '📈 Spoření: ' + pct(getSavingsRate()) + ' denně');
     TERM_DEPOSITS.forEach(t => set('term-opt-' + t.days, `${daysText(t.days)} (+${pct((t.rate - 1) * getGlobalFx().interest)})`));
     Object.keys(CAMPAIGNS).forEach(k => {
         const c = CAMPAIGNS[k];

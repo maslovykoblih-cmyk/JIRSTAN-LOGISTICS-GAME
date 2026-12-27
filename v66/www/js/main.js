@@ -57,7 +57,7 @@ function switchTab(tabId, btn) {
     else if (tabId === 'bazaar') { renderBazaar(); }
     else if (tabId === 'warehouse') { renderWarehouse(); }
     else if (tabId === 'stats') { renderStats(); }
-    else if (tabId === 'hr') { renderHR(); renderStaffHire(); }
+    else if (tabId === 'hr') { showPeopleTab('ridici'); renderHR(); renderStaffHire(); }
     else if (tabId === 'gas') { renderGasNetwork(); }
     else if (tabId === 'competition') { openMarket(partners ? 'partners' : ''); }
     // Ceny v obchodech závisí na slevách, proto se při otevření vždy přepočítají

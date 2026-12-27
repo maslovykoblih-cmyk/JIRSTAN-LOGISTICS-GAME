@@ -84,87 +84,20 @@ function renderAchievements() {
 
 // HR & DRIVERS
 function renderHR() {
-    updateAstraUI();
     renderPeople();
-    const el = document.getElementById('hr-grid'); if(!el) return;
-    el.innerHTML = state.drivers.map(d => {
-        let energyVal = Math.floor(numOr(d.energy, 100));
-        let moraleVal = Math.floor(numOr(d.morale, 100));
-        let traitObj = (typeof TRAITS !== 'undefined' ? TRAITS.find(t => t.id === d.trait) : null) || { n: 'Standardní' };
-        
-        let driverImg = getDriverPortrait(d);
-
-        return `
-        <div class="card hr-driver-card" style="border-left: 4px solid ${energyVal < 30 ? 'var(--red)' : 'var(--green)'}; animation: slideIn .3s ease-out;">
-            <div class="card-body" style="padding: 16px; display:flex; flex-direction:column; gap: 12px;">
-                <div style="display:flex; gap:12px; align-items:center;">
-                    <div style="width:52px; height:52px; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,0.15); flex-shrink:0; background:#000;">
-                        <img src="${driverImg}" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='staff_dispatcher.jpg'">
-                    </div>
-                    <div style="flex:1; overflow:hidden;">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <h3 style="margin:0; font-size:16px; color:#fff;">${d.name}</h3>
-                            <span class="driver-badge badge-lvl">Lvl ${d.level}</span>
-                        </div>
-                        <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
-                            Vlastnost: <b style="color:var(--orange);">${traitObj.n}</b>${traitObj.desc ? ` (${traitObj.desc})` : ''}
-                        </div>
-                    </div>
-                </div>
-
-                <div style="font-size:11.5px; color:#cbd5e1; font-style:italic; background:rgba(0,0,0,0.3); padding:6px 10px; border-radius:6px; border-left:3px solid var(--gold); line-height:1.4;">
-                    "${d.bio || (typeof BIOS !== 'undefined' ? BIOS[d.id % BIOS.length] : 'Zkušený řidič připravený na jakoukoliv trasu.')}"
-                </div>
-
-                <!-- Kompaktní pill bary: Energie & Morálka -->
-                <div style="display:flex; flex-direction:column; gap:6px;">
-                    <div class="stat-pill-item">
-                        <div class="pill-title-row">
-                            <span class="pill-label">Energie</span>
-                            <span class="pill-val" style="color:${energyVal > 50 ? 'var(--green)' : 'var(--red)'};">${energyVal}%</span>
-                        </div>
-                        <div class="pill-track">
-                            <div class="pill-fill ${energyVal > 50 ? 'fill-energy' : 'fill-danger'}" style="width:${energyVal}%;"></div>
-                        </div>
-                    </div>
-
-                    <div class="stat-pill-item">
-                        <div class="pill-title-row">
-                            <span class="pill-label">Nálada</span>
-                            <span class="pill-val">${moraleVal}%</span>
-                        </div>
-                        <div class="pill-track">
-                            <div class="pill-fill fill-morale" style="width:${moraleVal}%;"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div style="font-size:11px; display:flex; flex-wrap:wrap; gap:4px; margin-top:auto;">
-                    ${d.lic.map(l => '<span class="lic-badge">' + ((typeof LICENSES !== 'undefined' ? LICENSES.find(x => x.id === l)?.n : l) || l) + '</span>').join('')}
-                </div>
-
-                <div style="display:flex; gap:6px; margin-top:8px;">
-                    <button class="vcard-btn vcard-btn-train" style="flex:1.2; padding:6px;" onclick="upgradeDriver(${d.id})" title="Zvýšit level a doplnit morálku">Vycvičit (${(20000 * (d.level || 1)).toLocaleString()} Kč)</button>
-                    <button class="vcard-btn vcard-btn-coffee" style="flex:0.8; padding:6px;" onclick="giveCoffee(${d.id})">Káva (5 tisíc)</button>
-                    <button class="vcard-btn vcard-btn-sleep" style="flex:0.8; padding:6px;" onclick="forceRest(${d.id})">Odpočinout</button>
-                    <button class="vcard-btn vcard-btn-cancel" style="padding:6px 10px;" onclick="fireDriver(${d.id})" title="Propustit řidiče">✖</button>
-                </div>
-            </div>
-        </div>
-        `;
-    }).join('');
+    renderTeam();
 }
 
 // Simona (CFO) je v personálu, ne mezi řidiči. Každá její úroveň přidá k úroku spořicího účtu.
 function getCfoTrainingPrice() { return 20000 * ((state.staff.accountant && state.staff.accountant.level) || 1); }
 function trainCfo() {
     const a = state.staff.accountant, cost = getCfoTrainingPrice();
-    if (!a || !a.active) return notify("SIMONA", "Nejdřív Simonu najmi v záložce Personál.", "info");
+    if (!a || !a.active) return notify("SIMONA", "Nejdřív Simonu najmi na stránce Lidé.", "info");
     if (state.money < cost) return notify("FINANCE", `Školení stojí ${kc(cost)}.`, "warning");
     addMoney(-cost);
     a.level = (a.level || 1) + 1;
     state.stats.trainings = (state.stats.trainings || 0) + 1;
-    notify("LEVEL UP", `Simona (CFO) je na Levelu ${a.level}. Spořicí účet teď nese ${pct(getSavingsRate())} denně.`, "gold");
+    notify("LEVEL UP", `Simona je na úrovni ${a.level}. Spořicí účet teď nese ${pct(getSavingsRate())} denně.`, "gold");
     renderStaffHire(); updateUI(); saveGame();
 }
 
@@ -186,62 +119,51 @@ function upgradeDriver(driverId) {
         d.req = Math.round((d.req || 100) * 1.5);
         state.stats.trainings = (state.stats.trainings || 0) + 1;
 
-        const msg = `[HR] ${driverWord(d)} ${d.name} úspěšně ${bySex(d, 'dokončil výcvik a postoupil', 'dokončila výcvik a postoupila')} na Level ${d.level}! (Cena: ${cost.toLocaleString()} Kč)`;
+        const msg = `[HR] ${driverWord(d)} ${d.name} úspěšně ${bySex(d, 'dokončil výcvik a postoupil', 'dokončila výcvik a postoupila')} na úroveň ${d.level} (${kc(cost)})`;
         pushToTicker(msg, 'success');
-        notify("LEVEL UP", `${driverWord(d)} ${d.name} ${bySex(d, 'postoupil', 'postoupila')} na Level ${d.level}!`, "gold");
+        notify("NOVÁ ÚROVEŇ", `${driverWord(d)} ${d.name} ${bySex(d, 'postoupil', 'postoupila')} na úroveň ${d.level}.`, "gold");
 
         // VIP Vedení - Oznámení o pasivním globálním bonusu
         if (d.id === 1 || d.name?.includes("Radim")) {
-            pushToTicker(`<b>[VIP VEDENÍ]</b> Radim (CEO) Level ${d.level}: Globální odměna ze všech zakázek zvýšena na +${d.level}%!`, 'gold');
+            pushToTicker(`<b>[VIP VEDENÍ]</b> Radim, úroveň ${d.level}: odměny za všechny zakázky +${d.level}%!`, 'gold');
         } else if (d.id === 2 || d.name?.includes("Vojtěch")) {
-            pushToTicker(`<b>[VIP VEDENÍ]</b> Vojtěch (COO) Level ${d.level}: Sleva na ruční opravy v dílně zvýšena na −${pct(getCooDiscount(d.level))}!`, 'cyan');
+            pushToTicker(`<b>[VIP VEDENÍ]</b> Vojtěch, úroveň ${d.level}: ruční opravy −${pct(getCooDiscount(d.level))}!`, 'cyan');
         }
 
-        renderHR();
+        renderHR(); renderStaffHire();
         renderOverview();
         saveGame();
 
         const overlay = document.getElementById('modal-overlay');
-        if (overlay && overlay.style.display === 'flex' && document.querySelector('#modal-overlay h2')?.innerText.includes('Tréninkové')) {
+        if (overlay && overlay.style.display === 'flex' && document.querySelector('#modal-content [data-id=kurzy]')) {
             openTrainingCenter();
         }
     } else {
-        notify("FINANCE", `Nedostatek financí na výcvik! Potřebuješ ${cost.toLocaleString()} Kč.`, "warning");
-        pushToTicker(`<b>[HR]</b> Nedostatek financí na výcvik: ${d.name} (${cost.toLocaleString()} Kč).`, 'warning');
+        notify("FINANCE", `Na výcvik chybí ${kc(cost - state.money)}.`, "warning");
+        pushToTicker(`<b>[HR]</b> Na výcvik chybí peníze: ${d.name} (${kc(cost)}).`, 'warning');
     }
-}
-
-function updateAstraUI() {
-    state.securityDog = state.securityDog || { level: 1 };
-    const lvl = state.securityDog.level || 1;
-    const cost = Math.floor(15000 * lvl);
-    
-    const badge = document.getElementById('astra-lvl-badge');
-    if (badge) badge.innerText = `Lvl ${lvl}`;
-    
-    const btn = document.getElementById('btn-upgrade-astra');
-    if (btn) btn.innerText = `🎓 TRÉNOVAT ASTRU (${cost.toLocaleString()} Kč)`;
 }
 
 function upgradeAstra() {
     state.securityDog = state.securityDog || { level: 1 };
     const lvl = state.securityDog.level || 1;
     const cost = Math.floor(15000 * lvl);
+    if (lvl >= ASTRA_MAX) return notify("ASTRA", "Astra už umí všechno, víc ji naučit nejde.", "info");
 
     if (state.money >= cost) {
         addMoney(-cost);
         state.securityDog.level = lvl + 1;
         
-        const msg = `[BEZPEČNOST] Astra absolvovala taktický výcvik a je nyní na Levelu ${state.securityDog.level}! 🐾`;
+        const msg = `[BEZPEČNOST] Astra má za sebou výcvik, teď je na úrovni ${state.securityDog.level}. 🐾`;
         pushToTicker(msg, 'cyan');
-        notify("BEZPEČNOST", `🐾 Astra povýšena na Level ${state.securityDog.level}! Ochrana před sabotážemi posílena.`, "success");
-        SysLog('BEZPEČNOST', `🐾 Astra vycvičena na Level ${state.securityDog.level}.`);
+        notify("BEZPEČNOST", `🐾 Astra je na úrovni ${state.securityDog.level}. Zastaví ${getAstraShare(state.securityDog.level)} nehod a sabotáží.`, "success");
+        SysLog('BEZPEČNOST', `🐾 Astra vycvičena na úroveň ${state.securityDog.level}.`);
         
-        updateAstraUI();
+        renderStaffHire();
         saveGame();
     } else {
-        notify("FINANCE", `Nedostatek financí na výcvik Astry! Potřebuješ ${cost.toLocaleString()} Kč.`, "warning");
-        pushToTicker(`<b>[BEZPEČNOST]</b> Nedostatek financí na výcvik Astry (${cost.toLocaleString()} Kč).`, 'warning');
+        notify("FINANCE", `Na výcvik Astry chybí ${kc(cost - state.money)}.`, "warning");
+        pushToTicker(`<b>[BEZPEČNOST]</b> Na výcvik Astry chybí peníze (${kc(cost)}).`, 'warning');
     }
 }
 
@@ -265,41 +187,6 @@ function fireDriver(id) {
     }, 'Propustit'); 
 }
 
-function openTrainingCenter() {
-    let h = `
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-light); padding-bottom:10px; margin-bottom:15px">
-            <h2 style="color:var(--teal); margin:0">Tréninkové centrum a licence</h2>
-            <button class="btn btn-sm btn-dark" onclick="closeModal()" style="font-size:16px; padding:4px 10px; cursor:pointer;">&times;</button>
-        </div>
-        <p style="color:var(--text-muted); font-size:13px; margin-bottom:15px">Vyber řidiče a zaplať mu odborný kurz, přímé navýšení levelu nebo rozšiřující přepravní licenci.</p>
-        <div style="display:flex;flex-direction:column;gap:10px;max-height:55vh;overflow-y:auto; padding-right:5px">
-    `;
-    state.drivers.forEach(d => {
-        let upgradeCost = Math.floor(20000 * (d.level || 1));
-        h += `<div style="background:rgba(0,0,0,0.4);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08); display:flex; flex-direction:column; gap:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center">
-                <div>
-                    <img class="driver-face" src="${txt(getDriverPortrait(d))}" alt="" onerror="imgFallback(this)"> <b style="color:white; font-size:14px">${d.name}</b>
-                    <span style="color:var(--text-muted); font-size:11px; margin-left:6px">(${d.bio || 'Řidič'})</span>
-                </div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                    <span style="color:var(--green); font-weight:bold; font-size:13px">Lvl ${d.level}</span>
-                    <button class="btn btn-sm btn-green" onclick="upgradeDriver(${d.id})" style="padding:4px 10px; font-size:11px;">Zvýšit úroveň (${upgradeCost.toLocaleString()} Kč)</button>
-                </div>
-            </div>
-            <div style="font-size:11px; color:var(--text-muted);">Aktuální licence: ${d.lic && d.lic.length > 0 ? d.lic.map(l => (typeof LICENSES !== 'undefined' ? LICENSES.find(x=>x.id===l)?.n : l) || l).join(', ') : 'Žádné'}</div>
-            <div style="display:flex;gap:5px;flex-wrap:wrap">` + TRAINING_DB.map(t => `<button class="btn btn-sm btn-dark" onclick="trainDriver(${d.id}, '${t.id}', ${t.cost}, ${t.xp})">${t.icon} ${t.n} (${getTrainingPrice(t.cost).toLocaleString()} Kč)</button>`).join('') + `</div>
-            <div style="display:flex;gap:5px;flex-wrap:wrap">` + LICENSES.map(l => `<button class="btn btn-sm ${d.lic.includes(l.id)?'btn-green':'btn-dark'}" ${d.lic.includes(l.id)||d.level<l.minLvl?'disabled':''} onclick="assignLicence(${d.id}, '${l.id}', ${l.cost})">${l.n} (L${l.minLvl} / ${(getTrainingPrice(l.cost)/1000).toLocaleString('cs-CZ')}k)</button>`).join('') + `</div>
-        </div>`;
-    });
-    h += `</div>
-        <div style="margin-top:15px; text-align:right">
-            <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>
-        </div>
-    `;
-    showModal(h);
-}
-
 function trainDriver(did, tid, cost, xp) {
     cost = getTrainingPrice(cost);
     if(state.money >= cost) { 
@@ -309,7 +196,7 @@ function trainDriver(did, tid, cost, xp) {
             d.xp += xp; state.stats.trainings++; 
             if(d.xp >= d.req) { 
                 d.level++; d.xp=0; d.req*=1.5; d.skills.spd++; 
-                notify("LEVEL UP", `${d.name} ${bySex(d, 'postoupil', 'postoupila')} na Level ${d.level}!`, "gold"); 
+                notify("NOVÁ ÚROVEŇ", `${d.name} ${bySex(d, 'postoupil', 'postoupila')} na úroveň ${d.level}.`, "gold"); 
             } else notify("TRÉNINK", "Školení úspěšně proběhlo.", "success"); 
             openTrainingCenter(); renderHR(); saveGame(); 
         } 
@@ -322,29 +209,10 @@ function assignLicence(did, lid, cost) {
         addMoney(-cost); 
         let d = state.drivers.find(x=>x.id===did); 
         if(d && !d.lic.includes(lid)) { 
-            d.lic.push(lid); notify("LICENCE", "Rozšiřující licence získána!", "success"); 
+            d.lic.push(lid); notify("LICENCE", `${d.name} teď smí vozit: ${licName(LICENSES.find(l => l.id === lid))}.`, "success"); 
             openTrainingCenter(); renderHR(); saveGame(); 
         } 
     } else notify("FINANCE", "Nemáš peníze na certifikát!", "warning");
-}
-
-function openMoraleCenter() {
-    let h = `
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-light); padding-bottom:10px; margin-bottom:15px">
-            <h2 style="color:var(--cyan); margin:0">Centrum pohody</h2>
-            <button class="btn btn-sm btn-dark" onclick="closeModal()" style="font-size:16px; padding:4px 10px; cursor:pointer;">&times;</button>
-        </div>
-        <p style="color:var(--text-muted); font-size:13px">Doplň morálku celému týmu řidičů. Pod ${MORALE_LIMIT} % se řidiči unaví rychleji, při nulové morálce o ${Math.round(MORALE_FATIGUE * 100)} %.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap; margin-bottom:15px">
-            <button class="btn btn-dark" onclick="boostMorale(20000, 20)">🍺 Pivo a Gril (20k / +20%)</button>
-            <button class="btn btn-cyan" onclick="boostMorale(50000, 50)">🎉 Firemní večírek (50k / +50%)</button>
-            <button class="btn btn-gold" onclick="boostMorale(150000, 100)">🏖️ Wellness Víkend (150k / MAX)</button>
-        </div>
-        <div style="text-align:right">
-            <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>
-        </div>
-    `;
-    showModal(h);
 }
 
 function boostMorale(cost, amount) {
@@ -353,7 +221,7 @@ function boostMorale(cost, amount) {
         state.drivers.forEach(d => {
             d.morale = Math.min(100, numOr(d.morale, 100) + amount);
         });
-        notify("CENTRUM POHODY", `Morálka řidičů byla zvýšena o ${amount}%.`, "success");
+        notify("TÝM", `Tým má radost, průměrná nálada je teď ${teamMean('morale')} %.`, "success");
         closeModal();
         renderHR();
         saveGame();

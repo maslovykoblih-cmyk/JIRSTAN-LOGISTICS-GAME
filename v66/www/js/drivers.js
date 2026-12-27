@@ -133,12 +133,12 @@ function renderPeople() {
     put('.pe-info', `<div class="pe-bars">${bars.map(([n, x, t, c]) => `<span>${n}</span><i style="--v:${x}%;--c:${c}"></i><b>${t}</b>`).join('')}</div>
         <ul class="pe-perks">${getDriverPerks(d).map(t => `<li>${txt(t)}</li>`).join('')}${d.deliveries > 0 ? `<li>Doručené zakázky: ${d.deliveries}</li>` : ''}${next <= 99 ? `<li>Do další úrovně ještě ${jobs(next)}</li>` : ''}</ul>`);
 
-    const train = Math.floor(20000 * (d.level || 1)), main = { call: ['answer', 'Zvednout telefon'], hold: ['map', 'Ukázat na mapě'], road: ['ride', `Jet s ${bySex(d, 'ním', 'ní')}`], free: ['job', 'Najít zakázku'], nocar: ['seat', 'Posadit do auta'], broken: ['tow', `Odtáhnout do dílny (${kc(getTowPrice())})`], rest: v && v.job ? ['map', 'Ukázat na mapě'] : null }[s.id];
-    const keys = [main, s.id !== 'rest' && ['rest', `Odpočinek (${getSleepHours(8, v)} h)`], d.energy < 100 && ['coffee', `Káva (${kc(5000)})`], ['train', `Vycvičit (${kc(train)})`], ['school', 'Kurzy a licence'], v && !v.job && !v.isBroken && ['seat', 'Jiné auto'], ['fire', 'Propustit']].filter(Boolean);
+    const main = { call: ['answer', 'Zvednout telefon'], hold: ['map', 'Ukázat na mapě'], road: ['ride', `Jet s ${bySex(d, 'ním', 'ní')}`], free: ['job', 'Najít zakázku'], nocar: ['seat', 'Posadit do auta'], broken: ['tow', `Odtáhnout do dílny (${kc(getTowPrice())})`], rest: v && v.job ? ['map', 'Ukázat na mapě'] : null }[s.id];
+    const keys = [main, s.id !== 'rest' && ['rest', `Odpočinek (${getSleepHours(8, v)} h)`], d.energy < 100 && ['coffee', `Káva (${kc(5000)})`], ['school', 'Kurzy a licence'], v && !v.job && !v.isBroken && ['seat', 'Jiné auto'], ['fire', 'Propustit']].filter(Boolean);
     put('.pe-keys', keys.map(([id, t], i) => `<button type="button" class="${i === 0 && main ? 'big' : id === 'fire' ? 'quiet' : ''}" data-do="${id}">${t}</button>`).join(''));
     put('.pe-side', `<div class="pe-car"><img src="${txt(v ? v.img || getCarPhoto(v.model) : 'fleet_base.jpg')}" alt="" onerror="imgFallback(this)"><div><small>${v ? 'Jezdí s autem' : 'Auto'}</small><b>${v ? jit('auto', v.id, v.model) : 'Zatím žádné'}</b><span>${!v ? `Vyber ${to} ho tlačítkem Posadit do auta.` : v.job ? `${txt(v.job.cargo || 'Náklad')} → ${jit('jizda', v.id, v.job.dest)}` : `Stojí: ${txt(v.loc || 'Zájezd')}`}</span></div>${v ? getCabRow(v) : ''}</div>
         ${inFav ? `<div class="pe-fav on"><b>♥ Oblíbené auto</b><span>Za jízdy ${to} v něm roste nálada o ${fxNumber(FAV_MORALE * 60).slice(1)} % za hodinu.</span></div>` : `<div class="pe-car pe-fav"><img src="${txt(getCarPhoto(fav))}" alt="" onerror="imgFallback(this)"><div><small>♥ Oblíbené auto</small><b>${txt(fav)}</b><span>${hasFav ? `Firma ho má. Když ${him} do něj posadíš, poroste ${to} za jízdy nálada.` : `Firma ho zatím nemá. Nálada by ${to} v něm za jízdy rostla.`}</span></div></div>`}
-        <p class="pe-lic"><small>Smí vozit</small>${(d.lic || []).map(l => `<span>${txt((LICENSES.find(x => x.id === l) || { n: l }).n)}</span>`).join('') || '<span>Zatím jen běžné zboží</span>'}</p>`);
+        <p class="pe-lic"><small>Smí vozit</small>${(d.lic || []).map(l => `<span>${txt(licName(LICENSES.find(x => x.id === l) || { n: l }))}</span>`).join('') || '<span>Zatím jen běžné zboží</span>'}</p>`);
 }
 
 function getCabRow(v) { const c = getCabKit(v); return `<button type="button" class="pe-cab" data-do="cab"><span><b>Pohodlí v kabině</b>${c.say}${c.fx ? ', ' + c.fx.replace('řidičů ', '') : ''}</span><em>${c.own.length < c.all.length ? 'Vybavit' : 'Ukázat'}</em></button>`; }
@@ -161,7 +161,7 @@ document.getElementById('people').addEventListener('click', e => {
     const d = getPeoplePick(), v = d && getDriverCar(d);
     ({
         hire: openHireModal, answer: openRoadEvent, talk: () => { people.talk++; renderPeople(); }, seat: () => openSeatModal(d.id), ride: () => goWithCar(v.id), map: () => showOnMap('truck', String(v.id)),
-        job: () => { openTab('auction'); showMyOffers(); }, tow: () => { towToZajezd(v.id); renderHR(); }, rest: () => forceRest(d.id), coffee: () => giveCoffee(d.id), train: () => upgradeDriver(d.id), school: openTrainingCenter, fire: () => fireDriver(d.id), cab: () => openServisCab(v.id)
+        job: () => { openTab('auction'); showMyOffers(); }, tow: () => { towToZajezd(v.id); renderHR(); }, rest: () => forceRest(d.id), coffee: () => giveCoffee(d.id), school: () => openTrainingCenter(d.id), fire: () => fireDriver(d.id), cab: () => openServisCab(v.id)
     })[b.dataset.do]();
 });
 

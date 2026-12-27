@@ -493,123 +493,19 @@
     <!-- HR -->
     <div id="tab-hr" class="tab-pane">
       
-      <!-- SEKCE B: ŘIDIČI A ZAMĚSTNANCI -->
-      <div class="hr-section-header" style="display:flex; justify-content:space-between; align-items:flex-end;">
-        <div>
-          <h2 style="color:var(--blue); margin:0;">Řidiči</h2>
-          <span class="hr-section-subtitle">Kdo v čem jezdí, jak mu je a co umí.</span>
-        </div>
-        <div style="display:flex; gap:10px">
-          <button class="btn btn-green btn-sm" onclick="openHireModal()">Najmout řidiče</button>
-          <button class="btn btn-teal btn-sm" onclick="openTrainingCenter()">Tréninkové centrum</button>
-          <button class="btn btn-cyan btn-sm" onclick="openMoraleCenter()">Centrum pohody</button>
-        </div>
+      <!-- Dvě záložky, plní je js/drivers.js (karta řidiče) a js/lide.js (kancelář, tým, okna) -->
+      <div class="lide">
+        <div class="sv-tabs lide-tabs" role="tablist" aria-label="Lidé"><button type="button" role="tab" data-lide="ridici" aria-selected="true">Řidiči</button><button type="button" role="tab" data-lide="kancelar" aria-selected="false">Kancelář</button></div>
+        <section data-lide-part="ridici">
+          <div id="people">
+            <div class="pe-card"><div class="pe-face"></div><div class="pe-main"><div class="pe-head"></div><p class="pe-say" aria-live="polite"></p><div class="pe-ask"></div><div class="pe-keys"></div><div class="pe-info"></div></div><div class="pe-side"></div></div>
+            <div class="pe-row"></div>
+          </div>
+          <div id="team-box"></div>
+          <details class="pe-all"><summary>Všichni řidiči pod sebou</summary><div id="hr-grid" class="ve-rows"></div></details>
+        </section>
+        <section data-lide-part="kancelar" hidden><div id="staff-hire-grid" class="ve-rows"></div></section>
       </div>
-      <div id="people">
-        <div class="pe-card"><div class="pe-face"></div><div class="pe-main"><div class="pe-head"></div><p class="pe-say" aria-live="polite"></p><div class="pe-ask"></div><div class="pe-keys"></div><div class="pe-info"></div></div><div class="pe-side"></div></div>
-        <div class="pe-row"></div>
-      </div>
-      <details class="pe-all"><summary>Karty všech řidičů pod sebou</summary>
-      <div class="grid" id="hr-grid" style="grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:18px;"></div>
-      </details>
-
-      <!-- SEKCE A: VEDENÍ FIRMY (VIP KARTY MANAGEMENTU) -->
-      <div class="hr-section-header" style="margin-top: 40px;">
-        <h2 style="color:var(--gold); margin:0;">Vedení firmy</h2>
-        <span class="hr-section-subtitle">Klíčový management a zakladatelé řídící celou korporaci Jirstan Logistics.</span>
-      </div>
-
-      <div class="vip-management-grid">
-        <!-- 1. RADIM HRADIL (CEO) -->
-        <div class="vip-executive-card vip-gold">
-          <div class="vip-img-wrap vip-photo">
-            <img src="portrety/ridic_1.jpg" class="vip-img" alt="Radim Hradil" onerror="this.src='staff_dispatcher.jpg'">
-            <span class="vip-badge badge-gold">Zakladatel a CEO</span>
-          </div>
-          <div class="vip-card-body">
-            <h3 class="vip-name">Radim Hradil</h3>
-            <div class="vip-role">CEO & Zakladatel</div>
-            <p class="vip-bio">Hlavní vizionář a stratég Jirstan Logistics.</p>
-            <div class="vip-stats-row">
-              <span class="vip-stat-pill">⭐ Vize: 100%</span>
-              <span class="vip-stat-pill">🌐 Expanze: Aktivní</span>
-            </div>
-            <button class="btn btn-sm btn-gold" onclick="upgradeDriver(1)" style="margin-top:10px; width:100%;">Trénovat Radima</button>
-          </div>
-        </div>
-
-        <!-- 2. VOJTĚCH LIPAN (COO) -->
-        <div class="vip-executive-card vip-cyan">
-          <div class="vip-img-wrap vip-photo">
-            <img src="portrety/ridic_2.jpg" class="vip-img" alt="Vojtěch Lipan" onerror="this.src='staff_dispatcher.jpg'">
-            <span class="vip-badge badge-cyan">Spoluzakladatel a COO</span>
-          </div>
-          <div class="vip-card-body">
-            <h3 class="vip-name">Vojtěch Lipan</h3>
-            <div class="vip-role">COO & Spoluzakladatel</div>
-            <p class="vip-bio">Technický a operativní ředitel flotily.</p>
-            <div class="vip-stats-row">
-              <span class="vip-stat-pill">🔧 Provoz: 100%</span>
-              <span class="vip-stat-pill">⚡ Výkon: Max</span>
-            </div>
-            <button class="btn btn-sm btn-cyan" onclick="upgradeDriver(2)" style="margin-top:10px; width:100%;">Trénovat Vojtu</button>
-          </div>
-        </div>
-
-        <!-- 3. SIMONA VRÁNOVÁ (CFO) -->
-        <div class="vip-executive-card vip-pink">
-          <div class="vip-img-wrap vip-photo">
-            <img src="cfo.jpg" class="vip-img" alt="Simona Vránová" onerror="this.src='staff_dispatcher.jpg'">
-            <span class="vip-badge badge-pink">CFO a hlavní účetní</span>
-          </div>
-          <div class="vip-card-body">
-            <h3 class="vip-name">Simona Vránová</h3>
-            <div class="vip-role">CFO & Hlavní účetní</div>
-            <p class="vip-bio">Železná pěst firemních financí. Hlídá každou korunu i každou fakturu.</p>
-            <div class="vip-stats-row">
-              <span class="vip-stat-pill" id="vip-cfo-rate">📈 Spoření</span>
-              <span class="vip-stat-pill">🛡️ Audit: 100%</span>
-            </div>
-            <button class="btn btn-sm btn-pink" onclick="trainCfo()" style="margin-top:10px; width:100%;">Trénovat Simonu</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4. Firemní maskot a šéf bezpečnosti (WIDE VIP CARD) -->
-      <div class="vip-astra-card" id="astra-card">
-        <div class="vip-astra-photo-wrap">
-          <img src="security_dog.jpg" class="vip-astra-img" alt="Astra" onerror="this.src='staff_dispatcher.jpg'">
-          <span class="vip-badge badge-cyan" style="background: linear-gradient(135deg, #00d4ff, #00f260); color:#000; font-weight:800;">🐕 Šéf bezpečnosti</span>
-        </div>
-        <div class="vip-astra-body">
-          <div class="vip-astra-header">
-            <div>
-              <h3 class="vip-name" style="font-size:20px; color:#ffffff; display:flex; align-items:center; gap:8px;">
-                🐾 ASTRA
-                <span class="driver-badge badge-lvl" id="astra-lvl-badge" style="background: rgba(0, 212, 255, 0.2); border: 1px solid #00d4ff; color: #00d4ff;">Lvl 1</span>
-              </h3>
-              <div class="vip-role" style="color:var(--cyan); font-weight:600;">Firemní maskot a šéf bezpečnosti</div>
-            </div>
-            <button class="btn btn-astra-train" id="btn-upgrade-astra" onclick="upgradeAstra()">Trénovat Astru (15 000 Kč)</button>
-          </div>
-          <p class="vip-bio" style="margin: 8px 0; color: #cbd5e1; font-size: 13.5px; line-height: 1.5;">
-            Každý správný mrakodrap potřebuje svého strážce. Astra je legendou v Jirstan Towers, neúnavným ochráncem, který si s narušiteli i zloději poradí dřív, než kdokoli jiný. Její věrnost je bezkonkurenční.
-          </p>
-          <div class="vip-astra-badges">
-            <span class="astra-badge active-badge">🛡️ Aktivní: ZÁKROK (Snižuje šanci na sabotáž)</span>
-            <span class="astra-badge passive-badge">🐾 Pasivní: neúnavná pátračka</span>
-            <span class="astra-badge passive-badge">😊 Pasivní: morální vzpruha</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- KANCELÁŘŠTÍ MANAŽEŘI (DISPEČER, MECHANIK, ÚČETNÍ SMLOUVY) -->
-      <div class="hr-section-header" style="margin-top: 40px;">
-        <h3 style="color:var(--text-main); margin:0;">Manažeři kanceláře</h3>
-        <span class="hr-section-subtitle">Udržuj platné smlouvy, jinak ztratíš jejich silné bonusy a automatizaci.</span>
-      </div>
-      <div class="grid" id="staff-hire-grid" style="margin-bottom:40px; grid-template-columns:1fr 1fr"></div>
-      
     </div>
 
     <!-- COMPETITION -->
@@ -902,6 +798,7 @@
 <script src="js/opravny.js"></script>
 <script src="js/hala.js"></script>
 <script src="js/vez.js"></script>
+<script src="js/lide.js"></script>
 <script src="js/servis3d.js"></script>
 <script src="js/servis.js"></script>
 <script src="js/sklad3d.js"></script>

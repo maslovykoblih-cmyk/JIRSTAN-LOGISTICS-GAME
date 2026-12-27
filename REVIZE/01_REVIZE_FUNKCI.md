@@ -1070,3 +1070,17 @@ Seznamy a okna jsou v `js/vez.js` a `vez.css`, pravidla a nákupy zůstaly v `js
 - **Autoservis** je velká budova vedle věže s nápisem AUTOSERVIS JIRSTAN. Dřív tam stála malá „Dílna“ bez nápisu. Na 5. úrovni k němu přibude sklad náhradních dílů. Budova v sídle se jmenuje stejně, v uložených hrách zůstává klíč `workshop`.
 - **Přízemí věže** je recepce, klíče od aut a zázemí řidičů. Roste s Relax zónou. Mechanici a tahač z původního depa jsou v autoservisu.
 - **Popisek „Auta na dvoře“** se ukáže, jen když nějaké auto stojí mimo garáž.
+
+## 50. Kratší stránka Lidé ve `v66`
+
+Stránka měla na telefonu 8,8 obrazovky a na počítači 6,4. Teď má na obojím asi dvě a dělí se na dvě záložky.
+
+- **Řidiči** – řada tváří, velká karta, společná energie a nálada, pod rozbalením všichni řidiči pod sebou. Nahoře je ten, kdo je na tom nejhůř. V nízkém okně na počítači jsou tváře nad kartou, dokud jich není víc než jedenáct.
+- **Kancelář** – šest řádků: dispečer, mechanik, Simona, Radim, Vojtěch a Astra. Každý je tu jednou (Simona byla dřív dvakrát) a řádek říká, co firmě přináší teď. Výmluvná čísla bez účinku (Vize 100 %, Výkon Max) zmizela.
+- **Okna** – klepnutí nic neutratí. Okno ukáže úroveň a za jak dlouho přijde další, smlouvu a za kolik se sama prodlouží, dovednosti a odkazy na místa, kde se přínos používá.
+- **Kurzy a licence** jsou vždycky pro jednoho řidiče, nahoře se přepíná. Dražší kurz, který by zrovna přinesl totéž co levnější, nejde koupit. Výcvik se z karty přesunul sem.
+- **Astra** má strop na úrovni 14, víc než 70 % potíží stejně nezastaví a další výcvik jen bral peníze.
+- Úrok u Simony hra ukazovala jako „+0 %“, správně je +0,01 % denně za úroveň.
+- Autoservis bez vylepšení má na dvoře popisek „základní“ místo „úroveň 0“.
+
+Řádky, okna a záložky jsou v `js/lide.js`, vzhled v `drivers.css`. Cena samočinného prodloužení smluv je na jednom místě (`STAFF_RENEW` v `balance.js`). Ceny ani uložené hry se nezměnily.

@@ -393,29 +393,27 @@ function daily() {
             if (k !== 'dispatcher') gainStaffXP(k, STAFF_XP_DAILY); // dispečer se učí doručenými zakázkami
             if(state.staff[k].days <= 0) { 
                 const sDef = typeof STAFF_DEFS !== 'undefined' ? STAFF_DEFS[k] : null;
-                const roleName = sDef ? sDef.n : k;
-                let renewCost = 25000;
-                if (k === 'mechanic') renewCost = 45000;
-                if (k === 'accountant') renewCost = 60000;
+                const roleName = OFFICE_TEAM[k] ? OFFICE_TEAM[k].n : sDef ? sDef.n : k;
+                const renewCost = STAFF_RENEW[k] || 25000;
 
                 if (state.money >= renewCost) {
                     addMoney(-renewCost);
                     state.staff[k].days = 30;
                     state.staff[k].active = true;
-                    notify("HR ODDĚLENÍ", `Smlouva s ${roleName} byla automaticky prodloužena o 30 dní.`, "success");
-                    pushToTicker(`<b>HR ODDĚLENÍ:</b> Smlouva s ${roleName} byla automaticky prodloužena o 30 dní.`, "success");
+                    notify("HR ODDĚLENÍ", `${roleName}: smlouva se sama prodloužila o 30 dní za ${kc(renewCost)}.`, "success");
+                    pushToTicker(`<b>KANCELÁŘ:</b> ${roleName}: smlouva se sama prodloužila o 30 dní.`, "success");
                     SysLog('HR', `Smlouva s ${roleName} byla automaticky prodloužena o 30 dní.`);
                 } else if (state.money >= 10000) {
                     // Nouzové týdenní prodloužení
                     addMoney(-10000);
                     state.staff[k].days = 7;
                     state.staff[k].active = true;
-                    notify("HR ODDĚLENÍ", `Smlouva s ${roleName} byla prodloužena o 7 dní (nouzový režim).`, "info");
+                    notify("HR ODDĚLENÍ", `${roleName}: smlouva prodloužená jen o 7 dní, na delší teď nebylo dost peněz.`, "info");
                     SysLog('HR', `Smlouva s ${roleName} prodloužena o 7 dní.`);
                 } else {
                     state.staff[k].active = false; 
-                    notify("HR ODDĚLENÍ", `${roleName} nemá smlouvu a přestal pracovat! (Nedostatek financí na auto-renew)`, "warning"); 
-                    pushToTicker(`<b>HR ODDĚLENÍ:</b> Vypršela smlouva s ${roleName}.`, "danger");
+                    notify("HR ODDĚLENÍ", `${roleName}: smlouva skončila a na novou nejsou peníze.`, "warning"); 
+                    pushToTicker(`<b>KANCELÁŘ:</b> ${roleName}: smlouva skončila.`, "danger");
                     SysLog('HR', `⚠️ Vypršela pracovní smlouva personálu: ${roleName}.`);
                 }
             }
