@@ -274,3 +274,12 @@ Schváleno uživatelem 27. 12. 2026. Maketa `navesy-3d.html`, náhled `navesy-3d
 - **Čísla:** ceny a procenta v maketě jsou skutečná, zakázka za 40 000 Kč je příklad. Ve hře počítat s `bonus * getGlobalFx().payTrailer`. Peníze, tahače a vlastněné návěsy jsou vymyšlené.
 - **Pravidla se nemění:** každý návěs veze jakoukoli zakázku pro kamiony, jen štěrk z vlastní skládky chce sklopku. Náklad ve scéně je ukázka. Maketa nabízí jen tahače, dnešní `renderTrailers` pustí návěs i k sólu.
 - Bez 3D zůstanou fotky `trailer_*.jpg`, v seznamu jsou i teď. Sousední návěsy v pozadí se na telefonu nestaví.
+
+## Výzkum jako mapa silnic
+Čeká na schválení uživatelem. Maketa `vyzkum.html`, náhled `vyzkum.jpg`, kód `modely/vyzkum.js` a `modely/vyzkum.css`, obrázky `vyzkum/laborator.webp` a `vyzkum/auto.webp`. Nahrazuje `renderTech` v `management.js`.
+- **Nic se nemění:** 16 výzkumů, ceny, časy, reputace, návaznosti i účinky bere kód z `TECH_DB`, `fxSentence` a `combineFx`. Nové jsou jen obrázky, barvy, krátké popisy a místa na mapě (`RESEARCH_MAP`). Výzkum bez místa se zařadí sám dolů.
+- **Zapojení:** `createResearch(box, { get, start, end, speed, car })`. `get()` vrací `{ tech, researching, money, reputation, points: state.tower.researchPoints }`, `start(id)` volá `startResearch(t.id, t.cost, t.time, t.n)`, `end(minuty)` vrací `doneAt(getGameMinute() + minuty)`, `speed()` vrací `1 + getGlobalFx().research`. Pak stačí `draw()` tam, kde je dnes `renderTech()`.
+- **Zachovat `data-tech`:** `openPartnerTech` v `competition.js` hledá `#tech-grid [data-tech="corp_network"]`. Nově volat `choose('corp_network')`.
+- **Záhlaví je v maketě:** větu doktorky Malé, peníze, reputaci a „Co ti výzkum už dává“ skládá funkce `hlava` v HTML. Fotka je 7. patro ve 3D, postup je ve `vyzkum/foto-laboratore.cjs` (pracovní skript, cesty upravit). Nápis na obrazovce je vymazaný, aby neodporoval stavu. Dokud laboratoř nestojí, fotku neukazovat.
+- **Rozložení:** pod 620 px je mapa svisle, pod 940 px karta vyjede zdola. Rozhoduje šířka celé stránky, ne mapy, jinak se rozložení přetahuje.
+- Peníze, reputace a postup v maketě jsou vymyšlené.

@@ -1,0 +1,6 @@
+(async()=>{const {open}=require('./z3lib.cjs'),fs=require('fs');const {b,p}=await open();await p.addScriptTag({path:'z2stav.js'});
+const L=await p.evaluate(()=>{VELKA();state.tower.floors=[2,3,4,5,6,7];state.tower.levels[7]=5;state.tower.underConstruction=null;state.researching=null;CAS(11);
+const v=base3d.view;v.stop();v.step(1);v.openFloor(7);v.snap();for(let i=0;i<12;i++)v.step(.25);v.snap();const r=[],T=THREE,g=v.gl,c=new T.PerspectiveCamera(24,1200/440,.5,400),[x,z]=BASE_PLACE.tower,b=new T.Box3();g.setPixelRatio(1);g.setSize(1200,440,false);const y=v.floors.reach?0:0;let top=0;v.scene.traverse(o=>{});
+const e=v.floors.box(1);const P=(n,c)=>new T.Plane(new T.Vector3(...n),c),q=7.6;g.clippingPlanes=[P([1,0,0],q-x),P([-1,0,0],q+x),P([0,0,1],q-z),P([0,0,-1],q+z),P([0,1,0],-(e.y-.75))];g.setSize(1300,900,false);g.setClearColor(0,0);c.aspect=1300/900;
+for(const [a,el,d] of [[.42,.52,42]]){const Y=e.y+.6;c.position.set(x+Math.sin(a)*Math.cos(el)*d,Y+Math.sin(el)*d,z+Math.cos(a)*Math.cos(el)*d);c.lookAt(x,Y,z);c.updateProjectionMatrix();g.render(v.scene,c);r.push(g.domElement.toDataURL('image/png'))}console.log(JSON.stringify(e));return r});
+L.forEach((x,i)=>fs.writeFileSync(`vy/lab.png`,Buffer.from(x.split(',')[1],'base64')));await b.close()})()

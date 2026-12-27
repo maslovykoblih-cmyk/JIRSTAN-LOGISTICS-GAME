@@ -11,7 +11,7 @@ Prošlá verze 66.20261227.864c (větev hry, commit 2560cce) na šířku 390. Ob
 6. **Graf peněz:** Neonově zelená čára ze starého vzhledu. Návrh: Stejný graf, jaký už má Nafta.
 
 ## Stránky, kde nový vzhled chybí
-7. **Výzkum:** Dlouhý sloupec textu, žádný obrázek. Návrh: Strom výzkumu s ikonami, je vidět, co na co navazuje.
+7. **Výzkum:** (podklad hotový, čeká na schválení) Dlouhý sloupec textu, žádný obrázek. Návrh: Strom výzkumu s ikonami, je vidět, co na co navazuje.
 8. **Úspěchy:** Obrázky jsou jen emoji. Návrh: 3D trofeje na polici, nezískané jako šedý obrys.
 9. **Statistiky:** Samá velká čísla pod sebou. Návrh: Jeden krátký přehled a graf.
 10. **Multiplayer:** Tabulka je uříznutá a zůstala tam poznámka pro programátory. Návrh: Žebříček jako u Rivalů, poznámka pryč.
