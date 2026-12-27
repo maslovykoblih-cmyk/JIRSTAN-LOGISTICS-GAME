@@ -67,7 +67,7 @@ function hourly() {
                     v.wear = 0;
                     v.isBroken = false;
                     gainStaffXP('mechanic', 5);
-                    SysLog('DÍLNA', `🔧 Proveden servis stroje ${v.model} za ${repairCost.toLocaleString()} Kč.`);
+                    SysLog('DÍLNA', `🔧 Proveden servis stroje ${v.model} za ${repairCost.toLocaleString('cs-CZ')} Kč.`);
                 } else if (state.money > 1000) {
                     let partial = Math.min(state.money, 5000);
                     addMoney(-partial);
@@ -92,8 +92,8 @@ function hourly() {
                     state.loans = state.loans || { overdraft: 0, dev: [], shark: null };
                     state.loans.overdraft += emergencyCost;
                     updateDebtSum();
-                    notify("NOUZOVÁ CISTERNA", `${v.model} stál bez paliva. Dostal ${litres} l na dluh (+${emergencyCost.toLocaleString()} Kč na kontokorent).`, "warning");
-                    SysLog('FLOTILA', `⛽ Nouzová cisterna pro ${v.model}: ${litres} l na dluh (${emergencyCost.toLocaleString()} Kč).`);
+                    notify("NOUZOVÁ CISTERNA", `${v.model} stál bez paliva. Dostal ${cs(litres)} l na dluh (+${emergencyCost.toLocaleString('cs-CZ')} Kč na kontokorent).`, "warning");
+                    SysLog('FLOTILA', `⛽ Nouzová cisterna pro ${v.model}: ${cs(litres)} l na dluh (${emergencyCost.toLocaleString('cs-CZ')} Kč).`);
                 }
             }
         });
@@ -194,8 +194,8 @@ function daily() {
         lost = Math.min(lost, state.warehouse.stock.fresh_food);
         state.warehouse.stock.fresh_food -= lost;
         if (lost > 0) {
-            pushToTicker(`<b>VELKOSKLAD:</b> Zkažené čerstvé potraviny -${lost} ks (${Math.round(spoilRate*100)}%).`, 'warning');
-            SysLog('SKLAD', `⚠️ Zkažené potraviny ve skladu: -${lost} ks.`);
+            pushToTicker(`<b>VELKOSKLAD:</b> Zkažené čerstvé potraviny -${cs(lost)} ks (${Math.round(spoilRate*100)}%).`, 'warning');
+            SysLog('SKLAD', `⚠️ Zkažené potraviny ve skladu: -${cs(lost)} ks.`);
         }
     }
 
@@ -215,8 +215,8 @@ function daily() {
         let id = `b2b_${Date.now()}_${Math.floor(Math.random()*10000)}`;
         state.warehouse.b2bContracts = state.warehouse.b2bContracts || [];
         state.warehouse.b2bContracts.push({ id, company: corpNames[Math.floor(Math.random() * corpNames.length)], itemType, qty, multiplier, expiresDay: state.day + 7 });
-        notify('KORPORÁTNÍ POPTÁVKA', `${GOODS[itemType].n}: firma si přijede pro ${qty} ks a zaplatí o ${pct(multiplier - 1)} víc.`, 'info');
-        SysLog('SKLAD', `🏢 Generován nový B2B kontrakt pro ${itemType} (${qty} ks).`);
+        notify('KORPORÁTNÍ POPTÁVKA', `${GOODS[itemType].n}: firma si přijede pro ${cs(qty)} ks a zaplatí o ${pct(multiplier - 1)} víc.`, 'info');
+        SysLog('SKLAD', `🏢 Generován nový B2B kontrakt pro ${itemType} (${cs(qty)} ks).`);
     }
 
     // Reset minigame availability
@@ -225,7 +225,7 @@ function daily() {
     // Daily Maintenance Costs
     const cost = getDailyUpkeep();
     addMoney(-cost);
-    SysLog('EKONOMIKA', `📉 Denní fixní provozní náklady flotily: -${cost.toLocaleString()} Kč.`);
+    SysLog('EKONOMIKA', `📉 Denní fixní provozní náklady flotily: -${cost.toLocaleString('cs-CZ')} Kč.`);
     
     if (state.bankDeposit > 0) {
         const currentRate = getSavingsRate(); // základ + bonus Simony, vždy pod kontokorentem
@@ -233,7 +233,7 @@ function daily() {
         const ownShare = getOwnSavingsShare();
         const interest = Math.floor(state.bankDeposit * ownShare * currentRate);
         state.bankDeposit += interest;
-        SysLog('BANKA', `🏦 Spořicí účet: připsán denní úrok ${pct(currentRate)} (+${interest.toLocaleString()} Kč).`);
+        SysLog('BANKA', `🏦 Spořicí účet: připsán denní úrok ${pct(currentRate)} (+${interest.toLocaleString('cs-CZ')} Kč).`);
     }
     
     runLoans(); // úroky, splátky, lichvář a mínus na účtu (loans.js)
@@ -279,7 +279,7 @@ function daily() {
                     
                     const used = settleWithSeizure(debtReduction, target.ref.id);
                     state.bankruptDays = 0;
-                    notify("BANKOVNÍ EXEKUCE", `Banka exekuovala vozidlo ${target.ref.model} a prodala ho za ${debtReduction.toLocaleString()} Kč. ${used}`, "danger");
+                    notify("BANKOVNÍ EXEKUCE", `Banka exekuovala vozidlo ${target.ref.model} a prodala ho za ${debtReduction.toLocaleString('cs-CZ')} Kč. ${used}`, "danger");
                     pushToTicker(`<b>EXEKUCE MAJETKU:</b> Zabaveno vozidlo ${target.ref.model} pro splacení dluhu.`, "danger");
                     SysLog('BANKA', `🚨 EXEKUCE BANKROTU: Zabaveno ${target.ref.model}.`);
                 }
@@ -289,7 +289,7 @@ function daily() {
                 const machineValue = Math.floor(((machineDb && machineDb.c) || m.c || 0) * 0.75);
                 const used = settleWithSeizure(machineValue, null);
                 state.bankruptDays = 0;
-                notify("BANKOVNÍ EXEKUCE", `Banka exekuovala tvůj stroj ${m.n} a prodala ho za ${machineValue.toLocaleString()} Kč. ${used}`, "danger");
+                notify("BANKOVNÍ EXEKUCE", `Banka exekuovala tvůj stroj ${m.n} a prodala ho za ${machineValue.toLocaleString('cs-CZ')} Kč. ${used}`, "danger");
                 pushToTicker(`<b>EXEKUCE MAJETKU:</b> Zabaven stroj ${m.n}.`, "danger");
             } else {
                 // POSLEDNÍ VOZIDLO UŠETŘENO
@@ -312,8 +312,8 @@ function daily() {
             if(d.daysLeft <= 0) {
                 let payout = getTermDepositPayout(d);
                 addMoney(d.initialAmount || 0, 'bank'); addMoney(payout - (d.initialAmount || 0)); // vklad se vrátil, výnos je výdělek
-                pushToTicker(`<b>BANKA:</b> Termínovaný vklad vypršel. Na účet připsáno +${payout.toLocaleString()} Kč!`, "success");
-                SysLog('BANKA', `💰 Termínovaný vklad vyplacen: +${payout.toLocaleString()} Kč.`);
+                pushToTicker(`<b>BANKA:</b> Termínovaný vklad vypršel. Na účet připsáno +${payout.toLocaleString('cs-CZ')} Kč!`, "success");
+                SysLog('BANKA', `💰 Termínovaný vklad vyplacen: +${payout.toLocaleString('cs-CZ')} Kč.`);
                 state.termDeposits.splice(i, 1);
             }
         }
@@ -350,8 +350,8 @@ function daily() {
                     rate: rate,
                     initialAmount: investAmount
                 });
-                pushToTicker(`<b>ÚČETNÍ SIMONA:</b> Automaticky uložila nadbytečnou hotovost ${investAmount.toLocaleString()} Kč na ${depositDays} dní s úrokem ${pct(rate - 1)}.`, "success");
-                SysLog('BANKA', `Simona reinvestovala ${investAmount.toLocaleString()} Kč do termínovaného vkladu.`);
+                pushToTicker(`<b>ÚČETNÍ SIMONA:</b> Automaticky uložila nadbytečnou hotovost ${investAmount.toLocaleString('cs-CZ')} Kč na ${depositDays} dní s úrokem ${pct(rate - 1)}.`, "success");
+                SysLog('BANKA', `Simona reinvestovala ${investAmount.toLocaleString('cs-CZ')} Kč do termínovaného vkladu.`);
                 if (typeof renderTermDeposits === 'function') renderTermDeposits();
             }
         }
@@ -362,8 +362,8 @@ function daily() {
     if(machInc > 0) { 
         addMoney(machInc); 
         state.stats.totalEarned += machInc; 
-        notify("TĚŽBA & DIVIDENDY", `Pasivní příjmy přes noc vydělaly +${machInc.toLocaleString()} Kč!`, "success"); 
-        SysLog('EKONOMIKA', `⚙️ Pasivní dividendy ze strojů a podílů: +${machInc.toLocaleString()} Kč.`);
+        notify("TĚŽBA & DIVIDENDY", `Pasivní příjmy přes noc vydělaly +${machInc.toLocaleString('cs-CZ')} Kč!`, "success"); 
+        SysLog('EKONOMIKA', `⚙️ Pasivní dividendy ze strojů a podílů: +${machInc.toLocaleString('cs-CZ')} Kč.`);
     }
 
     // ČÁST 2: BUGFIX TĚŽBY JIRSTANCOINU (KRYPTO SERVEROVNA)
@@ -460,7 +460,7 @@ function daily() {
         bus.fuel = Math.max(0, numOr(bus.fuel, 100) - route.fuelCost);
         bus.cond = Math.max(0, numOr(bus.cond, 100) - route.condLoss);
 
-        SysLog('FLOTILA', `🚌 Autobus ${bus.model} na lince ${route.name}: tržba +${revenue.toLocaleString()} Kč, palivo ${bus.fuel}%.`);
+        SysLog('FLOTILA', `🚌 Autobus ${bus.model} na lince ${route.name}: tržba +${revenue.toLocaleString('cs-CZ')} Kč, palivo ${bus.fuel}%.`);
 
         if(bus.fuel <= 5 || bus.cond <= 10 || bus.cleanliness <= 20) {
             notify("AUTOBUSY", `Autobus ${bus.model} potřebuje doplnit palivo, servis nebo úklid na trase ${route.name}.`, "warning");
@@ -533,8 +533,8 @@ function daily() {
         });
         
         if (autoWashCost > 0) {
-            pushToTicker(`<b>AUTOMYČKA:</b> Automatický personál umyl vozidla. Výdaje: -${autoWashCost.toLocaleString()} Kč`, "info");
-            SysLog('MYČKA', `🚿 AutoWash personál umyl znečištěná vozidla (-${autoWashCost.toLocaleString()} Kč).`);
+            pushToTicker(`<b>AUTOMYČKA:</b> Automatický personál umyl vozidla. Výdaje: -${autoWashCost.toLocaleString('cs-CZ')} Kč`, "info");
+            SysLog('MYČKA', `🚿 AutoWash personál umyl znečištěná vozidla (-${autoWashCost.toLocaleString('cs-CZ')} Kč).`);
         }
     }
 

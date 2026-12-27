@@ -7,7 +7,7 @@ function renderTech() {
     el.innerHTML = TECH_DB.map(t => {
         let has = state.tech.includes(t.id); let reqMet = !t.req || state.tech.includes(t.req); let repMet = state.reputation >= t.minRep;
         let cls = has ? 'owned' : ((!reqMet || !repMet || state.researching) ? 'locked' : '');
-        let stTxt = has ? 'Vyzkoumáno' : (!reqMet ? `Chybí predrekvizita: ${TECH_DB.find(x=>x.id===t.req)?.n}` : (!repMet ? `Potřeba Reputace: ${t.minRep}` : `${t.cost.toLocaleString()} Kč | ${t.time} min`));
+        let stTxt = has ? 'Vyzkoumáno' : (!reqMet ? `Chybí predrekvizita: ${TECH_DB.find(x=>x.id===t.req)?.n}` : (!repMet ? `Potřeba Reputace: ${t.minRep}` : `${t.cost.toLocaleString('cs-CZ')} Kč | ${t.time} min`));
         return `<div class="tech-node ${cls}" data-tech="${t.id}" ${cls==='' ? `onclick="startResearch('${t.id}', ${t.cost}, ${t.time}, '${t.n}')"` : ''}><h3 style="margin:0;font-size:15px">${t.n}</h3><div style="font-size:11px;color:var(--text-muted);margin:8px 0">${t.desc}</div><b style="font-size:12px;color:${has?'var(--green)':'var(--gold)'}">${stTxt}</b></div>`;
     }).join('');
 }
@@ -30,7 +30,7 @@ function checkAchievements() {
             state.achievements.push(a.id);
             addMoney(a.reward);
             playNews('win');
-            notify("🏆 ÚSPĚCH ODBLOKOVÁN", `${a.n}! Získáváš ${a.reward.toLocaleString()} Kč.`, "gold");
+            notify("🏆 ÚSPĚCH ODBLOKOVÁN", `${a.n}! Získáváš ${a.reward.toLocaleString('cs-CZ')} Kč.`, "gold");
         }
     });
 }
@@ -75,7 +75,7 @@ function renderAchievements() {
                         <div class="xp-bar-bg" style="height:6px; margin:0">
                             <div class="xp-bar-fill" style="width:${progress}%; background:${has ? 'var(--gold)' : 'var(--blue)'}"></div>
                         </div>
-                        <div style="font-size:10px; color:var(--green); text-align:right; margin-top:5px">Odměna: ${a.reward.toLocaleString()} Kč</div>
+                        <div style="font-size:10px; color:var(--green); text-align:right; margin-top:5px">Odměna: ${a.reward.toLocaleString('cs-CZ')} Kč</div>
                     </div>
                 </div>`;
     }).join('');
@@ -287,7 +287,7 @@ function buyFuelToTank(amt) {
     if (state.money >= cost) {
         addMoney(-cost);
         state.fuelTank += amt;
-        notify("PALIVO", `Nakoupeno ${Math.floor(amt).toLocaleString()} l nafty do firemní zásoby (${Math.floor(cost).toLocaleString()} Kč).`, "success");
+        notify("PALIVO", `Nakoupeno ${Math.floor(amt).toLocaleString('cs-CZ')} l nafty do firemní zásoby (${Math.floor(cost).toLocaleString('cs-CZ')} Kč).`, "success");
         updateFuelUI();
         saveGame();
     } else {
@@ -306,7 +306,7 @@ function hedgeFuel() {
         addMoney(-HEDGE_PRICE);
         state.fuelHedge = state.fuelPrice || 35.50;
         state.fuelHedgeUntil = state.day + HEDGE_DAYS;
-        notify("ZAJIŠTĚNÍ", `Cena nafty je ${daysText(HEDGE_DAYS)} pevná: ${state.fuelHedge.toFixed(2)} Kč/l.`, "success");
+        notify("ZAJIŠTĚNÍ", `Cena nafty je ${daysText(HEDGE_DAYS)} pevná: ${state.fuelHedge.toFixed(2).replace('.', ',')} Kč/l.`, "success");
         updateFuelUI();
         saveGame();
     } else {

@@ -75,9 +75,9 @@ function openLoadCommodityModal(item, demandId, city) {
     if (stock <= 0) return notify('SKLAD', `${GOODS[item].n}: ve skladu teď nic není.`, 'warning');
     ensureCityPrices();
     const cities = getTradeCities().sort((a, b) => state.cityPrices[b][item] - state.cityPrices[a][item]), best = getBestCity(item, getTradeCar()).city, start = demandId || (wanted.find(d => d.city === city) || {}).id || (city ? '' : (wanted[0] || {}).id);
-    const line = (value, text, on) => `<option value="${value}" ${on ? 'selected' : ''}>${text}</option>`, km = c => `${getRouteKm('Zájezd', c)} km`;
-    showModal(`<div class="trade-send"><h2>${GOODS[item].icon} Poslat: ${GOODS[item].n}</h2><p>Ve skladu je ${stock} ks. Auto dostane za každý kus cenu v městě a k tomu dopravné.</p>
-        <label for="modal-load-dest">Kam</label><select id="modal-load-dest">${wanted.length ? `<optgroup label="Shánějí to">${wanted.map(d => line('d:' + d.id, `${d.city}: ${d.price} Kč za kus, chce ${d.qty} ks, ${km(d.city)}`, String(d.id) === String(start))).join('')}</optgroup>` : ''}<optgroup label="Běžný prodej">${cities.map(c => line('c:' + c, `${c}: ${state.cityPrices[c][item]} Kč za kus, ${km(c)}`, !start && c === (city || best))).join('')}</optgroup></select>
+    const line = (value, text, on) => `<option value="${value}" ${on ? 'selected' : ''}>${text}</option>`, km = c => `${cs(getRouteKm('Zájezd', c))} km`;
+    showModal(`<div class="trade-send"><h2>${GOODS[item].icon} Poslat: ${GOODS[item].n}</h2><p>Ve skladu je ${cs(stock)} ks. Auto dostane za každý kus cenu v městě a k tomu dopravné.</p>
+        <label for="modal-load-dest">Kam</label><select id="modal-load-dest">${wanted.length ? `<optgroup label="Shánějí to">${wanted.map(d => line('d:' + d.id, `${d.city}: ${cs(d.price)} Kč za kus, chce ${cs(d.qty)} ks, ${km(d.city)}`, String(d.id) === String(start))).join('')}</optgroup>` : ''}<optgroup label="Běžný prodej">${cities.map(c => line('c:' + c, `${c}: ${cs(state.cityPrices[c][item])} Kč za kus, ${km(c)}`, !start && c === (city || best))).join('')}</optgroup></select>
         <div id="modal-load-cars"></div><button class="btn btn-dark" onclick="closeModal()">Zavřít</button></div>`);
     const select = document.getElementById('modal-load-dest'); select.onchange = () => drawTradeCars(item, select.value); drawTradeCars(item, select.value);
 }
@@ -85,6 +85,6 @@ function drawTradeCars(item, to) {
     const demand = to.startsWith('d:') ? getDemand().find(d => String(d.id) === to.slice(2)) : null, city = demand ? demand.city : to.slice(2), stock = numOr(state.warehouse.stock[item], 0), home = getHomePrice(item);
     document.getElementById('modal-load-cars').innerHTML = getTradeCars().map(({ v, why }) => {
         const qty = Math.min(stock, getLoadPieces(v), demand ? demand.qty : Infinity), pay = getTradePay(v, item, city, qty, demand), d = state.drivers.find(x => String(x.id) === String(v.driverId));
-        return `<div class="trade-car"><div><b>${v.model}</b><span>${why || `${d ? d.name : 'Řidič se přidělí sám'}, ${v.job ? `teď jede do ${v.job.dest}, pojede hned potom` : 'je volné'}`}</span></div>${why ? '' : `<div class="trade-pay">${pay.toLocaleString('cs-CZ')} Kč<span>navíc ${(pay - home * qty).toLocaleString('cs-CZ')} Kč</span></div><button class="btn btn-green btn-sm" onclick="dispatchCustomCommodity(${v.id}, '${item}', '${city}', ${qty}${demand ? `, '${demand.id}'` : ''})">Naložit ${qty} ks</button>`}</div>`;
+        return `<div class="trade-car"><div><b>${v.model}</b><span>${why || `${d ? d.name : 'Řidič se přidělí sám'}, ${v.job ? `teď jede do ${v.job.dest}, pojede hned potom` : 'je volné'}`}</span></div>${why ? '' : `<div class="trade-pay">${pay.toLocaleString('cs-CZ')} Kč<span>navíc ${(pay - home * qty).toLocaleString('cs-CZ')} Kč</span></div><button class="btn btn-green btn-sm" onclick="dispatchCustomCommodity(${v.id}, '${item}', '${city}', ${qty}${demand ? `, '${demand.id}'` : ''})">Naložit ${cs(qty)} ks</button>`}</div>`;
     }).join('') || '<p>Zatím nemáš žádné auto. Koupíš ho v autosalonu.</p>';
 }

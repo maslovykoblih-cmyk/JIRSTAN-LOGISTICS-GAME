@@ -38,7 +38,7 @@ function repairAll() {
     if(state.money >= totalCost) {
         addMoney(-totalCost);
         [...state.vehicles, ...state.ships, ...state.planes].forEach(fixMachine);
-        notify("DÍLNA", `Celá flotila hromadně opravena za ${totalCost.toLocaleString()} Kč.`, "success"); renderWorkshop(); saveGame();
+        notify("DÍLNA", `Celá flotila hromadně opravena za ${totalCost.toLocaleString('cs-CZ')} Kč.`, "success"); renderWorkshop(); saveGame();
     } else notify("FINANCE", "Nemáš dost peněz na kompletní servis!", "warning");
 }
 
@@ -158,6 +158,6 @@ function buyGarageSlot() {
         }
         saveGame();
     } else {
-        notify("CHYBA", `Nedostatek peněz na nákup garážového stání. Potřebuješ ${cost.toLocaleString()} Kč.`, "warning");
+        notify("CHYBA", `Nedostatek peněz na nákup garážového stání. Potřebuješ ${cost.toLocaleString('cs-CZ')} Kč.`, "warning");
     }
 }

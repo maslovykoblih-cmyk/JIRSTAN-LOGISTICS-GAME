@@ -359,7 +359,7 @@ function renderMap() {
                         <b style="color:var(--gold); font-size:14px;">VIP nabídka</b><br>
                         Kam: <b>${o.dest}</b><br>
                         Náklad: <b>${o.cargo}</b><br>
-                        Odměna: <b style="color:var(--gold)">${(o.pay||0).toLocaleString()} Kč</b><br>
+                        Odměna: <b style="color:var(--gold)">${(o.pay||0).toLocaleString('cs-CZ')} Kč</b><br>
                         Typ: ${(o.type||'TRUCK').toUpperCase()}<br>
                         <button class="btn btn-teal btn-sm" style="margin-top:8px; font-size:11px;" onclick="takeJobModal(${o.id})">Přijmout</button>
                     </div>

@@ -185,8 +185,8 @@ function depositMoney(amount) {
     }
     state.money -= amount;
     state.bankDeposit += amount;
-    notify("SPOŘICÍ ÚČET", `Vloženo ${amount.toLocaleString()} Kč na spořicí účet (úrok ${pct(getSavingsRate())} denně z vlastních peněz).`, "success");
-    pushToTicker(`<b>SPOŘICÍ ÚČET:</b> Vložen vklad +${amount.toLocaleString()} Kč.`, "success");
+    notify("SPOŘICÍ ÚČET", `Vloženo ${amount.toLocaleString('cs-CZ')} Kč na spořicí účet (úrok ${pct(getSavingsRate())} denně z vlastních peněz).`, "success");
+    pushToTicker(`<b>SPOŘICÍ ÚČET:</b> Vložen vklad +${amount.toLocaleString('cs-CZ')} Kč.`, "success");
     updateUI();
     renderBank();
     saveGame();
@@ -212,8 +212,8 @@ function withdrawMoney(amount) {
     }
     state.bankDeposit -= amount;
     state.money += amount;
-    notify("SPOŘICÍ ÚČET", `Vybráno ${amount.toLocaleString()} Kč ze spořicího účtu do hotovosti.`, "info");
-    pushToTicker(`<b>SPOŘICÍ ÚČET:</b> Vybráno ${amount.toLocaleString()} Kč.`, "info");
+    notify("SPOŘICÍ ÚČET", `Vybráno ${amount.toLocaleString('cs-CZ')} Kč ze spořicího účtu do hotovosti.`, "info");
+    pushToTicker(`<b>SPOŘICÍ ÚČET:</b> Vybráno ${amount.toLocaleString('cs-CZ')} Kč.`, "info");
     updateUI();
     renderBank();
     saveGame();
@@ -239,7 +239,7 @@ function createTermDeposit() {
         initialAmount: amount 
     });
     
-    pushToTicker(`<b>BANKA:</b> Hotovost ${amount.toLocaleString()} Kč uzamčena na ${days} dní.`, "success");
+    pushToTicker(`<b>BANKA:</b> Hotovost ${amount.toLocaleString('cs-CZ')} Kč uzamčena na ${days} dní.`, "success");
     renderTermDeposits();
     saveGame();
 }
@@ -257,14 +257,14 @@ function renderTermDeposits() {
 
 function renderStats() {
     if(!document.getElementById('stat-total-earned')) return;
-    document.getElementById('stat-total-earned').innerText = Math.floor(state.stats.totalEarned).toLocaleString() + ' Kč';
+    document.getElementById('stat-total-earned').innerText = Math.floor(state.stats.totalEarned).toLocaleString('cs-CZ') + ' Kč';
     document.getElementById('stat-deliveries').innerText = state.stats.deliveries;
     document.getElementById('stat-distance').innerText = Math.floor(state.stats.distance) + ' km';
     document.getElementById('stat-fuel-used').innerText = Math.floor(state.stats.fuelUsed) + ' l';
     document.getElementById('stat-events').innerText = state.stats.events;
     document.getElementById('stat-trainings').innerText = state.stats.trainings;
     document.getElementById('stat-contracts-done').innerText = state.stats.contractsDone;
-    document.getElementById('stat-max-money').innerText = Math.floor(state.stats.maxMoney).toLocaleString() + ' Kč';
+    document.getElementById('stat-max-money').innerText = Math.floor(state.stats.maxMoney).toLocaleString('cs-CZ') + ' Kč';
     drawFinanceChart(); renderWeekNow();
 }
 

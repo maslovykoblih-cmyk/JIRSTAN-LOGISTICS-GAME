@@ -66,28 +66,28 @@ function renderHqFloorDetails() {
             
             <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px; margin-bottom:12px; font-size:12px;">
                 <div>Kapacita garáže: <b>${state.vehicles.length} / ${maxCars}</b> vozidel</div>
-                <div>Kapacita nádrže: <b>${fuelCap.toLocaleString()} l</b></div>
+                <div>Kapacita nádrže: <b>${fuelCap.toLocaleString('cs-CZ')} l</b></div>
                 <div>Sleva na opravy: <b>${workshopLvl * 10}%</b></div>
             </div>
             
             <div style="display:flex; flex-direction:column; gap:8px;">
                 <button class="btn btn-xs btn-green" onclick="buyGarageSlot()">
-                    ➕ KOUPIT PARKOVACÍ MÍSTO (Stojí: ${garageCost.toLocaleString()} Kč)
+                    ➕ KOUPIT PARKOVACÍ MÍSTO (Stojí: ${garageCost.toLocaleString('cs-CZ')} Kč)
                 </button>
                 <button class="btn btn-xs btn-purple" onclick="buyHqUpgrade('workshop', ${workshopCost})" ${workshopLvl >= 5 ? 'disabled' : ''}>
-                    ⚙️ UPGRADE DÍLNA (Lvl ${workshopLvl+1}: ${workshopCost.toLocaleString()} Kč)
+                    ⚙️ UPGRADE DÍLNA (Lvl ${workshopLvl+1}: ${workshopCost.toLocaleString('cs-CZ')} Kč)
                 </button>
                 <button class="btn btn-xs btn-orange" onclick="buyHqUpgrade('fuel_depot', ${fuelCost})" ${fuelLvl >= 5 ? 'disabled' : ''}>
-                    ⛽ UPGRADE NÁDRŽ (Lvl ${fuelLvl+1}: ${fuelCost.toLocaleString()} Kč)
+                    ⛽ UPGRADE NÁDRŽ (Lvl ${fuelLvl+1}: ${fuelCost.toLocaleString('cs-CZ')} Kč)
                 </button>
                 <button class="btn btn-xs btn-blue" onclick="buyHqUpgrade('port_hub', ${portCost})" ${portLvl >= 5 ? 'disabled' : ''}>
-                    🚢 DOKY (Lvl ${portLvl+1}: ${portCost.toLocaleString()} Kč)
+                    🚢 DOKY (Lvl ${portLvl+1}: ${portCost.toLocaleString('cs-CZ')} Kč)
                 </button>
                 <button class="btn btn-xs btn-teal" onclick="buyHqUpgrade('airport_hangar', ${planeCost})" ${planeLvl >= 5 ? 'disabled' : ''}>
-                    🛫 HANGÁR (Lvl ${planeLvl+1}: ${planeCost.toLocaleString()} Kč)
+                    🛫 HANGÁR (Lvl ${planeLvl+1}: ${planeCost.toLocaleString('cs-CZ')} Kč)
                 </button>
                 <button class="btn btn-xs btn-dark" onclick="buyHqUpgrade('bus_terminal', ${busCost})" ${busLvl >= 5 ? 'disabled' : ''}>
-                    🚌 BUS TERMINÁL (Lvl ${busLvl+1}: ${busCost.toLocaleString()} Kč)
+                    🚌 BUS TERMINÁL (Lvl ${busLvl+1}: ${busCost.toLocaleString('cs-CZ')} Kč)
                 </button>
             </div>
         `;
@@ -117,13 +117,13 @@ function renderHqFloorDetails() {
             
             <div style="display:flex; flex-direction:column; gap:8px;">
                 <button class="btn btn-xs btn-orange" onclick="buyHqUpgrade('office', ${officeCost})" ${officeLvl >= 5 ? 'disabled' : ''}>
-                    📋 UPGRADE KANCELÁŘ (Lvl ${officeLvl+1}: ${officeCost.toLocaleString()} Kč)
+                    📋 UPGRADE KANCELÁŘ (Lvl ${officeLvl+1}: ${officeCost.toLocaleString('cs-CZ')} Kč)
                 </button>
                 <button class="btn btn-xs btn-green" onclick="buyHqUpgrade('logistics_center', ${logCost})" ${logLvl >= 5 ? 'disabled' : ''}>
-                    📦 LOGISTICKÉ CENTRUM (Lvl ${logLvl+1}: ${logCost.toLocaleString()} Kč)
+                    📦 LOGISTICKÉ CENTRUM (Lvl ${logLvl+1}: ${logCost.toLocaleString('cs-CZ')} Kč)
                 </button>
                 <button class="btn btn-xs btn-blue" onclick="buyHqUpgrade('relax_zone', ${relaxCost})" ${relaxLvl >= 5 ? 'disabled' : ''}>
-                    🌴 RELAX ZÓNA (Lvl ${relaxLvl+1}: ${relaxCost.toLocaleString()} Kč)
+                    🌴 RELAX ZÓNA (Lvl ${relaxLvl+1}: ${relaxCost.toLocaleString('cs-CZ')} Kč)
                 </button>
                 
                 <h4 style="margin:10px 0 5px 0; font-size:11px; color:var(--pink)">Co můžeš udělat</h4>
@@ -154,7 +154,7 @@ function renderHqFloorDetails() {
             if (state.tower.energy >= 10) {
                 switch(floor.id) {
                     case 1: actionBtn = `<button class="btn btn-xs btn-green" onclick="useTowerFloor(${floor.id})">📡 Sledovat trasy (+${10 * lvl} XP)</button>`; break;
-                    case 2: actionBtn = `<button class="btn btn-xs btn-green" onclick="useTowerFloor(${floor.id})">💰 Optimalizace (+${(2500 * lvl).toLocaleString()} Kč)</button>`; break;
+                    case 2: actionBtn = `<button class="btn btn-xs btn-green" onclick="useTowerFloor(${floor.id})">💰 Optimalizace (+${(2500 * lvl).toLocaleString('cs-CZ')} Kč)</button>`; break;
                     case 3: actionBtn = `<button class="btn btn-xs btn-green" onclick="useTowerFloor(${floor.id})">🛠️ Servis motoru (+${1 * lvl}% kondice)</button>`; break;
                     case 4: actionBtn = `<button class="btn btn-xs btn-green" onclick="useTowerFloor(${floor.id})">☕ Uvařit kávu (+${5 * lvl} E řidičům)</button>`; break;
                     case 5: actionBtn = `<button class="btn btn-xs btn-green" onclick="useTowerFloor(${floor.id})">🍖 Catering (+${5 * lvl} morálka řidičů)</button>`; break;
@@ -179,7 +179,7 @@ function renderHqFloorDetails() {
                 
                 <div style="display:flex; flex-direction:column; gap:8px;">
                     ${actionBtn}
-                    ${lvl < 5 ? `<button class="btn btn-xs btn-orange" onclick="upgradeTowerFloor(${floor.id}, ${upgradeCost})">⚡ VYLEPŠIT PATRO (${upgradeCost.toLocaleString()} Kč)</button>` : '<span style="color:var(--gold); font-size:11px; font-weight:bold; text-align:center;">Nejvyšší úroveň (5)</span>'}
+                    ${lvl < 5 ? `<button class="btn btn-xs btn-orange" onclick="upgradeTowerFloor(${floor.id}, ${upgradeCost})">⚡ VYLEPŠIT PATRO (${upgradeCost.toLocaleString('cs-CZ')} Kč)</button>` : '<span style="color:var(--gold); font-size:11px; font-weight:bold; text-align:center;">Nejvyšší úroveň (5)</span>'}
                 </div>
             ` : isBuilding ? `
                 <div style="background:rgba(255, 157, 0, 0.1); padding:10px; border-radius:6px; margin-bottom:12px; border:1px dashed #ff9d00; text-align:center;">
@@ -188,7 +188,7 @@ function renderHqFloorDetails() {
             ` : `
                 <p style="font-size:12px; color:var(--red); margin:10px 0;">Patro je uzamčené.</p>
                 <button class="btn btn-xs btn-gold" onclick="buyTowerFloor(${floor.id})" ${canBuy ? '' : 'disabled'}>
-                    🏗️ KOUPIT PATRO (${floor.price.toLocaleString()} Kč)
+                    🏗️ KOUPIT PATRO (${floor.price.toLocaleString('cs-CZ')} Kč)
                 </button>
             `}
         `;
@@ -240,14 +240,14 @@ function simulateMarkets() {
         if (!isGlobalCrash && !isBullMarket) {
             if (id === 'crypto') {
                 if (pctDiff <= -10) {
-                    pushToTicker(`<b>[TRH] 🚨 KRYPTO KRACH:</b> JirstanCoin se propadl o ${Math.abs(pctDiff)} %! (Nová cena: ${Math.round(m.price)} Kč)`, 'danger');
+                    pushToTicker(`<b>[TRH] 🚨 KRYPTO KRACH:</b> JirstanCoin se propadl o ${Math.abs(pctDiff)} %! (Nová cena: ${cs(Math.round(m.price))} Kč)`, 'danger');
                 } else if (pctDiff >= 10) {
-                    pushToTicker(`<b>[TRH] 🚀 KRYPTO RŮST:</b> JirstanCoin vystřelil o +${pctDiff} %! (Nová cena: ${Math.round(m.price)} Kč)`, 'gold');
+                    pushToTicker(`<b>[TRH] 🚀 KRYPTO RŮST:</b> JirstanCoin vystřelil o +${pctDiff} %! (Nová cena: ${cs(Math.round(m.price))} Kč)`, 'gold');
                 }
             } else if (Math.abs(pctDiff) >= 10) {
                 let assetName = db.n || id;
                 let tColor = pctDiff > 0 ? 'success' : 'warning';
-                pushToTicker(`<b>[TRH] 📈 ZMĚNA:</b> ${assetName} zaznamenal pohyb ${pctDiff > 0 ? '+' : ''}${pctDiff} % (Cena: ${Math.round(m.price)} Kč)`, tColor);
+                pushToTicker(`<b>[TRH] 📈 ZMĚNA:</b> ${assetName} zaznamenal pohyb ${pctDiff > 0 ? '+' : ''}${pctDiff} % (Cena: ${cs(Math.round(m.price))} Kč)`, tColor);
             }
         }
     });
@@ -270,10 +270,10 @@ function simulateMarkets() {
                 if (ck === 'electronics') {
                     pushToTicker(`<b>[TRH] 📈 RŮST:</b> Poptávka po elektronice vystřelila cenu nahoru (+${pctDiff} %)!`, 'gold');
                 } else {
-                    pushToTicker(`<b>[TRH] 📈 RŮST:</b> Poptávka po komoditě ${commNames[ck]} vzrostla o +${pctDiff} %! (Cena: ${newP} Kč)`, 'success');
+                    pushToTicker(`<b>[TRH] 📈 RŮST:</b> Poptávka po komoditě ${commNames[ck]} vzrostla o +${pctDiff} %! (Cena: ${cs(newP)} Kč)`, 'success');
                 }
             } else if (pctDiff <= -10) {
-                pushToTicker(`<b>[TRH] 📉 POKLES:</b> Přebytek komodity ${commNames[ck]} na trhu srazil cenu o ${Math.abs(pctDiff)} %! (Cena: ${newP} Kč)`, 'warning');
+                pushToTicker(`<b>[TRH] 📉 POKLES:</b> Přebytek komodity ${commNames[ck]} na trhu srazil cenu o ${Math.abs(pctDiff)} %! (Cena: ${cs(newP)} Kč)`, 'warning');
             }
         }
     });
@@ -325,14 +325,14 @@ function buyFund(id, amount) {
         if (id === 'crypto') state.jirstancoin = state.investments.crypto;
 
         const assetName = MARKET_DB[id]?.n || id;
-        pushToTicker(`<b>[TRH]</b> Nákup ${assetName} za ${buyAmount.toLocaleString()} Kč (+${boughtShares.toFixed(2)} ks).`, 'success');
-        notify("BURZA", `Nakoupeno ${assetName} za ${buyAmount.toLocaleString()} Kč!`, "success"); 
+        pushToTicker(`<b>[TRH]</b> Nákup ${assetName} za ${buyAmount.toLocaleString('cs-CZ')} Kč (+${cs(boughtShares, 2)} ks).`, 'success');
+        notify("BURZA", `Nakoupeno ${assetName} za ${buyAmount.toLocaleString('cs-CZ')} Kč!`, "success"); 
         
         renderInvestments(); 
         drawMarketChart();
         saveGame(); 
     } else {
-        notify("FINANCE", `Nemáš dost peněz na nákup (${buyAmount.toLocaleString()} Kč)!`, "warning"); 
+        notify("FINANCE", `Nemáš dost peněz na nákup (${buyAmount.toLocaleString('cs-CZ')} Kč)!`, "warning"); 
     }
 }
 
@@ -357,8 +357,8 @@ function sellFund(id, fraction = 1.0) {
 
         addMoney(netVal, 'bank'); 
         const assetName = MARKET_DB[id]?.n || id;
-        pushToTicker(`<b>[TRH]</b> Prodej ${assetName}: Získáno +${netVal.toLocaleString()} Kč.`, 'gold');
-        notify("BURZA PRODEJ", `Prodáno ${sharesToSell.toFixed(2)} ks ${assetName} za +${netVal.toLocaleString()} Kč!`, "gold"); 
+        pushToTicker(`<b>[TRH]</b> Prodej ${assetName}: Získáno +${netVal.toLocaleString('cs-CZ')} Kč.`, 'gold');
+        notify("BURZA PRODEJ", `Prodáno ${cs(sharesToSell, 2)} ks ${assetName} za +${netVal.toLocaleString('cs-CZ')} Kč!`, "gold"); 
         
         renderInvestments(); 
         drawMarketChart();
@@ -432,6 +432,7 @@ function selectMarketAsset(assetId) {
 window.selectMarketAsset = selectMarketAsset;
 
 function initCharts() {
+    if (window.Chart && Chart.defaults) Chart.defaults.locale = 'cs-CZ';
     // 1. Finance Chart (Stats tab) - Čistě historie firemní hotovosti (Kč)
     const financeCanvas = document.getElementById('finance-chart');
     if (financeCanvas && !chartFinance) {
@@ -460,7 +461,7 @@ function initCharts() {
                     tooltip: {
                         callbacks: {
                             label: function(context) {
-                                return `Hotovost: ${Number(context.raw).toLocaleString()} Kč`;
+                                return `Hotovost: ${Number(context.raw).toLocaleString('cs-CZ')} Kč`;
                             }
                         }
                     }
@@ -472,7 +473,7 @@ function initCharts() {
                         ticks: {
                             color: '#00f260',
                             callback: function(value) {
-                                return value.toLocaleString() + ' Kč';
+                                return value.toLocaleString('cs-CZ') + ' Kč';
                             }
                         }
                     }
@@ -508,7 +509,7 @@ function initCharts() {
                     legend: { display: false },
                     tooltip: {
                         callbacks: {
-                            label: function(ctx) { return `Nafta: ${Number(ctx.raw).toFixed(2)} Kč/l`; }
+                            label: function(ctx) { return `Nafta: ${Number(ctx.raw).toFixed(2).replace('.', ',')} Kč/l`; }
                         }
                     }
                 },
@@ -522,7 +523,7 @@ function initCharts() {
                         ticks: { 
                             color: '#3b3062', 
                             font: { family: 'Barlow', size: 13 },
-                            callback: function(v) { return v + ' Kč'; }
+                            callback: function(v) { return cs(v, 2) + ' Kč'; }
                         } 
                     }
                 }
@@ -547,7 +548,7 @@ function initCharts() {
                     tooltip: {
                         callbacks: {
                             label: function(ctx) {
-                                return `${ctx.dataset.label}: ${Number(ctx.raw).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} Kč`;
+                                return `${ctx.dataset.label}: ${Number(ctx.raw).toLocaleString('cs-CZ', {minimumFractionDigits: 2, maximumFractionDigits: 2})} Kč`;
                             }
                         }
                     }
@@ -564,9 +565,9 @@ function initCharts() {
                             color: '#3b3062',
                             font: { family: 'Barlow', size: 13 },
                             callback: function(val) {
-                                if (val >= 1000000) return (val / 1000000).toFixed(1) + 'M Kč';
-                                if (val >= 1000) return (val / 1000).toFixed(0) + 'k Kč';
-                                return Number(val).toLocaleString() + ' Kč';
+                                if (val >= 1000000) return cs(val / 1000000, 1) + ' mil. Kč';
+                                if (val >= 1000) return cs(val / 1000) + ' tis. Kč';
+                                return Number(val).toLocaleString('cs-CZ') + ' Kč';
                             }
                         } 
                     }
@@ -656,8 +657,8 @@ function settleWithSeizure(value, seizedId) {
     if (rest > 0) state.money += rest;
     updateDebtSum();
     updateUI();
-    let text = paidDebt > 0 ? `Dluhy klesly o ${Math.floor(paidDebt).toLocaleString()} Kč.` : 'Výtěžek šel na srovnání účtu.';
-    if (rest > 0) text += ` Zbytek ${rest.toLocaleString()} Kč ti zůstal.`;
+    let text = paidDebt > 0 ? `Dluhy klesly o ${Math.floor(paidDebt).toLocaleString('cs-CZ')} Kč.` : 'Výtěžek šel na srovnání účtu.';
+    if (rest > 0) text += ` Zbytek ${rest.toLocaleString('cs-CZ')} Kč ti zůstal.`;
     return text;
 }
 

@@ -1095,3 +1095,14 @@ Pod obrazem brány byly za sebou otázky, návštěvy, roční období, devět k
 - Vrátný nabízí „Otevřete“, jen když je zavřeno, a „Zavřete“, jen když je otevřeno.
 
 Obraz, brána, ceny ani uložené hry se nezměnily. Tlačítko „Vylepšit“ přímo v obraze zůstalo.
+
+## 52. Čísla česky ve `v66`
+
+Asi 140 míst psalo tisíce podle jazyka zařízení, takže na telefonu nebo v prohlížeči s jiným jazykem než češtinou byly anglické čárky (2,400 Kč). Teď je všude 2 400 Kč.
+
+- **Desetinná čárka** i u akcií, dividend, nákupu a prodeje na burze, zajištěné ceny nafty a v grafech.
+- **Holá čísla bez mezer** (cena 1458083 Kč v terminálu, kilometry, kusy ve skladu) mají mezery. Osy grafů píšou „mil. Kč“ a „tis. Kč“ místo „M“ a „k“.
+- Nová pomůcka `cs(číslo, míst)` v `balance.js`, vedle `kc()` a `pct()`.
+- Tři nové testy v `prehledy.cjs` projdou všechny stránky, hlášky i deník v anglickém prohlížeči.
+
+Měnil se jen zápis, žádná cena ani výpočet.

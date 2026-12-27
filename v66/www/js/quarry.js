@@ -32,7 +32,7 @@ function loadGravel(v) {
     const tons = GRAVEL_LOAD[v.type];
     state.warehouse.stock.gravel = getGravel() - tons;
     v.job.ownLoad = tons;
-    SysLog('SKLAD', `🪨 ${v.model} naložil ${tons} t štěrku z vlastní skládky (+${pct(QUARRY_PAY)} k odměně).`);
+    SysLog('SKLAD', `🪨 ${v.model} naložil ${cs(tons)} t štěrku z vlastní skládky (+${pct(QUARRY_PAY)} k odměně).`);
 }
 
 // --- Denní těžba. Co se na skládku nevejde, prodá se hned. ---
@@ -89,5 +89,5 @@ function renderQuarry() {
 function renderSiteTag(o) {
     if (!isSiteJob(o) || !hasQuarry() && getGravel() <= 0) return '';
     const need = GRAVEL_LOAD[o.type] || 0, ok = getGravel() >= need;
-    return `<span style="display:block; font-size:12px; color:${ok ? 'var(--green)' : 'var(--text-muted)'}">🪨 ${ok ? `Z vlastní skládky +${pct(QUARRY_PAY)} (${need} t${o.type === 'semi' ? ', návěs SKLOPKA' : ''})` : `Na vlastní štěrk chybí ${need - getGravel()} t`}</span>`;
+    return `<span style="display:block; font-size:12px; color:${ok ? 'var(--green)' : 'var(--text-muted)'}">🪨 ${ok ? `Z vlastní skládky +${pct(QUARRY_PAY)} (${cs(need)} t${o.type === 'semi' ? ', návěs SKLOPKA' : ''})` : `Na vlastní štěrk chybí ${cs(need - getGravel())} t`}</span>`;
 }

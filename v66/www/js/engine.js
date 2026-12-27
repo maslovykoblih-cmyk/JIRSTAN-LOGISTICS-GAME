@@ -165,7 +165,7 @@ function autoDispatch(absTime) {
             const back = loadRide(vehicle, offer).back;
             if (vehicle.job === offer) {
                 notify("CHYTRÝ DISPEČINK", `${vehicle.model} automaticky vyslán do ${offer.dest}.`, "info");
-                SysLog('DISPEČINK', `🚀 ${vehicle.model} [${vehicle.type}] vyslán do ${offer.dest} (Odměna: ${(offer.pay||0).toLocaleString()} Kč).`);
+                SysLog('DISPEČINK', `🚀 ${vehicle.model} [${vehicle.type}] vyslán do ${offer.dest} (Odměna: ${(offer.pay||0).toLocaleString('cs-CZ')} Kč).`);
             } else {
                 notify("CHYTRÝ DISPEČINK", `Zakázka do ${offer.dest} přidána do fronty vozu ${vehicle.model}.`, "info");
                 SysLog('DISPEČINK', `📑 Zakázka do ${offer.dest} přidána do fronty vozu ${vehicle.model}.`);
@@ -372,7 +372,7 @@ function completeJob(v, type) {
         let oldP = state.cityPrices[v.job.dest][deliveredType];
         let pctDrop = v.job.isCustomCommodity ? Math.max(0.70, 1 - (v.job.qty * 0.006)) : 0.95;
         state.cityPrices[v.job.dest][deliveredType] = Math.max(10, Math.floor(oldP * pctDrop));
-        pushToTicker(`<b>LOKÁLNÍ TRH:</b> Dodávka ${v.job.cargo} do ${v.job.dest} snížila lokální cenu na ${state.cityPrices[v.job.dest][deliveredType]} Kč.`, "info");
+        pushToTicker(`<b>LOKÁLNÍ TRH:</b> Dodávka ${v.job.cargo} do ${v.job.dest} snížila lokální cenu na ${cs(state.cityPrices[v.job.dest][deliveredType])} Kč.`, "info");
     }
     
     if (state.jirstanPressure && state.jirstanPressure.eventType === 'dumping' && (v.job.dest === state.jirstanPressure.targetCity || v.loc === state.jirstanPressure.targetCity)) {
@@ -427,7 +427,7 @@ function completeJob(v, type) {
         const cargoItems = (typeof CARGO_TYPES !== 'undefined' && CARGO_TYPES[cargoType]) ? CARGO_TYPES[cargoType] : ['Neznámý kontejnerový náklad'];
         const cargoName = cargoItems[Math.floor(Math.random() * cargoItems.length)];
         
-        SysLog('ZÁMOŘÍ', `🚢 Loď ${v.model} dorazila do přístavu ${v.job.dest}. Hodnota nákladu: ${pay.toLocaleString()} Kč.`);
+        SysLog('ZÁMOŘÍ', `🚢 Loď ${v.model} dorazila do přístavu ${v.job.dest}. Hodnota nákladu: ${pay.toLocaleString('cs-CZ')} Kč.`);
 
         if (window.__IS_SIMULATION__ || !document.getElementById('modal-content')) {
             sellShipCargo(v.id, pay);
@@ -468,8 +468,8 @@ function completeJob(v, type) {
     state.stats.byDivision[divKey].distance = (state.stats.byDivision[divKey].distance || 0) + (v.job.dist || 0);
     state.stats.byDivision[divKey].earned = (state.stats.byDivision[divKey].earned || 0) + pay;
     
-    notify("DORUČENO", `${icon} ${v.model} → ${v.job.dest}. +${pay.toLocaleString()} Kč`, "success");
-    SysLog('DISPEČINK', `📦 ${icon} ${v.model} doručil zakázku do ${v.job.dest}. Výdělek: +${pay.toLocaleString()} Kč.`);
+    notify("DORUČENO", `${icon} ${v.model} → ${v.job.dest}. +${pay.toLocaleString('cs-CZ')} Kč`, "success");
+    SysLog('DISPEČINK', `📦 ${icon} ${v.model} doručil zakázku do ${v.job.dest}. Výdělek: +${pay.toLocaleString('cs-CZ')} Kč.`);
 
     if (v.job.factionId && !v.job.isBlackMarket) {
         state.factions[v.job.factionId] = (state.factions[v.job.factionId] || 0) + Math.round((Math.floor(Math.random() * 5) + 5) * getGlobalFx().partnerRep);
@@ -537,7 +537,7 @@ function showShipUnloadModal(vid) {
         <h2>🚢 Loď ${v.model} dorazila do přístavu</h2>
         <p>Cílový přístav: <b>${v.job.dest}</b></p>
         <p>Náklad: <b>${offer.cargoName}</b></p>
-        <p>Odměna za okamžitý prodej: <b style="color:var(--green)">${offer.pay.toLocaleString()} Kč</b></p>
+        <p>Odměna za okamžitý prodej: <b style="color:var(--green)">${offer.pay.toLocaleString('cs-CZ')} Kč</b></p>
         <p><i>Uložený náklad můžeš do 7 dní rozvézt do vlastní sítě čerpaček s motorestem (+30 % příjem ze zakázek na 2 dny), nebo ho později prodat se srážkou.</i></p>
         <p style="font-size:12px; color:var(--text-muted)">Když se nerozhodneš, náklad se za ${getShipHoursLeft(v)} h prodá sám.</p>
         <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap">
@@ -577,7 +577,7 @@ function sellShipCargo(vid, pay) {
         renderOverseas();
         saveGame();
     }
-    notify("PRODEJ NÁKLADU", `Náklad z lodi ${v.model} prodán za ${pay.toLocaleString()} Kč.`, "success");
+    notify("PRODEJ NÁKLADU", `Náklad z lodi ${v.model} prodán za ${pay.toLocaleString('cs-CZ')} Kč.`, "success");
 }
 
 function storeShipCargo(vid, cargoType, cargoName, pay) {
@@ -715,9 +715,9 @@ function tick() {
         if (v.job.isBlackMarket && Math.random() < 0.005 * (1 - patrol)) { 
             let fine = Math.floor(v.job.pay * 1.5 * fx.damage);
             if (fx.damage < 0.45) {
-                notify("POLICIE ZASAHUJE!", `Auto ${v.model} chyceno! Pojištění nebo Bezpečnostní oddělení uhradilo většinu pokuty. Stálo tě to jen ${fine.toLocaleString()} Kč!`, "warning");
+                notify("POLICIE ZASAHUJE!", `Auto ${v.model} chyceno! Pojištění nebo Bezpečnostní oddělení uhradilo většinu pokuty. Stálo tě to jen ${fine.toLocaleString('cs-CZ')} Kč!`, "warning");
             } else {
-                notify("POLICIE ZASAHUJE!", `Vozidlo ${v.model} chyceno! Pokuta ${fine.toLocaleString()} Kč a obří pokles reputace!`, "danger");
+                notify("POLICIE ZASAHUJE!", `Vozidlo ${v.model} chyceno! Pokuta ${fine.toLocaleString('cs-CZ')} Kč a obří pokles reputace!`, "danger");
                 addReputation(-Math.round(15 * fx.damage));
             }
             addMoney(-fine);

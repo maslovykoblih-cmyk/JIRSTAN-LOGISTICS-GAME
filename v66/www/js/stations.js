@@ -108,7 +108,7 @@ function runStations() {
         playCashSound();
         state.stats.totalEarned += profit;
         pushToTicker(`<b>ČERPACÍ STANICE:</b> Prodáno ${litres.toLocaleString('cs-CZ')} l, zisk +${kc(profit)}.`, "success");
-        SysLog('EKONOMIKA', `⛽ Stanice prodaly ${litres} l cizím autům, tržba ${kc(cash)}, zisk ${kc(profit)}.`);
+        SysLog('EKONOMIKA', `⛽ Stanice prodaly ${cs(litres)} l cizím autům, tržba ${kc(cash)}, zisk ${kc(profit)}.`);
     }
     if (gn.autoSupply !== false) getStations().forEach(s => { if (s.fuel < STATION_TANK * STATION_REFILL) supplyStation(s, STATION_CASH); });
     const dry = getStations().filter(s => s.fuel < STATION_TANK * STATION_RESERVE + 1);

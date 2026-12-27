@@ -1044,7 +1044,7 @@ function buyTowerFloor(floorId) {
         state.tower.underConstruction = { floorId: floorId, progress: 0 };
         notify("VÝSTAVBA PATRA", `Začala stavba: ${floor.name}. Hotovo bude za ${TOWER_BUILD_MINUTES} herních minut.`, "success");
         pushToTicker(`<b>JIRSTAN TOWER:</b> Jeřáb začal stavět patro ${floor.name}.`, "info");
-        SysLog('VĚŽ', `🏗️ Zahájena výstavba patra ${floorId}: ${floor.name} (-${floor.cost.toLocaleString()} Kč).`);
+        SysLog('VĚŽ', `🏗️ Zahájena výstavba patra ${floorId}: ${floor.name} (-${floor.cost.toLocaleString('cs-CZ')} Kč).`);
         saveGame();
         renderTower();
     } else {
@@ -1058,7 +1058,7 @@ function upgradeTowerFloor(floorId, cost) {
         addMoney(-cost, 'asset');
         state.tower.levels[floorId] = (state.tower.levels[floorId] || 1) + 1;
         notify("VĚŽ", `${floorId}. patro má teď úroveň ${state.tower.levels[floorId]}.`, "gold");
-        SysLog('VĚŽ', `⬆️ Upgrade patra ${floorId} na Level ${state.tower.levels[floorId]} (-${cost.toLocaleString()} Kč).`);
+        SysLog('VĚŽ', `⬆️ Upgrade patra ${floorId} na Level ${state.tower.levels[floorId]} (-${cost.toLocaleString('cs-CZ')} Kč).`);
         saveGame();
         renderTower();
     } else {
@@ -1124,11 +1124,11 @@ function interactTowerStat(type, cost) {
         if (type === 'coffee') {
             state.tower.energy = Math.min(100, state.tower.energy + 30);
             notify("VĚŽ", "Káva dodala týmu 30 % energie.", "success");
-            SysLog('VĚŽ', `☕ Nákup espressa pro tým (+30% energie, -${cost.toLocaleString()} Kč).`);
+            SysLog('VĚŽ', `☕ Nákup espressa pro tým (+30% energie, -${cost.toLocaleString('cs-CZ')} Kč).`);
         } else if (type === 'relax') {
             state.tower.happiness = Math.min(100, state.tower.happiness + 30);
             notify("VĚŽ", "Tým si odpočinul, nálada stoupla o 30 %.", "pink");
-            SysLog('VĚŽ', `💆 Wellness program pro zaměstnance (+30% spokojenost, -${cost.toLocaleString()} Kč).`);
+            SysLog('VĚŽ', `💆 Wellness program pro zaměstnance (+30% spokojenost, -${cost.toLocaleString('cs-CZ')} Kč).`);
         }
         saveGame();
         renderTower();

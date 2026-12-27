@@ -100,13 +100,13 @@ function getOfferCars(o) {
     const q = CITIES[o.dest] || {}; return q.isOverseas ? [...(q.isPort ? state.ships : []), ...(q.isAirport ? state.planes : [])] : state.vehicles.filter(v => !isBranchVehicle(v));
 }
 // Proč jízda zrovna nejde naložit (prázdný text = jde)
-function getLoadBlock(o) { const have = o.item ? numOr(state.warehouse.stock[o.item], 0) : 0; return o.item && have < o.qty ? `Ve skladu chybí ${o.qty - have} ks (${GOODS[o.item].n}).` : ''; }
+function getLoadBlock(o) { const have = o.item ? numOr(state.warehouse.stock[o.item], 0) : 0; return o.item && have < o.qty ? `Ve skladu chybí ${cs(o.qty - have)} ks (${GOODS[o.item].n}).` : ''; }
 // Naloží jízdu i s tím, co k ní patří: cesta pro náklad, další jízdy za sebou a náklad zpátky
 function loadRide(v, offer) {
     let o = offer; const lead = offer.lead;
     if (o.customerId || o.contractId || o.daily) { // nabídka zůstává u zákazníka nebo ve smlouvě, auto dostane svůj opis
         o = { ...offer, id: newRideId() }; delete o.any; delete o.lead;
-        if (o.item) { state.warehouse.stock[o.item] -= o.qty; state.warehouse.sent = numOr(state.warehouse.sent, 0) + 1; Object.assign(o, { isCustomCommodity: true, isManualWarehouseJob: true, commodityType: o.item, freight: getGoodsFreight(o.type, o.dest, o.qty), pay: 0, cargo: `Ze skladu: ${GOODS[o.item].n} (${o.qty} ks)` }); }
+        if (o.item) { state.warehouse.stock[o.item] -= o.qty; state.warehouse.sent = numOr(state.warehouse.sent, 0) + 1; Object.assign(o, { isCustomCommodity: true, isManualWarehouseJob: true, commodityType: o.item, freight: getGoodsFreight(o.type, o.dest, o.qty), pay: 0, cargo: `Ze skladu: ${GOODS[o.item].n} (${cs(o.qty)} ks)` }); }
     }
     const first = lead ? { ...lead, id: newRideId() } : o; v.queue = v.queue || [];
     (lead ? [first, o] : [o]).forEach(r => { if (!v.job) { v.job = r; v.progress = 0; } else v.queue.push(r); });

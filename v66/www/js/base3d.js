@@ -55,7 +55,7 @@ function getBaseModel() {
         { id: 'workshop', n: 'Autoservis', level: lvl('workshop') + 1, note: lvl('workshop') ? `úroveň ${lvl('workshop')}` : 'základní' },
         { id: 'fuel_depot', n: 'Nádrž', level: lvl('fuel_depot') + 1, note: `${Math.round(numOr(state.fuelTank, 0)).toLocaleString('cs-CZ')} l`, fill: Math.round(numOr(state.fuelTank, 0) / getFuelTankCapacity() * 10) / 10 },
         { id: 'carwash', n: 'Myčka', level: numOr(state.carwash && state.carwash.level, 1), note: `úroveň ${numOr(state.carwash && state.carwash.level, 1)}` },
-        { id: 'warehouse', n: 'Velkosklad', level: numOr(w.level, 1), note: `${goods} / ${getWarehouseCapacity()} ks` },
+        { id: 'warehouse', n: 'Velkosklad', level: numOr(w.level, 1), note: `${cs(goods)} / ${cs(getWarehouseCapacity())} ks` },
         { id: 'crypto', n: 'Serverovna', level: Math.min(6, getFarmCount()), note: getFarmCount() ? `${getRunningServers()} z ${getFarmCount()} běží` : 'bez serverů' },
         { id: 'relax_zone', n: 'Relax zóna', level: lvl('relax_zone'), note: `úroveň ${lvl('relax_zone')}` },
         { id: 'logistics_center', n: 'Logistické centrum', level: lvl('logistics_center'), note: `úroveň ${lvl('logistics_center')}` },
@@ -66,7 +66,7 @@ function getBaseModel() {
     site.forEach(s => { if (state.hqBuild && state.hqBuild[s.id]) Object.assign(s, { build: true, note: `staví se, ${getBuildEnd(s.id)}` }); });
     // Loď nebo letadlo z převzaté firmy má svoje místo, i když hráč přístav nepostavil
     site.forEach(s => { if (s.units && !s.level) s.level = 1; });
-    if (hasQuarry() || getGravel() > 0) site.push({ id: 'gravel', n: 'Štěrk', level: Math.ceil(getGravel() / getGravelCapacity() * 5) || 1, note: `${getGravel()} / ${getGravelCapacity()} t` });
+    if (hasQuarry() || getGravel() > 0) site.push({ id: 'gravel', n: 'Štěrk', level: Math.ceil(getGravel() / getGravelCapacity() * 5) || 1, note: `${cs(getGravel())} / ${cs(getGravelCapacity())} t` });
     const near = list => (list || []).filter(x => !x.job).slice(0, 3).map(x => ({ id: String(x.id), n: x.model })); // lodě a letadla, které stojí doma
     return { floors: getTowerStack(), hall: Math.min(GARAZ.max, state.garageCapacity || 5), site, yard, parked, home, fresh, ships: near(state.ships), planes: near(state.planes), weather: state.weather, season: getSeasonLook(), night: Math.round(getNightLevel() * 100) / 100, hour: state.hour };
 }

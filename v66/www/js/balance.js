@@ -223,6 +223,8 @@ const STORAGE_PENALTY = 0.20, STORAGE_PENALTY_DAYS = 3;
 function pct(value, digits = 2) {
     return (Math.round(value * 100 * 1e6) / 1e6).toLocaleString('cs-CZ', { maximumFractionDigits: digits }) + '\u00A0%';
 }
+// Číslo česky: 1 234 567,5. d = nejvyšší počet desetinných míst.
+const cs = (n, d = 0) => Number(n).toLocaleString('cs-CZ', { maximumFractionDigits: d });
 function kc(value) { return Math.floor(value).toLocaleString('cs-CZ') + '\u00A0Kč'; }
 function daysText(n) { return n + (n === 1 ? ' den' : n > 0 && n < 5 ? ' dny' : ' dní'); }
 

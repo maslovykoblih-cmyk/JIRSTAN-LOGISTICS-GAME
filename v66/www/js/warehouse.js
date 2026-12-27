@@ -9,8 +9,8 @@ function buyCommodity(type, amount) {
     addMoney(-total);
     state.warehouse.stock[type] = (state.warehouse.stock[type] || 0) + amount;
     state.stats.totalSpent += total;
-    notify('Sklad', `Nakoupeno ${amount} ks za ${total.toLocaleString()} Kč (místní cena Zájezd).`, 'success');
-    SysLog('SKLAD', `🛒 Nakoupeno ${amount} ks komodity ${type} za -${total.toLocaleString()} Kč.`);
+    notify('Sklad', `Nakoupeno ${cs(amount)} ks za ${total.toLocaleString('cs-CZ')} Kč (místní cena Zájezd).`, 'success');
+    SysLog('SKLAD', `🛒 Nakoupeno ${cs(amount)} ks komodity ${type} za -${total.toLocaleString('cs-CZ')} Kč.`);
     renderWarehouse(); renderAll(); saveGame();
 }
 
@@ -25,8 +25,8 @@ function sellCommodity(type, amount) {
     state.warehouse.stock[type] -= amount;
     addMoney(total);
     state.stats.totalEarned += total;
-    notify('Sklad', `Prodáno ${amount} ks za ${total.toLocaleString()} Kč (místní cena Zájezd).`, 'success');
-    SysLog('SKLAD', `💰 Prodáno ${amount} ks komodity ${type} za +${total.toLocaleString()} Kč.`);
+    notify('Sklad', `Prodáno ${cs(amount)} ks za ${total.toLocaleString('cs-CZ')} Kč (místní cena Zájezd).`, 'success');
+    SysLog('SKLAD', `💰 Prodáno ${cs(amount)} ks komodity ${type} za +${total.toLocaleString('cs-CZ')} Kč.`);
     renderWarehouse(); renderAll(); saveGame();
 }
 
@@ -46,7 +46,7 @@ function upgradeColdStorage() {
     state.warehouse = state.warehouse || { stock: {}, capacity: 1000, level: 1, cold_storage: 0 };
     if (state.warehouse.cold_storage >= 3) return notify('Sklad', 'Chladicí systém je na maximu.', 'info');
     const cost = 2000000;
-    if (state.money < cost) return notify('Sklad', `Potřebuješ ${cost.toLocaleString()} Kč na upgrade chladicího boxu.`, 'warning');
+    if (state.money < cost) return notify('Sklad', `Potřebuješ ${cost.toLocaleString('cs-CZ')} Kč na upgrade chladicího boxu.`, 'warning');
     addMoney(-cost, 'asset');
     state.warehouse.cold_storage = (state.warehouse.cold_storage || 0) + 1;
     notify('Sklad', `Chladicí úroveň zvýšena na ${state.warehouse.cold_storage}. Zkažení čerstvého jídla klesá.`, 'success');
@@ -109,7 +109,7 @@ function dispatchCustomCommodity(explicitVid, explicitComm, explicitDest, explic
         dest: dest,
         from: "Zájezd",
         pay: 0,
-        cargo: `Ze skladu: ${label} (${qty} ks)`,
+        cargo: `Ze skladu: ${label} (${cs(qty)} ks)`,
         type: v.type,
         isCustomCommodity: true,
         isManualWarehouseJob: true,
@@ -136,9 +136,9 @@ function dispatchCustomCommodity(explicitVid, explicitComm, explicitDest, explic
     v.newlyAssigned = true;
     
     if (typeof closeModal === 'function') closeModal();
-    notify("SKLAD", `${v.model} veze do ${dest} ${qty} ks (${label}).${v.job === customJob ? getRideButton(v) : ''}`, "success");
-    pushToTicker(`<b>SKLAD:</b> ${v.model} veze ${qty} ks (${label}) do ${dest}.`, "info");
-    SysLog('SKLAD', `🚚 Vlastní expedice: ${v.model} veze ${qty} ks ${label} do ${dest}.`);
+    notify("SKLAD", `${v.model} veze do ${dest} ${cs(qty)} ks (${label}).${v.job === customJob ? getRideButton(v) : ''}`, "success");
+    pushToTicker(`<b>SKLAD:</b> ${v.model} veze ${cs(qty)} ks (${label}) do ${dest}.`, "info");
+    SysLog('SKLAD', `🚚 Vlastní expedice: ${v.model} veze ${cs(qty)} ks ${label} do ${dest}.`);
     
     renderWarehouse();
     renderOverview();
@@ -157,8 +157,8 @@ function fulfillB2BContract(idx) {
     state.warehouse.stock[contract.itemType] -= contract.qty;
     let reward = Math.floor(contract.qty * (state.marketPrices[contract.itemType] || 0) * contract.multiplier);
     addMoney(reward);
-    pushToTicker(`<b>B2B:</b> Splněno ${contract.company} - +${reward.toLocaleString()} Kč`, 'success');
-    SysLog('SKLAD', `🏢 B2B kontrakt pro ${contract.company} splněn (+${reward.toLocaleString()} Kč).`);
+    pushToTicker(`<b>B2B:</b> Splněno ${contract.company} - +${reward.toLocaleString('cs-CZ')} Kč`, 'success');
+    SysLog('SKLAD', `🏢 B2B kontrakt pro ${contract.company} splněn (+${reward.toLocaleString('cs-CZ')} Kč).`);
     state.warehouse.b2bContracts = (state.warehouse.b2bContracts || []).filter(c => c.id !== contract.id);
     notify('B2B', `Kontrakt ${contract.company} úspěšně splněn!`, 'success');
     saveGame();
@@ -180,7 +180,7 @@ function sellStoredCargo(idx) {
     shipCargo.splice(idx, 1);
     addMoney(price);
     state.stats.totalEarned += price;
-    notify('SKLAD', `Náklad ${cargo.name} prodán ze skladu za ${price.toLocaleString()} Kč.`, 'success');
+    notify('SKLAD', `Náklad ${cargo.name} prodán ze skladu za ${price.toLocaleString('cs-CZ')} Kč.`, 'success');
     renderWarehouse();
     saveGame();
 }

@@ -62,7 +62,7 @@ function renderOverview() {
                 </div>
                 <div class="route-details">
                   <span class="route-cargo">${v.job.isBlackMarket ? '☠️ Tajný náklad' : '📦 ' + (v.job.cargo || 'Zakázka')}</span>
-                  <span class="route-reward">+${getExpectedPay(v).toLocaleString()} Kč</span>
+                  <span class="route-reward">+${getExpectedPay(v).toLocaleString('cs-CZ')} Kč</span>
                 </div>
                 ${renderDeadline(v)}
               ` : `
@@ -179,7 +179,7 @@ function renderOverview() {
                 </div>
                 <div class="route-details">
                   <span class="route-cargo">📦 ${v.job.cargo || (isShip ? 'Zámořský kontejner' : 'Expresní letecký náklad')}</span>
-                  <span class="route-reward" style="color:var(--cyan)">+${getExpectedPay(v).toLocaleString()} Kč</span>
+                  <span class="route-reward" style="color:var(--cyan)">+${getExpectedPay(v).toLocaleString('cs-CZ')} Kč</span>
                 </div>
                 ${renderDeadline(v)}
               ` : `
@@ -307,10 +307,10 @@ function renderFleet() {
         let statusHtml = '';
         if (v.isBroken) {
             statusHtml = `<div style="color:var(--red); font-weight:bold; margin-bottom:10px; animation:blink 1.5s infinite">Stojí s poruchou</div>
-                          <button class="btn btn-red btn-sm" onclick="towToZajezd(${v.id})" style="width:100%; margin-bottom:10px; font-family:'Orbitron'">Odtáhnout do Zájezdu (${getTowPrice().toLocaleString()} Kč)</button>`;
+                          <button class="btn btn-red btn-sm" onclick="towToZajezd(${v.id})" style="width:100%; margin-bottom:10px; font-family:'Orbitron'">Odtáhnout do Zájezdu (${getTowPrice().toLocaleString('cs-CZ')} Kč)</button>`;
         }
         
-        let washBtn = `<button class="btn btn-sm btn-teal btn-wash-action" data-id="${v.id}" style="margin-top:10px; width:100%;">Umýt (${getWashPrice().toLocaleString()} Kč)</button>`;
+        let washBtn = `<button class="btn btn-sm btn-teal btn-wash-action" data-id="${v.id}" style="margin-top:10px; width:100%;">Umýt (${getWashPrice().toLocaleString('cs-CZ')} Kč)</button>`;
         
         const dbCar = CAR_DB.find(x => x.model === v.model) || { img: '' };
         const imgHtml = dbCar.img ? `<img src="${dbCar.img}" class="card-img" onerror="imgFallback(this)">` : `<div class="card-img" style="background:#111; display:flex; align-items:center; justify-content:center; color:#555;">🚗 Bez obrázku</div>`;
@@ -329,7 +329,7 @@ function renderFleet() {
                             ${drOpts}
                         </select>
                         ${washBtn}
-                        <button class="btn btn-red" style="margin-top:10px; width:100%;" onclick="sellCar(${v.id})" ${v.job || v.isBroken || getSellBlockReason(v) ? 'disabled' : ''}>${getSellBlockReason(v) ? getSellBlockReason(v) : `PRODAT DO BAZARU (${getVehicleSellPrice(v).toLocaleString()} Kč)`}</button>
+                        <button class="btn btn-red" style="margin-top:10px; width:100%;" onclick="sellCar(${v.id})" ${v.job || v.isBroken || getSellBlockReason(v) ? 'disabled' : ''}>${getSellBlockReason(v) ? getSellBlockReason(v) : `PRODAT DO BAZARU (${getVehicleSellPrice(v).toLocaleString('cs-CZ')} Kč)`}</button>
                     </div>
                 </div>`;
     }).join('');
@@ -362,7 +362,7 @@ function getSellBlockReason(v) {
 }
 
 function assignDriver(vid, did) { const v = state.vehicles.find(x => String(x.id) === String(vid)); if(v) v.driverId = did ? parseInt(did) : null; saveGame(); renderOverview(); renderFleet(); }
-function sellCar(vid) { const v = state.vehicles.find(x => String(x.id) === String(vid)); if (!v) return; if (v.job) return notify("CHYBA", "Auto je na cestě!", "warning"); const blocked = getSellBlockReason(v); if (blocked) return notify("PRODEJ", blocked === 'Vůz ručí za úvěr' ? "Vůz ručí za rozvojový úvěr. Nejdřív úvěr splať." : "Poslední vůz flotily prodat nejde, firma by neměla čím jezdit.", "warning"); const price = getVehicleSellPrice(v); state.vehicles = state.vehicles.filter(x => String(x.id) !== String(vid)); addMoney(price, 'asset'); notify("PRODEJ", `${v.model} prodán do bazaru za ${price.toLocaleString()} Kč.`, "success"); SysLog('FLOTILA', `💰 Prodán vůz ${v.model} za ${price.toLocaleString()} Kč.`); renderAll(); saveGame(); }
+function sellCar(vid) { const v = state.vehicles.find(x => String(x.id) === String(vid)); if (!v) return; if (v.job) return notify("CHYBA", "Auto je na cestě!", "warning"); const blocked = getSellBlockReason(v); if (blocked) return notify("PRODEJ", blocked === 'Vůz ručí za úvěr' ? "Vůz ručí za rozvojový úvěr. Nejdřív úvěr splať." : "Poslední vůz flotily prodat nejde, firma by neměla čím jezdit.", "warning"); const price = getVehicleSellPrice(v); state.vehicles = state.vehicles.filter(x => String(x.id) !== String(vid)); addMoney(price, 'asset'); notify("PRODEJ", `${v.model} prodán do bazaru za ${price.toLocaleString('cs-CZ')} Kč.`, "success"); SysLog('FLOTILA', `💰 Prodán vůz ${v.model} za ${price.toLocaleString('cs-CZ')} Kč.`); renderAll(); saveGame(); }
 
 function towToZajezd(vid) {
     let v = state.vehicles.find(x => x.id == vid);
@@ -380,12 +380,12 @@ function towToZajezd(vid) {
         v.progress = 0;
         dropFarRides(v);
         notify("ODTAHOVKA", `Vozidlo ${v.model} odtaženo do Autodílny Zájezd. Opotřebení resetováno. Proveď opravu stavu!`, "success");
-        pushToTicker(`<b>ODTAHOVKA:</b> ${v.model} odtaženo do Zájezdu (-${cost.toLocaleString()} Kč).`, "success");
+        pushToTicker(`<b>ODTAHOVKA:</b> ${v.model} odtaženo do Zájezdu (-${cost.toLocaleString('cs-CZ')} Kč).`, "success");
         renderFleet();
         renderWorkshop();
         saveGame();
     } else {
-        notify("FINANCE", `Nemáš ${cost.toLocaleString()} Kč na odtahovou službu!`, "warning");
+        notify("FINANCE", `Nemáš ${cost.toLocaleString('cs-CZ')} Kč na odtahovou službu!`, "warning");
     }
 }
 
@@ -397,13 +397,13 @@ function renderOverseas() {
     renderBranch();
 
     elMy.innerHTML = [
-        ...state.ships.map(s => `<div class="card" style="border-top:3px solid #0072ff"><div class="card-body"><h3 style="color:#0072ff;margin-top:0">🚢 ${s.model}</h3>${s.job && s.awaitingUnload ? `<button class="btn btn-green" style="width:100%; margin-bottom:10px" onclick="showShipUnloadModal('${s.id}')">Čeká na vyložení (${getShipOffer(s).pay.toLocaleString()} Kč)</button>` : ''}<div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Stav: ${Math.floor(s.cond)}% | Palivo: ${Math.floor(s.fuel)}%${s.isBroken ? ' | <b style="color:var(--red)">Porucha</b>' : ''}${s.job ? `<br>📦 → <b>${s.job.dest}</b> (${Math.floor(s.progress || 0)} %)${renderDeadline(s)}` : ''}</div><div class="xp-bar-bg" style="margin-bottom:10px"><div class="xp-bar-fill" style="width:${s.cond}%;background:${s.cond<50?'red':'green'}"></div></div></div></div>`),
+        ...state.ships.map(s => `<div class="card" style="border-top:3px solid #0072ff"><div class="card-body"><h3 style="color:#0072ff;margin-top:0">🚢 ${s.model}</h3>${s.job && s.awaitingUnload ? `<button class="btn btn-green" style="width:100%; margin-bottom:10px" onclick="showShipUnloadModal('${s.id}')">Čeká na vyložení (${getShipOffer(s).pay.toLocaleString('cs-CZ')} Kč)</button>` : ''}<div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Stav: ${Math.floor(s.cond)}% | Palivo: ${Math.floor(s.fuel)}%${s.isBroken ? ' | <b style="color:var(--red)">Porucha</b>' : ''}${s.job ? `<br>📦 → <b>${s.job.dest}</b> (${Math.floor(s.progress || 0)} %)${renderDeadline(s)}` : ''}</div><div class="xp-bar-bg" style="margin-bottom:10px"><div class="xp-bar-fill" style="width:${s.cond}%;background:${s.cond<50?'red':'green'}"></div></div></div></div>`),
         ...state.planes.map(p => `<div class="card" style="border-top:3px solid #ffffff"><div class="card-body"><h3 style="color:white;margin-top:0">✈️ ${p.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Stav: ${Math.floor(p.cond)}% | Palivo: ${Math.floor(p.fuel)}%${p.isBroken ? ' | <b style="color:var(--red)">Porucha</b>' : ''}${p.job ? `<br>📦 → <b>${p.job.dest}</b> (${Math.floor(p.progress || 0)} %)${renderDeadline(p)}` : ''}</div><div class="xp-bar-bg" style="margin-bottom:10px"><div class="xp-bar-fill" style="width:${p.cond}%;background:${p.cond<50?'red':'green'}"></div></div></div></div>`)
     ].join('') || '<div style="color:var(--text-muted); grid-column: span 3;">Zatím nevlastníš žádné zámořské stroje. Vylepši HQ a zakup je v sekci níže.</div>';
 
     elShop.innerHTML = [
-        ...SHIP_DB.map((s,i) => `<div class="card"><img src="${s.img}" class="card-img" onerror="imgFallback(this)"><div class="card-body"><h3 style="margin-top:0">🚢 ${s.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Nosnost ×${s.load.toLocaleString('cs-CZ')} (odměna za zakázku ×${s.load.toLocaleString('cs-CZ')})<br>Rychlost: ${Math.round(BASE_KMH.ship * s.spd)} km/h | Spotřeba: ${(s.fuelReq / 10).toLocaleString('cs-CZ')} l/km</div><b style="color:var(--orange);font-size:18px">${getBuyPrice(s.price).toLocaleString()} Kč</b><button class="btn btn-blue" onclick="buyOverseas('ship', ${i})">Koupit</button></div></div>`),
-        ...PLANE_DB.map((p,i) => `<div class="card"><img src="${p.img}" class="card-img" onerror="imgFallback(this)"><div class="card-body"><h3 style="margin-top:0">✈️ ${p.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Nosnost ×${p.load.toLocaleString('cs-CZ')} (odměna za zakázku ×${p.load.toLocaleString('cs-CZ')})<br>Rychlost: ${Math.round(BASE_KMH.plane * p.spd)} km/h | Spotřeba: ${(p.fuelReq / 10).toLocaleString('cs-CZ')} l/km</div><b style="color:var(--orange);font-size:18px">${getBuyPrice(p.price).toLocaleString()} Kč</b><button class="btn btn-dark" onclick="buyOverseas('plane', ${i})">Koupit</button></div></div>`)
+        ...SHIP_DB.map((s,i) => `<div class="card"><img src="${s.img}" class="card-img" onerror="imgFallback(this)"><div class="card-body"><h3 style="margin-top:0">🚢 ${s.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Nosnost ×${s.load.toLocaleString('cs-CZ')} (odměna za zakázku ×${s.load.toLocaleString('cs-CZ')})<br>Rychlost: ${cs(Math.round(BASE_KMH.ship * s.spd))} km/h | Spotřeba: ${(s.fuelReq / 10).toLocaleString('cs-CZ')} l/km</div><b style="color:var(--orange);font-size:18px">${getBuyPrice(s.price).toLocaleString('cs-CZ')} Kč</b><button class="btn btn-blue" onclick="buyOverseas('ship', ${i})">Koupit</button></div></div>`),
+        ...PLANE_DB.map((p,i) => `<div class="card"><img src="${p.img}" class="card-img" onerror="imgFallback(this)"><div class="card-body"><h3 style="margin-top:0">✈️ ${p.model}</h3><div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Nosnost ×${p.load.toLocaleString('cs-CZ')} (odměna za zakázku ×${p.load.toLocaleString('cs-CZ')})<br>Rychlost: ${cs(Math.round(BASE_KMH.plane * p.spd))} km/h | Spotřeba: ${(p.fuelReq / 10).toLocaleString('cs-CZ')} l/km</div><b style="color:var(--orange);font-size:18px">${getBuyPrice(p.price).toLocaleString('cs-CZ')} Kč</b><button class="btn btn-dark" onclick="buyOverseas('plane', ${i})">Koupit</button></div></div>`)
     ].join('');
 }
 
@@ -433,7 +433,7 @@ function renderTrailers() {
         return `<div class="card"><div class="card-body"><h3>🔗 ${t.n}</h3><div style="color:var(--green); margin-bottom:15px">Bonus k výdělku: +${Math.round((t.bonus-1)*100)}%</div><select class="btn-dark" style="width:100%;padding:8px" onchange="assignTrailer(${i}, this.value)"><option value="">-- Bez tahače --</option>${opts}</select></div></div>`;
     }).join('') || '<div style="color:#555">Nemáš žádné návěsy.</div>';
     
-    shop.innerHTML = TRAILERS_DB.map((t,i) => `<div class="card"><img src="${t.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${t.n}</h3><div style="font-size:12px;margin-bottom:10px">+${Math.round((t.bonus-1)*100)}% k výdělku</div><b style="color:var(--orange)">${getBuyPrice(t.price).toLocaleString()} Kč</b><button class="btn btn-teal" onclick="buyTrailer(${i})">Koupit</button></div></div>`).join('');
+    shop.innerHTML = TRAILERS_DB.map((t,i) => `<div class="card"><img src="${t.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${t.n}</h3><div style="font-size:12px;margin-bottom:10px">+${Math.round((t.bonus-1)*100)}% k výdělku</div><b style="color:var(--orange)">${getBuyPrice(t.price).toLocaleString('cs-CZ')} Kč</b><button class="btn btn-teal" onclick="buyTrailer(${i})">Koupit</button></div></div>`).join('');
 }
 
 function buyTrailer(idx) {
@@ -755,13 +755,13 @@ function renderAuction() {
                         </div>
                         <div style="text-align:right;">
                             <div style="font-size:10px; color:var(--text-muted); font-family:'Rajdhani'; letter-spacing:1px; font-weight:700;">Odměna</div>
-                            <div style="color:var(--green); font-family:'Orbitron'; font-size:16px; font-weight:800; text-shadow:0 0 10px rgba(0,242,96,0.3);">+${o.pay.toLocaleString()} Kč</div>
+                            <div style="color:var(--green); font-family:'Orbitron'; font-size:16px; font-weight:800; text-shadow:0 0 10px rgba(0,242,96,0.3);">+${o.pay.toLocaleString('cs-CZ')} Kč</div>
                         </div>
                     </div>
                     
                     <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
                         <span style="color:#e2e8f0; font-weight:600;">📦 ${o.cargo || 'Zboží'}</span>
-                        <span style="color:var(--blue); font-family:'Rajdhani'; font-weight:700;">🛣️ ~${distKm} km</span>
+                        <span style="color:var(--blue); font-family:'Rajdhani'; font-weight:700;">🛣️ ~${cs(distKm)} km</span>
                     </div>
                     ${renderSiteTag(o)}${renderWhy(o)}${o.region === 'usa' ? '' : getBackNote(o.type, o.dest)}
 
@@ -784,7 +784,7 @@ function takeJobModal(offerId) {
     const availableVehicles = getOfferCars(o), block = getLoadBlock(o), sea = !!(CITIES[o.dest] || {}).isOverseas && o.region !== 'usa';
 
     let html = `<h2 style="color:var(--orange)">Vyber, co pojede</h2>
-                <p style="font-size:14px;color:var(--text-muted)">${o.from ? `Trasa: <b>${o.from} → ${o.dest}</b>` : `Cíl: <b>${o.dest}</b>`} | ${o.any ? '' : `Odměna: <b>${o.pay.toLocaleString()} Kč</b> | `}Náklad: <b>${o.item ? `${GOODS[o.item].n} ze skladu (${o.qty} ks)` : o.cargo}</b><br>${o.lead ? `Cestou do města ${o.lead.dest} auto odveze běžný náklad, takže se zaplatí celá trasa.<br>` : ''}${sea && o.any ? '' : `Lhůta: <b>${Math.floor(getJobLimitHours(o.dist, ['ship', 'plane'].includes(o.type) ? o.type : 'truck') * (o.slow || 1))} h</b> od výjezdu${['ship', 'plane'].includes(o.type) ? ' (pro nejpomalejší stroj)' : ''}. `} Pozdní doručení: −${pct(LATE_PAY_CUT)} odměny a −${REP_LATE} reputace.</p>${renderWhy(o)}${block ? `<p class="offer-block">${block}</p>` : ''}${o.any || !LOAD_PIECES[o.type] || o.region === 'usa' ? '' : getBackNote(o.type, o.dest)}${LOAD_PIECES[o.type || 'van'] && !sea && o.region !== 'usa' ? renderBackPick() : ''}
+                <p style="font-size:14px;color:var(--text-muted)">${o.from ? `Trasa: <b>${o.from} → ${o.dest}</b>` : `Cíl: <b>${o.dest}</b>`} | ${o.any ? '' : `Odměna: <b>${o.pay.toLocaleString('cs-CZ')} Kč</b> | `}Náklad: <b>${o.item ? `${GOODS[o.item].n} ze skladu (${cs(o.qty)} ks)` : o.cargo}</b><br>${o.lead ? `Cestou do města ${o.lead.dest} auto odveze běžný náklad, takže se zaplatí celá trasa.<br>` : ''}${sea && o.any ? '' : `Lhůta: <b>${Math.floor(getJobLimitHours(o.dist, ['ship', 'plane'].includes(o.type) ? o.type : 'truck') * (o.slow || 1))} h</b> od výjezdu${['ship', 'plane'].includes(o.type) ? ' (pro nejpomalejší stroj)' : ''}. `} Pozdní doručení: −${pct(LATE_PAY_CUT)} odměny a −${REP_LATE} reputace.</p>${renderWhy(o)}${block ? `<p class="offer-block">${block}</p>` : ''}${o.any || !LOAD_PIECES[o.type] || o.region === 'usa' ? '' : getBackNote(o.type, o.dest)}${LOAD_PIECES[o.type || 'van'] && !sea && o.region !== 'usa' ? renderBackPick() : ''}
                 <div style="display:flex;flex-direction:column;gap:10px; max-height: 60vh; overflow-y: auto; padding-right: 10px;">`;
 
     let suitableVehicles = availableVehicles.filter(v => {
@@ -815,7 +815,7 @@ function takeJobModal(offerId) {
                                 <span style="font-size:11px;color:#888">(${dName})</span>
                                 ${v.trailer ? `<span style="font-size:11px; color:var(--gold)"> + ${v.trailer.n}</span>` : ''}
                             </span>
-                            <span style="color:var(--blue); text-align:right">≈ ${(ride.item ? ride.pay : getExpectedPay(v, ride) + (ride.lead ? getExpectedPay(v, ride.lead) : 0)).toLocaleString()} Kč<br>${v.job ? 'Fronta: ' + (v.queue?.length || 0) : 'Připraven'}</span>
+                            <span style="color:var(--blue); text-align:right">≈ ${(ride.item ? ride.pay : getExpectedPay(v, ride) + (ride.lead ? getExpectedPay(v, ride.lead) : 0)).toLocaleString('cs-CZ')} Kč<br>${v.job ? 'Fronta: ' + (v.queue?.length || 0) : 'Připraven'}</span>
                          </button>`;
             } else {
                 html += `<div class="btn btn-dark" style="text-align:left; justify-content:space-between; opacity:0.5; cursor:not-allowed;">

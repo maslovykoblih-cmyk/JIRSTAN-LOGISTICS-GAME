@@ -64,7 +64,7 @@ class HQVisualizer {
         // Check if money changed to spawn floating text
         if (Math.abs(state.money - this.lastMoney) > 1) {
             const diff = state.money - this.lastMoney;
-            const text = (diff > 0 ? "+" : "") + Math.floor(diff).toLocaleString() + " Kč";
+            const text = (diff > 0 ? "+" : "") + Math.floor(diff).toLocaleString('cs-CZ') + " Kč";
             const color = diff > 0 ? "var(--green)" : "var(--red)";
             this.addFloatingText(text, 150 + Math.random() * 40, 50, color);
             this.lastMoney = state.money;

@@ -118,7 +118,7 @@ function openSaveManager() {
         if (sData) {
             try {
                 let d = JSON.parse(sData);
-                info = `Den ${d.day} | ${Math.floor(d.money).toLocaleString()} Kč | Auta: ${d.vehicles?.length || 0}`;
+                info = `Den ${d.day} | ${Math.floor(d.money).toLocaleString('cs-CZ')} Kč | Auta: ${d.vehicles?.length || 0}`;
             } catch(e) {}
         }
         slotsHtml += `<div style="background:rgba(0,0,0,0.5); padding:15px; border:1px solid var(--border-light); border-radius:8px; margin-bottom:10px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center">
@@ -237,7 +237,7 @@ function renderMultiplayer() {
                         <div style="font-size:10px; color:var(--text-muted)">CEO: ${e.ceo} (Den ${e.day})</div>
                     </td>
                     <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.03);">${e.deliveries}</td>
-                    <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.03); color:var(--green)">${e.money.toLocaleString()} Kč</td>
+                    <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.03); color:var(--green)">${e.money.toLocaleString('cs-CZ')} Kč</td>
                 </tr>`;
     }).join('');
 }
@@ -272,7 +272,7 @@ function importCompanyProfile() {
         if (!profile.ceo || profile.money === undefined || profile.day === undefined) {
             throw new Error("Invalid format");
         }
-        notify("POROVNÁNÍ", `Načten profil firmy hráče ${profile.ceo}. Kapitál: ${profile.money.toLocaleString()} Kč, Den ${profile.day}, Úspěchy: ${profile.achCount}.`, "info");
+        notify("POROVNÁNÍ", `Načten profil firmy hráče ${profile.ceo}. Kapitál: ${profile.money.toLocaleString('cs-CZ')} Kč, Den ${profile.day}, Úspěchy: ${profile.achCount}.`, "info");
         addSimulatedLeaderboardEntry(profile);
     } catch (e) {
         notify("CHYBA", "Neplatný kód firmy nebo poškozená data!", "danger");
@@ -311,8 +311,8 @@ function compareCompanyStats() {
     let deliveryDiff = playerDeliveries - topCompetitor.deliveries;
     
     let comparisonText = `Srovnání s lídrem žebříčku (${topCompetitor.name}):\n\n`;
-    comparisonText += `Kapitál: ${playerMoney.toLocaleString()} Kč vs ${topCompetitor.money.toLocaleString()} Kč `;
-    comparisonText += `(${moneyDiff >= 0 ? '+' : ''}${moneyDiff.toLocaleString()} Kč)\n`;
+    comparisonText += `Kapitál: ${playerMoney.toLocaleString('cs-CZ')} Kč vs ${topCompetitor.money.toLocaleString('cs-CZ')} Kč `;
+    comparisonText += `(${moneyDiff >= 0 ? '+' : ''}${moneyDiff.toLocaleString('cs-CZ')} Kč)\n`;
     
     comparisonText += `Doručeno zakázek: ${playerDeliveries} vs ${topCompetitor.deliveries} `;
     comparisonText += `(${deliveryDiff >= 0 ? '+' : ''}${deliveryDiff})\n\n`;
@@ -719,7 +719,7 @@ function runWorldSimulation(days = 30, options = {}) {
         if (state.minute === 0 && state.hour === 0) {
             const currentSimDay = state.day - startDay;
             if (currentSimDay > 0 && currentSimDay % config.logIntervalDays === 0 && !config.silent) {
-                console.log(`[SIM DEN ${state.day}] Hotovost: ${Math.floor(state.money).toLocaleString()} Kč | Dluh: ${Math.floor(state.debt || 0).toLocaleString()} Kč | Flotila: ${state.vehicles.length} aut | Zakázky: ${state.stats.deliveries}`);
+                console.log(`[SIM DEN ${state.day}] Hotovost: ${Math.floor(state.money).toLocaleString('cs-CZ')} Kč | Dluh: ${Math.floor(state.debt || 0).toLocaleString('cs-CZ')} Kč | Flotila: ${state.vehicles.length} aut | Zakázky: ${state.stats.deliveries}`);
             }
             telemetry.dailyLogs.push({
                 day: state.day,
@@ -802,30 +802,30 @@ function runWorldSimulation(days = 30, options = {}) {
         '🚛 Pozemní doprava (Auta)': {
             'Počet strojů': `${endStats.trucks} vozidel`,
             'Dokončeno zakázek': `${deltaTrucksDeliv}`,
-            'Ujeto celkem': `${Math.floor(deltaTrucksDist).toLocaleString()} km`,
-            'Průměr km/auto/den': `${avgTruckKmPerDay} km/den (AETR limit)`,
-            'Tržby': `${Math.floor(deltaTrucksEarned).toLocaleString()} Kč`
+            'Ujeto celkem': `${Math.floor(deltaTrucksDist).toLocaleString('cs-CZ')} km`,
+            'Průměr km/auto/den': `${cs(avgTruckKmPerDay)} km/den (AETR limit)`,
+            'Tržby': `${Math.floor(deltaTrucksEarned).toLocaleString('cs-CZ')} Kč`
         },
         '🚢 Námořní divize (Lodě)': {
             'Počet strojů': `${endStats.ships} lodí`,
             'Dokončeno zakázek': `${deltaShipsDeliv}`,
-            'Ujeto celkem': `${Math.floor(deltaShipsDist).toLocaleString()} km`,
-            'Průměr km/stroj/den': `${Math.floor(deltaShipsDist / Math.max(1, endStats.ships) / days)} km/den`,
-            'Tržby': `${Math.floor(deltaShipsEarned).toLocaleString()} Kč`
+            'Ujeto celkem': `${Math.floor(deltaShipsDist).toLocaleString('cs-CZ')} km`,
+            'Průměr km/stroj/den': `${cs(Math.floor(deltaShipsDist / Math.max(1, endStats.ships) / days))} km/den`,
+            'Tržby': `${Math.floor(deltaShipsEarned).toLocaleString('cs-CZ')} Kč`
         },
         '✈️ Letecké cargo (Letadla)': {
             'Počet strojů': `${endStats.planes} letadel`,
             'Dokončeno zakázek': `${deltaPlanesDeliv}`,
-            'Ujeto celkem': `${Math.floor(deltaPlanesDist).toLocaleString()} km`,
-            'Průměr km/stroj/den': `${Math.floor(deltaPlanesDist / Math.max(1, endStats.planes) / days)} km/den`,
-            'Tržby': `${Math.floor(deltaPlanesEarned).toLocaleString()} Kč`
+            'Ujeto celkem': `${Math.floor(deltaPlanesDist).toLocaleString('cs-CZ')} km`,
+            'Průměr km/stroj/den': `${cs(Math.floor(deltaPlanesDist / Math.max(1, endStats.planes) / days))} km/den`,
+            'Tržby': `${Math.floor(deltaPlanesEarned).toLocaleString('cs-CZ')} Kč`
         },
         '🏢 Celé Impérium (Souhrn)': {
             'Počet strojů': `${endStats.trucks + endStats.ships + endStats.planes} celkem`,
             'Dokončeno zakázek': `${deltaDeliveries}`,
-            'Ujeto celkem': `${Math.floor(deltaDistance).toLocaleString()} km`,
-            'Průměr km/auto/den': `${avgTruckKmPerDay} km/den (Pozemní)`,
-            'Čistý zisk za období': `${Math.floor(deltaMoney).toLocaleString()} Kč (${report.trajectory})`
+            'Ujeto celkem': `${Math.floor(deltaDistance).toLocaleString('cs-CZ')} km`,
+            'Průměr km/auto/den': `${cs(avgTruckKmPerDay)} km/den (Pozemní)`,
+            'Čistý zisk za období': `${Math.floor(deltaMoney).toLocaleString('cs-CZ')} Kč (${report.trajectory})`
         }
     });
 
@@ -901,7 +901,7 @@ document.body.addEventListener('click', function(e) {
         if (typeof notify === 'function') notify("MYČKA", `Vozidlo ${vehicle.name || vehicle.model || vehicle.id} bylo kompletně umyto.`, "success");
     } else {
         console.warn('❌ Nedostatek financí!');
-        if (typeof notify === 'function') notify("FINANCE", `Nedostatek financí na umytí (${washCost.toLocaleString()} Kč)!`, "warning");
+        if (typeof notify === 'function') notify("FINANCE", `Nedostatek financí na umytí (${washCost.toLocaleString('cs-CZ')} Kč)!`, "warning");
     }
 });
 

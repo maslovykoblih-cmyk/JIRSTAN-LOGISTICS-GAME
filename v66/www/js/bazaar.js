@@ -113,7 +113,7 @@ function buyBazaarCar(idx) {
     state.bazaarMarket.splice(idx, 1);
 
     notify('KOUPI OJETINY', `Koupili jste ${car.model}. Po důkladné prohlídce na zvedáku je auto ${diffText}`, difference >= 0 ? 'success' : 'warning');
-    pushToTicker(`<b>AUTOBAZAR:</b> Zakoupen ${car.model} za ${car.buyPrice.toLocaleString()} Kč. Skutečný stav: ${actual}% (odhad byl ${est}%).`, difference >= 0 ? 'success' : 'warning');
+    pushToTicker(`<b>AUTOBAZAR:</b> Zakoupen ${car.model} za ${car.buyPrice.toLocaleString('cs-CZ')} Kč. Skutečný stav: ${actual}% (odhad byl ${est}%).`, difference >= 0 ? 'success' : 'warning');
     saveGame();
     renderBazaar();
     updateUI();
@@ -128,12 +128,12 @@ function tuneBazaarCar(idx, type) {
         cost = Math.max(10000, Math.floor((100 - car.condition) * 2000));
         if (state.money < cost) return notify('CHYBA', 'Nemáš dost peněz na opravu.', 'danger');
         addMoney(-cost); car.condition = 100;
-        notify('DÍLNA', `Auto opraveno za ${cost.toLocaleString()} Kč.`, 'success');
+        notify('DÍLNA', `Auto opraveno za ${cost.toLocaleString('cs-CZ')} Kč.`, 'success');
     } else if (type === 'wash') {
         cost = 5000;
         if (state.money < cost) return notify('CHYBA', 'Nemáš dost peněz na mytí.', 'danger');
         addMoney(-cost); car.cleanliness = 100;
-        notify('DÍLNA', `Auto vyleštěno za ${cost.toLocaleString()} Kč.`, 'success');
+        notify('DÍLNA', `Auto vyleštěno za ${cost.toLocaleString('cs-CZ')} Kč.`, 'success');
     } else if (type === 'chip') {
         cost = 80000;
         if (state.money < cost) return notify('CHYBA', 'Nemáš dost peněz na CHIPTUNING.', 'danger');
@@ -178,7 +178,7 @@ function repairBazaarCar(idx) {
             <div style="background:rgba(255, 42, 85, 0.05); border:1px solid rgba(255, 42, 85, 0.2); padding:12px; border-radius:6px; cursor:pointer;" onclick="executeBazaarRepair(${idx}, 'cheap', ${cheapCost})">
                 <div style="display:flex; justify-content:space-between; font-weight:bold; color:var(--red);">
                     <span>🔴 Levné díly (druhovýroba)</span>
-                    <span>${cheapCost.toLocaleString()} Kč</span>
+                    <span>${cheapCost.toLocaleString('cs-CZ')} Kč</span>
                 </div>
                 <div style="font-size:11px; color:#aaa; margin-top:4px;">${fxSentence(PART_FX.cheap)}, snižuje morálku řidiče. <b>Riziko poruchy 25 % při prodeji (PR katastrofa)!</b></div>
             </div>
@@ -186,7 +186,7 @@ function repairBazaarCar(idx) {
             <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-light); padding:12px; border-radius:6px; cursor:pointer;" onclick="executeBazaarRepair(${idx}, 'standard', ${baseCost})">
                 <div style="display:flex; justify-content:space-between; font-weight:bold; color:white;">
                     <span>⚪ STANDARDNÍ (OEM KVALITA)</span>
-                    <span>${baseCost.toLocaleString()} Kč</span>
+                    <span>${baseCost.toLocaleString('cs-CZ')} Kč</span>
                 </div>
                 <div style="font-size:11px; color:#aaa; margin-top:4px;">Standardní vlastnosti a spolehlivost. Bez rizik a bonusů.</div>
             </div>
@@ -194,7 +194,7 @@ function repairBazaarCar(idx) {
             <div style="background:rgba(0, 255, 102, 0.05); border:1px solid rgba(0, 255, 102, 0.2); padding:12px; border-radius:6px; cursor:pointer;" onclick="executeBazaarRepair(${idx}, 'premium', ${premiumCost})">
                 <div style="display:flex; justify-content:space-between; font-weight:bold; color:var(--green);">
                     <span>🟢 Prémiové díly</span>
-                    <span>${premiumCost.toLocaleString()} Kč</span>
+                    <span>${premiumCost.toLocaleString('cs-CZ')} Kč</span>
                 </div>
                 <div style="font-size:11px; color:#aaa; margin-top:4px;">${fxSentence(PART_FX.premium)}, zvyšuje morálku řidiče. <b>+5 reputace při prodeji (Spokojený zákazník)!</b></div>
             </div>
@@ -286,7 +286,7 @@ function washBazaarCar(idx) {
     if (state.money < cost) return notify('CHYBA', 'Nemáš dost peněz na mytí.', 'danger');
     addMoney(-cost);
     car.cleanliness = 100;
-    notify('AUTOBÁZAR', `${car.model} umyté za ${cost.toLocaleString()} Kč.`, 'success');
+    notify('AUTOBÁZAR', `${car.model} umyté za ${cost.toLocaleString('cs-CZ')} Kč.`, 'success');
     saveGame();
     renderBazaar();
     updateUI();
@@ -300,8 +300,8 @@ function sellBazaarCar(idx) {
         addMoney(sellPrice, 'asset');
         checkBazaarSalePR(car);
         state.bazaarInventory.splice(idx, 1);
-        notify('PRODEJ', `${car.model} (Veterán) prodáno za ${sellPrice.toLocaleString()} Kč!`, 'success');
-        pushToTicker(`<b>AUTOBAZAR:</b> Prodán veterán ${car.model} za ${sellPrice.toLocaleString()} Kč.`, 'success');
+        notify('PRODEJ', `${car.model} (Veterán) prodáno za ${sellPrice.toLocaleString('cs-CZ')} Kč!`, 'success');
+        pushToTicker(`<b>AUTOBAZAR:</b> Prodán veterán ${car.model} za ${sellPrice.toLocaleString('cs-CZ')} Kč.`, 'success');
         saveGame(); renderBazaar(); updateUI(); return;
     }
     
@@ -310,8 +310,8 @@ function sellBazaarCar(idx) {
     addMoney(sellPrice, 'asset');
     checkBazaarSalePR(car);
     state.bazaarInventory.splice(idx, 1);
-    notify('PRODEJ', `${car.model} prodáno za ${sellPrice.toLocaleString()} Kč.`, 'success');
-    pushToTicker(`<b>AUTOBAZAR:</b> Prodáno ${car.model} za ${sellPrice.toLocaleString()} Kč.`, 'success');
+    notify('PRODEJ', `${car.model} prodáno za ${sellPrice.toLocaleString('cs-CZ')} Kč.`, 'success');
+    pushToTicker(`<b>AUTOBAZAR:</b> Prodáno ${car.model} za ${sellPrice.toLocaleString('cs-CZ')} Kč.`, 'success');
     saveGame();
     renderBazaar();
     updateUI();
@@ -342,7 +342,7 @@ function testDriveBazaarCar(idx) {
         let finalPrice = capUnimprovedPrice(car, Math.floor(offerPrice * 1.10));
         addMoney(finalPrice, 'asset');
         state.bazaarInventory.splice(idx, 1);
-        notify('TESTOVACÍ JÍZDA', `${car.model} byl prodán po testovací jízdě za ${finalPrice.toLocaleString()} Kč!`, 'success');
+        notify('TESTOVACÍ JÍZDA', `${car.model} byl prodán po testovací jízdě za ${finalPrice.toLocaleString('cs-CZ')} Kč!`, 'success');
         pushToTicker(`<b>AUTOBAZAR:</b> Testovací jízda měla úspěch. ${car.model} prodán.`, 'success');
     } else {
         car.offers = [];
@@ -380,8 +380,8 @@ function acceptBazaarOffer(carIdx, offerId) {
     addMoney(offer.amount, 'asset');
     checkBazaarSalePR(car);
     state.bazaarInventory.splice(carIdx, 1);
-    pushToTicker(`<b>AUTOBAZAR:</b> Auto ${car.model} prodáno za ${offer.amount.toLocaleString()} Kč.`, 'success');
-    notify('PRODEJ', `Auto prodáno za ${offer.amount.toLocaleString()} Kč!`, 'success');
+    pushToTicker(`<b>AUTOBAZAR:</b> Auto ${car.model} prodáno za ${offer.amount.toLocaleString('cs-CZ')} Kč.`, 'success');
+    notify('PRODEJ', `Auto prodáno za ${offer.amount.toLocaleString('cs-CZ')} Kč!`, 'success');
     saveGame();
     renderBazaar();
 }

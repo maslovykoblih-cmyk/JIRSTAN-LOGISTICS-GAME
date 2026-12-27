@@ -136,7 +136,7 @@ function progressContracts(dest, job) {
                 state.stats.totalEarned += reward;
                 state.stats.contractsDone = (state.stats.contractsDone || 0) + 1;
                 if (c.customerId) moveMood(c.customerId, MOOD_MOVE.deal);
-                notify("SMLOUVA SPLNĚNA", `Doručen poslední náklad pro ${c.dest}. Odměna: ${reward.toLocaleString()} Kč!`, "gold");
+                notify("SMLOUVA SPLNĚNA", `Doručen poslední náklad pro ${c.dest}. Odměna: ${reward.toLocaleString('cs-CZ')} Kč!`, "gold");
                 pushToTicker(`<b>SMLOUVA SPLNĚNA:</b> Trasa do ${c.dest} byla dokončena.`, "gold");
                 
                 // Odemčení další fáze logistického řetězce
@@ -186,7 +186,7 @@ function renderMachines() {
         const sellPrice = m.c ? Math.floor(m.c * MACHINE_SELL) : 0;
         const income = isFarmServer(m) ? 'těží JirstanCoin (součet nahoře)' : isQuarryMachine(m) ? `${Math.floor(incomes[i] / GRAVEL_PRICE).toLocaleString('cs-CZ')} t štěrku denně (${kc(incomes[i])})` : incomes[i] > 0 ? `+${kc(incomes[i])}/den` : 'z akvizice';
         return `<div class="card"><div class="card-body"><h3>${m.n}</h3><div style="color:var(--green); margin-bottom:15px">Výnos: ${income}</div>` + 
-        (sellPrice > 0 ? `<button class="btn btn-red btn-sm" onclick="sellMachine('${m.id}', ${sellPrice})">Prodat stroj (${sellPrice.toLocaleString()} Kč)</button>` : '') +
+        (sellPrice > 0 ? `<button class="btn btn-red btn-sm" onclick="sellMachine('${m.id}', ${sellPrice})">Prodat stroj (${sellPrice.toLocaleString('cs-CZ')} Kč)</button>` : '') +
         `</div></div>`
     }).join('') || '<div style="color:#555">Zatím žádné stroje.</div>';
     const quarry = document.getElementById('quarry-summary');
@@ -201,7 +201,7 @@ function renderMachines() {
             ? `${owned ? `Další kus vydělá` : 'Vydělá'} +${kc(gain)}/den${owned ? ` (máš ${owned})` : ''}. Každý další stejný stroj má o ${pct(1 - MACHINE_REPEAT)} míň práce.${QUARRY_MACHINES.includes(m.id) ? ` Těží štěrk, který jde prodat nebo vozit na stavby za o ${pct(QUARRY_PAY)} víc.` : ''}`
             : gain > 0 ? `${owned ? 'Další server' : 'Server'} dnes přidá +${kc(gain)}/den po zaplacení elektřiny${owned ? ` (máš ${owned})` : ''}. Čím víc serverů, tím míň na každý.`
             : `Další server se teď nevyplatí, elektřina by stála víc, než vytěží (máš ${owned}).`;
-        return `<div class="card"><img src="${m.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${m.n}</h3><div style="font-size:12px;margin-bottom:10px">${text}</div><b style="color:var(--orange)">${price.toLocaleString()} Kč</b><button class="btn btn-orange" onclick="buyMachine(${i})">Koupit</button></div></div>`;
+        return `<div class="card"><img src="${m.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${m.n}</h3><div style="font-size:12px;margin-bottom:10px">${text}</div><b style="color:var(--orange)">${price.toLocaleString('cs-CZ')} Kč</b><button class="btn btn-orange" onclick="buyMachine(${i})">Koupit</button></div></div>`;
     }).join('');
 }
 
@@ -236,7 +236,7 @@ function sellMachine(id, sellPrice) {
         if (machineIndex > -1) {
             state.machines.splice(machineIndex, 1);
             addMoney(sellPrice, 'asset');
-            notify("PRODEJ", `Položka prodána za ${sellPrice.toLocaleString()} Kč.`, "success");
+            notify("PRODEJ", `Položka prodána za ${sellPrice.toLocaleString('cs-CZ')} Kč.`, "success");
             renderMachines();
             saveGame();
         }

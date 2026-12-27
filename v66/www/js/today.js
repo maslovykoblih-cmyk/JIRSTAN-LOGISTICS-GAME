@@ -77,7 +77,7 @@ function getPaintPanel() {
 function renderToday() {
     const box = document.getElementById('today-box'); if (!box || !document.getElementById('tab-today').classList.contains('active')) return;
     const { ride, done, offer } = getDaily(), day = getToday(), start = getWeekStart(day), n = state.daily.done.filter(d => getWeekStart(d) === start).length, o = offer || ride && ride.j, now = getSeason().id;
-    const head = o ? `<h2>${txt(o.cargo)},<br>${txt(o.dest)}</h2><strong>${kc(o.pay)}</strong><p>${ride ? `Veze ji ${txt(ride.v.model)}.` : `Dvojnásobek běžné jízdy, ${o.dist} km. ${{ van: 'Stačí dodávka', solo: 'Pojede sólo náklaďák', semi: 'Pojede kamion' }[o.type]}. Platí celý dnešek a dovézt ji můžeš i zítra.`}</p>`
+    const head = o ? `<h2>${txt(o.cargo)},<br>${txt(o.dest)}</h2><strong>${kc(o.pay)}</strong><p>${ride ? `Veze ji ${txt(ride.v.model)}.` : `Dvojnásobek běžné jízdy, ${cs(o.dist)} km. ${{ van: 'Stačí dodávka', solo: 'Pojede sólo náklaďák', semi: 'Pojede kamion' }[o.type]}. Platí celý dnešek a dovézt ji můžeš i zítra.`}</p>`
         : done ? '<h2>Dnešní zakázka<br>je doručená</h2><p>Další přijde zítra ráno.</p>' : '<h2>Zítra ráno přijde<br>nová zakázka</h2><p>Potřebuješ k ní auto doma v Evropě.</p>';
     const key = offer ? '<button type="button" class="btn btn-green" data-t="take">Vzít zakázku</button>' : ride ? '<button type="button" class="btn btn-green" data-t="map">Ukázat na mapě</button>' : '';
     const prize = n >= DAILY_GOAL ? 'Tenhle týden máš splněno.' : `Za ${DAILY_GOAL} splněných dní v týdnu dostaneš nátěr na auta. Když nějaký vynecháš, o nic nepřijdeš.`;
