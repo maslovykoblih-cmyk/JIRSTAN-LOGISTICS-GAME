@@ -56,39 +56,9 @@ function upgradeVehicle(vid, upId) {
 }
 
 // DEALER
+// Celý autosalon včetně seznamu aut kreslí salon.js. Tady se jen doplní odhad stavu u ojetin ze starších her.
 function renderDealer() {
-    const el = document.getElementById('dealer-grid'); const elU = document.getElementById('used-dealer-grid');
-    if(!el || !elU) return;
-    el.innerHTML = CAR_DB.map((c,i) => `<div class="card"><img src="${c.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${c.model}</h3><div style="font-size:12px;margin-bottom:10px">Typ: ${c.cat.toUpperCase()} | Rychlostní index: ${c.spd} | Nosnost ×${c.load.toLocaleString('cs-CZ')}</div><b style="color:var(--orange)">${getBuyPrice(c.price).toLocaleString()} Kč</b><button class="btn btn-blue" onclick="buyCar(${i})">Koupit nové</button><button class="btn btn-dark" onclick="chooseSalonCar('new:${i}', true)">Prohlédnout</button></div></div>`).join('');
-    elU.innerHTML = state.usedCars.map(c => {
-        if (c.estimatedCond === undefined) c.estimatedCond = c.cond;
-        if (c.deviation === undefined) c.deviation = 15;
-        const estProgress = Math.max(0, Math.min(100, c.estimatedCond));
-        const progressColor = estProgress > 65 ? 'var(--green)' : estProgress > 35 ? 'var(--orange)' : 'var(--red)';
-        
-        let conditionText = estProgress > 70 ? 'Excelentní' : (estProgress > 45 ? 'Průměrný' : 'Skryté vady');
-        
-        let badgeHtml = c.superDiscount ? `<span class="badge-discount" style="background:var(--red); animation:blink 1.5s infinite">Výprodej</span>` : '';
-        
-        return `
-        <div class="card" style="margin-bottom:10px; border-left:4px solid var(--purple); position:relative;">
-            ${badgeHtml}
-            <img src="${c.img}" class="card-img" onerror="this.style.display='none'">
-            <div class="card-body">
-                <h3>${c.model}</h3>
-                <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Typ: ${c.cat.toUpperCase()} | Nosnost ×${getMachineLoad({ model: c.model.replace(' (Ojetina)', '') }).toLocaleString('cs-CZ')} | Risk odhadu: ±${c.deviation}%</div>
-                <div class="progress-track" style="height:12px; margin-bottom:6px; border-radius:6px; background:rgba(255,255,255,0.08);">
-                    <div style="width:${estProgress}%; height:100%; border-radius:6px; background:${progressColor}; transition: width .25s ease;"></div>
-                </div>
-                <div style="font-size:12px; margin-bottom:12px; color:${progressColor};">Odhadovaný stav: <b>${estProgress}%</b> (${conditionText})</div>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto;">
-                    <b style="color:var(--orange); font-size:18px;">${getBuyPrice(c.price).toLocaleString()} Kč</b>
-                    <button class="btn btn-dark" onclick="buyUsedCar(${c.id})">Koupit</button>
-                </div>
-                <button class="btn btn-dark" onclick="chooseSalonCar('used:${c.id}', true)">Prohlédnout</button>
-            </div>
-        </div>`;
-    }).join('') || '<div style="color:#555">Bazar je momentálně prázdný. Změna nabídky každé 3 dny.</div>';
+    (state.usedCars || []).forEach(c => { if (c.estimatedCond === undefined) c.estimatedCond = c.cond; if (c.deviation === undefined) c.deviation = 15; });
     renderSalon();
 }
 

@@ -1,6 +1,6 @@
 // ============================================================
 // AUTOSALON
-// Horní část záložky: vybrané auto ve 3D nebo na fotce, vedle něj co opravdu umí a kolik stojí, pod ním výběr všech modelů.
+// Celá záložka: vybrané auto ve 3D nebo na fotce, vedle něj co opravdu umí a kolik stojí, pod ním krátký seznam aut stejného druhu podle toho, na co teď firma má.
 // Kupuje se dál přes buyCar() a buyUsedCar() z workshop.js. Scénu staví salon3d.js, až když je potřeba.
 // ============================================================
 
@@ -38,7 +38,7 @@ function chooseSalonCar(key, show) {
     if (key !== salon.key) { salon.bought = ''; salon.key = key; }
     const c = getSalonCar(); if (c) salon.group = c.used ? 'used' : c.type;
     renderSalon();
-    if (show) salon.box.scrollIntoView({ block: 'start', behavior: isBaseCalm() ? 'instant' : 'smooth' });
+    if (show && salon.box.getBoundingClientRect().top < document.querySelector('.content').getBoundingClientRect().top) salon.box.scrollIntoView({ block: 'start', behavior: isBaseCalm() ? 'instant' : 'smooth' }); // ze seznamu zpátky k autu
 }
 function chooseSalonGroup(group) {
     const list = getSalonList(group); salon.group = group; if (list.length) return chooseSalonCar(list[0].key);
@@ -59,6 +59,32 @@ function getSalonDeal(c) {
     return { price, garage: `${used} z ${room}`, act: 'buy', label: `Koupit za ${kc(price)}`, off: state.money < price, note: state.money < price ? `Zbývá našetřit ${kc(price - state.money)}.` : '' };
 }
 
+// --- Seznam aut jednoho druhu ---
+
+// Kam auto v seznamu patří podle toho, na co teď firma má
+const SALON_AIMS = [
+    ['mam', () => 'Na tyhle teď máš'],
+    ['splatky', () => `Na splátky, hned zaplatíš ${pct(LOAN_DOWN)}`],
+    ['setrit', () => 'Na tyhle si našetři'],
+    ['zamek', c => `${getLockText(getLock('vozy', c.type))}`]
+];
+function getSalonAim(c) {
+    if (getLock('vozy', c.type)) return 'zamek';
+    const price = getBuyPrice(c.price);
+    return state.money >= price ? 'mam' : !c.used && !getCarOffer(price).why ? 'splatky' : 'setrit';
+}
+const getSalonCond = c => Math.round(c.used.estimatedCond !== undefined ? c.used.estimatedCond : c.used.cond);
+function getSalonRow(c, aim) {
+    const price = getBuyPrice(c.price), load = getMachineLoad(c), own = state.vehicles.filter(v => v.model === c.model).length;
+    const facts = [c.used ? `stav asi ${getSalonCond(c)}\u00A0%` : '', load > 1 ? `+${Math.round((load - 1) * 100)}\u00A0% za zakázku` : '', `rychlost ×\u00A0${numOr(c.spd, 1).toLocaleString('cs-CZ', { maximumFractionDigits: 2 })}`].filter(Boolean).join(', ');
+    const note = [c.used && c.used.superDiscount ? 'Výprodej' : '', aim === 'splatky' ? `hned ${kc(getCarOffer(price).down)}` : aim === 'setrit' ? `chybí ${kc(price - state.money)}` : '', own ? `máš ${own}×` : ''].filter(Boolean).join(', ');
+    return `<button type="button" data-key="${c.key}" aria-pressed="${c.key === salon.key}"><img src="${txt(c.img)}" alt="" onerror="imgFallback(this)"><span><b>${txt(c.model)}</b><strong>${kc(price)}</strong>${note ? `<em>${note}</em>` : ''}<small>${facts}</small></span></button>`;
+}
+function getSalonRows(group) {
+    const list = getSalonList(group).map(c => ({ c, aim: getSalonAim(c) })), tip = group === 'used' && list.length ? '<p class="sa-tip">Nabídka se mění každé tři dny. Ojetiny jsou levnější, ale mají slabší motor a hned potřebují servis.</p>' : '';
+    return tip + SALON_AIMS.map(([aim, title]) => { const part = list.filter(x => x.aim === aim); return part.length ? `<h3>${title(part[0].c)}</h3><div class="sa-rows">${part.map(x => getSalonRow(x.c, aim)).join('')}</div>` : ''; }).join('');
+}
+
 // Výběr barvy. Hned po koupi zmizí, jinak by to vypadalo, že se přebarvuje už koupené auto.
 function getSalonColors(c, bought) {
     if (c.used) return '<p class="sa-text">Ojeté auto má tovární barvu.</p>';
@@ -70,7 +96,7 @@ function getSalonColors(c, bought) {
 function getSalonPanel(c) {
     if (!c) return '<h3>Bazar je teď prázdný</h3><p class="sa-text">Další ojetá auta přijedou nejpozději za tři dny. Zatím si můžeš prohlédnout nová.</p>';
     const t = SALON_TYPES[c.type], load = getMachineLoad(c), spd = numOr(c.spd, 1), mine = getSalonRival(c), d = getSalonDeal(c), free = (state.trailers || []).filter(x => !state.vehicles.some(v => v.trailer && String(v.trailer.id) === String(x.id))).length;
-    const row = (n, v) => `<div><dt>${n}</dt><dd>${v}</dd></div>`, est = c.used && Math.round(c.used.estimatedCond !== undefined ? c.used.estimatedCond : c.used.cond);
+    const row = (n, v) => `<div><dt>${n}</dt><dd>${v}</dd></div>`, est = c.used && getSalonCond(c);
     const loan = d.act === 'buy' && !c.used; // na splátky jen nová auta
     const same = mine && mine.model === c.model, bought = salon.bought === c.key;
     return `<small>${t.one}${c.used ? ', ojetá z bazaru' : ''}</small><h3>${txt(c.model)}</h3><p class="sa-text">${t.text}</p>
@@ -109,7 +135,7 @@ function buildSalon() {
         if (d.mode) return setSalonMode(d.mode);
         if (d.step) return stepSalon(Number(d.step));
         if (d.group) return chooseSalonGroup(d.group);
-        if (d.key) return chooseSalonCar(d.key);
+        if (d.key) return chooseSalonCar(d.key, true);
         if (d.color !== undefined) { salon.color = d.color; return renderSalon(); }
         if (d.sa === 'buy') return buySalonCar();
         if (d.sa === 'loan') { const c = getSalonCar(); return openCarLoan(c.i, salon.color); }
@@ -137,9 +163,8 @@ function renderSalon() {
     let c = getSalonCar(); if (!c && salon.group === 'used') { const first = getSalonList('used')[0]; if (first) { salon.key = first.key; c = first; } }
     const { box } = salon, photo = isSalonPhoto(), img = box.querySelector('.sa-photo'), why = box.querySelector('.sa-why');
     putSalon('.sa-groups', SALON_GROUPS.map(([id, n]) => `<button type="button" data-group="${id}" aria-pressed="${salon.group === id}">${n}${getLock('vozy', id) ? CAREER_LOCK : ''}</button>`).join(''));
-    const moved = putSalon('.sa-strip', getSalonList(salon.group).map(x => `<button type="button" data-key="${x.key}" aria-pressed="${x.key === salon.key}"><img src="${txt(x.img)}" alt="" onerror="imgFallback(this)"><span><b>${txt(x.model)}</b>${kc(getBuyPrice(x.price))}</span></button>`).join(''));
+    putSalon('.sa-strip', getSalonRows(salon.group));
     putSalon('.sa-panel', getSalonPanel(c));
-    if (moved) { const strip = box.querySelector('.sa-strip'), on = strip.querySelector('[aria-pressed=true]'); if (on) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2; }
     box.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.mode === 'photo') === photo));
     box.classList.toggle('is-photo', photo); box.querySelector('.sa-scene').hidden = photo; img.hidden = !photo || !c;
     if (photo && c && img.getAttribute('src') !== c.img) { img.onerror = () => imgFallback(img); img.src = c.img; img.alt = c.model; }
