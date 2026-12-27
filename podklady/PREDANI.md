@@ -244,3 +244,13 @@ Tahače i dodávky respektují barvu vybranou v autosalonu (`v.color`, od d5d453
 Rozměry: lodě drží délku a šířku původní lodi (trajekt a jachta mají plošinu na zádi o metr dál), letadla špičku nosu 7,6 kvůli tahači. Rozpětí je nejvýš 14,8 (dřív 13), na stání po 12 metrech s měřítkem 0,78 se vejdou. Jeden model má 3 200 až 7 800 trojúhelníků. V noci svítí okna a u Leviathana i linka u hladiny. Na mapě mají všechny lodě a letadla svůj vlastní tvar.
 
 Vyzkoušeno se všemi modely v kopii hry nad 210c561: zivot 42/42, salon 70/70, vez3d 48/48, ucinky 108/108, propojeni 68/68, mapa3d 36/36, opravy 40/40, obdobi 38/38, brana 30/30, pwa 28/28 (zivot a salon po skupinách). Samostatně ověřen jeřáb, odplutí, návrat i vyhlídkový let. Na skutečném telefonu nezkoušeno.
+
+## Události na cestě ve 3D
+Čeká na schválení uživatelem. Maketa `udalosti-3d.html`, scéna `modely/udalosti3d.js`, náhled `udalosti-3d.jpg`. Nahrazuje kreslený obrázek z `getRoadScene` v `road.js`. Texty, volby, ceny a pravidla se nemění, maketa je bere přímo z `ROAD_EVENTS`.
+- **Osm scén** v `ROAD_SETS`: uzavirka, kontrola, pneumatika, stopar, hory, celnice, kolega, balik. Klíče jsou stejné jako v `ROAD_EVENTS`.
+- **Auto je to, které volá:** `show({ id, v: { type, model, color, trailer }, look, sign, night, weather, season, label })`. `v` a `look` skládej stejně jako garáž (`fillGarage`, `getGarageLook`), `trailer` je jméno návěsu, `night` z `getNightLevel()`, `season` z ročního období (spring, summer, autumn, winter).
+- **Po volbě** zavolej `go()`: řidič nastoupí, lidé uhnou, závora nebo zábrana se otevře a auto odjede. Když hráč vezme stopaře, `go(true)`.
+- Načíst za `floors3d.js` a `garaz3d.js`, stačí až při prvním zavolání řidiče. Po zavření okna `dispose()`, základnu za oknem zatím zastavit.
+- Bez 3D, na slabém zařízení a při volbě seznamu nechat dnešní kreslený obrázek. Vypnutý pohyb: `calm` ukáže stojící obrázek a kreslí jen při změně.
+- Okno: portrét přesahuje do obrázku, štítky mají barvu podle dobré a špatné zprávy, vybraná možnost zůstane orámovaná.
+- Vyzkoušeno: všech osm událostí se čtyřmi auty, při odjezdu auto do ničeho nenarazí. Asi 20 až 46 tisíc trojúhelníků. Na skutečném telefonu nezkoušeno.
