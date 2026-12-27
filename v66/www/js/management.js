@@ -401,6 +401,8 @@ function getFuelTankCapacity() {
     return FUEL_TANK_LITRES[Math.max(0, Math.min(FUEL_TANK_LITRES.length - 1, lvl || 0))];
 }
 
+// Do vlastní nádrže vozí naftu cisterna, čím větší nádrž, tím levnější litr
+function getTankFuelPrice() { return getFuelUnitPrice() * (1 - DEPOT_BULK * numOr(state.hq && state.hq.fuel_depot, 0)); }
 function buyFuelToTank(amt) {
     const maxTank = getFuelTankCapacity();
     state.fuelTank = state.fuelTank || 0;
@@ -413,7 +415,7 @@ function buyFuelToTank(amt) {
     if (amt > maxCanBuy) amt = maxCanBuy;
     if (amt <= 0) return;
 
-    let cost = amt * getFuelUnitPrice();
+    let cost = amt * getTankFuelPrice();
     if (state.money >= cost) {
         addMoney(-cost);
         state.fuelTank += amt;
@@ -460,7 +462,7 @@ function updateFuelUI() {
     let pct = maxTank > 0 ? Math.min(100, (state.fuelTank / maxTank) * 100) : 0;
     if (barEl) barEl.style.width = `${pct}%`;
     const myPriceEl = document.getElementById('fuel-my-price');
-    if (myPriceEl) myPriceEl.innerText = getFuelUnitPrice().toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (myPriceEl) myPriceEl.innerText = getTankFuelPrice().toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     // Zablokování / odblokování tlačítek nákupu pokud je nádrž plná
     const isFull = state.fuelTank >= maxTank;

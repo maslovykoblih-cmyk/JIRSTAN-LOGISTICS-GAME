@@ -201,6 +201,7 @@ function loadGame(slot) {
     // Firma odkoupená podle starých pravidel je tvoje celá, výnos jejího podílu zůstává
     Object.values(state.competitors).forEach(c => { c.share = c.boughtOut && c.share === undefined ? 100 : numOr(c.share, 0); });
     if (state.hq.relax_zone === undefined) state.hq.relax_zone = 0;
+    state.hqBuild = Object.fromEntries(Object.entries(ld.hqBuild || {}).filter(([id, until]) => HQ_DB.some(h => h.id === id) && Number.isFinite(until))); // rozestavěné budovy, stará hra žádné nemá
     if (!state.factions) state.factions = { nexus: 0, stavba: 0, fresh: 0 };
     
     if (!state.usedCars) state.usedCars = [];

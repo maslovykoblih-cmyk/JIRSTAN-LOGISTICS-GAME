@@ -1054,3 +1054,12 @@ Stránka měla na telefonu asi 12 obrazovek: karty devíti budov, starý panel s
 - Pátá úroveň patra je strop i při přímém volání `upgradeTowerFloor`.
 
 Seznamy a okna jsou v `js/vez.js` a `vez.css`, pravidla a nákupy zůstaly v `js/hq_tower.js`. Ceny, účinky ani uložené hry se nezměnily. Falešný panel s úrovní a drahokamy z obrazovky zmizel, nic neovlivňoval.
+
+### Budovy skutečněji a provázaně
+
+- **Každá úroveň má jméno** (dílna: vyvažovačka, diagnostika, elektrikářský stůl, učňovské místo, sklad dílů). Odpovídá tomu, co přibude na budově a uvnitř ve 3D. Názvy jsou v `HQ_STEPS` ve `vez.js`.
+- **Stavba trvá** 30 až 60 herních minut. Zaplatí se při objednání, do dokončení platí stará úroveň. Kolem budovy je lešení, všude je napsáno, v kolik bude hotovo. Rozestavěné budovy jsou v `state.hqBuild` a přežijí uložení. Staví se víc budov najednou.
+- **Budovy potřebují jedna druhou** až od vyšších úrovní (`HQ_NEEDS` v `balance.js`): garáž od 6. úrovně větší dílnu, logistické centrum od 3. větší sklad, přístav a letiště od 2. logistické centrum, terminál od 2. dílnu. První úroveň nikdy na nic nečeká a co už stojí, zůstává.
+- **Nové účinky:** dílna −2 % opotřebení aut, nádrž −2 % ceny nafty kupované do nádrže, relax zóna +2 % nálady řidičů každou noc, logistické centrum −6 % času na vykládku lodí a přípravu letadel. Vždy za úroveň.
+- **S čím to souvisí:** každé okno budovy i patra má odkazy na místa, kde se její přínos používá, s čísly, jak je na tom firma teď.
+- Hodnota firmy se objednáním stavby nemění, rozestavěná budova se počítá za zaplacenou cenu.

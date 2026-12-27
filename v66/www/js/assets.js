@@ -216,8 +216,8 @@ function renderBuses() {
     if (state.hq.bus_terminal === 0) {
         el.innerHTML = `<div style="text-align:center; padding: 50px 20px; background: var(--surface-1); border-radius:12px;">
             <h2 style="color:var(--green)">Osobní doprava je zamčená</h2>
-            <p style="color:var(--text-muted)">Pro odemčení této funkce musíš nejprve postavit "Autobusový terminál" v záložce Jirstan Tower & HQ.</p>
-            <button class="btn btn-green" onclick="showHqModal('bus_terminal')">Postavit terminál</button>
+            <p style="color:var(--text-muted)">${(state.hqBuild || {}).bus_terminal ? `Terminál se staví, ${getBuildEnd('bus_terminal')}.` : 'Autobusy potřebují nástupiště. Postav na základně autobusový terminál.'}</p>
+            <button class="btn btn-green" onclick="showHqModal('bus_terminal')">${(state.hqBuild || {}).bus_terminal ? 'Ukázat stavbu' : 'Postavit terminál'}</button>
         </div>`;
         return;
     }

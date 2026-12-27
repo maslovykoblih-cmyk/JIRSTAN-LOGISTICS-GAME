@@ -241,16 +241,16 @@ const TECH_DB = [
 ];
 
 const HQ_DB = [
-    {id: 'garage', n: '🏗️ Garáž', desc: 'Každý level zvyšuje maximální počet aut.', maxLvl: 15, baseCost: 150000, icon: '🚛', bonus: 'Kapacita aut +2/lvl'},
-    {id: 'office', n: '🏢 Kancelář', desc: 'Každá úroveň přidá 2 nabídky na burzu. Od 3. úrovně kancelář sama buduje reputaci.', maxLvl: 5, baseCost: 150000, icon: '📋'},
-    {id: 'workshop', n: '🔧 Dílna', desc: 'Zlevní ruční i automatické opravy.', maxLvl: 5, baseCost: 100000, icon: '⚙️', fx: {service: -0.10}},
-    {id: 'logistics_center', n: '📦 Logistické centrum', desc: 'Zajišťuje ti příplatek ke každé odjeté zakázce.', maxLvl: 5, baseCost: 300000, icon: '📦', fx: {pay: 0.03}},
-    {id: 'fuel_depot', n: '⛽ Nádrž', desc: 'Zvyšuje maximální kapacitu tvé firemní nádrže na naftu.', maxLvl: 5, baseCost: 120000, icon: '⛽'},
-    {id: 'relax_zone', n: '🌴 Relax zóna', desc: 'Řidiči si líp odpočinou a na cestách vydrží déle.', maxLvl: 5, baseCost: 200000, icon: '☕', fx: {fatigue: -0.05}},
+    {id: 'garage', n: '🏗️ Garáž', desc: 'Krytá stání pro auta.', maxLvl: 15, baseCost: 150000, icon: '🚛', bonus: 'Kapacita aut +2/lvl'},
+    {id: 'office', n: '🏢 Kancelář', desc: 'Odtud se shánějí zakázky a mluví se se zákazníky.', maxLvl: 5, baseCost: 150000, icon: '📋'},
+    {id: 'workshop', n: '🔧 Dílna', desc: 'Zlevní opravy a auta se o něco míň opotřebí.', maxLvl: 5, baseCost: 100000, icon: '⚙️', fx: {service: -0.10, wear: -0.02}},
+    {id: 'logistics_center', n: '📦 Logistické centrum', desc: 'Třídí zásilky, aby auta, lodě i letadla odjížděly plné a včas.', maxLvl: 5, baseCost: 300000, icon: '📦', fx: {pay: 0.03}},
+    {id: 'fuel_depot', n: '⛽ Nádrž', desc: 'Vlastní nafta ze zásoby. Kdo kupuje víc najednou, má ji levněji.', maxLvl: 5, baseCost: 120000, icon: '⛽'},
+    {id: 'relax_zone', n: '🌴 Relax zóna', desc: 'Místo, kde si řidiči po cestě odpočinou.', maxLvl: 5, baseCost: 200000, icon: '☕', fx: {fatigue: -0.05}},
     // Nové HQ budovy V4.0
-    {id: 'port_hub', n: '⚓ Přístavní překladiště', desc: 'Odemyká možnost vlastnit nákladní lodě a přijímat lodní kontejnery. Každý lvl = +1 loď.', maxLvl: 5, baseCost: 2000000, icon: '🚢', bonus: 'Kapacita lodí +1/lvl'},
-    {id: 'airport_hangar', n: '✈️ Letištní hangár', desc: 'Odemyká možnost vlastnit nákladní letadla. Každý lvl = +1 letadlo.', maxLvl: 5, baseCost: 5000000, icon: '🛫', bonus: 'Kapacita letadel +1/lvl'},
-    {id: 'bus_terminal', n: '🚌 Autobusový terminál', desc: 'Odemyká Osobní dopravu a nákup autobusů. Každý lvl = +2 autobusy.', maxLvl: 5, baseCost: 20000000, icon: '🚌', bonus: 'Kapacita autobusů +2/lvl'}
+    {id: 'port_hub', n: '⚓ Přístavní překladiště', desc: 'Molo pro vlastní nákladní lodě a kontejnery ze zámoří.', maxLvl: 5, baseCost: 2000000, icon: '🚢', bonus: 'Kapacita lodí +1/lvl'},
+    {id: 'airport_hangar', n: '✈️ Letištní hangár', desc: 'Dráha a hangár pro vlastní nákladní letadla.', maxLvl: 5, baseCost: 5000000, icon: '🛫', bonus: 'Kapacita letadel +1/lvl'},
+    {id: 'bus_terminal', n: '🚌 Autobusový terminál', desc: 'Nástupiště a stání pro vlastní autobusy.', maxLvl: 5, baseCost: 20000000, icon: '🚌', bonus: 'Kapacita autobusů +2/lvl'}
 ];
 
 // routes = denní zisk z tras na začátku hry, fleet = auta (m model, n kusů, t návěs), která po převzetí přejdou k tobě
@@ -558,7 +558,7 @@ const defaultState = {
     // Vrátnice: brána, vrátný a jejich vylepšení (jen pro radost, viz gate.js)
     gate: { open: false, auto: true, sound: true, color: 0, sign: 'JIRSTAN LOGISTICS', guard: 'Karel', up: {} },
     carwash: { level: 1, autoWashStaff: false, incomeMultiplier: 1.0, waxActivated: false, waxUntil: 0, publicAccess: false, recycleWater: false },
-    trailers: [], machines: [], offers: [], tempOfferIdx: null, garageCapacity: 5, hqGarageCounted: true, branches: {usa: 0}, hq: {garage: 0, office: 0, workshop: 0, logistics_center: 0, fuel_depot: 0, relax_zone: 0, port_hub: 0, airport_hangar: 0, bus_terminal: 0},
+    trailers: [], machines: [], offers: [], tempOfferIdx: null, garageCapacity: 5, hqGarageCounted: true, branches: {usa: 0}, hq: {garage: 0, office: 0, workshop: 0, logistics_center: 0, fuel_depot: 0, relax_zone: 0, port_hub: 0, airport_hangar: 0, bus_terminal: 0}, hqBuild: {},
     competitors: { fastex: {power: 1.2, reputation: 80, boughtOut: false}, greenroad: {power: .9, reputation: 60, boughtOut: false}, atlas: {power: 1.1, reputation: 90, boughtOut: false}, premium: {power: 1.3, reputation: 120, boughtOut: false}, jirstan: {power: 5.0, reputation: 150, boughtOut: false} },
     activeChallenges: [], 
     stats: {totalEarned: 0, totalSpent: 0, deliveries: 0, distance: 0, fuelUsed: 0, loansTaken: 0, routes: {}, events: 0, trainings: 0, contractsDone: 0, maxMoney: 0, nightDeliveries: 0, challengesWon: 0}, 

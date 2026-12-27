@@ -128,6 +128,8 @@ function hourly() {
 function daily() {
     SysLog('TICK', `🌅 ================== ZAČÁTEK DNE ${state.day} ==================`);
 
+    const rest = numOr(state.hq.relax_zone, 0) * RELAX_MORALE; if (rest) state.drivers.forEach(d => { d.morale = Math.min(100, numOr(d.morale, 100) + rest); }); // noc v relax zóně
+
     // Reset denního nájezdu pro všechna vozidla (tvrdý strop max 800 km/den)
     if (state.vehicles && Array.isArray(state.vehicles)) {
         state.vehicles.forEach(v => { v.dayKm = 0; });

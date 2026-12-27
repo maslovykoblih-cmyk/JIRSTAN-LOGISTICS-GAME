@@ -1,33 +1,37 @@
 // Pravidla sídla a věže: nákupy budov a pater, denní akce, tým. Seznamy a okna kreslí vez.js.
-function upgradeHQ(id, cost) {
-    const def = HQ_DB.find(h => h.id === id);
-    const lvl = state.hq[id] || 0;
-    if (def) {
-        if (lvl >= def.maxLvl) return notify("VĚŽ", "Tahle budova už má nejvyšší úroveň.", "info");
-        cost = def.baseCost * (lvl + 1);
-    }
-    if(state.money >= cost) {
-        addMoney(-cost, 'asset');
-        state.hq[id] = lvl + 1;
-        if (id === 'garage') state.garageCapacity = numOr(state.garageCapacity, 5) + 2;
-        notify("VĚŽ", `${noEmoji(HQ_DB.find(h => h.id === id).n)}: hotovo, úroveň ${lvl + 1}.`, "success");
-        if (id === 'fuel_depot') updateFuelUI();
-        renderHQ();
-        renderTower();
-        saveGame();
-    } else {
-        notify("FINANCE", "Na tuhle budovu zatím není dost peněz.", "warning");
-    }
+// Objednaná stavba je v state.hqBuild[id] = herní minuta, kdy bude hotová. Do té doby platí stará úroveň.
+function upgradeHQ(id) {
+    const def = HQ_DB.find(h => h.id === id); if (!def) return;
+    const lvl = state.hq[id] || 0, cost = def.baseCost * (lvl + 1), name = noEmoji(def.n);
+    if (lvl >= def.maxLvl) return notify("VĚŽ", "Tahle budova už má nejvyšší úroveň.", "info");
+    state.hqBuild = state.hqBuild || {};
+    if (state.hqBuild[id]) return notify("VĚŽ", `${name}: stavba už běží, ${getBuildEnd(id)}.`, "info");
+    const need = getHqNeed(id, lvl + 1); if (need) return notify("VĚŽ", `${need.why} ${getNeedText(need)}.`, "info");
+    if (state.money < cost) return notify("FINANCE", "Na tuhle budovu zatím není dost peněz.", "warning");
+    addMoney(-cost, 'asset'); state.hqBuild[id] = getGameMinute() + hqBuildMinutes(lvl + 1);
+    notify("VĚŽ", `${name}: stavba začala, ${getBuildEnd(id)}.`, "success");
+    renderTower(); saveGame();
 }
+function finishHQ(id) {
+    const lvl = (state.hq[id] || 0) + 1, name = noEmoji(HQ_DB.find(h => h.id === id).n), step = HQ_STEPS[id] && HQ_STEPS[id][lvl - 1];
+    delete state.hqBuild[id]; state.hq[id] = lvl;
+    if (id === 'garage') state.garageCapacity = numOr(state.garageCapacity, 5) + 2;
+    notify("VĚŽ", `${name}: hotovo.${step ? ` Nově: ${step}.` : ''}`, "success");
+    if (id === 'fuel_depot') updateFuelUI();
+    const redraw = { buses: renderBuses, overseas: renderOverseas, workshop: renderServis, auction: renderAuction, tower: renderTower }[getActiveTab()]; if (redraw) redraw();
+    refreshHqModal(id); updateUI(); saveGame();
+}
+function tickHqBuild() { const now = getGameMinute(); for (const id in state.hqBuild || {}) if (now >= state.hqBuild[id]) finishHQ(id); }
+// „hotovo v 10:45“ se během stavby nemění, takže se kvůli němu nic nepřekresluje
+function doneAt(minute) { const day = Math.floor(minute / 1440) - state.day; return `hotovo ${day === 1 ? 'zítra ' : ''}v ${Math.floor(minute % 1440 / 60)}:${pad(Math.round(minute % 60))}`; }
+const getBuildEnd = id => doneAt(state.hqBuild[id]);
+const getNeedText = n => `Nejdřív potřebuje: ${n.id === 'warehouse' ? 'Velkosklad' : noEmoji(HQ_DB.find(h => h.id === n.id).n)}, úroveň ${n.level}`;
 
 // ============================================================
 // JIRSTAN TOWER — TYCOON 8-BIT CUTAWAY & CENTRAL COMMAND
 // ============================================================
 
 let tycoonCanvasEngine = null;
-
-// Kam patří která budova: záložka, kde se její přínos používá
-const HQ_TABS = { workshop: ['workshop', '🔧 Přejít do autoservisu'], logistics_center: ['auction', '📦 Přejít na burzu zakázek'], office: ['auction', '📋 Přejít na burzu zakázek'], relax_zone: ['hr', '☕ Přejít k řidičům'], port_hub: ['overseas', '🚢 Přejít do Zámoří'], airport_hangar: ['overseas', '✈️ Přejít do Zámoří'], bus_terminal: ['buses', '🚌 Přejít k autobusům'], garage: ['fleet', '🚛 Přejít k vozům'], fuel_depot: ['bank', '⛽ Koupit naftu do nádrže'] };
 
 const HQ_FROM_START = ['garage', 'office', 'workshop', 'fuel_depot']; // stojí od prvního dne, dají se jen vylepšit
 

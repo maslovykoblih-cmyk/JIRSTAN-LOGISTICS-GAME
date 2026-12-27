@@ -49,6 +49,7 @@ function getCompanyValue() {
             let lvl = Number(state.hq[k]) || 0;
             const def = HQ_DB.find(h => h.id === k);
             assets += def ? def.baseCost * lvl * (lvl + 1) / 2 : 0; // tolik budova skutečně stála
+            if (def && state.hqBuild && state.hqBuild[k]) assets += def.baseCost * (lvl + 1); // zaplacená stavba, která ještě běží
         });
     }
     
@@ -444,7 +445,7 @@ function completeJob(v, type) {
         return;
     }
 
-    if (type === 'plane') v.handlingUntil = getGameMinute() + HANDLING_HOURS.plane * 60;
+    if (type === 'plane') v.handlingUntil = getGameMinute() + getHandlingHours('plane') * 60;
 
     // Radimrd Completion for Trucks & Planes
     addMoney(pay);
@@ -607,7 +608,7 @@ function finishShipJob(v) {
     v.awaitingUnload = false;
     delete v.unloadOffer;
     if (!v.job) return;
-    v.handlingUntil = getGameMinute() + HANDLING_HOURS.ship * 60;
+    v.handlingUntil = getGameMinute() + getHandlingHours('ship') * 60;
     v.loc = v.job.dest;
     
     if (v.job.factionId && !v.job.isBlackMarket) {
@@ -661,6 +662,7 @@ function tick() {
     state.minute++;
     if (state.minute >= 60) { state.minute = 0; state.hour++; hourly(); }
     if (state.hour >= 24) { state.hour = 0; state.day++; daily(); }
+    tickHqBuild(); // stavba budov (hq_tower.js)
     serviceMinute(); // práce v autoservisu běží i bez hráče (opravny.js)
 
     const absTime = state.day * 1440 + state.hour * 60 + state.minute;

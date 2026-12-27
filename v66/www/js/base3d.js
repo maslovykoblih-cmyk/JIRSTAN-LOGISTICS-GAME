@@ -63,6 +63,7 @@ function getBaseModel() {
         { id: 'airport_hangar', n: 'Letiště', level: lvl('airport_hangar'), note: `${count(state.planes)} / ${getOverseasCapacity('plane')} letadel`, units: Math.min(3, free(state.planes)) },
         { id: 'bus_terminal', n: 'Autobusy', level: lvl('bus_terminal'), note: `${count(state.buses)} / ${lvl('bus_terminal') * 2}`, units: Math.min(4, count(state.buses)) }
     ];
+    site.forEach(s => { if (state.hqBuild && state.hqBuild[s.id]) Object.assign(s, { build: true, note: `staví se, ${getBuildEnd(s.id)}` }); });
     // Loď nebo letadlo z převzaté firmy má svoje místo, i když hráč přístav nepostavil
     site.forEach(s => { if (s.units && !s.level) s.level = 1; });
     if (hasQuarry() || getGravel() > 0) site.push({ id: 'gravel', n: 'Štěrk', level: Math.ceil(getGravel() / getGravelCapacity() * 5) || 1, note: `${getGravel()} / ${getGravelCapacity()} t` });
@@ -259,6 +260,20 @@ const BASE_BUILD = {
     },
 
     garage(k, s) { this.hall(k, 21, 12, 6.5, Math.min(6, 2 + Math.ceil(s.level / 3)), BASE_PAL.orange); },
+    // Lešení po stranách budovy, kousek přesahuje dopředu. q = [šířka, výška, hloubka, posun x, z], site = holý pozemek, tam jsou vidět i základy
+    scaffold(k, q, site) {
+        const P = BASE_PAL, [w, top, d, ox = 0, oz = 0] = q, h = Math.min(8, Math.max(4, top - 1.2)), levels = Math.floor(h / 2), deck = '#c99a62';
+        for (const sx of [-1, 1]) {
+            const x = ox + sx * (w / 2 + 0.9), n = Math.max(2, Math.round(d / 3)), step = d / n;
+            for (let i = 0; i <= n; i++) for (const e of [-0.6, 0.6]) k.box('solid', P.steel, 0.14, h + 0.9, 0.14, x + e, 0, oz - d / 2 + i * step);
+            for (let l = 1; l <= levels; l++) { k.box('solid', deck, 1.3, 0.14, d + 0.4, x, l * 2, oz).box('solid', P.orange, 0.1, 0.12, d + 0.2, x + sx * 0.62, l * 2 + 0.85, oz); }
+            const f = Math.min(w * 0.28, 3.4), fx = x - sx * (f / 2 + 0.6), z = oz + d / 2 + 0.9; // rameno vpředu nechá vrata volná
+            for (let l = 1; l <= levels; l++) k.box('solid', deck, f + 1.2, 0.14, 1.3, fx, l * 2, z).box('solid', P.orange, f + 1.2, 0.12, 0.1, fx, l * 2 + 0.85, z + 0.62);
+            for (const e of [0, f + 0.4]) k.box('solid', P.steel, 0.14, h + 0.9, 0.14, x - sx * e, 0, z + 0.6);
+        }
+        k.box('solid', deck, 1.8, 0.7, 1.2, ox - w / 2 - 0.4, 0, oz + d / 2 + 3).box('solid', '#c8452f', 1.4, 0.6, 1, ox - w / 2 + 1.7, 0, oz + d / 2 + 3.2);
+        if (site) { k.box('solid', P.concrete, w * 0.72, 0.5, d * 0.66, ox, 0, oz); for (const a of [-1, 1]) for (const b of [-1, 0, 1]) k.box('solid', P.steel, 0.4, h * 0.7, 0.4, ox + a * w * 0.32, 0, oz + b * d * 0.28); for (const a of [-1, 1]) k.box('solid', P.steel, 0.35, 0.35, d * 0.6, ox + a * w * 0.32, h * 0.7, oz); }
+    },
     workshop(k, s) {
         this.hall(k, 9, 11, 5 + s.level * 0.3, 2, '#38bdf8');
         k.tube('solid', BASE_PAL.steel, 0.5, 1.2, 2.6, 6.4 + s.level * 0.3, -3, 'x', 8);
@@ -582,10 +597,10 @@ function createBase3d(T, host) {
     function applySite(m) {
         m.site.forEach(s => {
             const [x, z] = BASE_PLACE[s.id], empty = !s.level && s.id !== 'crypto';
-            const t = put(s.id, JSON.stringify([s.id, s.level, s.id === 'bus_terminal' ? s.units : 0, s.fill]), () => {
+            const t = put(s.id, JSON.stringify([s.id, s.level, s.id === 'bus_terminal' ? s.units : 0, s.fill, s.build ? 1 : 0]), () => {
                 const g = new T.Group();
-                if (empty) { const k = new BaseKit(T), q = BOX[s.id]; if (s.id === 'port_hub') k.at(-9.5, 0, 0); BASE_BUILD.plot(k, s.id === 'port_hub' ? 7 : Math.min(16, q[0] - 2), s.id === 'port_hub' ? 16 : q[2] - 2); g.add(meshes(k.geometry())); return g; }
-                g.add(make(s.id, s));
+                if (empty) { const k = new BaseKit(T), q = BOX[s.id]; if (s.id === 'port_hub') k.at(-9.5, 0, 0); BASE_BUILD.plot(k, s.id === 'port_hub' ? 7 : Math.min(16, q[0] - 2), s.id === 'port_hub' ? 16 : q[2] - 2); if (s.build) BASE_BUILD.scaffold(k, s.id === 'port_hub' ? [7, 6, 15, -9.5] : q, true); g.add(meshes(k.geometry())); return g; }
+                g.add(make(s.id, s)); if (s.build) g.add(make2(k => BASE_BUILD.scaffold(k, s.id === 'port_hub' ? [7, 6, 9, -11.5, 17] : BOX[s.id])));
                 if (s.id === 'bus_terminal') for (let i = 0; i < (s.units || 0); i++) { const u = make('bus', i); u.position.set(-1 + i * 3.3, 0.1, 3.4); g.add(u); }
                 if (s.id === 'airport_hangar') { const d = make2(k => k.box('solid', BASE_PAL.white, 2.6, 1.1, 0.16, 0, 0.5, 0.2, 0, -0.2).box('solid', BASE_PAL.steel, 0.2, 0.7, 0.2, 0, 0, 0)); d.position.set(10.5, 6.9 + s.level * 1.4, 2); d.userData.spin = 0.9; g.add(d); } // radar na řídicí věži
                 if (s.id === 'carwash') for (const sx of [-1, 1]) { const b = make2(k => { for (let a = 0; a < 6; a++) k.box('solid', a % 2 ? '#ff6bb5' : '#38bdf8', 0.35, 3.8, 1.5, Math.cos(a) * 0.4, 0.3, Math.sin(a) * 0.4, a); }); b.position.set(sx * 1.9, 0, 4); b.userData.spin = sx * 2.4; g.add(b); }
@@ -665,7 +680,7 @@ function createBase3d(T, host) {
         chips.forEach(c => { c.used = false; });
         labelBox.hidden = view === 'gate' || view === 'floor' || !!riding;
         if (view === 'base') {
-            m.site.concat(yardLabel.label).forEach(s => { const c = chip(s.id, s.n, s.level || s.id === 'crypto' ? s.note : 'postavit', s.level || s.id === 'crypto' ? '' : 'empty', '#ffab4a'), p = s.id === 'yard' ? [3, 24] : BASE_PLACE[s.id], b = BOX[s.id] || [0, 5, 0]; c.at = V(p[0] + (s.level ? 0 : s.id === 'port_hub' ? -9.5 : 0), s.level ? b[1] + 1 : s.id === 'crypto' ? 5 : 1.5, p[1]); c.rank = s.id === 'yard' ? 2 : s.level ? 1 : 3; });
+            m.site.concat(yardLabel.label).forEach(s => { const c = chip(s.id, s.n, s.level || s.build || s.id === 'crypto' ? s.note : 'postavit', s.build ? 'key' : s.level || s.id === 'crypto' ? '' : 'empty', '#ffab4a'), p = s.id === 'yard' ? [3, 24] : BASE_PLACE[s.id], b = BOX[s.id] || [0, 5, 0]; c.at = V(p[0] + (s.level ? 0 : s.id === 'port_hub' ? -9.5 : 0), s.level ? b[1] + 1 : s.id === 'crypto' ? 5 : 1.5, p[1]); c.rank = s.id === 'yard' ? 2 : s.level ? 1 : 3; });
             { const c = chip('gate', 'Vrátnice', getGate().open ? 'brána otevřená' : 'brána zavřená', '', '#ffc21a'); c.at = V(46, 8.4, 23.6); c.rank = 2; }
             carsOnRoad().slice(0, 4).forEach(c => { const x = chip('car:' + c.id, c.v.model, c.phase, 'car', '#62e08a'); x.at = V(0, 0, 0); x.rank = 9; });
             const done = m.floors.filter(f => f.id > 1 && f.status === 'built').length, uc = m.floors.find(f => f.status === 'building');
@@ -734,6 +749,8 @@ function createBase3d(T, host) {
     }
     // Most a tunel: pořád pohled na základnu, jen posunutý k řece. Otáčet, přibližovat i jezdit jde dál stejně.
     function lookAtBridge() { const narrow = host.clientWidth < 640; Object.assign(goal, { a: narrow ? -0.72 : -0.55, e: narrow ? 0.36 : 0.32, zoom: narrow ? 1.75 : 1.7, px: narrow ? 72 : 64, py: 0, pz: narrow ? 14 : 10 }); base3d.box.querySelectorAll('.b3-views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.do === 'bridge')); dirty = true; }
+    // Přiblíží jednu budovu na dvoře, třeba když se staví
+    function lookAtSite(id) { const [x, z] = BASE_PLACE[id]; setView('base'); Object.assign(goal, { zoom: host.clientWidth < 640 ? 3 : 2.6, px: x + (id === 'port_hub' ? -9 : 0), py: 2, pz: z + (id === 'port_hub' ? 8 : 0) }); }
     // Hotové patro se otevře a je vidět dovnitř, u ostatních se nabídne stavba
     // Hotová budova se otevře zblízka, prázdný pozemek rovnou nabídne stavbu
     function openHouse(id) { return floors.canOpen(id) ? openFloor(id) : openBaseItem(id); }
@@ -1034,5 +1051,5 @@ function createBase3d(T, host) {
     new ResizeObserver(() => { if (canvas.offsetParent) { const was = size; resize(); if (calm || size !== was) draw(0); } }).observe(host);
     setView('base'); Object.assign(look, goal); if (!getSettings().fine3d) setFine(false);
     const expect = id => { traffic.expect(id); modelText = ''; refresh(); };
-    return { start, stop, shoot, setFine, get fine() { return !low; }, lookAtBridge, setView, refresh, expect, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, drift, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
+    return { start, stop, shoot, setFine, get fine() { return !low; }, lookAtBridge, lookAtSite, setView, refresh, expect, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, drift, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
 }

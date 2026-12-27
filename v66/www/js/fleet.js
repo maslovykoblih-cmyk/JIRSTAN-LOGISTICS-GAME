@@ -723,14 +723,14 @@ function renderAuction() {
         let msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Teď tu nic není. Zkus nahoře nové náklady.</div>';
         if (state.auctionFilter === 'ship') {
             if (state.hq.port_hub === 0) {
-                msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Pro odemčení lodních zakázek musíš postavit <b>Přístavní překladiště</b>.<br><button class="btn btn-sm btn-green" style="margin-top:12px" onclick="showHqModal(\'port_hub\')">Postavit přístav</button></div>';
+                msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">' + ((state.hqBuild || {}).port_hub ? `Přístav se staví, ${getBuildEnd('port_hub')}.` : 'Lodní zakázky potřebují <b>přístav</b>.') + `<br><button class="btn btn-sm btn-green" style="margin-top:12px" onclick="showHqModal('port_hub')">${(state.hqBuild || {}).port_hub ? 'Ukázat stavbu' : 'Postavit přístav'}</button></div>`;
             } else {
                 msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Momentálně žádné lodní zakázky. Zkus obnovit nabídku.</div>';
             }
         }
         if (state.auctionFilter === 'plane') {
              if (state.hq.airport_hangar === 0) {
-                msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Pro odemčení leteckých zakázek musíš postavit <b>Letištní hangár</b>.<br><button class="btn btn-sm btn-green" style="margin-top:12px" onclick="showHqModal(\'airport_hangar\')">Postavit hangár</button></div>';
+                msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">' + ((state.hqBuild || {}).airport_hangar ? `Letiště se staví, ${getBuildEnd('airport_hangar')}.` : 'Letecké zakázky potřebují <b>letiště</b>.') + `<br><button class="btn btn-sm btn-green" style="margin-top:12px" onclick="showHqModal('airport_hangar')">${(state.hqBuild || {}).airport_hangar ? 'Ukázat stavbu' : 'Postavit hangár'}</button></div>`;
             } else {
                 msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Momentálně žádné letecké zakázky. Zkus obnovit nabídku.</div>';
             }

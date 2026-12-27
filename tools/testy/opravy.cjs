@@ -43,7 +43,7 @@ test('7 Nula není sto', 'zničený vůz se neopraví zdarma', () => { T.ticho()
 test('7 Nula není sto', 'firma bez paliva i peněz se odrazí díky nouzové cisterně na dluh', () => { T.ticho(); const v = state.vehicles[0]; v.job = { id: 1, dest: 'Brno', pay: 1000, dist: 500, type: 'van', cargo: 'x' }; v.fuel = 0; state.fuelTank = 0; state.money = 0; hourly(); const f = v.fuel, d = state.loans.overdraft; v.fuel = 0; hourly(); return f > 0 && f < 100 && d > 0 && v.fuel === 0 && state.loans.overdraft === d || [f, d, v.fuel, state.loans.overdraft] });
 
 // ---- 8 Garáž
-test('8 Garáž v sídle', 'úroveň přidá 2 místa a zaplatí se jen do maxima', () => { state.money = 1e9; const k = state.garageCapacity; upgradeHQ('garage', 150000); const a = state.garageCapacity - k; state.hq.garage = 15; const m = state.money; upgradeHQ('garage', 150000); return a === 2 && state.money === m && state.hq.garage === 15 || [a, m - state.money, state.hq.garage] });
+test('8 Garáž v sídle', 'úroveň přidá 2 místa a zaplatí se jen do maxima', () => { state.money = 1e9; const k = state.garageCapacity; upgradeHQ('garage'); T.dostav(); const a = state.garageCapacity - k; state.hq.garage = 15; const m = state.money; upgradeHQ('garage'); return a === 2 && state.money === m && state.hq.garage === 15 || [a, m - state.money, state.hq.garage] });
 test('8 Garáž v sídle', 'dřív koupené úrovně se po načtení započítají jen jednou', () => { state.hq.garage = 3; state.garageCapacity = 5; delete state.hqGarageCounted; saveGame(); loadFromSlot(1); const a = state.garageCapacity; saveGame(); loadFromSlot(1); return a === 11 && state.garageCapacity === 11 || [a, state.garageCapacity] });
 
 // ---- 9 Drobnosti

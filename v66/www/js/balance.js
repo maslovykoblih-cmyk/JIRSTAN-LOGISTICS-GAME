@@ -120,6 +120,25 @@ const CARWASH_INCOME = 25000;
 const AUTO_WASH_BELOW = 45;            // myčkový tým umyje vůz dřív, než za špínu začne platit pokuta
 const TOWER_DAILY = { 2: 10000, 8: 200000 }; // denní akce pater věže
 const TOWER_BUILD_MINUTES = 50; // jak dlouho jeřáb staví jedno patro (herní čas)
+
+// --- Budovy na základně ---
+const hqBuildMinutes = level => Math.min(60, 20 + level * 10); // jak dlouho se staví daná úroveň (herní čas)
+const DEPOT_BULK = 0.02;    // o kolik za úroveň nádrže je levnější nafta, kterou do ní cisterna přiveze
+const RELAX_MORALE = 2;     // o kolik bodů za úroveň relax zóny zvedne noc náladu řidičů
+const LOGISTICS_HANDLING = 0.06; // o kolik za úroveň centra kratší je vykládka lodí a příprava letadel
+// Od které úrovně budova potřebuje jinou: [úroveň, budova nebo 'warehouse' (velkosklad), její úroveň, proč]
+const HQ_NEEDS = {
+    garage: [[6, 'workshop', 2, 'O tolik aut se malá dílna nepostará.'], [11, 'workshop', 4, 'O tolik aut se malá dílna nepostará.']],
+    logistics_center: [[3, 'warehouse', 2, 'Zboží z třídicího pásu musí být kam uložit.'], [5, 'warehouse', 3, 'Zboží z třídicího pásu musí být kam uložit.']],
+    port_hub: [[2, 'logistics_center', 1, 'Kontejnery z lodí musí mít kdo roztřídit.'], [4, 'logistics_center', 3, 'Kontejnery z lodí musí mít kdo roztřídit.']],
+    airport_hangar: [[2, 'logistics_center', 2, 'Letecké zásilky musí mít kdo rychle roztřídit.'], [4, 'logistics_center', 4, 'Letecké zásilky musí mít kdo rychle roztřídit.']],
+    bus_terminal: [[2, 'workshop', 2, 'Autobusy opravuje tvoje dílna.'], [4, 'workshop', 4, 'Autobusy opravuje tvoje dílna.']]
+};
+function getHqNeed(id, level) { // co k dané úrovni chybí, nebo null
+    const n = (HQ_NEEDS[id] || []).find(([from, b, l]) => level >= from && (b === 'warehouse' ? numOr(state.warehouse && state.warehouse.level, 1) : numOr(state.hq[b], 0)) < l);
+    return n ? { id: n[1], level: n[2], why: n[3] } : null;
+}
+function getHandlingHours(type) { return Math.round(HANDLING_HOURS[type] * (1 - LOGISTICS_HANDLING * numOr(state.hq.logistics_center, 0)) * 10) / 10; }
 const JOINT_VENTURE_COST = 15000000, JOINT_VENTURE_DAILY = 150000, JOINT_VENTURE_REP = 60; // společný podnik s firmou Apex Monolith: cena, denní výnos a potřebná reputace
 
 // --- Čerpací stanice: každá úroveň sítě je jedna stanice ve vybraném městě ---

@@ -93,7 +93,7 @@ test('9 Stroje a krypto farma', 'zabavený stroj splatí dluh v opravdové ceně
 test('9 Stroje a krypto farma', 'myčkový tým umyje vůz dřív, než přijde pokuta', () => { T.ticho(); state.money = 1e7; state.carwash.autoWashStaff = true; const v = state.vehicles[0]; const spatne = []; for (let i = 0; i < 40; i++) { v.job = { id: 1, dest: 'Brno', pay: 1, dist: 9e9, type: v.type }; daily(); if (Math.floor((50 - v.cleanliness) / 10) > 0) spatne.push(v.cleanliness) } return !spatne.length || spatne });
 
 // ---- 10 Hodnota firmy
-test('10 Hodnota firmy', 'budova v sídle zvedne hodnotu jen o to, co stála', () => { state.money = 1e9; const vady = []; for (const h of HQ_DB) for (let i = 0; i < 2; i++) { const a = getCompanyValue(); upgradeHQ(h.id); if (Math.abs(getCompanyValue() - a) > 1) vady.push([h.id, getCompanyValue() - a]) } return !vady.length || vady });
+test('10 Hodnota firmy', 'budova v sídle zvedne hodnotu jen o to, co stála', () => { state.money = 1e9; const vady = []; for (const h of HQ_DB) for (let i = 0; i < 2; i++) { const a = getCompanyValue(); upgradeHQ(h.id); if (!state.hqBuild[h.id]) vady.push(h.id); if (Math.abs(getCompanyValue() - a) > 1) vady.push([h.id, 'při stavbě', getCompanyValue() - a]); T.dostav(); if (Math.abs(getCompanyValue() - a) > 1) vady.push([h.id, getCompanyValue() - a]) } return !vady.length || vady });
 test('10 Hodnota firmy', 'stroj se počítá prodejní cenou', () => { state.money = 1e8; const a = getCompanyValue(); buyMachine(5); return Math.abs(a - getCompanyValue() - MACHINES_DB[5].c * (1 - MACHINE_SELL)) < 1 || a - getCompanyValue() });
 
 // ---- 11 Pobočka v Americe
