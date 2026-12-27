@@ -128,12 +128,6 @@ function renderBase3d(behind) {
         mountGateHud(box.querySelector('.b3-stage'));
         base3d.box = box; showSoundState();
         const page = document.querySelector('.content'); if (page && window.ResizeObserver) { const o = new ResizeObserver(fitBaseHeight); o.observe(page); o.observe(box.querySelector('.b3-hint')); }
-        // Seznam budov ležel na skryté záložce Sídlo, kam se nedalo dostat
-        const grid = document.getElementById('hq-grid'), head = document.createElement('h2');
-        head.className = 'b3-head';
-        head.textContent = 'Budovy základny';
-        const tower = document.getElementById('tab-tower');
-        if (grid && tower) { grid.removeAttribute('style'); grid.classList.add('b3-buildings'); tower.prepend(head, grid); }
     }
     const moved = base3d.place !== place;
     if (moved) { base3d.place = place; base3d.box.dataset.place = place; if (!base3d.big) tab.prepend(base3d.box); }
@@ -164,7 +158,7 @@ function renderBase3d(behind) {
 }
 
 // Přepínač Základna / Věž / Vrátnice: jeden obraz, tři místa
-function goBaseView(v) { const place = v === 'gate' ? 'gate' : 'tower'; if (base3d.place !== place) openTab(place); if (base3d.view) base3d.view.setView(v === 'bridge' ? 'base' : v); if (v === 'bridge' && base3d.view) base3d.view.lookAtBridge(); }
+function goBaseView(v) { const place = v === 'gate' ? 'gate' : 'tower'; if (base3d.place !== place) openTab(place); if (base3d.view) base3d.view.setView(v === 'bridge' ? 'base' : v); if (v === 'bridge' && base3d.view) base3d.view.lookAtBridge(); if (v === 'base' || v === 'tower') showTowerTab(v === 'tower' ? 'patra' : 'budovy'); } // seznam pod obrazem ukazuje totéž
 
 // Základna přes celé okno. Okna hry a hlášky se otevírají nad ní.
 function setBaseBig(on) {
@@ -184,7 +178,7 @@ function setBaseHint() {
     else if (view === 'floor') p.textContent = 'Klepni na člověka a něco ti řekne. ' + (house && house.hint || '') + 'Tahem se rozhlédneš, ' + (mouse ? 'kolečkem' : 'dvěma prsty') + ' přiblížíš.';
     else if (view === 'tower') p.textContent = 'Klepni na patro a uvidíš, co se děje uvnitř. Tahem věž otáčíš' + (mouse ? ', kolečkem přiblížíš.' : '.');
     else p.textContent = (base3d.place === 'gate' ? 'Klepni na bránu a otevře se. Klepnout jde i na vrátného a na auta. ' : 'Klepni na budovu nebo na auto. ') + (mouse ? 'Kolečko přibližuje, tahem otáčíš, pravým tlačítkem nebo klávesami W A S D se posouváš.' : 'Tahem otáčíš, dvěma prsty posouváš a přibližuješ.');
-    const down = document.createElement('button'); down.type = 'button'; down.className = 'btn btn-sm btn-dark b3-down'; down.textContent = base3d.place === 'gate' ? 'Povídání a vylepšení ↓' : 'Budovy základny ↓';
+    const down = document.createElement('button'); down.type = 'button'; down.className = 'btn btn-sm btn-dark b3-down'; down.textContent = base3d.place === 'gate' ? 'Povídání a vylepšení ↓' : 'Budovy a patra ↓';
     down.onclick = () => { const next = base3d.box.nextElementSibling; if (next) next.scrollIntoView({ block: 'start', behavior: isBaseCalm() ? 'instant' : 'smooth' }); };
     p.prepend(down); // první v řádku, aby ho dlouhý text neodsunul pod okraj
     fitBaseHeight();

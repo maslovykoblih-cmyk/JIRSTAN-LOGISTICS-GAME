@@ -246,7 +246,7 @@ const HQ_DB = [
     {id: 'workshop', n: '🔧 Dílna', desc: 'Zlevní ruční i automatické opravy.', maxLvl: 5, baseCost: 100000, icon: '⚙️', fx: {service: -0.10}},
     {id: 'logistics_center', n: '📦 Logistické centrum', desc: 'Zajišťuje ti příplatek ke každé odjeté zakázce.', maxLvl: 5, baseCost: 300000, icon: '📦', fx: {pay: 0.03}},
     {id: 'fuel_depot', n: '⛽ Nádrž', desc: 'Zvyšuje maximální kapacitu tvé firemní nádrže na naftu.', maxLvl: 5, baseCost: 120000, icon: '⛽'},
-    {id: 'relax_zone', n: '🌴 Relax Zóna', desc: 'Řidiči si líp odpočinou a na cestách vydrží déle.', maxLvl: 5, baseCost: 200000, icon: '☕', fx: {fatigue: -0.05}},
+    {id: 'relax_zone', n: '🌴 Relax zóna', desc: 'Řidiči si líp odpočinou a na cestách vydrží déle.', maxLvl: 5, baseCost: 200000, icon: '☕', fx: {fatigue: -0.05}},
     // Nové HQ budovy V4.0
     {id: 'port_hub', n: '⚓ Přístavní překladiště', desc: 'Odemyká možnost vlastnit nákladní lodě a přijímat lodní kontejnery. Každý lvl = +1 loď.', maxLvl: 5, baseCost: 2000000, icon: '🚢', bonus: 'Kapacita lodí +1/lvl'},
     {id: 'airport_hangar', n: '✈️ Letištní hangár', desc: 'Odemyká možnost vlastnit nákladní letadla. Každý lvl = +1 letadlo.', maxLvl: 5, baseCost: 5000000, icon: '🛫', bonus: 'Kapacita letadel +1/lvl'},

@@ -1,30 +1,22 @@
-// HQ
-function renderHQ() {
-    const el = document.getElementById('hq-grid'); if(!el) return;
-    el.innerHTML = HQ_DB.map(h => {
-        let lvl = state.hq[h.id] || 0; let cost = h.baseCost * (lvl + 1); let isMax = lvl >= h.maxLvl;
-        return `<div class="hq-building ${isMax?'hq-maxed':''}" onclick="showHqModal('${h.id}')"><div style="font-size:32px;margin-bottom:10px">${h.icon}</div><h3 style="margin:0">${h.n}</h3><div style="font-size:12px;color:var(--text-muted);margin:5px 0">${h.desc}</div><div style="font-size:11px;color:var(--teal);margin-bottom:10px">${h.bonus}</div><div style="display:flex;justify-content:space-between;align-items:center"><b>Level ${lvl}/${h.maxLvl}</b> ${isMax?'<span style="color:var(--green)">MAX</span>':`<span style="color:var(--orange)">${cost.toLocaleString()} Kč</span>`}</div><div class="hq-lvl-bar"><div class="hq-lvl-fill" style="width:${(lvl/h.maxLvl)*100}%"></div></div></div>`;
-    }).join('');
-}
-
+// Pravidla sídla a věže: nákupy budov a pater, denní akce, tým. Seznamy a okna kreslí vez.js.
 function upgradeHQ(id, cost) {
     const def = HQ_DB.find(h => h.id === id);
     const lvl = state.hq[id] || 0;
     if (def) {
-        if (lvl >= def.maxLvl) return notify("HQ", "Tahle budova už má nejvyšší úroveň.", "info");
+        if (lvl >= def.maxLvl) return notify("VĚŽ", "Tahle budova už má nejvyšší úroveň.", "info");
         cost = def.baseCost * (lvl + 1);
     }
     if(state.money >= cost) {
         addMoney(-cost, 'asset');
         state.hq[id] = lvl + 1;
         if (id === 'garage') state.garageCapacity = numOr(state.garageCapacity, 5) + 2;
-        notify("HQ", "Infrastruktura vylepšena!", "success");
+        notify("VĚŽ", `${noEmoji(HQ_DB.find(h => h.id === id).n)}: hotovo, úroveň ${lvl + 1}.`, "success");
         if (id === 'fuel_depot') updateFuelUI();
         renderHQ();
         renderTower();
         saveGame();
     } else {
-        notify("FINANCE", "Nemáš peníze na vylepšení HQ!", "warning");
+        notify("FINANCE", "Na tuhle budovu zatím není dost peněz.", "warning");
     }
 }
 
@@ -40,279 +32,6 @@ const HQ_TABS = { workshop: ['workshop', '🔧 Přejít do autoservisu'], logist
 const HQ_FROM_START = ['garage', 'office', 'workshop', 'fuel_depot']; // stojí od prvního dne, dají se jen vylepšit
 
 function openTab(id) { switchTab(id, document.querySelector(`.nav-btn[onclick*="'${id}'"]`)); }
-
-// Okno jedné budovy sídla: co dělá, na jaké je úrovni a kolik stojí další
-function showHqModal(id) {
-    const def = HQ_DB.find(h => h.id === id);
-    if (!def) return;
-    const lvl = numOr(state.hq[id], 0), isMax = lvl >= def.maxLvl, cost = def.baseCost * (lvl + 1), tab = HQ_TABS[id], stands = lvl > 0 || HQ_FROM_START.includes(id);
-    document.getElementById('modal-content').innerHTML = `
-        <h2 style="color:var(--gold); margin-top:0">${def.n}</h2>
-        <p style="color:var(--text-muted)">${def.desc}</p>
-        <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border:1px solid var(--border-light); margin-bottom:20px; font-size:13px; line-height:1.6">
-            <div>Úroveň: <b>${lvl} / ${def.maxLvl}</b>${stands ? '' : ' (zatím nepostaveno)'}</div>
-            ${def.bonus ? `<div>${def.bonus}</div>` : ''}
-        </div>
-        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px">
-            ${isMax ? '<div style="color:var(--green); font-weight:bold">✅ Nejvyšší úroveň</div>'
-                : `<button class="btn btn-green" ${state.money >= cost ? '' : 'disabled'} onclick="upgradeHQ('${id}'); showHqModal('${id}')">${stands ? '⬆️ VYLEPŠIT' : '🏗️ POSTAVIT'} (${kc(cost)})</button>`}
-            ${tab ? `<button class="btn btn-blue" onclick="closeModal(); openTab('${tab[0]}')">${tab[1]}</button>` : ''}
-        </div>
-        <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>`;
-    document.getElementById('modal-overlay').style.display = 'flex';
-}
-
-function renderTower() {
-    const container = document.getElementById('shelter-tower-container');
-    if (!container) return;
-
-    state.tower = state.tower || { floors: [], levels: {}, happiness: 80, energy: 80, underConstruction: null };
-    state.tower.floors = state.tower.floors || [2, 3];
-    state.tower.levels = state.tower.levels || {};
-    if (state.tower.happiness === undefined) state.tower.happiness = 85;
-    if (state.tower.energy === undefined) state.tower.energy = 90;
-
-    const totalVehicles = state.vehicles.length + (state.ships || []).length + (state.planes || []).length + (state.buses || []).length;
-    const activeRoutes = Math.max(12, Object.keys(CITIES).length * 8);
-
-    // Calculate Tycoon Level & Exp
-    const tycoonLevel = Math.max(1, Math.min(100, Math.floor(Math.sqrt(Math.max(10000, state.totalEarned || state.money) / 50000)) + (state.tower.floors.length * 3)));
-    const expPercent = Math.min(99, Math.floor((state.totalEarned % 500000) / 5000) || 84);
-    const rankTitle = tycoonLevel > 50 ? 'LOGISTICS TYCOON SUPREME' : (tycoonLevel > 30 ? 'LOGISTICS KING' : (tycoonLevel > 15 ? 'REGIONAL MAGNATE' : 'RISING OPERATOR'));
-
-    const layoutHtml = `
-    <!-- Top Tycoon Bar -->
-    <div class="tycoon-top-hud">
-        <div class="tycoon-rank-badge">
-            <div class="tycoon-rank-title">
-                <span>LEVEL ${tycoonLevel}</span>
-                <span style="color:var(--text-muted)">|</span>
-                <span>EXP: ${expPercent}%</span>
-                <span style="color:var(--gold); font-size:10px">(${rankTitle})</span>
-            </div>
-            <div class="tycoon-exp-track">
-                <div class="tycoon-exp-fill" style="width:${expPercent}%"></div>
-            </div>
-        </div>
-
-        <div class="tycoon-currency-group">
-            <div class="tycoon-currency-item">
-                <span style="font-size:13px; color:var(--text-muted)">CASH:</span>
-                <span class="tycoon-currency-cash">${state.money.toLocaleString()} Kč</span>
-            </div>
-            <div class="tycoon-currency-item">
-                <span style="font-size:13px; color:var(--text-muted)">GEMS:</span>
-                <span class="tycoon-currency-gems">💎 ${state.jirmanCoins || 750}</span>
-            </div>
-        </div>
-
-        <div class="tycoon-profile-badge">
-            <div class="tycoon-profile-avatar">👨‍💼</div>
-            <div>
-                <div style="font-weight:800; font-size:13px; color:#fff; font-family:'Orbitron'">Radim Hradil</div>
-                <div style="font-size:10px; color:var(--cyan); letter-spacing:1px">CEO & TYCOON OWNER</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Vitals Status Bar -->
-    <div class="vault-hud-bar" style="margin-bottom:20px">
-        <div>
-            <span style="color:var(--cyan); font-size:11px; text-transform:uppercase; letter-spacing:2px; font-weight:700">🏢 Jirstan Tower</span>
-            <div style="font-size:22px; font-weight:900; color:white; font-family:'Orbitron'">${(state.tower.floors.length + 4) * 12} m <span style="font-size:12px; color:var(--text-muted); font-weight:normal">(${state.tower.floors.length + 4} pater celkem)</span></div>
-        </div>
-        <div class="vault-meter-box">
-            <div class="vault-meter-label">
-                <span style="color:var(--cyan)">⚡ Energie systémů</span>
-                <span style="color:white">${Math.floor(state.tower.energy)}%</span>
-            </div>
-            <div class="vault-meter-track">
-                <div class="vault-meter-fill-energy" style="width:${state.tower.energy}%;"></div>
-            </div>
-        </div>
-        <div class="vault-meter-box">
-            <div class="vault-meter-label">
-                <span style="color:var(--gold)">😊 Morálka týmu</span>
-                <span style="color:white">${Math.floor(state.tower.happiness)}%</span>
-            </div>
-            <div class="vault-meter-track">
-                <div class="vault-meter-fill-morale" style="width:${state.tower.happiness}%;"></div>
-            </div>
-        </div>
-        <div style="display:flex; gap:8px;">
-            <button class="btn btn-sm btn-orange" style="margin:0; font-family:'Rajdhani'; font-weight:700; letter-spacing:1px" onclick="interactTowerStat('coffee', 10000); renderTower();">Káva (10 tisíc)</button>
-            <button class="btn btn-sm btn-blue" style="margin:0; font-family:'Rajdhani'; font-weight:700; letter-spacing:1px" onclick="interactTowerStat('relax', 15000); renderTower();">Relax (15 tisíc)</button>
-        </div>
-    </div>
-
-    <!-- Interactive Tower & Headquarters Cards Grid -->
-    <div class="tower-cards-grid">
-        
-        <!-- PŘÍZEMÍ: Garáž & Servisní dílna -->
-        <div class="tower-interactive-card" onclick="showGarageModal()">
-            <div class="tower-card-hero-wrap">
-                <img src="fleet_base.jpg" class="tower-card-hero-img" alt="Garáž & Dílna">
-                <span class="tower-card-tag">🚛 PŘÍZEMÍ</span>
-                <span class="tower-card-status-badge" style="background:rgba(0,255,136,0.15); color:var(--green); border:1px solid #00ff88">
-                    LEVEL ${state.hq.garage || 1}
-                </span>
-            </div>
-            <div class="tower-card-body">
-                <h3 class="tower-card-title" style="color:#00ff88;">Servisní dílna a depo flotily</h3>
-                <p class="tower-card-desc">Správa parkovacích stání, heverů, servisních boxů a zásobníků nafty.</p>
-                <div class="tower-card-stats">
-                    <div style="display:flex; justify-content:space-between">
-                        <span style="color:#94a3b8">Kapacita garáže:</span>
-                        <b style="color:#fff">${getHomeFleetCount()} / ${state.garageCapacity || 5} vozidel</b>
-                    </div>
-                    <div style="display:flex; justify-content:space-between">
-                        <span style="color:#94a3b8">Servisní dílna:</span>
-                        <b style="color:var(--teal)">Level ${state.hq.workshop || 0} (Sleva ${getHqBonus('workshop')}%)</b>
-                    </div>
-                </div>
-                <button class="btn btn-sm btn-green tower-card-btn">
-                    🔧 SPRÁVA GARÁŽE & ROZŠÍŘENÍ STÁNÍ
-                </button>
-            </div>
-        </div>
-
-        <!-- 1. PATRO: Hlavní kancelář vedení -->
-        <div class="tower-interactive-card" onclick="showOfficeModal()">
-            <div class="tower-card-hero-wrap">
-                <img src="hq_building.jpg" class="tower-card-hero-img" alt="Kancelář vedení">
-                <span class="tower-card-tag">🏢 1. PATRO</span>
-                <span class="tower-card-status-badge" style="background:rgba(255,195,0,0.15); color:var(--gold); border:1px solid #ffc300">
-                    CEO & VEDENÍ
-                </span>
-            </div>
-            <div class="tower-card-body">
-                <h3 class="tower-card-title" style="color:#ffc300;">Hlavní kancelář vedení</h3>
-                <p class="tower-card-desc">Centrála vedení společnosti JIRSTAN: CEO Radim, COO Vojtěch a CFO Simona.</p>
-                <div class="tower-card-stats">
-                    <div style="display:flex; justify-content:space-between">
-                        <span style="color:#94a3b8">Reputace firmy:</span>
-                        <b style="color:#ffc300">${Math.floor(numOr(state.reputation, 100))}%</b>
-                    </div>
-                    <div style="display:flex; justify-content:space-between">
-                        <span style="color:#94a3b8">Bonus kanceláře:</span>
-                        <b style="color:#00ff88">+${getHqBonus('logistics_center')}% odměny za zakázky</b>
-                    </div>
-                </div>
-                <button class="btn btn-sm btn-gold tower-card-btn">
-                    👑 OVLÁDÁNÍ KANCELÁŘE & AUDIT
-                </button>
-            </div>
-        </div>
-
-        <!-- 2. PATRO: Centrální AI Dispečink & Datacentrum -->
-        <div class="tower-interactive-card" onclick="showTowerFloorModal(2)">
-            <div class="tower-card-hero-wrap">
-                <img src="mach_server.jpg" class="tower-card-hero-img" alt="AI Dispečink">
-                <span class="tower-card-tag">🖥️ 2. PATRO</span>
-                <span class="tower-card-status-badge" style="background:rgba(0,212,255,0.15); color:var(--cyan); border:1px solid #00d4ff">
-                    LEVEL ${state.tower.levels[2] || 1} / 5
-                </span>
-            </div>
-            <div class="tower-card-body">
-                <h3 class="tower-card-title" style="color:#00d4ff;">CENTRÁLNÍ AI DISPEČINK & DATACENTRUM</h3>
-                <p class="tower-card-desc">AI dispečerské algoritmy, satelitní telemetrie a těžba kryptoměny JirstanCoin.</p>
-                <div class="tower-card-stats">
-                    <div style="display:flex; justify-content:space-between">
-                        <span style="color:#94a3b8">Krypto farma:</span>
-                        <b style="color:var(--cyan)">${getFarmCount() ? `${getRunningServers()} z ${getFarmCount()} serverů běží` : 'zatím žádný server'}</b>
-                    </div>
-                    <div style="display:flex; justify-content:space-between">
-                        <span style="color:#94a3b8">AI Telemetrie:</span>
-                        <b style="color:#00ff88">${activeRoutes} sledovaných tras</b>
-                    </div>
-                </div>
-                <button class="btn btn-sm btn-cyan tower-card-btn">
-                    ⚡ AI OPTIMALIZACE & VYLEPŠENÍ PATRA
-                </button>
-            </div>
-        </div>
-
-        <!-- SUTERÉN -1: Krypto Serverovna & Trezor -->
-        <div class="tower-interactive-card" onclick="showCryptoModal()">
-            <div class="tower-card-hero-wrap">
-                <img src="mach_mining.jpg" class="tower-card-hero-img" alt="Krypto Serverovna">
-                <span class="tower-card-tag">🪙 SUTERÉN -1</span>
-                <span class="tower-card-status-badge" style="background:rgba(181,23,158,0.15); color:#e056fd; border:1px solid #e056fd">
-                    TREZOR
-                </span>
-            </div>
-            <div class="tower-card-body">
-                <h3 class="tower-card-title" style="color:#e056fd;">Krypto serverovna a hlavní trezor</h3>
-                <p class="tower-card-desc">Podzemní těžební rigy, zabezpečený depozitář a burzovní terminál impéria.</p>
-                <div class="tower-card-stats">
-                    <div style="display:flex; justify-content:space-between">
-                        <span style="color:#94a3b8">Držený Bitcoin:</span>
-                        <b style="color:var(--gold)">${(state.investments?.bitcoin || 0).toLocaleString(undefined, {maximumFractionDigits: 4})} BTC</b>
-                    </div>
-                    <div style="display:flex; justify-content:space-between">
-                        <span style="color:#94a3b8">JirstanCoin:</span>
-                        <b style="color:var(--cyan)">${(state.investments?.crypto || 0).toLocaleString(undefined, {maximumFractionDigits: 2})} JC</b>
-                    </div>
-                </div>
-                <button class="btn btn-sm btn-purple tower-card-btn">
-                    🏦 PŘEJÍT NA BURZU & DO TREZORU
-                </button>
-            </div>
-        </div>
-
-        <!-- Dynamická patra mrakodrapu TOWER_FLOORS_DB -->
-        ${TOWER_FLOORS_DB.filter(f => f.id >= 3).map(floor => {
-            const isUnlocked = state.tower.floors.includes(floor.id);
-            const lvl = state.tower.levels[floor.id] || 1;
-            const isBuilding = state.tower.underConstruction && state.tower.underConstruction.floorId === floor.id;
-            
-            let floorImg = 'mach_loader.jpg';
-            if (floor.id === 4) floorImg = 'billboard.jpg';
-            if (floor.id === 5) floorImg = 'security_dog.jpg';
-            if (floor.id === 6) floorImg = 'cfo.jpg';
-            if (floor.id === 7) floorImg = 'mach_excavator.jpg';
-            if (floor.id === 8) floorImg = 'coo.jpg';
-
-            const statusColor = isUnlocked ? 'var(--green)' : (isBuilding ? 'var(--gold)' : 'var(--red)');
-            const statusText = isUnlocked ? `LEVEL ${lvl} / 5` : (isBuilding ? `STAVBA (${Math.floor(state.tower.underConstruction.progress)}%)` : 'UZAMČENO');
-            const statusBg = isUnlocked ? 'rgba(0,255,136,0.15)' : (isBuilding ? 'rgba(255,195,0,0.15)' : 'rgba(255,50,50,0.15)');
-            const statusBorder = isUnlocked ? '#00ff88' : (isBuilding ? '#ffc300' : '#ff3333');
-
-            return `
-                <div class="tower-interactive-card" onclick="showTowerFloorModal(${floor.id})">
-                    <div class="tower-card-hero-wrap">
-                        <img src="${floorImg}" class="tower-card-hero-img" alt="${floor.name}">
-                        <span class="tower-card-tag">${floor.icon} PATRO ${floor.id}</span>
-                        <span class="tower-card-status-badge" style="background:${statusBg}; color:${statusColor}; border:1px solid ${statusBorder}">
-                            ${statusText}
-                        </span>
-                    </div>
-                    <div class="tower-card-body">
-                        <h3 class="tower-card-title" style="color:${isUnlocked ? '#fff' : '#94a3b8'};">${floor.name.toUpperCase()}</h3>
-                        <p class="tower-card-desc">${floor.bonus}</p>
-                        <div class="tower-card-stats">
-                            <div style="display:flex; justify-content:space-between">
-                                <span style="color:#94a3b8">Stav patra:</span>
-                                <b style="color:${statusColor}">${isUnlocked ? 'Aktivní provoz' : (isBuilding ? 'Probíhá výstavba' : `Cena: ${floor.cost.toLocaleString()} Kč`)}</b>
-                            </div>
-                            <div style="display:flex; justify-content:space-between">
-                                <span style="color:#94a3b8">Bonus impéria:</span>
-                                <b style="color:var(--cyan)">${isUnlocked ? `x${lvl} násobek` : 'Neaktivní'}</b>
-                            </div>
-                        </div>
-                        <button class="btn btn-sm ${isUnlocked ? 'btn-green' : 'btn-gold'} tower-card-btn">
-                            ${isUnlocked ? '⚡ OTEVŘÍT SPRÁVU & VYLEPŠENÍ' : (isBuilding ? '🏗️ SLEDOVAT VÝSTAVBU' : `🔓 POSTAVIT PATRO (${floor.cost.toLocaleString()} Kč)`)}
-                        </button>
-                    </div>
-                </div>
-            `;
-        }).join('')}
-
-    </div>`;
-
-    container.innerHTML = layoutHtml;
-    if (typeof renderBase3d === 'function') renderBase3d();
-}
 
 // ============================================================
 // TYCOON PIXEL-ART CUTAWAY CANVAS ENGINE
@@ -1311,73 +1030,6 @@ function initTycoonTowerCanvas() {
     tycoonCanvasEngine.start();
 }
 
-function showTowerFloorModal(floorId) {
-    const floor = TOWER_FLOORS_DB.find(f => f.id === floorId);
-    if (!floor) return;
-    
-    state.tower = state.tower || { floors: [], levels: {}, happiness: 80, energy: 80, underConstruction: null };
-    state.tower.floors = state.tower.floors || [];
-    state.tower.levels = state.tower.levels || {};
-    
-    const isUnlocked = state.tower.floors.includes(floor.id);
-    const lvl = state.tower.levels[floor.id] || 1;
-    const isBuilding = state.tower.underConstruction && state.tower.underConstruction.floorId === floor.id;
-    const upgradeCost = Math.floor(floor.cost * lvl * 0.5);
-    const canBuy = !isUnlocked && !state.tower.underConstruction && state.money >= floor.cost;
-    
-    let actionBtn = '';
-    if (isUnlocked) {
-        if (isTowerFloorUsedToday(floor.id)) {
-            actionBtn = `<button class="btn btn-dark" disabled>✅ Dnes využito, znovu zítra</button>`;
-        } else if (state.tower.energy >= 10) {
-            const y = base => getTowerYield(floor.id, base);
-            switch(floor.id) {
-                case 2: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">⚡ AI OPTIMALIZACE (+${y(TOWER_DAILY[2]).toLocaleString()} Kč | 10 E)</button>`; break;
-                case 3: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🎓 INTENZIVNÍ ŠKOLENÍ (+${y(50)} XP řidičům | 10 E)</button>`; break;
-                case 4: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">📢 PR KAMPAŇ (+${y(2)} Reputace | 10 E)</button>`; break;
-                case 5: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🛡️ SATELITNÍ PATROLA (dnes −${40 + 10 * lvl} % riziko škod | 10 E)</button>`; break;
-                case 6: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🍸 VIP RECEPCE (+${10 * lvl} % spokojenost týmu a morálka řidičů | 10 E)</button>`; break;
-                case 7: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🔬 R&D VÝZKUM (+${y(100)} bodů výzkumu | 10 E)</button>`; break;
-                case 8: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">🚁 PREZIDENTSKÝ LET (+${y(TOWER_DAILY[8]).toLocaleString()} Kč VIP zisk | 10 E)</button>`; break;
-                default: actionBtn = `<button class="btn btn-green" onclick="useTowerFloor(${floor.id}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">⚡ Aktivovat funkci patra (10 E)</button>`; break;
-            }
-        } else {
-            actionBtn = `<span style="color:var(--red); font-weight:bold; font-size:12px;">Zaměstnanci jsou vyčerpaní! Kup jim kávu nebo relax v záhlaví věže.</span>`;
-        }
-    }
-    
-    let html = `
-        <h2 style="color:var(--gold); margin-top:0; font-family:'Orbitron'">${floor.icon} ${floor.id}. PATRO: ${floor.name.toUpperCase()}</h2>
-        <p style="color:var(--text-muted)">Speciální sekce mrakodrapu. Poskytuje permanentní bonusy pro firmu.</p>
-        
-        <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border:1px solid var(--border-light); margin-bottom:20px; font-size:13px; line-height:1.6">
-            <div>Status: <b style="color:${isUnlocked ? 'var(--green)' : (isBuilding ? 'var(--gold)' : 'var(--red)')}">${isUnlocked ? 'Odemčeno a Aktivní' : (isBuilding ? 'Probíhá výstavba' : 'Uzamčeno')}</b></div>
-            <div>Permanentní bonus: <b style="color:var(--cyan)">${floor.bonus}</b></div>
-            <div>Aktuální úroveň: <b>Level ${lvl} / 5</b></div>
-        </div>
-        
-        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px">
-            ${isUnlocked ? `
-                ${actionBtn}
-                ${lvl < 5 ? `<button class="btn btn-orange" onclick="upgradeTowerFloor(${floor.id}, ${upgradeCost}); setTimeout(() => showTowerFloorModal(${floorId}), 100);">⭐ VYLEPŠIT ÚROVEŇ PATRA (${upgradeCost.toLocaleString()} Kč)</button>` : '<span style="color:var(--gold); font-weight:bold; font-size:12px; text-align:center;">Patro je na nejvyšší úrovni (5)</span>'}
-            ` : isBuilding ? `
-                <div style="background:rgba(255, 157, 0, 0.1); border:1px dashed #ff9d00; padding:15px; border-radius:6px; text-align:center;">
-                    <span style="color:var(--gold); font-weight:bold;">🏗️ PROBÍHÁ VÝSTAVBA (${Math.floor(state.tower.underConstruction.progress)}%)</span>
-                </div>
-            ` : `
-                ${getLock('veci', 'patra') ? `<p class="ch-note">${getLockText(getLock('veci', 'patra'))}.</p>` : ''}
-                <button class="btn btn-green" ${canBuy && !getLock('veci', 'patra') ? '' : 'disabled'} onclick="buyTowerFloor(${floor.id}); closeModal(); renderTower();">
-                    🔓 POSTAVIT PATRO (${floor.cost.toLocaleString()} Kč)
-                </button>
-            `}
-        </div>
-        <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>
-    `;
-    
-    document.getElementById('modal-content').innerHTML = html;
-    document.getElementById('modal-overlay').style.display = 'flex';
-}
-
 function buyTowerFloor(floorId) {
     const floor = TOWER_FLOORS_DB.find(f => f.id === floorId);
     if (!floor || state.tower.floors.includes(floorId)) return;
@@ -1397,10 +1049,11 @@ function buyTowerFloor(floorId) {
 }
 
 function upgradeTowerFloor(floorId, cost) {
+    if ((state.tower.levels[floorId] || 1) >= 5) return notify('VĚŽ', 'Patro už má nejvyšší úroveň.', 'info');
     if (state.money >= cost) {
         addMoney(-cost, 'asset');
         state.tower.levels[floorId] = (state.tower.levels[floorId] || 1) + 1;
-        notify("UPGRADE PATRA", `Patro ${floorId} povýšeno na Level ${state.tower.levels[floorId]}!`, "gold");
+        notify("VĚŽ", `${floorId}. patro má teď úroveň ${state.tower.levels[floorId]}.`, "gold");
         SysLog('VĚŽ', `⬆️ Upgrade patra ${floorId} na Level ${state.tower.levels[floorId]} (-${cost.toLocaleString()} Kč).`);
         saveGame();
         renderTower();
@@ -1435,13 +1088,13 @@ function useTowerFloor(floorId) {
     const lvl = state.tower.levels[floorId] || 1;
     const y = base => getTowerYield(floorId, base);
     switch(floorId) {
-        case 2: addMoney(y(TOWER_DAILY[2])); notify("AI OPTIMALIZACE", `Získáno +${y(TOWER_DAILY[2]).toLocaleString()} Kč!`, "success"); break;
+        case 2: addMoney(y(TOWER_DAILY[2])); notify("VĚŽ", `Optimalizace tras přinesla ${kc(y(TOWER_DAILY[2]))}.`, "success"); break;
         case 3: state.drivers.forEach(d => d.xp += y(50)); notify("ŠKOLENÍ", `Řidiči získali +${y(50)} XP!`, "success"); break;
         case 4: addReputation(y(2)); notify("PR KAMPAŇ", `Reputace zvýšena o +${y(2)}!`, "success"); break;
         case 5: notify("BEZPEČNOST", `Flotila je dnes pod satelitní ochranou, riziko škod −${Math.round(getPatrolProtection() * 100)} %.`, "info"); break;
-        case 6: state.tower.happiness = Math.min(100, state.tower.happiness + 10 * lvl); state.drivers.forEach(d => { d.morale = Math.min(100, numOr(d.morale, 100) + 10 * lvl); }); notify("VIP LOUNGE", `Spokojenost týmu a morálka řidičů +${10 * lvl} %.`, "pink"); break;
+        case 6: state.tower.happiness = Math.min(100, state.tower.happiness + 10 * lvl); state.drivers.forEach(d => { d.morale = Math.min(100, numOr(d.morale, 100) + 10 * lvl); }); notify("VĚŽ", `Spokojenost týmu a morálka řidičů +${10 * lvl} %.`, "pink"); break;
         case 7: addResearchPoints(y(100)); break;
-        case 8: addMoney(y(TOWER_DAILY[8])); notify("PREZIDENTSKÝ PENTHOUSE", `Získáno +${y(TOWER_DAILY[8]).toLocaleString()} Kč!`, "gold"); break;
+        case 8: addMoney(y(TOWER_DAILY[8])); notify("VĚŽ", `Let pro hosty přinesl ${kc(y(TOWER_DAILY[8]))}.`, "gold"); break;
     }
     SysLog('VĚŽ', `⚡ Použita schopnost patra ${floorId} (Spotřebováno 10% energie týmu).`);
     saveGame();
@@ -1453,10 +1106,10 @@ function addResearchPoints(points) {
     const r = state.researching;
     if (r) {
         r.progress = Math.min(r.duration, r.progress + points);
-        notify("R&D LAB", `Výzkum ${r.n} poskočil o ${points} bodů.`, "cyan");
+        notify("VÝZKUM", `Výzkum ${r.n} poskočil o ${points} bodů.`, "cyan");
     } else {
         state.tower.researchPoints = numOr(state.tower.researchPoints, 0) + points;
-        notify("R&D LAB", `Nastřádáno ${state.tower.researchPoints} bodů, použijí se na příští výzkum.`, "cyan");
+        notify("VÝZKUM", `Nastřádáno ${state.tower.researchPoints} bodů, použijí se na příští výzkum.`, "cyan");
     }
 }
 
@@ -1466,11 +1119,11 @@ function interactTowerStat(type, cost) {
         addMoney(-cost);
         if (type === 'coffee') {
             state.tower.energy = Math.min(100, state.tower.energy + 30);
-            notify("KÁVA PRO TÝM", "Čerstvé espresso dodalo týmu +30% energie!", "success");
+            notify("VĚŽ", "Káva dodala týmu 30 % energie.", "success");
             SysLog('VĚŽ', `☕ Nákup espressa pro tým (+30% energie, -${cost.toLocaleString()} Kč).`);
         } else if (type === 'relax') {
             state.tower.happiness = Math.min(100, state.tower.happiness + 30);
-            notify("WELLNESS", "Wellness víkend zvýšil morálku týmu o +30%!", "pink");
+            notify("VĚŽ", "Tým si odpočinul, nálada stoupla o 30 %.", "pink");
             SysLog('VĚŽ', `💆 Wellness program pro zaměstnance (+30% spokojenost, -${cost.toLocaleString()} Kč).`);
         }
         saveGame();
@@ -1479,73 +1132,3 @@ function interactTowerStat(type, cost) {
         notify("FINANCE", "Nemáš dostatek financí na tuto akci!", "warning");
     }
 }
-
-function showOfficeModal() {
-    let h = `
-        <h2 style="color:var(--green); margin-top:0; font-family:'Orbitron'">🏢 Hlavní kancelář vedení (1. patro)</h2>
-        <p style="color:var(--text-muted)">Centrála vedení společnosti JIRSTAN LOGISTICS.</p>
-        <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border:1px solid var(--border-light); margin-bottom:20px; font-size:13px; line-height:1.6">
-            <div>👑 <b>Jirstan (Majitel)</b> (CEO & Zakladatel) — Hlavní vizionář a stratég</div>
-            <div>⚡ <b>Vojtěch Lipan</b> (COO & Spoluzakladatel) — Technický a operativní ředitel flotily</div>
-            <div>💼 <b>Simona Vránová</b> (CFO & Hlavní Účetní) — Železná pěst firemních financí</div>
-        </div>
-        <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap">
-            <button class="btn btn-orange" onclick="buyCoffeeVojta(); closeModal();">☕ Koupit kávu pro dispečera (5 000 Kč / +20 XP)</button>
-            <button class="btn btn-green" onclick="showHqModal('office')">📋 Vylepšit kancelář</button>
-            <button class="btn btn-pink" onclick="buyChocolate(); renderTower();">🍫 Čokoláda pro Simonu (5 000 Kč / +${CHOCOLATE_MOOD} % spokojenost týmu)</button>
-        </div>
-        <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>
-    `;
-    document.getElementById('modal-content').innerHTML = h;
-    document.getElementById('modal-overlay').style.display = 'flex';
-}
-
-function showGarageModal() {
-    const fuelLvl = (state.hq && state.hq.fuel_depot !== undefined) ? state.hq.fuel_depot : 0;
-    const fuelUpgrade = HQ_DB.find(x => x.id === 'fuel_depot') || { baseCost: 120000 };
-    const fuelCost = fuelUpgrade.baseCost * (fuelLvl + 1);
-    const fuelCap = typeof getFuelTankCapacity === 'function' ? getFuelTankCapacity() : (fuelLvl === 1 ? 10000 : (fuelLvl === 2 ? 25000 : (fuelLvl >= 3 ? 50000 : 5000)));
-
-    const garageDef = HQ_DB.find(x => x.id === 'garage');
-    const garageLvl = state.hq.garage || 0;
-
-    let h = `
-        <h2 style="color:var(--orange); margin-top:0; font-family:'Orbitron'">🚛 Servisní dílna a depo flotily (přízemí)</h2>
-        <p style="color:var(--text-muted)">Správa servisních stání, heverů a kapacity firemní nádrže nafty.</p>
-        <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border:1px solid var(--border-light); margin-bottom:20px; font-size:13px; line-height:1.6">
-            <div>Aktuální kapacita garáže: <b style="color:white">${getHomeFleetCount()} / ${state.garageCapacity || 5} vozidel</b></div>
-            <div>Úroveň dílny: <b style="color:var(--gold)">Level ${state.hq.workshop || 0} (Sleva ${getHqBonus('workshop')}%)</b></div>
-            <div>Kapacita firemní nádrže: <b style="color:var(--cyan)">${fuelCap.toLocaleString()} L (Level ${fuelLvl}/5)</b></div>
-        </div>
-        <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap">
-            <button class="btn btn-green" onclick="buyGarageSlot(); setTimeout(showGarageModal, 100);">➕ Přikoupit stání (+1 místo / ${getGarageSlotCost().toLocaleString()} Kč)</button>
-            <button class="btn btn-green" onclick="upgradeHQ('garage'); setTimeout(showGarageModal, 100);" ${garageLvl >= garageDef.maxLvl ? 'disabled' : ''}>🏗️ Vyšší úroveň garáže (+2 místa / ${(garageDef.baseCost * (garageLvl + 1)).toLocaleString()} Kč)</button>
-            <button class="btn btn-orange" onclick="upgradeHQ('fuel_depot', ${fuelCost}); updateFuelUI(); setTimeout(showGarageModal, 100);" ${fuelLvl >= 5 ? 'disabled' : ''}>⛽ Vylepšit nádrž (${fuelCost.toLocaleString()} Kč)</button>
-            <button class="btn btn-blue" onclick="closeModal(); switchTab('workshop');">🔧 Přejít do autoservisu</button>
-        </div>
-        <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>
-    `;
-    document.getElementById('modal-content').innerHTML = h;
-    document.getElementById('modal-overlay').style.display = 'flex';
-}
-
-function showCryptoModal() {
-    let h = `
-        <h2 style="color:var(--purple); margin-top:0; font-family:'Orbitron'">🪙 Krypto serverovna a hlavní trezor (suterén -1)</h2>
-        <p style="color:var(--text-muted)">Podzemní serverová farma a bezpečný trezor.</p>
-        <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:8px; border:1px solid var(--border-light); margin-bottom:20px; font-size:13px; line-height:1.6">
-            <div>JirstanCoin: <b style="color:var(--gold)">${(state.market.crypto?.price || 50).toLocaleString(undefined, {maximumFractionDigits: 2})} Kč</b> | vlastníš <b style="color:var(--cyan)">${(state.investments.crypto || 0).toLocaleString(undefined, {maximumFractionDigits: 2})} JC</b></div>
-            <div>Bitcoin: <b style="color:var(--gold)">${(state.market.bitcoin?.price || 0).toLocaleString(undefined, {maximumFractionDigits: 0})} Kč</b> | vlastníš <b style="color:var(--cyan)">${(state.investments.bitcoin || 0).toLocaleString(undefined, {maximumFractionDigits: 4})} BTC</b></div>
-            <hr style="border:0; border-top:1px solid var(--border-light); margin:10px 0">
-            ${renderFarmSummary()}
-        </div>
-        <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap">
-            <button class="btn btn-purple" onclick="closeModal(); openFinance('investice');">🏦 Prodat mince na burze</button>
-            <button class="btn btn-orange" onclick="closeModal(); switchTab('machines');">🖥️ Koupit další server</button>
-        </div>
-        <button class="btn btn-dark" onclick="closeModal()">Zavřít</button>
-    `;
-    document.getElementById('modal-content').innerHTML = h;
-    document.getElementById('modal-overlay').style.display = 'flex';
-}
-

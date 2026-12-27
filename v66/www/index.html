@@ -42,6 +42,7 @@
 <link rel="stylesheet" href="barvy.css">
 <link rel="stylesheet" href="dispecer.css">
 <link rel="stylesheet" href="finance.css">
+<link rel="stylesheet" href="vez.css">
 <link rel="stylesheet" href="mobil.css">
 </head>
 <body>
@@ -388,7 +389,6 @@
           </div>
       </div>
 
-      <div class="grid" style="grid-template-columns:repeat(3, 1fr)" id="hq-grid"></div>
     </div>
 
     <!-- GAS NETWORK (NEW) -->
@@ -617,7 +617,12 @@
 
     <!-- JIRSTAN TOWER -->
     <div id="tab-tower" class="tab-pane">
-      <div id="shelter-tower-container"></div>
+      <!-- Seznamy pod 3D základnou, plní je js/vez.js -->
+      <div class="ve">
+        <div class="sv-tabs ve-tabs" role="tablist" aria-label="Věž a budovy"><button type="button" role="tab" data-ve="tab-budovy" aria-selected="true">Budovy</button><button type="button" role="tab" data-ve="tab-patra" aria-selected="false">Patra věže</button></div>
+        <section data-ve-part="budovy"><div id="hq-grid" class="ve-rows"></div></section>
+        <section data-ve-part="patra" id="shelter-tower-container" hidden><div class="ve-now"></div><div class="ve-rows"></div></section>
+      </div>
     </div>
 
     <!-- VRÁTNICE -->
@@ -896,6 +901,7 @@
 <script src="js/napoveda.js"></script>
 <script src="js/opravny.js"></script>
 <script src="js/hala.js"></script>
+<script src="js/vez.js"></script>
 <script src="js/servis3d.js"></script>
 <script src="js/servis.js"></script>
 <script src="js/sklad3d.js"></script>

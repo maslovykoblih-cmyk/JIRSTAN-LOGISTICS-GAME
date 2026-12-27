@@ -1042,3 +1042,15 @@ Kód je v `finance.js` a `finance.css`.
 - **Cesta do kabiny** vede z karty řidiče, z karty auta i z garáže (`openServisCab(id)`). Jedním tlačítkem jde namontovat všechno, co v dané části chybí.
 - **Řidič si o výbavu umí říct sám** (`requests.js`, žádost `cab`).
 - **Staré uložené hry:** díly zůstanou namontované. Ceny jsou nižší, rozdíl se jednou vrátí do pokladny (`prepareTuning`, pole `state.tuning`) a kdo už má kávovar, dostane měnič zdarma. Chip z autobazaru dřív po převedení do flotily nic nedělal, teď platí.
+
+## 49. Kratší stránka Věž a budovy ve `v66`
+
+Stránka měla na telefonu asi 12 obrazovek: karty devíti budov, starý panel s vymyšlenou úrovní a drahokamy a deset velkých karet pater. Teď jsou pod 3D základnou dvě záložky a stránka má na telefonu asi tři obrazovky.
+
+- **Budovy** – jeden řádek na budovu: co dělá teď, cena vylepšení a úroveň. Klepnutí nic neutratí, jen otevře okno. V něm je vidět účinek teď a po vylepšení.
+- **Patra věže** – nahoře energie a nálada týmu, káva, relax a denní akce hotových pater na jedno klepnutí. Pod tím všechna patra, přízemí, vedení a serverovna.
+- Tlačítka Základna a Věž u 3D obrazu přepnou i seznam pod ním.
+- Okna budov a pater jsou v jednom klidném stylu, částky mají české mezery a u drahých věcí je napsáno, kolik chybí.
+- Pátá úroveň patra je strop i při přímém volání `upgradeTowerFloor`.
+
+Seznamy a okna jsou v `js/vez.js` a `vez.css`, pravidla a nákupy zůstaly v `js/hq_tower.js`. Ceny, účinky ani uložené hry se nezměnily. Falešný panel s úrovní a drahokamy z obrazovky zmizel, nic neovlivňoval.
