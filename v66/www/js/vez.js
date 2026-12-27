@@ -78,9 +78,10 @@ function renderTowerTeam(t) {
         <p>${tired ? 'Tým je unavený. Pomůže káva.' : `Každá akce vezme týmu 10 % energie.${mood > 1 ? ' Mají výbornou náladu, zvládnou o čtvrtinu víc.' : mood < 1 ? ' Mají špatnou náladu, zvládnou polovinu. Pomůže relax.' : ''}`}</p>`}</div>`;
 }
 const getFloorEnd = () => doneAt(getGameMinute() + Math.ceil((100 - state.tower.underConstruction.progress) * TOWER_BUILD_MINUTES / 100 - 1e-6)); // čas je celou stavbu stejný
+const driversHomeText = () => { const n = houseDrivers().length; return n ? `Teď ${plural(n, 'čeká', 'čekají', 'čeká')} na jízdu ${n} ${plural(n, 'řidič', 'řidiči', 'řidičů')}` : 'Všichni řidiči jsou na cestách'; };
 function renderTowerFloors(t) {
     const uc = t.underConstruction, lock = getLock('veci', 'patra'), no = n => `<span class="ve-no">${n}</span>`;
-    return [towerRow('floor-0', no('P'), '#ffd0a0', 'Přízemí: garáž a dílna', `Obsazeno ${getHomeFleetCount()} z ${state.garageCapacity || 5} míst`, '', 'Otevřít'), towerRow('floor-1', no(1), '#ffe08a', 'Vedení firmy', 'Jirstan, Vojtěch a Simona', '', 'Otevřít'),
+    return [towerRow('floor-0', no('P'), '#ffd0a0', 'Přízemí: recepce a řidiči', driversHomeText(), '', 'Otevřít'), towerRow('floor-1', no(1), '#ffe08a', 'Vedení firmy', 'Jirstan, Vojtěch a Simona', '', 'Otevřít'),
         ...TOWER_FLOORS_DB.map(f => {
             const own = t.floors.includes(f.id), building = uc && uc.floorId === f.id, l = towerLevel(f.id);
             return towerRow('floor-' + f.id, no(f.id), own || building ? BASE_COLORS[f.id] : '#e4e0f2', f.name, building ? 'Jeřáb pracuje, ' + getFloorEnd() : f.bonus, own ? l < 5 ? kc(floorUpgradeCost(f)) : '' : building ? 'Staví se' : kc(f.cost), own ? l < 5 ? `úroveň ${l} z 5` : 'nejvyšší úroveň' : building ? '' : lock ? `kapitola ${lock}` : 'postavit', own && l >= 5 ? 'done' : !own && !building && (lock || state.money < f.cost) ? 'poor' : '');
@@ -111,7 +112,7 @@ const teamMean = k => { const d = state.drivers || []; return d.length ? Math.ro
 const HQ_LINKS = {
     garage: () => [linkTab('fleet', 'auto', '#9fd0ff', 'Vozy', `Obsazeno ${getHomeFleetCount()} z ${state.garageCapacity || 5} míst`), linkTab('dealer', 'auto', '#ffd9a8', 'Autosalon', getHomeFleetCount() < (state.garageCapacity || 5) ? 'V garáži je místo pro další auto' : 'Garáž je plná, další auto se nevejde'), linkHq('workshop')],
     office: () => [linkTab('auction', 'krabice', '#ffe08a', 'Burza zakázek', `Teď ${state.contracts.length} ${plural(state.contracts.length, 'nabídka', 'nabídky', 'nabídek')}`), linkTab('hr', 'lide', '#c4b2ff', 'Dispečer', state.staff.dispatcher.active ? 'Rozdává zakázky řidičům' : 'Zatím ho nemáš'), linkFloor(1, 'Sedí v 1. patře věže')],
-    workshop: () => { const n = state.vehicles.filter(v => v.isBroken || numOr(v.wear, 0) >= 50).length, b = (state.buses || []).length; return [linkTab('workshop', 'klic', '#ffc0b0', 'Autoservis', n ? `${n} ${plural(n, 'auto potřebuje', 'auta potřebují', 'aut potřebuje')} opravu` : 'Všechna auta jsou v pořádku'), linkTab('workshop', 'lide', '#ffd27a', 'Hlavní mechanik', state.staff.mechanic.active ? 'Pracuje, opravy jsou o 30 % levnější' : 'Zatím ho nemáš', `; showServisTab('tools')`), linkHq('bus_terminal', b ? `Dílna opravuje i ${b} ${plural(b, 'autobus', 'autobusy', 'autobusů')}` : 'Dílna opraví i autobusy')]; },
+    workshop: () => { const n = state.vehicles.filter(v => v.isBroken || numOr(v.wear, 0) >= 50).length, b = (state.buses || []).length; return [linkTab('workshop', 'klic', '#ffc0b0', 'Opravy a mytí', n ? `${n} ${plural(n, 'auto potřebuje', 'auta potřebují', 'aut potřebuje')} opravu` : 'Všechna auta jsou v pořádku'), linkTab('workshop', 'lide', '#ffd27a', 'Hlavní mechanik', state.staff.mechanic.active ? 'Pracuje, opravy jsou o 30 % levnější' : 'Zatím ho nemáš', `; showServisTab('tools')`), linkHq('bus_terminal', b ? `Autoservis opravuje i ${b} ${plural(b, 'autobus', 'autobusy', 'autobusů')}` : 'Autoservis opraví i autobusy')]; },
     logistics_center: () => [linkTab('auction', 'krabice', '#ffe08a', 'Burza zakázek', 'Příplatek je v každé doručené zakázce'), linkTab('warehouse', 'krabice', '#ffcf9a', 'Velkosklad', `Úroveň ${numOr(state.warehouse.level, 1)}, ukládá zboží z pásu`), linkHq('port_hub', `Vykládka lodi trvá ${getHandlingHours('ship').toLocaleString('cs-CZ')} h`), linkHq('airport_hangar', `Příprava letadla trvá ${getHandlingHours('plane').toLocaleString('cs-CZ')} h`)],
     fuel_depot: () => [{ icon: 'nafta', c: '#ffcf9a', t: 'Koupit naftu', say: `V nádrži ${Math.floor(numOr(state.fuelTank, 0)).toLocaleString('cs-CZ')} z ${getFuelTankCapacity().toLocaleString('cs-CZ')} l, litr za ${getTankFuelPrice().toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Kč`, run: `closeModal(); openFinance('nafta')` }, linkTab('gas', 'nafta', '#bcdcff', 'Vlastní benzínky', getStations().length ? 'Na cestách tam auta tankují levněji' : 'Na cestách zatím tankuješ u cizích')],
     relax_zone: () => [linkTab('hr', 'lide', '#c4b2ff', 'Řidiči', `Průměrná nálada ${teamMean('morale')} %, energie ${teamMean('energy')} %`), linkFloor(6, 'Večer pro tým zvedne náladu taky')],
@@ -153,10 +154,10 @@ function hqUpKey(id, label, then = '', cls = 'btn-green') {
 // Okno jedné budovy: co dělá, co už stojí, co přibude a s čím ve firmě souvisí
 function showHqModal(id) {
     const def = HQ_DB.find(h => h.id === id); if (!def) return;
-    const l = hqLevel(id), max = l >= def.maxLvl, stands = hqStands(id), [, , say, next] = HQ_LOOK[id], also = HQ_ALSO[id], builds = !!(state.hqBuild && state.hqBuild[id]), need = !max && !builds && getHqNeed(id, l + 1), steps = HQ_STEPS[id];
+    const l = hqLevel(id), max = l >= def.maxLvl, stands = hqStands(id), [, , say, next] = HQ_LOOK[id], also = HQ_ALSO[id], slot = id === 'garage' ? getGarageSlotCost() : 0, builds = !!(state.hqBuild && state.hqBuild[id]), need = !max && !builds && getHqNeed(id, l + 1), steps = HQ_STEPS[id];
     const lines = [(max || !steps) && ['Úroveň', max ? 'Nejvyšší úroveň' : `${l} z ${def.maxLvl}`], [stands ? 'Teď' : 'Přinese', say(l)]].filter(Boolean); if (also && l) lines.push(['K tomu', also(l)]); if (id === 'garage' && !max) lines.push([builds ? 'Staví se' : 'Přibude', next]);
     const ladder = steps ? `<ol class="ve-steps">${steps.map((n, i) => `<li class="${i < l ? 'done' : i === l ? builds ? 'now build' : 'now' : ''}"><i>${i < l ? hallIcon('ok') : i + 1}</i><b>${n}</b>${i === l ? `<small>${builds ? getBuildEnd(id) : [say(l + 1), also && also(l + 1)].filter(Boolean).join(', ')}</small>` : ''}</li>`).join('')}</ol>` : '';
-    showTowerModal(noEmoji(def.n), `${def.desc}${max || builds || need ? '' : ` Stavba potrvá ${hqBuildMinutes(l + 1)} herních minut.`}`, lines, [hqUpKey(id, stands ? 'Vylepšit' : 'Postavit', `; showHqModal('${id}')`), getLookKey(id)], '', { after: `${ladder}${need ? `<p class="ve-why">${need.why}</p>` : ''}`, links: HQ_LINKS[id](), id });
+    showTowerModal(noEmoji(def.n), `${def.desc}${max || builds || need ? '' : ` Stavba potrvá ${hqBuildMinutes(l + 1)} herních minut.`}`, lines, [slot && [towerPrice('Jedno místo navíc', slot), `buyGarageSlot(); showHqModal('garage')`, 'btn-green', state.money < slot], hqUpKey(id, slot ? 'Dvě místa navíc' : stands ? 'Vylepšit' : 'Postavit', `; showHqModal('${id}')`), getLookKey(id)], '', { after: `${ladder}${need ? `<p class="ve-why">${need.why}</p>` : ''}`, links: HQ_LINKS[id](), id });
 }
 function refreshHqModal(id) { // stavba skončila a okno té budovy je otevřené
     const m = document.querySelector('#modal-content .ve-modal'); if (m && m.dataset.id === id && document.getElementById('modal-overlay').style.display === 'flex') showHqModal(id);
@@ -173,10 +174,12 @@ function showOfficeModal() {
     showTowerModal('1. patro: Vedení firmy', '', [['Jirstan', 'majitel, vymýšlí, kam firma pojede dál'], ['Vojtěch Lipan', 'stará se o auta a provoz'], ['Simona Vránová', 'hlídá peníze']],
         [[`Vylepšit kancelář`, `showHqModal('office')`], [`Káva pro dispečera, +20 zkušeností za ${kc(5000)}`, 'buyCoffeeVojta(); closeModal()', 'btn-blue', state.money < 5000], [`Čokoláda pro Simonu, nálada týmu +${CHOCOLATE_MOOD} % za ${kc(5000)}`, 'buyChocolate(); renderTower()', 'btn-blue', state.money < 5000]]);
 }
-function showGarageModal() {
-    const slot = getGarageSlotCost(), again = '; showGarageModal()';
-    showTowerModal('Přízemí: garáž a dílna', '', [['Garáž', HQ_LOOK.garage[2]()], ['Dílna', HQ_LOOK.workshop[2](hqLevel('workshop'))], ['Nafta', HQ_LOOK.fuel_depot[2](hqLevel('fuel_depot'))]],
-        [[towerPrice('Jedno místo navíc', slot), 'buyGarageSlot()' + again, 'btn-green', state.money < slot], hqUpKey('garage', 'Dvě místa navíc', again), hqUpKey('fuel_depot', 'Větší nádrž', again, 'btn-orange')], '', { links: [linkHq('garage'), linkHq('workshop'), linkHq('fuel_depot')] });
+const showGarageModal = () => showHqModal('garage');
+// Přízemí věže: řidiči si tu berou klíče a čekají na jízdu. Garáž a autoservis stojí samostatně na dvoře.
+function showGroundModal() {
+    const free = houseDrivers().length, all = (state.drivers || []).length;
+    showTowerModal('Přízemí: recepce a řidiči', 'Tady si řidiči berou klíče a čekají na jízdu.', [['Čekají na jízdu', free], ['Na cestách', all - free], ['Průměrná nálada', `${teamMean('morale')} %`]], [], '',
+        { links: [linkTab('hr', 'lide', '#c4b2ff', 'Řidiči', `Ve firmě ${plural(all, 'je', 'jsou', 'je')} ${all}`), linkHq('garage'), linkHq('relax_zone'), linkTab('gate', 'misto', '#ffe08a', 'Vrátnice', 'Tudy auta vyjíždějí')] });
 }
 function showCryptoModal() {
     const cz = (n, d) => Number(n || 0).toLocaleString('cs-CZ', { maximumFractionDigits: d }), m = state.market || {}, own = state.investments || {};

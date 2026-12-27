@@ -243,7 +243,7 @@ const TECH_DB = [
 const HQ_DB = [
     {id: 'garage', n: '🏗️ Garáž', desc: 'Krytá stání pro auta.', maxLvl: 15, baseCost: 150000, icon: '🚛', bonus: 'Kapacita aut +2/lvl'},
     {id: 'office', n: '🏢 Kancelář', desc: 'Odtud se shánějí zakázky a mluví se se zákazníky.', maxLvl: 5, baseCost: 150000, icon: '📋'},
-    {id: 'workshop', n: '🔧 Dílna', desc: 'Zlevní opravy a auta se o něco míň opotřebí.', maxLvl: 5, baseCost: 100000, icon: '⚙️', fx: {service: -0.10, wear: -0.02}},
+    {id: 'workshop', n: '🔧 Autoservis', desc: 'Zlevní opravy a auta se o něco míň opotřebí.', maxLvl: 5, baseCost: 100000, icon: '⚙️', fx: {service: -0.10, wear: -0.02}},
     {id: 'logistics_center', n: '📦 Logistické centrum', desc: 'Třídí zásilky, aby auta, lodě i letadla odjížděly plné a včas.', maxLvl: 5, baseCost: 300000, icon: '📦', fx: {pay: 0.03}},
     {id: 'fuel_depot', n: '⛽ Nádrž', desc: 'Vlastní nafta ze zásoby. Kdo kupuje víc najednou, má ji levněji.', maxLvl: 5, baseCost: 120000, icon: '⛽'},
     {id: 'relax_zone', n: '🌴 Relax zóna', desc: 'Místo, kde si řidiči po cestě odpočinou.', maxLvl: 5, baseCost: 200000, icon: '☕', fx: {fatigue: -0.05}},

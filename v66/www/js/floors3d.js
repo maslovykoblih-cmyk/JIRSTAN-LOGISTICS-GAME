@@ -196,29 +196,24 @@ const roomWeather = () => ({ rain: 'Venku prší, řidiči jedou opatrně.', sto
 
 // Co je na kterém patře. L = úroveň patra 1 až 5: s vyšší úrovní přibývá vybavení a lidí.
 const ROOMS = {
-    0: { floor: '#8f96a8', wall: '#dfe4ee', plan: ['wwwwww', 'wwwwww', 'ssssss', 'swwwws'], note: () => { const n = (state.vehicles || []).filter(v => v.isBroken).length; return n ? `Na opravu čeká ${roomCars(n)}.` : 'Všechny vozy jsou v pořádku.'; }, build(r, L) {
-        for (const x of [-6, -0.7, 5.2]) r.rug(x, 0.6, 0.14, 8.4, '#ffc21a');
-        const lift = r.truck({ type: 'van', model: 'Servis 1' }, -3.4, 0.4, 0, 1, 0.1); lift.moves = true; r.block(2.6, 5.8);
-        r.piece(k => { for (const s of [-1, 1]) k.box('solid', '#e07a1f', 0.36, 3.4, 0.5, s * 1.65, 0, 0).box('solid', '#8a5a14', 0.6, 0.12, 1, s * 1.65, 0, 0); }, 0, 0, 0);
-        r.piece(k => { for (const s of [-1, 1]) for (const z of [-1.2, 1.2]) k.box('solid', '#ffb347', 0.8, 0.12, 0.16, s * 1.2, 0, z); }, 0, 0.32, 0, (o, t) => { const y = r.liftAt(t); o.position.y = ROOM_Y + 0.32 + y; if (lift.obj) lift.obj.position.y = ROOM_Y + 0.1 + y; });
-        r.liftAt = t => { const p = t % 46; return 1.75 * (p < 5 ? p / 5 : p < 25 ? 1 : p < 30 ? (30 - p) / 5 : 0); }; // nahoru, chvíli stojí, zase dolů
-        r.truck({ type: 'semi', model: 'Depo tahač' }, 2.3, 0.2, 0); r.block(2.9, 6);
-        const k = r.set(-2, -6.05); k.box('solid', '#2a3040', 5, 0.82, 0.9, 0, 0, 0).box('solid', '#c99a62', 5.1, 0.08, 1, 0, 0.82, 0).box('solid', '#3a4468', 5, 1.5, 0.06, 0, 1.2, -0.42); r.block(5.1, 1);
-        for (let i = 0; i < 9; i++) k.box('solid', ['#c8452f', '#d8dde8', '#ffc21a'][i % 3], 0.09, 0.5 + (i % 3) * 0.14, 0.05, -2.1 + i * 0.5, 1.7, -0.36); k.box('solid', '#c8452f', 0.7, 0.36, 0.4, -1.6, 0.9, 0).tube('solid', '#8a93ab', 0.16, 0.5, 1.5, 1.1, 0, 'x', 10).box('solid', '#2f66b8', 0.3, 0.3, 0.3, 1.5, 0.9, 0);
-        const bench = r.spot('wrench', -1, 0.95), bench2 = r.spot('wrench', 1.4, 0.95);
-        const c = r.set(3.6, -6.1); c.box('solid', '#c8452f', 1.5, 1.5, 0.8, 0, 0, 0); for (let i = 0; i < 5; i++) c.box('solid', '#8f2c1c', 1.3, 0.05, 0.02, 0, 0.2 + i * 0.27, 0.41).box('solid', '#d8dde8', 0.4, 0.04, 0.04, 0, 0.3 + i * 0.27, 0.42); r.block(1.5, 0.8); r.spot('look', 0, 0.85);
-        for (let i = 0; i < 2 + L; i++) { const t = r.set(5.9, -4.6 + Math.floor(i / 2) * 1.3); for (let j = 0; j < 4; j++) t.cyl('solid', j % 2 ? '#22252f' : '#2c303c', 0.48, 0.48, 0.26, 0, j * 0.28 + (i % 2) * 1.14, 0, 16); if (!(i % 2)) r.block(1, 1); }
-        const b = r.set(-6, 4.6); for (let i = 0; i < 3; i++) b.cyl('solid', ['#2f66b8', '#e0a21c', '#2f8f6b'][i], 0.34, 0.34, 0.95, 0, 0, i * 0.75 - 0.75, 14); r.block(0.8, 2.3);
-        r.screen('service', 3.4, 2, 3, -1.2, 1.5, 0.17); r.coffee(5.9, 3.6, -Math.PI / 2);
-        const over = o => roomLook(o.h, o.c, o.s, '#e07a1f', '#2f4a8a', { vest: '#ffd166', ...o });
-        r.set(-3.4, 0.4); const under = r.spot('fix', 0, 3.7); r.spot('look', 2.05, 0.6, -Math.PI / 2);
-        r.set(2.3, 0.2); const nose = r.spot('wrench', 0, 3.8, Math.PI), door = r.spot('look', 2, 1.4, -Math.PI / 2); r.spot('look', -2.05, 1, Math.PI / 2);
-        r.who('Standa · vedoucí dílny', over({ h: 'short', c: 5, s: 0, cap: '#2f4a8a' }), under, ['Dobrý den, vítej v depu!', 'Dodávka je na zvedáku. Kontroluju brzdy.', () => { const v = (state.vehicles || []).find(x => x.isBroken); return v ? `${v.model} má poruchu. Spravíme to.` : 'Nikdo nemá poruchu. To mám radost.'; }]);
-        r.who('Marek · mechanik', over({ h: 'short', c: 0, s: 1 }), nose, ['Dolévám olej do tahače.', 'Motor běží jako hodinky.', () => `V nádrži je ${Math.round(numOr(state.fuelTank, 0)).toLocaleString('cs-CZ')} litrů nafty.`]);
-        if (L > 1) r.who('Jitka · mechanička', over({ h: 'bun', c: 1, s: 0 }), bench, ['Čistím nářadí. Všechno má svoje místo.', 'Tenhle klíč je na velká kola.']);
-        if (L > 2) r.who('Honza · pneumatiky', over({ h: 'curly', c: 3, s: 1 }), null, [`Kamion s návěsem má dvanáct kol.`, 'Nesu nové pneumatiky.']);
-        if (L > 3) r.who('Pavel · elektrikář', over({ h: 'bald', c: 0, s: 2, helmet: '#ffd166' }), bench2, ['Opravuju světla. Už zase svítí.', 'Baterie je nabitá.']);
-        if (L > 4) r.who('Eva · kontrola', roomLook('long', 4, 1, '#eef1f7', '#2a3350', { glasses: 1, vest: '#ffd166' }), door, ['Zapisuju, co je hotové.', 'Auto je zkontrolované a může jet.']);
+    // Přízemí: recepce, klíče od aut a zázemí řidičů. Auta stojí v garáži a opravují se v autoservisu, obojí je na dvoře.
+    0: { floor: '#c9b08a', wall: '#f3ead8', plan: ['wwwwww', 'wwwwww', 'ssssss', 'swwwws'], note: () => { const n = houseDrivers().length; return n ? `Na jízdu ${n > 1 && n < 5 ? 'čekají' : 'čeká'} ${housePlural(n, 'řidič', 'řidiči', 'řidičů')}.` : 'Všichni řidiči jsou na cestách.'; }, build(r, L) {
+        r.rug(0, 4.4, 3.6, 3.2, '#24407f'); r.rug(0, 4.4, 3.2, 2.8, '#2f58ad', 0.01);
+        const front = r.desk(0, -2.6, Math.PI, { w: 3.4, mon: 2, top: '#6b3f22', side: '#1c2f63', chair: '#24407f' });
+        const k = r.set(0, -6.2); k.box('solid', '#22346e', 3.4, 1.4, 0.1, 0, 0.95, -0.1).box('solid', '#8a5a3a', 3.6, 0.1, 0.2, 0, 2.35, -0.06).box('solid', '#8a5a3a', 3.6, 0.1, 0.2, 0, 0.87, -0.06); // klíče od aut
+        for (let i = 0; i < 24; i++) { const x = -1.45 + (i % 8) * 0.415, y = 1.95 - Math.floor(i / 8) * 0.42; k.box('solid', '#e8d9a0', 0.05, 0.17, 0.03, x, y, 0).box('solid', ['#ff8126', '#6fe0ff', '#ffc21a'][i % 3], 0.13, 0.11, 0.04, x, y + 0.16, 0); }
+        r.block(3.5, 0.4); const keys = r.spot('look', 0, 0.8);
+        for (let i = 0; i < 6; i++) { const s = r.set(-6.1, -4.6 + i * 0.85, Math.PI / 2); s.box('solid', ['#ff8f3a', '#2f9e8f', '#ffc21a', '#e0576f', '#38bdf8', '#7a4fc0'][i], 0.8, 1.95, 0.5, 0, 0, 0).box('solid', '#1f2c5c', 0.03, 0.4, 0.03, 0.26, 0.85, 0.26).box('solid', '#f1f4fa', 0.36, 0.14, 0.02, 0, 1.55, 0.26); r.block(0.84, 0.5); if (i % 2) r.spot('look', 0, 0.85); } // skříňky
+        const sit = r.sofa(5.6, 3.4, -Math.PI / 2, 2.6, '#2f9e8f'), seats = r.table(-3.4, 3.4, 0, 2.6, 1.2, 4, '#8a5a3a', '#e0a21c');
+        r.coffee(6, -1.2, -Math.PI / 2); r.plant(6, -5.9, 1.2); r.plant(5.9, 5.8); r.shelf(4, -6.25, 0, 2.2, 2.2, '#8a5a3a'); if (L > 1) r.plant(-5.9, 5.8, 1.2);
+        r.screen('list', 3, 1.7, 3, 1.2, 1.4, 0.17); r.signs.push([2, 'RECEPCE', 3.4, 0.7, 0, 2.6]);
+        if (L > 2) r.board(-3.6, -5.8, 0.25, 2.2, 1); if (L > 3) r.aquarium(3.2, 0.6, 0);
+        r.who('Alena · recepce', roomLook('long', 4, 0, '#ff8f3a', '#2a3350'), front, ['Dobrý den, vítej u nás!', () => { const n = houseDrivers().length; return n ? `Na jízdu ${n > 1 && n < 5 ? 'čekají' : 'čeká'} ${housePlural(n, 'řidič', 'řidiči', 'řidičů')}.` : 'Všichni řidiči jsou na cestách. To je klid.'; }, 'Garáž i autoservis najdeš venku na dvoře.']);
+        r.who('Standa · klíče od aut', roomLook('short', 5, 0, '#2f4a8a', '#2a3350', { cap: '#2f4a8a' }), keys, ['Každé auto tu má svůj klíč.', () => `Hlídám ${roomCars((state.vehicles || []).length)}.`, 'Kdo se vrátí, pověsí klíč zpátky.']);
+        const d = houseDrivers(); if (L > 1) r.who(d[0] ? d[0].name : 'Jitka · řidička', roomLook('bun', 1, 0, '#2f9e5f', '#2a3350', { vest: '#ffd166' }), sit[0], ['Mám chvíli volno.', 'Dám si čaj a pojedu.', roomWeather]);
+        if (L > 2) r.who(d[1] ? d[1].name : 'Honza · řidič', roomLook('curly', 3, 1, '#7a4fc0', '#2a3350'), seats[0], ['Čekám na další jízdu.', 'Tady se dobře odpočívá.']);
+        if (L > 3) r.who(d[2] ? d[2].name : 'Pavel · řidič', roomLook('bald', 0, 2, '#c8452f', '#2a3350'), seats[1], ['Kamion s návěsem má dvanáct kol.', 'Těším se, až vyrazím.']);
+        if (L > 4) r.who('Eva · plán směn', roomLook('long', 4, 1, '#eef1f7', '#2a3350', { glasses: 1 }), null, ['Zapisuju, kdo kdy pojede.', 'Každý si odpočine. To je důležité.']);
     } },
     1: { floor: '#b98a5e', wall: '#f1e6d2', plan: ['wwwwww', 'wwwwww', 'wssssw', 'sssssw'], note: () => `Na účtu je ${kc(state.money)}.`, build(r, L) {
         r.rug(0, -4.2, 5, 3.6, '#8f2f3f'); r.rug(0, -4.2, 4.5, 3.1, '#b5485a', 0.01);
@@ -457,7 +452,7 @@ function createFloors3d(X) {
     let room = null, cur = null, clock = 0, eye = null, bye = 0, poll = 0, talker = 0, saying = null, seen = null, sig = '';
 
     const meshes = (geo, moves) => { const g = new T.Group(); for (const k in geo) { const m = new T.Mesh(geo[k], mats[k]); m.castShadow = k === 'solid' && !moves; m.receiveShadow = k === 'solid'; if (k === 'pane') m.renderOrder = 2; g.add(m); } return g; };
-    const level = id => Math.max(1, Math.min(5, isHouse(id) ? HOUSES[id].level ? HOUSES[id].level(X.site(id)) : numOr(X.site(id) && X.site(id).level, 1) : id === 0 ? 1 + numOr(state.hq.workshop, 0) : id === 1 ? 1 + numOr(state.hq.office, 0) : numOr(state.tower.levels && state.tower.levels[id], 1)));
+    const level = id => Math.max(1, Math.min(5, isHouse(id) ? HOUSES[id].level ? HOUSES[id].level(X.site(id)) : numOr(X.site(id) && X.site(id).level, 1) : id === 0 ? 1 + numOr(state.hq.relax_zone, 0) : id === 1 ? 1 + numOr(state.hq.office, 0) : numOr(state.tower.levels && state.tower.levels[id], 1)));
     // Patro má číslo, budova na dvoře jméno
     const isHouse = id => typeof id === 'string', defOf = id => isHouse(id) ? HOUSES[id] : ROOMS[id], thing = id => things.get(isHouse(id) ? id : 'floor' + id);
     const canOpen = id => isHouse(id) ? !!HOUSES[id] && !!X.site(id) && X.site(id).level > 0 : !!ROOMS[id] && (getTowerStack().find(f => f.id === id) || {}).status === 'built';
@@ -601,7 +596,7 @@ function createFloors3d(X) {
         const go = card.querySelector('[data-p=hi]'), [before, after] = ['prev', 'next'].map(q => card.querySelector(`[data-p=${q}]`)), off = house && HOUSES[cur].hiOff ? HOUSES[cur].hiOff(X) : false;
         put('[data-p=hi]', house && HOUSES[cur].hi || 'Pozdravit'); go.disabled = off; if (before.textContent !== (house ? '‹' : '↓')) { before.textContent = house ? '‹' : '↓'; after.textContent = house ? '›' : '↑'; before.setAttribute('aria-label', house ? 'Předchozí budova' : 'O patro níž'); after.setAttribute('aria-label', house ? 'Další budova' : 'O patro výš'); }
         if (house) { put('b', f.n); put('.now', `${n === 1 ? '1 člověk' : crew} · ${f.note}`); put('.more', HOUSES[cur].note(X)); }
-        else put('b', `${f.id ? f.id + '. patro' : 'Přízemí'} · ${f.n}`); if (!house) put('.now', `${crew} v práci · ${f.id ? `úroveň ${f.level}` : `dílna úroveň ${numOr(state.hq.workshop, 0)}`}`); if (!house) put('.more', tired() ? 'Tým je unavený. Pomůže mu káva.' : ROOMS[cur].note());
+        else put('b', `${f.id ? f.id + '. patro' : 'Přízemí'} · ${f.n}`); if (!house) put('.now', `${crew} v práci · ${f.id ? `úroveň ${f.level}` : `relax zóna úroveň ${numOr(state.hq.relax_zone, 0)}`}`); if (!house) put('.more', tired() ? 'Tým je unavený. Pomůže mu káva.' : ROOMS[cur].note());
         const all = list(), i = all.indexOf(cur); card.querySelector('[data-p=prev]').disabled = i <= 0; card.querySelector('[data-p=next]').disabled = i < 0 || i === all.length - 1;
     }
     card.addEventListener('click', e => {

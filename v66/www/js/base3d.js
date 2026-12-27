@@ -9,7 +9,7 @@ const BASE_YARD_ROWS = { long: 12, short: 14 }; // kolik vozů se vejde na dvůr
 const BASE_FLOOR_H = 3.6, BASE_GROUND_H = 5;
 const BASE_COLORS = ['#ffab4a', '#ffd166', '#38bdf8', '#ff8f4a', '#ff6bb5', '#62e08a', '#ffd166', '#6ee7c8', '#b48cff'];
 const BASE_PLACE = {
-    tower: [-4, -12], garage: [16, -16], workshop: [32.5, -16], fuel_depot: [-51, 8.2], carwash: [-31.5, 35.3], warehouse: [-41, -9],
+    tower: [-4, -12], garage: [-11.5, 8.2], workshop: [16, -16], fuel_depot: [-51, 8.2], carwash: [-31.5, 35.3], warehouse: [-41, -9],
     gravel: [-21.5, -6.6], relax_zone: [-20.5, -17], logistics_center: [31, -34], crypto: [12.5, -34], port_hub: [48, -14], airport_hangar: [-42, -32], bus_terminal: [34, 33], gate: [44, 23.6]
 };
 
@@ -19,7 +19,7 @@ const BASE_PLACE = {
 function getTowerStack() {
     const t = state.tower || {}, own = t.floors || [], uc = t.underConstruction;
     const top = Math.max(1, ...own, uc ? uc.floorId : 0);
-    return [{ id: 0, n: 'Depo a servis', status: 'built', level: 1 }, { id: 1, n: 'Vedení firmy', status: 'built', level: 1 + numOr(state.hq.office, 0) }]
+    return [{ id: 0, n: 'Recepce a řidiči', status: 'built', level: 1 }, { id: 1, n: 'Vedení firmy', status: 'built', level: 1 + numOr(state.hq.office, 0) }]
         .concat(TOWER_FLOORS_DB.map(f => ({
             id: f.id, n: f.name, cost: f.cost, level: (t.levels && t.levels[f.id]) || 1,
             status: own.includes(f.id) ? 'built' : uc && uc.floorId === f.id ? 'building' : f.id < top ? 'frame' : 'ghost',
@@ -52,7 +52,7 @@ function getBaseModel() {
     const { yard, parked, home, fresh } = getBaseYard();
     const site = [
         { id: 'garage', n: 'Garáž', level: lvl('garage') + 1, note: `${getHomeFleetCount()} / ${state.garageCapacity || 5} míst` },
-        { id: 'workshop', n: 'Dílna', level: lvl('workshop') + 1, note: `úroveň ${lvl('workshop')}` },
+        { id: 'workshop', n: 'Autoservis', level: lvl('workshop') + 1, note: `úroveň ${lvl('workshop')}` },
         { id: 'fuel_depot', n: 'Nádrž', level: lvl('fuel_depot') + 1, note: `${Math.round(numOr(state.fuelTank, 0)).toLocaleString('cs-CZ')} l`, fill: Math.round(numOr(state.fuelTank, 0) / getFuelTankCapacity() * 10) / 10 },
         { id: 'carwash', n: 'Myčka', level: numOr(state.carwash && state.carwash.level, 1), note: `úroveň ${numOr(state.carwash && state.carwash.level, 1)}` },
         { id: 'warehouse', n: 'Velkosklad', level: numOr(w.level, 1), note: `${goods} / ${getWarehouseCapacity()} ks` },
@@ -75,10 +75,9 @@ function openBaseItem(id) {
     if (id === 'gate') return openTab('gate');
     if (/^car:/.test(id)) return base3d.view && base3d.view.ride(id.slice(4));
     const floor = /^floor(\d)$/.exec(id);
-    if (floor) return +floor[1] === 0 ? showGarageModal() : +floor[1] === 1 ? showOfficeModal() : showTowerFloorModal(+floor[1]);
-    if (id === 'garage' || id === 'fuel_depot') return showGarageModal();
+    if (floor) return +floor[1] === 0 ? showGroundModal() : +floor[1] === 1 ? showOfficeModal() : showTowerFloorModal(+floor[1]);
     if (id === 'crypto') return showCryptoModal();
-    if (id === 'hall') return openGarageFromBase();
+    if (id === 'garage') return openGarageFromBase();
     const tab = { workshop: 'workshop', carwash: 'carwash', warehouse: 'warehouse', gravel: 'machines', yard: 'fleet' }[id];
     tab ? openTab(tab) : showHqModal(id);
 }
@@ -259,11 +258,10 @@ const BASE_BUILD = {
         k.box('neon', c, 3, 0.12, 0.6, 0, 0.05, 0).box('neon', c, 0.6, 0.12, 3, 0, 0.06, 0);
     },
 
-    garage(k, s) { this.hall(k, 21, 12, 6.5, Math.min(6, 2 + Math.ceil(s.level / 3)), BASE_PAL.orange); },
-    // Lešení po stranách budovy, kousek přesahuje dopředu. q = [šířka, výška, hloubka, posun x, z], site = holý pozemek, tam jsou vidět i základy
-    scaffold(k, q, site) {
+    // Lešení po stranách budovy, kousek přesahuje dopředu. q = [šířka, výška, hloubka, posun x, z], sides = strany, site = holý pozemek, tam jsou vidět i základy
+    scaffold(k, q, site, sides = [-1, 1]) {
         const P = BASE_PAL, [w, top, d, ox = 0, oz = 0] = q, h = Math.min(8, Math.max(4, top - 1.2)), levels = Math.floor(h / 2), deck = '#c99a62';
-        for (const sx of [-1, 1]) {
+        for (const sx of sides) {
             const x = ox + sx * (w / 2 + 0.9), n = Math.max(2, Math.round(d / 3)), step = d / n;
             for (let i = 0; i <= n; i++) for (const e of [-0.6, 0.6]) k.box('solid', P.steel, 0.14, h + 0.9, 0.14, x + e, 0, oz - d / 2 + i * step);
             for (let l = 1; l <= levels; l++) { k.box('solid', deck, 1.3, 0.14, d + 0.4, x, l * 2, oz).box('solid', P.orange, 0.1, 0.12, d + 0.2, x + sx * 0.62, l * 2 + 0.85, oz); }
@@ -275,9 +273,10 @@ const BASE_BUILD = {
         if (site) { k.box('solid', P.concrete, w * 0.72, 0.5, d * 0.66, ox, 0, oz); for (const a of [-1, 1]) for (const b of [-1, 0, 1]) k.box('solid', P.steel, 0.4, h * 0.7, 0.4, ox + a * w * 0.32, 0, oz + b * d * 0.28); for (const a of [-1, 1]) k.box('solid', P.steel, 0.35, 0.35, d * 0.6, ox + a * w * 0.32, h * 0.7, oz); }
     },
     workshop(k, s) {
-        this.hall(k, 9, 11, 5 + s.level * 0.3, 2, '#38bdf8');
-        k.tube('solid', BASE_PAL.steel, 0.5, 1.2, 2.6, 6.4 + s.level * 0.3, -3, 'x', 8);
-        for (let i = 0; i < Math.min(4, s.level); i++) k.tube('solid', '#22252f', 0.55, 0.45, -3.9 + i * 0.75, 0.55, 6.3, 'z', 12); // pneumatiky u vrat
+        const P = BASE_PAL; this.hall(k, 21, 12, 6.5, 5, '#38bdf8');
+        for (let i = 0; i < 1 + Math.min(3, Math.floor(s.level / 2)); i++) k.tube('solid', P.steel, 0.5, 1.2, 8 - i * 5, 7.6, -3, 'x', 8); // odtah výfukových plynů
+        for (let i = 0; i < Math.min(5, s.level); i++) for (let j = 0; j < 2 + i % 3; j++) k.cyl('solid', j % 2 ? '#22252f' : '#2c303c', 0.55, 0.55, 0.32, 11.9 + (i % 2) * 1.25, j * 0.34, 4.6 - Math.floor(i / 2) * 1.3, 14); // pneumatiky vedle vrat
+        if (s.level > 5) k.box('solid', P.wall, 5, 4, 7, 14.2, 0, -2.4).box('solid', P.navy, 5.1, 0.9, 7.1, 14.2, 0, -2.4).box('solid', P.roof, 5.4, 0.4, 7.4, 14.2, 4, -2.4).box('solid', P.steel, 2.8, 2.7, 0.2, 14.2, 0, 1.15).box('neon', '#38bdf8', 5.1, 0.16, 0.1, 14.2, 3.5, 1.15); // sklad náhradních dílů
     },
     fuel_depot(k, s) {
         const P = BASE_PAL, n = Math.min(3, 1 + Math.floor(s.level / 2)), h = 4.5 + s.level * 0.4;
@@ -443,7 +442,7 @@ const BASE_BUILD = {
         for (const a of [-1, 1]) for (const b of [-1, 1]) k.box('solid', P.white, 0.7, h - 0.4, 0.7, a * (w / 2 - 0.2), 0.4, b * (w / 2 - 0.2));
         if (f.id === 0) {
             k.box('solid', P.dark, 6.4, 3.6, 0.4, -2.6, 0, 7).box('lit', P.warm, 2.8, 2.9, 0.15, -4.2, 0.2, 7.2).box('lit', P.warm, 2.8, 2.9, 0.15, -1, 0.2, 7.2).box('solid', P.navy, 8, 0.35, 3, -2.6, 3.7, 8.2).box('neon', P.gold, 8.1, 0.12, 3.1, -2.6, 3.65, 8.2);
-            k.box('solid', P.steel, 4, 3.5, 0.3, 4.2, 0, 7.05);
+            k.box('solid', P.navy, 4.4, 3.4, 0.24, 4.2, 0, 7.02).box('lit', P.warm, 1.9, 2.4, 0.1, 3.2, 0.6, 7.12).box('lit', P.warm, 1.9, 2.4, 0.1, 5.2, 0.6, 7.12); // okna recepce
         }
         if (f.id === 3) k.box('solid', c, 4, 2.4, 2.4, 3.6, 0.6, 7.7).box('glass', '#2b3f63', 3.4, 1.1, 0.1, 3.6, 1.6, 8.92); // jízdní simulátor
         this.terrace(k, f.id);
@@ -583,19 +582,21 @@ function createBase3d(T, host) {
     // Hala garáže nad řadou dlouhých stání, model je společný s pohledem dovnitř (garaz-hala3d.js)
     const roofGlass = new T.MeshPhongMaterial({ color: '#bfe0ff', transparent: true, opacity: 0.24, shininess: 90, specular: '#ffffff', depthWrite: false });
     function applyHall(m) {
-        const n = m.hall, R = garazKonec(n), w = R - GARAZ.L, mid = (R + GARAZ.L) / 2, deep = GARAZ.F - GARAZ.B;
-        put('hall', 'h' + n, () => {
-            const g = make2(k => { garazStavba(k, n, 0.03); garazStrecha(k, n); k.box('solid', '#1c2f63', 7.8, 1.25, 0.2, GARAZ.L + 4.1, GARAZ.H + 0.74, GARAZ.F + 0.1); }), b = sign('GARÁŽ JIRSTAN', 7.6, 1.1, '#1c2f63', '#ffc21a'), s = new T.Mesh(garazSklo(T, n), roofGlass); s.renderOrder = 2; b.position.set(GARAZ.L + 4.1, GARAZ.H + 1.365, GARAZ.F + 0.22); g.add(b, s);
+        const n = m.hall, R = garazKonec(n), w = R - GARAZ.L, mid = (R + GARAZ.L) / 2, deep = GARAZ.F - GARAZ.B, s = m.site.find(x => x.id === 'garage');
+        put('garage', 'h' + n + (s.build ? ' staví se' : ''), () => {
+            const g = make2(k => { garazStavba(k, n, 0.03); garazStrecha(k, n); k.box('solid', '#1c2f63', 7.8, 1.25, 0.2, GARAZ.L + 4.1, GARAZ.H + 0.74, GARAZ.F + 0.1); }), b = sign('GARÁŽ JIRSTAN', 7.6, 1.1, '#1c2f63', '#ffc21a'), glass = new T.Mesh(garazSklo(T, n), roofGlass); glass.renderOrder = 2; b.position.set(GARAZ.L + 4.1, GARAZ.H + 1.365, GARAZ.F + 0.22); g.add(b, glass);
+            if (s.build) g.add(make2(k => BASE_BUILD.scaffold(k, [w, GARAZ.H, deep, mid, (GARAZ.F + GARAZ.B) / 2], false, [-1]))); // jen vlevo, vpravo stojí další auta
             for (let i = 0; i < n; i++) { const c = sign(String(i + 1), 0.8, 0.8, '#ffc21a', '#1c2f63'); c.position.set(i * GARAZ.pitch, GARAZ.H - 0.32, GARAZ.F + 0.235); g.add(c); }
             return g;
         }, [GARAZ.x, 0, GARAZ.z], [w, 1.2, deep, mid, (GARAZ.F + GARAZ.B) / 2]);
-        things.get('hall').pick.position.y = GARAZ.H; // klepnutí na střechu otevře garáž, klepnutí na auto pod ní dál auto
+        things.get('garage').label = s; things.get('garage').pick.position.y = GARAZ.H; // klepnutí na střechu otevře garáž, klepnutí na auto pod ní dál auto
     }
 
-    const BOX = { garage: [22, 7.5, 13], workshop: [9.5, 8, 12], fuel_depot: [12, 7, 12], carwash: [7.5, 6, 13], warehouse: [21, 11, 16, 2], gravel: [14, 5, 12, -1], relax_zone: [11, 5, 12], logistics_center: [12, 7, 16, 0, 3], crypto: [10, 5, 7], port_hub: [18, 9, 38, -2, 6], airport_hangar: [24, 9, 14, 4], bus_terminal: [19, 6, 13, 0, 2] };
+    const BOX = { garage: [27, 6, 17], workshop: [22, 7.5, 13], fuel_depot: [12, 7, 12], carwash: [7.5, 6, 13], warehouse: [21, 11, 16, 2], gravel: [14, 5, 12, -1], relax_zone: [11, 5, 12], logistics_center: [12, 7, 16, 0, 3], crypto: [10, 5, 7], port_hub: [18, 9, 38, -2, 6], airport_hangar: [24, 9, 14, 4], bus_terminal: [19, 6, 13, 0, 2] };
 
     function applySite(m) {
         m.site.forEach(s => {
+            if (s.id === 'garage') return; // staví ji applyHall
             const [x, z] = BASE_PLACE[s.id], empty = !s.level && s.id !== 'crypto';
             const t = put(s.id, JSON.stringify([s.id, s.level, s.id === 'bus_terminal' ? s.units : 0, s.fill, s.build ? 1 : 0]), () => {
                 const g = new T.Group();
@@ -606,7 +607,7 @@ function createBase3d(T, host) {
                 if (s.id === 'carwash') for (const sx of [-1, 1]) { const b = make2(k => { for (let a = 0; a < 6; a++) k.box('solid', a % 2 ? '#ff6bb5' : '#38bdf8', 0.35, 3.8, 1.5, Math.cos(a) * 0.4, 0.3, Math.sin(a) * 0.4, a); }); b.position.set(sx * 1.9, 0, 4); b.userData.spin = sx * 2.4; g.add(b); }
                 if (s.id === 'gravel') { const d = make('digger'); d.position.set(-5.8, 0, 0.6); d.userData.dig = true; d.rotation.y = 1.3; g.add(d); }
                 if (s.id === 'warehouse') { const b = sign('VELKOSKLAD', 8, 1.3, '#1c2f63', '#ffffff'); b.position.set(0, Math.min(12, 6 + s.level * 0.7) - 1.7, 7.65); g.add(b); }
-                if (s.id === 'garage') { const b = sign('SKLAD NÁVĚSŮ', 11, 1.3, '#1c2f63', '#ffc21a'); b.position.set(0, 5.35, 6.14); g.add(b); }
+                if (s.id === 'workshop') { const b = sign('AUTOSERVIS JIRSTAN', 13, 1.3, '#1c2f63', '#ffc21a'); b.position.set(0, 5.35, 6.14); g.add(b); }
                 return g;
             }, [x, 0, z], empty && s.id === 'port_hub' ? [8, 1, 17, -9.5] : empty ? [BOX[s.id][0], 1, BOX[s.id][2]] : BOX[s.id]);
             t.group.rotation.y = s.id === 'carwash' ? Math.PI / 2 : 0;
@@ -661,9 +662,10 @@ function createBase3d(T, host) {
     function applyYard(m, jump) {
         traffic.apply(m, { jump, still: calm }); fleet.apply(m, { jump, calm });
         gl.shadowMap.needsUpdate = true;
-        yardLabel.label.note = m.parked > m.yard.length ? `${m.parked} doma, vidíš ${m.yard.length}` : m.parked ? `${m.parked} doma` : 'všichni jezdí';
+        const out = m.parked - Math.min(m.hall, m.yard.filter(c => c.row === 'long').length); yardLabel.label.level = out > 0 ? 1 : 0; // popisek jen pro auta mimo garáž, ta v garáži už počítá její popisek
+        yardLabel.label.note = m.parked > m.yard.length ? `${out} venku, vidíš ${out - m.parked + m.yard.length}` : `${out} mimo garáž`;
     }
-    const yardLabel = { label: { id: 'yard', n: 'Vozy', level: 1, note: '' } };
+    const yardLabel = { label: { id: 'yard', n: 'Auta na dvoře', level: 1, note: '' } };
     { const p = new T.Mesh(pickGeo, pickMat); p.scale.set(56, 1, 38); p.position.set(3, 0.5, 18.5); p.userData = { id: 'yard', ghost: true }; p.updateMatrixWorld(); picks.add(p); yardLabel.pick = p; things.set('yard', yardLabel); }
 
     // --- Popisky: skutečná tlačítka, takže fungují i klávesnicí ---
@@ -680,7 +682,7 @@ function createBase3d(T, host) {
         chips.forEach(c => { c.used = false; });
         labelBox.hidden = view === 'gate' || view === 'floor' || !!riding;
         if (view === 'base') {
-            m.site.concat(yardLabel.label).forEach(s => { const c = chip(s.id, s.n, s.level || s.build || s.id === 'crypto' ? s.note : 'postavit', s.build ? 'key' : s.level || s.id === 'crypto' ? '' : 'empty', '#ffab4a'), p = s.id === 'yard' ? [3, 24] : BASE_PLACE[s.id], b = BOX[s.id] || [0, 5, 0]; c.at = V(p[0] + (s.level ? 0 : s.id === 'port_hub' ? -9.5 : 0), s.level ? b[1] + 1 : s.id === 'crypto' ? 5 : 1.5, p[1]); c.rank = s.id === 'yard' ? 2 : s.level ? 1 : 3; });
+            m.site.concat(yardLabel.label.level ? yardLabel.label : []).forEach(s => { const c = chip(s.id, s.n, s.level || s.build || s.id === 'crypto' ? s.note : 'postavit', s.build ? 'key' : s.level || s.id === 'crypto' ? '' : 'empty', '#ffab4a'), p = s.id === 'yard' ? [3, 24] : BASE_PLACE[s.id], b = BOX[s.id] || [0, 5, 0]; c.at = V(p[0] + (s.level ? 0 : s.id === 'port_hub' ? -9.5 : 0), s.level ? b[1] + 1 : s.id === 'crypto' ? 5 : 1.5, p[1]); c.rank = s.id === 'yard' ? 2 : s.level ? 1 : 3; });
             { const c = chip('gate', 'Vrátnice', getGate().open ? 'brána otevřená' : 'brána zavřená', '', '#ffc21a'); c.at = V(46, 8.4, 23.6); c.rank = 2; }
             carsOnRoad().slice(0, 4).forEach(c => { const x = chip('car:' + c.id, c.v.model, c.phase, 'car', '#62e08a'); x.at = V(0, 0, 0); x.rank = 9; });
             const done = m.floors.filter(f => f.id > 1 && f.status === 'built').length, uc = m.floors.find(f => f.status === 'building');
@@ -757,7 +759,7 @@ function createBase3d(T, host) {
     function openFloor(id) {
         if (!floors.canOpen(id)) return openBaseItem(HOUSES[id] ? id : 'floor' + id);
         const keys = labelBox.contains(document.activeElement); if (view !== 'floor') { look.a = baseWrap(look.a); goal.a = 0.42; }
-        mark(null); floors.open(id); setView('floor'); if (HOUSES[id]) { const [a, e] = HOUSES[id].view || [0.35, 0.62]; goal.a = look.a + baseWrap(a - look.a); goal.e = e; } if (keys) host.querySelector('.b3-room [data-p=hi]').focus({ preventScroll: true });
+        mark(null); floors.open(id); setView('floor'); if (HOUSES[id]) { const [a, e] = HOUSES[id].view || [0.35, 0.62]; goal.a = look.a + baseWrap(a - look.a); goal.e = e; } else if (id === 0) { goal.a = look.a + baseWrap(0.8 - look.a); goal.e = 0.86; } /* recepci by zepředu zakryla střecha garáže */ if (keys) host.querySelector('.b3-room [data-p=hi]').focus({ preventScroll: true });
     }
     let spotAt = null;
     // Pohled z kabiny má širší záběr a vidí i zblízka. Palubní deska končí těsně nad kartou vozu.
@@ -827,7 +829,7 @@ function createBase3d(T, host) {
     function fillCard() {
         const c = riding, v = getBaseCar(c.id), d = v && (state.drivers || []).find(x => String(x.id) === String(v.driverId)), put = (s, text) => { const e = card.querySelector(s); if (e.textContent !== text) e.textContent = text; };
         host.classList.remove('gone'); card.hidden = false; put('b', c.v.model);
-        put('.now', (c.phase || (c.v.broken ? 'Má poruchu, čeká na dílnu' : 'Stojí na dvoře')) + (v && v.job && /brán|cestu/.test(c.phase) ? ' · pak pokračuje na mapě' : ''));
+        put('.now', (c.phase || (c.v.broken ? 'Má poruchu, čeká na opravu' : 'Stojí na dvoře')) + (v && v.job && /brán|cestu/.test(c.phase) ? ' · pak pokračuje na mapě' : ''));
         put('.more', !v ? 'Přijeli na návštěvu' : v.job ? `${d ? d.name + ' · ' : ''}${v.job.cargo || 'Náklad'} → ${v.job.dest}` : `${d ? d.name : 'Bez řidiče'} · palivo ${Math.round(numOr(v.fuel, 100))} % · technický stav ${Math.round(100 - numOr(v.wear, 0))} %`);
         const face = card.querySelector('.driver-face'), src = d ? getDriverPortrait(d) : ''; face.hidden = !src; if (src && face.getAttribute('src') !== src) face.src = src;
         put('[data-r=cab]', inCab ? 'Zvenku' : 'Z kabiny'); put('[data-r=go]', !v ? '' : v.job ? 'Na mapu' : c.v.broken ? 'Do servisu' : 'Najít zakázku'); card.querySelector('[data-r=go]').hidden = !v;

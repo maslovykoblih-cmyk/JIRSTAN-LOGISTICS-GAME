@@ -58,7 +58,7 @@ r('6 Hala', 'řidiči stojí u svých aut a mají svoji podobu', `const h = gara
 r('6 Hala', 'po odchodu se zastaví a druhá hala ji vystřídá', `const h = garage.host; openTab('home'); const a = !h.isConnected; openTab('fleet'); const b = garage.host === h && h.isConnected; servis.mode = '3d'; openTab('workshop'); await az(() => servis.hall); return a && b && !garage.hall && !!servis.hall;`);
 
 // ---- 7 Základna
-o('7 Základna', 'klepnutí na halu garáže otevře Vozy zvenku a potom dovnitř', `createGaraz3d = () => ({ bays: [], slots() {}, look(x) { this.p = x; }, slide() {}, at: () => [0, 0], inset() {}, dispose() {} }); garage.mode = '3d'; openBaseItem('hall'); const a = garage.view; await az(() => garage.hall); await az(() => garage.view === 'all', 160); return a === 'venku' && getActiveTab() === 'fleet' && garage.view === 'all' && garage.hall.p === 'all' || [a, garage.view];`);
+o('7 Základna', 'klepnutí na halu garáže otevře Vozy zvenku a potom dovnitř', `createGaraz3d = () => ({ bays: [], slots() {}, look(x) { this.p = x; }, slide() {}, at: () => [0, 0], inset() {}, dispose() {} }); garage.mode = '3d'; openBaseItem('garage'); const a = garage.view; await az(() => garage.hall); await az(() => garage.view === 'all', 160); return a === 'venku' && getActiveTab() === 'fleet' && garage.view === 'all' && garage.hall.p === 'all' || [a, garage.view];`);
 o('7 Základna', 'hala je dlouhá podle kapacity, nejvýš 12, a malé vozy stojí v ní', `const a = getBaseModel(), v = a.yard.filter(x => x.row === 'long').length; state.garageCapacity = 20; const b = getBaseModel().hall; return a.hall === 6 && b === 12 && v === 3 || [a.hall, b, v];`);
 
 spust();

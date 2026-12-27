@@ -1063,3 +1063,10 @@ Seznamy a okna jsou v `js/vez.js` a `vez.css`, pravidla a nákupy zůstaly v `js
 - **Nové účinky:** dílna −2 % opotřebení aut, nádrž −2 % ceny nafty kupované do nádrže, relax zóna +2 % nálady řidičů každou noc, logistické centrum −6 % času na vykládku lodí a přípravu letadel. Vždy za úroveň.
 - **S čím to souvisí:** každé okno budovy i patra má odkazy na místa, kde se její přínos používá, s čísly, jak je na tom firma teď.
 - Hodnota firmy se objednáním stavby nemění, rozestavěná budova se počítá za zaplacenou cenu.
+
+### Dvůr: jedna garáž a jeden autoservis
+
+- **Garáž** je jen prosklená hala s čísly míst. Dřív tu byla třikrát: hala, dům „Sklad návěsů“ s popiskem Garáž a přízemí věže. Popisek, klepnutí, lešení i tlačítko „Ukázat stavbu“ teď míří na halu. V okně garáže jsou obě možnosti: jedno místo, nebo dvě místa navíc.
+- **Autoservis** je velká budova vedle věže s nápisem AUTOSERVIS JIRSTAN. Dřív tam stála malá „Dílna“ bez nápisu. Na 5. úrovni k němu přibude sklad náhradních dílů. Budova v sídle se jmenuje stejně, v uložených hrách zůstává klíč `workshop`.
+- **Přízemí věže** je recepce, klíče od aut a zázemí řidičů. Roste s Relax zónou. Mechanici a tahač z původního depa jsou v autoservisu.
+- **Popisek „Auta na dvoře“** se ukáže, jen když nějaké auto stojí mimo garáž.
