@@ -1,0 +1,30 @@
+/* 2D základna, věž a vrátnice (zakladna2d.js) */
+.z2 { position:relative; overflow:hidden; border-radius:28px; background:linear-gradient(var(--z2-a, #7fc0f7), var(--z2-b, #e3f3ff)); color:#1f1547; transition:background .4s; }
+.z2-win { position:absolute; inset:0; overflow:auto; overscroll-behavior-x:contain; scrollbar-width:none; cursor:grab; } .z2-win::-webkit-scrollbar { display:none; } .z2-win.drag { cursor:grabbing; }
+.z2-map { position:relative; margin:auto; filter:var(--z2-f, none); }
+.z2-map :is(img, canvas) { position:absolute; display:block; max-width:none; user-select:none; -webkit-user-select:none; pointer-events:none; }
+.z2-l { position:absolute; inset:0; pointer-events:none; }
+.z2-hit { position:absolute; inset:0; width:100%; height:100%; } .z2-hit polygon { fill:#fff; fill-opacity:0; stroke:#fff; stroke-width:0; stroke-linejoin:round; vector-effect:non-scaling-stroke; cursor:pointer; transition:fill-opacity .15s; } .z2-hit polygon.on { fill-opacity:.2; stroke-width:3; }
+.z2-tags { position:absolute; inset:0; margin:auto; pointer-events:none; }
+.z2-tag { position:absolute; left:0; top:0; display:grid; justify-items:start; padding:5px 11px 6px; border:0; border-radius:14px; background:#fffffff0; color:#1f1547; font:inherit; font-size:14px; line-height:1.2; text-align:left; white-space:nowrap; box-shadow:0 3px 10px #14104033; cursor:pointer; pointer-events:auto; visibility:hidden; }
+.z2-tag b { font-weight:700; } .z2-tag small { font-size:12.5px; color:#554a7d; } .z2-short .z2-tag small { display:none; }
+.z2-tag::after { content:''; position:absolute; left:50%; top:100%; width:2px; height:9px; margin-left:-1px; background:#fffffff0; }
+.z2-tag.key { background:#ffd23d; } .z2-tag.plan { background:#e7e0ffeb; } .z2-tag.plan b::before { content:'+ '; } .z2-tag.build { background:#ffb45e; }
+.z2-tag.show { visibility:visible; } .z2-tag.on, .z2-tag:focus-visible { visibility:visible; z-index:3; background:#1f1547; color:#fff; } .z2-tag.on small, .z2-tag:focus-visible small { color:#d9d2f5; display:block; }
+.z2-seg { position:absolute; z-index:4; display:flex; padding:4px; border-radius:20px; background:#fffffff0; box-shadow:0 4px 14px #14104033; } .z2-seg button { min-width:44px; min-height:44px; padding:0 14px; border:0; border-radius:16px; background:none; color:#1f1547; font:inherit; font-size:15px; font-weight:600; cursor:pointer; } .z2-seg [aria-pressed=true] { background:#1f1547; color:#fff; } .z2-seg button:disabled { opacity:.35; cursor:default; }
+.z2-views { left:12px; bottom:12px; } .z2-zoom { right:12px; bottom:12px; }
+
+.z2 :focus-visible { outline:3px solid #1f1547; outline-offset:2px; }
+
+/* Věž: vlevo fotka, vpravo patra, čára ukazuje, které je které */
+.z2-tower { position:absolute; inset:12px 12px 72px; display:grid; grid-template-columns:minmax(0, 41%) minmax(0, 1fr); grid-template-rows:minmax(0, 1fr); }
+.z2-tower .z2-map { align-self:end; justify-self:center; margin:0; }
+.z2-floors { display:flex; flex-direction:column; justify-content:center; gap:4px; max-width:430px; min-width:0; z-index:1; }
+.z2-floor { position:relative; flex:0 1 54px; min-height:40px; display:flex; align-items:center; gap:10px; padding:3px 12px 3px 8px; border:0; border-radius:15px; background:#fffffff0; color:#1f1547; font:inherit; text-align:left; cursor:pointer; }
+.z2-floor i { flex:none; width:30px; height:30px; display:grid; place-items:center; border-radius:10px; background:var(--c); font-style:normal; font-weight:700; font-size:15px; } .z2-floor span { min-width:0; display:grid; line-height:1.2; } .z2-floor b { font-weight:600; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .z2-floor small { font-size:13px; color:#554a7d; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.z2-floor.ghost, .z2-floor.frame { background:#ffffff9c; } .z2-floor:is(.ghost, .frame) i { background:none; box-shadow:inset 0 0 0 2px var(--c); } .z2-floor.building { background:#ffd9a8; } .z2-floor.on, .z2-floor:hover { background:#1f1547; color:#fff; } .z2-floor:is(.on, :hover) small { color:#d9d2f5; } .z2-floor:is(.on, :hover) i { color:#1f1547; background:var(--c); }
+.z2-lines { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; } .z2-lines polyline { fill:none; stroke:var(--c); stroke-width:2; } .z2-lines polyline.on { stroke:#1f1547; stroke-width:3; }
+
+/* Vrátnice: křídla brány a auto kloužou po fotce */
+.z2-far, .z2-near { transition:transform 2s ease-in-out; } .z2-arm { transition:opacity .5s; } .z2-car { transition:transform 2.6s cubic-bezier(.2,.6,.3,1), opacity .5s; } .z2-car.leave { transition:transform 3.4s cubic-bezier(.5,.1,.7,.8), opacity .6s 2.9s; }
+.z2-calm :is(.z2-far, .z2-near, .z2-car, .z2-arm) { transition:none; }
