@@ -12,7 +12,7 @@ Prošlá verze 66.20261227.864c (větev hry, commit 2560cce) na šířku 390. Ob
 
 ## Stránky, kde nový vzhled chybí
 7. **Výzkum:** (podklad hotový a schválený 28. 12. 2026) Dlouhý sloupec textu, žádný obrázek. Návrh: Strom výzkumu s ikonami, je vidět, co na co navazuje.
-8. **Úspěchy:** Obrázky jsou jen emoji. Návrh: 3D trofeje na polici, nezískané jako šedý obrys.
+8. **Úspěchy:** (podklad hotový, čeká na schválení) Obrázky jsou jen emoji. Návrh: 3D trofeje na polici, nezískané jako šedý obrys.
 9. **Statistiky:** Samá velká čísla pod sebou. Návrh: Jeden krátký přehled a graf.
 10. **Multiplayer:** Tabulka je uříznutá a zůstala tam poznámka pro programátory. Návrh: Žebříček jako u Rivalů, poznámka pryč.
 11. **O korporaci:** Velké emoji koruny a dlouhý text. Návrh: Vaše portréty a 3D základna v pozadí.
