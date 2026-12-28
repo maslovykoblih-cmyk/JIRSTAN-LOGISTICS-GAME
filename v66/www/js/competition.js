@@ -178,7 +178,7 @@ function showRivalFirm() { market.firm = true; market.n = 0; openMarketCard(); }
 function showPartner(id) { if (!FACTIONS_DB[id]) return; Object.assign(market, { tab: 'partners', partner: id }); openMarketCard(); }
 function setBuyCount(n) { market.n = Math.max(1, Math.min(n, getBuyMax(market.rival))); renderCompetition(); }
 function showPartnerJobs(id) { state.auctionFilter = id; document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); openTab('auction'); }
-function openPartnerTech() { openTab('tech'); const el = document.querySelector('#tech-grid [data-tech="corp_network"]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' }); }
+function openPartnerTech() { openTab('tech'); if (research.map) research.map.choose('corp_network'); const el = document.querySelector('#tech-grid [data-tech="corp_network"]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' }); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && market.open && document.body.dataset.tab === 'competition' && !document.querySelector('dialog[open]') && !career.end) closeMarketCard(); });
 
 // Převzetí přes celou obrazovku, stejný okamžik jako konec kapitoly

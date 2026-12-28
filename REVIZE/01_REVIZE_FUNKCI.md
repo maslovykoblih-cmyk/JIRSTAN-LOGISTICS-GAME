@@ -1144,3 +1144,6 @@ Ceny aut, odměny za ostatní zakázky ani rychlost času se nezměnily.
 
 ## 55. Nové portréty ve `v66`
 Kancelář (Simona, dispečer, mechanik, Astra), čtyři nové tváře řidičů (celkem deset), tři zákazníci a doktorka Malá v okně laboratoře. Portrét s pozadím je v `portrety/`, bez pozadí ve `styl/`. Nové tváře jsou na konci `PORTRAITS`, takže stávající řidiči si svou tvář nechají. Elektro a pivovar mají zatím emoji. Staré fotky v projektu zůstaly.
+
+## 56. Výzkum jako mapa silnic ve `v66`
+Stránku Výzkum kreslí `js/vyzkum.js` a `vyzkum.css`: každý výzkum je zastávka, hotové cesty jsou vyasfaltované a k tomu, co se zkoumá, jede auto. Vpravo (na telefonu zdola) je karta vybraného výzkumu s cenou, podmínkami a tím, co otevře dál. V záhlaví mluví doktorka Malá, foto laboratoře se ukáže, až stojí 7. patro. Ceny, časy, reputace i účinky zůstaly v `TECH_DB`, výzkum spouští stejná funkce `startResearch`. Původní seznam v `renderTech` zůstal jako záloha.

@@ -1,5 +1,6 @@
 // TECH
 function renderTech() {
+    if (typeof renderResearchPage === 'function') return renderResearchPage(); // mapa výzkumu (vyzkum.js), seznam níže je záloha bez ní
     const status = document.getElementById('tech-status'); const el = document.getElementById('tech-grid'); if(!status || !el) return;
     if(state.researching) status.innerHTML = `<div style="background:rgba(255,215,0,0.1);border-left:4px solid var(--gold);padding:15px;border-radius:6px"><b>Probíhá výzkum: ${state.researching.n}</b><div class="xp-bar-bg"><div class="xp-bar-fill" style="width:${(state.researching.progress/state.researching.duration)*100}%;background:var(--gold)"></div></div></div>`;
     else status.innerHTML = `<div style="color:#555">Aktuálně nic nevyzkoumáváš. Zvol projekt níže.</div>`;
