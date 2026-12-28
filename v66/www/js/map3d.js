@@ -320,7 +320,7 @@ function createMap3d(T, host) {
         if (!low) setFine(false);
         else leaveMap3d('Na tomhle zařízení se 3D trhalo, ukazuju obyčejnou mapu.');
     }
-    function start() { calm = isBaseCalm(); resize(); refresh(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    function start() { if (road.view) return; /* za oknem události scéna stojí */ calm = isBaseCalm(); resize(); refresh(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
     function stop() { cancelAnimationFrame(raf); raf = 0; }
     const wake = () => { if (map3d.view && !raf && !isMapFlat() && canvas.offsetParent) start(); };
     new IntersectionObserver(e => { onScreen = e[e.length - 1].isIntersecting; if (onScreen) wake(); }).observe(host);

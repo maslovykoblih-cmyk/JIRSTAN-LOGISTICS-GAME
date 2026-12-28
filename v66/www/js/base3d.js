@@ -1046,7 +1046,7 @@ function createBase3d(T, host) {
         else if (base3d.place === 'world') { stop(); slow = null; worldTooSlow(); } // za hrou ji zastoupí fotka, ve Věži se 3D zkusí znovu
         else { stop(); base3d.mode = 'flat'; showFlatBase('Na tomhle telefonu se 3D trhalo, ukazuju plochou verzi.'); }
     }
-    function start() { if (!raf && last && performance.now() - last > 4000) jump = true; resize(); refresh(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    function start() { if (road.view) return; /* za oknem události scéna stojí */ if (!raf && last && performance.now() - last > 4000) jump = true; resize(); refresh(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
     function stop() { cancelAnimationFrame(raf); raf = 0; held.clear(); }
     new IntersectionObserver(e => { onScreen = e[0].isIntersecting; if (onScreen && !raf && canvas.offsetParent) start(); }).observe(host);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf && canvas.offsetParent) start(); });

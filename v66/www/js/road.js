@@ -5,7 +5,7 @@
 // Čísla na štítcích jsou ta samá, která se pak započítají (ceny jsou v balance.js).
 // ============================================================
 
-const road = { open: null, demo: 0 }; // otevřené okno a pořadí ukázek
+const road = { open: null, demo: 0, view: null }; // otevřené okno, pořadí ukázek a 3D obrázek
 
 const roadKc = (v, base, damage) => Math.max(100, Math.round(base * (ROAD_SIZE[v.type] || 0.5) * (damage ? getGlobalFx().damage : 1) / 100) * 100);
 const roadFuel = v => Math.max(100, Math.round(ROAD_DETOUR_KM * (FUEL_USE[v.type] || 18) / 100 * getFuelUnitPrice() / 100) * 100);
@@ -231,22 +231,39 @@ function showRoadWindow(ev, demo) {
     const e = ROAD_EVENTS[ev.id], v = getRoadCar(ev), d = getRoadDriver(ev), say = e.say(v, d, ev.kind), picks = e.pick(v, d, ev.kind);
     road.open = { ev, picks, demo, done: false };
     const chips = list => list.map(([t, k]) => `<i class="${k}">${t}</i>`).join(''), from = getTripStart(v);
-    showModal(`<div class="rd" style="--c:${e.c}">${getRoadScene(ev.id, v)}<div class="rd-body">
+    showModal(`<div class="rd" style="--c:${e.c}"><div class="rd-pic">${getRoadScene(ev.id, v)}<div class="rd-3d"></div></div><div class="rd-body">
         <div class="rd-who"><img src="${txt(getDriverPortrait(d))}" alt="" onerror="imgFallback(this)"><div><small>${txt(d.name)} · ${txt(v.model)}</small><h2>${e.n}</h2><small>${v.job ? `${txt(from)} → ${txt(v.job.dest)}, ${Math.floor(numOr(v.progress, 0))} % cesty${ev.near ? `, nejblíž je ${txt(ev.near)}` : ''}` : 'Zrovna stojí na základně'}</small></div></div>
         <blockquote>${txt(say[ev.say % say.length])}</blockquote>
         <div class="rd-picks">${picks.map((c, i) => { const cost = c.fx && c.fx.money < 0 && state.money < -c.fx.money; return `<button type="button" onclick="chooseRoad(${i})" ${cost ? 'disabled' : ''}><b>${c.t}</b><span>${chips(getRoadPickTags(c))}${cost ? '<i>na to teď není dost peněz</i>' : ''}</span></button>`; }).join('')}</div>
         <div class="rd-end"><p>${demo ? 'Tohle je jen ukázka. Nic se nezapočítá.' : 'Není kam spěchat. Auto stojí a lhůta zakázky teď neběží.'}</p><button type="button" class="btn btn-dark" onclick="closeModal(); renderRoadCall()">${demo ? 'Zavřít' : 'Rozhodnu později'}</button></div></div></div>`);
-    renderRoadCall();
+    renderRoadCall(); openRoad3d(ev, v, d);
 }
 function chooseRoad(i) {
     const o = road.open; if (!o || o.done) return;
     if (!o.demo && (state.roadEvent !== o.ev || !getRoadCar(o.ev) || !getRoadCar(o.ev).job)) return closeModal(); // mezitím se nahrála jiná hra
     const c = o.picks[i], box = document.querySelector('#modal-content .rd'); o.done = true;
     const out = o.demo ? (c.p === undefined ? c : Math.random() < c.p ? c.win : c.lose) : settleRoad(o.ev, c);
-    box.querySelectorAll('.rd-picks button').forEach((b, k) => { b.disabled = true; b.classList.toggle('on', k === i); });
+    if (road.view) road.view.go(o.ev.id === 'stopar' && i === 0); // stopař nasedne, když ho řidič vzal
+    box.classList.add('done'); box.querySelectorAll('.rd-picks button').forEach((b, k) => { b.disabled = true; b.classList.toggle('on', k === i); });
     box.querySelector('.rd-end').innerHTML = `<output><b>${out.say}</b><span>${getRoadTags(out.fx).map(([t, k]) => `<i class="${k}">${t}</i>`).join('')}</span></output>${o.demo ? '<p>Byla to ukázka, nic se nezapočítalo.</p>' : ''}
         <div class="rd-keys"><button type="button" class="btn btn-green" onclick="closeModal()">Hotovo</button>${o.demo ? '<button type="button" class="btn btn-dark" onclick="tryRoadEvent()">Další ukázka</button>' : `<button type="button" class="btn btn-dark" onclick="closeModal(); followOnMap('${txt(o.ev.v)}')">Ukázat na mapě</button>`}</div>`;
     const end = box.querySelector('.rd-end'); end.querySelector('.btn').focus({ preventScroll: true }); end.scrollIntoView({ block: 'nearest' });
+}
+
+// --- Obrázek ve 3D (udalosti3d.js). Bez něj zůstane kreslený obrázek níže. ---
+
+function openRoad3d(ev, v, d) {
+    if (getBaseMode() === 'flat' || typeof createEvent3d !== 'function') return; const host = document.querySelector('#modal-content .rd-3d'); if (!host) return;
+    Promise.resolve(window.THREE || loadScriptOnce('lib/three.min.js')).then(() => new Promise(done => setTimeout(done, 30))).then(() => {
+        const win = document.getElementById('modal-overlay'); if (!host.isConnected || win.style.display !== 'flex' || road.view) return; const e = ROAD_EVENTS[ev.id];
+        const view = createEvent3d(window.THREE, host, { calm: isBaseCalm(), phone: window.innerWidth < 821 });
+        try { view.show({ id: ev.id, v: { type: v.type, model: v.model, color: v.color || '', trailer: v.type === 'semi' && v.trailer ? String(v.trailer.n || '') : '' }, look: getGarageLook(d), sign: v.type === 'van' ? 'JIRSTAN' : 'JIRSTAN LOGISTICS', night: getNightLevel(), weather: state.weather, season: getSeason().id, label: `${e.n}: ${v.model} stojí u silnice` }); } catch (x) { view.dispose(); throw x; }
+        stopScenes(); road.view = view; host.classList.add('on'); host.querySelector('canvas').addEventListener('webglcontextlost', () => { host.classList.remove('on'); if (road.view === view) closeRoad3d(); });
+        if (road.open && road.open.done) view.go();
+    }).catch(e => { host.classList.remove('on'); console.warn('3D událost:', e); });
+}
+function closeRoad3d() { // zavřené okno scénu uvolní a základna nebo mapa za ním jede dál
+    const view = road.view; if (!view) return; road.view = null; view.dispose(); if (!isMenuOpen()) startScenes();
 }
 
 // --- Obrázek: obloha podle hodiny a počasí, auto podle typu ---
@@ -270,7 +287,7 @@ function getRoadScene(id, v) {
     }[id];
     const dots = (n, f) => Array.from({ length: n }, (_, i) => f((i * 97 + 31) % 640, (i * 53 + 17) % 200)).join('');
     const drops = w === 'snow' ? `<g fill="#fff" opacity=".85">${dots(46, (x, y) => `<circle cx="${x}" cy="${y}" r="2.2"/>`)}</g>` : w !== 'sun' ? `<g stroke="#dbe6f7" stroke-width="1.6" opacity=".5">${dots(46, (x, y) => `<path d="M${x} ${y}l-4 13"/>`)}</g>` : '';
-    return `<svg class="rd-scene" viewBox="0 0 640 210" role="img" aria-label="${ROAD_EVENTS[id].n}: auto stojí u silnice"><defs><linearGradient id="rd-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
+    return `<svg class="rd-scene" viewBox="0 0 640 210" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${ROAD_EVENTS[id].n}: auto stojí u silnice"><defs><linearGradient id="rd-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
         <rect width="640" height="210" fill="url(#rd-sky)"/>${night > 0.6 ? `<circle cx="560" cy="40" r="16" fill="#f3efd8"/><g fill="#fff" opacity=".7">${dots(20, (x, y) => `<circle cx="${x}" cy="${y / 2}" r="1.3"/>`)}</g>` : w === 'sun' ? '<circle cx="560" cy="42" r="20" fill="#ffe08a"/>' : ''}
         <path d="M0 140Q110 90 220 130T440 120T640 135V210H0Z" fill="${night > 0.6 ? '#1e2a4d' : getSeason().id === 'winter' ? '#e6ebf3' : { spring: '#5b9159', summer: '#4d7a5b', autumn: '#9a8743' }[getSeason().id]}"/>${id === 'hory' ? prop : ''}<rect y="152" width="640" height="58" fill="#33384c"/><path d="M0 186h640" stroke="#f4f6fb" stroke-width="4" stroke-dasharray="34 26" opacity=".6"/>
         <g transform="translate(120 100)">${car}</g>${id === 'hory' ? '' : prop}${drops}</svg>`;

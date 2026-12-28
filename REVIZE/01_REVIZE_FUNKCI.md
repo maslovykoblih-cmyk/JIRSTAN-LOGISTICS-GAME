@@ -1153,3 +1153,6 @@ Stránku Úspěchy kreslí `js/uspechy.js`, `js/trofeje3d.js` a `uspechy.css`: s
 
 ## 58. Centrum návěsů ve 3D ve `v66`
 Záložku Návěsy kreslí `js/navesy.js`, `js/navesy-centrum3d.js` a `navesy.css`: návěs stojí na točně, jde naložit, otevřít a vyzkoušet za vlastním tahačem. Karta ukazuje cenu, o kolik víc vydělá jízda a za kolik jízd se vrátí, v Moje návěsy se návěs přepojí jedním klepnutím (auto na cestě ne). `js/navesy3d.js` má novou verzi, která umí náklad po kusech a otevřený bok, jinak staví totéž. Ceny a bonusy zůstaly v `TRAILERS_DB`, nákup dělá `buyTrailer`, připojení `hitchTrailer`. Stará prodejna zůstala v kódu jako záloha.
+
+## 59. Události na cestě ve 3D ve `v66`
+Když řidič zavolá, okno ukáže malou scénu z `js/udalosti3d.js`: silnici podle ročního období, hodiny a počasí a auto, které opravdu volá (model, barva, návěs). Po volbě auto odjede. Scénu otevírá `openRoad3d()` a uvolňuje `closeRoad3d()` v `road.js`, základna a mapa za oknem mezitím stojí. Kreslený obrázek `getRoadScene` zůstal pro plochou základnu a zařízení bez 3D. Texty, volby, ceny a pravidla se nezměnily.

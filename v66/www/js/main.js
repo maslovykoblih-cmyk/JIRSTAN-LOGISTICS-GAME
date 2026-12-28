@@ -2,6 +2,7 @@ function showModal(html) {
     if (window.__IS_SIMULATION__) return;
     const content = document.getElementById('modal-content');
     const overlay = document.getElementById('modal-overlay');
+    closeRoad3d();
     if (content) content.innerHTML = html;
     if (overlay) overlay.style.display = 'flex';
 }
@@ -168,6 +169,7 @@ function skipTime(hours) {
 function closeModal() { 
     const overlay = document.getElementById('modal-overlay');
     if (overlay) overlay.style.display = 'none'; 
+    closeRoad3d(); // scéna z okna události
 }
 
 function notify(title, msg, type = 'info') {
