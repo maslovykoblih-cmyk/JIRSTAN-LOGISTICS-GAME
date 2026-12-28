@@ -285,7 +285,7 @@ Schváleno uživatelem 28. 12. 2026. Maketa `vyzkum.html`, náhled `vyzkum.jpg`,
 - Peníze, reputace a postup v maketě jsou vymyšlené.
 
 ## Úspěchy jako síň slávy
-Čeká na schválení uživatelem. Maketa `uspechy.html`, náhled `uspechy.jpg`, kód `modely/trofeje3d.js` (stěna a trofeje), `modely/uspechy.js` (obrazovka) a `modely/uspechy.css`. Nahrazuje `renderAchievements` v `management.js`.
+Schváleno uživatelem 28. 12. 2026. Maketa `uspechy.html`, náhled `uspechy.jpg`, kód `modely/trofeje3d.js` (stěna a trofeje), `modely/uspechy.js` (obrazovka) a `modely/uspechy.css`. Nahrazuje `renderAchievements` v `management.js`.
 - **Nic se nemění:** osm úspěchů, podmínky i odměny bere kód z `ACH_DB`, připisuje je dál `checkAchievements`. Nové jsou trofeje, postup v číslech, rady a tlačítka (`ACH_VIEW`). Úspěch bez vlastní trofeje dostane pohár.
 - **Popisy:** hra píše „kamionů“, podmínka ale počítá všechna auta v `state.vehicles`. Maketa proto píše „aut“.
 - **Zapojení:** `createHallOfFame(box, { get: () => state, go: t => switchTab(t), calm })`, pak `draw()` místo `renderAchievements()`. Jakmile v `state.achievements` přibude id, trofej se sama pozlatí a spustí konfety. Při odchodu ze záložky zavolat `dispose()`, uvolní 3D.
