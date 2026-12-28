@@ -65,3 +65,20 @@ Kde hráč ještě nic nemá, stojí dnes většinou jen text. Pomůže malý ob
 3. Přidat kapitolu do `podklady/PREDANI.md` stejně jako u portrétů a strojů.
 4. Staré obrázky nemazat a stejně pojmenované nepřepisovat.
 5. Celá hra má teď asi 15 MB. Jedna sada obrázků by se měla vejít do 1 MB.
+
+## Doplněk: firma od nuly
+
+Podklad k [velké teorii](06_FIRMA_OD_NULY.md). Také jen návrh, ještě neschválený. Kreslit až po dohodě s uživatelem.
+
+| Co | Jak má působit |
+|---|---|
+| Pronajatý plácek | štěrk, drátěný plot, stavební buňka, jedna lampa. Skromné, ale útulné, ne špinavé |
+| Tři podoby každé budovy | provizorní, první zděná, dnešní hotová. Dnešní modely zůstanou beze změny jako poslední podoba |
+| Přístřešek s ponkem | vlnitý plech, nářadí na stěně, gumy v rohu |
+| Starší dodávka | stejný tvar jako dnešní Ducato, vybledlý lak, jeden jiný blatník, žádné logo |
+| Tři stavy opravy dodávky | původní, rozdělaná, hotová s lakem a znakem firmy |
+| Nástěnka s papíry | korková deska v kanceláři: živnost, koncese, evropská licence. Prázdná místa mají jen obrys |
+| Řidičák na kartě | malé značky B, C, CE, čitelné i na telefonu |
+| Příchod nového člověka | jeden klidný záběr: Oldřich přijde s taškou k buňce |
+
+Pro srovnání Tehdy a teď by se hodila fotka plácku ze stejného místa, odkud se dnes fotí hotová základna.
