@@ -44,6 +44,7 @@
 <link rel="stylesheet" href="finance.css">
 <link rel="stylesheet" href="vez.css">
 <link rel="stylesheet" href="vyzkum.css">
+<link rel="stylesheet" href="uspechy.css">
 <link rel="stylesheet" href="mobil.css">
 </head>
 <body>
@@ -410,8 +411,9 @@
 
     <!-- ACHIEVEMENTS -->
     <div id="tab-achievements" class="tab-pane">
-      <h2 style="color:var(--gold)">Síň slávy: <span id="ach-count">0</span>/<span id="ach-total">0</span></h2>
-      <div id="achievements-list" style="margin-top:20px; display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:20px;"></div>
+      <!-- Záhlaví i stěnu trofejí kreslí js/uspechy.js -->
+      <header id="ach-head"></header>
+      <div id="achievements-list"></div>
     </div>
 
     <!-- MULTIPLAYER -->
@@ -779,6 +781,7 @@
 <script src="js/tahace3d.js"></script>
 <script src="js/dodavky3d.js"></script>
 <script src="js/lode3d.js"></script>
+<script src="js/trofeje3d.js"></script>
 <script src="js/table3d.js"></script>
 <script src="js/map3d.js"></script>
 <script src="js/salon.js"></script>
@@ -802,6 +805,7 @@
 <script src="js/lide.js"></script>
 <script src="js/stroje.js"></script>
 <script src="js/vyzkum.js"></script>
+<script src="js/uspechy.js"></script>
 <script src="js/servis3d.js"></script>
 <script src="js/servis.js"></script>
 <script src="js/sklad3d.js"></script>

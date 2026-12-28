@@ -34,6 +34,7 @@ function checkAchievements() {
             notify("🏆 ÚSPĚCH ODBLOKOVÁN", `${a.n}! Získáváš ${a.reward.toLocaleString('cs-CZ')} Kč.`, "gold");
         }
     });
+    renderAchievements();
 }
 
 function getAchievementProgress(id) {
@@ -51,6 +52,7 @@ function getAchievementProgress(id) {
 }
 
 function renderAchievements() {
+    if (typeof renderFamePage === 'function') return renderFamePage(); // síň slávy (uspechy.js), karty níže jsou záloha bez ní
     const el = document.getElementById('achievements-list'); if(!el) return;
     let c = 0;
     el.innerHTML = ACH_DB.map(a => {

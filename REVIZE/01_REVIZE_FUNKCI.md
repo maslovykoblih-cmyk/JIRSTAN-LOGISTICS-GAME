@@ -1147,3 +1147,6 @@ Kancelář (Simona, dispečer, mechanik, Astra), čtyři nové tváře řidičů
 
 ## 56. Výzkum jako mapa silnic ve `v66`
 Stránku Výzkum kreslí `js/vyzkum.js` a `vyzkum.css`: každý výzkum je zastávka, hotové cesty jsou vyasfaltované a k tomu, co se zkoumá, jede auto. Vpravo (na telefonu zdola) je karta vybraného výzkumu s cenou, podmínkami a tím, co otevře dál. V záhlaví mluví doktorka Malá, foto laboratoře se ukáže, až stojí 7. patro. Ceny, časy, reputace i účinky zůstaly v `TECH_DB`, výzkum spouští stejná funkce `startResearch`. Původní seznam v `renderTech` zůstal jako záloha.
+
+## 57. Úspěchy jako síň slávy ve `v66`
+Stránku Úspěchy kreslí `js/uspechy.js`, `js/trofeje3d.js` a `uspechy.css`: stěna s osmi trofejemi ve 3D, získaná se pozlatí, ostatní jsou šedé odlitky s postupem v procentech. Karta trofeje říká, kolik chybí, jaká je odměna a tlačítkem vede na správnou stránku. Podmínky a odměny zůstaly v `ACH_DB`, peníze dál připisuje `checkAchievements`. 3D se při odchodu ze stránky uvolní, bez 3D se ukáže mřížka s poháry. Původní karty v `renderAchievements` zůstaly jako záloha.

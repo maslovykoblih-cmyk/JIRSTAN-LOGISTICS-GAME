@@ -687,6 +687,8 @@ function tick() {
         }
     }
 
+    if (state.minute % 10 === 0 && document.getElementById('tab-achievements')?.classList.contains('active')) renderAchievements();
+
     // Progresivní stavba patra Jirstan Tower
     if (state.tower && state.tower.underConstruction) {
         state.tower.underConstruction.progress += 100 / TOWER_BUILD_MINUTES;

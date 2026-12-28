@@ -32,6 +32,7 @@ function switchTab(tabId, btn) {
     if (isNew) { const page = document.querySelector('.content'); if (page) page.scrollTo({ top: 0, behavior: 'instant' }); }
     if (typeof base3d !== 'undefined' && base3d.big && tabId !== 'tower' && tabId !== 'gate') setBaseBig(false);
     if (map3d.big && tabId !== 'dispatch') setMapBig(false);
+    if (tabId !== 'achievements') closeFame();
     document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
     if (btn) btn.classList.add('active');
     
