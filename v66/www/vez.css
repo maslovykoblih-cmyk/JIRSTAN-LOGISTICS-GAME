@@ -34,3 +34,6 @@ body.shell #tab-machines > h2 { margin:0; } #mach-say { margin:4px 0 14px; font-
   .ma-top { grid-template-columns:minmax(0,1fr); gap:10px; } .ma-card { padding:13px 15px 14px; } body.shell .ma-keys .btn { flex:1 1 auto; padding:6px 12px; } .ma-row .ikona { width:62px; height:50px; } .ma-photo { height:150px; }
   .ve-rows { grid-template-columns:minmax(0,1fr); } .ve-row { min-height:62px; padding:7px 12px 7px 8px; } .ve-team { grid-template-columns:minmax(0,1fr); padding:14px; gap:10px; } body.shell .content .ve-team h3 { margin:4px 0 0; } .ve-team p { margin:0; } .ve-team .sv-bars.two { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .ve-cares button, .ve-today button { flex:1 1 calc(50% - 4px); padding:7px 14px; }
 }
+/* Stroje: obrázek bez pozadí na barvě stroje, pod ním jemný stín */
+.ma-photo { box-sizing:border-box; padding:10px; background:radial-gradient(ellipse 38% 7% at 50% 88%, #1f154738, #1f154700), linear-gradient(160deg, color-mix(in srgb, var(--c) 55%, #fff), var(--c)); } .ma-photo img { display:block; width:100%; height:100%; object-fit:contain; }
+.ma-row .ikona img { inset:3px; width:calc(100% - 6px); height:calc(100% - 6px); object-fit:contain; object-position:50% 50%; }

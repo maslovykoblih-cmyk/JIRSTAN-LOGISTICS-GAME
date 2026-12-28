@@ -1162,3 +1162,6 @@ Přepínač 2D už neukazuje tabulku, ale obraz vyfocený ze skutečné 3D scén
 
 ## 61. Druhá várka portrétů ve `v66`
 Portrét mají už všichni stálí zákazníci, tři partneři (pole `face` ve `FACTIONS_DB`), pět konkurentů (`face` v `COMPETITORS_DB`) a policista v okně silniční kontroly. Znaky firem zůstaly v rohu portrétu a loga `faction_*.jpg` beze změny. `globalstavba` je partner Global Stavba, `stavba` je zákazník Stavebniny Bouda.
+
+## 62. Obrázky strojů ve `v66`
+Sedm strojů má nové obrázky bez pozadí ve složce `stroje/`, každý stojí na své barvě (`bg` v `MACHINES_DB`). Staré fotky `mach_*.jpg` zůstaly v projektu. Ceny, výdělky a názvy se nezměnily.

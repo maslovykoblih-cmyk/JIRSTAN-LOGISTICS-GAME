@@ -382,13 +382,13 @@ const TRAILERS_DB = [
 ];
 
 const MACHINES_DB = [ 
-    {id: 'desta', n: 'Vysokozdvižný vozík', c: 150000, inc: 1500, img: 'mach_forklift.jpg'}, 
-    {id: 'bagr', n: 'Bagr CAT 320', c: 850000, inc: 9000, img: 'mach_excavator.jpg'}, 
-    {id: 'nakladac', n: 'Kolový nakladač', c: 1200000, inc: 14000, img: 'mach_loader.jpg'}, 
-    {id: 'jerab', n: 'Autojeřáb Liebherr', c: 3500000, inc: 45000, img: 'mach_crane.jpg'},
-    {id: 'drtic', n: 'Mobilní drtič kamene', c: 5000000, inc: 70000, img: 'mach_crusher.jpg'},
-    {id: 'tezebni', n: 'Těžební rypadlo', c: 15000000, inc: 250000, img: 'mach_mining.jpg'},
-    {id: 'server', n: 'Krypto server', c: 2500000, inc: 0, incCrypto: 30, img: 'mach_server.jpg'}
+    {id: 'desta', n: 'Vysokozdvižný vozík', c: 150000, inc: 1500, img: 'stroje/mach_forklift.webp', bg: '#a9ddf5'}, 
+    {id: 'bagr', n: 'Bagr CAT 320', c: 850000, inc: 9000, img: 'stroje/mach_excavator.webp', bg: '#ffd8ae'}, 
+    {id: 'nakladac', n: 'Kolový nakladač', c: 1200000, inc: 14000, img: 'stroje/mach_loader.webp', bg: '#c9e7a0'}, 
+    {id: 'jerab', n: 'Autojeřáb Liebherr', c: 3500000, inc: 45000, img: 'stroje/mach_crane.webp', bg: '#ffe08a'},
+    {id: 'drtic', n: 'Mobilní drtič kamene', c: 5000000, inc: 70000, img: 'stroje/mach_crusher.webp', bg: '#bbdbff'},
+    {id: 'tezebni', n: 'Těžební rypadlo', c: 15000000, inc: 250000, img: 'stroje/mach_mining.webp', bg: '#d4c4ff'},
+    {id: 'server', n: 'Krypto server', c: 2500000, inc: 0, incCrypto: 30, img: 'stroje/mach_server.webp', bg: '#ffc9dd'}
 ];
 
 
