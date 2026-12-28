@@ -150,21 +150,21 @@ document.addEventListener('click', function(e) {
 
 
 const FACTIONS_DB = {
-    nexus: { id: 'nexus', n: 'Nexus Tech', icon: '💻', img: 'faction_nexus.jpg', color: '#8fd3ff', lics: [], goods: /elektronik|server|součástky|e-shop/i, desc: 'Elektronika, servery a součástky',
+    nexus: { id: 'nexus', n: 'Nexus Tech', icon: '💻', img: 'faction_nexus.jpg', face: 'styl/nexus.webp', color: '#8fd3ff', lics: [], goods: /elektronik|server|součástky|e-shop/i, desc: 'Elektronika, servery a součástky',
         perks: [
             { req: 250, fx: {speed: 0.05} },
             { req: 500, fx: {fuel: -0.10} },
             { req: 1000, fx: {speed: 0.15, fuel: -0.20} }
         ]
     },
-    stavba: { id: 'stavba', n: 'Global Stavba', icon: '🏗️', img: 'faction_stavba.jpg', color: '#ffb07a', lics: ['adr', 'sypky', 'heavy', 'cars'], goods: /surovin/i, desc: 'Sypké náklady, ADR, nadrozměr a auta',
+    stavba: { id: 'stavba', n: 'Global Stavba', icon: '🏗️', img: 'faction_stavba.jpg', face: 'styl/globalstavba.webp', color: '#ffb07a', lics: ['adr', 'sypky', 'heavy', 'cars'], goods: /surovin/i, desc: 'Sypké náklady, ADR, nadrozměr a auta',
         perks: [
             { req: 250, fx: {payLic: {lics: ['adr', 'sypky'], label: 'ADR a sypké', value: 0.10}} },
             { req: 500, fx: {wear: -0.20} },
             { req: 1000, fx: {payLic: {lics: ['heavy', 'cars'], label: 'nadrozměr a auta', value: 0.30}} }
         ]
     },
-    fresh: { id: 'fresh', n: 'Fresh Foods', icon: '🍎', img: 'faction_fresh.jpg', color: '#8fe08a', lics: ['frigo', 'express'], goods: /minerální voda/i, desc: 'Chlazené zboží, expres a nápoje',
+    fresh: { id: 'fresh', n: 'Fresh Foods', icon: '🍎', img: 'faction_fresh.jpg', face: 'styl/fresh.webp', color: '#8fe08a', lics: ['frigo', 'express'], goods: /minerální voda/i, desc: 'Chlazené zboží, expres a nápoje',
         perks: [
             { req: 250, fx: {fatigue: -0.10} },
             { req: 500, fx: {payLic: {lics: ['frigo', 'express'], label: 'frigo a expres', value: 0.20}} },
@@ -255,15 +255,15 @@ const HQ_DB = [
 
 // routes = denní zisk z tras na začátku hry, fleet = auta (m model, n kusů, t návěs), která po převzetí přejdou k tobě
 const COMPETITORS_DB = [
-    {id: 'fastex', n: 'Apex Global Freight', color: '#ff9aa8', skill: 'speed', desc: 'Bleskové dodávky, vždycky ve spěchu.', power: 1.2, home: 'Drážďany', routes: 110000, debt: 5000000, lic: ['express', 'stehovani', 'sypky', 'wood', 'frigo'],
+    {id: 'fastex', n: 'Apex Global Freight', face: 'styl/fastex.webp', color: '#ff9aa8', skill: 'speed', desc: 'Bleskové dodávky, vždycky ve spěchu.', power: 1.2, home: 'Drážďany', routes: 110000, debt: 5000000, lic: ['express', 'stehovani', 'sypky', 'wood', 'frigo'],
         fleet: [{m: 'MB Sprinter 319', n: 3}, {m: 'Mercedes-Benz Atego', n: 2}, {m: 'Volvo FH 460', n: 3, t: 'plachta'}]},
-    {id: 'greenroad', n: 'Vanguard Transport', color: '#6fdba0', skill: 'eco', desc: 'Úsporná flotila a slušní řidiči.', power: 0.9, home: 'Brno', routes: 45000, debt: 2000000, lic: ['express', 'stehovani', 'sypky'],
+    {id: 'greenroad', n: 'Vanguard Transport', face: 'styl/greenroad.webp', color: '#6fdba0', skill: 'eco', desc: 'Úsporná flotila a slušní řidiči.', power: 0.9, home: 'Brno', routes: 45000, debt: 2000000, lic: ['express', 'stehovani', 'sypky'],
         fleet: [{m: 'VW Crafter 35', n: 3}, {m: 'DAF LF 210', n: 2}, {m: 'Iveco S-Way', n: 1, t: 'sklopka'}]},
-    {id: 'atlas', n: 'Obsidian Logistics', color: '#7cc8ff', skill: 'volume', desc: 'Velké objemy, dálky a vlastní trajekt.', power: 1.1, home: 'Hamburk', routes: 330000, debt: 15000000, lic: ['stehovani', 'sypky', 'wood', 'frigo', 'cars'],
+    {id: 'atlas', n: 'Obsidian Logistics', face: 'styl/atlas.webp', color: '#7cc8ff', skill: 'volume', desc: 'Velké objemy, dálky a vlastní trajekt.', power: 1.1, home: 'Hamburk', routes: 330000, debt: 15000000, lic: ['stehovani', 'sypky', 'wood', 'frigo', 'cars'],
         fleet: [{m: 'MAN TGX Individual', n: 4, t: 'frigo'}, {m: 'Renault T-High', n: 3, t: 'mega'}, {m: 'Pobřežní trajekt', n: 1}]},
-    {id: 'premium', n: 'Premium Links', color: '#ffd257', skill: 'luxury', desc: 'Vozí ceniny, léky a těžké náklady.', power: 1.3, home: 'Vídeň', routes: 750000, debt: 22000000, lic: ['express', 'frigo', 'leky', 'ceniny', 'cars', 'adr', 'heavy'],
+    {id: 'premium', n: 'Premium Links', face: 'styl/premium.webp', color: '#ffd257', skill: 'luxury', desc: 'Vozí ceniny, léky a těžké náklady.', power: 1.3, home: 'Vídeň', routes: 750000, debt: 22000000, lic: ['express', 'frigo', 'leky', 'ceniny', 'cars', 'adr', 'heavy'],
         fleet: [{m: 'Scania S770 V8', n: 6, t: 'cisterna'}, {m: 'Volvo FH16 750', n: 2, t: 'podval'}, {m: 'Cessna 208 Caravan', n: 1}]},
-    {id: 'jirstan', n: 'Apex Monolith', color: '#c79bff', skill: 'monopoly', desc: 'Obr, který určuje ceny celému trhu.', power: 5.0, home: 'Praha', routes: 20000000, debt: 350000000, lic: ['express', 'stehovani', 'sypky', 'wood', 'frigo', 'leky', 'ceniny', 'cars', 'adr', 'heavy'],
+    {id: 'jirstan', n: 'Apex Monolith', face: 'styl/jirstan.webp', color: '#c79bff', skill: 'monopoly', desc: 'Obr, který určuje ceny celému trhu.', power: 5.0, home: 'Praha', routes: 20000000, debt: 350000000, lic: ['express', 'stehovani', 'sypky', 'wood', 'frigo', 'leky', 'ceniny', 'cars', 'adr', 'heavy'],
         fleet: [{m: 'Goliath TITAN 8x8', n: 10, t: 'road_train'}, {m: 'Tesla Semi (Elektro)', n: 6, t: 'nadrozmer_pro'}, {m: 'Oceánský ropný tanker', n: 2}, {m: 'Giga-Třída Jirstan Leviathan', n: 1}, {m: 'Airbus A330F', n: 1}, {m: 'Boeing 747-8 Freighter', n: 1}]}
 ];
 

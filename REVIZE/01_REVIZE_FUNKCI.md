@@ -1159,3 +1159,6 @@ Když řidič zavolá, okno ukáže malou scénu z `js/udalosti3d.js`: silnici p
 
 ## 60. Základna, věž a vrátnice ve 2D ve `v66`
 Přepínač 2D už neukazuje tabulku, ale obraz vyfocený ze skutečné 3D scény. Fotí `js/zakladna2d-foto.js`, ukazuje `js/zakladna2d.js` se `zakladna2d.css` a do hry ho zapojuje `js/plocha.js`. Klepnout jde na budovy, patra, auta i bránu, ve vrátnici přijede skutečné auto návštěvy. Znovu se fotí, jen když se na základně něco změní, a 3D přitom stojí. Na zařízení, které 3D vůbec neumí, zůstala tabulka pater a kreslená brána.
+
+## 61. Druhá várka portrétů ve `v66`
+Portrét mají už všichni stálí zákazníci, tři partneři (pole `face` ve `FACTIONS_DB`), pět konkurentů (`face` v `COMPETITORS_DB`) a policista v okně silniční kontroly. Znaky firem zůstaly v rohu portrétu a loga `faction_*.jpg` beze změny. `globalstavba` je partner Global Stavba, `stavba` je zákazník Stavebniny Bouda.

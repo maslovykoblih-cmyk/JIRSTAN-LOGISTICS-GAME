@@ -35,7 +35,7 @@ const ROAD_EVENTS = {
         ]
     },
     kontrola: {
-        n: 'Silniční kontrola', c: '#5fa8ff', after: 'Ta kontrola na silnici byla v pohodě.',
+        n: 'Silniční kontrola', face: 'styl/policista.webp', c: '#5fa8ff', after: 'Ta kontrola na silnici byla v pohodě.',
         kind: (v, d) => numOr(d.energy, 100) < 35 ? 'tired' : numOr(v.cond, 100) < 60 ? 'car' : 'ok',
         say: (v, d, kind) => ({
             ok: ['Policie mě staví na odpočívadle. Papíry mám v pořádku a auto taky.', 'Kontrola. Chtějí vidět papíry a obejít auto. Všechno sedí.'],
@@ -232,7 +232,7 @@ function showRoadWindow(ev, demo) {
     road.open = { ev, picks, demo, done: false };
     const chips = list => list.map(([t, k]) => `<i class="${k}">${t}</i>`).join(''), from = getTripStart(v);
     showModal(`<div class="rd" style="--c:${e.c}"><div class="rd-pic">${getRoadScene(ev.id, v)}<div class="rd-3d"></div></div><div class="rd-body">
-        <div class="rd-who"><img src="${txt(getDriverPortrait(d))}" alt="" onerror="imgFallback(this)"><div><small>${txt(d.name)} · ${txt(v.model)}</small><h2>${e.n}</h2><small>${v.job ? `${txt(from)} → ${txt(v.job.dest)}, ${Math.floor(numOr(v.progress, 0))} % cesty${ev.near ? `, nejblíž je ${txt(ev.near)}` : ''}` : 'Zrovna stojí na základně'}</small></div></div>
+        <div class="rd-who"><img src="${txt(getDriverPortrait(d))}" alt="" onerror="imgFallback(this)"><div><small>${txt(d.name)} · ${txt(v.model)}</small><h2>${e.n}</h2><small>${v.job ? `${txt(from)} → ${txt(v.job.dest)}, ${Math.floor(numOr(v.progress, 0))} % cesty${ev.near ? `, nejblíž je ${txt(ev.near)}` : ''}` : 'Zrovna stojí na základně'}</small></div>${e.face ? `<img class="rd-other" src="${e.face}" alt="Policista" onerror="imgFallback(this)">` : ''}</div>
         <blockquote>${txt(say[ev.say % say.length])}</blockquote>
         <div class="rd-picks">${picks.map((c, i) => { const cost = c.fx && c.fx.money < 0 && state.money < -c.fx.money; return `<button type="button" onclick="chooseRoad(${i})" ${cost ? 'disabled' : ''}><b>${c.t}</b><span>${chips(getRoadPickTags(c))}${cost ? '<i>na to teď není dost peněz</i>' : ''}</span></button>`; }).join('')}</div>
         <div class="rd-end"><p>${demo ? 'Tohle je jen ukázka. Nic se nezapočítá.' : 'Není kam spěchat. Auto stojí a lhůta zakázky teď neběží.'}</p><button type="button" class="btn btn-dark" onclick="closeModal(); renderRoadCall()">${demo ? 'Zavřít' : 'Rozhodnu později'}</button></div></div></div>`);

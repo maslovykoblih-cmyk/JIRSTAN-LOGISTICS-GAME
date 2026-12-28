@@ -20,6 +20,8 @@ const MARKET_ICONS = {
     fresh: '<path d="M12 7c-5-3-9 0-9 5s4 10 6.500 10c1 0 1.500-.6 2.500-.6s1.500.6 2.500.6C17 22 21 17 21 12s-4-8-9-5z" fill="currentColor"/><path d="M12 6c0-2 1.500-4 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'
 };
 const marketIcon = id => `<span class="rv-sign"><svg viewBox="0 0 24 24" aria-hidden="true">${MARKET_ICONS[id]}</svg></span>`;
+// Šéf firmy nebo partner na barvě firmy, znak firmy zůstává v rohu
+const marketFace = id => { const f = (FACTIONS_DB[id] || getRivalDb(id) || {}).face; return f ? `<span class="rv-face"><span><img src="${f}" alt="" onerror="imgFallback(this)"></span>${marketIcon(id)}</span>` : marketIcon(id); };
 
 // --- Z čeho se obrazovka skládá ---
 // Pořadí firem na trhu podle hodnoty. Hráč v něm nemá id.
@@ -64,7 +66,7 @@ function renderRanking() {
     const { list, i } = getRanking(), above = list[i - 1], own = getOwnRivals(), pressure = getPressureText();
     const row = (id, place) => {
         const db = getRivalDb(id), share = getRivalShare(id), hot = state.raid && state.raid.by === id ? 'skupuje tvoji firmu' : id === 'jirstan' ? pressure : '', m = getRivalMachine(id);
-        return `<button type="button" class="rv-row${place ? '' : ' own'}" data-k="r-${id}" aria-pressed="${market.rival === id}" style="--c:${db.color}" onclick="showRival('${id}')">${place ? `<span class="rv-place">${place}</span>` : ''}${marketIcon(id)}
+        return `<button type="button" class="rv-row${place ? '' : ' own'}" data-k="r-${id}" aria-pressed="${market.rival === id}" style="--c:${db.color}" onclick="showRival('${id}')">${place ? `<span class="rv-place">${place}</span>` : ''}${marketFace(id)}
             <span><b>${db.n}</b>${place && hot ? `<small class="hot">${hot}</small>` : `<small>${share ? `máš ${share} %` : db.home}</small>`}</span>${place ? `<span class="cislo">${shortKc(getRivalValue(id))}</span>` : `<span class="cislo plus">${m ? `+${kc(m.inc)} denně` : 'trasy prodané'}</span>`}</button>`;
     };
     const guard = canBeRaided() && !state.raid ? `<p class="rv-guard">Držíš jen ${Math.floor(state.ipo.sharesOwned)} % vlastní firmy a někdo ji může začít skupovat. Od ${100 - RIVAL_CONTROL + 1} % nehrozí nic. <button type="button" data-k="bank" onclick="openTab('bank')">Akcie jsou v bance</button></p>` : '';
@@ -82,12 +84,12 @@ function renderGoals() {
 function renderPartners() {
     const open = state.tech.includes('corp_network');
     return `<h2>Tři velcí partneři</h2><p>${open ? 'Za každou jejich zakázku roste vztah a s ním trvalé bonusy.' : 'Jejich zakázky otevře výzkum Korporátní sítě. Za každou poroste vztah a s ním trvalé bonusy.'}</p>
-        <div class="rv-rows">${Object.values(FACTIONS_DB).map(f => `<button type="button" class="rv-row own" data-k="f-${f.id}" aria-pressed="${market.partner === f.id}" style="--c:${f.color}" onclick="showPartner('${f.id}')">${marketIcon(f.id)}<span><b>${f.n}</b><small>${f.desc}</small></span><span class="cislo">${f.perks.filter(p => getPartnerPoints(f.id) >= p.req).length} ze 3</span></button>`).join('')}</div>`;
+        <div class="rv-rows">${Object.values(FACTIONS_DB).map(f => `<button type="button" class="rv-row own" data-k="f-${f.id}" aria-pressed="${market.partner === f.id}" style="--c:${f.color}" onclick="showPartner('${f.id}')">${marketFace(f.id)}<span><b>${f.n}</b><small>${f.desc}</small></span><span class="cislo">${f.perks.filter(p => getPartnerPoints(f.id) >= p.req).length} ze 3</span></button>`).join('')}</div>`;
 }
 
 // --- Pravý panel ---
 const marketBack = text => `<button type="button" class="rv-back" data-k="back" onclick="closeMarketCard()">${text}</button>`;
-const marketHead = (id, name, text) => `<header>${marketIcon(id)}<div><h2>${name}</h2><p>${text}</p></div></header>`;
+const marketHead = (id, name, text) => `<header>${marketFace(id)}<div><h2>${name}</h2><p>${text}</p></div></header>`;
 const shareRoad = (label, share, more, goal, bad) => `<div class="rv-share${bad ? ' bad' : ''}"><div>${label}<span class="cislo">${share} %</span></div><div class="silnice" style="--p:${share}%; --k:${more}%"><i></i>${more ? '<em></em>' : ''}${goal ? '<b></b>' : ''}</div>${goal ? `<p><span>${goal}</span></p>` : ''}</div>`;
 // Jedna možnost navíc: co udělá, a tlačítko s cenou
 const marketChoice = (key, name, text, button, action, off) => `<div class="rv-choice"><div><b>${name}</b><p>${text}</p></div><button type="button" data-k="${key}" onclick="${action}" ${off ? 'disabled' : ''}>${button}</button></div>`;
@@ -128,7 +130,7 @@ function renderOwnFirm(id) {
 // Někdo skupuje hráčovu firmu: jen to, co se s tím dá udělat
 function renderDefence() {
     const r = state.raid, db = getRivalDb(r.by), need = getDefenceNeed(), one = getBuybackPrice() * need, all = getRaidPrice(), lack = price => state.money < price ? ` Chybí ${kc(Math.ceil(price - state.money))}.` : '';
-    return `${marketBack('Soupeři')}<h2 class="rv-alarm">${db.n} skupuje tvoji firmu</h2><p class="rv-note">Za ${daysText(getRaidDays())} bude mít většinu. Pak si vezme čtvrtinu hotovosti a nejvýš čtvrtinu aut. O poslední auto nikdy nepřijdeš.</p>
+    return `${marketBack('Soupeři')}<header>${marketFace(db.id)}<div><h2 class="rv-alarm">${db.n} skupuje tvoji firmu</h2></div></header><p class="rv-note">Za ${daysText(getRaidDays())} bude mít většinu. Pak si vezme čtvrtinu hotovosti a nejvýš čtvrtinu aut. O poslední auto nikdy nepřijdeš.</p>
         ${shareRoad('Jeho podíl u tebe', r.share, 0, `${RIVAL_CONTROL} % = většina`, true)}<h3>Jak se ubránit</h3>
         ${marketChoice('own', `Dokoupit ${need} % vlastní firmy`, `Budeš mít polovinu a nikdo tě nepřevezme.${lack(one)}`, kc(one), `buyBackShares(${need})`, state.money < one)}
         ${marketChoice('out', 'Vykoupit jeho podíl', `Skončí to hned, ale chce o pětinu víc.${lack(all)}`, kc(all), 'buyOutRaid()', state.money < all)}

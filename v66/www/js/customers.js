@@ -13,9 +13,9 @@ const CUSTOMERS = [
         t: 'Květiny mají rády čisté auto.', s: 'Na jaře má nejvíc práce a platí líp.', morale: 10, perk: 'Řidič dostane za každou jízdu kytku a má lepší náladu' },
     { id: 'stavba', n: 'Stavebniny Bouda', i: '🧱', img: 'styl/stavba.webp', c: '#ffb07a', types: ['solo', 'semi'], cities: ['Ústí nad Labem', 'Liberec', 'Drážďany'], cargo: ['Cihly na paletách', 'Pytle s cementem', 'Střešní tašky'], item: 'parts', season: 'summer', slow: 1.5,
         t: 'Vozí těžké palety, ale na termíny je hodný.', s: 'V létě se staví nejvíc a platí líp.', rides: 2, perk: 'Velká stavba: dvě jízdy za sebou a za druhou prémie' },
-    { id: 'elektro', n: 'Elektro Jiskra', i: '💡', c: '#8fd3ff', types: ['van', 'solo'], cities: ['Hradec Králové', 'Ostrava', 'Bratislava'], cargo: ['Osvětlení do obchodu', 'Televize', 'Pračky a ledničky'], item: 'electronics', season: 'winter',
+    { id: 'elektro', n: 'Elektro Jiskra', i: '💡', img: 'styl/elektro.webp', c: '#8fd3ff', types: ['van', 'solo'], cities: ['Hradec Králové', 'Ostrava', 'Bratislava'], cargo: ['Osvětlení do obchodu', 'Televize', 'Pračky a ledničky'], item: 'electronics', season: 'winter',
         t: 'Potřebuje mít zboží v regálech včas.', s: 'Před Vánoci prodává nejvíc a platí líp.', stock: 0.1, perk: 'Za elektroniku z tvého skladu dá ještě o desetinu víc' },
-    { id: 'pivo', n: 'Pivovar Zlatý sud', i: '🍺', c: '#f2c14e', types: ['solo', 'semi'], cities: ['Plzeň', 'České Budějovice', 'Mnichov'], cargo: ['Sudy a přepravky', 'Slad v pytlích', 'Lahve na paletách'], item: 'food', season: 'summer',
+    { id: 'pivo', n: 'Pivovar Zlatý sud', i: '🍺', img: 'styl/pivo.webp', c: '#f2c14e', types: ['solo', 'semi'], cities: ['Plzeň', 'České Budějovice', 'Mnichov'], cargo: ['Sudy a přepravky', 'Slad v pytlích', 'Lahve na paletách'], item: 'food', season: 'summer',
         t: 'Rád by měl tvoji značku i na sudech.', s: 'V létě objednává nejvíc a platí líp.', rep: 2, perk: 'Tvoje značka na sudech: +2 reputace za každou jízdu' }
 ];
 const MOODS = [{ n: 'Naštvaný', i: '😠' }, { n: 'Zkouší tě', i: '🤔' }, { n: 'Spokojený', i: '🙂' }, { n: 'Nadšený', i: '🤩' }]; // od kolika bodů a za kolik: MOOD_FROM a MOOD_PAY v balance.js

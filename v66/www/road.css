@@ -30,3 +30,5 @@ body.shell:has(.tab-pane.active .m3-card:not([hidden]) .rd-answer) .toast.rd-cal
   .rd-picks button { flex-direction:column; align-items:flex-start; gap:7px; margin-top:8px; padding:10px 14px; } .rd-picks b { max-width:none; } .rd-picks span { justify-content:flex-start; } .rd i { padding:3px 9px; font-size:12px; }
   .rd-end { margin-top:12px; } .rd-keys { width:100%; } .rd-keys .btn { flex:1; }
 }
+/* Druhý v rozhovoru, třeba policista */
+.rd-who > div { flex:1; min-width:0; } body.shell .rd-who img.rd-other { background:var(--c); }
