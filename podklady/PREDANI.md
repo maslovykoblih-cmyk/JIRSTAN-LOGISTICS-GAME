@@ -293,3 +293,12 @@ Schváleno uživatelem 28. 12. 2026. Maketa `uspechy.html`, náhled `uspechy.jpg
 - **Výkon:** asi 82 tisíc trojúhelníků, 74 vykreslení. Kreslí se, jen když se něco hýbe. Bez 3D se ukáže mřížka s poháry.
 - **Záhlaví je v maketě:** počet trofejí, součet odměn a „Nejblíž máš k trofeji“ skládá funkce `hlava` v HTML (`getNextAch`, `getAchText`).
 - Peníze, dny a auta v maketě jsou vymyšlené.
+
+## Nové portréty, první várka
+Obrázky dodal uživatel z generátoru 28. 12. 2026. Každý je dvakrát: `portrety/<soubor>.jpg` (tmavé pozadí) a `styl/<soubor>.webp` (bez pozadí), obojí 640 × 640. Zbylá zadání a stav jsou v `portrety-dalsi.md`.
+- **Kancelář** (`OFFICE_TEAM` v `lide.js`, `STAFF_DEFS` v `core.js`): `simona` místo `cfo.jpg`, `dispecer` místo `staff_dispatcher.jpg`, `mechanik` místo `staff_mechanic.jpg`, `astra` místo `security_dog.jpg`. U Simony pak zrušit `face`, výřez už není potřeba. Staré soubory nemazat.
+- **Řidiči** (`PORTRAITS` v `drivers.js`, `CUTOUTS` v `requests.js`, postavy v `garaz.js`): `ridic_7` starší pán s bílým vousem, `ridic_8` žena s kudrnami, `ridic_9` blond číro, `ridic_10` zrzavý vousáč. Celkem deset tváří, z toho tři ženy. Přidat na konec seznamu, `FIRST_FACES` počítá s pořadím.
+- Návrh povah: 7 `safe`, 8 `eco`, 9 `racer`, 10 `normal`. Větu o řidiči (`bios`) vybrat podle věku.
+- **Při víc než deseti řidičích** se tváře opakují dál, `getFreePortrait` už bere tu nejméně použitou.
+- **Doktorka Malá** (`mala`): laboratoř v 7. patře a záhlaví Výzkumu.
+- **Zákazníci** (`CUSTOMERS` v `customers.js`): `pekarna`, `kvetiny`, `stavba` mají soubor podle svého `id`. `elektro` a `pivo` zatím chybí, nechat jim emoji.
