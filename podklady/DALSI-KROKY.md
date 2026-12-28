@@ -4,6 +4,7 @@ Ověřeno proti `claude/gracious-davinci-ahymd5`, commit 8b6f993. Všechno je sc
 | # | Co | Soubory | Nahrazuje | Velikost |
 |---|---|---|---|---|
 | 1 | Portréty: kancelář, 4 řidiči, 5 zákazníků, doktorka Malá, 3 partneři, 5 konkurentů, policista | `portrety/`, `styl/*.webp` | obrázky v `lide.js`, `drivers.js`, `requests.js`, `garaz.js`, `customers.js` | malá |
+| 1b | Obrázky strojů | `stroje/*.webp` | `mach_*.jpg` v `MACHINES_DB` | malá |
 | 2 | Výzkum jako mapa | `modely/vyzkum.js`, `vyzkum.css`, `vyzkum/` | `renderTech` | střední |
 | 3 | Úspěchy, síň slávy | `modely/trofeje3d.js`, `uspechy.js`, `uspechy.css` | `renderAchievements` | střední |
 | 4 | Centrum návěsů ve 3D | `modely/navesy-centrum3d.js`, `navesy3d.js` | záložka návěsů | střední |

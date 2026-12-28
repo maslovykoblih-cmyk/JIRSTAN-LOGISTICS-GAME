@@ -1,5 +1,5 @@
-# Stroje: zadání pro generátor (rozdělané, obrázky čekají)
-Ať mají všechny stroje stejný styl. Obrázek 3:2, stroj celý a šikmo zepředu, prázdné tmavé pozadí, bez značek a textu. Názvy souborů odpovídají `MACHINES_DB` v `core.js`. Hotové uložit jako `stroje/<soubor>.webp` bez pozadí. Dnešní fotky nemazat.
+# Stroje: zadání pro generátor (hotovo 28. 12. 2026)
+Ať mají všechny stroje stejný styl. Obrázek 3:2, stroj celý a šikmo zepředu, prázdné tmavé pozadí, bez značek a textu. Názvy souborů odpovídají `MACHINES_DB` v `core.js`. Hotové jsou v `stroje/<soubor>.webp` bez pozadí. Dnešní fotky nemazat.
 
 Společný konec každého zadání: `Stylized 3D cartoon render, whole machine visible, three-quarter front view, plain dark navy-purple background, warm orange rim light, no text, no logos, 3:2`
 

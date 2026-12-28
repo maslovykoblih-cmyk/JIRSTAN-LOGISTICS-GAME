@@ -309,3 +309,10 @@ Stejné umístění i rozměry jako první várka, náhled `portrety-varka-2.jpg
 - **Partneři** (frakce v `core.js`): `nexus`, `fresh` a **`globalstavba`** pro frakci s `id` `stavba`. Pozor, soubor `stavba` je zákazník Stavebniny Bouda. Loga `faction_*.jpg` nechat, portrét přidat k nim.
 - **Konkurence** (`COMPETITORS_DB`): `fastex`, `greenroad`, `atlas`, `premium`, `jirstan` podle `id`. `jirstan` je hlavní protivník Apex Monolith, ne firma hráče. Pozadí v barvě firmy.
 - **Policista** (`policista`): událost s kontrolou na silnici.
+
+## Obrázky strojů
+Dodal uživatel z generátoru, náhled `stroje-nahled.jpg`. Každý stroj je v `stroje/` dvakrát: `mach_*.jpg` (tmavé pozadí, 1200 × 800) a `mach_*.webp` (bez pozadí, 900 × 600). Názvy sedí na `MACHINES_DB` v `core.js`, stačí změnit cestu k obrázku.
+- Na kartě použít `.webp` na barevném pozadí, `object-fit: contain`, pod stroj jemný stín.
+- Staré fotky `mach_*.jpg` ve hře nepřepisovat ani nemazat, nové uložit do vlastní složky.
+- `mach_dozer.jpg` a `mach_roller.jpg` nahrazené nejsou, v seznamu strojů nejsou použité.
+- Obrázky nemají značku. V názvech ve hře jsou skutečné značky (CAT, Liebherr), texty se kvůli tomu nemění.
