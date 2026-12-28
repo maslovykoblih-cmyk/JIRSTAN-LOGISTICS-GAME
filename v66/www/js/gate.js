@@ -294,18 +294,18 @@ function renderFlatGate(flat) {
     const el = flat.querySelector('.gf'), live = gateLive.flat;
     el.style.setProperty('--gate', GATE_COLORS[g.color][1]); el.dataset.season = getSeason().id; el.querySelector('.gf-sign').textContent = g.sign;
     el.querySelector('.gf-extra').textContent = [getSeason().i, ...GATE_UP_DB.filter(u => g.up[u.id]).map(u => u.i)].join(' ');
-    el.classList.toggle('open', g.open || !!(live && live.open));
+    el.classList.toggle('open', g.open || !!(live && live.open)); setPlochaGate(g.open || !!(live && live.open));
 }
 function inviteFlatGuest(x) {
     if (gateLive.flat) return false;
     const live = gateLive.flat = { open: false }, car = () => document.querySelector('.gf-car'), draw = () => isGateTab() && base3d.box && !gateIn3d() && renderFlatGate(base3d.box.querySelector('.b3-flat')), wait = ms => new Promise(r => setTimeout(r, ms));
     (async () => {
-        const place = c => { const el = car(); if (el) { el.hidden = false; el.textContent = x.i; el.dataset.at = c; } };
+        const place = c => { const el = car(); if (el) { el.hidden = false; el.textContent = x.i; el.dataset.at = c; } movePlochaGuest(c, x); };
         place('far'); await wait(60); place('gate'); await wait(2400);
         onGateCall(x.n, 'in', GATE_GUESTS.indexOf(x)); gateLive.waiting = isGateMine(); updateGateHud(); await wait(1800);
         while (isGateMine() && !getGate().open) await wait(200);
         gateLive.waiting = false; live.open = true; gateLive.busy = true; gateSound('gate'); draw(); updateGateHud(); await wait(2100);
-        place('in'); gateSound('motor'); await wait(3200);
+        place('in'); gateSound('motor'); await wait(isPlocha() ? 3700 : 3200);
         const el = car(); if (el) el.hidden = true;
         gateLive.flat = null; gateLive.busy = false; draw(); updateGateHud();
     })();

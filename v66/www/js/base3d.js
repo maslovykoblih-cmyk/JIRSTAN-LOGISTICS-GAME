@@ -137,10 +137,11 @@ function renderBase3d(behind) {
     const flat = getBaseMode() === 'flat';
     base3d.box.querySelectorAll('.b3-mode [data-mode]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.mode === 'flat') === flat));
     if (flat) return showFlatBase();
-    base3d.box.classList.remove('is-flat');
+    const wasFlat = base3d.box.classList.contains('is-flat');
+    base3d.box.classList.remove('is-flat'); hidePlocha(); plocha.off = false;
     base3d.box.querySelector('.b3-flat').hidden = true;
     base3d.box.querySelector('.b3-scene').hidden = false;
-    if (base3d.view) { if (moved) base3d.view.setView(place === 'gate' ? 'gate' : 'base'); setBaseHint(); worldReady(); return base3d.view.start(); }
+    if (base3d.view) { if (moved || wasFlat) base3d.view.setView(place === 'gate' ? 'gate' : 'base'); setBaseHint(); worldReady(); return base3d.view.start(); }
     if (base3d.loading) return;
     base3d.loading = true;
     const run = () => {
@@ -158,7 +159,7 @@ function renderBase3d(behind) {
 }
 
 // Přepínač Základna / Věž / Vrátnice: jeden obraz, tři místa
-function goBaseView(v) { const place = v === 'gate' ? 'gate' : 'tower'; if (base3d.place !== place) openTab(place); if (base3d.view) base3d.view.setView(v === 'bridge' ? 'base' : v); if (v === 'bridge' && base3d.view) base3d.view.lookAtBridge(); if (v === 'base' || v === 'tower') showTowerTab(v === 'tower' ? 'patra' : 'budovy'); } // seznam pod obrazem ukazuje totéž
+function goBaseView(v) { const place = v === 'gate' ? 'gate' : 'tower'; if (v === 'tower' || v === 'base') plocha.what = v; if (base3d.place !== place) openTab(place); else if (getBaseMode() === 'flat') showPlocha(); if (base3d.view && getBaseMode() !== 'flat') base3d.view.setView(v === 'bridge' ? 'base' : v); if (v === 'bridge' && base3d.view) base3d.view.lookAtBridge(); if (v === 'base' || v === 'tower') showTowerTab(v === 'tower' ? 'patra' : 'budovy'); } // seznam pod obrazem ukazuje totéž
 
 // Základna přes celé okno. Okna hry a hlášky se otevírají nad ní.
 function setBaseBig(on) {
@@ -174,7 +175,8 @@ function isBaseCalm() { try { const own = localStorage.getItem('jirstan_pohyb');
 function setBaseHint() {
     const p = base3d.box.querySelector('.b3-hint'), view = base3d.box.querySelector('.b3-scene').dataset.view, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
     const house = base3d.view && HOUSES[base3d.view.floors.id];
-    if (isBaseCalm()) p.innerHTML = 'Máš zapnuté omezení pohybu, proto auta i lidé stojí. <button type="button" class="btn btn-sm btn-dark" onclick="turnBaseMotionOn()">Zapnout pohyb</button>';
+    if (base3d.box.classList.contains('has-2d')) p.textContent = getPlochaHint();
+    else if (isBaseCalm()) p.innerHTML = 'Máš zapnuté omezení pohybu, proto auta i lidé stojí. <button type="button" class="btn btn-sm btn-dark" onclick="turnBaseMotionOn()">Zapnout pohyb</button>';
     else if (view === 'floor') p.textContent = 'Klepni na člověka a něco ti řekne. ' + (house && house.hint || '') + 'Tahem se rozhlédneš, ' + (mouse ? 'kolečkem' : 'dvěma prsty') + ' přiblížíš.';
     else if (view === 'tower') p.textContent = 'Klepni na patro a uvidíš, co se děje uvnitř. Tahem věž otáčíš' + (mouse ? ', kolečkem přiblížíš.' : '.');
     else p.textContent = (base3d.place === 'gate' ? 'Klepni na bránu a otevře se. Klepnout jde i na vrátného a na auta. ' : 'Klepni na budovu nebo na auto. ') + (mouse ? 'Kolečko přibližuje, tahem otáčíš, pravým tlačítkem nebo klávesami W A S D se posouváš.' : 'Tahem otáčíš, dvěma prsty posouváš a přibližuješ.');
@@ -197,9 +199,11 @@ function showFlatBase(why) {
     if (base3d.view) base3d.view.stop();
     if (why) base3d.why = why;
     flat.hidden = false;
-    if (base3d.place === 'gate') { updateGateHud(); return renderFlatGate(flat); }
+    if (why && !base3d.view) { plocha.off = true; hidePlocha(); } // 3D tu nejde, fotit není z čeho
+    if (base3d.place === 'gate') { updateGateHud(); renderFlatGate(flat); return showPlocha(); }
     flat.innerHTML = `<div class="b3-tower">${getTowerStack().reverse().map(f => `<button type="button" class="b3-floor ${f.status}" style="--c:${BASE_COLORS[f.id]}" onclick="openBaseItem('floor${f.id}')"><b>${f.id ? f.id + '. patro' : 'Přízemí'} · ${f.n}</b><span>${getFloorNote(f)}</span></button>`).join('')}</div>
         <div class="b3-flat-foot">${base3d.why ? `<span>${base3d.why}</span>` : ''}<button type="button" class="btn btn-sm btn-dark" onclick="base3d.why = ''; setBaseMode('3d')">Zapnout 3D</button></div>`;
+    showPlocha(); // obraz vyfocený ze 3D, tabulka výš je záloha
 }
 
 // --- Stavebnice: tvary se skládají do jedné sítě na budovu, ať to stihne i telefon ---

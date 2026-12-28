@@ -1156,3 +1156,6 @@ Záložku Návěsy kreslí `js/navesy.js`, `js/navesy-centrum3d.js` a `navesy.cs
 
 ## 59. Události na cestě ve 3D ve `v66`
 Když řidič zavolá, okno ukáže malou scénu z `js/udalosti3d.js`: silnici podle ročního období, hodiny a počasí a auto, které opravdu volá (model, barva, návěs). Po volbě auto odjede. Scénu otevírá `openRoad3d()` a uvolňuje `closeRoad3d()` v `road.js`, základna a mapa za oknem mezitím stojí. Kreslený obrázek `getRoadScene` zůstal pro plochou základnu a zařízení bez 3D. Texty, volby, ceny a pravidla se nezměnily.
+
+## 60. Základna, věž a vrátnice ve 2D ve `v66`
+Přepínač 2D už neukazuje tabulku, ale obraz vyfocený ze skutečné 3D scény. Fotí `js/zakladna2d-foto.js`, ukazuje `js/zakladna2d.js` se `zakladna2d.css` a do hry ho zapojuje `js/plocha.js`. Klepnout jde na budovy, patra, auta i bránu, ve vrátnici přijede skutečné auto návštěvy. Znovu se fotí, jen když se na základně něco změní, a 3D přitom stojí. Na zařízení, které 3D vůbec neumí, zůstala tabulka pater a kreslená brána.
