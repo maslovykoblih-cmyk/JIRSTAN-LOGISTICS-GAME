@@ -8,7 +8,7 @@
 const PAINT_COST = { van: 15000, solo: 25000, semi: 40000 }, GARAGE_KIND = { van: 'dodávka', solo: 'nákladní auto', semi: 'tahač' };
 const TRAILER_NAMES = { 'RADIMRD PLACHTA': 'Plachta', 'MEGA NÁVĚS': 'Mega návěs', 'KLANICOVÝ (Dřevo)': 'Klanicový na dřevo', 'SKLOPKA (Sypké)': 'Sklopka', 'CHLADÍRNSKÝ (Frigo)': 'Chladírenský', 'AUTOPŘEPRAVNÍK': 'Autopřepravník', 'CISTERNA (ADR)': 'Cisterna', 'HLUBINNÝ PODVALNÍK': 'Hlubinný podvalník', 'NADROZMĚR PRO': 'Nadrozměrný', 'SILNIČNÍ VLAK (AU)': 'Silniční vlak' };
 // Postava řidiče v garáži podle jeho portrétu, pořadí jako PORTRAITS v drivers.js
-const GARAGE_LOOKS = [['short', 5, 0, '#b8403a'], ['short', 1, 1, '#f0802c', { cap: '#2b3350' }], ['long', 3, 1, '#3a4a72'], ['short', 0, 0, '#4a4f45', { cap: '#33383a' }], ['curly', 4, 1, '#2c6a4a', { glasses: 1 }], ['short', 2, 1, '#3d4664', { vest: '#dff03a' }]];
+const GARAGE_LOOKS = [['short', 5, 0, '#b8403a'], ['short', 1, 1, '#f0802c', { cap: '#2b3350' }], ['long', 3, 1, '#3a4a72'], ['short', 0, 0, '#4a4f45', { cap: '#33383a' }], ['curly', 4, 1, '#2c6a4a', { glasses: 1 }], ['short', 2, 1, '#3d4664', { vest: '#dff03a' }], ['bald', 5, 1, '#3f6390'], ['curly', 0, 0, '#d9a520'], ['short', 3, 1, '#23252e'], ['short', 4, 1, '#e8792b']];
 // view = all (uvnitř), venku, car (jedno auto), veteran, free (volné místo), spot (místo na prodej); car = id otevřeného auta, tab = záložka detailu
 // choose = vybírá se řidič, sell = ptáme se na prodej, paint = barva jen na zkoušku (null = žádná), arrive = přichází se ze základny, cards = hráč chtěl staré karty
 const garage = addHall('fleet', {

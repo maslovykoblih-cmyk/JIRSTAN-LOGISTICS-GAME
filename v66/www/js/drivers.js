@@ -8,7 +8,11 @@ const PORTRAITS = [
     { img: 'portrety/ridic_3.jpg', f: true, trait: 'eco', bios: [1, 2, 3, 7] },
     { img: 'portrety/ridic_4.jpg', f: false, trait: 'nightowl', bios: [0, 4, 5, 6] },
     { img: 'portrety/ridic_5.jpg', f: true, trait: 'normal', bios: [0, 4, 5, 6] },
-    { img: 'portrety/ridic_6.jpg', f: false, trait: 'safe', bios: [1, 3, 7] }
+    { img: 'portrety/ridic_6.jpg', f: false, trait: 'safe', bios: [1, 3, 7] },
+    { img: 'portrety/ridic_7.jpg', f: false, trait: 'safe', bios: [3, 4, 5, 6] },
+    { img: 'portrety/ridic_8.jpg', f: true, trait: 'eco', bios: [1, 2, 3, 7] },
+    { img: 'portrety/ridic_9.jpg', f: false, trait: 'racer', bios: [0, 1, 2, 7] },
+    { img: 'portrety/ridic_10.jpg', f: false, trait: 'normal', bios: [0, 3, 4, 5] }
 ];
 const NAMES_W = ['Petra', 'Jana', 'Lucie', 'Tereza', 'Kateřina', 'Martina', 'Veronika', 'Lenka', 'Hana', 'Markéta', 'Eva', 'Barbora'];
 const NAMES_LW = ['Zemanová', 'Krejčí', 'Svobodová', 'Nováková', 'Dvořáková', 'Černá', 'Procházková', 'Kučerová', 'Veselá', 'Horáková', 'Němcová'];

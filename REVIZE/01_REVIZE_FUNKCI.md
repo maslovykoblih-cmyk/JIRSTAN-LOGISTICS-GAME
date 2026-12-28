@@ -1141,3 +1141,6 @@ Změřeno na třech hrách, pět dodávek pod dispečerem:
 Lepší výběr pomohl hlavně evropským tahačům, takže by americká pobočka přestala dávat smysl. Americká sazba se proto zvedla z 1,7 na 2,3násobku evropské (`BRANCH_PAY`).
 
 Ceny aut, odměny za ostatní zakázky ani rychlost času se nezměnily.
+
+## 55. Nové portréty ve `v66`
+Kancelář (Simona, dispečer, mechanik, Astra), čtyři nové tváře řidičů (celkem deset), tři zákazníci a doktorka Malá v okně laboratoře. Portrét s pozadím je v `portrety/`, bez pozadí ve `styl/`. Nové tváře jsou na konci `PORTRAITS`, takže stávající řidiči si svou tvář nechají. Elektro a pivovar mají zatím emoji. Staré fotky v projektu zůstaly.

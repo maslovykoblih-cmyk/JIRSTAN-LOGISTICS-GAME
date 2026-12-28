@@ -16,6 +16,7 @@ body.shell #auction-list.grid { grid-template-columns:repeat(auto-fill, minmax(m
 .cu, .ct { display:flex; flex-direction:column; gap:12px; padding:16px; border:1px solid var(--border-light); border-radius:16px; background:var(--surface-1); }
 .cu p, .ct p { margin:0; font-size:14px; line-height:1.5; color:var(--text-muted); }
 .cu header { display:flex; gap:12px; align-items:center; } .cu header > i { flex:none; display:grid; place-items:center; width:46px; height:46px; border-radius:14px; font-size:24px; font-style:normal; background:color-mix(in srgb, var(--c) 24%, transparent); }
+.cu header > img { flex:none; width:72px; height:72px; border-radius:18px; object-fit:cover; object-position:50% 20%; background:var(--c); } /* portrét bez pozadí stojí na barvě zákazníka */
 .cu h3 { margin:0; font-size:17px; color:var(--c); }
 .cu-mood { display:grid; gap:6px; } .cu-mood b { font-size:14px; } .cu-perk { color:var(--text-main) !important; }
 .cu-bar { display:block; height:6px; border-radius:3px; background:color-mix(in srgb, var(--text-main) 14%, transparent); overflow:hidden; } .cu-bar i { display:block; height:100%; border-radius:3px; background:var(--c, var(--accent)); }

@@ -7,11 +7,11 @@
 // types = jaká auta u něj vozí, item = zboží, které kupuje i z našeho skladu, season = období, kdy má nejvíc práce.
 // Nadšený zákazník něco přidá: rides jízdy za sebou, morale nálada řidiče, stock cena zboží, rep reputace. slow = volnější termín.
 const CUSTOMERS = [
-    { id: 'pekarna', n: 'Pekárna Kolářovi', i: '🥐', c: '#ffd27a', types: ['van', 'solo'], cities: ['Kolín', 'Praha', 'Mladá Boleslav'], cargo: ['Čerstvé pečivo', 'Koláče na oslavu', 'Mouka v pytlích'], item: 'food', season: 'winter',
+    { id: 'pekarna', n: 'Pekárna Kolářovi', i: '🥐', img: 'styl/pekarna.webp', c: '#ffd27a', types: ['van', 'solo'], cities: ['Kolín', 'Praha', 'Mladá Boleslav'], cargo: ['Čerstvé pečivo', 'Koláče na oslavu', 'Mouka v pytlích'], item: 'food', season: 'winter',
         t: 'Peče každou noc a ráno potřebuje auto.', s: 'V zimě peče cukroví a platí líp.', rides: 3, perk: 'Stálá trasa: tři jízdy za sebou a za poslední prémie' },
-    { id: 'kvetiny', n: 'Květinářství Astra', i: '🌷', c: '#ff9fc4', types: ['van'], cities: ['Brno', 'Olomouc', 'Praha'], cargo: ['Řezané květiny', 'Svatební kytice', 'Květináče'], season: 'spring',
+    { id: 'kvetiny', n: 'Květinářství Astra', i: '🌷', img: 'styl/kvetiny.webp', c: '#ff9fc4', types: ['van'], cities: ['Brno', 'Olomouc', 'Praha'], cargo: ['Řezané květiny', 'Svatební kytice', 'Květináče'], season: 'spring',
         t: 'Květiny mají rády čisté auto.', s: 'Na jaře má nejvíc práce a platí líp.', morale: 10, perk: 'Řidič dostane za každou jízdu kytku a má lepší náladu' },
-    { id: 'stavba', n: 'Stavebniny Bouda', i: '🧱', c: '#ffb07a', types: ['solo', 'semi'], cities: ['Ústí nad Labem', 'Liberec', 'Drážďany'], cargo: ['Cihly na paletách', 'Pytle s cementem', 'Střešní tašky'], item: 'parts', season: 'summer', slow: 1.5,
+    { id: 'stavba', n: 'Stavebniny Bouda', i: '🧱', img: 'styl/stavba.webp', c: '#ffb07a', types: ['solo', 'semi'], cities: ['Ústí nad Labem', 'Liberec', 'Drážďany'], cargo: ['Cihly na paletách', 'Pytle s cementem', 'Střešní tašky'], item: 'parts', season: 'summer', slow: 1.5,
         t: 'Vozí těžké palety, ale na termíny je hodný.', s: 'V létě se staví nejvíc a platí líp.', rides: 2, perk: 'Velká stavba: dvě jízdy za sebou a za druhou prémie' },
     { id: 'elektro', n: 'Elektro Jiskra', i: '💡', c: '#8fd3ff', types: ['van', 'solo'], cities: ['Hradec Králové', 'Ostrava', 'Bratislava'], cargo: ['Osvětlení do obchodu', 'Televize', 'Pračky a ledničky'], item: 'electronics', season: 'winter',
         t: 'Potřebuje mít zboží v regálech včas.', s: 'Před Vánoci prodává nejvíc a platí líp.', stock: 0.1, perk: 'Za elektroniku z tvého skladu dá ještě o desetinu víc' },
@@ -102,7 +102,7 @@ function renderCustomers(again) {
         }
         else if (!getCustomerTypes(c).length) what = `<p class="cu-want">Čeká, až budeš mít ${c.types.includes('van') ? 'dodávku' : 'sólo náklaďák nebo kamion'}.</p><div class="cu-do"><button type="button" class="btn btn-dark" onclick="openTab('dealer')">Do autosalonu</button></div>`;
         else what = '<p class="cu-want">Dnes má všechno, co potřebuje.</p><p>Zítra ráno pošle další objednávku.</p>';
-        return `<section class="cu" style="--c:${c.c}"><header><i aria-hidden="true">${c.i}</i><div><h3>${c.n}</h3><p>${inSeason ? c.s : c.t}</p></div></header>
+        return `<section class="cu" style="--c:${c.c}"><header>${c.img ? `<img src="${c.img}" alt="" onerror="imgFallback(this)">` : `<i aria-hidden="true">${c.i}</i>`}<div><h3>${c.n}</h3><p>${inSeason ? c.s : c.t}</p></div></header>
             <div class="cu-mood"><b>${MOODS[level].i} ${MOODS[level].n}</b><span class="cu-bar" role="img" aria-label="Nálada ${Math.round(s.mood)} ze 100"><i style="width:${s.mood}%"></i></span><p>${pay}${next}</p>${level > 1 ? `<p class="cu-perk">${level === 3 ? `★ ${c.perk}` : `Až bude nadšený: ${c.perk[0].toLowerCase()}${c.perk.slice(1)}`}.</p>` : ''}</div>
             <div class="cu-order">${what}</div></section>`;
     }).join('');

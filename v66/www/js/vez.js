@@ -166,9 +166,9 @@ function showTowerFloorModal(id) {
     const f = TOWER_FLOORS_DB.find(x => x.id === id); if (!f) return; const t = prepareTower();
     const own = t.floors.includes(id), uc = t.underConstruction, building = uc && uc.floorId === id, l = towerLevel(id), lock = getLock('veci', 'patra'), used = isTowerFloorUsedToday(id), [act, gives] = FLOOR_ACTIONS[id], up = floorUpgradeCost(f);
     const lines = [['Co přináší firmě', f.bonus]]; if (own) lines.push(['Úroveň', l < 5 ? `${l} z 5` : 'nejvyšší'], ['Jednou denně', `${act}, ${gives()}`]);
-    const say = building ? `Jeřáb pracuje, ${getFloorEnd()}.` : own ? l < 5 ? 'Vyšší úroveň zvýší to, co patro přinese jednou denně.' : '' : lock ? getLockText(lock) + '.' : uc ? 'Jeřáb má teď práci na jiném patře. Tohle půjde postavit, až bude hotové.' : `Stavba trvá ${TOWER_BUILD_MINUTES} herních minut.`;
+    const say = building ? `Jeřáb pracuje, ${getFloorEnd()}.` : own ? (id === 7 ? 'Laboratoř vede doktorka Malá. ' : '') + (l < 5 ? 'Vyšší úroveň zvýší to, co patro přinese jednou denně.' : '') : lock ? getLockText(lock) + '.' : uc ? 'Jeřáb má teď práci na jiném patře. Tohle půjde postavit, až bude hotové.' : `Stavba trvá ${TOWER_BUILD_MINUTES} herních minut.`;
     showTowerModal(`${id}. patro: ${f.name}`, say, lines, own ? [[used ? 'Dnes už hotovo, zítra znovu' : t.energy < 10 ? 'Tým je unavený, dej mu kávu' : `${act}: ${gives()}`, `useTowerFloor(${id}); showTowerFloorModal(${id})`, 'btn-green', used || t.energy < 10], l < 5 && [towerPrice('Vylepšit', up), `upgradeTowerFloor(${id}, ${up}); showTowerFloorModal(${id})`, 'btn-orange', state.money < up]]
-        : building ? [] : [[towerPrice('Postavit', f.cost), `buyTowerFloor(${id}); closeModal(); renderTower()`, 'btn-green', !!lock || !!uc || state.money < f.cost]], '', { links: FLOOR_LINKS[id]() });
+        : building ? [] : [[towerPrice('Postavit', f.cost), `buyTowerFloor(${id}); closeModal(); renderTower()`, 'btn-green', !!lock || !!uc || state.money < f.cost]], '', { links: FLOOR_LINKS[id](), after: id === 7 && own ? '<div class="ve-face"><img src="styl/mala.webp" alt="Doktorka Malá" onerror="imgFallback(this)"></div>' : '' });
 }
 function showOfficeModal() {
     showTowerModal('1. patro: Vedení firmy', '', [['Jirstan', 'majitel, vymýšlí, kam firma pojede dál'], ['Vojtěch Lipan', 'stará se o auta a provoz'], ['Simona Vránová', 'hlídá peníze']],
