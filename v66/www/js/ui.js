@@ -75,6 +75,7 @@ function updateUI() {
     if (uiMoney) uiMoney.innerText = Math.floor(state.money || 0).toLocaleString('cs-CZ');
     renderSeasonChip();
     if (typeof salon !== 'undefined' && salon.box) renderSalon(); // na co teď peníze a garáž stačí
+    if (typeof trailerYard !== 'undefined' && trailerYard.box) renderTrailerCenter();
     if(document.getElementById('bank-deposit-val')) document.getElementById('bank-deposit-val').innerText = Math.floor(state.bankDeposit || 0).toLocaleString('cs-CZ');
     let repNum = Number(state.reputation !== undefined ? state.reputation : 100);
     if (isNaN(repNum)) repNum = 100;

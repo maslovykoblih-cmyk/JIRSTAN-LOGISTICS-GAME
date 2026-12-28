@@ -45,6 +45,7 @@
 <link rel="stylesheet" href="vez.css">
 <link rel="stylesheet" href="vyzkum.css">
 <link rel="stylesheet" href="uspechy.css">
+<link rel="stylesheet" href="navesy.css">
 <link rel="stylesheet" href="mobil.css">
 </head>
 <body>
@@ -268,6 +269,10 @@
 
     <!-- CARWASH (NEW ENDGAME) -->
     <div id="tab-trailers" class="tab-pane">
+      <!-- Dvůr s točnou, kartu a seznam kreslí js/navesy.js -->
+      <div id="trailer-center"></div>
+      <!-- Stará prodejna, záloha pro renderTrailers() bez navesy.js -->
+      <div id="trailers-old" hidden>
       <div class="banner">
         <img src="trailers_hub.jpg" onerror="this.style.display='none'">
         <div class="banner-overlay"><h2>Centrum návěsů</h2></div>
@@ -276,6 +281,7 @@
       <div class="grid" id="trailers-my" style="margin-bottom:40px"></div>
       <h3>Prodejna návěsů</h3>
       <div class="grid" id="trailers-shop"></div>
+      </div>
     </div>
 
     <!-- AUCTION -->
@@ -782,6 +788,7 @@
 <script src="js/dodavky3d.js"></script>
 <script src="js/lode3d.js"></script>
 <script src="js/trofeje3d.js"></script>
+<script src="js/navesy-centrum3d.js"></script>
 <script src="js/table3d.js"></script>
 <script src="js/map3d.js"></script>
 <script src="js/salon.js"></script>
@@ -806,6 +813,7 @@
 <script src="js/stroje.js"></script>
 <script src="js/vyzkum.js"></script>
 <script src="js/uspechy.js"></script>
+<script src="js/navesy.js"></script>
 <script src="js/servis3d.js"></script>
 <script src="js/servis.js"></script>
 <script src="js/sklad3d.js"></script>

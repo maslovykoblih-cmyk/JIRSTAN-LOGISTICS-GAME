@@ -425,6 +425,7 @@ function buyOverseas(type, idx) {
 }
 
 function renderTrailers() {
+    if (typeof renderTrailerCenter === 'function') return renderTrailerCenter(); // centrum návěsů (navesy.js), karty níže jsou záloha bez něj
     const my = document.getElementById('trailers-my');
     const shop = document.getElementById('trailers-shop');
     if(!my || !shop) return;
