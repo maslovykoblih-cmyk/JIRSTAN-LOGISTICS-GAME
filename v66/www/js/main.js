@@ -162,8 +162,11 @@ function manualRefresh() {
 }
 
 function skipTime(hours) {
-    notify("SYSTÉM", `Simulace zrychlena o ${hours === 1 ? 'hodinu' : hours + ' hodin'}.`, "info");
-    for(let i=0; i<hours*60; i++) tick();
+    if (klid.jump) endJump();
+    const old = getNewsCount();
+    for(let i=0; i<hours*60; i++) tick();
+    flushNews(); renderBell();
+    const n = getDeliveries() - old.n; if (n) showNews(hours === 1 ? 'Uběhla hodina' : `Uběhlo ${hours} h`, `${deliveredText(n)}, ${moneyText(state.money - old.money)}`, 'success');
 }
 
 function closeModal() { 
@@ -176,13 +179,14 @@ function notify(title, msg, type = 'info') {
     if (window.__IS_SIMULATION__) return;
     const box = document.getElementById('toast-box');
     if(!box) return;
+    if (quietNotice(title, msg, type)) return; // co se stane samo, nevyskakuje (klid.js)
     soundNotice(type);
     const toast = document.createElement('div');
     toast.className = 'toast'; toast.dataset.type = type;
     const bColor = type === 'success' ? 'var(--green)' : (type === 'warning' ? 'var(--gold)' : (type === 'danger' ? 'var(--red)' : (type === 'pink' ? 'var(--pink)' : 'var(--blue)')));
     toast.style.borderLeftColor = bColor;
     toast.innerHTML = `<div style="flex:1"><b style="color:${bColor}; font-size:11px; letter-spacing:1px; text-transform:uppercase">${title}</b><div style="margin-top:4px">${msg}</div></div>`;
-    box.appendChild(toast);
+    box.appendChild(toast); trimToasts(box);
     setTimeout(() => { 
         if (toast.parentElement) { 
             toast.style.animation = 'slideInRight 0.4s reverse forwards'; 

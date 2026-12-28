@@ -632,7 +632,13 @@ function finishShipJob(v) {
     }
 }
 
+// Všechno, co se stane uvnitř, je běh času, ne odpověď hráči (klid.js)
 function tick() {
+    klid.deep++;
+    try { runMinute(); } finally { klid.deep--; }
+    if (!klid.jump && !klid.deep && state.minute % 5 === 0) renderBell();
+}
+function runMinute() {
     // INTERMODALNÍ SYNERGIE: Kontrola expirace synergického bonusu
     if (state.synergyBonus && state.synergyBonus.active && state.day > state.synergyBonus.endDay) {
         state.synergyBonus.active = false;

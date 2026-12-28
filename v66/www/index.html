@@ -48,6 +48,7 @@
 <link rel="stylesheet" href="navesy.css">
 <link rel="stylesheet" href="zakladna2d.css">
 <link rel="stylesheet" href="mobil.css">
+<link rel="stylesheet" href="klid.css">
 </head>
 <body>
 
@@ -183,7 +184,9 @@
       <button class="hud-btn hud-btn-default hud-short" onclick="openMenu()" title="Úvodní menu a nastavení" aria-label="Menu"><span style="font-size:13px">☰</span> <span>Menu</span></button>
       <button class="hud-btn hud-btn-default hud-short" onclick="openHelp()" title="Co teď a jak to funguje" aria-label="Nápověda"><span class="hud-help" aria-hidden="true">?</span> <span>Nápověda</span></button>
       <button class="hud-btn hud-btn-default hud-short" onclick="manualRefresh()" title="Obnovit data" aria-label="Refresh"><span style="font-size:13px">🔄</span> <span>REFRESH</span></button>
-      <button class="hud-btn hud-btn-primary-blue" onclick="skipTime(1)" title="Posunout čas o 1 hodinu"><span style="font-size:13px">⏩</span> <span>+1 h</span></button>
+      <button class="hud-btn hud-btn-default" id="hud-bell" onclick="showMessages()" title="Co čeká na tebe a co se stalo" aria-label="Zprávy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20.500h4"/></svg><b hidden></b></button>
+      <button class="hud-btn hud-btn-default" onclick="skipTime(1)" title="Posunout čas o 1 hodinu"><span>+1 h</span></button>
+      <button class="hud-btn hud-btn-default" id="hud-jump" onclick="jumpAhead()" title="Jeď, dokud mě nebudeš potřebovat" aria-pressed="false"><span style="font-size:13px" aria-hidden="true">⏩</span> <span>Dál</span></button>
       <button class="hud-btn hud-btn-primary-green hud-short" onclick="openSaveManager()" title="Uložit stav hry" aria-label="Uložit"><span style="font-size:13px">💾</span> <span>Uložit</span></button>
       <button class="hud-btn hud-btn-danger-subtle" onclick="resetGame()" title="Resetovat hru">RESET</button>
     </div>
@@ -808,6 +811,7 @@
 <script src="js/requests.js"></script>
 <script src="js/today.js"></script>
 <script src="js/prokliky.js"></script>
+<script src="js/klid.js"></script>
 <script src="js/svet.js"></script>
 <script src="js/napoveda.js"></script>
 <script src="js/opravny.js"></script>

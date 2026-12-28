@@ -138,6 +138,7 @@ function getResearchSay(s) {
 }
 function renderResearchPage() {
     const head = document.getElementById('tech-status'), host = document.getElementById('tech-grid'), pane = document.getElementById('tab-tech'); if (!head || !host) return;
+    research.money = Math.floor(state.money);
     const s = getResearchSave(), gain = getResearchGain(s), lab = !!(state.tower && state.tower.floors || []).includes(7), was = head.querySelector('details'), open = was ? was.open : window.innerWidth > 760;
     if (research.seen) TECH_DB.forEach(t => { if (s.tech.includes(t.id) && !research.seen.includes(t.id)) research.novy = t.n; }); if (s.researching) research.novy = ''; research.seen = s.tech.slice();
     const html = `<div class="vy-lab${lab ? ' stoji' : ''}"><div><h2>Výzkum</h2><div class="vy-rec"><img src="styl/mala.webp" alt="" onerror="imgFallback(this)"><p><small>Doktorka Malá</small>${txt(getResearchSay(s))}</p></div>

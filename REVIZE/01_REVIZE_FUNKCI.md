@@ -1165,3 +1165,12 @@ Portrét mají už všichni stálí zákazníci, tři partneři (pole `face` ve 
 
 ## 62. Obrázky strojů ve `v66`
 Sedm strojů má nové obrázky bez pozadí ve složce `stroje/`, každý stojí na své barvě (`bg` v `MACHINES_DB`). Staré fotky `mach_*.jpg` zůstaly v projektu. Ceny, výdělky a názvy se nezměnily.
+
+## 63. Klid: oznámení, zvoneček a tlačítko Dál ve `v66`
+První etapa plánu. Nové soubory `js/klid.js` a `klid.css`, ceny, čísla ani uložené hry se nezměnily.
+- **Oznámení:** co se stane samo při běhu času, už nevyskakuje. Ukáže se jako jeden tichý řádek dole a důležité věci se uloží do Zpráv. Vyskočí jen odpověď na klepnutí a vážná věc, nejvýš dvě najednou. Změřeno na pěti dodávkách s dispečerem: z 83 oznámení za herní den zbyla 3.
+- **Zvoneček v horní liště:** číslo říká, kolik věcí čeká na hráče. Okno Zprávy má nahoře „Čeká na tebe“ a pod tím „Co se stalo“.
+- **Dál:** pustí čas, dokud hra hráče nepotřebuje, nejvýš na jeden herní den. Zastaví se třeba na telefonátu, autě bez práce, splátce nebo prosbě řidiče. Druhé klepnutí nebo klepnutí kamkoli čas zastaví.
+- **Multiplayer** je schovaný z nabídky, stránka a kód zůstaly. Nikam se nepřipojoval a k hráči přičítal peníze vymyšlené firmy.
+- **Výzkum** ukazuje stejnou částku jako horní lišta.
+- Testy: `tools/testy/klid.cjs`.

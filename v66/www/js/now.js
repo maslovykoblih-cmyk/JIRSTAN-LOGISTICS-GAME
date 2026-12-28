@@ -126,6 +126,7 @@ function pushToTicker(msg, type) {
 function showMessages() {
     let day = null; const dayName = d => d === state.day ? 'Dnes' : d === state.day - 1 ? 'Včera' : `Den ${d}`;
     const rows = (state.messages || []).map(m => { const top = m.d !== day ? `<h3>${dayName(day = m.d)}</h3>` : ''; return `${top}<p class="ms ${['success', 'gold', 'warning', 'danger'].includes(m.type) ? m.type : ''}"><time>${plain(m.h)}</time><span>${m.title ? `<b>${plain(m.title)}</b> ` : ''}${plain(m.text)}${m.n > 1 ? ` <small>(${Number(m.n)}×)</small>` : ''}</span></p>`; }).join('');
-    showModal(`<div class="ms-box"><h2>Zprávy</h2><p class="ms-tip">Co se ve firmě stalo dřív. Co je potřeba udělat teď, najdeš vedle mapy.</p><div class="ms-list">${rows || '<p class="ms">Zatím tu nic není.</p>'}</div>
+    const wait = getWaiting().slice(0, NOW_ROWS).map(x => getRow({ tab: x.tab, t: x.t, s: x.s, cls: `nw${x.hot ? ' hot' : ''}`, attr: `onclick="closeModal(); openWaiting('${x.tab}', '${x.view || ''}', '${txt(x.car || '')}')"` })).join('');
+    showModal(`<div class="ms-box"><h2>${wait ? 'Čeká na tebe' : 'Zprávy'}</h2>${wait ? `<div class="radky ms-wait">${wait}</div><h2>Co se stalo</h2>` : '<p class="ms-tip">Teď na tebe nic nečeká. Tady je, co se stalo dřív.</p>'}<div class="ms-list">${rows || '<p class="ms">Zatím tu nic není.</p>'}</div>
         <div class="ms-keys"><button type="button" class="btn btn-gold" onclick="closeModal()">Zavřít</button><button type="button" class="btn btn-dark" onclick="tryRoadEvent()">📞 Vyzkoušet telefonát z cesty</button></div></div>`);
 }

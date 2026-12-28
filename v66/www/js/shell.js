@@ -24,6 +24,9 @@
   sub.className = 'subbar';
   nav.textContent = '';
 
+  // Schované stránky: kód zůstává, jen se na ně nedá přijít z nabídky. Multiplayer se zatím nikam nepřipojuje.
+  tlacitka.filter(b => ['multiplayer'].includes(idZalozky(b))).forEach(b => { b.hidden = true; b.style.setProperty('display', 'none', 'important'); });
+
   const skupiny = SEKCE.map(([nazev, ikona, zalozky]) => {
     const g = document.createElement('div');
     g.className = 'subgroup';
