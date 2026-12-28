@@ -301,4 +301,11 @@ Obrázky dodal uživatel z generátoru 28. 12. 2026. Každý je dvakrát: `portr
 - Návrh povah: 7 `safe`, 8 `eco`, 9 `racer`, 10 `normal`. Větu o řidiči (`bios`) vybrat podle věku.
 - **Při víc než deseti řidičích** se tváře opakují dál, `getFreePortrait` už bere tu nejméně použitou.
 - **Doktorka Malá** (`mala`): laboratoř v 7. patře a záhlaví Výzkumu.
-- **Zákazníci** (`CUSTOMERS` v `customers.js`): `pekarna`, `kvetiny`, `stavba` mají soubor podle svého `id`. `elektro` a `pivo` zatím chybí, nechat jim emoji.
+- **Zákazníci** (`CUSTOMERS` v `customers.js`): `pekarna`, `kvetiny`, `stavba` mají soubor podle svého `id`. `elektro` a `pivo` přibyly ve druhé várce.
+
+## Nové portréty, druhá várka
+Stejné umístění i rozměry jako první várka, náhled `portrety-varka-2.jpg`.
+- **Zákazníci** (`CUSTOMERS`): `elektro`, `pivo`. Tím mají portrét všichni a emoji může pryč.
+- **Partneři** (frakce v `core.js`): `nexus`, `fresh` a **`globalstavba`** pro frakci s `id` `stavba`. Pozor, soubor `stavba` je zákazník Stavebniny Bouda. Loga `faction_*.jpg` nechat, portrét přidat k nim.
+- **Konkurence** (`COMPETITORS_DB`): `fastex`, `greenroad`, `atlas`, `premium`, `jirstan` podle `id`. `jirstan` je hlavní protivník Apex Monolith, ne firma hráče. Pozadí v barvě firmy.
+- **Policista** (`policista`): událost s kontrolou na silnici.

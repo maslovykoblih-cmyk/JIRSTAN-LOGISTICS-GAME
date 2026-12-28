@@ -2,7 +2,7 @@
 
 Styl má uživatel v generátoru nastavený (stejný jako `portrety/ridic_1..6.jpg`), proto jsou zadání krátká. Hotové: `portrety/<soubor>.jpg` (640 × 640) a `styl/<soubor>.webp` (bez pozadí).
 
-**Stav 28. 12. 2026:** první várka je hotová. Zbytek chce uživatel dodělat 29. 12. 2026. Řidiče zredukoval na čtyři nové, ostatní jsou volitelní.
+**Stav 28. 12. 2026:** obě várky jsou hotové. Řidiče uživatel zredukoval na čtyři nové, ostatní jsou volitelní.
 
 1. Astra, hlídací pes (`astra`): hotovo
 
@@ -114,13 +114,13 @@ Florist, woman around 40, wavy auburn hair, green apron over a pink blouse, hold
 Building supplies owner, man around 50, short grey hair, thick moustache, orange hard hat, brown work jacket, sturdy good-natured look
 ```
 
-19. Elektro Jiskra (`elektro`): čeká
+19. Elektro Jiskra (`elektro`): hotovo
 
 ```text
 Electronics shop owner, man around 35, messy dark hair, big round glasses, light blue shirt with a yellow bow tie, holding a glowing light bulb, enthusiastic smile
 ```
 
-20. Pivovar Zlatý sud (`pivo`): čeká
+20. Pivovar Zlatý sud (`pivo`): hotovo
 
 ```text
 Brewmaster, man around 58, large curled moustache, bald head, leather apron over a white shirt with rolled sleeves, holding a small wooden barrel, proud smile
@@ -128,19 +128,19 @@ Brewmaster, man around 58, large curled moustache, bald head, leather apron over
 
 ## Partneři
 
-21. Nexus Tech (`nexus`): čeká
+21. Nexus Tech (`nexus`): hotovo
 
 ```text
 Technology company director, woman around 36, sleek black hair in a ponytail, dark blue turtleneck, thin smart glasses with a faint blue glow, sharp confident smile
 ```
 
-22. Global Stavba (`globalstavba`): čeká
+22. Global Stavba (`globalstavba`): hotovo
 
 ```text
 Construction company director, woman around 47, short blonde hair, white hard hat, orange high-visibility jacket over a suit, energetic smile
 ```
 
-23. Fresh Foods (`fresh`): čeká
+23. Fresh Foods (`fresh`): hotovo
 
 ```text
 Food company director, man around 40, dark skin, short black hair, neat beard, light green shirt and a dark green vest, holding a red apple, warm smile
@@ -148,31 +148,31 @@ Food company director, man around 40, dark skin, short black hair, neat beard, l
 
 ## Šéfové konkurence
 
-24. Apex Global Freight, pořád spěchá (`fastex`): čeká
+24. Apex Global Freight, pořád spěchá (`fastex`): hotovo
 
 ```text
 Rival logistics boss, man around 38, slicked back dark hair, red sports jacket, sunglasses pushed up on the head, checking a wristwatch, impatient smirk
 ```
 
-25. Vanguard Transport, úsporný a slušný (`greenroad`): čeká
+25. Vanguard Transport, úsporný a slušný (`greenroad`): hotovo
 
 ```text
 Rival logistics boss, woman around 42, long light brown hair, green linen blazer, small leaf brooch, fair and friendly but competitive smile
 ```
 
-26. Obsidian Logistics, velké objemy (`atlas`): čeká
+26. Obsidian Logistics, velké objemy (`atlas`): hotovo
 
 ```text
 Rival logistics boss, man around 55, broad shoulders, grey sea captain beard, navy peacoat, stern confident look
 ```
 
-27. Premium Links, luxus (`premium`): čeká
+27. Premium Links, luxus (`premium`): hotovo
 
 ```text
 Rival logistics boss, elegant woman around 50, platinum blonde updo, pearl necklace, golden silk blouse, arrogant raised eyebrow
 ```
 
-28. Apex Monolith, hlavní protivník (`jirstan`): čeká
+28. Apex Monolith, hlavní protivník (`jirstan`): hotovo
 
 ```text
 Main rival tycoon, man around 60, tall and thin, silver hair combed back, black high-collar coat with a purple lining, cold calculating smile, villain but still family friendly
@@ -180,7 +180,7 @@ Main rival tycoon, man around 60, tall and thin, silver hair combed back, black 
 
 ## Na silnici
 
-29. Policista u kontroly (`policista`): čeká
+29. Policista u kontroly (`policista`): hotovo
 
 ```text
 Friendly traffic police officer, man around 40, plain dark blue uniform and cap without any badges or text, reflective vest, holding a tablet, strict but kind look
