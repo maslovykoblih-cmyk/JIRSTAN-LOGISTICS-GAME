@@ -442,7 +442,7 @@ Soubory v tomhle pořadí, po `servis3d.js` a `servis-vybaveni3d.js`:
 
 ## G6 Sklad: sezónní zboží, díly pro servis a sedm směn na ještěrce
 
-Čeká na schválení. Ukázka `sklad-smeny.html`, náhled `sklad-smeny.jpg`. Hala `sklad3d.js` ze hry se nemění, nové věci se k ní přidají. Otáčení, couvání i narážení jsou opsané z `play()` v `sklad3d.js`. Na přání majitele je jízda živější, viz Živá jízda níže.
+Schváleno 29. 12. 2026 i s živou jízdou. Ukázka `sklad-smeny.html`, náhled `sklad-smeny.jpg`. Hala `sklad3d.js` ze hry se nemění, nové věci se k ní přidají. Otáčení, couvání i narážení jsou opsané z `play()` v `sklad3d.js`. Na přání majitele je jízda živější, viz Živá jízda níže.
 
 **`modely/sklad-zbozi3d.js`** – `createSkladZbozi(THREE, hala, { calm })`
 - `season(id, palet)`: jeden regál u levé stěny, mění se obsah i cedule. `id` je `zahrada`, `napoje`, `skola`, `hracky` nebo `''`, palet 0–9.
