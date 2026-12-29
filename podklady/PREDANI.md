@@ -342,7 +342,7 @@ work.close(); hall.look('van');
 
 ## Vybavení servisu po stupních (G2)
 
-Náhled `servis-vybaveni.jpg`, klikací maketa `servis-vybaveni.html`, kód `modely/servis-vybaveni3d.js`. Rozmístění „obě vpravo“ majitel schválil (návrh je v `servis-vybaveni-navrh.*`). Samotný model čeká na schválení.
+Náhled `servis-vybaveni.jpg`, klikací maketa `servis-vybaveni.html`, kód `modely/servis-vybaveni3d.js`. Rozmístění „obě vpravo“ majitel schválil (návrh je v `servis-vybaveni-navrh.*`). **Schváleno majitelem 29. 12. 2026.**
 
 ```js
 const gear = createServisGear(THREE, hall, { calm, phone });
