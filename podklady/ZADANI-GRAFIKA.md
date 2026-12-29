@@ -20,6 +20,7 @@ Plán celé hry je v `PLAN-KROKY.md`. Tady je jen to, co z něj potřebuje model
 |---|---|---|---|
 | **G1** | Práce na autě zblízka | 1 | první |
 | **G2** | Vybavení servisu po stupních | 2 | druhý |
+| G1b | Pět dalších scén zblízka | 3 | po G4 |
 | **G4** | Portréty zákazníků | 3 | třetí |
 | G3 | Mechanici | 2 | potom |
 | G5 | Renovace vraku | 4 | potom |
@@ -58,6 +59,9 @@ work.update(dt);                     // vrátí true, dokud se něco hýbe
 - Navíc značka „tady je to v pořádku“ a „tady to je“, poznatelná i bez barvy.
 
 **Hotové, když:** všechny čtyři závady jdou projít na všech třech typech aut na počítači i telefonu.
+
+## G1b. Další obrázky zblízka
+Závad bude 31, ale stačí k nim **osm scén**. Tři jsou v G1: kolo, motor, baterie. Zbývá pět: `svetla`, `chladic`, `kabina`, `podvozek`, `karoserie`. Které závady scénu používají a jaké mají kroky, je v `mechaniky/servis-data.js` (`scene`, `steps`). Stejné rozhraní jako G1, díl se jen vymění. Dělej až po schválení G1.
 
 ## G2. Vybavení servisu po stupních
 Hala dnes vypadá od začátku skoro plně vybavená. Má růst s hráčem.

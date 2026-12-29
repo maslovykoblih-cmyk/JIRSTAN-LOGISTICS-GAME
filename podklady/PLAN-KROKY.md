@@ -22,6 +22,8 @@ Majitel si má vyzkoušet, jestli ho to baví. Jen čtyři závady: brzdy, pneum
 **Od grafiky:** nic nečeká, první verze použije dnešní halu. Balík G1 ji potom vylepší.
 
 ## Krok 2: Servis, který roste
+**Mechaniky navržené** v `mechaniky/servis.md`, čekají na schválení cen.
+
 1. Začátek se základním vybavením. Postupně zvedák, diagnostika, brzdová stolice, stání pro kamiony a lakovna.
 2. Kdo servis už má, o nic nepřijde.
 3. Mechanici se zlepšují prací a můžou na kurz.
@@ -29,6 +31,8 @@ Majitel si má vyzkoušet, jestli ho to baví. Jen čtyři závady: brzdy, pneum
 **Od grafiky:** balíky G2 a G3.
 
 ## Krok 3: Zákazníci
+**Mechaniky navržené** tamtéž: 31 závad, 27 zákazníků, 8 povah.
+
 1. Aspoň 30 závad.
 2. 25 až 30 zákazníků s povahou, stejný člověk nepřijede dvakrát za sebou.
 3. Vracejí se a auto má historii: „Minule jste mi dělali brzdy.“
