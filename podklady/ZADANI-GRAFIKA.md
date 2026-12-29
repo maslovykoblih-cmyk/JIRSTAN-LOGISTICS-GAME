@@ -136,10 +136,12 @@ Generátor může postavy udělat ve dvou várkách jako minule. Všichni jsou d
 - Jedna starší dodávka a jeden starší tahač **vlastního tvaru**, bez předlohy ve skutečné značce.
 - Čtyři stavy: vrak (rez, chybějící světla a kolo), rozebraný, v základní barvě, hotový v libovolné barvě hráče.
 - Funkce jako u ostatních aut: typ, barva a navíc `stage` 0 až 3.
+- Pravidla a deset vraků s přezdívkami jsou v `mechaniky/renovace.md` a `mechaniky/renovace-data.js`. Navíc se hodí deset malých obrázků pokladů do vitríny (`FINDS`).
 - Soubor `modely/vrak3d.js`, náhled všech čtyř stavů vedle sebe.
 
 ## G6. Sklad
 Herní soubor je `sklad3d.js`, regály `SKLAD_RACKS`: obilí, ocel, elektronika, čerstvé.
+- Pravidla jsou v `mechaniky/sklad.md`: sedm směn a čtyři sezónní druhy zboží (zahrada, nápoje, školní potřeby, hračky). Pro sezónní zboží stačí jeden pátý regál, který mění obsah.
 - Regál na díly do servisu: pneumatiky, baterie, sudy s olejem, krabice s destičkami.
 - Nové palety na směny: křehké zboží, sudy, přepravky, dlouhé kusy.
 - Štítky a barevné pruhy na podlaze pro třídění. Rozlišit musí jít i bez barvy, třeba tvarem.

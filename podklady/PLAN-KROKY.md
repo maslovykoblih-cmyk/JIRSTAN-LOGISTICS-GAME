@@ -2,6 +2,8 @@
 
 Společný plán pro obě vlákna. **Herní vlákno** (`claude/gracious-davinci-ahymd5`) dělá pravidla, čísla a zapojení. **Grafické vlákno** (`claude/youthful-carson-5o75d1`) dělá modely, obrázky a makety do `podklady/`. Co má připravit grafika, je v `ZADANI-GRAFIKA.md`.
 
+**Od 29. 12. 2026 na přání majitele:** nejdřív se připraví teorie mechanik pro další kroky, vedle hry ve složce `mechaniky/`. Do hry se nic dalšího nezapojuje, dokud to majitel neřekne. Totéž platí pro schválené 3D modely servisu.
+
 Dělá se jeden krok po druhém. Po každém si ho majitel zahraje a teprve potom jde další. Nahrání na Vercel se domlouvá pokaždé zvlášť.
 
 ## Hotovo a na Vercelu
@@ -40,10 +42,14 @@ Majitel si má vyzkoušet, jestli ho to baví. Jen čtyři závady: brzdy, pneum
 **Od grafiky:** balík G4.
 
 ## Krok 4: Vlastní renovace
+**Mechaniky navržené** v `mechaniky/renovace.md`, ve hře nejsou.
+
 Hráč koupí vrak, opraví ho po částech, nalakuje a prodá nebo si ho nechá.
 **Od grafiky:** balík G5.
 
 ## Krok 5: Sklad, který má smysl
+**Mechaniky navržené** v `mechaniky/sklad.md`, ve hře nejsou.
+
 1. Díly pro servis jdou přes sklad.
 2. Různé směny na ještěrce: příjem, výdej, třídění, křehké zboží.
 3. Víc druhů zboží a skladník, který část práce převezme.
