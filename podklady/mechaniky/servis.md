@@ -33,6 +33,13 @@ Zkušební verze už umí body 1 až 5 pro čtyři závady (`v66/www/js/servis-p
 - „Větší autoservis“ s pěti úrovněmi zůstává, jak je. Zlevňuje opravy vlastních aut.
 - Dvě vyškrtnutá místa od diagnostiky jsou pomoc. Hráč může hledat i bez ní.
 
+### Malý začátek a montážní jáma
+Přání majitele z 29. 12. 2026, je ve hře. Kde se čísla níž liší, platí tahle.
+- Hala začíná příjmem a jedním prázdným stáním. Vedle je volný pozemek a hala na něj přirůstá: druhé stání se zvedákem pro nákladní auta (nebo s prvním vlastním náklaďákem), třetí s brzdovou stolicí, čtvrté s vylepšenou myčkou.
+- **Montážní jáma za 45 000 Kč** je levnější cesta pod dodávku. Bez zvedání jdou spojka, tlumiče, výfuk a řízení, vlastní dodávky se opraví o 5 % levněji. Zákazníků přivede trochu navíc.
+- **Zvedák za 110 000 Kč** jámu nahradí: umí i ložiska kol, sleva je 10 % a zákazníků jezdí víc. Dá se koupit i rovnou bez jámy.
+- Simulace 400 dní: nic 4 761, jáma 5 751, zvedák 6 993, diagnostika 8 927, nákladní zvedák 21 309, stolice 27 488, stání pro kamion 29 553, lakovna 31 776 Kč denně. Vrátí se za 45, 89, 62, 48, 73, 77 a 67 dní.
+
 ### Zvedák pro dodávky slouží vlastním i cizím
 Přání majitele z 29. 12. 2026.
 - Opravy vlastních dodávek jsou se zvedákem o 10 % levnější. Násobí se s dnešními slevami za větší autoservis a mechanika.

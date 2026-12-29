@@ -64,6 +64,8 @@ work.update(dt);                     // vrátí true, dokud se něco hýbe
 Závad bude 31, ale stačí k nim **osm scén**. Tři jsou v G1: kolo, motor, baterie. Zbývá pět: `svetla`, `chladic`, `kabina`, `podvozek`, `karoserie`. Které závady scénu používají a jaké mají kroky, je v `mechaniky/servis-data.js` (`scene`, `steps`). Stejné rozhraní jako G1, díl se jen vymění. Dělej až po schválení G1.
 
 ## G2. Vybavení servisu po stupních
+**Hala už ve hře roste** (`equip({ van, jama, truck, pit, wash, rooms })` v `servis3d.js`): `rooms` 1 až 4 říká, kolik má stání, zbytek uřízne rovina `cut` a vedle je volný pozemek. Co stojí venku, používá materiály `OUT`. Jáma u dodávek (`channel`) je zatím jednoduchá, hezčí model je vítaný. Rozměry a názvy prosím zachovat.
+
 Hala dnes vypadá od začátku skoro plně vybavená. Má růst s hráčem.
 
 **Soubor:** `modely/servis-vybaveni3d.js` a maketa `servis-vybaveni.html` s přepínáním stupňů.

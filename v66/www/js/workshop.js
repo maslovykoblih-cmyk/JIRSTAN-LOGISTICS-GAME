@@ -2,7 +2,7 @@
 // Cena opravy v dílně po všech slevách (dílna, mechanik, věž, vedení, vlastní zvedák)
 function getRepairPrice(v, type, fx = getGlobalFx()) {
     if (v.cond >= 100 && !(v.wear > 0) && !v.isBroken) return 0;
-    return Math.floor(getServiceBase(v) * fx.service * fx.repair * getOwnLift(v)); // vlastní zvedák pro dodávky (opravny.js)
+    return Math.floor(getServiceBase(v) * fx.service * fx.repair * getOwnLift(v)); // vlastní jáma nebo zvedák pro dodávky (opravny.js)
 }
 
 // Výsledek všech bonusů na jednom voze: 100 % = vůz a řidič bez vylepšení

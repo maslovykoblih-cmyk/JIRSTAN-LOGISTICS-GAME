@@ -1203,3 +1203,9 @@ Auta k natření byla v jednom řádku se schovaným posuvníkem, takže s vět�
 - Závad je 31. Na co servis nemá vybavení, to nikdo nepřiveze. Vlastníma rukama jdou zatím opravit čtyři, ostatní dělá mechanik.
 - Diagnostika při hledání vyškrtne dvě špatná místa.
 - Ve 3D je bez zvedáku první stání prázdné a auto na něm stojí na zemi. Diagnostika, stání pro kamion a lakovna čekají na modely od grafického vlákna.
+
+## 68. Servis začíná malý a roste i na pohled ve `v66`
+- Hala ve 3D má na začátku jen příjem a jedno stání, vedle je volný pozemek. Další stání přibudou se zvedákem pro nákladní auta (nebo s prvním vlastním náklaďákem), s brzdovou stolicí a s vylepšenou myčkou (`getServiceRooms` v `opravny.js`, `grow` v `servis3d.js`).
+- Nová montážní jáma za 45 000 Kč. Mechanik v ní stojí pod dodávkou, auto zůstane na zemi. Vlastní dodávky opraví o 5 % levněji, zvedák ji později nahradí.
+- Bez vlastní myčky se auto umyje ručně na místě, cena je stejná.
+- Sloupové zvedáky jsou ve 3D vidět až po koupi. Vlastní náklaďáky se opravují dál jako dřív.
