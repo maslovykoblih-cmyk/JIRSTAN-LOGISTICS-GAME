@@ -61,8 +61,8 @@ Nové sezení nemá přihlášení. Pustit `vercel login`, odkaz poslat majiteli
 Repozitář s Vercelem nepropojovat, výchozí větev má starou hru. Adresa: https://jirstan-logistics.vercel.app
 
 ## Stav testů
-Po zapojení skladu prošlo: sklad 48 z 48, jesterka 37 z 37, obchod 33 z 33 a nová hra od dne 1 bez chyb.
+Po zapojení skladu prošlo bez chyby 22 sad a nová hra od dne 1: `sklad jesterka servis obchod pwa vyvazeni zakazky opravy zvuky propojeni styl klid napoveda mobil blikani obdobi prehledy kapitoly finance pujcky garaz pumpy`.
 
-**Ostatních 34 sad a `stare.cjs` po skladu ještě nemá potvrzený výsledek.** Pustit je jako první věc, ať se chyby ze skladu nepletou s chybami z mezd.
+**Výsledek zatím nemá 15 sad a `stare.cjs`** (majitel běh zastavil, nic v nich nespadlo). Pustit je jako první: `zivot ucinky aukce brana cesta dispecer mapa3d menu patra ridici salon trh tyden udalosti vez3d`.
 
 Nezkoušeno na skutečném telefonu a zvuky poslechem.
