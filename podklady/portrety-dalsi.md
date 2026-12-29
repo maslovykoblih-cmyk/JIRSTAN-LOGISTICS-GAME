@@ -185,3 +185,137 @@ Main rival tycoon, man around 60, tall and thin, silver hair combed back, black 
 ```text
 Friendly traffic police officer, man around 40, plain dark blue uniform and cap without any badges or text, reflective vest, holding a tablet, strict but kind look
 ```
+
+## Zákazníci servisu (G4)
+
+- `host_dub`: hotovo
+
+```text
+Carpenter, man around 55, grey beard, brown flannel shirt, wood shavings on the shoulder, pencil behind the ear, warm smile
+```
+
+- `host_kapka`: hotovo
+
+```text
+Plumber, man around 35, short brown hair, light blue work shirt, cheerful wide smile
+```
+
+- `host_klicek`: hotovo
+
+```text
+Locksmith, woman around 45, short blond hair, yellow work vest over a grey sweater, sharp clever look
+```
+
+- `host_zelenka`: hotovo
+
+```text
+Greengrocer, woman around 60, colourful headscarf, green apron, round friendly face, hearty laugh
+```
+
+- `host_rychlik`: hotovo
+
+```text
+Mover, man around 28, muscular, orange t-shirt, cap turned backwards, energetic grin
+```
+
+- `host_skala`: **čeká**
+
+```text
+Stonemason, man around 50, square jaw, grey dust on a dark jacket, serious but kind look
+```
+
+- `host_vavra`: hotovo
+
+```text
+Truck company owner, man around 63, white hair, violet sweater over a shirt, reading glasses on the forehead, proud smile
+```
+
+- `host_smrcek`: hotovo
+
+```text
+Sawmill owner, woman around 40, long brown braid, green checked shirt, confident smile
+```
+
+- `host_vcelar`: **čeká**
+
+```text
+Beekeeper, man around 68, straw hat, white linen shirt, gentle smile
+```
+
+- `host_ucitelka`: hotovo
+
+```text
+Retired teacher, woman around 66, silver short hair, blue cardigan, notebook in hand, attentive look
+```
+
+- `host_kapela`: hotovo
+
+```text
+Band musician, man around 30, long dark hair, denim vest with patches, relaxed grin
+```
+
+- `host_zmrzlina`: hotovo
+
+```text
+Ice cream seller, woman around 34, pink striped apron, curly hair, bright laugh
+```
+
+- `host_farmar`: hotovo
+
+```text
+Farmer, man around 58, green cap, checked shirt, suspicious raised eyebrow
+```
+
+- `host_kuryrka`: hotovo
+
+```text
+Courier, woman around 26, ponytail, red jacket, headset, quick smile
+```
+
+- `host_veterinar`: hotovo
+
+```text
+Veterinarian, man around 42, green scrubs, small dog in his arms, kind smile
+```
+
+- `host_divadlo`: hotovo
+
+```text
+Theatre props master, man around 52, burgundy scarf, dramatic expression
+```
+
+- `host_rybar`: hotovo
+
+```text
+Fisherman, man around 61, dark blue knitted cap, weathered face, quiet look
+```
+
+- `host_cukrarka`: hotovo
+
+```text
+Pastry chef, woman around 48, white chef jacket, flour on the cheek, sweet smile
+```
+
+- `host_programator`: hotovo
+
+```text
+Programmer, man around 29, glasses, grey hoodie, curious look
+```
+
+- `host_sberatelka`: hotovo
+
+```text
+Classic car collector, woman around 55, leather driving gloves, elegant beige coat, delighted smile
+```
+
+- `host_zahradnik`: hotovo
+
+```text
+Gardener, man around 38, sun hat, green overalls, soil on his hands, friendly smile
+```
+
+- `host_kominik`: hotovo
+
+```text
+Chimney sweep, man around 33, black uniform, soot on the cheek, cheerful wink
+```

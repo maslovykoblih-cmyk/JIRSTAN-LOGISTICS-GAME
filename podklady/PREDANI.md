@@ -361,3 +361,12 @@ gear.update(dt);                        // v onFrame haly
 - **Pozor:** klepnutí do haly (`onPick`) zná jen čtyři stará stání. Nová místa otevírej štítkem nebo tlačítkem. Špína na autech na nových místech není.
 - Lakování samotné (změna barvy) v modelu není. Pro novou barvu zaparkuj stejné auto s jiným `color`.
 - **Ověřeno:** všech 64 kombinací nákupů, příjezd a zvednutí, vrácení nákupu, opravy na stojanech i na velkém stání, úklid paměti. Ve hře samotné a na skutečném telefonu vyzkoušeno není.
+
+## Portréty zákazníků servisu (G4)
+
+Náhled `portrety-servis.jpg`. Stejné umístění i rozměry jako dřív: `portrety/<klíč>.jpg` (tmavé pozadí) a `styl/<klíč>.webp` (bez pozadí), 640 × 640. Klíče jsou přesně podle `ZADANI-GRAFIKA.md`.
+
+- **Hotovo 20 z 22.** Ze zákazníků, kteří už ve hře jsou: `host_dub`, `host_kapka`, `host_klicek`, `host_zelenka`, `host_rychlik`, `host_vavra`, `host_smrcek`. Z nových: `host_ucitelka`, `host_kapela`, `host_zmrzlina`, `host_farmar`, `host_kuryrka`, `host_veterinar`, `host_divadlo`, `host_rybar`, `host_cukrarka`, `host_programator`, `host_sberatelka`, `host_zahradnik`, `host_kominik`.
+- **Chybí `host_skala` a `host_vcelar`.** Skála už ve hře je, zatím mu nech dnešní zobrazení. Včelaře do hry přidej, až portrét dorazí.
+- **Ženy** (kvůli tvarům v textech): klicek, zelenka, smrcek, ucitelka, zmrzlina, kuryrka, cukrarka, sberatelka.
+- Veterinář drží na portrétu psa a v malém kolečku se pes ořízne. Tam použij střed obličeje, asi 53 % šířky a 27 % výšky.
