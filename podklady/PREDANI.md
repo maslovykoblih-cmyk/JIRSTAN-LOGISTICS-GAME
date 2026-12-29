@@ -442,7 +442,7 @@ Soubory v tomhle pořadí, po `servis3d.js` a `servis-vybaveni3d.js`:
 
 ## G6 Sklad: sezónní zboží, díly pro servis a sedm směn na ještěrce
 
-Čeká na schválení. Ukázka `sklad-smeny.html`, náhled `sklad-smeny.jpg`. Hala `sklad3d.js` ze hry se nemění, nové věci se k ní přidají. Jízda, rychlost, otáčení i narážení jsou opsané z `play()` v `sklad3d.js`, takže se ještěrka řídí stejně. Pomalejší je jen s dlouhými trubkami.
+Čeká na schválení. Ukázka `sklad-smeny.html`, náhled `sklad-smeny.jpg`. Hala `sklad3d.js` ze hry se nemění, nové věci se k ní přidají. Otáčení, couvání i narážení jsou opsané z `play()` v `sklad3d.js`. Na přání majitele je jízda živější, viz Živá jízda níže.
 
 **`modely/sklad-zbozi3d.js`** – `createSkladZbozi(THREE, hala, { calm })`
 - `season(id, palet)`: jeden regál u levé stěny, mění se obsah i cedule. `id` je `zahrada`, `napoje`, `skola`, `hracky` nebo `''`, palet 0–9.
@@ -458,6 +458,17 @@ Soubory v tomhle pořadí, po `servis3d.js` a `servis-vybaveni3d.js`:
 - Hala musí mít `calm: false`, stejně jako u dnešní jízdy. `update(dt)` volat z `onFrame`.
 - Pořadí skriptů: `sklad3d`, `sklad-zbozi3d`, `sklad-smeny3d`.
 
-**Na hře zůstává:** odměny a texty podle `mechaniky/sklad-data.js`, stav zboží, které dvě směny se dnes hodí, hvězdy (v ukázce: nejvýš 1 ťuknutí nebo cinknutí = 3, nejvýš 4 = 2). Chybí portrét `skladnik`.
+**Živá jízda** (v `sklad-smeny3d.js`)
+- **Vidle zvedá hráč.** Ještěrka jede k opravdovému volnému místu v regálu (sloupec i patro). `hra.act()` při stisku, `hra.hold(true)` dokud se drží, `hra.hold(false)` při puštění. `hra.lift` = `{ y, up, max, ok }` pro ukazatel. Puštěno v zeleném = hotovo, moc vysoko = vidle samy sjedou. `hra.auto()` zvedne samo (pro ovládání bez držení).
+- **Dvě palety najednou** ve směnách příjem, výdej, díly do servisu a třídění (`hra.count`). V prudké zatáčce se kymácí (`wobble`).
+- **`hra.horn()`** (klávesa H): kocour uteče, uklízecí robot uhne.
+- **Události v hale**, vždy nejvýš jedna: kocour, robot, kaluž (smyk, robot ji vytře), čtyři ztracené balíčky. Pořadí je náhodné, `play(id, { events: [...] })` ho určí.
+- **Přání skladníka** `SKLAD_PRANI`: jedno nepovinné na směnu, `hra.wish` = `{ n, k, state }`, `play(id, { wish })` ho určí. Splněné vrátí `result.wished`.
+- Prázdná ještěrka se na rovince rozjede až na 6,5 místo 4,8. Se dvěma paletami jede 4,3, s trubkami 3,4.
+- Pořadí palet se míchá, pokud nepřijde vlastní `legs`.
+- Nové události: `lift, exact, wobble, horn, cat, catrun, robot, puddle, slip, wiped, parcels, parcel, wish`.
+- Do regálu Obilí model nikdy nejede na krajní sloupec u sezónního regálu, v obrázku regálu proto občas přibude jedna paleta. Stav zboží ve hře to nemění.
 
-Odzkoušeno: robot odjel všech sedm směn do konce, k tomu klávesy, tažení a okna 360 až 1280 px. Nezkoušeno ve hře, na skutečném telefonu a zvuky poslechem.
+**Na hře zůstává:** odměna za splněné přání a balíčky, odměny a texty podle `mechaniky/sklad-data.js`, stav zboží, které dvě směny se dnes hodí, hvězdy (v ukázce: nejvýš 1 ťuknutí, cinknutí nebo zakymácení = 3, nejvýš 4 = 2). Chybí portrét `skladnik`.
+
+Odzkoušeno: robot odjel všech sedm směn do konce s náhodnými událostmi, k tomu klávesy, zvedání podržením, tažení a okna 360 až 1280 px. Nezkoušeno ve hře, na skutečném telefonu a zvuky poslechem.

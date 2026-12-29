@@ -69,15 +69,19 @@ function createSkladZbozi(T, hall, o = {}) {
         // Klíč nad policí pro servis, ať se pozná i bez čtení
         k.at(SH.x, SH.rows * PITCH + 1.62, SH.z + 0.62, 0); k.tube('gloss', C.orange, 0.46, 0.05, 0, 0, 0, 'z', 34); const w = '#ffffff'; k.add('solid', w, new T.BoxGeometry(0.11, 0.5, 0.03), 0, 0, 0.04, 0, 0, 0.7).add('solid', w, new T.TorusGeometry(0.11, 0.05, 8, 20, 4.5), -0.2, 0.235, 0.04, 0, 0, 2.35 + 0.5).add('solid', w, new T.CylinderGeometry(0.085, 0.085, 0.03, 18).rotateX(PI / 2), 0.17, -0.2, 0.04); k.at(); });
     put(text('DÍLY PRO SERVIS', 2.8, 0.56, C.orange, '#ffffff'), SH.x, SH.rows * PITCH + 0.72, SH.z + 0.6); const seasonSign = new T.Group(); root.add(seasonSign);
-    const place = (R, turn, i) => { const u = ((i % R.cols) - (R.cols - 1) / 2) * 1.37, y = Math.floor(i / R.cols) * PITCH + 0.12; return turn ? [R.x, y, R.z - u] : [R.x + u, y, R.z]; };
+    const ROW = [1, 3, 0, 2, 4, 5], place = (R, turn, i) => { if (R === SH) i = ROW[i]; const u = ((i % R.cols) - (R.cols - 1) / 2) * 1.37, y = Math.floor(i / R.cols) * PITCH + 0.12; return turn ? [R.x, y, R.z - u] : [R.x + u, y, R.z]; };
     const slots = []; let season = '', want = 0, fill = 0; // slots: palety, které právě stojí v nových regálech
-    const ORDER = ['pneu', 'olej', 'baterie', 'desticky', 'pneu', 'olej'];
+    const ORDER = ['pneu', 'olej', 'baterie', 'desticky', 'pneu', 'olej'], extra = {};
     const slot = (n, R, turn, i, where) => { const g = pack(n); g.position.set(...place(R, turn, i)); if (turn) g.rotation.y = PI / 2; root.add(g); const s = { g, n, i, where, s: 0, to: 1, y: g.position.y }; slots.push(s); return s; };
     function show(s) { const e = s.s >= 1 ? 1 : s.s * (1.7 - 0.7 * s.s); s.g.scale.setScalar(Math.max(0.001, e)); s.g.visible = s.s > 0; s.g.position.y = s.y + (1 - s.s) * 0.4; }
     function drop(s) { root.remove(s.g); slots.splice(slots.indexOf(s), 1); }
     function level(where, n, name, R, turn, now) { const l = slots.filter(s => s.where === where); for (const s of [...l]) if (s.i >= n) { s.to = 0; if (now || calm) drop(s); } for (let i = 0; i < n; i++) { let s = l.find(q => q.i === i); if (!s) s = slot(name(i), R, turn, i, where); s.to = 1; if (now || calm) { s.s = 1; show(s); } else show(s); } }
     function setSeason(id, n = 0, now) { if (id !== season) { slots.filter(s => s.where === 'season').forEach(drop); season = id; while (seasonSign.children.length) seasonSign.remove(seasonSign.children[0]); const q = SKLAD_SEASON[id]; if (q) { const y = SE.rows * PITCH + 0.72; put(text(q.n, 3.2, 0.62, q.c, '#ffffff'), SE.x + 0.6, y, SE.z, PI / 2, seasonSign); put(text(q.n, 1.7, 0.42, q.c, '#ffffff'), SE.x + 0.1, y - 0.1, SE.z + 2.24, 0, seasonSign); } } want = SKLAD_SEASON[id] ? Math.max(0, Math.min(9, Math.round(n))) : 0; level('season', want, () => season, SE, true, now); }
-    function setShelf(q, now) { fill = Math.max(0, Math.min(1, q)); level('shelf', q > 0 ? Math.max(1, Math.round(fill * 6)) : 0, i => ORDER[i], SH, false, now); }
+    function setShelf(q, now) { fill = Math.max(0, Math.min(1, q)); level('shelf', q > 0 ? Math.max(1, Math.round(fill * 6)) : 0, i => extra[i] || ORDER[i], SH, false, now); }
+    // Volné místo pro další paletu, nebo poslední paleta: [x, výška, z]. Ještěrka jede přesně sem.
+    function next(where, putting) { const R = where === 'season' ? SE : SH, n = where === 'season' ? want : slots.filter(s => s.where === 'shelf' && s.to).length; return place(R, where === 'season', Math.max(0, Math.min(R.cols * R.rows - 1, putting ? n : n - 1))); }
+    // Ještěrka položila nebo vzala paletu: v regálu se objeví nebo zmizí hned, bez poskočení
+    function move(where, d, name) { if (where === 'season') return setSeason(season, want + d, true); const n = slots.filter(s => s.where === 'shelf' && s.to).length; if (d > 0 && n < 6) { extra[n] = name; setShelf((n + 1) / 6, true); } else if (d < 0) setShelf((n - 1) / 6, true); }
 
     // --- Pruhy na třídění: barva, obrys a velký tvar na podlaze ---
     const lanes = make(k => { for (const n in SKLAD_MARKS) { const { x, c } = SKLAD_MARKS[n], w = 1.7, z0 = 0.35, z1 = 3.4, zc = (z0 + z1) / 2, d = z1 - z0; k.box('solid', '#dfe5f0', w, 0.012, d, x, 0.001, zc); for (const s of [-1, 1]) k.box('solid', c, 0.12, 0.018, d, x + s * w / 2, 0.001, zc); k.box('solid', c, w + 0.12, 0.018, 0.12, x, 0.001, z1); const g = n === 'kruh' ? new T.CylinderGeometry(0.42, 0.42, 0.014, 34) : n === 'ctverec' ? new T.BoxGeometry(0.76, 0.014, 0.76) : new T.CylinderGeometry(0.54, 0.54, 0.014, 3).rotateY(PI); k.add('solid', c, g, x, 0.014, -0.45);
@@ -103,7 +107,7 @@ function createSkladZbozi(T, hall, o = {}) {
 
     Object.assign(hall.VIEWS, { season: { x: SE.x + 1.2, y: 2.7, z: SE.z, w: 6.6, h: 7, a: 0.92, e: 0.16 }, shelf: { x: SH.x - 0.4, y: 3.1, z: SH.z + 0.6, w: 5.6, h: 7.6, a: -0.3, e: 0.12 } });
     return {
-        season: setSeason, shelf: setShelf, keeper, pack, photo, root, make, meshes, SE, SH,
+        season: setSeason, shelf: setShelf, next, move, keeper, pack, photo, root, make, meshes, SE, SH,
         lanes(on) { lanes.visible = !!on; },
         get seasonId() { return season; }, get seasonCount() { return want; }, get shelfCount() { return slots.filter(s => s.where === 'shelf' && s.to).length; }, get man() { return man; },
         // Místo pro štítek: hala.at('', zbozi.spot('season'))
