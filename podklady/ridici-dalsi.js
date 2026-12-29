@@ -1,7 +1,7 @@
 // ============================================================
 // ŘIDIČI: VÍC JMEN, ŽIVOTOPISY A POVAHY (návrh pro drivers.js a state.js)
 // Životopis patří k tváři: ke každé tváři jsou dva, takže stejný obličej nemá pokaždé stejný příběh.
-// Rod vět odpovídá tváři. Tváře 11 až 16 zatím nemají obrázek, proto mají ready: false a do hry se nepouštějí.
+// Rod vět odpovídá tváři. Všech 16 tváří má obrázek. Kdyby přibyla tvář bez něj, dá se jí ready: false a do hry se nepustí.
 // ============================================================
 
 // Přidat ke stávajícím NAMES_F, NAMES_L, NAMES_W a NAMES_LW. Žádné jméno se neopakuje s tím, co už ve hře je.
@@ -42,22 +42,22 @@ const DRIVER_LIVES = [
     { img: 'ridic_10', f: false, trait: 'beast', ready: true, lives: [
         { age: 42, from: 'Beskydy', bio: 'Soutěžil v házení kládou. Zaseklou paletu prostě zvedne.', likes: 'řízky a pouťové atrakce', says: 'Ještěrka? Tu jsem nechal odpočívat.' },
         { age: 41, from: 'Hradec Králové', bio: 'Býval kovář a smích má jako kovadlina. Klaksony si ladí sám.', likes: 'středověké bitvy a domácí klobásy', says: 'Co neuvezu, to odnesu.' }] },
-    { img: 'ridic_11', f: false, trait: 'eco', ready: false, lives: [
+    { img: 'ridic_11', f: false, trait: 'eco', ready: true, lives: [
         { age: 48, from: 'Litoměřice', bio: 'Bývalý knihovník. Trasu si čte předem jako dobrou knihu a nikdy nepřeskočí konec.', likes: 'historické romány a zelený čaj', says: 'Zpoždění je jen delší kapitola.' },
         { age: 49, from: 'Kutná Hora', bio: 'Opravoval hodiny, a tak přijíždí na minutu. Zákazníci si podle něj seřizují budíky.', likes: 'hodinky a houbaření', says: 'Budu tam ve 14:07.' }] },
-    { img: 'ridic_12', f: true, trait: 'iron', ready: false, lives: [
+    { img: 'ridic_12', f: true, trait: 'iron', ready: true, lives: [
         { age: 58, from: 'Krkonoše', bio: 'Vozila zásoby na horské chaty, i když nejezdil ani pluh. Sníh jí říká paní.', likes: 'pletení na pauzách a bylinky', says: 'Tomuhle říkáte závěj?' },
         { age: 57, from: 'Valašsko', bio: 'Zná řidiče ve dvanácti zemích a každému posílá k Vánocům ponožky.', likes: 'frgály a dopisy psané rukou', says: 'Najez se a pak to vyřešíme.' }] },
-    { img: 'ridic_13', f: false, trait: 'normal', ready: false, lives: [
+    { img: 'ridic_13', f: false, trait: 'normal', ready: true, lives: [
         { age: 30, from: 'Karlovy Vary', bio: 'Učil jógu a protáhne se na každém odpočívadle. Už se k němu přidávají i ostatní.', likes: 'jóga a ukulele', says: 'Nadechnout. Vydechnout. Zařadit.' },
         { age: 31, from: 'Třeboň', bio: 'Odešel z kanceláře ve chvíli, kdy mu došlo, že okno se dá mít i s výhledem.', likes: 'rybníky a focení západů slunce', says: 'Moje kancelář má dneska výhled na Alpy.' }] },
-    { img: 'ridic_14', f: true, trait: 'nightowl', ready: false, lives: [
+    { img: 'ridic_14', f: true, trait: 'nightowl', ready: true, lives: [
         { age: 23, from: 'Ústí nad Labem', bio: 'V noci skládá hudbu a ve dne spí. Rytmus stěračů už použila ve třech písničkách.', likes: 'syntezátory a ledový čaj', says: 'Tahle silnice má sto dvacet úderů za minutu.' },
         { age: 24, from: 'Ostrava', bio: 'Studuje dálkově a skripta si poslouchá jako audioknihy. Zkoušky dělá v montérkách.', likes: 'anime a energetické tyčinky', says: 'Do rána jsem v Hamburku a umím statistiku.' }] },
-    { img: 'ridic_15', f: true, trait: 'safe', ready: false, lives: [
+    { img: 'ridic_15', f: true, trait: 'safe', ready: true, lives: [
         { age: 45, from: 'Hradec Králové', bio: 'Řídila provoz na letišti. Couvání do rampy hlásí, jako by přistávalo letadlo.', likes: 'pořádek a silné espreso', says: 'Rampa tři, jsem na přiblížení.' },
         { age: 44, from: 'Opava', bio: 'Učila v autoškole a doteď sáhne po brzdě, i když jen sedí vedle.', likes: 'tango a horská kola', says: 'Zrcátko, blinkr, a teprve potom my.' }] },
-    { img: 'ridic_16', f: true, trait: 'beast', ready: false, lives: [
+    { img: 'ridic_16', f: true, trait: 'beast', ready: true, lives: [
         { age: 33, from: 'Haná', bio: 'Vyrostla na statku a traktor řídila dřív než kolo. Pytel brambor hodí na korbu jednou rukou.', likes: 'koně a kukuřice na másle', says: 'U nás se tomuhle říkalo rozcvička.' },
         { age: 32, from: 'Domažlice', bio: 'Skládá motory i nábytek. Kdekoli se jí líbí, tam během hodiny stojí lavička.', likes: 'truhlařina a jízda bez navigace', says: 'Dej mi klíč třináctku a pět minut.' }] }
 ];

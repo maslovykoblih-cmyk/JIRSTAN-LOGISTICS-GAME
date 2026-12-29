@@ -492,7 +492,8 @@ Odzkoušeno: robot odjel všech sedm směn do konce s náhodnými událostmi, k 
 - `NAMES_F_MORE, NAMES_L_MORE, NAMES_W_MORE, NAMES_LW_MORE`: po třiceti jménech navíc, bez opakování těch současných.
 - `DRIVER_LIVES`: ke každé tváři povaha a dva životopisy (`age, from, bio, likes, says`). `pickDriverLife(img, used)` vybere ten, který ve firmě ještě není.
 - Povaha u tváře 10 je `beast` (dnes má `normal`), tu dosud žádná tvář neměla.
-- Tváře 11 až 16 mají `ready: false`, dokud nejsou portréty. Zadání jsou v `portrety-dalsi.md`.
+- Tváře 11 až 16 mají nové portréty: `portrety/ridic_11.jpg` až `ridic_16.jpg` a `styl/ridic_11.webp` až `ridic_16.webp` (640 × 640). Přidat do `PORTRAITS`: ženy jsou 12, 14, 15 a 16, povahy jsou v `DRIVER_LIVES`.
+- Názvy povah u žen ukázat v ženském tvaru: Běžná, Závodnice, Ekoložka, Držák, Opatrná, Noční jezdkyně, Silačka.
 - Starým řidičům v uložené hře životopis neměnit, jen novým zájemcům.
 
 Odzkoušeno: všech deset scén se čtyřmi vozy, auto při odjezdu do ničeho nenarazí. Den, večer, noc, déšť, sníh, klidný režim, okna 320 až 1280 px, paměť při opakování neroste. Scéna má 34 až 93 tisíc trojúhelníků, nejvíc ovce. Nezkoušeno ve hře a na skutečném telefonu.

@@ -52,31 +52,31 @@ Truck driver, woman around 27, long dark curly hair, freckles, mustard yellow sw
 Truck driver, man around 35, shaved sides and a short blond mohawk, small earring, black leather jacket, playful smirk
 ```
 
-9. Řidička 15 (`ridic_15`): čeká, volitelné
+9. Řidička 15 (`ridic_15`): hotovo
 
 ```text
 Truck driver, woman around 45, short dark bob haircut, teal softshell jacket, calm self-assured smile
 ```
 
-10. Řidič 11 (`ridic_11`): čeká, volitelné
+10. Řidič 11 (`ridic_11`): hotovo
 
 ```text
 Truck driver, man around 48, thinning light brown hair, stubble, thin metal glasses, olive green polo shirt, gentle thoughtful smile
 ```
 
-11. Řidička 12 (`ridic_12`): čeká, volitelné
+11. Řidička 12 (`ridic_12`): hotovo
 
 ```text
 Truck driver, woman around 58, silver hair in a braid, red scarf, beige knitted cardigan, wise cheerful look
 ```
 
-12. Řidič 13 (`ridic_13`): čeká, volitelné
+12. Řidič 13 (`ridic_13`): hotovo
 
 ```text
 Truck driver, man around 30, long brown hair tied in a bun, trimmed beard, grey t-shirt under an open burgundy shirt, relaxed smile
 ```
 
-13. Řidička 14 (`ridic_14`): čeká, volitelné
+13. Řidička 14 (`ridic_14`): hotovo
 
 ```text
 Truck driver, woman around 23, short pink dyed hair, headphones around the neck, purple hoodie, excited grin
@@ -88,7 +88,7 @@ Truck driver, woman around 23, short pink dyed hair, headphones around the neck,
 Truck driver, man around 42, big and stocky, ginger hair and ginger beard, orange work jacket, hearty laugh
 ```
 
-15. Řidička 16 (`ridic_16`): čeká, volitelné
+15. Řidička 16 (`ridic_16`): hotovo
 
 ```text
 Truck driver, woman around 33, two dark brown braids, plain light blue baseball cap, white t-shirt and denim dungarees, optimistic smile
