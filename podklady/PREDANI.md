@@ -334,18 +334,30 @@ work.close(); hall.look('van');
 - **`servis3d.js` se nemění.** `work.update(dt)` volej v `onFrame` a při `true` nastav `hall.gl.shadowMap.needsUpdate = true`. Názvy kroků jsou v `SERVIS_WORK`, další krok v `work.next`.
 - **Kolo je skutečné:** vyřízne se z modelu auta, takže sedí na všech 23 modelech. `close()` vrátí původní tvar. **Vždy zavolej `close()` dřív, než auto ze stání odjede nebo se vymění** (`hall.park`), i při odchodu z obrazovky.
 - **Krok nejde spustit, dokud se auto zvedá.** `work.ready` říká, že je připraveno, `step` jinak vrátí `false`. Do té doby tlačítko vypni. Krok trvá 1,15 s, v klidném režimu je hotový hned.
-- **Výška auta:** během práce ji drží `SERVIS_WORK_LIFT`, `close()` vrátí tu původní. Pro `truckBay` a `paint` z G2 se tam přidají řádky.
+- **Výška auta:** během práce ji drží `SERVIS_WORK_LIFT`, `close()` vrátí tu původní. Bez zvedáku a na kanálu drží auto stojany (`SERVIS_WORK_STANDS`).
 - **Výhled:** co stojí mezi kamerou a prací, se nekreslí (řeší `scene.onBeforeRender`). Mechanik, který by stál v práci, na tu dobu zmizí.
 - **Značky:** `work.mark([x, y, z], true)` je zelený kruh s fajfkou (v pořádku), `false` oranžový kosočtverec s vykřičníkem (tady to je). Liší se tvarem, ne jen barvou. `clearMarks()` je uklidí, `close()` také. Volej je až po `close()`, fungují i bez otevřené opravy.
 - `debug(i, t)` je jen pro náhledy.
 - **Ověřeno:** 4 závady × 23 modelů na dvou stáních (736 kroků) na PC i telefonu: bod ke klepnutí je vždy v záběru, auto je po zavření celé, paměť neroste. Ve hře samotné vyzkoušeno není.
 
-## Vybavení servisu (G2): návrh rozmístění
+## Vybavení servisu po stupních (G2)
 
-Maketa `servis-vybaveni-navrh.html`, náhled `servis-vybaveni-navrh.jpg`. **Jen návrh, zatím nezapojovat.** Majitel vybírá, kam přijde velké stání (`truckBay`) a lakovna (`paint`). Model `modely/servis-vybaveni3d.js` vznikne až potom.
+Náhled `servis-vybaveni.jpg`, klikací maketa `servis-vybaveni.html`, kód `modely/servis-vybaveni3d.js`. Rozmístění „obě vpravo“ majitel schválil (návrh je v `servis-vybaveni-navrh.*`). Samotný model čeká na schválení.
 
-- Do dnešní haly se nevejdou: celý kamion má 15,5 m a hala je plná. Obě jsou proto přístavba stejné hloubky.
-- **A, obě vpravo** (doporučeno): velké stání za myčkou se středem x = 23, lakovna x = 32,7.
-- **B, z obou stran:** velké stání stejně, lakovna vlevo za příjmem, x = −29,7.
-- Před koupí je vidět přístavba se závěsem a zavřenými vraty, po koupi se otevře. Dnešní čtyři stání se nehýbou.
+```js
+const gear = createServisGear(THREE, hall, { calm, phone });
+gear.equip({ basic: true, vanLift: false, diag: false, pit: false, lift: false, truckBay: false, paint: false }, true);  // stav ze hry, true = hned
+gear.equip({ vanLift: true });          // nákup, zvedák vyroste, vrata se vytáhnou
+gear.park('truckBay', { v: { type: 'semi', model, trailer }, id });  gear.lift('truckBay', true);
+gear.park('paint', { v: { type: 'van', model, color }, id });
+gear.update(dt);                        // v onFrame haly
+```
 
+- **`servis3d.js` se nemění.** Vytvoř `gear` hned po `createServis3d` a dál volej `gear.equip`, `gear.park`, `gear.lift` a `gear.still` místo `hall.*`. Stará stání předají hale.
+- **Dnešní hráči o nic nepřijdou:** co v `equip` neuvedeš, zůstane. Výchozí stav je dnešní hala, tedy `vanLift`, `lift` a `pit` ano, `diag`, `truckBay` a `paint` ne.
+- **Bez zvedáku auto stojí na zemi.** `equip` přepíše `SERVIS_BAYS.van.up` a `truck.up` na 0, takže s ním `lift` nehne. Při opravě zblízka stojí na stojanech, k tomu je potřeba nová verze `servis-prace3d.js` z tohoto balíku.
+- **Přístavba** stojí vpravo za myčkou: velké stání x = 22,98, lakovna x = 32,66. Obě mají vlastní vrata vzadu, auta přijíždějí stejně jako v hale. V `hall.bays` přibudou `truckBay` a `paint`, takže `hall.at` i opravy zblízka fungují i tam (oprava jen na `truckBay`).
+- **Pohledy:** `hall.look('truckBay')`, `'paint'`, `'diag'`. Na PC se `all` rozšíří o přístavbu, na telefonu je pro ni zvlášť `'wing'`, protože posouvání `all` tak daleko nedojede.
+- **Pozor:** klepnutí do haly (`onPick`) zná jen čtyři stará stání. Nová místa otevírej štítkem nebo tlačítkem. Špína na autech na nových místech není.
+- Lakování samotné (změna barvy) v modelu není. Pro novou barvu zaparkuj stejné auto s jiným `color`.
+- **Ověřeno:** všech 64 kombinací nákupů, příjezd a zvednutí, vrácení nákupu, opravy na stojanech i na velkém stání, úklid paměti. Ve hře samotné a na skutečném telefonu vyzkoušeno není.

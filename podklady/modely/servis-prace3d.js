@@ -17,7 +17,10 @@ const SERVIS_WORK = {
     baterie: ['Odpojit svorky', 'Vyndat starou', 'Vložit novou', 'Připojit svorky']
 };
 // Jak vysoko má auto při práci být (v metrech), podle stání. Co tu není, zůstane ve výšce, kterou určila hala.
-const SERVIS_WORK_LIFT = { brzdy: { van: 0.9, truck: 0.45, pit: 0.3 }, gumy: { van: 0.9, truck: 0.45, pit: 0.3 }, olej: { van: 2.15, truck: 1.35, pit: 1.2 }, baterie: { van: 0, truck: 0, pit: 0 } };
+const SERVIS_WORK_LIFT = { brzdy: { van: 0.9, truck: 0.45, pit: 0.3, truckBay: 0.45 }, gumy: { van: 0.9, truck: 0.45, pit: 0.3, truckBay: 0.45 }, olej: { van: 2.15, truck: 1.35, pit: 0.7, truckBay: 1.2 }, baterie: { van: 0, truck: 0, pit: 0, truckBay: 0 } };
+// Stání bez zvedáku (hráč ho ještě nekoupil) a kanál: auto stojí na stojanech
+const SERVIS_WORK_STANDS = { brzdy: 0.3, gumy: 0.3, olej: 0.7, baterie: 0 };
+const servisWorkLift = (fault, bay) => bay && bay.n !== 'pit' && bay.gear && !bay.gear.visible ? SERVIS_WORK_STANDS[fault] : SERVIS_WORK_LIFT[fault][bay && bay.n];
 
 function createServisWork(T, scene, o = {}) {
     const calm = !!o.calm, phone = !!o.phone, STEP = 1.15, soft = window.TRUCK_KIT.soft;
@@ -87,7 +90,7 @@ function createServisWork(T, scene, o = {}) {
         const pad = (g, c, th) => make(k => { for (const q of [-1, 1]) { k.box('metal', '#707a90', 0.014, 0.19 * s, 0.27 * s, dx + q * (0.052 + th), R * 0.74, 0); k.box('solid', c, th, 0.16 * s, 0.24 * s, dx + q * (0.045 + th / 2), R * 0.76, 0); } }, g); pad(old, '#5a4a40', 0.01); pad(neu, C.green, 0.032);
         const nuts = [...Array(6)].map((_, i) => { const g = make(k => k.tube('metal', '#eef2f9', w.r * 0.085, 0.055, 0, 0, 0, 'x', 6).tube('metal', '#c3cbdb', w.r * 0.11, 0.015, 0.022, 0, 0, 'x', 14)), a = i * Math.PI / 3; g.home = [w.xc + face, w.r + Math.sin(a) * nutR, w.z + Math.cos(a) * nutR]; return g; });
         const cx = w.x0 - 1.15, cz = w.z - 0.95, tool = gun(), tray = i => [cx - 0.3 + (i % 3) * 0.13, 0.725 - y, cz - 0.12 + Math.floor(i / 3) * 0.14]; cart(cx, cz);
-        if (!b || b.n !== 'van') { const h = lifted() + w.r * 0.5 + 0.16; stand(-0.62, w.z - w.r - 0.42, h); }
+        if (!b || b.n !== 'van' || !b.gear.visible) { const h = lifted() + w.r * 0.5 + 0.16; stand(-0.62, w.z - w.r - 0.42, h); }
         const lean = [w.x0 - 0.75, w.z + 0.95]; // sem se kolo postaví
         const S = {
             w, cut, wheel, arm, tire, rim, fresh, nuts, tool, cal, old, neu, cx, cz, lean, s,
@@ -101,7 +104,7 @@ function createServisWork(T, scene, o = {}) {
         };
         S.rest(); return S;
     }
-    const lifted = () => { const b = job && job.bay, l = job && SERVIS_WORK_LIFT[job.fault][b && b.n]; return b && l !== undefined ? l : y; };
+    const lifted = () => { const b = job && job.bay, l = job && servisWorkLift(job.fault, b); return b && l !== undefined ? l : y; };
 
     // --- Čtyři opravy: f(i, t) nastaví krok i na průběh t (0 až 1), spot(i) = kam klepnout, view(i) = kam se dívá kamera ---
     const BUILD = {
@@ -132,7 +135,8 @@ function createServisWork(T, scene, o = {}) {
             view: i => i === 2 ? { x: mx, y: 0.85 - y, z: mz - 0.25, w: 3.3, h: 2.1, a: -0.7, e: 0.18, front: 1.65 } : { x: w.x0 - 0.45, y: w.r - 0.12, z: w.z + 0.3, w: 3.6, h: 2.2, a: -0.76, e: 0.18 } };
         },
         olej(b, list, type) {
-            const w = findWheels(list)[0] || { z: type === 'solo' ? 3.07 : 1.75, r: 0.5 }, z = w.z + (type === 'van' ? 0.28 : 0.5), x = -0.15, low = type === 'van' ? 0.06 : 0.22, ty = lifted(), h = Math.max(0.35, ty + low - 0.55), front = (type === 'van' ? 2.58 : type === 'solo' ? 4.23 : 3.03);
+            const w = findWheels(list)[0] || { z: type === 'solo' ? 3.07 : 1.75, r: 0.5 }, z = w.z + (type === 'van' ? 0.28 : 0.5), x = -0.15, low = type === 'van' ? 0.06 : 0.22, ty = lifted(), h = Math.max(0.35, ty + low - 0.55), front = w.z + (type === 'van' ? 0.95 : type === 'solo' ? 1.2 : 1.3);
+            if (b && b.gear && (b.n === 'pit' || !b.gear.visible)) for (const s of [-1, 1]) for (const e of [z - (type === 'van' ? 0.75 : 1.15), z - (type === 'van' ? 3.1 : 3.3)]) stand(s * (b.n === 'pit' ? 0.82 : 0.68), e, ty + (type === 'van' ? 0.3 : 0.62)); // bez zvedáku drží auto stojany
             // Spodek motoru: vana s žebry, výpustný šroub, místo pro filtr
             make(k => { soft(k, 'metal', '#8d97aa', 0.72, 0.24, 0.62, 0.06, x, low + 0.15, z); k.box('metal', '#7a849a', 0.82, 0.05, 0.72, x, low + 0.26, z).box('solid', C.dark, 1.15, 0.35, 0.85, x, low + 0.3, z); for (let i = 0; i < 6; i++) k.box('metal', '#a9b3c7', 0.62, 0.02, 0.025, x, low + 0.018, z - 0.24 + i * 0.096); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) k.cyl('metal', C.chrome, 0.018, 0.018, 0.03, x - 0.36 + i * 0.18, low + 0.235, z + s * 0.335, 6); k.tube('metal', '#6d768c', 0.075, 0.06, x - 0.1, low + 0.05, z + 0.32, 'z', 12); k.cyl('metal', '#7a849a', 0.13, 0.13, 0.06, x - 0.58, low + 0.24, z + 0.08, 18).box('metal', '#7a849a', 0.3, 0.1, 0.16, x - 0.42, low + 0.27, z + 0.08); });
             const plugAt = [x - 0.1, low + 0.05, z + 0.37], plug = make(k => k.tube('metal', C.gold, 0.05, 0.05, 0, 0, 0, 'z', 6).tube('metal', C.chrome, 0.028, 0.06, 0, 0, -0.04, 'z', 10)), key = make(k => k.box('metal', C.chrome, 0.045, 0.42, 0.03, 0, -0.42, 0).tube('metal', C.chrome, 0.075, 0.04, 0, 0, 0, 'z', 14).tube('solid', C.dark, 0.05, 0.045, 0, 0, 0, 'z', 6).box('gloss', C.red, 0.06, 0.18, 0.045, 0, -0.5, 0));
@@ -206,11 +210,11 @@ function createServisWork(T, scene, o = {}) {
     function redo() { for (let i = 0; i < next; i++) apply(i, 1); if (next < 4) apply(next, 0); }
     function open(fault, carType, position, from = 0) {
         close(); if (!BUILD[fault]) return false; const p = position || {}, bay = p.g && p.car ? p : null, g = bay ? bay.g.position : p; job = { fault, type: carType, bay, x: g.x || 0, z: g.z || 0, y: bay ? bay.y : p.y || 0, had: bay && bay.up, hid: [] };
-        const l = SERVIS_WORK_LIFT[fault][bay && bay.n]; if (bay && l !== undefined) { bay.up = l; if (calm) { bay.y = l; bay.car.position.y = l; bay.moving.forEach(m => { m.position.y = l; }); } }
+        const l = servisWorkLift(fault, bay); if (bay && l !== undefined) { bay.up = l; if (calm) { bay.y = l; bay.car.position.y = l; bay.moving.forEach(m => { m.position.y = l; }); } }
         // Díly se staví pro výslednou výšku auta, během zvedání jen jedou s ním
         const real = y = bay && l !== undefined ? l : job.y; car.position.set(job.x, bay ? bay.y : real, job.z); floor.position.set(job.x, 0, job.z); root.visible = true; const list = carMeshes(bay || p), rayY = y; y = car.position.y; if (bay) bay.car.updateMatrixWorld(true); y = rayY;
         const dy = car.position.y - rayY; if (dy && bay) { bay.car.position.y = rayY; bay.car.updateMatrixWorld(true); } job.now = BUILD[fault](bay || p, list, carType); if (dy && bay) { bay.car.position.y = car.position.y; bay.car.updateMatrixWorld(true); }
-        if (bay && bay.n === 'truck') for (const q of bay.gear.children) if (q.position.x < -1 && q.visible && Math.abs(q.position.z) > 1 && (fault === 'baterie' || q.position.z > 0)) { q.visible = false; job.hid.push(q); } // sloup by stál přímo před kolem, auto zatím drží podstavec
+        if (bay && (bay.n === 'truck' || bay.n === 'truckBay')) for (const q of bay.gear.children) if (q.position.x < -1 && q.visible && Math.abs(q.position.z) > 1 && (fault === 'baterie' || q.position.z > 0)) { q.visible = false; job.hid.push(q); } // sloup by stál přímo před kolem, auto zatím drží podstavec
         folk = []; scene.traverse(q => { if (q.isSkinnedMesh) folk.push(q); }); cutIn = calm ? 1 : 0; before = scene.onBeforeRender; scene.onBeforeRender = clear;
         next = Math.max(0, Math.min(4, from)); redo(); ring.visible = next < 4; place(); return true;
     }
@@ -227,7 +231,7 @@ function createServisWork(T, scene, o = {}) {
     }
     function update(dt = 0) {
         let busy = false; clock += dt; for (const s of marks) if (s.age < 1) { s.age = Math.min(1, s.age + dt * 3.2); s.scale.setScalar(MARK * seg(s.age, 0, 1) + 0.001); busy = true; }
-        if (!job) return busy; if (cutIn < 1) { cutIn = Math.min(1, cutIn + dt * 1.6); busy = true; } const b = job.bay; if (b) { const want = SERVIS_WORK_LIFT[job.fault][b.n]; if (want !== undefined) b.up = want; if (Math.abs(b.y - b.up) > 0.002) busy = true; }
+        if (!job) return busy; if (cutIn < 1) { cutIn = Math.min(1, cutIn + dt * 1.6); busy = true; } const b = job.bay; if (b) { const want = servisWorkLift(job.fault, b); if (want !== undefined) b.up = want; if (Math.abs(b.y - b.up) > 0.002) busy = true; }
         if (run) { run.t += dt / STEP; busy = true; if (run.t >= 1) finish(); else apply(run.i, run.t); } place(); return busy;
     }
     return {
