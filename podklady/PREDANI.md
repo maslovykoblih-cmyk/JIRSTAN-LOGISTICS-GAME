@@ -354,6 +354,7 @@ gear.update(dt);                        // v onFrame haly
 ```
 
 - **`servis3d.js` se nemění.** Vytvoř `gear` hned po `createServis3d` a dál volej `gear.equip`, `gear.park`, `gear.lift` a `gear.still` místo `hall.*`. Stará stání předají hale.
+- **Doplněno 29. 12. 2026 pro rostoucí halu.** `gear.equip` bere i `rooms`, `jama` a `wash`. Dnešní volání `hall.equip({ van, jama, truck, pit, rooms })` funguje dál, převede se samo. Přístavba je vidět, až když má hala všechna čtyři stání (`rooms: 4`). Když hráč koupí `truckBay` nebo `paint` dřív, musí hra poslat `rooms: 4`. Vyzkoušeno proti hale z 95b923c.
 - **Dnešní hráči o nic nepřijdou:** co v `equip` neuvedeš, zůstane. Výchozí stav je dnešní hala, tedy `vanLift`, `lift` a `pit` ano, `diag`, `truckBay` a `paint` ne.
 - **Bez zvedáku auto stojí na zemi.** `equip` přepíše `SERVIS_BAYS.van.up` a `truck.up` na 0, takže s ním `lift` nehne. Při opravě zblízka stojí na stojanech, k tomu je potřeba nová verze `servis-prace3d.js` z tohoto balíku.
 - **Přístavba** stojí vpravo za myčkou: velké stání x = 22,98, lakovna x = 32,66. Obě mají vlastní vrata vzadu, auta přijíždějí stejně jako v hale. V `hall.bays` přibudou `truckBay` a `paint`, takže `hall.at` i opravy zblízka fungují i tam (oprava jen na `truckBay`).
@@ -366,7 +367,27 @@ gear.update(dt);                        // v onFrame haly
 
 Náhled `portrety-servis.jpg`. Stejné umístění i rozměry jako dřív: `portrety/<klíč>.jpg` (tmavé pozadí) a `styl/<klíč>.webp` (bez pozadí), 640 × 640. Klíče jsou přesně podle `ZADANI-GRAFIKA.md`.
 
-- **Hotovo 20 z 22.** Ze zákazníků, kteří už ve hře jsou: `host_dub`, `host_kapka`, `host_klicek`, `host_zelenka`, `host_rychlik`, `host_vavra`, `host_smrcek`. Z nových: `host_ucitelka`, `host_kapela`, `host_zmrzlina`, `host_farmar`, `host_kuryrka`, `host_veterinar`, `host_divadlo`, `host_rybar`, `host_cukrarka`, `host_programator`, `host_sberatelka`, `host_zahradnik`, `host_kominik`.
-- **Chybí `host_skala` a `host_vcelar`.** Skála už ve hře je, zatím mu nech dnešní zobrazení. Včelaře do hry přidej, až portrét dorazí.
+- **Hotovo všech 22. Schváleno majitelem 29. 12. 2026.** Ze zákazníků, kteří už ve hře jsou: `host_dub`, `host_kapka`, `host_klicek`, `host_zelenka`, `host_rychlik`, `host_vavra`, `host_smrcek`, `host_skala`. Z nových: `host_ucitelka`, `host_kapela`, `host_zmrzlina`, `host_farmar`, `host_kuryrka`, `host_veterinar`, `host_divadlo`, `host_rybar`, `host_cukrarka`, `host_programator`, `host_sberatelka`, `host_zahradnik`, `host_kominik`, `host_vcelar`.
 - **Ženy** (kvůli tvarům v textech): klicek, zelenka, smrcek, ucitelka, zmrzlina, kuryrka, cukrarka, sberatelka.
 - Veterinář drží na portrétu psa a v malém kolečku se pes ořízne. Tam použij střed obličeje, asi 53 % šířky a 27 % výšky.
+
+## Mechanici v servisu (G3)
+
+Náhled `servis-mechanici.jpg`, klikací maketa `servis-mechanici.html`, kód `modely/servis-mechanici3d.js`. **Čeká na schválení majitele.** Jména a obory jsou podle `mechaniky/servis-data.js`.
+
+```js
+const crew = createServisCrew(THREE, hall, { calm });   // až po createServisGear
+crew.hire({ klara: true, bohumil: true, otakar: false }, true);  // kdo v servisu je, true = hned na místě
+crew.send('klara', 'kolo', 'van');      // pod | kolo | diag | lak | volno, stání: van, truck, pit, truckBay
+crew.send('klara', 'pod', 'van', { jama: true });   // má hráč montážní jámu a ne zvedák
+crew.update(dt);                        // v onFrame haly, true = překresli stíny
+hall.at('', crew.head('klara'));        // místo pro štítek nad hlavou
+```
+
+- **Hala se nemění.** Bohumila z haly nový Bohumil nahradí. Marek a Pavel zmizí jen ze stání, kde právě pracuje někdo z trojice, a pak se vrátí. Po `dispose()` je hala jako dřív.
+- **Póza se vybere podle výšky auta:** na zemi mechanik leží na lehátku nebo klečí u kola, pod zvednutým autem stojí s rukama nahoře, u kanálu a jámy stojí dole. Když na stání auto není, čeká na svém místě.
+- Mezi stáními chodí předem, cesta trvá zhruba 5 až 20 s. S `{ now: true }` a při `calm` stojí hned na místě.
+- `diag` potřebuje koupenou diagnostiku, `lak` lakovnu s autem. `lak` jen ukazuje stříkání, barva mlhy je podle `color` auta.
+- **Odznaky:** `styl/kurz_brzdy.svg`, `kurz_elektrika.svg`, `kurz_lak.svg`. Liší se i znakem, čitelné jsou od 34 px. Kurzy ve hře jsou pro obory mechanika, elektrika a karoserie: brzdy patří k mechanice, lak ke karoserii.
+- **Chybí portréty `mechanik_2` a `mechanik_3`**, zadání je v `portrety-dalsi.md`. Do té doby ukaž v kolečku první písmeno jména.
+- **Ověřeno:** všechny práce i přechody mezi nimi, růst haly od jednoho do čtyř stání, úklid, maketa na PC a v rozměru telefonu. Ve hře samotné a na skutečném telefonu vyzkoušeno není.

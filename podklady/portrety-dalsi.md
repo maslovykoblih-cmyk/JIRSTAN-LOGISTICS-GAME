@@ -218,7 +218,7 @@ Greengrocer, woman around 60, colourful headscarf, green apron, round friendly f
 Mover, man around 28, muscular, orange t-shirt, cap turned backwards, energetic grin
 ```
 
-- `host_skala`: **čeká**
+- `host_skala`: hotovo
 
 ```text
 Stonemason, man around 50, square jaw, grey dust on a dark jacket, serious but kind look
@@ -236,7 +236,7 @@ Truck company owner, man around 63, white hair, violet sweater over a shirt, rea
 Sawmill owner, woman around 40, long brown braid, green checked shirt, confident smile
 ```
 
-- `host_vcelar`: **čeká**
+- `host_vcelar`: hotovo
 
 ```text
 Beekeeper, man around 68, straw hat, white linen shirt, gentle smile
@@ -318,4 +318,18 @@ Gardener, man around 38, sun hat, green overalls, soil on his hands, friendly sm
 
 ```text
 Chimney sweep, man around 33, black uniform, soot on the cheek, cheerful wink
+```
+
+## Mechanici servisu (G3)
+
+- `mechanik_2` (Klára, učnice): **čeká**
+
+```text
+Truck mechanic apprentice, woman around 22, short red hair, freckles, dark blue overalls with orange stitching, work gloves, eager smile
+```
+
+- `mechanik_3` (Otakar, lakýrník): **čeká**
+
+```text
+Car painter, man around 50, grey moustache, white painter overalls with small colour stains, respirator hanging around his neck, calm smile
 ```

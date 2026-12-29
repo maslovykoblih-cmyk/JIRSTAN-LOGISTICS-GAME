@@ -130,25 +130,32 @@ function createServisGear(T, hall, o = {}) {
     const still = n => two[n] ? !!two[n].now && two[n].next === undefined && two[n].z === 0 : hall.still(n);
 
     // --- Nákup ---
-    const UP = { van: SERVIS_BAYS.van.up, truck: SERVIS_BAYS.truck.up }, OWNER = { vanLift: 'van', lift: 'truck' };
+    const base = hall.equip; let jama = false; const UP = { van: SERVIS_BAYS.van.up, truck: SERVIS_BAYS.truck.up }, OWNER = { vanLift: 'van', lift: 'truck' };
     function pose(k) { const it = items[k], q = it.q, e = q * q * (3 - 2 * q); it.on.forEach(g => { g.visible = q > 0; g.scale.y = it.lids ? 1 : Math.max(0.001, e); }); it.off.forEach(g => { g.visible = q < 1; }); if (it.lids) { it.lids.scale.y = Math.max(0.03, 1 - e); it.lids.position.y = 4.8 * (1 - it.lids.scale.y); } }
     // want = { klíč: true/false }, neuvedené zůstane. Bez zvedáku auto na stání stojí na zemi, hall.lift s ním nehne.
     function equip(want, now) {
-        for (const k in want) { if (!(k in have)) continue; const had = have[k]; have[k] = !!want[k]; if (k === 'pit') { hall.equip({ pit: have.pit }); continue; } const n = OWNER[k]; if (n) { const b = hall.bays[n]; SERVIS_BAYS[n].up = have[k] ? UP[n] : 0; if (!have[k]) { b.up = 0; if (now || calm) b.y = 0; } } if (two[k]) two[k].have = have[k]; if (now || calm || had === have[k] && items[k].q === (have[k] ? 1 : 0)) items[k].q = have[k] ? 1 : 0; pose(k); }
-        views(); dirty = true; wake();
+        for (const k in want) { if (!(k in have)) continue; const had = have[k]; have[k] = !!want[k]; if (k === 'pit') { base({ pit: have.pit }); continue; } const n = OWNER[k]; if (n) { const b = hall.bays[n]; base({ [n]: have[k] }); SERVIS_BAYS[n].up = have[k] ? UP[n] : 0; if (!have[k]) { b.up = 0; if (now || calm) b.y = 0; } } if (two[k]) two[k].have = have[k]; if (now || calm || had === have[k] && items[k].q === (have[k] ? 1 : 0)) items[k].q = have[k] ? 1 : 0; pose(k); }
+        const rest = {}; for (const k of ['jama', 'rooms', 'wash']) if (k in want) rest[k] = want[k]; if ('jama' in want) jama = !!want.jama; if (Object.keys(rest).length) base(rest); grown(); views(); dirty = true; wake();
+    }
+    // Hra volá hall.equip({ van, jama, truck, pit, rooms }) dál. Názvy se převedou, takže obě cesty dají stejný výsledek.
+    hall.equip = q => { const w = {}, name = { van: 'vanLift', truck: 'lift' }; for (const k in q) w[name[k] || k] = q[k]; equip(w); };
+    // Přístavba a místa patří jen k tak velké hale, jaká právě je
+    function grown() {
+        const E = hall.edge ? hall.edge() : 18, full = E >= 18; wing.visible = bg.visible = pg.visible = full; items.vanLift.off[0].visible = !have.vanLift && !jama; items.lift.off[0].visible = !have.lift && E > SERVIS_BAYS.truck.x + 2;
+        if (!phone && full) Object.assign(V.all, { x: 6.6, y: 1, z: 2, w: 63, h: 17, a: 0.02, e: 0.38 });
     }
     function wake() { hall.inset(hall.pad || {}); } // hala se překreslí sama, jen potřebuje pobídnout
 
     // --- Pohledy ---
-    const V = hall.VIEWS, wasAll = V.all, look = hall.look, inset = hall.inset; if (!phone) V.all = { x: 6.6, y: 1, z: 2, w: 63, h: 17, a: 0.02, e: 0.38 }; else V.wing = { x: 27.6, y: 1, z: 3.5, w: 20, h: 12, a: 0.02, e: 0.36 };
+    const V = hall.VIEWS, wasAll = V.all, look = hall.look, inset = hall.inset; V.all = { ...wasAll }; if (phone) V.wing = { x: 27.6, y: 1, z: 3.5, w: 20, h: 12, a: 0.02, e: 0.36 };
     // Zavřená přístavba se ukazuje zepředu a z větší dálky
     const views = () => { V.truckBay = have.truckBay ? { x: BX, y: 2.7, z: 1.2, w: 11.5, h: 8.2, a: 0.3, e: 0.24 } : { x: BX, y: 3.2, z: F, w: 13, h: 9, a: 0.16, e: 0.14 }; V.paint = have.paint ? { x: PX + 0.1, y: 2.3, z: 1.2, w: 9.8, h: 6.8, a: 0.24, e: 0.17 } : { x: PX, y: 3.2, z: F, w: 13, h: 9, a: 0.16, e: 0.14 }; }; views(); V.diag = { x: DX + 0.75, y: 1.15, z: DZ - 1.0, w: 4.6, h: 3.1, a: 0.12, e: 0.2 };
     hall.look = (n, snap) => { roof.visible = n !== 'all' && n !== 'wing'; look(n, snap); }; hall.inset = q => { hall.pad = q; inset(q); };
     let sun = null; scene.traverse(q => { if (q.isDirectionalLight && q.castShadow) sun = q; }); const cam = sun && sun.shadow.camera, edge = cam && cam.right; if (cam) { cam.right = 41; cam.updateProjectionMatrix(); } // ať má stíny i přístavba
-    for (const k in items) pose(k); hall.gl.shadowMap.needsUpdate = true;
+    for (const k in items) pose(k); grown(); hall.gl.shadowMap.needsUpdate = true;
 
     function update(dt = 0) {
-        let busy = false; for (const k in items) { const it = items[k], w = have[k] ? 1 : 0; if (it.q !== w) { it.q = calm ? w : go(it.q, w, dt / 0.9); pose(k); busy = true; } }
+        let busy = false; for (const k in items) { const it = items[k], w = have[k] ? 1 : 0; if (it.q !== w) { it.q = calm ? w : go(it.q, w, dt / 0.9); pose(k); grown(); busy = true; } }
         for (const n in two) { const b = two[n], d = doorG[n]; let y = b.up; if (b.next !== undefined || Math.abs(b.z) > 0.01) y = 0; if (b.y !== y) { b.y = go(b.y, y, 0.85 * dt); busy = true; } const want = b.next !== undefined || b.z < -0.5 ? 1 : 0; if (d.open !== want) { d.open = go(d.open, want, 1.1 * dt); busy = true; } d.g.scale.y = 1 - d.open * 0.93; d.g.position.y = DH * d.open * 0.93;
             if (b.next !== undefined && b.y < 0.01) { busy = true; if (!b.now || b.z < -21) { b.now = b.next; b.next = undefined; dress(b, b.now); b.z = b.now ? -21.5 : 0; } else if (d.open > 0.9) b.z -= Math.min(9, 1.4 + Math.abs(b.z) * 1.6) * dt; } else if (b.next === undefined && b.z < 0) { if (d.open > 0.9 || b.z > -9) b.z = Math.min(0, b.z + Math.max(0.35, Math.min(9, Math.abs(b.z) * 1.7)) * dt); busy = true; }
             b.car.position.set(0, b.y, b.z); b.moving.forEach(m => { m.position.y = b.y; }); b.car.visible = b.have && (!!b.now); }
@@ -156,5 +163,5 @@ function createServisGear(T, hall, o = {}) {
     }
     update(0);
     return { equip, have, park, lift, still, update, wing, views: ['truckBay', 'paint', 'diag'],
-        dispose() { hall.look = look; hall.inset = inset; V.all = wasAll; for (const n of ['truckBay', 'paint', 'diag', 'wing']) delete V[n]; for (const n in two) { scene.remove(two[n].g); delete hall.bays[n]; } for (const n in UP) SERVIS_BAYS[n].up = UP[n]; scene.remove(root); if (cam) { cam.right = edge; cam.updateProjectionMatrix(); } owned.forEach(g => g.dispose()); geos.forEach(q => { for (const n in q) q[n].dispose(); }); cable.geometry.dispose(); pics.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); for (const n in M) M[n].dispose(); CAR.solid.dispose(); } };
+        dispose() { hall.look = look; hall.inset = inset; hall.equip = base; V.all = wasAll; for (const n of ['truckBay', 'paint', 'diag', 'wing']) delete V[n]; for (const n in two) { scene.remove(two[n].g); delete hall.bays[n]; } for (const n in UP) SERVIS_BAYS[n].up = UP[n]; scene.remove(root); if (cam) { cam.right = edge; cam.updateProjectionMatrix(); } owned.forEach(g => g.dispose()); geos.forEach(q => { for (const n in q) q[n].dispose(); }); cable.geometry.dispose(); pics.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); for (const n in M) M[n].dispose(); CAR.solid.dispose(); } };
 }
