@@ -469,6 +469,10 @@ Schváleno 29. 12. 2026 i s živou jízdou. Ukázka `sklad-smeny.html`, náhled 
 - Nové události: `lift, exact, wobble, horn, cat, catrun, robot, puddle, slip, wiped, parcels, parcel, wish`.
 - Do regálu Obilí model nikdy nejede na krajní sloupec u sezónního regálu, v obrázku regálu proto občas přibude jedna paleta. Stav zboží ve hře to nemění.
 
-**Na hře zůstává:** odměna za splněné přání a balíčky, odměny a texty podle `mechaniky/sklad-data.js`, stav zboží, které dvě směny se dnes hodí, hvězdy (v ukázce: nejvýš 1 ťuknutí, cinknutí nebo zakymácení = 3, nejvýš 4 = 2). Chybí portrét `skladnik`.
+**Na hře zůstává:** odměna za splněné přání a balíčky, odměny a texty podle `mechaniky/sklad-data.js`, stav zboží, které dvě směny se dnes hodí, hvězdy (v ukázce: nejvýš 1 ťuknutí, cinknutí nebo zakymácení = 3, nejvýš 4 = 2). Portrét Matouše je v `portrety/skladnik.jpg` a `styl/skladnik.webp` (640 × 640), v ukázce je u přání a na konci směny.
 
 Odzkoušeno: robot odjel všech sedm směn do konce s náhodnými událostmi, k tomu klávesy, zvedání podržením, tažení a okna 360 až 1280 px. Nezkoušeno ve hře, na skutečném telefonu a zvuky poslechem.
+
+## Odloženo
+
+Renovaci vraku (G5) majitel 29. 12. 2026 zatím vynechal, nedělat ani nezapojovat. Možná až při příštím velkém upgradu.
