@@ -4,7 +4,7 @@ Pravidla pro **herní vlákno**. Žádné modely ani obrázky, ty má grafické 
 
 - Data: `servis-data.js` (závady, vybavení, zákazníci, povahy, mechanici). Hra je zatím nenačítá.
 - Kontrola textů a peněz: `node podklady/mechaniky/kontrola.cjs`
-- **Nic z toho není ve hře.** Ceny platí, až je majitel schválí.
+- **Ve hře je část 2a** (vybavení) a s ní názvy, ceny a věty všech 31 závad. Zbytek je návrh. Na Vercel se nahraje, až budou hotové všechny body a majitel to řekne.
 
 ## 1. Jak vypadá návštěva
 1. Zákazník přijede, pozdraví a řekne, co auto dělá.
@@ -60,7 +60,9 @@ Dnes vydělá plně vybavený servis změřených 27 400 Kč denně. Strop je as
 | a stání pro kamion | 29 000 Kč | 31 500 Kč |
 | a lakovnu | 31 500 Kč | 34 300 Kč |
 
-Je to výpočet z průměrů, ne odehraná hra. Po zapojení to musí potvrdit `tools/testy/servis.cjs`.
+Je to výpočet z průměrů. Hra po zapojení (400 dní, mechanik dělá všechno) dala 4 761, 6 395, 8 329, 20 711, 26 890, 28 955 a 31 178 Kč, vybavení se vrátí za 48 až 77 dní. Hlídá to `tools/testy/servis.cjs`.
+
+Velká auta místo zvedáku pro dodávky potřebují svůj zvedák.
 
 ### Staré uložené hry
 | Hráč dnes má | Dostane |
@@ -69,7 +71,7 @@ Je to výpočet z průměrů, ne odehraná hra. Po zapojení to musí potvrdit `
 | `state.service.lift`, `state.service.pit` | totéž dál, nic neplatí znovu |
 | rozdělané a čekající opravy | dojedou podle dnešních pravidel |
 
-Nové pole je `state.service.have = { vanLift, diag, truckBay, paint }`. `lift` a `pit` zůstávají, kde jsou.
+Nová pole jsou `vanLift`, `diag`, `truckBay` a `paint` přímo v `state.service`, vedle dnešních `lift` a `pit`. Stará hra se pozná podle toho, že už servis má, nebo že není první den.
 
 ## 3. Mechanici
 - **Klára, učnice**, je v servisu od začátku.
@@ -118,7 +120,7 @@ Každá část jde vydat zvlášť.
 
 | Část | Co | Na čem závisí |
 |---|---|---|
-| 2a | vybavení, převod starých her, nákup v záložce Vybavení | schválené ceny |
+| 2a | vybavení, převod starých her, nákup v záložce Vybavení | **hotovo** |
 | 2b | osm míst, čtyři v nabídce, diagnostika vyškrtává | 2a |
 | 2c | mechanici, zkušenost, kurzy | 2a |
 | 3a | 31 závad s kroky a kresbami | 2b |

@@ -20,10 +20,14 @@ const SERVICE_WORK = {
 const SERVICE_PLACES = Object.keys(SERVICE_WORK), SERVICE_TIP = 0.1; // spropitné = díl z ceny práce
 
 const getServiceWork = j => SERVICE_WORK[j.fault];
-const getServiceSay = j => j.find === undefined ? getServiceFault(j).say : getServiceWork(j).say[baseHash('říká' + j.id) % getServiceWork(j).say.length];
+const getServiceSay = j => j.find === undefined ? [].concat(getServiceFault(j).say)[baseHash('říká' + j.id) % [].concat(getServiceFault(j).say).length] : getServiceWork(j).say[baseHash('říká' + j.id) % getServiceWork(j).say.length];
 // Dokud se závada hledá, nikde ve hře se neukáže, co to je
 const getServiceName = j => j.find ? 'Neví, co mu je' : getServiceFault(j).n;
 const getServiceTip = j => Math.round(getServiceFault(j).h * SERVICE_SCALE[j.type][0] * SERVICE_RATE[j.type] * SERVICE_TIP / 10) * 10;
+
+// Diagnostika vyškrtne dvě místa, kde závada není. Rozhoduje číslo zakázky, po načtení hry jsou stejná.
+const getDiagParts = j => state.service.diag && j.find ? SERVICE_PLACES.filter(p => p !== j.fault).sort((a, b) => baseHash(j.id + a) - baseHash(j.id + b)).slice(0, 2) : [];
+const isPartOk = (j, p) => j.seen.includes(p) || getDiagParts(j).includes(p);
 
 // Doplní, co chybí nebo je poškozené (volá prepareService)
 function checkServiceWork(j) {
@@ -36,7 +40,7 @@ function checkServiceWork(j) {
 function lookAtPart(id, part) { // vrátí true, když je závada tady
     const j = getServiceJob(id); if (!j || j.st !== 'wait' || !j.find || !SERVICE_WORK[part]) return false;
     if (part === j.fault) { j.find = 0; j.how = 'self'; saveGame(); return true; }
-    if (!j.seen.includes(part)) { j.seen.push(part); saveGame(); } return false;
+    if (!isPartOk(j, part)) { j.seen.push(part); saveGame(); } return false;
 }
 function letMechanicFind(id) { const j = getServiceJob(id); if (j && j.st === 'wait' && j.find) { j.find = 0; j.how = 'mech'; saveGame(); } }
 function startOwnWork(id, best) { const j = getServiceJob(id); if (!j || !getServiceWork(j) || !startServiceJob(id, best)) return false; j.self = 1; j.step = 0; saveGame(); return true; }
@@ -52,8 +56,8 @@ const isWatchingWork = j => !!j.self && getActiveTab() === 'workshop' && getServ
 // --- Panel ---
 function renderServisFind(j, head) {
     const say = j.seen.length ? getServiceWork(j).clue[Math.min(j.seen.length, 3) - 1] : '';
-    return `${head}<div class="sv-say">„${getServiceSay(j)}“<small>${say || 'Co by to mohlo být? Prohlédni auto. Hledání nic nestojí.'}</small></div>
-        <div class="sv-parts look" role="group" aria-label="Co prohlédnout">${SERVICE_PLACES.map(p => { const seen = j.seen.includes(p), w = SERVICE_WORK[p]; return `<button type="button" data-k="look-${p}" class="${seen ? 'ok' : ''}" ${seen ? 'aria-disabled="true"' : ''}>${hallIcon(seen ? 'ok' : w.icon)}<span><b>${w.n}</b><small>${seen ? w.ok : 'Prohlédnout'}</small></span></button>`; }).join('')}</div>
+    return `${head}<div class="sv-say">„${getServiceSay(j)}“<small>${say || (state.service.diag ? 'Diagnostika už dvě místa vyškrtla. Prohlédni zbytek.' : 'Co by to mohlo být? Prohlédni auto. Hledání nic nestojí.')}</small></div>
+        <div class="sv-parts look" role="group" aria-label="Co prohlédnout">${SERVICE_PLACES.map(p => { const seen = isPartOk(j, p), w = SERVICE_WORK[p]; return `<button type="button" data-k="look-${p}" class="${seen ? 'ok' : ''}" ${seen ? 'aria-disabled="true"' : ''}>${hallIcon(seen ? 'ok' : w.icon)}<span><b>${w.n}</b><small>${seen ? w.ok : 'Prohlédnout'}</small></span></button>`; }).join('')}</div>
         <div class="sv-keys"><button type="button" class="sv-side" data-k="ask">Ať to najde mechanik</button></div>`;
 }
 function renderServisWork(j) {

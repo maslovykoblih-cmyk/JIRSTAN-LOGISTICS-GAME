@@ -203,7 +203,7 @@ function createServis3d(T, host, o = {}) {
         if (p) { const m = text(p.text, p.w, p.h, p.bg, p.fg); m.position.set(0, p.y, p.z); g.add(m); }
         return v;
     }
-    function build(b, c) { while (b.car.children.length) b.car.remove(b.car.children[0]); if (!c) return; const v = dress(c, b.mats, b.car); b.dirt.value = c.dirt || 0; if (b.fit) b.fit(v); }
+    function build(b, c) { while (b.car.children.length) b.car.remove(b.car.children[0]); cones(); if (!c) return; const v = dress(c, b.mats, b.car); b.dirt.value = c.dirt || 0; if (b.fit) b.fit(v); }
     // Parkoviště před halou: auta zákazníků, kteří čekají. at() je najde jako 'yard0', 'yard1'…
     const lot = plate({ value: 0.12 }), YARD_X = [-12.4, -3.8, 4.8, 13], YARD_Z = F + 6.2; let parked = '';
     scene.add(yard); YARD_X.forEach((x, i) => { const g = new T.Group(); g.position.set(x, -0.1, YARD_Z); g.rotation.y = Math.PI; yard.add(g); bays['yard' + i] = { g, y: 0, z: 0 }; });
@@ -214,7 +214,8 @@ function createServis3d(T, host, o = {}) {
     function park(n, c, now) { const b = bays[n]; if (key(c) === key(b.next === undefined ? b.now : b.next)) { if (c && b.now && b.next === undefined && !(n === 'wash' && wash)) b.dirt.value = c.dirt || 0; wake(); return; } if (now || calm) { b.now = c; b.next = undefined; build(b, c); b.z = 0; b.y = b.up; shadow = 3; } else b.next = c; wake(); }
     const lift = (n, on, now) => { const b = bays[n]; b.up = on ? SERVIS_BAYS[n].up : 0; if (now || calm) b.y = b.up; wake(); };
     function washIt(done) { washed = done || null; if (calm) { bays.wash.dirt.value = 0; if (washed) washed(); washed = null; wake(); return; } wash = 0.0001; wake(); }
-    const equip = have => { for (const n in have) { bays[n].have = !!have[n]; bays[n].gear.visible = bays[n].have; bays[n].empty.visible = !bays[n].have; } shadow = 3; wake(); };
+    const equip = have => { for (const n in have) { bays[n].have = !!have[n]; bays[n].gear.visible = bays[n].have; } cones(); shadow = 3; wake(); };
+    function cones() { for (const n of names) bays[n].empty.visible = !bays[n].have && !bays[n].now; } // když na stání bez vybavení stojí auto, kužely zmizí
 
     // --- Kamera ---
     const VIEWS = { all: { x: phone ? -8.5 : -3.2, y: 1, z: 3.5, w: phone ? 21 : 36, h: phone ? 12 : 17, a: 0.02, e: 0.36 }, desk: { x: -21.6, y: 1.5, z: -1.6, w: 8.6, h: 6.2, a: -0.12, e: 0.3 } }; for (const n of names) VIEWS[n] = { x: SERVIS_BAYS[n].x, y: n === 'van' ? 2.35 : 2.1, z: 0, w: 7.6, h: n === 'van' || n === 'wash' ? 6.4 : 5.8, a: n === 'wash' ? 0.42 : n === 'van' ? -0.42 : -0.36, e: 0.17 };

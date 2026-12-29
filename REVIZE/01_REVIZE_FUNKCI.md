@@ -1195,3 +1195,11 @@ Krok 1 z `podklady/PLAN-KROKY.md`. Nový soubor `js/servis-prace.js`, vzhled na 
 
 ## 66. Nátěry na stránce Dnes ve `v66`
 Auta k natření byla v jednom řádku se schovaným posuvníkem, takže s větší flotilou nešlo na zbytek dosáhnout. Teď jsou pod sebou po třech, hned je vidět šest a tlačítko ukáže všechna. U auta je i jméno řidiče, aby šla rozeznat stejná auta. Denní zakázka zůstává nahoře.
+
+## 67. Vybavení servisu po krocích ve `v66`
+- Šest kusů: zvedák pro dodávky 110 000, diagnostika 120 000, zvedák pro nákladní auta 600 000, brzdová stolice 450 000, stání pro celý kamion 160 000 a lakovna 150 000 Kč. Data a pravidla jsou v `opravny.js`.
+- Zvedák pro dodávky slouží i vlastním autům: oprava vlastní dodávky je o 10 % levnější (`getOwnLift`). Bez něj stojí jako dřív.
+- Nová hra začíná bez zvedáku. Rozehraná ho má zdarma.
+- Závad je 31. Na co servis nemá vybavení, to nikdo nepřiveze. Vlastníma rukama jdou zatím opravit čtyři, ostatní dělá mechanik.
+- Diagnostika při hledání vyškrtne dvě špatná místa.
+- Ve 3D je bez zvedáku první stání prázdné a auto na něm stojí na zemi. Diagnostika, stání pro kamion a lakovna čekají na modely od grafického vlákna.
