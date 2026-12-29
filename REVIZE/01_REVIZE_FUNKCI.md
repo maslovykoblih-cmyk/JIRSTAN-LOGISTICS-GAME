@@ -1215,3 +1215,10 @@ Auta k natření byla v jednom řádku se schovaným posuvníkem, takže s vět�
 - Oprava má tři až pět kroků a každý je jeden pohyb: klepnout na šrouby, přetáhnout díl, podržet, přejet prstem. Nic nejde pokazit, nic se neodpočítává a každý krok umí i tlačítko pod obrázkem.
 - První závada nové hry je vždy jedna ze čtyř nejjednodušších. Spropitné zůstalo do deseti procent z ceny práce, ceny se neměnily.
 - Texty, místa a kroky jsou v `js/servis-prace.js`, obrázky a pohyby v `js/servis-ruce.js`.
+
+## 70. Parta mechaniků, delší opravy a 50 závad ve `v66`
+- Autoservis má záložku Parta. Klára je tu od začátku, Bohumil pomáhá, když je najatý hlavní mechanik, Otakar přijde s lakovnou. Opravu dostane volný člověk s nejvyšší úrovní v oboru.
+- Tři obory (mechanika, elektrika, karoserie) a tři úrovně: začátek, zkušenost po 8 opravách, mistr po 25. Práce je pak o 10 a 20 % kratší, cena pro zákazníka se nemění. Kurz za 15 000 a 35 000 Kč úroveň přeskočí. Klára se učí i z oprav hráče a mistrů. Mzdy zatím nejsou.
+- Stará hra: Klára dostane zkušenost za opravy, které servis už udělal (`prepareCrew` v `js/servis-parta.js`).
+- Oprava vlastníma rukama je delší: pět až osm kroků, šroub se drží, skvrna přejíždí třikrát a přibyla klika, která se točí dokola. Pořád nic nejde pokazit a nic se neodpočítává.
+- Závad je 50, přibylo 19. Ve hře platí `SERVICE_FAULTS` a `SERVICE_WORK`, návrh v `podklady/mechaniky/servis-data.js` zůstal u původních 31.

@@ -6,10 +6,10 @@
 
 // Pohyby: jak se jmenují v datech a co se u nich hráči napíše
 const HAND_HINTS = {
-    povol: 'Klepni na každý šroub.', utahni: 'Klepni na každé místo pro šroub.', ven: 'Přetáhni starý díl do bedny.', dovnitr: 'Přetáhni nový díl na místo.', odkryj: 'Odtáhni kryt stranou.', zakryj: 'Přetáhni kryt zpátky.',
-    drz: 'Drž prst na obrázku, dokud se ukazatel nenaplní.', prejed: 'Přejížděj prstem po obrázku.', tukni: 'Klepni na přístroj.'
+    povol: 'Podrž každý šroub, dokud nepovolí.', utahni: 'Podrž každé místo, dokud šroub nesedí.', ven: 'Přetáhni starý díl do bedny.', dovnitr: 'Přetáhni nový díl na místo.', odkryj: 'Odtáhni kryt stranou.', zakryj: 'Přetáhni kryt zpátky.',
+    drz: 'Drž prst na obrázku, dokud se ukazatel nenaplní.', prejed: 'Přejížděj sem a tam, dokud to nezmizí.', tukni: 'Klepni na přístroj.', toc: 'Toč klikou dokola. Směr si vyber.'
 };
-const HAND_AT = [150, 84], HAND_BOX = [44, 138], HAND_NEW = [266, 98], HAND_SIDE = [46, 66], HAND_HOLD = 1100; // místo opravy, bedna, nový díl, odložený kryt, kolik milisekund se drží
+const HAND_AT = [150, 84], HAND_BOX = [44, 138], HAND_NEW = [266, 98], HAND_SIDE = [46, 66], HAND_HOLD = 2400, HAND_BOLT = 550, HAND_RUBS = 3, HAND_TURNS = 2.5; // místo opravy, bedna, nový díl, odložený kryt, kolik milisekund se drží obrázek a jeden šroub, kolikrát se přejede každá skvrna, kolik otáček má klika
 const HAND_BOLTS = { 2: [[-26, -28], [26, -28]], 4: [[-34, -30], [34, -30], [34, 30], [-34, 30]], 5: [0, 1, 2, 3, 4].map(i => [Math.cos(i * Math.PI * 0.4 - Math.PI / 2) * 22, Math.sin(i * Math.PI * 0.4 - Math.PI / 2) * 22]) };
 const HAND_MARKS = [[-44, -20], [-18, 16], [8, -18], [30, 18], [50, -14]];
 
@@ -44,6 +44,19 @@ const HAND_PARTS = {
     tocnice: () => '<path d="M-44 0a44 32 0 1 1 88 0q0 26-20 32L6 8h-12l-18 24Q-44 26-44 0z" fill="#5b6580"/><path d="M-34-2a34 23 0 0 1 68 0" fill="none" stroke="#8f98ac" stroke-width="5"/>',
     zamek: o => `<rect x="-26" y="-30" width="52" height="60" rx="9" fill="${o ? '#7a7264' : '#2f7fd0'}"/><path d="M-6-12h26v22H-6z" fill="#23283a"/><path d="M2-1h22" stroke="${o ? '#8a7560' : '#ffc21a'}" stroke-width="8" stroke-linecap="round"/>`,
     plech: o => `<rect x="-46" y="-20" width="92" height="40" rx="8" fill="${o ? '#8a6a50' : '#c7d2e3'}"/>${o ? '<ellipse cx="-10" cy="4" rx="13" ry="8" fill="#3a2a1e"/>' : '<path d="M-36-10h72" stroke="#fff" stroke-width="4"/>'}`,
+    termostat: o => `<circle r="30" fill="${o ? '#8d8577' : '#c98a4a'}"/><circle r="19" fill="${o ? '#6b6457' : '#ffc21a'}"/><rect x="-5" y="-40" width="10" height="80" rx="4" fill="#5b6580"/><circle r="8" fill="#23283a"/>`,
+    klakson: o => `<circle r="32" fill="${o ? '#6b6457' : '#cf3527'}"/><circle r="22" fill="none" stroke="#ffffff66" stroke-width="4"/><circle r="12" fill="none" stroke="#ffffff66" stroke-width="4"/><circle r="5" fill="#23283a"/>${o ? '' : '<path d="M36-14q10 14 0 28M44-20q14 20 0 40" fill="none" stroke="#ffc21a" stroke-width="4" stroke-linecap="round"/>'}`,
+    pojistka: o => `<path d="M-14 6h8v28h-8zM6 6h8v28H6z" fill="#aab4c8"/><rect x="-24" y="-30" width="48" height="40" rx="8" fill="${o ? '#7a6a58' : '#ff8126'}"/><path d="${o ? 'M-12-2v-12h8M12-2v-12H4' : 'M-12-2v-12h24v12'}" fill="none" stroke="#fff" stroke-width="4"/>`,
+    svicka: o => `<rect x="-6" y="-42" width="12" height="16" rx="3" fill="#5b6580"/><rect x="-15" y="-28" width="30" height="16" rx="3" fill="#aab4c8"/><rect x="-9" y="-12" width="18" height="24" rx="3" fill="${o ? '#8a7560' : '#dfe6f0'}"/><path d="M-9-4H9M-9 4H9" stroke="#5b6580" stroke-width="2"/><path d="M-5 12H5L2 40h-4z" fill="${o ? '#3a332b' : '#ff8126'}"/>`,
+    zrcatko: o => `<path d="M20 0h26v12H20z" fill="#23283a"/><rect x="-38" y="-32" width="62" height="64" rx="16" fill="${o ? '#6b6457' : '#2f7fd0'}"/><rect x="-30" y="-24" width="46" height="48" rx="10" fill="#cfe6f7"/>${o ? '<path d="M-26-10L-8 2l-6 18M-8 2l20-12" stroke="#5b6580" stroke-width="3" fill="none"/>' : '<path d="M-20 8L0-14M-8 14l14-15" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'}`,
+    celni: o => `<path d="M-46 28L-36-26q36-10 72 0l10 54q-46 10-92 0z" fill="#bfe2f7" stroke="${o ? '#6b6457' : '#23283a'}" stroke-width="6"/>${o ? '<path d="M4 0l-16-14M4 0l18-12M4 0l-8 20M4 0l20 12M4 0l-24 4" stroke="#fff" stroke-width="4"/>' : '<path d="M-22 14L-4-14M-8 16l12-18" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'}`,
+    sedacka: o => `<rect x="-22" y="-44" width="34" height="16" rx="8" fill="${o ? '#6b6457' : '#2f7fd0'}"/><rect x="-26" y="-26" width="42" height="46" rx="12" fill="${o ? '#7a7264' : '#2f7fd0'}"/><rect x="-30" y="14" width="62" height="20" rx="10" fill="${o ? '#6b6457' : '#1f5fa8'}"/><rect x="-22" y="34" width="46" height="7" fill="#aab4c8"/>${o ? '<path d="M-14-8l12 8-10 10" stroke="#3a332b" stroke-width="4" fill="none"/>' : ''}`,
+    budik: o => `<circle r="36" fill="${o ? '#6b6457' : '#1f1547'}"/><circle r="30" fill="${o ? '#cfc7b8' : '#fff'}"/>${[-120, -80, -40, 0, 40, 80, 120].map(i => `<path transform="rotate(${i})" d="M0-27v7" stroke="#23283a" stroke-width="3"/>`).join('')}<path transform="rotate(${o ? -130 : 35})" d="M0 4v-24" stroke="#cf3527" stroke-width="5" stroke-linecap="round"/><circle r="5" fill="#23283a"/>`,
+    kolecko: o => `<path d="M-6-36H6L10 0h-20z" fill="#5b6580"/><circle cy="10" r="25" fill="${o ? '#7a6250' : '#ffc21a'}"/><circle cy="10" r="15" fill="${o ? '#5f4a3a' : '#fff'}"/><circle cy="10" r="6" fill="#23283a"/>`,
+    tyc: o => `<path d="M-44 20V-8q0-10 10-10h68q10 0 10 10v28" fill="none" stroke="${o ? '#8a6a50' : '#dfe6f0'}" stroke-width="9" stroke-linecap="round"/><circle cx="-44" cy="24" r="8" fill="#23283a"/><circle cx="44" cy="24" r="8" fill="#23283a"/>`,
+    tazne: o => `<rect x="-46" y="-30" width="92" height="18" rx="5" fill="${o ? '#7a6250' : '#aab4c8'}"/><path d="M0-14v18q0 14 16 14" fill="none" stroke="${o ? '#7a6250' : '#aab4c8'}" stroke-width="13" stroke-linecap="round"/><circle cx="20" cy="8" r="13" fill="${o ? '#a58f7c' : '#ffc21a'}"/>`,
+    turbo: o => `<path d="M0-34h40v22H20" fill="${o ? '#8d8577' : '#c7d2e3'}"/><circle r="33" fill="${o ? '#8d8577' : '#c7d2e3'}"/><circle r="22" fill="#23283a"/>${[0, 1, 2, 3, 4, 5].map(i => `<path transform="rotate(${i * 60})" d="M0 0q10-6 6-18" fill="none" stroke="${o ? '#a58f7c' : '#ffc21a'}" stroke-width="5" stroke-linecap="round"/>`).join('')}<circle r="5" fill="#fff"/>`,
+    plachta: o => `<path d="M-46-30h92v56q-11 8-23 0t-23 0-23 0-23 0z" fill="${o ? '#8d8577' : '#2f7fd0'}"/><path d="M-46-20h92" stroke="#ffffff88" stroke-width="4"/>${o ? '<path d="M-6-4l20 6-8 14-16-6z" fill="#3a332b"/>' : ''}`,
     // Kryty, které se jen odloží a vrátí
     kryt: () => '<rect x="-50" y="-38" width="100" height="76" rx="14" fill="#39456b"/><path d="M-34-18h68M-34-4h68M-34 10h68" stroke="#5f6b95" stroke-width="6" stroke-linecap="round"/>',
     sklo: () => '<path d="M-48-30h84q14 0 14 14v34q0 14-14 14h-84z" fill="#dff1ff" stroke="#5b6580" stroke-width="5"/><path d="M-30-14h44M-30 2h26" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
@@ -67,6 +80,7 @@ const HAND_FILL = {
     vzduch: ['#7fc6f2', '<circle r="22" fill="#fff" stroke="#5b6580" stroke-width="6"/><path d="M0 0l10-12" stroke="#cf3527" stroke-width="5" stroke-linecap="round"/><path d="M0 22v14" stroke="#23283a" stroke-width="7"/>'],
     barva: ['#ff8126', '<rect x="-14" y="-14" width="28" height="44" rx="7" fill="#ff8126"/><rect x="-7" y="-26" width="14" height="13" rx="3" fill="#5b6580"/><path d="M-14-22l-16-8M-14-20h-18M-14-18l-16 8" stroke="#ff8126" stroke-width="4" stroke-linecap="round"/>'],
     mazivo: ['#ffd257', '<rect x="-12" y="-18" width="24" height="48" rx="8" fill="#ffd257"/><path d="M0-18v-10h-20" stroke="#5b6580" stroke-width="6" fill="none"/>'],
+    svar: ['#ff9b2e', '<path d="M-20 26L4 0" stroke="#5b6580" stroke-width="11" stroke-linecap="round"/><path d="M4 0l10-10" stroke="#c98a4a" stroke-width="7"/><circle cx="18" cy="-14" r="9" fill="#ffd257"/>'],
     klic: ['#22b07d', '<path d="M-16 26L10-6" stroke="#aab4c8" stroke-width="11" stroke-linecap="round"/><path d="M4-20a14 14 0 1 0 20 14l-11 1-7-7z" fill="#aab4c8"/>']
 };
 const HAND_MARK = {
@@ -92,12 +106,12 @@ function drawServiceWork(j, s) {
     if (verb === 'dovnitr') top = handAt(X, Y, aim) + go(HAND_NEW, HAND_AT, part(0)); if (verb === 'zakryj') top = handAt(X, Y, aim) + go([HAND_SIDE[0] + 8, HAND_SIDE[1]], HAND_AT, `<g transform="scale(.8)">${cover}</g>`);
     if (verb === 'prejed') top = HAND_MARKS.map(([x, y]) => handAt(X + x, Y + y, `<g class="hr-mark">${HAND_MARK[what]}</g>`, ' data-hand="touch"')).join('');
     if (verb === 'tukni') top = `<path d="M${X + 16} ${Y}q36 40 84 12" fill="none" stroke="#23283a" stroke-width="5"/>${handAt(262, 92, '<circle r="46" fill="#ffd25759" stroke="#1f1547" stroke-width="2.500" stroke-dasharray="7 6"/><rect x="-28" y="-34" width="56" height="68" rx="10" fill="#23283a"/><rect x="-21" y="-26" width="42" height="28" rx="5" fill="#8ff0c8"/><path d="M-16-10l8-8 8 12 12-10" fill="none" stroke="#1d6b47" stroke-width="3"/><circle cx="-12" cy="18" r="6" fill="#ffc21a"/><circle cx="12" cy="18" r="6" fill="#cf3527"/>', ' data-hand="touch"')}`;
-    if (verb === 'drz') { const [c, tool] = HAND_FILL[what]; top = `${handAt(262, 84, `<circle r="46" fill="#ffd25759" stroke="#1f1547" stroke-width="2.500" stroke-dasharray="7 6"/>${tool}`)}<rect x="92" y="153" width="146" height="17" rx="8.500" fill="#fff" stroke="#1f1547" stroke-width="2.500"/><rect class="hr-fill" x="95" y="156" width="0" height="11" rx="5.500" fill="${c}"/>`; }
+    if (verb === 'drz' || verb === 'toc') { const [c, tool] = verb === 'toc' ? ['#22b07d', '<g class="hr-crank"><path d="M0 0V-32" stroke="#5b6580" stroke-width="11" stroke-linecap="round"/><circle r="11" fill="#1f1547"/><circle cy="-32" r="12" fill="#ff8126"/></g>'] : HAND_FILL[what]; top = `${handAt(262, 84, `<circle r="46" fill="#ffd25759" stroke="#1f1547" stroke-width="2.500" stroke-dasharray="7 6"/>${tool}`)}<rect x="92" y="153" width="146" height="17" rx="8.500" fill="#fff" stroke="#1f1547" stroke-width="2.500"/><rect class="hr-fill" x="95" y="156" width="0" height="11" rx="5.500" fill="${c}"/>`; }
     return `<svg viewBox="0 0 320 180" aria-hidden="true" data-verb="${verb}"><rect width="320" height="180" rx="22" fill="#dce8f7"/><path d="M0 148h320v10a22 22 0 0 1-22 22H22a22 22 0 0 1-22-22z" fill="#9aa5bd"/>${HAND_SCENES[w.scene]}${box}${mid}${top}</svg>`;
 }
 
 // --- Pohyby. Stačí se trefit přibližně, puštěný díl se jen vrátí. ---
-const hand = { svg: null, on: false, grab: null, moved: 0, fill: 0, tick: 0, done: false };
+const hand = { svg: null, on: false, at: null, turn: 0, grab: null, moved: 0, fill: 0, tick: 0, done: false };
 const handPoint = e => { const r = hand.svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 320, (e.clientY - r.top) / r.height * 180]; };
 const handSpot = g => g.getAttribute('transform').match(/-?[\d.]+/g).slice(0, 2).map(Number);
 function handSound(i) { if (getSettings().clicks && getVolume() > 0) playKit(k => k.tone('triangle', 330 + i * 60, 0, 0.09, 0.025)); }
@@ -105,23 +119,38 @@ function finishHand() { // krok je hotový, po krátké chvilce se ukáže dalš
     if (hand.done) return; hand.done = true; const j = getServisJob(), step = j && j.step; handSound(6); hand.svg.classList.add('hr-done');
     setTimeout(() => { if (j && j.self && j.step === step && getServisJob() === j) clickServis('step'); }, isBaseCalm() ? 0 : 280);
 }
-function touchHand([x, y]) { // šrouby, skvrny a přístroj: stačí přes ně přejet
+function touchHand([x, y], down) { // skvrny se přejíždějí několikrát, přístroj stačí jednou. Šrouby má na starosti boltHand.
     const all = [...hand.svg.querySelectorAll('[data-hand=touch]')], reach = hand.svg.dataset.verb === 'tukni' ? 48 : hand.svg.dataset.verb === 'prejed' ? 20 : 15;
+    if (hand.svg.dataset.verb === 'prejed') { // každé přejetí přes skvrnu ji o kousek zeslabí
+        for (const q of all) { const [a, b] = handSpot(q), near = Math.hypot(a - x, b - y) < reach; if (near && (down || !q.dataset.in) && !q.dataset.ok) { const n = +(q.dataset.n || 0) + 1; q.dataset.n = n; q.firstChild.style.opacity = 1 - n / HAND_RUBS * 0.8; if (n >= HAND_RUBS) { q.firstChild.style.opacity = ''; q.dataset.ok = 1; const k = all.filter(o => o.dataset.ok).length; if (k === all.length) finishHand(); else handSound(k); } } if (near) q.dataset.in = 1; else delete q.dataset.in; }
+        return;
+    }
     const g = all.filter(q => !q.dataset.ok).map(q => { const [a, b] = handSpot(q); return [Math.hypot(a - x, b - y), q]; }).sort((a, b) => a[0] - b[0])[0]; if (!g || g[0] > reach) return;
     g[1].dataset.ok = 1; const n = all.filter(q => q.dataset.ok).length; if (n === all.length) finishHand(); else handSound(n);
 }
+// Šroub pod prstem se točí, dokud ho hráč drží. Kdo pustí dřív, pokračuje tam, kde skončil.
+function boltHand(ms) {
+    const all = [...hand.svg.querySelectorAll('[data-hand=touch]')], g = all.filter(q => !q.dataset.ok).map(q => { const [a, b] = handSpot(q); return [Math.hypot(a - hand.at[0], b - hand.at[1]), q]; }).sort((a, b) => a[0] - b[0])[0]; if (!g || g[0] > 18) return;
+    const q = g[1], p = Math.min(1, +(q.dataset.p || 0) + ms / HAND_BOLT), nut = q.querySelector('.hr-nut'), on = hand.svg.dataset.verb === 'utahni'; q.dataset.p = p; nut.style.transition = 'none'; nut.style.transform = `rotate(${on ? p * 360 : -p * 360}deg)`; if (on) nut.style.opacity = 0.3 + p * 0.7;
+    if (p >= 1) { nut.removeAttribute('style'); q.dataset.ok = 1; const n = all.filter(o => o.dataset.ok).length; if (n === all.length) finishHand(); else handSound(n); }
+}
+function turnHand(p) { // klika: počítá se úhel kolem jejího středu, na směru nezáleží
+    const x = p[0] - 262, y = p[1] - 84; if (Math.hypot(x, y) < 8) { hand.at = null; return; } const a = Math.atan2(y, x), was = hand.at; hand.at = a; if (was === null) return; const d = Math.atan2(Math.sin(a - was), Math.cos(a - was));
+    hand.turn += d; hand.fill = Math.min(1, hand.fill + Math.abs(d) / (Math.PI * 2 * HAND_TURNS)); hand.svg.querySelector('.hr-crank').setAttribute('transform', `rotate(${hand.turn * 180 / Math.PI})`); hand.svg.querySelector('.hr-fill').setAttribute('width', hand.fill * 140); if (hand.fill >= 1) finishHand();
+}
 function putHand(to) { hand.grab.g.setAttribute('transform', `translate(${to[0]} ${to[1]})`); }
 function holdHand(t) {
-    if (!hand.on || hand.done || !hand.svg.isConnected) return; hand.fill = Math.min(1, hand.fill + (t - hand.tick) / HAND_HOLD); hand.tick = t; hand.svg.querySelector('.hr-fill').setAttribute('width', hand.fill * 140);
+    if (!hand.on || hand.done || !hand.svg.isConnected) return; if (hand.svg.dataset.verb !== 'drz') { boltHand(Math.min(60, t - hand.tick)); hand.tick = t; if (!hand.done) requestAnimationFrame(holdHand); return; } hand.fill = Math.min(1, hand.fill + (t - hand.tick) / HAND_HOLD); hand.tick = t; hand.svg.querySelector('.hr-fill').setAttribute('width', hand.fill * 140);
     if (hand.fill >= 1) finishHand(); else requestAnimationFrame(holdHand);
 }
 document.getElementById('servis-box').addEventListener('pointerdown', e => {
-    const svg = e.target.closest('.sv-pic svg'); if (!svg || e.button > 0) return; if (svg !== hand.svg) Object.assign(hand, { svg, fill: 0, done: false }); if (hand.done || hand.on) return;
+    const svg = e.target.closest('.sv-pic svg'); if (!svg || e.button > 0) return; if (svg !== hand.svg) Object.assign(hand, { svg, fill: 0, turn: 0, done: false }); if (hand.done || hand.on) return;
     const p = handPoint(e), verb = svg.dataset.verb, g = svg.querySelector('[data-hand=move]'); hand.on = true; hand.id = e.pointerId; hand.moved = 0; hand.grab = null; e.preventDefault();
-    if (verb === 'drz') { hand.tick = performance.now(); requestAnimationFrame(holdHand); } else if (g) { const at = handSpot(g); if (Math.hypot(at[0] - p[0], at[1] - p[1]) < 60) { hand.grab = { g, from: at, d: [at[0] - p[0], at[1] - p[1]], to: g.dataset.to.split(',').map(Number) }; g.classList.add('hr-held'); } } else touchHand(p);
+    if (verb === 'toc') { hand.at = null; turnHand(p); return; }
+    if (verb === 'drz' || verb === 'povol' || verb === 'utahni') { hand.at = p; if (verb !== 'drz') boltHand(HAND_BOLT / 5); hand.tick = performance.now(); requestAnimationFrame(holdHand); } else if (g) { const at = handSpot(g); if (Math.hypot(at[0] - p[0], at[1] - p[1]) < 60) { hand.grab = { g, from: at, d: [at[0] - p[0], at[1] - p[1]], to: g.dataset.to.split(',').map(Number) }; g.classList.add('hr-held'); } } else touchHand(p, true);
 });
 window.addEventListener('pointermove', e => {
-    if (!hand.on || e.pointerId !== hand.id || hand.done || !hand.svg.isConnected) return; const p = handPoint(e); if (hand.grab) { const to = [p[0] + hand.grab.d[0], p[1] + hand.grab.d[1]]; hand.moved = Math.max(hand.moved, Math.hypot(to[0] - hand.grab.from[0], to[1] - hand.grab.from[1])); putHand(to); } else if (hand.svg.dataset.verb !== 'drz') touchHand(p);
+    if (!hand.on || e.pointerId !== hand.id || hand.done || !hand.svg.isConnected) return; const p = handPoint(e); if (hand.grab) { const to = [p[0] + hand.grab.d[0], p[1] + hand.grab.d[1]]; hand.moved = Math.max(hand.moved, Math.hypot(to[0] - hand.grab.from[0], to[1] - hand.grab.from[1])); putHand(to); } else if (hand.svg.dataset.verb === 'toc') turnHand(p); else if (/povol|utahni/.test(hand.svg.dataset.verb)) hand.at = p; else if (hand.svg.dataset.verb !== 'drz') touchHand(p);
 });
 function dropHand(e) {
     if (!hand.on || e.pointerId !== hand.id) return; hand.on = false; const q = hand.grab; hand.grab = null; if (!q || hand.done || !q.g.isConnected) return; q.g.classList.remove('hr-held'); hand.grab = q; const at = handSpot(q.g), near = Math.hypot(at[0] - q.to[0], at[1] - q.to[1]) < 58;

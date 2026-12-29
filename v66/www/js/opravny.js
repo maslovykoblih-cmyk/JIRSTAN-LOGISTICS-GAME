@@ -13,7 +13,7 @@ const SERVICE_MOOD = [2, 6], SERVICE_REP = 1; // o kolik potěší stálého zá
 const SERVICE_SLOTS = { small: [8, 13], big: [9, 15], pit: [11] }; // hodiny, kdy může někdo přijet: dodávky, velká auta se zvedákem, brzdy se stolicí
 const SERVICE_SCALE = { van: [1, 1], solo: [1.3, 2], semi: [1.5, 2.6] }; // kolikrát delší práce a dražší díly
 // Zákazníci navíc, které vybavení přivede: hodina, šance ze sta, jaká auta. Přijedou vždycky s tím, co bez něj servis neumí.
-const SERVICE_EXTRA = { vanLift: [10, 45, ['van']], jama: [10, 10, ['van']], diag: [14, 50, ['van']], truckBay: [16, 25, ['solo', 'semi']], paint: [12, 25, ['van', 'solo']] };
+const SERVICE_EXTRA = { vanLift: [10, 45, ['van']], jama: [10, 10, ['van']], diag: [14, 50, ['van']], truckBay: [16, 32, ['solo', 'semi']], paint: [12, 25, ['van', 'solo']] };
 // need = bez jakého vybavení to servis nevezme (under = zespodu, stačí jáma nebo zvedák, velká auta mají svůj zvedák), types = jen na některých autech
 // h = hodiny práce, d = díly u dodávky, spot = kde je závada na autě (pořadí jako PART_SPOTS v servis.js), brake = práce na brzdách
 const SERVICE_FAULTS = [
@@ -47,7 +47,26 @@ const SERVICE_FAULTS = [
     { id: 'naraznik', n: 'Promáčklý nárazník', say: ['Při couvání se objevil sloupek, který tam včera nebyl.', 'Auto se na mě vpředu mračí.'], h: 4, d: 5200, spot: 2, need: 'paint' },
     { id: 'skrabance', n: 'Škrábance', say: ['Ta ulička byla užší, než vypadala.', 'Na boku mám čáru od předku až dozadu.'], h: 3, d: 2600, spot: 2, need: 'paint' },
     { id: 'rez', n: 'Rezavý práh', say: ['Pod dveřmi se mi loupe barva.', 'Na autě je díra a minulý týden tam nebyla.'], h: 5, d: 3900, spot: 2, need: 'paint' },
-    { id: 'napis', n: 'Nový nápis firmy', say: ['Na dveřích mám pořád jméno předchozí firmy.', 'Nikdo nepřečte, komu auto patří.'], h: 3, d: 3000, spot: 2, need: 'paint' }
+    { id: 'napis', n: 'Nový nápis firmy', say: ['Na dveřích mám pořád jméno předchozí firmy.', 'Nikdo nepřečte, komu auto patří.'], h: 3, d: 3000, spot: 2, need: 'paint' },
+    { id: 'termostat', n: 'Termostat', say: ['Motor se zahřeje až těsně před cílem.', 'Ručička teploty se skoro nehne.'], h: 2, d: 1600, spot: 0 },
+    { id: 'klakson', n: 'Klakson', say: ['Troubí, jen když nemá.', 'Místo troubení to zachrochtá.'], h: 1, d: 900, spot: 0 },
+    { id: 'pojistka', n: 'Spálená pojistka', say: ['Naráz přestalo hrát rádio i svítit světlo.', 'Zapalovač, rádio, okna. Nic z toho nejede.'], h: 1, d: 600, spot: 0 },
+    { id: 'palivo', n: 'Palivový filtr', say: ['Do kopce mu dochází dech.', 'Přidám plyn a chvíli se nic neděje.'], h: 2, d: 2400, spot: 0 },
+    { id: 'svicky', n: 'Žhavicí svíčky', say: ['V mrazu chytne až napopáté.', 'Ráno chvíli kouří a potom je klid.'], h: 3, d: 3600, spot: 0 },
+    { id: 'zrcatko', n: 'Zpětné zrcátko', say: ['Zrcátko zůstalo ve vratech.', 'Dozadu vidím jen vlastní dveře.'], h: 2, d: 2800, spot: 2 },
+    { id: 'sklo', n: 'Čelní sklo', say: ['Od kamínku mi leze přes sklo pavouk.', 'Na skle mám čáru a každý den je delší.'], h: 4, d: 6800, spot: 2 },
+    { id: 'sedacka', n: 'Sedačka řidiče', say: ['Po každé cestě mě bolí záda.', 'V zatáčce jedu já jinam než sedačka.'], h: 2, d: 3200, spot: 2 },
+    { id: 'tachometr', n: 'Tachometr', say: ['Podle ručičky pořád stojím.', 'Ukazuje mi to dvě stě a předjíždí mě traktor.'], h: 2, d: 2900, spot: 2 },
+    { id: 'posuvne', n: 'Posuvné dveře', say: ['Dveře do nákladu se zasekly napůl.', 'Boční dveře zavírám ramenem.'], h: 3, d: 2700, spot: 2, types: ['van'] },
+    { id: 'kapalina', n: 'Brzdová kapalina', say: ['Pedál je měkký jako houba.', 'Brzdím o kousek dřív, pro jistotu.'], h: 2, d: 1500, spot: 3, brake: 1 },
+    { id: 'stabilizator', n: 'Tyč stabilizátoru', say: ['V zatáčkách se auto naklání jako loď.', 'Na kruháku se náklad stěhuje na druhou stranu.'], h: 2, d: 2600, spot: 1, need: 'under' },
+    { id: 'tazne', n: 'Tažné zařízení', say: ['Vozík si žije vlastním životem.', 'Kdykoli zabrzdím, vozík mě pozdraví.'], h: 3, d: 4800, spot: 1, need: 'under', types: ['van'] },
+    { id: 'geometrie', n: 'Geometrie kol', say: ['Gumy se mi sjíždějí jen z jedné strany.', 'Pustím volant a auto si jede k sousedům.'], h: 3, d: 1800, spot: 3, need: 'vanLift' },
+    { id: 'turbo', n: 'Turbodmychadlo', say: ['Do kopce mě předjíždí cyklista.', 'Motor hvízdá, ale nejede.'], h: 5, d: 9200, spot: 0, need: 'diag' },
+    { id: 'parkovani', n: 'Parkovací čidla', say: ['Při couvání pípá, i když za mnou nic není.', 'Při couvání mlčí a potom to bouchne.'], h: 2, d: 3400, spot: 2, need: 'diag' },
+    { id: 'plachta', n: 'Plachta návěsu', say: ['Náklad mi cestou zmokl.', 'Za jízdy to za mnou plácá jako vlajka.'], h: 3, d: 4200, spot: 2, need: 'truckBay', types: ['semi'] },
+    { id: 'svetlanavesu', n: 'Světla návěsu', say: ['Zezadu prý nejsem vůbec vidět.', 'Tahač svítí, návěs ne.'], h: 2, d: 2200, spot: 1, need: 'truckBay', types: ['semi'] },
+    { id: 'kapota', n: 'Vybledlá kapota', say: ['Kapota už nemá barvu, spíš vzpomínku.', 'Zákazníci si myslí, že máme dvě auta v jednom.'], h: 4, d: 3600, spot: 2, need: 'paint' }
 ];
 // Kdo jezdí kromě stálých zákazníků: jméno, nápis na autě, barva nápisu, jaká auta
 const SERVICE_GUESTS = [
@@ -64,7 +83,7 @@ function prepareService() {
     // Zvedák pro dodávky dřív stál v hale od začátku. Kdo servis už má, tomu zůstane, nová hra si ho koupí.
     const had = 'vanLift' in s ? !!s.vanLift : !!state.service || numOr(state.day, 1) > 1;
     state.service = { ...s, jobs, vanLift: had, jama: !!s.jama, diag: !!s.diag, truckBay: !!s.truckBay, paint: !!s.paint, n: numOr(s.n, 0), first: numOr(s.first, 1), lift: !!s.lift, pit: !!s.pit, done: numOr(s.done, 0), earned: numOr(s.earned, 0) };
-    jobs.forEach(checkServiceWork);
+    state.service.crew = prepareCrew(state.service); jobs.forEach(checkServiceWork);
     jobs.forEach(j => { if (j.st === 'wait') return; if (!(j.pay > 0)) j.pay = getServicePay(j); if (!(j.hours > 0)) j.hours = getServiceHours(j); j.cost = numOr(j.cost, 0); j.bay = SERVIS_BAYS[j.bay] ? j.bay : j.type === 'van' ? 'van' : 'truck'; });
 }
 const hasServiceTool = (f, type) => { const s = state.service, van = f.need === 'under' || f.need === 'vanLift'; return !f.need || !!(van && type !== 'van' ? s.lift : f.need === 'under' ? s.jama || s.vanLift : s[f.need]); }; // má servis na závadu vybavení?
@@ -109,7 +128,7 @@ function serviceHourly() {
 function serviceMinute() {
     if (!state.service) return;
     state.service.jobs.forEach(j => {
-        if (j.st !== 'work' || isWatchingWork(j) || --j.left > 0) return; j.left = 0; delete j.self; j.st = 'done';
+        if (j.st !== 'work' || isWatchingWork(j) || --j.left > 0) return; j.left = 0; delete j.self; j.st = 'done'; learnFromJob(j);
         notify('AUTOSERVIS', `${j.n}: ${getServiceFault(j).n.toLowerCase()} hotovo. Auto čeká na předání.`, 'success');
     });
 }
@@ -120,7 +139,7 @@ function startServiceJob(id, best) {
     if (getServiceOn(bay)) return notify('AUTOSERVIS', 'Stání je teď obsazené.', 'info'), false;
     if (bay === 'truck' && !state.service.lift) return false;
     if (state.money < cost) return notify('AUTOSERVIS', `Na díly chybí ${kc(cost - state.money)}.`, 'warning'), false;
-    j.pay = getServicePay(j); j.hours = getServiceHours(j); j.left = j.hours * 60; j.cost = cost; j.best = best ? 1 : 0; j.bay = bay; j.st = 'work'; addMoney(-cost); saveGame(); return true;
+    j.pay = getServicePay(j); j.who = pickCrew(j); j.hours = getCrewHours(j, j.who); j.left = j.hours * 60; j.cost = cost; j.best = best ? 1 : 0; j.bay = bay; j.st = 'work'; addMoney(-cost); saveGame(); return true;
 }
 // Předání: peníze, nálada nebo pověst. Vrátí, kolik zákazník zaplatil.
 function payServiceJob(j) {

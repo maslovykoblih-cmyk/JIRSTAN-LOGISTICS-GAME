@@ -190,6 +190,8 @@ function createServis3d(T, host, o = {}) {
     function person(name, look, act, x, z, a, more = {}) { const p = roomPerson(T, look, pm); p.mesh.castShadow = true; p.mesh.receiveShadow = true; p.mesh.scale.setScalar(0.9); scene.add(p.mesh); people.push({ name, act, x, z, a, y: 0, i: people.length, B: p.bones, mesh: p.mesh, ...more }); }
     const crew = q => roomLook(q.h, q.c, q.s, '#e8741c', '#26407c', q), vx = SERVIS_BAYS.van.x, tx = SERVIS_BAYS.truck.x;
     person('Bohumil', crew({ h: 'bald', c: 5, s: 0, cap: '#1c2f63' }), 'fix', vx + 0.35, 0.55, Math.PI * 0.86, { bay: 'van', low: ['look', vx + 2.75, 2.3, -Math.PI * 0.7], deep: ['fix', vx, 3.75, Math.PI] }); // pod dodávkou, dole stojí vedle
+    person('Klára', crew({ h: 'bun', c: 3, s: 0 }), 'fix', vx + 0.35, 0.55, Math.PI * 0.86, { bay: 'van', low: ['look', vx + 2.75, 2.3, -Math.PI * 0.7], deep: ['fix', vx, 3.75, Math.PI] }); // u dodávek je vždycky jen jeden z nich
+    let boss = true; const showCrew = () => people.forEach(p => { p.mesh.visible = (!p.bay || names.indexOf(p.bay) < rooms) && !(p.name === 'Bohumil' && !boss) && !(p.name === 'Klára' && boss); });
     person('Marek', crew({ h: 'short', c: 0, s: 1 }), 'wrench', tx + 0.55, 4.05, Math.PI * 1.03, { bay: 'truck' });
     person('Jitka', crew({ h: 'bun', c: 1, s: 0 }), 'wrench', -7.5, B + 1.55, Math.PI); person('Honza', crew({ h: 'curly', c: 3, s: 1 }), 'mix', -16.75, 0.5, -Math.PI / 2 - 0.1);
     person('Pavel', crew({ h: 'short', c: 2, s: 2, helmet: '#ffd166' }), 'hold', 7.0, 3.6, -Math.PI * 0.62, { bay: 'pit' });
@@ -232,7 +234,7 @@ function createServis3d(T, host, o = {}) {
 
     function grow(n) {
         rooms = n; const small = n < 4, E = EDGES[n - 1]; cut.constant = E; side.visible = land.visible = small; side.position.x = land.position.x = E; sign.position.x = small ? (E - 18.5) / 2 : 0.5; sign.scale.setScalar(Math.min(1, (E + 18.5) / 13.6));
-        names.forEach((q, i) => { bays[q].g.visible = marks[i].visible = i < n; }); people.forEach(p => { p.mesh.visible = !p.bay || names.indexOf(p.bay) < n; });
+        names.forEach((q, i) => { bays[q].g.visible = marks[i].visible = i < n; }); showCrew();
         YARD_X.forEach((x, i) => { bays['yard' + i].g.position.x = small ? -15.5 + i * 4.3 : x; });
         Object.assign(VIEWS.all, small ? { x: phone ? Math.min(-8.5, E - 7.4) : (L + E) / 2 + 2.2, w: phone ? 18 + n : 21 + n * 4, h: phone ? 12 : 14 + n } : { x: phone ? -8.5 : -3.2, w: phone ? 21 : 36, h: phone ? 12 : 17 });
     }
@@ -287,7 +289,7 @@ function createServis3d(T, host, o = {}) {
     const ro = new ResizeObserver(size); ro.observe(host); const seen = () => { if (!document.hidden) wake(); }; document.addEventListener('visibilitychange', seen); size(); people.forEach(p => pose(p, true)); aim(true);
 
     return {
-        edge: () => EDGES[rooms - 1], park, lift, equip, yard: wait, wash: washIt, gl, scene, bays, people, VIEWS,
+        crew(b) { if (b !== boss) { boss = b; showCrew(); shadow = 3; wake(); } }, edge: () => EDGES[rooms - 1], park, lift, equip, yard: wait, wash: washIt, gl, scene, bays, people, VIEWS,
         look(n, snap) { if (n !== view) { view = n; turn = { a: 0, e: 0, x: 0, zoom: 1 }; } if (snap) aim(true); wake(); },
         // Kde je na obrazovce bod v hale. car = bod na voze, zvedá se a jezdí s ním. Slouží štítkům, na které se dá kliknout.
         at(n, [x, y, z], car) { const b = bays[n]; tv.set(x + (b ? b.g.position.x : 0), y + (b && car ? b.y : 0), z + (b && car ? b.z : 0)).project(cam); return [(tv.x + 1) / 2 * W, (1 - tv.y) / 2 * HH, tv.z < 1]; },

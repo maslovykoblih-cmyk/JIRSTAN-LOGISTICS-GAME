@@ -81,6 +81,8 @@ Velká auta místo zvedáku pro dodávky potřebují svůj zvedák.
 Nová pole jsou `vanLift`, `diag`, `truckBay` a `paint` přímo v `state.service`, vedle dnešních `lift` a `pit`. Stará hra se pozná podle toho, že už servis má, nebo že není první den.
 
 ## 3. Mechanici
+Je ve hře (`js/servis-parta.js`). Závad je ve hře 50 a oprava má pět až osm kroků, data tady zůstala u původních 31.
+
 - **Klára, učnice**, je v servisu od začátku.
 - **Bohumil K.** se najímá jako dnes. V servisu pomáhá od úrovně mistra.
 - **Otakar, lakýrník**, přijde s lakovnou.
