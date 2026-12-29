@@ -473,6 +473,30 @@ Schváleno 29. 12. 2026 i s živou jízdou. Ukázka `sklad-smeny.html`, náhled 
 
 Odzkoušeno: robot odjel všech sedm směn do konce s náhodnými událostmi, k tomu klávesy, zvedání podržením, tažení a okna 360 až 1280 px. Nezkoušeno ve hře, na skutečném telefonu a zvuky poslechem.
 
+## G7 Deset nových událostí a řidiči s příběhem
+**Čeká na schválení majitelem.** Ukázka `udalosti-dalsi.html`, náhled `udalosti-dalsi.jpg`.
+
+**Scény: `modely/udalosti-dalsi3d.js`** – načíst hned za `udalosti3d.js`. Přidá do `ROAD_SETS` klíče `ovce, mlha, zavod, svatba, rampa, vetev, veterani, vymena, trh, duha`. Volá se stejně: `view.show({ id, … })` a po volbě `view.go()`.
+- **Vyměnit i `modely/udalosti3d.js`.** Přibylo jen: `tick(W, čas, odjezd, klid, dt)` pro pohyb scény, `clear` (místo bez stromů), `open` (vynechaná svodidla) a `mist` (mlha). Původních osm událostí vychází bod po bodu stejně jako dřív.
+- Po `go()` se silnice sama uvolní: ovce doběhnou, stánek uhne, vrata odjedou, větev se odtáhne. Potom auto odjede. V klidném režimu se rovnou ukáže volná silnice.
+- `mlha` čte `getNightLevel()` jen kvůli barvě oparu, když funkce chybí, bere den.
+
+**Texty a volby: `udalosti-dalsi.js`** – `ROAD_EVENTS_MORE` ve stejném tvaru jako `ROAD_EVENTS`, na konci se do něj sama přidá. Každá událost má dvě až tři úvodní věty, tři volby a právě jednu `own`, která nic nestojí.
+- Částky `ROAD_COST_MORE` jsou návrh, patří do `ROAD_COST` v `balance.js`.
+- `ok` hlídá denní dobu a počasí (závod ne ve sněhu, vrata s polední pauzou jen ve dne).
+- `ROAD_TRAIT_SAY`: krátká věta navíc podle povahy řidiče, stačí u každé druhé události.
+- Pozor: při 18 událostech jde pravidlo „poslední čtyři se neopakují“ zvednout třeba na deset.
+- Pro záložní kreslený obrázek (`getRoadScene`) nové události rekvizity nemají. Buď je dokreslit, nebo tam ukázat obecnou silnici.
+
+**Řidiči: `ridici-dalsi.js`**
+- `NAMES_F_MORE, NAMES_L_MORE, NAMES_W_MORE, NAMES_LW_MORE`: po třiceti jménech navíc, bez opakování těch současných.
+- `DRIVER_LIVES`: ke každé tváři povaha a dva životopisy (`age, from, bio, likes, says`). `pickDriverLife(img, used)` vybere ten, který ve firmě ještě není.
+- Povaha u tváře 10 je `beast` (dnes má `normal`), tu dosud žádná tvář neměla.
+- Tváře 11 až 16 mají `ready: false`, dokud nejsou portréty. Zadání jsou v `portrety-dalsi.md`.
+- Starým řidičům v uložené hře životopis neměnit, jen novým zájemcům.
+
+Odzkoušeno: všech deset scén se čtyřmi vozy, auto při odjezdu do ničeho nenarazí. Den, večer, noc, déšť, sníh, klidný režim, okna 320 až 1280 px, paměť při opakování neroste. Scéna má 34 až 93 tisíc trojúhelníků, nejvíc ovce. Nezkoušeno ve hře a na skutečném telefonu.
+
 ## Odloženo
 
 Renovaci vraku (G5) majitel 29. 12. 2026 zatím vynechal, nedělat ani nezapojovat. Možná až při příštím velkém upgradu.
