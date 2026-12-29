@@ -508,3 +508,5 @@ Odzkoušeno: všech deset scén se čtyřmi vozy, auto při odjezdu do ničeho n
 ## Odloženo
 
 Renovaci vraku (G5) majitel 29. 12. 2026 zatím vynechal, nedělat ani nezapojovat. Možná až při příštím velkém upgradu.
+
+Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští velký upgrade. Návrhy na změnu aut připraví sám. S auty se pak musí předělat i jejich fotky ve hře. Do té doby nechat vozy, názvy i fotky, jak jsou: hra na Vercelu je testovací verze, veřejně vydaná není.
