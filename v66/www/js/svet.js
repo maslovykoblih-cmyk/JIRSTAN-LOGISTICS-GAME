@@ -55,9 +55,20 @@ function worldReady() { if (base3d.place === 'world') document.getElementById('s
 function worldTooSlow() { world.slow = true; refreshWorld(); }
 
 // Červená tečka u sekce: řidič chce mluvit, je tu nová denní zakázka, někdo sahá na firmu
+// Stejná tečka je i u podzáložky, kde věc čeká, a důvod je napsaný ve zvonečku a po najetí myší.
+function getDotReasons() {
+    const list = [], ask = getRequest(), d = state.daily, day = d && d.seen !== getToday() && getDaily().offer, ready = getReadyChallenges().length;
+    if (ask) list.push({ sec: 'Lidé', tab: 'hr', t: `${ask.driver.name.split(' ')[0]} s tebou chce mluvit`, s: ask.short, go: `openDriver('${txt(ask.driver.id)}')` });
+    if (day) list.push({ sec: 'Zakázky', tab: 'today', t: 'Nová denní zakázka', s: `${day.cargo}, ${day.dest}`, go: "openTab('today')" });
+    if (state.raid) list.push({ sec: 'Firma', tab: 'competition', t: 'Někdo skupuje tvoje akcie', s: '', known: true }); // ve zvonečku už je z getWaiting()
+    if (ready) list.push({ sec: 'Firma', tab: 'competition', t: ready === 1 ? 'Čeká na tebe odměna za výzvu' : `Čekají na tebe odměny za výzvy: ${ready}`, s: 'Vyzvedni si ji na stránce Trh a rivalové.', go: "openTab('competition'); showMarket('goals')" });
+    return list;
+}
 function refreshDots() {
-    const d = state.daily, on = { 'Lidé': !!getRequest(), 'Zakázky': !!d && d.seen !== getToday() && !!getDaily().offer, 'Firma': !!state.raid || getReadyChallenges().length > 0 };
-    document.querySelectorAll('.rail-btn').forEach(b => { const x = b.querySelector('b'); if (x) x.hidden = !on[b.dataset.s]; });
+    const list = getDotReasons(), say = l => l.map(x => x.t).join(', ');
+    document.querySelectorAll('.rail-btn').forEach(b => { const x = b.querySelector('b'), why = list.filter(r => r.sec === b.dataset.s); if (x) x.hidden = !why.length; b.title = say(why); });
+    document.querySelectorAll('.subbar .nav-btn').forEach(b => { const why = list.filter(r => r.tab === getTabId(b)); b.classList.toggle('ceka', why.length > 0); b.title = say(why); });
+    renderBell();
 }
 
 // ------------------------------------------------------------

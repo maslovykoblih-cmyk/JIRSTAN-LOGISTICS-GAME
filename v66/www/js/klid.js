@@ -51,9 +51,10 @@ function showNews(title, text, type = 'info') {
 function hideNews() { const e = document.getElementById('news-line'); if (e) e.classList.remove('on'); }
 
 // --- Zvoneček: kolik věcí čeká na hráče ---
+const getBellList = () => [...getDotReasons().filter(x => !x.known), ...getWaiting()]; // i to, kvůli čemu svítí červená tečka
 function renderBell() {
     const b = document.querySelector('#hud-bell b'); if (!b) return;
-    const list = getWaiting(), n = list.length ? String(list.length) : '';
+    const list = getBellList(), n = list.length ? String(list.length) : '';
     if (b.textContent !== n) b.textContent = n; b.hidden = !n; b.classList.toggle('hot', list.some(x => x.hot));
 }
 

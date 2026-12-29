@@ -39,5 +39,9 @@ function renderStartSteps() {
     const [go, hide] = bar.querySelectorAll('button'); go.onclick = step.go; hide.onclick = hideStartSteps;
 }
 // Burza jen s tím, co moje auta a řidiči zvládnou
-function showMyOffers() { const b = document.querySelector('.filter-btn[onclick*="\'mine\'"]'); if (b) filterAuction('mine', b); }
+// Co si hráč na burze vybral sám, zůstane, dokud v tom je co vzít. type = druh auta, pro které se zakázka hledá.
+function showMyOffers(type) {
+    const f = state.auctionFilter; if (!type && state.auctionOwn && (f === 'all' || state.offers.some(o => canTakeOffer(o) && (f === 'mine' || o.type === f || (f === 'usa' && o.region === 'usa') || (f === 'blackmarket' && o.isBlackMarket))))) return renderAuction();
+    filterAuction(type || 'mine');
+}
 function canTakeOffer(o) { return [...state.vehicles, ...state.ships, ...state.planes].some(v => getEligibility(v, o).eligible); }

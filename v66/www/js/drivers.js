@@ -165,7 +165,7 @@ document.getElementById('people').addEventListener('click', e => {
     const d = getPeoplePick(), v = d && getDriverCar(d);
     ({
         hire: openHireModal, answer: openRoadEvent, talk: () => { people.talk++; renderPeople(); }, seat: () => openSeatModal(d.id), ride: () => goWithCar(v.id), map: () => showOnMap('truck', String(v.id)),
-        job: () => { openTab('auction'); showMyOffers(); }, tow: () => { towToZajezd(v.id); renderHR(); }, rest: () => forceRest(d.id), coffee: () => giveCoffee(d.id), school: () => openTrainingCenter(d.id), fire: () => fireDriver(d.id), cab: () => openServisCab(v.id)
+        job: () => { openTab('auction'); showMyOffers(v && v.type); }, tow: () => { towToZajezd(v.id); renderHR(); }, rest: () => forceRest(d.id), coffee: () => giveCoffee(d.id), school: () => openTrainingCenter(d.id), fire: () => fireDriver(d.id), cab: () => openServisCab(v.id)
     })[b.dataset.do]();
 });
 

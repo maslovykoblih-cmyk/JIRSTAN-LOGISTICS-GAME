@@ -235,7 +235,7 @@ function showRoadWindow(ev, demo) {
         <div class="rd-who"><img src="${txt(getDriverPortrait(d))}" alt="" onerror="imgFallback(this)"><div><small>${txt(d.name)} · ${txt(v.model)}</small><h2>${e.n}</h2><small>${v.job ? `${txt(from)} → ${txt(v.job.dest)}, ${Math.floor(numOr(v.progress, 0))} % cesty${ev.near ? `, nejblíž je ${txt(ev.near)}` : ''}` : 'Zrovna stojí na základně'}</small></div>${e.face ? `<img class="rd-other" src="${e.face}" alt="Policista" onerror="imgFallback(this)">` : ''}</div>
         <blockquote>${txt(say[ev.say % say.length])}</blockquote>
         <div class="rd-picks">${picks.map((c, i) => { const cost = c.fx && c.fx.money < 0 && state.money < -c.fx.money; return `<button type="button" onclick="chooseRoad(${i})" ${cost ? 'disabled' : ''}><b>${c.t}</b><span>${chips(getRoadPickTags(c))}${cost ? '<i>na to teď není dost peněz</i>' : ''}</span></button>`; }).join('')}</div>
-        <div class="rd-end"><p>${demo ? 'Tohle je jen ukázka. Nic se nezapočítá.' : 'Není kam spěchat. Auto stojí a lhůta zakázky teď neběží.'}</p><button type="button" class="btn btn-dark" onclick="closeModal(); renderRoadCall()">${demo ? 'Zavřít' : 'Rozhodnu později'}</button></div></div></div>`);
+        <div class="rd-end"><p>${demo ? 'Tohle je jen ukázka. Nic se nezapočítá.' : 'Tahle zakázka na tebe počká. Ostatní auta jedou dál.'}</p><button type="button" class="btn btn-dark" onclick="closeModal(); renderRoadCall()">${demo ? 'Zavřít' : 'Rozhodnu později'}</button></div></div></div>`);
     renderRoadCall(); openRoad3d(ev, v, d);
 }
 function chooseRoad(i) {

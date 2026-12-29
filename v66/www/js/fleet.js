@@ -453,11 +453,11 @@ function assignTrailer(tIdx, vId) {
 
 // BURZA A SMLOUVY
 function filterAuction(type, btn) {
-    state.auctionFilter = type;
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    state.auctionFilter = type; state.auctionOwn = !!btn; // btn = vybral si to hráč, takový výběr hra sama nemění
     renderAuction();
 }
+// Svítí vždycky to tlačítko, podle kterého je seznam opravdu vybraný
+function markAuctionFilter() { document.querySelectorAll('#tab-auction .filter-btn').forEach(b => { const on = b.getAttribute('onclick').includes(`'${state.auctionFilter}'`); b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); }); }
 
 const findCity = (name) => {
     if (!name || typeof CITIES === 'undefined') return null;
@@ -703,18 +703,13 @@ function genOffers(force = false) {
         state.offers.push({ id: Date.now() + i, type, dest, pay, cargo, reqLic, isBlackMarket: isBM, isVIP, dist, factionId, why, ...(usa ? { region: 'usa' } : {}), ...(start ? { starter: true } : {}), ...(special ? { special: true } : {}), ...(seasonal ? { season: getSeason().id } : {}), ...(series ? { series: SERIES_RIDES } : {}) });
     }
 
-    state.auctionFilter = 'all';
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    const allBtn = document.querySelector('.filter-btn[onclick*="\'all\'"]');
-    if (allBtn) allBtn.classList.add('active');
-
     renderAuction();
     saveGame();
 }
 
 function renderAuction() {
     const el = document.getElementById('auction-list'); if(!el) return;
-    renderFreightToday();
+    renderFreightToday(); markAuctionFilter();
     let offers = state.offers.filter(o => state.auctionFilter === 'all' || o.type === state.auctionFilter || (state.auctionFilter==='blackmarket' && o.isBlackMarket) || (state.auctionFilter==='usa' && o.region==='usa') || (state.auctionFilter==='mine' && canTakeOffer(o)) || o.factionId === state.auctionFilter);
     const partner = FACTIONS_DB[state.auctionFilter], only = partner ? `<div class="offer-only"><span>Jen zakázky od ${partner.n}</span><button type="button" class="btn" onclick="filterAuction('all', document.querySelector('.filter-btn'))">Ukázat všechny</button></div>` : '';
     const mine = new Set(offers.filter(canTakeOffer).map(o => o.id)), kinds = { van: 'Dodávka', solo: 'Sólo náklaďák', semi: 'Kamion s návěsem', ship: 'Loď', plane: 'Letadlo' };
@@ -750,6 +745,7 @@ function renderAuction() {
             return `
             <div class="card ${cardClass}${mine.has(o.id) ? '' : ' offer-far'}" style="${borderStyle}; animation: slideIn .3s ease-out;">
                 <div class="card-body" style="display:flex; flex-direction:column; gap:12px; padding:18px;">
+                    <span class="offer-kind ${o.type}">${kinds[o.type] || o.type}</span>
                     <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                         <div>
                             <div style="font-size:10px; color:var(--text-muted); font-family:'Rajdhani'; letter-spacing:1.5px; font-weight:700;">Cíl</div>
@@ -769,7 +765,6 @@ function renderAuction() {
 
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto;">
                         <div>${badgeHtml}${o.factionId && FACTIONS_DB[o.factionId] ? ` <span class="lic-badge" style="background:${FACTIONS_DB[o.factionId].color};color:#000">🤝 ${FACTIONS_DB[o.factionId].n}</span>` : ''}</div>
-                        <span class="vcard-type-tag" style="position:static; padding:3px 8px; border-radius:6px; font-size:9.5px; border:1px solid rgba(255,255,255,0.1); background:rgba(0,212,255,0.12); color:#00d4ff;">${kinds[o.type] || o.type}</span>
                     </div>
 
                     <button class="btn btn-blue" style="width:100%; border-radius:8px; font-size:12px; font-weight:700; padding:9px; letter-spacing:1px;" onclick="takeJobModal(${o.id})">Vzít zakázku</button>
