@@ -7,13 +7,13 @@ Pravidla pro **herní vlákno**. Je to teorie, **ve hře z toho není nic**. Zap
 - Modely a obrázky má grafické vlákno (balík G5).
 
 ## 1. O co jde
-Hráč koupí starý vrak, dá ho po částech dohromady, nalakuje a potom ho prodá, nebo si ho nechá. Je to klidná práce na pokračování: každý den kousek, bez termínu.
+Hráč koupí starý vrak, dá ho po částech dohromady, nalakuje a potom ho prodá, nebo si ho nechá. Je to klidná práce na pokračování: kdykoli kousek, bez termínu.
 
 ## 2. Průběh
-1. **Výběr.** V servisu přibude místo Renovace a na něm tři vraky z nabídky. Každý má přezdívku a krátký příběh. Nabídka se mění jednou za týden, koupit jde jen jeden vrak najednou.
+1. **Výběr.** V servisu přibude místo Renovace a na něm tři vraky z nabídky. Každý má přezdívku a krátký příběh. Koupit jde jen jeden vrak najednou a další nabídka přijde nejdřív pět dní po něm.
 2. **Prohlídka.** Hned po koupi je vidět všech šest částí: v pořádku, opravit, nebo vyměnit. Nic skrytého, co by hráče později zaskočilo.
 3. **Tři zájemci** z lidí, které hráč zná ze servisu, řeknou, po čem touží. Každý má dvě přání.
-4. **Práce.** Každý den jedna část. Udělá ji hráč vlastníma rukama, nebo mechanik.
+4. **Práce.** Část po části. Hráč jich vlastníma rukama udělá, kolik chce, mechanik jednu denně.
 5. **Lak** v libovolné barvě hráče, vždycky poslední.
 6. **Poklad.** Při poslední opravě se v autě najde schovaná drobnost a jde do vitríny.
 7. **Konec.** Prodej jednomu ze zájemců, nebo si auto hráč nechá.
@@ -35,22 +35,25 @@ U každé rozbité části si hráč vybere:
 Každá část používá opravu, kterou hra už umí. Motor je řemen nebo vodní čerpadlo, kola geometrie nebo přezutí, karoserie rezavý práh nebo nárazník, lak je kapota. Celý seznam je v datech (`PARTS`). Až se jednou zapojí delší opravy od grafiky, vylepší se tím i renovace.
 
 ## 5. Peníze
-Zájemce zaplatí **vrak + díly s malou přirážkou + práci**. Prodělat se tedy nedá. Splněné přání přidá desetinu ceny práce.
+Zájemce zaplatí **vrak + díly s malou přirážkou + práci**. Prodělat se tedy nedá. Splněné přání přidá 15 % ceny práce.
 
-| Auto | Zaplatíš celkem | Vyděláš | Trvá | Za den nejvýš |
-|---|---|---|---|---|
-| dodávka | 40 až 55 % nového | 18 000 až 31 000 Kč | 7 až 8 dní | 3 900 Kč |
-| nákladní auto | 39 až 53 % nového | 31 000 až 49 000 Kč | 7 až 8 dní | 6 100 Kč |
-| tahač | 41 až 53 % nového | 53 000 až 76 000 Kč | 7 až 8 dní | 9 500 Kč |
+**Doladěno 29. 12. 2026.** Herní den trvá bez přeskakování 72 minut. První návrh povoloval jednu část denně, jeden vrak by tak zabral asi osm hodin hraní. Teď jde dodělat na jedno posezení a rychlost vydělávání hlídá odstup mezi vraky.
 
-- Je to nejvýš třetina toho, co vydělá stejné auto na cestách. Renovace je přilepšení a radost, ne náhrada jízd.
-- **Nechat si auto** je druhá výhra: jezdí jako nové a vyšlo zhruba na polovinu. Potřebuje volné místo v garáži.
+| Auto | Zaplatíš celkem | Vyděláš | Za den nejvýš |
+|---|---|---|---|
+| dodávka | 40 až 55 % nového | 12 000 až 22 000 Kč | 4 300 Kč |
+| nákladní auto | 39 až 53 % nového | 22 000 až 35 000 Kč | 6 900 Kč |
+| tahač | 41 až 53 % nového | 37 000 až 58 000 Kč | 11 500 Kč |
+
+- Je to nejvýš dvě pětiny toho, co vydělá stejné auto na cestách. Renovace je přilepšení a radost, ne náhrada jízd.
+- **Nechat si auto** je druhá výhra: jezdí jako nové a vyšlo zhruba na polovinu. Potřebuje volné místo v garáži. Každá nová část navíc zpomalí opotřebení o jedno procento, takže nové díly mají smysl i pro vlastní auto.
 - Prodej z garáže zůstává podle dnešních pravidel, nejvýš 90 % toho, co auto stálo. Koupit, opravit a hned prodat do bazaru se tak nevyplatí a nejde to zneužít.
 - Lak stojí jako dnes (15, 25 a 40 tisíc), s vlastní lakovnou polovinu.
 
 ## 6. Co je k tomu potřeba
 - Dodávka: montážní jáma nebo zvedák. Nákladní auto a tahač: zvedák pro nákladní auta.
 - Vrak stojí na vlastním místě vedle haly. **Nezabírá zvedák, místo v garáži ani čas zákazníkům.**
+- Lak schne do rána, auto se proto předává nejdřív druhý den.
 - Mechanik udělá jednu část denně zadarmo. Zkušenost v oboru roste i z renovací.
 
 ## 7. Klid
@@ -79,10 +82,11 @@ Model vraku z G5 se doplní, až bude. Do té doby stačí obrázek a šest pol�
 ## 11. Co musí hlídat testy
 - Na žádném vraku se nedá prodělat a renovace nikdy nepřebije jízdu.
 - Opakovaný nákup a prodej do bazaru nevydělá.
+- Další vrak nejde koupit dřív než za pět dní.
 - Rozdělaný vrak přežije uložení a stará hra se načte.
 - Plná garáž nezabere hotové auto, jen ho nechá čekat.
 
 ## 12. Co rozhodne majitel
-1. **Jak dlouho má renovace trvat?** Navrženo je zhruba týden herních dní.
-2. **Jak moc má vydělat?** Navržena je nejvýš třetina jízdy.
+1. **Je pět dní mezi vraky akorát?**
+2. **Jak moc má renovace vydělat?** Navrženy jsou nejvýš dvě pětiny jízdy.
 3. Přezdívky a příběhy vraků jsou vymyšlené a jdou změnit.

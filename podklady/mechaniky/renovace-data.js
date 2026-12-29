@@ -12,7 +12,7 @@ const PARTS = {
 const PAINT = 'kapota'; // lakování je vždycky poslední
 const FIX = { h: 5, d: 0.02 }, SWAP = { h: 3, d: 0.05 }, LAK = { h: 5 }; // hodiny práce a cena dílu jako podíl z ceny nového auta
 const LAK_COST = { van: 15000, solo: 25000, semi: 40000 }; // dnešní cena přelakování, s vlastní lakovnou polovina
-const RATE = { van: 900, solo: 1300, semi: 1800 }, MARGIN = 1.05, WISH = 0.1; // sazba servisu, přirážka na díly, co přidá jedno splněné přání (z ceny práce)
+const RATE = { van: 900, solo: 1300, semi: 1800 }, MARGIN = 1.05, WISH = 0.15, WORK = 0.6, REST = 5; // sazba servisu, přirážka na díly, co přidá jedno splněné přání (z ceny práce), jaký podíl sazby servisu zájemce za práci platí, kolik dní po koupi vraku přijde další nabídka
 
 // base = auto z ceníku hry, podle kterého se počítá cena i vlastnosti, buy = cena vraku jako podíl z nového
 // ok = v pořádku, fix = opravit nebo vyměnit, swap = jde jen vyměnit. find = co je v autě schované.
@@ -51,4 +51,4 @@ const BUYERS = {
     host_sberatelka: [{ old: 'motor' }, { old: 'karoserie' }, 'Co nejvíc původních dílů. Je to dáma.'], host_zahradnik: [{ color: 'orange' }, { new: 'kola' }, 'Oranžovou jako mrkev. A kola do bláta.'],
     host_kominik: [{ color: 'black' }, { hand: 3 }, 'Černou, samozřejmě. A ruční práce nosí štěstí.']
 };
-module.exports = { PARTS, PAINT, FIX, SWAP, LAK, LAK_COST, RATE, MARGIN, WISH, WRECKS, FINDS, BUYERS };
+module.exports = { PARTS, PAINT, FIX, SWAP, LAK, LAK_COST, RATE, MARGIN, WISH, WORK, REST, WRECKS, FINDS, BUYERS };

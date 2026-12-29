@@ -141,7 +141,7 @@ Generátor může postavy udělat ve dvou várkách jako minule. Všichni jsou d
 
 ## G6. Sklad
 Herní soubor je `sklad3d.js`, regály `SKLAD_RACKS`: obilí, ocel, elektronika, čerstvé.
-- Pravidla jsou v `mechaniky/sklad.md`: sedm směn a čtyři sezónní druhy zboží (zahrada, nápoje, školní potřeby, hračky). Pro sezónní zboží stačí jeden pátý regál, který mění obsah.
+- Pravidla jsou v `mechaniky/sklad.md`: pět druhů nákladu s vlastní jízdou, sedm směn, dvanáct zvláštních nákladů (`SPECIALS`) a čtyři sezónní druhy zboží (zahrada, nápoje, školní potřeby, hračky). Pro sezónní zboží stačí jeden pátý regál, který mění obsah.
 - Regál na díly do servisu: pneumatiky, baterie, sudy s olejem, krabice s destičkami.
 - Nové palety na směny: křehké zboží, sudy, přepravky, dlouhé kusy.
 - Štítky a barevné pruhy na podlaze pro třídění. Rozlišit musí jít i bez barvy, třeba tvarem.

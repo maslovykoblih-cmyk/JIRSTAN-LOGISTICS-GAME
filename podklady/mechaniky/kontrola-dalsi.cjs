@@ -25,10 +25,10 @@ for (const w of R.WRECKS) {
     const list = Object.values(w.parts).filter(s => s !== 'ok'), vse = [];
     for (let m = 0; m < 2 ** list.length; m++) for (const lak of [1, 0.5]) { // každá kombinace oprav a výměn, bez lakovny i s ní
         let h = R.LAK.h, d = R.LAK_COST[w.type] * lak, ok = 1; list.forEach((s, i) => { const o = m >> i & 1; if (o && s === 'swap') ok = 0; const q = o ? R.FIX : R.SWAP; h += q.h; d += q.d * nove; }); if (!ok) continue;
-        const prace = h * R.RATE[w.type], dil = d * (R.MARGIN - 1); vse.push({ cost: w.buy * nove + d, min: prace + dil, max: prace * (1 + 2 * R.WISH) + dil });
+        const prace = h * R.RATE[w.type] * R.WORK, dil = d * (R.MARGIN - 1); vse.push({ cost: w.buy * nove + d, min: prace + dil, max: prace * (1 + 2 * R.WISH) + dil });
     }
-    const dni = list.length + 1 + 2, cost = [Math.min(...vse.map(x => x.cost)), Math.max(...vse.map(x => x.cost))], min = Math.min(...vse.map(x => x.min)), max = Math.max(...vse.map(x => x.max)); // 1 den lak, 2 dny než přijde další vrak
-    chce(list.length >= 3 && list.length <= 5, w.id + ': počet částí'); chce(min > 0, w.id + ': dá se prodělat'); chce(max / dni <= RIDE[w.type] * 0.45, `${w.id}: ${Math.round(max / dni)} Kč denně je víc než 45 % jízdy`); chce(cost[0] / nove >= 0.35 && cost[1] / nove <= 0.65, `${w.id}: stojí ${Math.round(cost[0] / nove * 100)} až ${Math.round(cost[1] / nove * 100)} % nového`);
+    const dni = R.REST, cost = [Math.min(...vse.map(x => x.cost)), Math.max(...vse.map(x => x.cost))], min = Math.min(...vse.map(x => x.min)), max = Math.max(...vse.map(x => x.max)); // dřív než za REST dní další vrak koupit nejde
+    chce(list.length >= 3 && list.length <= 5, w.id + ': počet částí'); chce(min > 0, w.id + ': dá se prodělat'); chce(max / dni <= RIDE[w.type] * 0.4, `${w.id}: ${Math.round(max / dni)} Kč denně je víc než 40 % jízdy`); chce(cost[0] / nove >= 0.35 && cost[1] / nove <= 0.65, `${w.id}: stojí ${Math.round(cost[0] / nove * 100)} až ${Math.round(cost[1] / nove * 100)} % nového`);
     console.log(w.n.padEnd(20) + kc(nove) + kc(cost[1]) + (Math.round(cost[0] / nove * 100) + '–' + Math.round(cost[1] / nove * 100) + ' %').padStart(9) + String(dni).padStart(5) + kc(min).padStart(19) + kc(max) + kc(max / dni).padStart(14));
 }
 // --- Sklad ---
@@ -36,10 +36,11 @@ const zaklad = name => Object.fromEntries([...bal.match(new RegExp(`const ${name
 console.log(`\nZboží v sezóně (nejlepší dnešní zboží vydělá nejvýš ${Math.round(best)} Kč na kusu)`);
 for (const k in K.GOODS) { const g = K.GOODS[k], mimo = g.price * g.spread, v = g.price * (g.spread + K.SEASON_UP); chce(!B[k], k + ': klíč už hra má'); chce(v <= best, k + ': vydělá víc než elektronika'); console.log('  ' + g.n.padEnd(18) + kc(g.price) + ' za kus, zisk nejvýš' + kc(mimo) + ', v sezóně' + kc(v)); }
 chce(new Set(Object.values(K.GOODS).map(g => g.up)).size === 4, 'každé období má mít jedno zboží');
-for (const k in K.SHIFTS) { const s = K.SHIFTS[k]; chce(veta(s.say) && (!s.gives || veta(s.gives)), k + ': věty'); chce(s.worth <= 6000, k + ': směna dává moc'); }
+for (const k in K.SHIFTS) { const s = K.SHIFTS[k]; chce(veta(s.say) && (!s.gives || veta(s.gives)), k + ': věty'); chce(s.worth <= (/období/.test(s.when) ? 6000 : 4000), k + ': směna dává moc'); chce(s.loads.every(l => K.LOADS[l]), k + ': neznámý náklad'); }
+chce(Object.values(K.SHIFTS).filter(s => !s.from).length >= 3, 'začátečník má málo směn'); chce(new Set(K.SPECIALS.map(s => s.id)).size === 12, 'dvanáct zvláštních nákladů'); for (const s of K.SPECIALS) chce(veta(s.say) && K.LOADS[s.load], s.id + ': zvláštní náklad'); for (const l in K.LOADS) chce(K.SPECIALS.some(s => s.load === l) && veta(K.LOADS[l].say), l + ': náklad');
 // Kolik dílů servis denně spotřebuje a kolik police ušetří
 const SCALE = { van: 1, solo: 2, semi: 2.6 }, prum = (t, have) => { const l = D.FAULTS.filter(f => (!f.need || have.includes(f.need)) && (!f.types || f.types.includes(t))); return l.reduce((a, f) => a + f.d * SCALE[t], 0) / l.length; }, usp = 1 - B.parts / K.SHELF.unit;
 console.log(`\nPolice pro servis, díly vyjdou o ${Math.round(usp * 100)} % levněji`);
 for (const [n, have, big] of [['malý servis', [], 0], ['plně vybavený', Object.keys(D.EQUIPMENT), 1]]) { const den = 1.6 * prum('van', have) + big * (0.8 * prum('solo', have) + 0.8 * prum('semi', have) + 0.8 * prum('solo', have)); chce(den * usp < 4000, n + ': police šetří moc'); console.log(`  ${n.padEnd(15)} spotřebuje ${Math.ceil(den / K.SHELF.unit)} ks denně, ušetří${kc(den * usp)} denně, plná police vydrží ${(K.SHELF.max * K.SHELF.unit / den).toFixed(1)} dne`); }
-console.log(`\n${R.WRECKS.length} vraků, ${Object.keys(R.BUYERS).length} zájemců, ${Object.keys(K.GOODS).length} nové druhy zboží, ${Object.keys(K.SHIFTS).length} směn`);
+console.log(`\n${R.WRECKS.length} vraků, ${Object.keys(R.BUYERS).length} zájemců, ${Object.keys(K.GOODS).length} nové druhy zboží, ${Object.keys(K.SHIFTS).length} směn, ${Object.keys(K.LOADS).length} druhů nákladu, ${K.SPECIALS.length} zvláštních`);
 console.log(zle.length ? 'CHYBY:\n- ' + zle.join('\n- ') : 'Všechno sedí.'); process.exit(zle.length ? 1 : 0);
