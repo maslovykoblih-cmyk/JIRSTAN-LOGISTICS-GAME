@@ -1,13 +1,12 @@
 // ============================================================
-// PODKLADY: řidiči jako lidé (krok 6). HRA TENTO SOUBOR NENAČÍTÁ.
-// Nový řidič dostane jméno, dřívější povolání (a s ním umění navíc), zálibu, zvyk a sen. Kdo už ve firmě je, nic neztratí:
-// jméno i životopis mu zůstanou, jen se doplní umění a sen. Pravidla: podklady/mechaniky/cesty-a-ridici.md
+// PODKLADY: umění a sny řidičů (krok 6). HRA TENTO SOUBOR NENAČÍTÁ.
+// Základ jsou SCHVÁLENÉ jména, povahy a životopisy v podklady/ridici-dalsi.js. Ty platí, tady se nemění.
+// Tenhle soubor k nim přidává: co řidič umí z dřívějška, sen a náhradní životopis, když má tvář oba svoje příběhy obsazené.
+// Pravidla: podklady/mechaniky/cesty-a-ridici.md
 // ============================================================
 
-// Jména jsou běžná česká, spojují se náhodně. V jedné firmě se křestní jméno neopakuje, dokud jsou volná.
-const NAMES_MAN = 'Adam Alois Antonín Bohumil Břetislav Čeněk Daniel Dominik Eduard Emil Erik Filip František Hynek Ivan Jáchym Jiří Karel Kryštof Libor Luboš Matěj Miloš Miroslav Oldřich Patrik Petr Přemysl Radek René Richard Robert Roman Šimon Štěpán Tadeáš Václav Viktor Vít Vlastimil'.split(' ');
-const NAMES_WOMAN = 'Adéla Alena Alžběta Andrea Anežka Blanka Božena Dana Daniela Denisa Eliška Ema Františka Gabriela Helena Irena Iveta Jarmila Jitka Julie Klára Kristýna Libuše Ludmila Magda Marie Michaela Monika Natálie Olga Pavla Radka Renata Růžena Sára Šárka Silvie Věra Vlasta Zuzana'.split(' ');
-const SURNAMES = 'Bartoš/Bartošová Beneš/Benešová Bílek/Bílková Březina/Březinová Bureš/Burešová Čapek/Čapková Doležal/Doležalová Dostál/Dostálová Duda/Dudová Fiala/Fialová Hájek/Hájková Havelka/Havelková Holub/Holubová Hruška/Hrušková Chalupa/Chalupová Janda/Jandová Jelínek/Jelínková Kadlec/Kadlecová Kalina/Kalinová Kolář/Kolářová Konečný/Konečná Kos/Kosová Kovář/Kovářová Kopecký/Kopecká Kubát/Kubátová Liška/Lišková Mach/Machová Malý/Malá Mareš/Marešová Mašek/Mašková Moravec/Moravcová Musil/Musilová Navrátil/Navrátilová Pavlík/Pavlíková Pokorný/Pokorná Polák/Poláková Pospíšil/Pospíšilová Říha/Říhová Sedlák/Sedláková Slavík/Slavíková Smetana/Smetanová Sýkora/Sýkorová Šebek/Šebková Šimek/Šimková Štěpánek/Štěpánková Tichý/Tichá Toman/Tomanová Vacek/Vacková Vaněk/Vaňková Vávra/Vávrová Vlček/Vlčková Vondra/Vondrová Zelenka/Zelenková Žák/Žáková'.split(' ').map(x => x.split('/'));
+// Jména, která se nesmí losovat: podle nich hra v effects.js hledá ředitele a šéfa provozu, nový Vojtěch by po odchodu toho původního dostal jeho slevu.
+const NAMES_SKIP = ['Radim', 'Vojtěch'];
 
 // Co člověk umí z dřívějška. V některých událostech na cestě díky tomu přibude jedna možnost navíc. Je lepší než ostatní, nikdy ne povinná.
 const GIFTS = {
@@ -15,7 +14,18 @@ const GIFTS = {
     papiry: { n: 'Pořádek v papírech', say: 'Každé razítko je na svém místě.' }, jazyky: { n: 'Mluví cizími jazyky', say: 'Za hranicemi je jako doma.' },
     zvirata: { n: 'Rozumí zvířatům', say: 'Poslechnou i cizí psi.' }, cesty: { n: 'Zná každou cestu', say: 'Navigaci má jen pro společnost.' }
 };
-// [on, ona, umění]
+// Umění ke schváleným životopisům: tvář: [[umění prvního příběhu, proč], [umění druhého, proč]], pořadí jako v DRIVER_LIVES. Proč se ukáže u možnosti: „Umí to: převážel slony“.
+const LIFE_GIFTS = {
+    ridic_1: [['cesty', 'zná každé odpočívadlo'], ['zvirata', 'převážel slony']], ridic_2: [['ruce', 'vyrostl na motokárách'], ['cesty', 'rozvážel pizzu']],
+    ridic_3: [['zvirata', 'vystudovala lesnictví'], ['srdce', 'učí lyžovat děti']], ridic_4: [['srdce', 'hrál v kapele'], ['cesty', 'vyzná se podle hvězd']],
+    ridic_5: [['cesty', 'učila zeměpis'], ['srdce', 'vychovala tři kluky']], ridic_6: [['papiry', 'všechno kontroluje třikrát'], ['cesty', 'jezdil s tátou autobusem']],
+    ridic_7: [['cesty', 'pamatuje mapy z papíru'], ['ruce', 'pozná motor po zvuku']], ridic_8: [['jazyky', 'projela Evropu na kole'], ['jazyky', 'strávila zimu ve Švédsku']],
+    ridic_9: [['jazyky', 'jezdil s kapelou na turné'], ['ruce', 'opravuje závodní motorky']], ridic_10: [['zvirata', 'vyrostl v horách mezi ovcemi'], ['ruce', 'býval kovář']],
+    ridic_11: [['papiry', 'býval knihovník'], ['ruce', 'opravoval hodiny']], ridic_12: [['cesty', 'vozila zásoby na horské chaty'], ['jazyky', 'zná řidiče ve dvanácti zemích']],
+    ridic_13: [['srdce', 'učil jógu'], ['papiry', 'pracoval v kanceláři']], ridic_14: [['srdce', 'hraje lidem svoje písničky'], ['papiry', 'umí se učit i za jízdy']],
+    ridic_15: [['papiry', 'řídila provoz na letišti'], ['srdce', 'učila v autoškole']], ridic_16: [['zvirata', 'vyrostla na statku'], ['ruce', 'skládá motory i nábytek']]
+};
+// Náhradní životopis: použije se, až když jsou oba schválené příběhy téhle tváře ve firmě. [on, ona, umění]
 const WAS = [
     ['Dřív pekař, vstávání před úsvitem zůstalo.', 'Dřív pekařka, vstávání před úsvitem zůstalo.', 'srdce'], ['Dřív opravář zemědělských strojů.', 'Dřív opravářka zemědělských strojů.', 'ruce'],
     ['Dřív učitel zeměpisu.', 'Dřív učitelka zeměpisu.', 'cesty'], ['Dřív průvodce po hradech.', 'Dřív průvodkyně po hradech.', 'srdce'],
@@ -48,4 +58,4 @@ const DREAMS = [
     { id: 'chata', say: 'Opravit dědovu chatu u lesa.', cost: 24000, end: 'Střecha drží a v kamnech hoří. Dveře tam máš vždycky otevřené.' },
     { id: 'hvezdy', say: 'Mít dalekohled a najít v něm Saturn.', cost: 11000, end: 'Saturn nalezen. Opravdu má ten prstenec.' }
 ];
-if (typeof module !== 'undefined') module.exports = { NAMES_MAN, NAMES_WOMAN, SURNAMES, GIFTS, WAS, LIKES, HABITS, DREAMS, DREAM_FROM, DREAM_FLOOR };
+if (typeof module !== 'undefined') module.exports = { NAMES_SKIP, LIFE_GIFTS, GIFTS, WAS, LIKES, HABITS, DREAMS, DREAM_FROM, DREAM_FLOOR };

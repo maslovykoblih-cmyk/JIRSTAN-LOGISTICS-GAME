@@ -1,5 +1,5 @@
 # Krok 7: Mzdy, Simona a výdělek každého auta
-Návrh z 29. 12. 2026. **Ve hře nic z toho není**, čeká na slovo majitele. Data: `penize-data.js`.
+Návrh z 29. 12. 2026. **Ve hře nic z toho není**, čísla majitel schválil 29. 12. 2026, na zapojení čeká jeho slovo. Data: `penize-data.js`.
 
 ## 1. Mzdy
 Řidiči dnes jezdí zadarmo. Nově dostane každý **podíl z toho, co opravdu odvozil**.
@@ -94,7 +94,5 @@ V detailu auta přibude týden v jednom pruhu: **vydělalo**, **nafta**, **oprav
 - Simona se od pěti řidičů vrátí do šesti týdnů.
 - Stará hra se Simonou, dispečerem i mechanikem o nic nepřijde.
 
-## 7. Co rozhodne majitel
-1. **Platí se výplaty jednou týdně, nebo každý den?** Navrhuju týdně.
-2. **Stačí Simona za 30 000 Kč, nebo má zůstat dražší?**
-3. **Mají zakladatelé jezdit bez výplaty?** Navrhuju ano, pomáhá to začátku.
+## 7. Rozhodnuto
+Majitel 29. 12. 2026: **mzdy i Simona sedí**, jak jsou popsané výš.

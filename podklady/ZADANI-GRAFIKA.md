@@ -25,7 +25,7 @@ Plán celé hry je v `PLAN-KROKY.md`. Tady je jen to, co z něj potřebuje model
 | G3 | Mechanici | 2 | potom |
 | G5 | Renovace vraku | 4 | **odloženo, nedělat** |
 | G6 | Sklad | 5 | potom |
-| G7 | Události a řidiči | 6 | potom |
+| G7 | Události a řidiči | 6 | **schváleno**, G7b volitelné |
 | G8 | Vymyšlené značky | 10 | průběžně |
 
 ---
@@ -162,7 +162,18 @@ Ještěrka a její ovládání se nemění, majitele hodně baví.
 - Vnitřek auta pro ložení: pohled shora do ložné plochy se 4, 8 nebo 12 místy, palety se dají položit ťuknutím.
 
 ## G7. Události a řidiči
-**Texty a možnosti jsou hotové** v `mechaniky/cesty-data.js`. Scény prosím pojmenuj stejně, hra je podle toho najde: `ovce, mlha, cyklo, svatba, rampa, vetev, veterani, vymena, trh, duha`. Některé slouží víc událostem: `ovce` i kachní rodince, `mlha` i motorestu a parkovišti, `trh` i koncertu a horku, `duha` i písničce v rádiu.
+**Hotové a schválené 29. 12. 2026.** Platí vaše texty, volby i životopisy (`udalosti-dalsi.js`, `ridici-dalsi.js`). Mých deset stejných událostí jsem odebral, takže úvodní věty svatby a větve už scénám odpovídají a **oba soubory se načtou spolu**. Podrobně v `mechaniky/cesty-a-ridici.md`.
+
+**G7b, volitelné:** pět scén pro dalších 17 událostí v `mechaniky/cesty-data.js`. Do té doby se u nich ukáže kreslená krajina.
+| Scéna | Pro události |
+|---|---|
+| `odpocivadlo`: motorest a parkoviště bez mlhy, ve dne i v noci | motorest, parkoviste, setkani, nalez, levna, horko |
+| `kachny`: kachna a osm kachňat na přechodu | kachny |
+| `krajnice`: u cesty stojí něčí vozidlo, podle parametru dodávka kapely, školní autobus nebo staré auto | kapela, skolka, veteran |
+| `koncert`: malé pódium na louce | koncert |
+| `podjezd`: nízký most, druhá varianta sněhový pluh | podjezd, snih |
+
+Původní zadání:
 
 - Ve hře je 8 scén (`ROAD_SETS` v `udalosti3d.js`): uzavírka, kontrola, píchlá pneumatika, stopař, hory, hranice, kolega u krajnice, balík. Ty neopakuj. Přidej 10 nových do nového souboru `modely/udalosti-dalsi3d.js` ve stejném tvaru `{ cam, at, build(W) }`.
 - Návrh: stádo ovcí na silnici, hustá mlha u motorestu, cyklistický závod přes silnici, svatební kolona, zamčená rampa u zákazníka, spadlá větev, sraz veteránů na parkovišti, sousední řidič si chce vyměnit náklad, trh ve vesnici přes silnici, duha a místo na fotku.
