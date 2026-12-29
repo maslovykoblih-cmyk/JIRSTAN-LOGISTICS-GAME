@@ -66,13 +66,14 @@ function paintCar(id, paint) {
     saveGame(); renderToday(); renderFleet();
 }
 
-const today = { paint: '' };
+const today = { paint: '', all: false }, PAINT_CARS = 6; // kolik aut je v nátěrech vidět hned
 const TODAY_OK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 function getPaintPanel() {
     const own = state.daily.paints; if (!own.length) return '';
-    const p = own.includes(today.paint) ? today.paint : own[own.length - 1], cars = state.vehicles.filter(v => v.color !== 'gold');
+    const p = own.includes(today.paint) ? today.paint : own[own.length - 1], cars = state.vehicles.filter(v => v.color !== 'gold'), more = cars.length - PAINT_CARS, shown = today.all ? cars : cars.slice(0, PAINT_CARS);
+    const who = v => { const d = state.drivers.find(x => String(x.id) === String(v.driverId)); return d ? d.name : 'bez řidiče'; };
     return `<section class="td-paint glass"><h3>Tvoje nátěry</h3><div class="td-dots" role="group" aria-label="Nátěr">${own.map(x => `<button type="button" data-paint="${x}" aria-pressed="${x === p}"><i style="--c:${SEASON_PAINTS[x].c}"></i>${SEASON_PAINTS[x].n}</button>`).join('')}</div>
-        <div class="td-cars" role="group" aria-label="Které auto natřít">${cars.map(v => `<button type="button" data-car="${txt(v.id)}" data-with="${p}" aria-pressed="${v.color === p}" style="--c:${SEASON_PAINTS[p].c}"><img src="${txt(getCarPhoto(v.model))}" alt="" onerror="imgFallback(this)"><span>${txt(v.model)}</span></button>`).join('')}</div></section>`;
+        <div class="td-cars${today.all ? ' all' : ''}" role="group" aria-label="Které auto natřít">${shown.map(v => `<button type="button" data-car="${txt(v.id)}" data-with="${p}" aria-pressed="${v.color === p}" style="--c:${SEASON_PAINTS[p].c}"><img src="${txt(getCarPhoto(v.model))}" alt="" onerror="imgFallback(this)"><span>${txt(v.model)}<small>${txt(who(v))}</small></span></button>`).join('')}</div>${more > 0 ? `<button type="button" class="td-more" data-t="cars">${today.all ? 'Ukázat jen první' : `Ukázat všechna auta (${cars.length})`}</button>` : ''}</section>`;
 }
 function renderToday() {
     const box = document.getElementById('today-box'); if (!box || !document.getElementById('tab-today').classList.contains('active')) return;
@@ -91,5 +92,5 @@ function openToday() { if (!state.daily) prepareDaily(); state.daily.seen = getT
 document.getElementById('today-box').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.paint) { today.paint = d.paint; renderToday(); } else if (d.car) paintCar(d.car, d.with);
-    else if (d.t === 'season') openSeasons(); else if (d.t === 'map') { const r = getDailyRide(); if (r) showOnMap('truck', String(r.v.id)); } else takeJobModal(state.daily.offer.id);
+    else if (d.t === 'cars') { today.all = !today.all; renderToday(); } else if (d.t === 'season') openSeasons(); else if (d.t === 'map') { const r = getDailyRide(); if (r) showOnMap('truck', String(r.v.id)); } else takeJobModal(state.daily.offer.id);
 });

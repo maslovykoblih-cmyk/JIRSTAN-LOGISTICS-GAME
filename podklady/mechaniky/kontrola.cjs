@@ -40,5 +40,13 @@ for (const id of cesta) {
     if (e.cost) chce(dni >= 25 && dni <= 100, `${e.n}: vrátí se za ${dni} dní, má to být 25 až 100`);
     console.log(e.n.padEnd(28) + kc(a) + kc(b) + kc(plus) + (dni ? `  ${dni} dní` : ''));
 }
+// --- Zvedák slouží i vlastním dodávkám: za kolik dní se vrátí podle toho, kolik jich hráč má ---
+// Opotřebení ze hry (engine.js, balance.js): dodávka ujede 800 km za 600 minut, stav -0.01 a opotřebení +0.05 za minutu, 300 a 200 Kč za procento, velikost 0.3
+const L = EQUIPMENT.vanLift, OPRAVY = km => km / 800 * 600 * (0.01 * 300 + 0.05 * 200) * 0.3, cizi = den(['basic', 'vanLift']) - den(['basic']);
+console.log(`\nZvedák pro dodávky za ${L.cost.toLocaleString('cs-CZ')} Kč, vlastní dodávka jezdí 400 km denně a na opravách stojí ${Math.round(OPRAVY(400)).toLocaleString('cs-CZ')} Kč`);
+for (const n of [1, 3, 5, 10]) {
+    const vlastni = Math.round(n * OPRAVY(400) * L.own), dni = Math.round(L.cost / (cizi + vlastni)); chce(dni >= 25 && dni <= 100, `zvedák s ${n} dodávkami se vrátí za ${dni} dní`);
+    console.log(`  ${String(n).padStart(2)} dodávek: ušetří ${String(vlastni).padStart(5)} Kč, cizí přidají ${cizi} Kč, vrátí se za ${dni} dní`);
+}
 console.log(`\n${FAULTS.length} závad, ${PEOPLE.length} zákazníků, ${Object.keys(TRAITS).length} povah, ${new Set(FAULTS.map(f => f.scene)).size} obrázků zblízka`);
 console.log(zle.length ? 'CHYBY:\n- ' + zle.join('\n- ') : 'Všechno sedí.'); process.exit(zle.length ? 1 : 0);

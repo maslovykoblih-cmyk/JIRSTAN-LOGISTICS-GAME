@@ -275,3 +275,7 @@ body.shell :is(#_, .vip-badge, .tower-card-status-badge, .vcard-type-tag, .astra
 body.shell .content [style*="color:#f72585"] { color:var(--pink) !important; } body.shell .hq-building b { color:var(--text-main); } body.shell .hq-building.gate-up b { color:var(--orange); }
 @media (min-width:769px) { body.shell .sa-title { margin:0 0 -46px !important; } body.shell .sa-groups { margin-bottom:8px; } }
 @media (max-width:768px) { body.shell .vz-info { margin:0; padding:18px 6px 6px; background:none !important; } }
+/* Nátěry: auta pod sebou, na všechna se dá dosáhnout (dřív jeden řádek se schovaným posuvníkem) */
+.td-cars { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); overflow:visible; } .td-cars button { width:auto; min-width:0; } .td-cars span { display:block; padding:0 5px; line-height:1.2; overflow-wrap:anywhere; } .td-cars small { display:block; margin-top:2px; color:var(--text-muted); font-size:12.5px; font-weight:500; }
+.td-more { display:block; width:100%; min-height:44px; margin-top:10px; border:0; border-radius:99px; background:#ffffffa6; color:var(--text-main); font-size:15px; font-weight:600; cursor:pointer; } .td-more:hover { background:#fff; }
+#today-box:has(.td-cars) { align-items:flex-start; }

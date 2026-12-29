@@ -20,7 +20,7 @@ Zkušební verze už umí body 1 až 5 pro čtyři závady (`v66/www/js/servis-p
 | Vybavení | Cena | Co přidá | Vrátí se za |
 |---|---|---|---|
 | Základní nářadí | zdarma | 15 běžných závad | |
-| Zvedák pro dodávky | 90 000 Kč | spojka, tlumiče, výfuk, ložisko, řízení | 53 dní |
+| Zvedák pro dodávky | 110 000 Kč | **vlastní dodávky** opravíš o desetinu levněji, u cizích přibudou spojka, tlumiče, výfuk, ložisko a řízení | 38 až 60 dní podle počtu dodávek |
 | Diagnostika | 120 000 Kč | elektronika, klimatizace. Při hledání sama vyškrtne dvě místa. | 61 dní |
 | Zvedák pro nákladní auta | 600 000 Kč, jako dnes | velká auta | 47 dní |
 | Brzdová stolice | 450 000 Kč, jako dnes | brzdy mají vlastní stání | 74 dní |
@@ -32,6 +32,20 @@ Zkušební verze už umí body 1 až 5 pro čtyři závady (`v66/www/js/servis-p
 - Závadu, na kterou servis nemá vybavení, nikdo nepřiveze. Nikoho se neodmítá.
 - „Větší autoservis“ s pěti úrovněmi zůstává, jak je. Zlevňuje opravy vlastních aut.
 - Dvě vyškrtnutá místa od diagnostiky jsou pomoc. Hráč může hledat i bez ní.
+
+### Zvedák pro dodávky slouží vlastním i cizím
+Přání majitele z 29. 12. 2026.
+- Opravy vlastních dodávek jsou se zvedákem o 10 % levnější. Násobí se s dnešními slevami za větší autoservis a mechanika.
+- Bez zvedáku se vlastní dodávky opravují jako dnes, za dnešní cenu. Nikdo tedy nic neztratí.
+- Vlastní auto má přednost a opraví se hned, i když je na zvedáku zákazník. To už hra umí.
+- Dodávka, která ujede 400 km denně, stojí na opravách asi 1 170 Kč.
+
+| Vlastních dodávek | Ušetří denně | Cizí přidají | Zvedák se vrátí za |
+|---|---|---|---|
+| 1 | 117 Kč | 1 702 Kč | 60 dní |
+| 3 | 351 Kč | 1 702 Kč | 54 dní |
+| 5 | 585 Kč | 1 702 Kč | 48 dní |
+| 10 | 1 170 Kč | 1 702 Kč | 38 dní |
 
 ### Peníze
 Dnes vydělá plně vybavený servis změřených 27 400 Kč denně. Strop je asi 35 100 Kč, aby servis nikdy nepřebil jízdy.
@@ -122,7 +136,6 @@ Portréty z G4 a modely z G2 se doplní, až budou. Bez portrétu se ukáže bar
 - Jméno závady se neukáže nikde, dokud není nalezená.
 
 ## 8. Co rozhodne majitel
-1. **Ceny nového vybavení** v tabulce výš. Doporučení: nechat tak.
-2. **Nová hra začne bez zvedáku pro dodávky.** Začátek vydělá v servisu asi o čtvrtinu méně než dnes. Doporučení: ano, jinak není kam růst.
-3. **Jména nových zákazníků a mechaniků.** Všechna jsou vymyšlená a jdou změnit.
-4. **Délka hledání.** Po zkušební verzi: má být míst víc, míň, nebo jsou čtyři akorát?
+1. **Zvedák pro dodávky** za 110 000 Kč se slevou i pro vlastní auta (přepočítáno na přání majitele). K ostatním cenám ani k začátku nové hry bez zvedáku majitel 29. 12. 2026 připomínky neměl.
+2. **Jména nových zákazníků a mechaniků.** Všechna jsou vymyšlená a jdou změnit.
+3. **Délka hledání.** Po zkušební verzi: má být míst víc, míň, nebo jsou čtyři akorát?

@@ -1192,3 +1192,6 @@ Krok 1 z `podklady/PLAN-KROKY.md`. Nový soubor `js/servis-prace.js`, vzhled na 
 - První zákazník po této změně má vždy jednu ze čtyř závad, ať si to hráč hned vyzkouší (`state.service.first`).
 - Test `servis.cjs` hlídá, že ani kdo opravuje všechno sám, nevydělá servisem víc než jízdami.
 - Obrázky oprav jsou jednoduché kresby v kódu. Nahradí je balík G1 od grafického vlákna.
+
+## 66. Nátěry na stránce Dnes ve `v66`
+Auta k natření byla v jednom řádku se schovaným posuvníkem, takže s větší flotilou nešlo na zbytek dosáhnout. Teď jsou pod sebou po třech, hned je vidět šest a tlačítko ukáže všechna. U auta je i jméno řidiče, aby šla rozeznat stejná auta. Denní zakázka zůstává nahoře.

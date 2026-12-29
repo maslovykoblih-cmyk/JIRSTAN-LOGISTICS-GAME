@@ -58,10 +58,10 @@ const FAULTS = [
     { id: 'napis', need: 'paint', n: 'Nový nápis firmy', place: 'karoserie', h: 3, d: 3000, scene: 'karoserie', say: ['Na dveřích mám pořád jméno předchozí firmy.', 'Nikdo nepřečte, komu auto patří.'], clue: ['Ze starého nápisu zbyla jen tři písmena.', 'Zákazník dodává: „Jezdí výborně, tohle je jen na parádu.“'], steps: ['Sundat starý nápis', 'Očistit plochu', 'Přiložit šablonu', 'Nastříkat nápis'] }
 ];
 
-// cost = cena, more = o kolik zákazníků denně přijede navíc (0.25 = jeden za čtyři dny), who = na kterých autech
+// cost = cena, more = o kolik zákazníků denně přijede navíc (0.25 = jeden za čtyři dny), types = na kterých autech, own = o kolik zlevní opravy vlastních aut stejného druhu
 const EQUIPMENT = {
     basic: { n: 'Základní nářadí', cost: 0, say: 'Hever, klíče a ponk. S tím se začíná.' },
-    vanLift: { n: 'Zvedák pro dodávky', cost: 90000, more: 0.3, types: ['van'], say: 'Dostaneš se pod auto. Bereš spojky, tlumiče, výfuky a řízení.' },
+    vanLift: { n: 'Zvedák pro dodávky', cost: 110000, more: 0.3, types: ['van'], own: 0.1, say: 'Slouží tvým dodávkám i cizím. Tvoje opravíš o desetinu levněji a od zákazníků bereš spojky, tlumiče, výfuky a řízení.' },
     diag: { n: 'Diagnostika', cost: 120000, more: 0.5, types: ['van'], say: 'Při hledání sama vyškrtne dvě místa a najde i závady v elektronice.' },
     lift: { old: 1, n: 'Zvedák pro nákladní auta', cost: 600000, say: 'Bereš i velká auta zákazníků.' },
     pit: { old: 1, n: 'Brzdová stolice', cost: 450000, say: 'Práce na brzdách mají vlastní stání a jsou o třetinu rychlejší.' },
