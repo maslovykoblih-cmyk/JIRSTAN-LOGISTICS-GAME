@@ -19,7 +19,7 @@ Zkušební verze už umí body 1 až 5 pro čtyři závady (`v66/www/js/servis-p
 
 | Vybavení | Cena | Co přidá | Vrátí se za |
 |---|---|---|---|
-| Základní nářadí | zdarma | 14 běžných závad | |
+| Základní nářadí | zdarma | 15 běžných závad | |
 | Zvedák pro dodávky | 90 000 Kč | spojka, tlumiče, výfuk, ložisko, řízení | 53 dní |
 | Diagnostika | 120 000 Kč | elektronika, klimatizace. Při hledání sama vyškrtne dvě místa. | 61 dní |
 | Zvedák pro nákladní auta | 600 000 Kč, jako dnes | velká auta | 47 dní |
