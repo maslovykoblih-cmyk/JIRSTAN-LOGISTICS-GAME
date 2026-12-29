@@ -139,8 +139,8 @@ skladnik: Warehouse worker, man around 36, short dark beard, orange high-visibil
 Ještěrka a její ovládání se nemění, majitele hodně baví.
 
 ## G7. Události a řidiči
-- Ve hře je 8 scén (`ROAD_SETS` v `udalosti3d.js`). Přidej 10 nových do nového souboru `modely/udalosti-dalsi3d.js` ve stejném tvaru `{ cam, at, build(W) }`.
-- Návrh: stádo ovcí na silnici, hustá mlha u motorestu, stopařka s kufrem, svatební kolona, zamčená rampa u zákazníka, spadlá větev, veterán s poruchou u krajnice, sousední řidič si chce vyměnit náklad, trh ve vesnici přes silnici, duha a místo na fotku.
+- Ve hře je 8 scén (`ROAD_SETS` v `udalosti3d.js`): uzavírka, kontrola, píchlá pneumatika, stopař, hory, hranice, kolega u krajnice, balík. Ty neopakuj. Přidej 10 nových do nového souboru `modely/udalosti-dalsi3d.js` ve stejném tvaru `{ cam, at, build(W) }`.
+- Návrh: stádo ovcí na silnici, hustá mlha u motorestu, cyklistický závod přes silnici, svatební kolona, zamčená rampa u zákazníka, spadlá větev, sraz veteránů na parkovišti, sousední řidič si chce vyměnit náklad, trh ve vesnici přes silnici, duha a místo na fotku.
 - Nic nebezpečného ani smutného: žádné nehody se zraněním.
 - Zbylé volitelné portréty řidičů z `portrety-dalsi.md` (`ridic_11` až `ridic_16`) se teď hodí.
 
