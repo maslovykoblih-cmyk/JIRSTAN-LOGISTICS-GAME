@@ -1209,3 +1209,9 @@ Auta k natření byla v jednom řádku se schovaným posuvníkem, takže s vět�
 - Nová montážní jáma za 45 000 Kč. Mechanik v ní stojí pod dodávkou, auto zůstane na zemi. Vlastní dodávky opraví o 5 % levněji, zvedák ji později nahradí.
 - Bez vlastní myčky se auto umyje ručně na místě, cena je stejná.
 - Sloupové zvedáky jsou ve 3D vidět až po koupi. Vlastní náklaďáky se opravují dál jako dřív.
+
+## 69. Hledání závad a opravy vlastníma rukama ve `v66`
+- Všech 31 závad se dá najít i opravit vlastníma rukama, dřív to byly čtyři. Na autě je osm míst (motor, brzdy, kola, elektrika, chlazení, kabina, podvozek, karoserie), v nabídce jsou vždy čtyři. Špatné místo nic nestojí a přidá stopu, diagnostika dvě špatná místa vyškrtne.
+- Oprava má tři až pět kroků a každý je jeden pohyb: klepnout na šrouby, přetáhnout díl, podržet, přejet prstem. Nic nejde pokazit, nic se neodpočítává a každý krok umí i tlačítko pod obrázkem.
+- První závada nové hry je vždy jedna ze čtyř nejjednodušších. Spropitné zůstalo do deseti procent z ceny práce, ceny se neměnily.
+- Texty, místa a kroky jsou v `js/servis-prace.js`, obrázky a pohyby v `js/servis-ruce.js`.

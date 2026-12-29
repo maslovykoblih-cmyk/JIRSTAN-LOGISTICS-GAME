@@ -87,8 +87,8 @@ function makeServiceJob(types, seed, brake, first, tool) {
     const s = state.service, pick = (list, x) => list[baseHash(seed + x) % list.length], type = pick(types, 'auto');
     const here = new Set(s.jobs.map(j => j.n)), known = CUSTOMERS.filter(c => c.types.includes(type) && !here.has(c.n)), guests = SERVICE_GUESTS.filter(g => g.types.includes(type) && !here.has(g.n));
     const c = known.length && (baseHash(seed + 'kdo') % 3 || !guests.length) ? pick(known, 'stálý') : null, g = c ? null : guests.length ? pick(guests, 'host') : null; if (!c && !g) return null;
-    const fault = pick(SERVICE_FAULTS.filter(f => (tool ? f.need === tool || f.need === 'under' && (tool === 'jama' || tool === 'vanLift') : hasServiceTool(f, type)) && (!f.types || f.types.includes(type)) && (brake === undefined || !!f.brake === brake) && (!first || SERVICE_WORK[f.id])), 'závada'), car = pick(CAR_DB.filter(x => x.cat === type), 'vůz');
-    return { id: 's' + ++s.n, customerId: c ? c.id : null, n: (c || g).n, sign: c ? SERVICE_SIGNS[c.id] : g.sign, bg: (c || g).c, type, model: car.model, fault: fault.id, st: 'wait', best: 0, left: 0, until: state.day + 1, ...(SERVICE_WORK[fault.id] ? { find: 1, seen: [] } : {}) };
+    const fault = pick(SERVICE_FAULTS.filter(f => (tool ? f.need === tool || f.need === 'under' && (tool === 'jama' || tool === 'vanLift') : hasServiceTool(f, type)) && (!f.types || f.types.includes(type)) && (brake === undefined || !!f.brake === brake) && (!first || SERVICE_EASY.includes(f.id))), 'závada'), car = pick(CAR_DB.filter(x => x.cat === type), 'vůz');
+    return { id: 's' + ++s.n, customerId: c ? c.id : null, n: (c || g).n, sign: c ? SERVICE_SIGNS[c.id] : g.sign, bg: (c || g).c, type, model: car.model, fault: fault.id, st: 'wait', best: 0, left: 0, until: state.day + 1, find: 1, seen: [] };
 }
 const SERVICE_SIGNS = { pekarna: 'PEKÁRNA KOLÁŘOVI', kvetiny: 'ASTRA', stavba: 'STAVEBNINY BOUDA', elektro: 'ELEKTRO JISKRA', pivo: 'ZLATÝ SUD' };
 function serviceHourly() {

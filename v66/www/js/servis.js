@@ -174,8 +174,8 @@ function clickServis(k) {
     if (j && a === 'best') { j.best = +kind; return renderServis(); } if (j && k === 'start') { startServiceJob(j.id, j.best); servis.place = getServisPlace(); return renderServis(); }
     if (j && a === 'look') { if (lookAtPart(j.id, kind)) servis.place = getServisPlace(); return renderServis(); }
     if (j && k === 'ask') { letMechanicFind(j.id); servis.place = getServisPlace(); return renderServis(); }
-    if (j && k === 'self') { startOwnWork(j.id, j.best); servis.place = getServisPlace(); renderServis(); const b = document.querySelector('#servis-box .sv-main'); if (b) b.focus({ preventScroll: true, focusVisible: false }); return; }
-    if (j && k === 'step') { doWorkStep(j.id); renderServis(); const b = document.querySelector('#servis-box .sv-main'); if (b) b.focus({ preventScroll: true, focusVisible: false }); return; }
+    if (j && k === 'self') { startOwnWork(j.id, j.best); servis.place = getServisPlace(); renderServis(); document.querySelector('#servis-box .sv-panel').scrollTop = 0; const b = document.querySelector('#servis-box [data-k=step], #servis-box .sv-main'); if (b) b.focus({ preventScroll: true, focusVisible: false }); return; }
+    if (j && k === 'step') { doWorkStep(j.id); renderServis(); const b = document.querySelector('#servis-box [data-k=step], #servis-box .sv-main'); if (b) b.focus({ preventScroll: true, focusVisible: false }); return; }
     if (j && k === 'leave') { leaveOwnWork(j.id); return renderServis(); }
     if (j && k === 'hand') { servis.pick = null; servis.place = 'all'; handOverService(j.id); renderServis(); const t = document.querySelector('#servis-box [data-k=tab-jobs]'); return t.focus({ preventScroll: true, focusVisible: false }); }
     if (a === 'car') return openServis(kind, id.join('-')); if (a === 'part') return showServisPart(+kind);
@@ -219,9 +219,9 @@ function getServisTags() {
         const dirty = getServisList().filter(c => c.kind === 'truck' && c.dirty).sort((a, b) => a.clean - b.clean);
         if (hasWashBay()) add('wash', [0, 5.9, 0], 'voda', dirty.length ? `Myčka<small>${dirty.length === 1 ? 'jedno auto chce umýt' : `${carsText(dirty.length)} ${dirty.length < 5 ? 'chtějí' : 'chce'} umýt`}</small>` : 'Myčka', () => { if (dirty.length) return openServis('truck', dirty[0].id); showServisTab('tools'); }, { cls: dirty.length ? '' : 'ok' });
     } else if (j && servis.hall && servis.hall.still(servis.place)) {
-        const bay = servis.place, f = getServiceFault(j), spot = PART_SPOTS[j.type][f.spot]; if (stand[bay] && stand[bay].job === j) if (j.find) SERVICE_PLACES.forEach(p => { const seen = isPartOk(j, p), w = SERVICE_WORK[p]; add(bay, w.at[j.type], seen ? 'ok' : w.icon, w.n, seen ? null : () => clickServis('look-' + p), { car: true, cls: seen ? 'ok' : '' }); });
-        else if (j.self) add(bay, getServiceWork(j).at[j.type], 'klic', getServiceWork(j).steps[j.step][0], () => clickServis('step'), { car: true, on: true });
-        else add(bay, getServiceWork(j) ? getServiceWork(j).at[j.type] : spot, j.st === 'done' ? 'ok' : 'klic', j.st === 'done' ? 'Opraveno' : f.n, null, { car: true, cls: j.st === 'done' ? 'ok' : 'zle' });
+        const bay = servis.place, f = getServiceFault(j), spot = PART_SPOTS[j.type][f.spot]; if (stand[bay] && stand[bay].job === j) if (j.find) getLookParts(j).forEach(p => { const seen = isPartOk(j, p), w = SERVICE_PLACES[p]; add(bay, w.at[j.type], seen ? 'ok' : w.icon, w.n, seen ? null : () => clickServis('look-' + p), { car: true, cls: seen ? 'ok' : '' }); });
+        else if (j.self) add(bay, getServiceAt(j), 'klic', getServiceWork(j).steps[j.step][0], () => clickServis('step'), { car: true, on: true });
+        else add(bay, getServiceWork(j) ? getServiceAt(j) : spot, j.st === 'done' ? 'ok' : 'klic', j.st === 'done' ? 'Opraveno' : f.n, null, { car: true, cls: j.st === 'done' ? 'ok' : 'zle' });
     } else if (x && x.kind === 'truck' && servis.hall && servis.hall.still(servis.place)) {
         if (servis.wash) add(servis.place, [0, 4.4, 0], 'voda', 'Myje se…', null);
         else if (servis.work) add(servis.place, PART_SPOTS[x.v.type][0], 'klic', 'Mechanik pracuje…', null, { car: true });

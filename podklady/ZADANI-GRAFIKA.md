@@ -61,6 +61,8 @@ work.update(dt);                     // vrátí true, dokud se něco hýbe
 **Hotové, když:** všechny čtyři závady jdou projít na všech třech typech aut na počítači i telefonu.
 
 ## G1b. Další obrázky zblízka
+**Hra už má vlastní jednoduché kresby pro všech 31 oprav** (`js/servis-ruce.js`), hráč na nich klepe, táhne díly a drží prst. Modely zblízka by je později nahradily. Kroky a pohyby jsou v `SERVICE_WORK` v `js/servis-prace.js`. Přání majitele: opravy mají být zábavné, ale ne složité.
+
 Závad bude 31, ale stačí k nim **osm scén**. Tři jsou v G1: kolo, motor, baterie. Zbývá pět: `svetla`, `chladic`, `kabina`, `podvozek`, `karoserie`. Které závady scénu používají a jaké mají kroky, je v `mechaniky/servis-data.js` (`scene`, `steps`). Stejné rozhraní jako G1, díl se jen vymění. Dělej až po schválení G1.
 
 ## G2. Vybavení servisu po stupních
