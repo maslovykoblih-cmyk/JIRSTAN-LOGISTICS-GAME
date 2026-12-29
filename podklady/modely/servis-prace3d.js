@@ -22,6 +22,10 @@ const SERVIS_WORK_LIFT = { brzdy: { van: 0.9, truck: 0.45, pit: 0.3, truckBay: 0
 const SERVIS_WORK_STANDS = { brzdy: 0.3, gumy: 0.3, olej: 0.7, baterie: 0 };
 const servisWorkLift = (fault, bay) => bay && bay.n !== 'pit' && bay.gear && !bay.gear.visible ? SERVIS_WORK_STANDS[fault] : SERVIS_WORK_LIFT[fault][bay && bay.n];
 
+// Čím hráč krok dělá: toc = točit, tahni = táhnout, drz = držet, drhni = přejíždět, klep = klepnout. Tlačítko udělá krok vždycky samo.
+const SERVIS_HANDS = { brzdy: ['toc', 'tahni', 'tahni', 'tahni'], gumy: ['toc', 'tahni', 'klep', 'tahni'], olej: ['tahni', 'drz', 'toc', 'drz'], baterie: ['klep', 'tahni', 'tahni', 'klep'] };
+const SERVIS_SCENES = {}; // další závady přidává servis-opravy3d.js
+
 function createServisWork(T, scene, o = {}) {
     const calm = !!o.calm, phone = !!o.phone, STEP = 1.15, soft = window.TRUCK_KIT.soft;
     const C = { orange: '#ff8126', dark: '#23283a', steel: '#b4bdd0', chrome: '#dfe6f2', blue: '#2466c9', red: '#cf3527', rubber: '#1b1d24', gold: '#ffc21a', green: '#2fae66', white: '#f2f4f9', brown: '#6b5442', old: '#2a1608' };
@@ -73,8 +77,8 @@ function createServisWork(T, scene, o = {}) {
     const stream = (color, r = 0.028) => { const g = make(k => k.cyl('oil', color, r, r * 0.8, 1, 0, -1, 0, 10), car, false); g.visible = false; g.run = (x, top, z, len, q) => { g.visible = q > 0.02 && len > 0.02; g.position.set(x, top, z); g.scale.set(1, Math.max(0.001, len * q), 1); }; return g; };
 
     // Kolo, šrouby a brzda. Společné pro brzdy i pneumatiky.
-    function wheelSet(b, list, type) {
-        const found = findWheels(list), w = found[0] || { z: type === 'van' ? 1.7 : type === 'solo' ? 3.07 : 1.77, r: type === 'van' ? 0.4 : 0.52, x0: type === 'van' ? -1.03 : -1.25, x1: -0.73 }; w.xc = (w.x0 + w.x1) / 2; w.w = w.x1 - w.x0;
+    function wheelSet(b, list, type, q = {}) { // q.last = poslední kolo, q.bare = bez kotouče
+        const all = findWheels(list), found = q.last ? all.slice(-1) : all, w = found[0] || { z: type === 'van' ? 1.7 : type === 'solo' ? 3.07 : 1.77, r: type === 'van' ? 0.4 : 0.52, x0: type === 'van' ? -1.03 : -1.25, x1: -0.73 }; w.xc = (w.x0 + w.x1) / 2; w.w = w.x1 - w.x0;
         const cut = found[0] ? cutWheel(list, w) : null, wheel = new T.Group(), tire = new T.Group(), rim = new T.Group(), fresh = new T.Group(), s = w.r / 0.45, nutR = w.r * 0.33, face = -w.w / 2 - 0.045; car.add(wheel); wheel.add(tire, rim, fresh);
         const put = (to, a) => a.forEach(([g, mat]) => { const m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; to.add(m); });
         if (cut) { put(tire, cut.parts.tire); put(rim, cut.parts.rim); } else { make(k => k.tube('solid', C.rubber, w.r, w.w, 0, 0, 0, 'x', 24), tire); make(k => k.tube('metal', C.chrome, w.r * 0.6, w.w + 0.03, 0, 0, 0, 'x', 18), rim); }
@@ -83,8 +87,9 @@ function createServisWork(T, scene, o = {}) {
             k.add('solid', C.gold, new T.TorusGeometry(w.r * 0.8, 0.011, 6, 36), -w.w / 2 - 0.004, 0, 0, 0, Math.PI / 2); }, fresh); fresh.visible = false;
         // Náboj, kotouč, třmen a destičky
         const hub = at(new T.Group(), w.xc, w.r, w.z); car.add(hub); const R = w.r * 0.64, wide = [0, 1, 2, 3, 4, 5].map(i => surface(list, [car.position.x - 4, y + w.r + Math.sin(i * 1.05) * R, car.position.z + w.z + Math.cos(i * 1.05) * R], [1, 0, 0], 4 + w.x1)), dx = cut ? Math.max(-w.w * 0.4, Math.min(0.02, Math.min(...wide) - 4 - w.xc - 0.13)) : -w.w * 0.4; // kotouč patří před blatník, ale dovnitř kola
-        make(k => { k.tube('solid', '#1a1d28', w.r * 1.02, 0.03, Math.max(dx + 0.12, w.w * 0.62), 0, 0, 'x', 24).tube('solid', '#3a4152', R * 1.06, 0.02, dx + 0.1, 0, 0, 'x', 24).tube('metal', '#c9d0de', R, 0.026, dx + 0.028, 0, 0, 'x', 36).tube('metal', '#c9d0de', R, 0.026, dx - 0.028, 0, 0, 'x', 36).tube('metal', '#6f7890', R * 0.93, 0.04, dx, 0, 0, 'x', 28).tube('metal', '#8d97aa', w.r * 0.42, 0.1, dx - 0.04, 0, 0, 'x', 24).tube('metal', '#7d879c', w.r * 0.17, 0.2, dx - 0.07, 0, 0, 'x', 16).tube('solid', C.dark, w.r * 0.16, w.w + 0.3, w.w / 2 + 0.1, 0, 0, 'x', 12);
-            for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7; k.tube('solid', '#59617a', 0.012 * s, 0.09, dx, Math.sin(a) * R * 0.86, Math.cos(a) * R * 0.86, 'x', 8); } for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; k.tube('metal', C.chrome, 0.013 * s, 0.14, dx - 0.14, Math.sin(a) * nutR, Math.cos(a) * nutR, 'x', 8); } }, hub);
+        make(k => { k.tube('solid', '#1a1d28', w.r * 1.02, 0.03, Math.max(dx + 0.12, w.w * 0.62), 0, 0, 'x', 24).tube('solid', '#3a4152', R * 1.06, 0.02, dx + 0.1, 0, 0, 'x', 24).tube('metal', '#8d97aa', w.r * 0.42, 0.1, dx - 0.04, 0, 0, 'x', 24).tube('metal', '#7d879c', w.r * 0.17, 0.2, dx - 0.07, 0, 0, 'x', 16).tube('solid', C.dark, w.r * 0.16, w.w + 0.3, w.w / 2 + 0.1, 0, 0, 'x', 12);
+            if (!q.bare) k.tube('metal', '#c9d0de', R, 0.026, dx + 0.028, 0, 0, 'x', 36).tube('metal', '#c9d0de', R, 0.026, dx - 0.028, 0, 0, 'x', 36).tube('metal', '#6f7890', R * 0.93, 0.04, dx, 0, 0, 'x', 28);
+            if (!q.bare) for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7; k.tube('solid', '#59617a', 0.012 * s, 0.09, dx, Math.sin(a) * R * 0.86, Math.cos(a) * R * 0.86, 'x', 8); } for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; k.tube('metal', C.chrome, 0.013 * s, 0.14, dx - 0.14, Math.sin(a) * nutR, Math.cos(a) * nutR, 'x', 8); } }, hub);
         const cal = new T.Group(), old = new T.Group(), neu = new T.Group(), arm = new T.Group(); hub.add(arm); arm.rotation.x = -0.75; arm.add(cal, old, neu); // rameno míří šikmo dopředu nahoru
         make(k => { soft(k, 'gloss', C.orange, 0.09 * s, 0.24 * s, 0.34 * s, 0.03, dx - 0.13 * s, R * 0.86, 0); soft(k, 'gloss', C.orange, 0.09 * s, 0.24 * s, 0.34 * s, 0.03, dx + 0.11 * s, R * 0.86, 0); k.box('gloss', C.orange, 0.32 * s, 0.07 * s, 0.24 * s, dx - 0.01, R * 1.08, 0); for (const q of [-1, 1]) k.tube('metal', C.chrome, 0.026 * s, 0.04, dx - 0.19 * s, R * 0.86, q * 0.1 * s, 'x', 6); }, cal);
         const pad = (g, c, th) => make(k => { for (const q of [-1, 1]) { k.box('metal', '#707a90', 0.014, 0.19 * s, 0.27 * s, dx + q * (0.052 + th), R * 0.74, 0); k.box('solid', c, th, 0.16 * s, 0.24 * s, dx + q * (0.045 + th / 2), R * 0.76, 0); } }, g); pad(old, '#5a4a40', 0.01); pad(neu, C.green, 0.032);
@@ -93,7 +98,7 @@ function createServisWork(T, scene, o = {}) {
         if (!b || b.n !== 'van' || !b.gear.visible) { const h = lifted() + w.r * 0.5 + 0.16; stand(-0.62, w.z - w.r - 0.42, h); }
         const lean = [w.x0 - 0.75, w.z + 0.95]; // sem se kolo postaví
         const S = {
-            w, cut, wheel, arm, tire, rim, fresh, nuts, tool, cal, old, neu, cx, cz, lean, s,
+            w, cut, hub, R, dx, wheel, arm, tire, rim, fresh, nuts, tool, cal, old, neu, cx, cz, lean, s,
             rest() { arm.visible = false; fly(wheel, [w.xc, w.r, w.z], [0, 0, 0], 0); wheel.rotation.set(0, 0, 0); nuts.forEach(n => { n.position.set(...n.home); n.rotation.x = 0; }); tool.position.set(cx + 0.15, 0.82 - y, cz + 0.1); tool.rotation.set(Math.PI / 2, 0, 0); neu.visible = false; old.visible = true; old.position.set(0, 0, 0); cal.position.set(0, 0, 0); },
             // Utahovák objede šrouby. dir 1 povoluje, -1 utahuje.
             bolts(t, dir) { const from = [cx + 0.15, 0.82 - y, cz + 0.1], n = Math.min(5, Math.max(0, Math.floor((t - 0.14) / 0.72 * 6))), order = [0, 3, 1, 4, 2, 5];
@@ -119,8 +124,8 @@ function createServisWork(T, scene, o = {}) {
             spot: i => i === 2 ? [w.xc - 0.15, w.r + w.r * 0.42, w.z + w.r * 0.4] : i === 3 ? [w.xc - 0.1, w.r, w.z] : [w.x0, w.r, w.z],
             view: i => i === 2 ? { x: w.x0, y: w.r, z: w.z, w: 1.7, h: 1.35, a: -1.08, e: 0.14, front: 1.75 } : { x: w.x0 - 0.35, y: w.r - 0.12, z: w.z + 0.05, w: 3.2, h: 2.1, a: -0.85, e: 0.18, front: 1.75 } };
         },
-        gumy(b, list, type) {
-            const S = wheelSet(b, list, type), w = S.w, mx = w.x0 - 1.15, mz = w.z + 1.0, my = 1.0; // vyvažovačka stojí vedle předního kola
+        gumy(b, list, type, q) {
+            const S = wheelSet(b, list, type, q), w = S.w, mx = w.x0 - 1.15, mz = w.z + 1.0, my = 1.0; // vyvažovačka stojí vedle předního kola
             const mach = at(make(k => { soft(k, 'gloss', C.blue, 0.62, 0.82, 0.5, 0.05, 0.05, 0.5, 0); k.box('solid', C.dark, 0.66, 0.08, 0.54, 0.05, 0, 0).box('solid', C.rubber, 0.62, 0.03, 0.5, 0.05, 0.91, 0).box('gloss', C.blue, 0.2, 0.3, 0.24, 0.2, 0.9, 0).tube('metal', C.chrome, 0.035, 0.62, -0.18, my, 0, 'x', 12).tube('metal', C.steel, 0.11, 0.05, 0.08, my, 0, 'x', 18).box('solid', C.dark, 0.06, 0.34, 0.46, 0.27, 1.28, 0).box('neon', '#123a63', 0.01, 0.28, 0.4, 0.235, 1.31, 0); }, floor), mx + 0.55, 0, mz);
             const ok = make(k => { for (let i = 0; i < 5; i++) k.box('neon', '#5fe39a', 0.012, 0.05 + i * 0.035, 0.05, 0.226, 1.34, -0.13 + i * 0.065); }, mach); ok.visible = false;
             const on = [mx + 0.25, my - y, mz], pile = [w.x0 - 0.55, w.r - y, w.z - 0.05], store = [w.x0 - 1.6, w.r - y, w.z + 1.6], dump = [w.x0 - 0.35, w.r - y, w.z + 1.95], worn = new T.Group(); S.wheel.remove(S.tire); car.add(worn); worn.add(S.tire); make(k => { k.box('metal', '#e8edf6', 0.03, 0.035, 0.035, -w.w * 0.2, w.r - 0.005, 0).tube('solid', '#6d5a48', w.r + 0.002, w.w * 0.3, 0, 0, 0, 'x', 28); }, S.tire); // sjetá guma: prošlapaný pruh a hřebík
@@ -181,6 +186,9 @@ function createServisWork(T, scene, o = {}) {
         }
     };
 
+    // Pomůcky pro další scény. y = výška auta, pro kterou se scéna staví.
+    const kit = { T, C, M, car, floor, make, at, seg, mix, fly, cart, stand, stream, soft, surface, findWheels, wheelSet, carMeshes, own, BUILD, calm, phone, lifted, get y() { return y; }, get job() { return job; } };
+
     const view = () => { if (!job) return null; const v = job.now.view(Math.min(3, next)), up = job.bay ? job.bay.up : y, p = [v.x + job.x, v.y + up, v.z + job.z]; return { ...v, x: p[0], y: p[1], z: p[2], w: v.w * (phone ? 0.86 : 1) }; };
 
     // --- Značky: „tady to je“ má tvar kosočtverce s vykřičníkem, „v pořádku“ kruh s fajfkou, „klepni sem“ prstenec ---
@@ -209,12 +217,12 @@ function createServisWork(T, scene, o = {}) {
     // Znovu projde všechny hotové kroky, takže auto vypadá stejně, ať se k němu hráč dostal jakkoli
     function redo() { for (let i = 0; i < next; i++) apply(i, 1); if (next < 4) apply(next, 0); }
     function open(fault, carType, position, from = 0) {
-        close(); if (!BUILD[fault]) return false; const p = position || {}, bay = p.g && p.car ? p : null, g = bay ? bay.g.position : p; job = { fault, type: carType, bay, x: g.x || 0, z: g.z || 0, y: bay ? bay.y : p.y || 0, had: bay && bay.up, hid: [] };
+        close(); const build = BUILD[fault] || SERVIS_SCENES[fault] && ((...a) => SERVIS_SCENES[fault](kit, ...a)); if (!build) return false; const p = position || {}, bay = p.g && p.car ? p : null, g = bay ? bay.g.position : p; job = { fault, type: carType, bay, x: g.x || 0, z: g.z || 0, y: bay ? bay.y : p.y || 0, had: bay && bay.up, hid: [] };
         const l = servisWorkLift(fault, bay); if (bay && l !== undefined) { bay.up = l; if (calm) { bay.y = l; bay.car.position.y = l; bay.moving.forEach(m => { m.position.y = l; }); } }
         // Díly se staví pro výslednou výšku auta, během zvedání jen jedou s ním
         const real = y = bay && l !== undefined ? l : job.y; car.position.set(job.x, bay ? bay.y : real, job.z); floor.position.set(job.x, 0, job.z); root.visible = true; const list = carMeshes(bay || p), rayY = y; y = car.position.y; if (bay) bay.car.updateMatrixWorld(true); y = rayY;
-        const dy = car.position.y - rayY; if (dy && bay) { bay.car.position.y = rayY; bay.car.updateMatrixWorld(true); } job.now = BUILD[fault](bay || p, list, carType); if (dy && bay) { bay.car.position.y = car.position.y; bay.car.updateMatrixWorld(true); }
-        if (bay && (bay.n === 'truck' || bay.n === 'truckBay')) for (const q of bay.gear.children) if (q.position.x < -1 && q.visible && Math.abs(q.position.z) > 1 && (fault === 'baterie' || q.position.z > 0)) { q.visible = false; job.hid.push(q); } // sloup by stál přímo před kolem, auto zatím drží podstavec
+        const dy = car.position.y - rayY; if (dy && bay) { bay.car.position.y = rayY; bay.car.updateMatrixWorld(true); } job.now = build(bay || p, list, carType); if (dy && bay) { bay.car.position.y = car.position.y; bay.car.updateMatrixWorld(true); }
+        if (bay && (bay.n === 'truck' || bay.n === 'truckBay')) for (const q of bay.gear.children) if (q.position.x < -1 && q.visible && Math.abs(q.position.z) > 1 && (fault === 'baterie' || (job.now.back ? Math.abs(q.position.z - job.now.back) < 2.6 : q.position.z > 0))) { q.visible = false; job.hid.push(q); } // sloup by stál přímo před kolem, auto zatím drží podstavec
         folk = []; scene.traverse(q => { if (q.isSkinnedMesh) folk.push(q); }); cutIn = calm ? 1 : 0; before = scene.onBeforeRender; scene.onBeforeRender = clear;
         next = Math.max(0, Math.min(4, from)); redo(); ring.visible = next < 4; place(); return true;
     }
@@ -222,8 +230,12 @@ function createServisWork(T, scene, o = {}) {
     function finish() { const r = run; if (!r) return; run = null; apply(r.i, 1); next = r.i + 1; if (next < 4) apply(next, 0); ring.visible = next < 4; place(); if (r.done) r.done(); }
     function step(i, done) {
         if (!job) return false; if (run) finish(); if (i === undefined) i = next; if (i !== next || i > 3) return false; if (job.bay && Math.abs(job.bay.y - job.bay.up) > 0.02 && !calm) return false; // auto se ještě zvedá
-        run = { i, t: 0, done }; ring.visible = false; if (calm) finish(); return true;
+        run = { i, t: 0, done }; held = 0; ring.visible = false; if (calm) finish(); return true;
     }
+    // Ovládání prstem: hold(t) drží rozdělaný krok na místě t (0 až 1), drop(done, true) ho dodělá, drop(null, false) ho vrátí na začátek
+    let held = 0; const ready = () => !!job && !run && (!job.bay || Math.abs(job.bay.y - job.bay.up) < 0.02);
+    function hold(t) { if (!ready() || next > 3) return false; held = Math.max(0, Math.min(1, t)); apply(next, held); ring.visible = false; return true; }
+    function drop(done, go = true) { if (!ready() || next > 3) return false; run = { i: next, t: held, done, back: !go }; if (calm) { if (go) finish(); else { run = null; held = 0; apply(next, 0); ring.visible = true; } } return true; }
     function close() {
         if (!job) return; run = null; if (job.now && job.now.cut) job.now.cut.restore(); job.hid.forEach(q => { q.visible = true; }); if (job.bay) { job.bay.up = job.had; if (calm) { job.bay.y = job.had; job.bay.car.position.y = job.had; job.bay.moving.forEach(m => { m.position.y = job.had; }); } }
         scene.onBeforeRender = before; if (eye) { eye.cam.near = eye.near; eye.cam.updateProjectionMatrix(); eye = null; } folk.forEach(m => { m.visible = true; });
@@ -232,13 +244,15 @@ function createServisWork(T, scene, o = {}) {
     function update(dt = 0) {
         let busy = false; clock += dt; for (const s of marks) if (s.age < 1) { s.age = Math.min(1, s.age + dt * 3.2); s.scale.setScalar(MARK * seg(s.age, 0, 1) + 0.001); busy = true; }
         if (!job) return busy; if (cutIn < 1) { cutIn = Math.min(1, cutIn + dt * 1.6); busy = true; } const b = job.bay; if (b) { const want = servisWorkLift(job.fault, b); if (want !== undefined) b.up = want; if (Math.abs(b.y - b.up) > 0.002) busy = true; }
-        if (run) { run.t += dt / STEP; busy = true; if (run.t >= 1) finish(); else apply(run.i, run.t); } place(); return busy;
+        if (run && run.back) { run.t -= dt * 2.5; busy = true; apply(run.i, Math.max(0, run.t)); if (run.t <= 0) { run = null; held = 0; ring.visible = true; } } else if (run) { run.t += dt / STEP; busy = true; if (run.t >= 1) finish(); else apply(run.i, run.t); } place(); return busy;
     }
     return {
-        open, step, close, update, mark, clearMarks,
+        open, step, hold, drop, close, update, kit, get fault() { return job ? job.fault : ''; },
+        get hand() { return job && next < 4 ? (SERVIS_HANDS[job.fault] || [])[next] || 'klep' : ''; }, // čím se dělá krok, který je na řadě
+        mark, clearMarks,
         spot: () => job && next < 4 ? world(job.now.spot(next)) : null, // bod ve scéně, na obrazovku ho převede hall.at('', bod)
         view, // pohled pro hall.VIEWS
-        get next() { return next; }, get running() { return !!run; }, get ready() { return !!job && !run && (!job.bay || Math.abs(job.bay.y - job.bay.up) < 0.02); },
+        get next() { return next; }, get running() { return !!run; }, get ready() { return ready(); },
         debug(i, t) { next = Math.min(4, i); redo(); if (i < 4) apply(i, t); ring.visible = next < 4 && t === 0; place(); }, // zastaví práci v libovolné chvíli, jen pro náhledy
         dispose() { close(); scene.remove(root, ring); under.geometry.dispose(); under.material.dispose(); for (const k in M) M[k].dispose(); for (const k in ICON) { ICON[k].map.dispose(); ICON[k].dispose(); } }
     };

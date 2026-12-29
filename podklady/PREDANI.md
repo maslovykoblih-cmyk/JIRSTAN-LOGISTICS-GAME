@@ -391,3 +391,32 @@ hall.at('', crew.head('klara'));        // místo pro štítek nad hlavou
 - **Odznaky:** `styl/kurz_brzdy.svg`, `kurz_elektrika.svg`, `kurz_lak.svg`. Liší se i znakem, čitelné jsou od 34 px. Kurzy ve hře jsou pro obory mechanika, elektrika a karoserie: brzdy patří k mechanice, lak ke karoserii.
 - **Portréty** `mechanik`, `mechanik_2` (Klára) a `mechanik_3` (Otakar) jsou v `portrety/` a `styl/`.
 - **Ověřeno:** všechny práce i přechody mezi nimi, růst haly od jednoho do čtyř stání, úklid, maketa na PC a v rozměru telefonu. Ve hře samotné a na skutečném telefonu vyzkoušeno není.
+
+## Hledání závady a oprava prstem (G1b)
+
+Náhled: `servis-zakazka.html` (celá zakázka od příjezdu po rozloučení, hratelná) a `servis-zakazka.jpg`. **Čeká na schválení.**
+Přání majitele: mechanika oprav má být **zábavná, ale ne složitá**. Proto tu nic neběží na čas, nejde nic pokazit a každý krok má jeden pohyb.
+
+Průběh: zákazník řekne, co auto dělá → „Najít závadu“ → čtyři místa na autě → „Tady to je!“ a jméno závady → čtyři kroky opravy → předání, spropitné, rozloučení.
+
+Soubory v tomhle pořadí, po `servis3d.js` a `servis-vybaveni3d.js`:
+
+| Soubor | Co dělá |
+|---|---|
+| `modely/servis-prace3d.js` | Schválené G1, vzhled beze změny. Přibylo ovládání prstem: `work.hold(0–1)`, `work.drop(done, true)`, `work.hand`, `work.fault`. |
+| `modely/servis-opravy3d.js` | Dalších 27 závad. Názvy kroků odpovídají `servis-data.js`. Volá se stejně: `work.open('chladic', 'van', hall.bays.van)`. |
+| `modely/servis-hledani3d.js` | `createServisFind(THREE, hall, { calm, phone })`: `open(stání, typ, [4 místa], správné)`, `spot(místo)`, `view(místo)`, `peek(místo, good => …)`, `hint(počet špatných míst)`, `update(dt)`, `close()`. |
+| `modely/servis-ruce.js` | `createServisHands(rodič, { hall, work, calm, phone, bounds, done(star), start })`: kroužek na místě práce. `place()` v každém snímku, `auto()` udělá krok za hráče. |
+
+**Hledání.** Každé z osmi míst má vlastní znamení: motor kouří, na brzdách je prach, guma je vyfouklá, světlo pomalu slábne, pod chladičem je louže, okno je zamlžené, výfuk visí, na boku je promáčklina. Po špatném místě přibude stopa a `find.hint(n)` znamení zesílí. Špatné místo nic nestojí. Jméno závady se ukáže až po nalezení. Čtyři místa vybírá hra podle svého pravidla, ukázka má vlastní jednoduché.
+
+**Pohyby** (`SERVIS_HANDS[závada]`, jeden na krok): `toc` točit dokola, `tahni` táhnout kamkoli, `drhni` přejíždět, `drz` podržet, `klep` klepnout. Kdo pustí dřív, pokračuje tam, kde skončil. U `drz` je zelená část kruhu: kdo pustí v ní, uvidí „Přesně!“. Je to jen pochvala, jestli za ni bude odměna, je na hře. Tlačítko „Udělat za mě“ a klávesa Enter udělají krok taky.
+
+**Na co myslet**
+- Než otevřeš opravu, zavři hledání (`find.close()`), a při práci zblízka odpoj kabel diagnostiky: `gear.plug(false)`.
+- `tocnice` a `navesgumy` patří na `truckBay` s připojeným návěsem.
+- Otvory v kapotě a dveřích potřebují u WebGL `stencil`. Hala ho má zapnutý už teď, nevypínej ho.
+- Nápis u závady `napis` se bere ze zaparkovaného auta (`bay.now.name`, tedy pole `name` vedle `sign`), jinak je tam „NOVÁ FIRMA“.
+- Spropitné v ukázce (300 Kč krát povaha) je jen příklad.
+- Hala při každé výměně auta nechá v paměti asi tři tvary. Není to z těchhle souborů, stojí za to se na to podívat v `servis3d.js`.
+- Vyzkoušeno: všech 88 dvojic závada a auto od hledání po hotovo, všech pět pohybů, velikost počítače, telefonu na výšku i na šířku, klidný režim. Nezkoušeno na skutečném telefonu ani přímo ve hře.
