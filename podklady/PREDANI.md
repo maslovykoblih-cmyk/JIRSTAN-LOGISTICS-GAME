@@ -405,14 +405,16 @@ Soubory v tomhle pořadí, po `servis3d.js` a `servis-vybaveni3d.js`:
 |---|---|
 | `modely/servis-prace3d.js` | Schválené G1, vzhled beze změny. Přibylo `work.hold(0–1)`, `work.drop(done, true)`, `work.hand`, `work.now`, `work.aim`. |
 | `modely/servis-opravy3d.js` | Dalších 27 závad. Názvy kroků odpovídají `servis-data.js`. |
-| `modely/servis-opravy-nove3d.js` | **12 úplně nových závad**, stejné rozhraní. |
-| `servis-nove-zavady.js` | Data nových závad ve tvaru `FAULTS`: místo, věty zákazníka, stopy, vybavení. Hodiny a ceny jsou návrh. |
-| `modely/servis-pohyby3d.js` | **Delší oprava.** `createServisMoves(THREE, hall, work, { calm, phone, tell(text), sound })` rozdělí čtyři kroky na 4 až 20 malých pohybů. |
+| `modely/servis-opravy-nove3d.js` | **25 nových závad**, stejné rozhraní: všech 19, které hra přidala 29. 12., a 6 navíc. |
+| `servis-nove-zavady.js` | Texty šesti závad, které hra ještě nemá (`vzfiltr`, `kote`, `kuna`, `radio`, `kardan`, `kroupy`). Hodiny a ceny jsou návrh. |
+| `modely/servis-pohyby3d.js` | **Delší oprava.** `createServisMoves(THREE, hall, work, { calm, phone, tell(text), sound })` rozdělí čtyři kroky na 4 až 21 malých pohybů. |
 | `modely/servis-hledani3d.js` | `createServisFind(THREE, hall, { calm, phone })`: `open(stání, typ, [4 místa], správné)`, `spot(místo)`, `view(místo)`, `peek(místo, good => …)`, `hint(počet špatných míst)`, `update(dt)`, `close()`. |
 | `modely/servis-ruce.js` | `createServisHands(rodič, { hall, work: moves, calm, phone, bounds, done(star), start })`: kroužek na místě práce. `place()` v každém snímku, `auto()` udělá pohyb za hráče. Dostane `moves`, nebo přímo `work`, když chceš krátkou verzi na čtyři pohyby. |
 | `modely/servis-zvuky.js` | Zvuky dílny počítané v prohlížeči, bez souborů a licencí. `sound.on = false` je vypne. |
 
-**Nové závady:** žhavicí svíčky, vzduchový filtr, kotě v motoru, kuna v motoru, pojistky, klakson, rádio, prasklé čelní sklo, palivový filtr, kardanový hřídel (sólo, tahač), důlky od krup, roztržená plachta návěsu (tahač). Celkem je jich 43.
+**Všech 50 závad ze hry má 3D opravu a jména (`id`) sedí s `opravny.js`.** Náhled nových: `servis-nove-opravy.jpg`. Majitel 29. 12. poslal ploché kreslené obrázky turba, parkovacích čidel, plachty, světel návěsu a kapoty se slovy „tohle je slabý“. Tyhle modely je mají nahradit.
+
+**Kroky ve hře a tady.** Hra má v `SERVICE_WORK` pět až osm kroků, tady jsou čtyři hlavní kroky rozdělené na malé pohyby. Nepřevádějte je jeden na druhý: při opravě vlastníma rukama nechte pořadí, nadpisy i pokyny na `moves` a hře nechte hledání, peníze, spropitné a práci mechanika. `step` na zakázce pak může být `moves.next`.
 
 **Jak se oprava prodloužila**
 - Šrouby se povolují a utahují jeden po druhém, poslední se dotáhne držením. Díl se nejdřív rozhýbe, pak vytáhne, místo se vyčistí, nový díl se nasadí a zaklapne.
@@ -429,10 +431,11 @@ Soubory v tomhle pořadí, po `servis3d.js` a `servis-vybaveni3d.js`:
 **Na co myslet**
 - Než otevřeš opravu, zavři hledání (`find.close()`), a při práci zblízka odpoj kabel diagnostiky: `gear.plug(false)`.
 - S `moves` volej `moves.update(dt)` místo `work.update(dt)` a `moves.close()` místo `work.close()`.
-- `tocnice`, `navesgumy` a `plachta` patří na `truckBay` s připojeným návěsem.
+- `tocnice`, `navesgumy`, `plachta` a `svetlanavesu` patří na `truckBay` s připojeným návěsem. U světel se při práci schovají vrata za návěsem, jinak by do nich koukala kamera, a po zavření se vrátí.
+- `zrcatko` a `geometrie` si na chvíli vezmou kus modelu auta (zrcátko, kolo). Vždycky proto volej `moves.close()`, než auto odjede.
 - Otvory v kapotě a dveřích potřebují u WebGL `stencil`. Hala ho má zapnutý už teď, nevypínej ho.
 - Nápis u závady `napis` se bere ze zaparkovaného auta (`bay.now.name`, tedy pole `name` vedle `sign`), jinak je tam „NOVÁ FIRMA“.
 - Rozdělaná oprava se neukládá: po návratu začíná od prvního pohybu.
 - Spropitné v ukázce (300 Kč krát povaha) je jen příklad. Delší oprava si o vyšší spropitné říká, ale servis nemá vydělávat víc než jízdy.
 - Hala při každé výměně auta nechá v paměti asi tři tvary. Není to z těchhle souborů, stojí za to se na to podívat v `servis3d.js`.
-- Vyzkoušeno: všech 121 dvojic závada a auto včetně překvapení, deset oprav opravdovými pohyby na velikosti počítače a telefonu, klidný režim. Nezkoušeno na skutečném telefonu, zvuky poslechem ani přímo ve hře.
+- Vyzkoušeno: všechny dvojice závada a auto včetně překvapení, 22 oprav opravdovými pohyby na velikosti počítače a telefonu, klidný režim. Nezkoušeno na skutečném telefonu, zvuky poslechem ani přímo ve hře.

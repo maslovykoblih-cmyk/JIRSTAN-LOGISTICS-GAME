@@ -28,10 +28,14 @@ const SERVIS_SPLIT = {
     spojka: { 0: [[0.45, 'drz', 'Zvedni hever'], [1, 'tahni', 'Odsuň převodovku']], 3: [[0.6, 'tahni', 'Přisuň převodovku'], [1, 'drz', 'Spusť hever']] },
     vzduch: { 0: [[1, 'drhni', 'Natři hadici pěnou', 1.4]] },
     sterace: { 3: [[1, 'drhni', 'Setři vodu ze skla', 1.5]] },
+    kapota: { 0: [[1, 'drhni', 'Přebruš kapotu', 1.7]], 2: [[0.5, 'drz', 'První vrstva'], [1, 'drz', 'Druhá vrstva']], 3: [[1, 'drhni', 'Vylešti kapotu', 1.4]] },
+    plachta: { 0: [[1, 'tahni', 'Shrň starou plachtu']], 1: [[1, 'drhni', 'Umyj rám', 1.4]], 2: [[0.7, 'tahni', 'Přetáhni novou plachtu'], [1, 'toc', 'Napni ji', 1.4]] },
+    svetlanavesu: { 3: [[0.7, 'tahni', 'Nasaď sklo zpátky'], [1, 'klep', 'Rozsviť!']] }, posuvne: { 3: [[1, 'tahni', 'Rozjeď dveře']] },
+    geometrie: { 0: [[0.9, 'tahni', 'Nasaď laser na kolo'], [1, 'klep', 'Zaklapni ho']], 1: [[1, 'toc', 'Toč, až paprsek míří doprostřed', 1.6]], 2: [[1, 'toc', 'A teď sklon', 1.6]] },
     zamek: { 3: [[0.85, 'drz', 'Namaž zámek'], [1, 'klep', 'Zaklapni ho']] }
 };
 // Čím se oprava na konci vyzkouší
-const SERVIS_TRY = { start: 'remen starter alternator cidlo vstriky chladic cerpadlo klima olej baterie svicky vzfiltr kuna kote vyfuk palfiltr kardan spojka', houpni: 'tlumice tocnice rizeni', kolo: 'gumy navesgumy lozisko', brzda: 'brzdy kotouce', houk: 'klakson' };
+const SERVIS_TRY = { start: 'remen starter alternator cidlo vstriky chladic cerpadlo klima olej baterie svicky vzfiltr kuna kote vyfuk palivo kardan spojka turbo termostat kapalina', houpni: 'tlumice tocnice rizeni stabilizator', kolo: 'gumy navesgumy lozisko', brzda: 'brzdy kotouce', houk: 'klakson' };
 // Co všechno se dá v autě najít: [název, co se napíše, co řekne zákazník]
 const SERVIS_FINDS = {
     kachna: ['Gumová kachnička', 'Je tu gumová kachnička!', 'Ta se ztratila u rybníka!'], klice: ['Svazek klíčů', 'Něco tu cinká. Klíče!', 'Ty hledám od Vánoc!'], ponozka: ['Pruhovaná ponožka', 'Ponožka? Tady?', 'Konečně mám zase pár!'],
@@ -39,7 +43,7 @@ const SERVIS_FINDS = {
 };
 
 function createServisMoves(T, hall, work, { calm = false, phone = false, tell = () => {}, sound = null } = {}) {
-    const PI = Math.PI, mix = (a, b, q) => a + (b - a) * q, seg = (t, a, b) => { const q = Math.max(0, Math.min(1, (t - a) / (b - a))); return q * q * (3 - 2 * q); }, play = (n, x) => sound && sound.play(n, x), PAINT = 'skrabance rez napis naraznik kroupy plachta sklo'.split(' ');
+    const PI = Math.PI, mix = (a, b, q) => a + (b - a) * q, seg = (t, a, b) => { const q = Math.max(0, Math.min(1, (t - a) / (b - a))); return q * q * (3 - 2 * q); }, play = (n, x) => sound && sound.play(n, x), PAINT = 'skrabance rez napis naraznik kroupy kapota sklo'.split(' ');
     const pic = draw => { const c = document.createElement('canvas'); c.width = c.height = 128; draw(c.getContext('2d')); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
     const TEX = {
         spina: pic(x => { for (let i = 0; i < 26; i++) { x.fillStyle = i % 3 ? 'rgba(70,46,28,.55)' : 'rgba(34,24,18,.6)'; x.beginPath(); x.ellipse(64 + Math.cos(i * 2.4) * (8 + i * 1.6), 64 + Math.sin(i * 2.4) * (8 + i * 1.5), 7 + i % 5 * 2, 5 + i % 4 * 2, i, 0, 7); x.fill(); } }),
@@ -113,7 +117,7 @@ function createServisMoves(T, hall, work, { calm = false, phone = false, tell = 
         part(1, H[i]); return out;
     }
     function build(wish) {
-        const H = SERVIS_HANDS[fault], steps = [0, 1, 2, 3].map(core), g = work.now.g, paint = PAINT.includes(fault), bolt = steps.flat().findIndex(m => m.i < 2 && m.hand === 'toc' && /Povol šroub/.test(m.say)), swapped = H[1] !== 'drhni' && H[1] !== 'klep' && !paint && !/tocnice|navesgumy|^gumy|kote/.test(fault), can = [...(bolt >= 0 ? ['rez', 'utekla'] : []), ...(swapped ? ['nalez'] : []), ...(paint && fault !== 'sklo' ? ['moucha'] : [])];
+        const H = SERVIS_HANDS[fault], steps = [0, 1, 2, 3].map(core), g = work.now.g, paint = PAINT.includes(fault), bolt = steps.flat().findIndex(m => m.i < 2 && m.hand === 'toc' && /Povol šroub/.test(m.say)), swapped = H[1] === 'tahni' && !paint && !/tocnice|navesgumy|^gumy|kote/.test(fault), can = [...(bolt >= 0 ? ['rez', 'utekla'] : []), ...(swapped ? ['nalez'] : []), ...(paint && fault !== 'sklo' ? ['moucha'] : [])];
         const pick = wish !== undefined ? wish : Math.random() < 0.7 && can.length ? can[Math.floor(Math.random() * can.length)] : ''; let use = can.includes(pick.split(':')[0]) ? pick : '';
         const out = []; for (let i = 0; i < 4; i++) {
             const s = steps[i].slice(), k = s.map(m => /^Povol šroub/.test(m.say)).lastIndexOf(true);
@@ -124,7 +128,7 @@ function createServisMoves(T, hall, work, { calm = false, phone = false, tell = 
             if (i === 1 && use.startsWith('nalez')) { const ids = Object.keys(SERVIS_FINDS), id = use.split(':')[1]; put(EXTRA.nalez(work.now.spot(1), SERVIS_FINDS[id] ? id : ids[Math.floor(Math.random() * ids.length)]), 'Překvapení'); use = ''; }
             if (i === 1 && swapped && fault !== 'okno') put(EXTRA.cisti(work.now.spot(1)), 'Vyčistit místo');
             if (i === 1 && fault === 'brzdy') out.pop();
-            if (paint && H[i] === 'drz' && i === (fault === 'rez' || fault === 'napis' ? 3 : 2) && fault !== 'sklo' && fault !== 'plachta') { if (use === 'moucha') { put(EXTRA.moucha(work.now.spot(i)), 'Překvapení'); use = ''; } put(EXTRA.sus(work.now.spot(i)), 'Usušit lak'); }
+            if (paint && H[i] === 'drz' && i === (fault === 'rez' || fault === 'napis' ? 3 : 2) && fault !== 'sklo') { if (use === 'moucha') { put(EXTRA.moucha(work.now.spot(i)), 'Překvapení'); use = ''; } put(EXTRA.sus(work.now.spot(i)), 'Usušit lak'); }
         }
         const end = (m, title) => out.push({ step: 4, title, i: -1, ...m }); if (g && (g.lid || g.flap)) end(EXTRA.zavri(g), 'Zavřít');
         const t = Object.keys(SERVIS_TRY).find(q => SERVIS_TRY[q].split(' ').includes(fault)); if (t === 'brzda') { end(EXTRA.kolo(), 'Vyzkoušet'); end(EXTRA.brzdi(), 'Vyzkoušet'); } else if (t) end(EXTRA[t](), 'Vyzkoušet');
