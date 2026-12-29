@@ -319,7 +319,7 @@ Dodal uživatel z generátoru, náhled `stroje-nahled.jpg`. Každý stroj je v `
 
 ## Práce na autě zblízka (G1)
 
-Náhled `servis-prace.jpg`, klikací maketa `servis-prace.html`, kód `modely/servis-prace3d.js`. Čeká na schválení majitelem.
+Náhled `servis-prace.jpg`, klikací maketa `servis-prace.html`, kód `modely/servis-prace3d.js`. **Schváleno majitelem 29. 12. 2026.**
 
 ```js
 const work = createServisWork(THREE, hall.scene, { calm, phone });
@@ -339,4 +339,13 @@ work.close(); hall.look('van');
 - **Značky:** `work.mark([x, y, z], true)` je zelený kruh s fajfkou (v pořádku), `false` oranžový kosočtverec s vykřičníkem (tady to je). Liší se tvarem, ne jen barvou. `clearMarks()` je uklidí, `close()` také. Volej je až po `close()`, fungují i bez otevřené opravy.
 - `debug(i, t)` je jen pro náhledy.
 - **Ověřeno:** 4 závady × 23 modelů na dvou stáních (736 kroků) na PC i telefonu: bod ke klepnutí je vždy v záběru, auto je po zavření celé, paměť neroste. Ve hře samotné vyzkoušeno není.
+
+## Vybavení servisu (G2): návrh rozmístění
+
+Maketa `servis-vybaveni-navrh.html`, náhled `servis-vybaveni-navrh.jpg`. **Jen návrh, zatím nezapojovat.** Majitel vybírá, kam přijde velké stání (`truckBay`) a lakovna (`paint`). Model `modely/servis-vybaveni3d.js` vznikne až potom.
+
+- Do dnešní haly se nevejdou: celý kamion má 15,5 m a hala je plná. Obě jsou proto přístavba stejné hloubky.
+- **A, obě vpravo** (doporučeno): velké stání za myčkou se středem x = 23, lakovna x = 32,7.
+- **B, z obou stran:** velké stání stejně, lakovna vlevo za příjmem, x = −29,7.
+- Před koupí je vidět přístavba se závěsem a zavřenými vraty, po koupi se otevře. Dnešní čtyři stání se nehýbou.
 
