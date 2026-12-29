@@ -476,10 +476,17 @@ Odzkoušeno: robot odjel všech sedm směn do konce s náhodnými událostmi, k 
 ## G7 Deset nových událostí a řidiči s příběhem
 **Schváleno majitelem 29. 12. 2026.** Ukázka `udalosti-dalsi.html`, náhled `udalosti-dalsi.jpg`.
 
-**Scény: `modely/udalosti-dalsi3d.js`** – načíst hned za `udalosti3d.js`. Přidá do `ROAD_SETS` klíče `ovce, mlha, zavod, svatba, rampa, vetev, veterani, vymena, trh, duha`. Volá se stejně: `view.show({ id, … })` a po volbě `view.go()`.
+**Scény: `modely/udalosti-dalsi3d.js`** – načíst hned za `udalosti3d.js`. Přidá do `ROAD_SETS` klíče `ovce, mlha, cyklo, svatba, rampa, vetev, veterani, vymena, trh, duha`. Volá se stejně: `view.show({ id, … })` a po volbě `view.go()`.
 - **Vyměnit i `modely/udalosti3d.js`.** Přibylo jen: `tick(W, čas, odjezd, klid, dt)` pro pohyb scény, `clear` (místo bez stromů), `open` (vynechaná svodidla) a `mist` (mlha). Původních osm událostí vychází bod po bodu stejně jako dřív.
 - Po `go()` se silnice sama uvolní: ovce doběhnou, stánek uhne, vrata odjedou, větev se odtáhne. Potom auto odjede. V klidném režimu se rovnou ukáže volná silnice.
 - `mlha` čte `getNightLevel()` jen kvůli barvě oparu, když funkce chybí, bere den.
+
+**Jak to jde dohromady s `mechaniky/cesty-data.js` a `ridici-data.js`** (větev `claude/gracious-davinci-ahymd5`)
+- Klíče scén sedí se `scene` v `cesty-data.js` (závod je `cyklo`). Do `view.show` posílat `id: e.scene`, ne klíč události.
+- **Pravidla, volby a částky platí ty z `mechaniky/`**, jsou úplnější (umění, pokračování příběhů, 27 událostí). `udalosti-dalsi.js` a `ridici-dalsi.js` jsou texty z ukázky, kterou majitel viděl a schválil. Vzít z nich úvodní věty, hlášky řidičů a životopisy k tvářím.
+- Nenačítat oba soubory najednou: `ROAD_EVENTS_MORE` a `ROAD_MORE` mají stejné klíče a přepsaly by se.
+- Dvě scény ukazují něco jiného, než říká text v `cesty-data.js`. `svatba`: svatebčané drží přes silnici pentli, není to kolona před autem. `vetev`: u větve stojí lesník, ne hasiči. Úvodní věty a volby těchto dvou proto upravit podle `udalosti-dalsi.js`.
+- Životopis v `DRIVER_LIVES` říká i dřívější povolání. Když se použije, nepřidávat k němu větu z `WAS`, umění (`GIFTS`) k němu přiřadit podle povolání.
 
 **Texty a volby: `udalosti-dalsi.js`** – `ROAD_EVENTS_MORE` ve stejném tvaru jako `ROAD_EVENTS`, na konci se do něj sama přidá. Každá událost má dvě až tři úvodní věty, tři volby a právě jednu `own`, která nic nestojí.
 - Částky `ROAD_COST_MORE` jsou návrh, patří do `ROAD_COST` v `balance.js`.

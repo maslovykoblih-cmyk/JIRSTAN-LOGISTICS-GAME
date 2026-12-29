@@ -28,7 +28,7 @@ const ROAD_EVENTS_MORE = {
             { t: 'Dát zákazníkovi vědět', fx: { money: -roadCut(v), hold: 60, rep: 1, limit: 4 }, say: 'Zákazník sám kouká z okna do mlhy. Vykládku posunul.' }
         ]
     },
-    zavod: {
+    cyklo: {
         n: 'Cyklistický závod', c: '#ffd21f', ok: () => isRoadDay() && isRoadWarm(), after: 'Ten závod, to bylo místo v první řadě. Skoro.',
         say: () => ['Přes křižovatku jede závod. Pořadatel říká, že hlavní balík teprve přijde.', 'Mám zavřeno kvůli cyklistům. Fandí tu celá vesnice.'],
         pick: (v, d) => [
