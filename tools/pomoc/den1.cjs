@@ -1,0 +1,6 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1366, height: 768 } })).newPage(), ch = []; p.on('pageerror', e => ch.push(e.message)); await p.addInitScript(() => sessionStorage.setItem('jirstan_rovnou', '1')); await p.route(/^https?:/, x => x.abort()); await p.goto('file://' + process.argv[2] + '/index.html'); await p.waitForTimeout(500);
+ const r = await p.evaluate(() => { clearInterval(window.gameInterval); triggerInteractiveEvent = () => {}; const o = [[state.day, state.money, state.debt]]; loanView.days = 60; const plan = getLoanPlan(121000, 60);
+  openLoans('dev'); document.getElementById('dev-loan-amt').value = 100000; createDevLoan(); closeModal();
+  for (let d = 0; d < 6; d++) { for (let i = 0; i < 1440; i++) tick(); o.push([state.day, Math.round(state.money), Math.round(state.debt), state.vehicles.length, state.loans.dev.map(l => [Math.round(l.amount), l.daysRemaining, l.missed]), state.loans.good]); } return { o, nan: Object.entries(state).filter(([, v]) => typeof v === 'number' && !Number.isFinite(v)) }; });
+ console.log(JSON.stringify(r, null, 0), 'chyby', ch); await b.close(); })();
