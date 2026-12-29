@@ -93,6 +93,8 @@ Je ve hře (`js/servis-parta.js`). Závad je ve hře 50 a oprava má pět až os
 - Mzdy přijdou až v kroku 7. Do té doby nic nestojí.
 
 ## 4. Zákazníci
+Jsou ve hře (`js/servis-lide.js`), tam platí i konečné znění vět.
+
 27 lidí: 5 stálých a 8 hostů, které hra zná, a 14 nových.
 
 **Povaha** mění spropitné a náladu, nikdy cenu opravy:

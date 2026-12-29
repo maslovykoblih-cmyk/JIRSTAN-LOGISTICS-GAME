@@ -22,7 +22,7 @@ Majitel si má vyzkoušet, jestli ho to baví. Jen čtyři závady: brzdy, pneum
 **Od grafiky:** nic nečeká, první verze použije dnešní halu. Balík G1 ji potom vylepší.
 
 ## Krok 2: Servis, který roste
-**Vybavení je ve hře** (část 2a v `mechaniky/servis.md`), stejně jako osm míst na autě a všech 31 oprav vlastníma rukama (2b a 3a). Mechanici (2c) jsou ve hře taky a závad je 50. Na řadě jsou zákazníci (3b, 3c) a zapojení schválených modelů servisu.
+**Vybavení je ve hře** (část 2a v `mechaniky/servis.md`), stejně jako osm míst na autě a všech 31 oprav vlastníma rukama (2b a 3a). Mechanici (2c) jsou ve hře taky a závad je 50. Zákazníci s povahou a historií (3b, 3c) jsou ve hře. Ze servisu zbývá zapojit schválené modely od grafiky.
 
 1. Začátek se základním vybavením. Postupně zvedák, diagnostika, brzdová stolice, stání pro kamiony a lakovna.
 2. Kdo servis už má, o nic nepřijde.

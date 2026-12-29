@@ -1222,3 +1222,10 @@ Auta k natření byla v jednom řádku se schovaným posuvníkem, takže s vět�
 - Stará hra: Klára dostane zkušenost za opravy, které servis už udělal (`prepareCrew` v `js/servis-parta.js`).
 - Oprava vlastníma rukama je delší: pět až osm kroků, šroub se drží, skvrna přejíždí třikrát a přibyla klika, která se točí dokola. Pořád nic nejde pokazit a nic se neodpočítává.
 - Závad je 50, přibylo 19. Ve hře platí `SERVICE_FAULTS` a `SERVICE_WORK`, návrh v `podklady/mechaniky/servis-data.js` zůstal u původních 31.
+
+## 71. Zákazníci servisu s povahou a pamětí ve `v66`
+- 27 zákazníků s portrétem: pět stálých, osm známých hostů a čtrnáct nových. Každý má pozdrav, větu při návratu a rozloučení (`js/servis-lide.js`).
+- Osm povah. Mění jen spropitné (polovina až dvojnásobek), náladu stálých a pověst u ostatních, cenu opravy nikdy.
+- Nikdo se nevrátí dřív než po osmi jiných, pokud je z koho vybírat, a mezi posledními šesti závadami se žádná neopakuje. Věty o závadě se střídají.
+- Hra si pamatuje poslední opravu každého zákazníka a připomene ji při návratu. Od třetí opravy má u jména srdíčko, slevu nedává.
+- Stará hra začne bez historie, rozpracované zakázky zůstanou.

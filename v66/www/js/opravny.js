@@ -68,12 +68,6 @@ const SERVICE_FAULTS = [
     { id: 'svetlanavesu', n: 'Světla návěsu', say: ['Zezadu prý nejsem vůbec vidět.', 'Tahač svítí, návěs ne.'], h: 2, d: 2200, spot: 1, need: 'truckBay', types: ['semi'] },
     { id: 'kapota', n: 'Vybledlá kapota', say: ['Kapota už nemá barvu, spíš vzpomínku.', 'Zákazníci si myslí, že máme dvě auta v jednom.'], h: 4, d: 3600, spot: 2, need: 'paint' }
 ];
-// Kdo jezdí kromě stálých zákazníků: jméno, nápis na autě, barva nápisu, jaká auta
-const SERVICE_GUESTS = [
-    { n: 'Truhlářství Dub', sign: 'TRUHLÁŘSTVÍ DUB', c: '#e8c48f', types: ['van'] }, { n: 'Instalace Kapka', sign: 'KAPKA', c: '#a9dcff', types: ['van'] }, { n: 'Zámečnictví Klíček', sign: 'KLÍČEK', c: '#ffe08a', types: ['van'] },
-    { n: 'Ovoce Zelenka', sign: 'OVOCE ZELENKA', c: '#bfe8a0', types: ['van', 'solo'] }, { n: 'Stěhování Rychlík', sign: 'STĚHOVÁNÍ RYCHLÍK', c: '#ffc2a8', types: ['solo'] }, { n: 'Kamenictví Skála', sign: 'SKÁLA', c: '#d5d8e2', types: ['solo', 'semi'] },
-    { n: 'Autodoprava Vávra', sign: 'VÁVRA', c: '#cdbcff', types: ['semi'] }, { n: 'Pila Smrček', sign: 'PILA SMRČEK', c: '#b9dfb0', types: ['semi', 'solo'] }
-];
 
 // Chybějící nebo poškozený záznam se doplní, stará hra tak začne s prázdným parkovištěm
 function prepareService() {
@@ -83,7 +77,7 @@ function prepareService() {
     // Zvedák pro dodávky dřív stál v hale od začátku. Kdo servis už má, tomu zůstane, nová hra si ho koupí.
     const had = 'vanLift' in s ? !!s.vanLift : !!state.service || numOr(state.day, 1) > 1;
     state.service = { ...s, jobs, vanLift: had, jama: !!s.jama, diag: !!s.diag, truckBay: !!s.truckBay, paint: !!s.paint, n: numOr(s.n, 0), first: numOr(s.first, 1), lift: !!s.lift, pit: !!s.pit, done: numOr(s.done, 0), earned: numOr(s.earned, 0) };
-    state.service.crew = prepareCrew(state.service); jobs.forEach(checkServiceWork);
+    Object.assign(state.service, preparePeople(state.service)); state.service.crew = prepareCrew(state.service); jobs.forEach(checkServiceWork);
     jobs.forEach(j => { if (j.st === 'wait') return; if (!(j.pay > 0)) j.pay = getServicePay(j); if (!(j.hours > 0)) j.hours = getServiceHours(j); j.cost = numOr(j.cost, 0); j.bay = SERVIS_BAYS[j.bay] ? j.bay : j.type === 'van' ? 'van' : 'truck'; });
 }
 const hasServiceTool = (f, type) => { const s = state.service, van = f.need === 'under' || f.need === 'vanLift'; return !f.need || !!(van && type !== 'van' ? s.lift : f.need === 'under' ? s.jama || s.vanLift : s[f.need]); }; // má servis na závadu vybavení?
@@ -104,12 +98,10 @@ const getServiceProfit = (j, best = j.best) => getServicePay(j) - getServicePart
 // tool = jen závady, které patří k tomuhle vybavení
 function makeServiceJob(types, seed, brake, first, tool) {
     const s = state.service, pick = (list, x) => list[baseHash(seed + x) % list.length], type = pick(types, 'auto');
-    const here = new Set(s.jobs.map(j => j.n)), known = CUSTOMERS.filter(c => c.types.includes(type) && !here.has(c.n)), guests = SERVICE_GUESTS.filter(g => g.types.includes(type) && !here.has(g.n));
-    const c = known.length && (baseHash(seed + 'kdo') % 3 || !guests.length) ? pick(known, 'stálý') : null, g = c ? null : guests.length ? pick(guests, 'host') : null; if (!c && !g) return null;
-    const fault = pick(SERVICE_FAULTS.filter(f => (tool ? f.need === tool || f.need === 'under' && (tool === 'jama' || tool === 'vanLift') : hasServiceTool(f, type)) && (!f.types || f.types.includes(type)) && (brake === undefined || !!f.brake === brake) && (!first || SERVICE_EASY.includes(f.id))), 'závada'), car = pick(CAR_DB.filter(x => x.cat === type), 'vůz');
-    return { id: 's' + ++s.n, customerId: c ? c.id : null, n: (c || g).n, sign: c ? SERVICE_SIGNS[c.id] : g.sign, bg: (c || g).c, type, model: car.model, fault: fault.id, st: 'wait', best: 0, left: 0, until: state.day + 1, find: 1, seen: [] };
+    const p = pickServicePerson(type, pick); if (!p) return null;
+    const fault = pickServiceFault(SERVICE_FAULTS.filter(f => (tool ? f.need === tool || f.need === 'under' && (tool === 'jama' || tool === 'vanLift') : hasServiceTool(f, type)) && (!f.types || f.types.includes(type)) && (brake === undefined || !!f.brake === brake) && (!first || SERVICE_EASY.includes(f.id))), pick), car = pick(CAR_DB.filter(x => x.cat === type), 'vůz');
+    return { id: 's' + ++s.n, p: p.id, customerId: p.known ? p.id : null, n: p.n, sign: p.sign, bg: p.c, type, model: car.model, fault: fault.id, st: 'wait', best: 0, left: 0, until: state.day + 1, find: 1, seen: [], line: welcomeServicePerson(p, fault.id) };
 }
-const SERVICE_SIGNS = { pekarna: 'PEKÁRNA KOLÁŘOVI', kvetiny: 'ASTRA', stavba: 'STAVEBNINY BOUDA', elektro: 'ELEKTRO JISKRA', pivo: 'ZLATÝ SUD' };
 function serviceHourly() {
     if (!state.service) prepareService(); const s = state.service, h = state.hour;
     if (h === 7) collectServiceJobs();
@@ -144,7 +136,7 @@ function startServiceJob(id, best) {
 // Předání: peníze, nálada nebo pověst. Vrátí, kolik zákazník zaplatil.
 function payServiceJob(j) {
     const s = state.service, sum = j.pay + numOr(j.tip, 0); s.jobs = s.jobs.filter(x => x !== j); s.done++; s.earned += sum - numOr(j.cost, 0); addMoney(sum); state.stats.totalEarned += sum;
-    if (j.customerId) moveMood(j.customerId, SERVICE_MOOD[j.best ? 1 : 0]); else if (j.best) addReputation(SERVICE_REP);
+    thankServicePerson(j);
     return sum;
 }
 function handOverService(id) { const j = getServiceJob(id); if (!j || j.st !== 'done') return 0; const pay = payServiceJob(j); notify('AUTOSERVIS', `${j.n} odjíždí spokojeně a platí ${kc(pay)}.`, 'success'); saveGame(); return pay; }

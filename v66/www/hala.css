@@ -83,3 +83,6 @@ body.shell .sv-why { max-width:300px; margin:0; padding:12px 18px; border-radius
 .hr-nut, .hr-mark { transition:transform .3s, opacity .3s; } .hr-on .hr-nut { opacity:0; transform:rotate(-200deg) scale(1.6); } .hr-on[data-ok] .hr-nut { opacity:1; transform:none; } .hr-off[data-ok] .hr-nut { opacity:0; transform:rotate(200deg) scale(1.5); } [data-ok] .hr-mark { opacity:0; transform:scale(.4); }
 @media (prefers-reduced-motion:reduce) { .sv-pic [data-hand], .hr-nut, .hr-mark { transition:none; } }
 @media (max-width:768px) { .sv-pic { width:min(100% - 12px, 265px); margin:8px auto 0; } .sv-steps { margin-top:8px; } }
+.sv-face { display:flex; align-items:center; gap:12px; padding-left:12px; } .sv-face > img { flex:none; width:64px; height:64px; border-radius:50%; object-fit:cover; } .sv-panel .sv-face h2, .sv-panel .sv-face p.sv-sub { padding:0 !important; } .sv-panel .sv-face h2 { font-size:25px !important; } .sv-heart { color:#d42350; } .sv-say .sv-hi { margin:0 0 6px; }
+@media (max-width:768px) { .sv-face > img { width:52px; height:52px; } .sv-panel .sv-face h2 { font-size:22px !important; } }
+#servis-box .sv-tabs b { position:absolute; top:-7px; right:-1px; margin:0; } /* čtyři záložky: počet je v rohu, ne pod textem */

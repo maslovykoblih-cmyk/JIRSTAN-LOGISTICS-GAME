@@ -174,10 +174,10 @@ const SERVICE_WORK = {
 const SERVICE_EASY = ['brzdy', 'gumy', 'olej', 'baterie'], SERVICE_LOOK = 4, SERVICE_TIP = 0.1; // první závada je z těchhle, kolik míst je v nabídce, spropitné = díl z ceny práce
 
 const getServiceWork = j => SERVICE_WORK[j.fault];
-const getServiceSay = j => j.find === undefined ? [].concat(getServiceFault(j).say)[baseHash('říká' + j.id) % [].concat(getServiceFault(j).say).length] : getServiceWork(j).say[baseHash('říká' + j.id) % getServiceWork(j).say.length];
+const getServiceSay = j => { const say = getServiceWork(j).say; return say[Number.isInteger(j.line) ? j.line % say.length : baseHash('říká' + j.id) % say.length]; };
 // Dokud se závada hledá, nikde ve hře se neukáže, co to je
 const getServiceName = j => j.find ? 'Neví, co mu je' : getServiceFault(j).n;
-const getServiceTip = j => Math.round(getServiceFault(j).h * SERVICE_SCALE[j.type][0] * SERVICE_RATE[j.type] * SERVICE_TIP / 10) * 10;
+const getServiceTip = j => Math.round(getServiceFault(j).h * SERVICE_SCALE[j.type][0] * SERVICE_RATE[j.type] * SERVICE_TIP * getServiceTrait(j).tip / 10) * 10;
 
 // Co je v nabídce: správné místo a tři další. Diagnostika dvě špatná vyškrtne. Rozhoduje číslo zakázky, po načtení hry jsou stejná.
 const getWrongParts = j => Object.keys(SERVICE_PLACES).filter(p => p !== getServiceWork(j).place).sort((a, b) => baseHash(j.id + a) - baseHash(j.id + b)).slice(0, SERVICE_LOOK - 1);
@@ -212,8 +212,8 @@ const isWatchingWork = j => !!j.self && getActiveTab() === 'workshop' && getServ
 
 // --- Panel ---
 function renderServisFind(j, head) {
-    const say = j.seen.length ? getServiceWork(j).clue[Math.min(j.seen.length, 3) - 1] || 'Zbývá už jen jedno místo.' : '';
-    return `${head}<div class="sv-say">„${getServiceSay(j)}“<small>${say || (state.service.diag ? 'Diagnostika už dvě místa vyškrtla. Prohlédni zbytek.' : 'Co by to mohlo být? Prohlédni auto. Hledání nic nestojí.')}</small></div>
+    const talk = getServiceTrait(j).clue ? 1 : 0, clues = getServiceWork(j).clue, n = j.seen.length + talk, say = n ? clues[Math.min(n, 3) - 1] || 'Zbývá už jen jedno místo.' : '';
+    return `${head}<div class="sv-say">${!j.seen.length && getServiceHello(j) ? `<small class="sv-hi">„${getServiceHello(j)}“</small>` : ''}„${getServiceSay(j)}“<small>${say || (state.service.diag ? 'Diagnostika už dvě místa vyškrtla. Prohlédni zbytek.' : 'Co by to mohlo být? Prohlédni auto. Hledání nic nestojí.')}</small></div>
         <div class="sv-parts look" role="group" aria-label="Co prohlédnout">${getLookParts(j).map(p => { const seen = isPartOk(j, p), w = SERVICE_PLACES[p]; return `<button type="button" data-k="look-${p}" class="${seen ? 'ok' : ''}" ${seen ? 'aria-disabled="true"' : ''}>${hallIcon(seen ? 'ok' : w.icon)}<span><b>${w.n}</b><small>${seen ? w.ok : 'Prohlédnout'}</small></span></button>`; }).join('')}</div>
         <div class="sv-keys"><button type="button" class="sv-side" data-k="ask">Ať to najde mechanik</button></div>`;
 }
