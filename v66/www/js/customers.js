@@ -96,7 +96,7 @@ function renderCustomers(again) {
         let what;
         if (rides.length) { const { v, j } = rides[0]; what = `<p class="cu-want">Na cestě: <b>${j.cargo}</b></p><p>${v.model} ${v.job === j ? `veze náklad do města ${j.dest}, má za sebou ${Math.floor(numOr(v.progress, 0))}\u00A0%` : `pojede do města ${j.dest}, až dokončí předchozí jízdu`}.${rides.length > 1 ? ` Potom ještě ${ridesText(rides.length - 1)}.` : ''}</p>`; }
         else if (o) {
-            const block = getLoadBlock(o), miss = o.item ? o.qty - numOr(state.warehouse.stock[o.item], 0) : 0, cost = miss * getHomePrice(o.item || 'food'), room = getWarehouseCapacity() - getStockTotal() >= miss;
+            const block = getLoadBlock(o), miss = o.item ? o.qty - numOr(state.warehouse.stock[o.item], 0) : 0, cost = miss * getHomePrice(o.item || 'food'), room = getSkladSpace() >= miss;
             what = `<p class="cu-want">${o.item ? `Chce z tvého skladu: <b>${cs(o.qty)} ks ${GOODS[o.item].ceho}</b>` : `Chce odvézt: <b>${o.cargo}</b>`}</p><p>${o.dest}, ${cs(o.dist)} km. ${o.item ? `Dá ${num(o.unitPrice)} za kus, u nás stojí ${num(getHomePrice(o.item))}.` : ''}${o.series > 1 ? `${ridesText(o.series)} za sebou, za poslední navíc ${num(getSeriesBonus(o))}.` : ''}</p>${renderWhy(o)}${getBackNote(o.type, o.dest)}
                 <div class="cu-do"><strong>+${num(o.pay)}</strong>${block ? `<button type="button" class="btn btn-dark" onclick="buyForOrder('${c.id}')" ${state.money < cost || !room ? 'disabled' : ''}>${room ? `Dokoupit ${cs(miss)} ks za ${num(cost)}` : 'Sklad je plný'}</button>` : `<button type="button" class="btn btn-gold" onclick="takeJobModal(${o.id})">Poslat auto</button>`}</div>`;
         }

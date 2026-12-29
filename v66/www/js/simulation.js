@@ -200,6 +200,7 @@ function daily() {
     }
 
     refreshDemand(); // města, která zrovna něco shánějí (trade.js)
+    keeperMorning(); // skladník doplní, co mu hráč nastavil (sklad-provoz.js)
     customersDaily(); // ranní objednávky stálých zákazníků (customers.js)
     auctionDaily(); // nový tahač do dražby (auction.js)
     prepareDaily(); prepareAsk(); // denní zakázka a žádost řidiče (today.js, requests.js)
@@ -582,7 +583,7 @@ function daily() {
     }
 
     state.warehouseHistory = state.warehouseHistory || { capacity: [state.warehouse.capacity], stock: [0], day: [state.day] };
-    let totalStock = (state.warehouse.stock.electronics || 0) + (state.warehouse.stock.food || 0) + (state.warehouse.stock.parts || 0) + (state.warehouse.stock.fresh_food || 0);
+    let totalStock = getStockTotal();
     state.warehouseHistory.capacity.push(getWarehouseCapacity());
     state.warehouseHistory.stock.push(totalStock);
     state.warehouseHistory.day.push(state.day);

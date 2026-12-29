@@ -98,7 +98,9 @@ const getServiceHours = j => { const f = getServiceFault(j), h = f.h * SERVICE_S
 const getServiceParts = (j, best = j.best) => Math.round(getServiceFault(j).d * SERVICE_SCALE[j.type][1] * (best ? SERVICE_BEST : 1) / 10) * 10;
 // Zákazník platí stejně, ať je stolice nebo ne, takže se vyplatí
 const getServicePay = j => Math.round((getServiceFault(j).h * SERVICE_SCALE[j.type][0] * SERVICE_RATE[j.type] + getServiceParts(j, 0) * SERVICE_MARGIN) / 10) * 10;
-const getServiceProfit = (j, best = j.best) => getServicePay(j) - getServiceParts(j, best);
+// Co je dílů potřeba zaplatit teď: když je jich na polici ve skladu dost, nic (sklad-provoz.js)
+const getPartsBill = (j, best = j.best) => isShelfEnough(getServiceParts(j, best)) ? 0 : getServiceParts(j, best);
+const getServiceProfit = (j, best = j.best) => getServicePay(j) - getPartsBill(j, best);
 
 // --- Kdo přijede. Rozhoduje den a hodina, takže nahraná hra dá pokaždé totéž. ---
 // first = první zákazník po téhle změně neví, co autu je, ať si to hráč hned vyzkouší
@@ -134,11 +136,11 @@ function serviceMinute() {
 
 // --- Co udělá hráč ---
 function startServiceJob(id, best, own) { // own = hráč si to opraví sám
-    const j = getServiceJob(id); if (!j || j.st !== 'wait' || j.find) return false; const bay = getServiceBay(j, !own), cost = getServiceParts(j, best);
+    const j = getServiceJob(id); if (!j || j.st !== 'wait' || j.find) return false; const bay = getServiceBay(j, !own), cost = getPartsBill(j, best);
     if (getServiceOn(bay)) return notify('AUTOSERVIS', 'Stání je teď obsazené.', 'info'), false;
     if (bay === 'truck' && !state.service.lift) return false;
     if (state.money < cost) return notify('AUTOSERVIS', `Na díly chybí ${kc(cost - state.money)}.`, 'warning'), false;
-    j.pay = getServicePay(j); j.who = pickCrew(j); j.hours = getCrewHours(j, j.who); j.left = j.hours * 60; j.cost = cost; j.best = best ? 1 : 0; j.bay = bay; j.st = 'work'; addMoney(-cost); saveGame(); return true;
+    j.pay = getServicePay(j); j.who = pickCrew(j); j.hours = getCrewHours(j, j.who); j.left = j.hours * 60; j.cost = cost; j.best = best ? 1 : 0; j.bay = bay; j.st = 'work'; if (cost) addMoney(-cost); else takeFromShelf(getServiceParts(j, best)); saveGame(); return true;
 }
 // Předání: peníze, nálada nebo pověst. Vrátí, kolik zákazník zaplatil.
 function payServiceJob(j) {

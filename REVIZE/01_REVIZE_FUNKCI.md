@@ -1252,3 +1252,20 @@ Zapojené schválené balíky G1b, G2 a G3. Ceny, čas práce, spropitné i prav
 Spojení je v `servis-hala.js` (`buildServis`, `syncServisClose`, `peekServis`, `afterServisMove`, `placeServisCrew`). Ruce z modelů jsou v `servis-ruce3d.js`, protože název `servis-ruce.js` už ve hře byl. Staré hry: rozdělaná oprava návěsu se při načtení přesune na velké stání, jinak se nic nemění.
 
 Nezkoušeno na skutečném telefonu a zvuky poslechem.
+
+## 74. Sklad: police pro servis, sezónní zboží, skladník a osm směn na ještěrce
+Zapojený návrh 5a až 5g (`podklady/mechaniky/sklad.md`) a schválený balík G6. Dosavadní ceny, kapacita i denní bonus za první směnu zůstaly.
+
+- **Police pro servis**: až 200 dílů, koupí se za dnešní cenu oceli. Když je dílů dost, oprava si je vezme a hráč za ně nic neplatí. Když nejsou, platí přesně to co dřív. Do místa ve skladu se počítá, se zbožím na prodej se nemíchá.
+- **Sezónní zboží**: zahrada, nápoje, školní potřeby a hračky. Ve svém období je ve městech o 15 % dražší, doma stojí pořád stejně. Žádné nevynese víc než elektronika a nic se nekazí. Ve skladu je vidět dnešní druh, příští druh a co hráč má.
+- **Skladník Matouš** za 40 000 Kč jednou. Ráno dorovná jen to, co mu hráč nastaví, nejvýš za desetinu peněz na účtu, nikdy do mínusu. Den předem řekne, co bude v sezóně. Mzda přijde až s kapitolou o mzdách.
+- **Osm směn** místo krátké a dlouhé: příjem, výdej, kolečko, díly do servisu, od 5 razítek křehké zboží a inventura, od 15 třídění, od 30 dlouhé kusy. Každý den má svůj příběh a nabídne dvě směny podle toho, co se ve skladu opravdu děje. Vidle zvedá hráč podržením, jde vézt dvě palety a troubit na kocoura. Čas neběží a prohrát nejde.
+- **Výhoda první směny dne**: 2 % z dnešního nákupu zpět, 5 % z hodnoty odeslaného zboží, díly na polici o desetinu levněji, pár kusů zboží nebo nejvýš 3 000 Kč. Jednou za den.
+- **Razítka** za hvězdy a splněné přání: 5 barva ještěrky, 15 jméno na boku, 30 klakson se znělkou, 50 pohodlná sedačka, 80 zlatá ještěrka.
+- **Drobnosti**: elektrická ještěrka 90 000 Kč, pelíšek se jménem kocoura 2 000 Kč, nástěnka se zvláštním nákladem 5 000 Kč.
+- **Ložení auta**: 4, 8 nebo 12 palet na dvě zastávky, odměna nejvýš 2 500 Kč jednou denně. Špatně naložit nejde.
+- **Regály**: hráč si vybere, co stojí nejblíž rampě.
+
+Hala `sklad3d.js` se nezměnila, nové věci k ní přidává `buildSklad` v `sklad.js`. Sezónní zboží se do auta nakládá bez jízdy ještěrky, protože ta ho v hale vozit neumí. Zvláštní náklad je zatím jen v textu, svůj model nemá, stejně jako pelíšek a nástěnka. Staré hry začnou s prázdnou policí, bez skladníka a s nulou razítek.
+
+Nezkoušeno na skutečném telefonu a zvuky poslechem.

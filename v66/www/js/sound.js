@@ -71,6 +71,8 @@ const SOUND_KIT = {
     broken: k => [440, 370, 311].forEach((f, i) => k.tone('sine', f, i * 0.24, 0.36, 0.04, { up: 0.05 })),
     forkNear: k => k.tone('sine', 660, 0, 0.12, 0.018), forkPick: k => k.tone('triangle', 300, 0, 0.16, 0.035).tone('triangle', 420, 0.09, 0.2, 0.035), forkPut: k => k.tone('sine', 520, 0, 0.18, 0.035).tone('sine', 780, 0.1, 0.26, 0.035),
     forkBump: k => k.tone('triangle', 110, 0, 0.22, 0.05, { to: 80, up: 0.03 }),
+    forkExact: k => [784, 988, 1319].forEach((f, i) => k.tone('sine', f, i * 0.07, 0.24, 0.026)), forkClink: k => [1900, 2400, 2150].forEach((f, i) => k.tone('sine', f, i * 0.07, 0.25, 0.012, { low: 6000 })), forkWobble: k => k.tone('triangle', 200, 0, 0.26, 0.03, { up: 0.04 }),
+    forkHorn: k => k.tone('triangle', 392, 0, 0.26, 0.05, { up: 0.02 }).tone('triangle', 494, 0, 0.26, 0.04, { up: 0.02 }), forkTune: k => [523, 659, 784, 1047].forEach((f, i) => k.tone('triangle', f, i * 0.12, i === 3 ? 0.4 : 0.14, 0.045, { up: 0.015 })), forkCat: k => k.tone('triangle', 620, 0, 0.18, 0.028, { to: 860, up: 0.04 }).tone('triangle', 860, 0.17, 0.32, 0.028, { to: 540 }), forkRobot: k => k.tone('sine', 1100, 0, 0.09, 0.014).tone('sine', 1400, 0.1, 0.11, 0.014),
     phone: k => [0, 0.75].forEach(s => { for (let i = 0; i < 8; i++) k.tone('sine', i % 2 ? 659 : 523, s + i * 0.055, 0.075, 0.035, { up: 0.02 }); }),
     ice: k => [784, 988, 1175, 988, 880, 1047, 784].forEach((f, i) => k.tone('sine', f, i * 0.24, i === 6 ? 0.9 : 0.42, 0.035).tone('sine', f * 2, i * 0.24, 0.2, 0.007)),
     cricket: k => { for (let i = 0; i < 4; i++) k.tone('sine', 4300, i * 0.062, 0.042, 0.0055, { low: 9000, up: 0.012 }); }

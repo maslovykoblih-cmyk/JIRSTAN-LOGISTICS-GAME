@@ -69,8 +69,12 @@ Soubory sdílejí globální scope, žádné `import`/`export`. **Pořadí `<scr
 | servis3d.js | hala autoservisu ve 3D: zvedáky, brzdová stolice, myčka, lidé (`createServis3d`). Potřebuje modely z `base3d.js`, `models3d.js`, `tahace3d.js`, `dodavky3d.js`, `traffic3d.js` a `floors3d.js` |
 | servis.js | stránka Autoservis: panel s auty a vybavením, hala a její štítky (`renderServis`, `openServis`, `openServisCar`). Vzhled v `hala.css` |
 | sklad3d.js | hala velkoskladu ve 3D: regály, chladicí box, ještěrka, rampy a jízda na ještěrce (`createSklad3d`). Stav hry nečte |
-| sklad.js | stránka Velkosklad: panel se zbožím, zájemci a rozšířením, hala a její štítky, nakládka (`renderWarehouse`, `openSkladItem`, `openSkladFirm`) |
+| sklad.js | stránka Velkosklad: panel se zbožím, zájemci, směnami a rozšířením, police, skladník, vzhled ještěrky, nástěnka a regály, hala a její štítky, nakládka (`renderWarehouse`, `openSkladItem`, `openSkladFirm`) |
 | jesterka.js | minihra Směna na ještěrce: obrazovka jízdy, úkoly, ovládání, zvuky a denní odměna společná s tříděním (`openRide`, `startRide`, `finishRide`). Vzhled v `jesterka.css` |
+| sklad-provoz.js | pravidla skladu: police pro servis, sezónní zboží, skladník Matouš, odměny za směny, razítka, zvláštní náklad, rozmístění regálů (`prepareWarehouse`, `takeFromShelf`, `keeperMorning`, `finishShift`) |
+| sklad-plan.js | příběh dne a které směny se dnes nabídnou (`planSkladDay`, `planShift`) |
+| sklad-lozeni.js | ložení auta, hlavolam bez času (`showPacking`, `ratePacking`) |
+| sklad-zbozi3d.js, sklad-smeny3d.js | 3D: sezónní regál, police, Matouš a palety; jízda ještěrky, zvedání, kocour, robot a přání |
 | garaz.js | stránka garáže na záložce Vozy: seznam aut na místech, detail (přehled, barva, návěs), přesednutí řidiče, prodej a další místo (`renderGarage`, `openGarageCar`, `showGarage`, `repaintCar`, `hitchTrailer`) |
 | garaz3d.js | kreslí garáž zevnitř i zvenku (`createGaraz3d`): auta na místech, řidiči u nich, první auto firmy, příjezdy a odjezdy |
 | garaz-hala3d.js | samotná hala garáže (`buildGarazHala`), stejná na základně i na záložce Vozy |

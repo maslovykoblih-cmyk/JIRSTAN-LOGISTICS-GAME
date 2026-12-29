@@ -89,7 +89,7 @@ const HOUSES = {
         } },
 
     warehouse: { color: '#ffc21a', floor: '#a4a9b8', wall: '#ece7da', plan: ['swssws', 'sswwss', 'ssssss', 'sswwss'], size: [8.2, 7.2], high: 5.4, view: [0.3, 0.72], clock: [2, 0],
-        mark: () => Math.round(HOUSES.warehouse.full() * 5), full: () => { const s = state.warehouse && state.warehouse.stock || {}; return Object.keys(houseGoods).reduce((a, k) => a + numOr(s[k], 0), 0) / Math.max(1, getWarehouseCapacity()); },
+        mark: () => Math.round(HOUSES.warehouse.full() * 5), full: () => { return (state.warehouse && state.warehouse.stock ? getStockTotal() : 0) / Math.max(1, getWarehouseCapacity()); },
         note: () => { const f = HOUSES.warehouse.full(); return f > 0.8 ? 'Regály jsou skoro plné.' : f > 0.1 ? 'Zboží přichází a zase odchází.' : 'V regálech je hodně volného místa.'; },
         build(r, L) {
             const f = 0.25 + this.full() * 0.75; for (let i = 0; i < 3; i++) houseRack(r, -6.3 + i * 3.6, -6.4, 0, 3.4, f, i); for (let i = 0; i < Math.min(2, L); i++) houseRack(r, -5.7 + i * 3.6, -1.7, 0, 3.4, f, i + 4);
@@ -107,7 +107,7 @@ const HOUSES = {
             if (numOr(state.warehouse && state.warehouse.cold_storage, 0) > 0) { const q = r.set(7.2, 5.4); q.box('solid', '#e8f6fb', 1.6, 2.4, 2.4, 0, 0, 0).box('solid', '#8be3f0', 0.05, 2, 1.1, -0.82, 0.1, 0).box('neon', '#38bdf8', 0.06, 0.12, 1.6, -0.83, 2.15, 0); r.block(1.6, 2.4); }
             r.coffee(-6.6, 6.7, Math.PI);
             const S = (h, c, s, o) => houseLook(h, c, s, '#2456a8', '#2a3350', { vest: '#ffd166', ...o });
-            r.who('Dana · vedoucí skladu', S('bun', 1, 1, { headset: true }), boss, ['Dobrý den, vítej ve skladu!', () => { const s = state.warehouse && state.warehouse.stock || {}, n = Object.keys(houseGoods).reduce((a, q) => a + numOr(s[q], 0), 0); return n ? `V regálech je ${n.toLocaleString('cs-CZ')} kusů zboží.` : 'Regály čekají na první zboží.'; }, 'Ještěrka jezdí pořád stejnou cestou. Je to bezpečné.']);
+            r.who('Dana · vedoucí skladu', S('bun', 1, 1, { headset: true }), boss, ['Dobrý den, vítej ve skladu!', () => { const n = state.warehouse && state.warehouse.stock ? getStockTotal() : 0; return n ? `V regálech je ${n.toLocaleString('cs-CZ')} kusů zboží.` : 'Regály čekají na první zboží.'; }, 'Ještěrka jezdí pořád stejnou cestou. Je to bezpečné.']);
             r.who('Ota · balení', S('bald', 2, 0), pack, ['Zabalím krabici, zalepím a pošlu dál.', 'Páska musí držet rovně.']); if (L > 1) r.who('Lída · nakládka', S('long', 3, 1), load, ['Krabice jedou po pásu jedna za druhou.', 'Počítám je. Zatím všechno sedí.']);
             if (L > 2) r.who('Mirek · kontrola', S('short', 0, 2, { helmet: '#ffffff' }), null, ['Kontroluju regály. Stojí pevně.', roomWeather]); if (L > 3) r.who('Šárka · balení', S('curly', 4, 0), pack2, ['Křehké věci balím do bublinek.', 'Tahle krabice je lehká jako pírko.']);
         } },

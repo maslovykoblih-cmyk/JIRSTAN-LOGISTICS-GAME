@@ -120,7 +120,7 @@ function loadGame(slot) {
             };
         }
         if (!state.warehouseHistory) {
-            let totalStock = (state.warehouse.stock.electronics || 0) + (state.warehouse.stock.food || 0) + (state.warehouse.stock.parts || 0) + (state.warehouse.stock.fresh_food || 0);
+            let totalStock = getStockTotal();
             state.warehouseHistory = {
                 capacity: [state.warehouse.capacity],
                 stock: [totalStock],
@@ -378,7 +378,7 @@ function loadGame(slot) {
         };
     }
     if (!state.warehouseHistory) {
-        let totalStock = (state.warehouse.stock.electronics || 0) + (state.warehouse.stock.food || 0) + (state.warehouse.stock.parts || 0) + (state.warehouse.stock.fresh_food || 0);
+        let totalStock = getStockTotal();
         state.warehouseHistory = {
             capacity: [state.warehouse.capacity],
             stock: [totalStock],

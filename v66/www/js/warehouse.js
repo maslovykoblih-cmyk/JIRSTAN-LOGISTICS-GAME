@@ -4,9 +4,9 @@ function buyCommodity(type, amount) {
     let localPrice = state.cityPrices["Zájezd"][type] || state.marketPrices[type] || 200; // cena u nás
     let total = localPrice * amount;
     if (state.money < total) return notify('Sklad', 'Nemáš dost peněz na nákup.', 'danger');
-    let space = getWarehouseCapacity() - ((state.warehouse.stock.electronics || 0) + (state.warehouse.stock.food || 0) + (state.warehouse.stock.parts || 0) + (state.warehouse.stock.fresh_food || 0));
+    let space = getSkladSpace();
     if (space < amount) return notify('Sklad', 'Není dost místa ve skladu.', 'warning');
-    addMoney(-total);
+    addMoney(-total); countBought(type, amount, total);
     state.warehouse.stock[type] = (state.warehouse.stock[type] || 0) + amount;
     state.stats.totalSpent += total;
     notify('Sklad', `Nakoupeno ${cs(amount)} ks za ${total.toLocaleString('cs-CZ')} Kč (místní cena Zájezd).`, 'success');
@@ -100,7 +100,7 @@ function dispatchCustomCommodity(explicitVid, explicitComm, explicitDest, explic
     }
 
     // Deduct stock from warehouse
-    state.warehouse.stock[comm] -= qty;
+    state.warehouse.stock[comm] -= qty; countSent(comm, qty, v);
     
     // Create custom job
     let label = GOODS[comm].n;
@@ -154,7 +154,7 @@ function fulfillB2BContract(idx) {
     if (!contract) return notify('B2B', 'Kontrakt nenalezen.', 'warning');
     let stock = state.warehouse.stock[contract.itemType] || 0;
     if (stock < contract.qty) return notify('B2B', 'Nemáš dostatečné zásoby.', 'warning');
-    state.warehouse.stock[contract.itemType] -= contract.qty;
+    state.warehouse.stock[contract.itemType] -= contract.qty; countSent(contract.itemType, contract.qty);
     let reward = Math.floor(contract.qty * (state.marketPrices[contract.itemType] || 0) * contract.multiplier);
     addMoney(reward);
     pushToTicker(`<b>B2B:</b> Splněno ${contract.company} - +${reward.toLocaleString('cs-CZ')} Kč`, 'success');

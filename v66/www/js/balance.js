@@ -209,11 +209,12 @@ const BRANCH_SHIPPING = 150000, BRANCH_SHIPPING_DAYS = 3; // převoz auta přes 
 const BRANCH_HOME = 'New York';
 
 // --- Komodity ---
-const COMMODITY_BASE = { food: 200, parts: 500, electronics: 1000, fresh_food: 300 };
-const COMMODITY_VOL = { food: 0.05, parts: 0.05, electronics: 0.08, fresh_food: 0.06 }; // denní výkyv
+const COMMODITY_BASE = { food: 200, parts: 500, electronics: 1000, fresh_food: 300, zahrada: 250, napoje: 150, skola: 200, hracky: 400 };
+const SEASON_GOODS = { zahrada: 'spring', napoje: 'summer', skola: 'autumn', hracky: 'winter' }, SEASON_UP = 0.15; // sezónní zboží a o kolik ho města ve svém období chtějí víc. Doma je cena pořád stejná.
+const COMMODITY_VOL = { food: 0.05, parts: 0.05, electronics: 0.08, fresh_food: 0.06, zahrada: 0.05, napoje: 0.05, skola: 0.04, hracky: 0.05 }; // denní výkyv
 const COMMODITY_RETURN = 0.12;         // jak rychle se cena vrací k průměru
 const CITY_RETURN = 0.25;              // jak rychle město dorovná prodej nebo přebytek
-const CITY_SPREAD = { food: 0.30, parts: 0.22, electronics: 0.16, fresh_food: 0.30 }; // o kolik jsou města nejvýš levnější nebo dražší než průměr
+const CITY_SPREAD = { food: 0.30, parts: 0.22, electronics: 0.16, fresh_food: 0.30, zahrada: 0.20, napoje: 0.24, skola: 0.22, hracky: 0.18 }; // o kolik jsou města nejvýš levnější nebo dražší než průměr
 const SPREAD_NEAR = 0.30, SPREAD_KM = 700;  // plný rozdíl cen mají až města asi od 500 km
 const LOAD_PIECES = { van: 30, solo: 80, semi: 200 }; // kusů zboží na jedno auto (větší auto stejného druhu uveze víc)
 const GOODS_FREIGHT = 0.40;            // město k ceně zboží přidá dopravné: podíl z běžné odměny za stejnou cestu
@@ -231,7 +232,7 @@ const AUCTION_STEP = 50000, AUCTION_LIMIT = [0.45, 0.76]; // nejmenší příhoz
 const CUSTOMER_STOCK = 0.4, CUSTOMER_GOODS = 0.7; // jak často chce zboží z našeho skladu a jaký díl přirážky měst za něj dá
 const DEMAND_COUNT = 4, DEMAND_DAYS = [4, 7]; // kolik měst najednou něco shání (denně se ozve nejvýš jedno nové) a jak dlouho počkají
 const DEMAND_LOADS = [0.6, 2];         // kolik toho chtějí: v nákladech tvého největšího auta
-const DEMAND_PREMIUM = { food: 0.90, parts: 0.50, electronics: 0.30, fresh_food: 0.90 }; // o kolik nad průměr za to zaplatí
+const DEMAND_PREMIUM = { food: 0.90, parts: 0.50, electronics: 0.30, fresh_food: 0.90, zahrada: 0.40, napoje: 0.50, skola: 0.45, hracky: 0.35 }; // o kolik nad průměr za to zaplatí
 const CHIP_CRISIS = 2.5, FOOD_GLUT = 0.7;
 const STORAGE_PENALTY = 0.20, STORAGE_PENALTY_DAYS = 3;
 
@@ -451,13 +452,15 @@ function getCityFactor(city, commodity) {
     return 1 - spread + ((h ^ (h >>> 13)) >>> 0) / 4294967296 * 2 * spread;
 }
 
+const getSeasonUp = (city, k) => city !== 'Zájezd' && SEASON_GOODS[k] === getSeason().id ? 1 + SEASON_UP : 1;
+
 function ensureCityPrices() {
     state.marketPrices = state.marketPrices || {};
     Object.keys(COMMODITY_BASE).forEach(k => { if (!(state.marketPrices[k] > 0)) state.marketPrices[k] = COMMODITY_BASE[k]; });
     state.cityPrices = state.cityPrices || {};
     Object.keys(CITIES).forEach(city => {
         const p = state.cityPrices[city] = state.cityPrices[city] || {};
-        Object.keys(COMMODITY_BASE).forEach(k => { if (!(p[k] > 0)) p[k] = Math.round(state.marketPrices[k] * getCityFactor(city, k)); });
+        Object.keys(COMMODITY_BASE).forEach(k => { if (!(p[k] > 0)) p[k] = Math.round(state.marketPrices[k] * getCityFactor(city, k) * getSeasonUp(city, k)); });
     });
 }
 
@@ -480,7 +483,7 @@ function moveCommodityPrices() {
         hist.push(state.marketPrices[k]);
         if (hist.length > 30) hist.shift();
         Object.keys(CITIES).forEach(city => {
-            const p = state.cityPrices[city], target = state.marketPrices[k] * getCityFactor(city, k);
+            const p = state.cityPrices[city], target = state.marketPrices[k] * getCityFactor(city, k) * getSeasonUp(city, k);
             p[k] = Math.max(10, Math.round((p[k] + (target - p[k]) * CITY_RETURN) * (1 + (Math.random() - 0.5) * 0.04)));
         });
     });

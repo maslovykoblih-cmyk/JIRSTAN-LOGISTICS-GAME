@@ -8,7 +8,11 @@ const GOODS = {
     food: { n: 'Obilí', koho: 'obilí', ceho: 'obilí', icon: '🌾' },
     parts: { n: 'Ocel', koho: 'ocel', ceho: 'oceli', icon: '🔩' },
     electronics: { n: 'Elektronika', koho: 'elektroniku', ceho: 'elektroniky', icon: '💻' },
-    fresh_food: { n: 'Čerstvé potraviny', koho: 'čerstvé potraviny', ceho: 'čerstvých potravin', icon: '🍎' }
+    fresh_food: { n: 'Čerstvé potraviny', koho: 'čerstvé potraviny', ceho: 'čerstvých potravin', icon: '🍎' },
+    zahrada: { n: 'Zahrada', koho: 'zboží na zahradu', ceho: 'zboží na zahradu', icon: '🌷' }, // sezónní zboží, období má v SEASON_GOODS (balance.js)
+    napoje: { n: 'Nápoje', koho: 'nápoje', ceho: 'nápojů', icon: '🥤' },
+    skola: { n: 'Školní potřeby', koho: 'školní potřeby', ceho: 'školních potřeb', icon: '✏️' },
+    hracky: { n: 'Hračky', koho: 'hračky', ceho: 'hraček', icon: '🧸' }
 };
 
 function getTradeCities() { return Object.keys(CITIES).filter(c => c !== 'Zájezd' && !CITIES[c].isOverseas); }
@@ -17,6 +21,7 @@ function getHomePrice(item) { ensureCityPrices(); return state.cityPrices['Záje
 
 // Kdo má prázdný sklad ze starší verze, dostane stejné první palety jako nová firma. Jen jednou.
 function prepareTrade(ld) {
+    prepareWarehouse(); // police, skladník, razítka (sklad-provoz.js)
     const w = state.warehouse, old = ld.warehouse || {};
     if (!old.gift) {
         w.gift = true;
@@ -40,7 +45,7 @@ function refreshDemand() {
     w.demand = (Array.isArray(w.demand) ? w.demand : []).filter(d => d && CITIES[d.city] && GOODS[d.item] && d.qty > 0 && d.until >= state.day);
     for (let n = 0; n < (first ? DEMAND_COUNT : 1) && w.demand.length < DEMAND_COUNT; n++) {
         const free = getTradeCities().filter(c => !w.demand.some(d => d.city === c)), a = any(free), b = any(free), city = km(a) < km(b) ? a : b;
-        const item = any(Object.keys(GOODS).filter(k => !w.demand.some(d => d.item === k))), price = Math.round(Math.max(state.marketPrices[item], getHomePrice(item)) * (1 + DEMAND_PREMIUM[item] * between(0.85, 1.15)));
+        const item = any(Object.keys(GOODS).filter(k => (!SEASON_GOODS[k] || SEASON_GOODS[k] === getSeason().id) && !w.demand.some(d => d.item === k))), price = Math.round(Math.max(state.marketPrices[item], getHomePrice(item)) * (1 + DEMAND_PREMIUM[item] * between(0.85, 1.15)));
         w.demand.push({ id: Date.now() + Math.floor(Math.random() * 1e6), city, item, qty: Math.max(3, Math.round(load * between(...DEMAND_LOADS) / 10)) * 10, price, until: state.day + Math.round(between(...DEMAND_DAYS)) });
     }
     w.demandDay = state.day;
