@@ -474,7 +474,7 @@ Schváleno 29. 12. 2026 i s živou jízdou. Ukázka `sklad-smeny.html`, náhled 
 Odzkoušeno: robot odjel všech sedm směn do konce s náhodnými událostmi, k tomu klávesy, zvedání podržením, tažení a okna 360 až 1280 px. Nezkoušeno ve hře, na skutečném telefonu a zvuky poslechem.
 
 ## G7 Deset nových událostí a řidiči s příběhem
-**Čeká na schválení majitelem.** Ukázka `udalosti-dalsi.html`, náhled `udalosti-dalsi.jpg`.
+**Schváleno majitelem 29. 12. 2026.** Ukázka `udalosti-dalsi.html`, náhled `udalosti-dalsi.jpg`.
 
 **Scény: `modely/udalosti-dalsi3d.js`** – načíst hned za `udalosti3d.js`. Přidá do `ROAD_SETS` klíče `ovce, mlha, zavod, svatba, rampa, vetev, veterani, vymena, trh, duha`. Volá se stejně: `view.show({ id, … })` a po volbě `view.go()`.
 - **Vyměnit i `modely/udalosti3d.js`.** Přibylo jen: `tick(W, čas, odjezd, klid, dt)` pro pohyb scény, `clear` (místo bez stromů), `open` (vynechaná svodidla) a `mist` (mlha). Původních osm událostí vychází bod po bodu stejně jako dřív.
