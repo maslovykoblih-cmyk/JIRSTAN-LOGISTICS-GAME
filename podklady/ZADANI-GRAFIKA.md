@@ -151,6 +151,14 @@ skladnik: Warehouse worker, man around 36, short dark beard, orange high-visibil
 ```
 Ještěrka a její ovládání se nemění, majitele hodně baví.
 
+**Doplněno 29. 12. 2026, návrh pro G6b** (až bude hotová živější jízda, majitel chce sklad ještě víc rozšířit a oživit):
+- `play()` dostane směny z `mechaniky/sklad-plan.js`, tedy vlastní `legs`, `events` a `wish`. Klíče událostí `kocour, kaluz, balicky, robot` a přání `presne, dve, balicky, kocour, cisto` prosím zachovej.
+- Drobnosti v hale podle dne (`SKLAD_DAYS`, pole `hall`): mokré stopy, sníh za vraty, lodní kontejner u rampy, dort a balonky, děti s vestami za čárou, mašle na paletě. Stačilo by `zbozi.day(id)`.
+- Vlastní barva a jméno na boku ještěrky, zlatá ještěrka, elektrická ještěrka s nabíječkou.
+- Pelíšek pro kocoura a nástěnka s obrázky.
+- Dvanáct zvláštních nákladů na paletě (`SPECIALS` v `sklad-data.js`): piano, obří dýně, akvárium, plyšový medvěd a další.
+- Vnitřek auta pro ložení: pohled shora do ložné plochy se 4, 8 nebo 12 místy, palety se dají položit ťuknutím.
+
 ## G7. Události a řidiči
 - Ve hře je 8 scén (`ROAD_SETS` v `udalosti3d.js`): uzavírka, kontrola, píchlá pneumatika, stopař, hory, hranice, kolega u krajnice, balík. Ty neopakuj. Přidej 10 nových do nového souboru `modely/udalosti-dalsi3d.js` ve stejném tvaru `{ cam, at, build(W) }`.
 - Návrh: stádo ovcí na silnici, hustá mlha u motorestu, cyklistický závod přes silnici, svatební kolona, zamčená rampa u zákazníka, spadlá větev, sraz veteránů na parkovišti, sousední řidič si chce vyměnit náklad, trh ve vesnici přes silnici, duha a místo na fotku.

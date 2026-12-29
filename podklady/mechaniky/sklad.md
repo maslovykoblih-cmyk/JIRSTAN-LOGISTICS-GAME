@@ -2,6 +2,7 @@
 
 Pravidla pro **herní vlákno**. Je to teorie, **ve hře z toho není nic**. Zapojí se, až majitel řekne.
 
+- Plán dne: `sklad-plan.js`, hotová funkce, kterou hra jednou jen zavolá.
 - Data: `sklad-data.js` (police, zboží, náklady, směny, zvláštní náklady, razítka, skladník).
 - Hratelná zkouška: `zkouska-jesterka.html`
 - Kontrola: `node podklady/mechaniky/kontrola-dalsi.cjs`
@@ -39,42 +40,54 @@ Ke čtyřem dnešním druhům přibudou čtyři sezónní:
 - Žádné sezónní zboží nevydělá víc než dnešní elektronika (160 Kč na kusu). Ekonomika se tím nerozhodí.
 - Co se neprodá, nezkazí se. Počká do dalšího roku.
 
-## 4. Ještěrka: jízda podle nákladu
-Dnes je každá směna stejná jízda s jinou barvou palety. Nově **náklad mění, jak se jede**. Ovládání zůstává.
+## 4. Směna na ještěrce
+Přání majitele z 29. 12. 2026: **ať to není jen ježdění sem a tam.** Dělají na tom obě vlákna a každé má svůj díl:
 
-| Náklad | Co je jiné |
+| Kdo | Co |
 |---|---|
-| Paleta | nic, jako dnes |
-| Sklo | má „klid nákladu“. Při trhnutí začne cinkat, při plynulé jízdě se zase uklidní |
-| Sudy | dlouho se rozjíždějí a dlouho brzdí |
-| Trubky | jsou pět metrů široké, mezi regály projdou jen podélně, otočí se tlačítkem |
-| Dvě palety na sobě | dvě na jednu cestu, ale kývají se |
+| Grafické vlákno (`modely/sklad-smeny3d.js`) | jízda samotná: ruční zvedání vidlí, dvě palety najednou, sklo, trubky, klakson, kocour, úklidový robot, kaluž, ztracené balíčky, přání skladníka |
+| Herní vlákno (`sklad-plan.js`) | **mozek skladu**: co se dnes děje, které směny se nabídnou, odkud kam se co veze, která událost a které přání přijdou, odměny |
 
-**Vyzkoušet to jde** v `zkouska-jesterka.html`: stačí soubor otevřít v prohlížeči. Je to jen půdorys z kostek na zkoušku pravidel, vzhled zůstane 3D sklad.
-Autopilot v ní projel všechno. Opatrná jízda trvala o 2 až 17 vteřin méně než jízda naplno a byla bez cinknutí. **Klid se tedy vyplatí sám, i bez hodin.**
+Kde se popis jízdy liší, platí model. Plochá zkouška `zkouska-jesterka.html` zůstává kvůli ložení auta a otáčení trubek, do hry nepůjde.
+
+### Plán dne
+`planSkladDay(stav skladu)` vrátí **příběh dne, dvě doporučené směny a zbytek seznamu**. Směna je hotový seznam cest pro `smeny.play(play, { legs, events, wish })`.
+
+- **Vychází ze skutečnosti.** Co hráč dnes koupil, to se vykládá. Co dnes odjíždí, to se nakládá. Když docházejí díly, nabídne se police pro servis.
+- **Dvanáct různých dnů:** prší a u vrat jsou loužičky, přišla loď, začíná sezóna, zmatek z pošty, velký úklid, na exkurzi přišla školka a klakson je povolený, veze se sklo na svatbu.
+- Déšť, sníh, loď a sezóna přijdou jen tehdy, když ve hře opravdu jsou.
+- Stejná směna nepřijde dva dny po sobě a stejný den nejdřív po třech jiných.
+- Stejný den dá po načtení hry pokaždé totéž.
 
 ### Směny
 | Směna | Od razítek | Co z toho je ve skladu |
 |---|---|---|
 | Příjem | 0 | z dnešního nákupu se vrátí 2 %, nejvýš 3 000 Kč |
-| Výdej | 0 | auto odjede hned |
+| Výdej | 0 | zákazník přidá za pečlivý výdej, nejvýš 3 000 Kč |
+| **Kolečko** (nové) | 0 | jako příjem |
 | Díly do servisu | 0 | až 60 dílů o desetinu levněji |
 | Křehké zboží | 5 | 20 kusů zboží jako poděkování |
 | Inventura | 5 | zapomenutá paleta, jednou za období |
 | Třídění | 15 | firma přidá za přesnost, nejvýš 3 000 Kč |
 | Dlouhé kusy | 30 | odměna od stavebnin, nejvýš 3 000 Kč |
 
-- Hra nabídne **dvě směny podle toho, co se ve skladu opravdu děje**. Přišlo zboží? Příjem. Je málo dílů? Díly do servisu. Ostatní jsou v seznamu pod tím.
-- Nové směny přicházejí postupně, takže se hráč učí vždycky jen jednu věc.
+**Kolečko** je nejlepší lék na jízdu sem a tam: dovnitř se veze nákup, ven naše zboží. Změřeno ve 3D modelu, kolik cesty jede ještěrka s prázdnou: **příjem 40 až 46 %, výdej 43 %, kolečko 18 až 28 %**.
+
+- Nové směny přicházejí postupně, hráč se učí vždycky jen jednu věc.
 - Odměna za první směnu dne zůstává jako dnes (o 20 % lepší odměny na den). Výhoda v tabulce je navíc a taky jen jednou denně. Další směny jsou pro razítka a pro radost.
 - Žádný čas, nic se nerozbije. Ťuknutí i cinknutí stojí jen hvězdu.
-- Kdo směnu nejede, o nic nepřijde. Zboží je ve skladu hned po nákupu jako dnes a palety z rampy uklidí skladníci.
+- Kdo směnu nejede, o nic nepřijde. Zboží je ve skladu hned po nákupu jako dnes.
+
+**Opraveno:** první návrh sliboval, že auto po směně „odjede hned“. Ve hře ale na nakládku nečeká ani dnes, takže by to byla prázdná odměna.
+
+### Kocour
+Patří ke skladu. Za pelíšek (2 000 Kč) dostane jméno od hráče a mezi procházkami v něm spí. Zatroubení ho jen popožene, nikdy se mu nic nestane.
 
 ### Razítka
-Hvězdy ze směn se sčítají do průkazky: 5 vlastní barva ještěrky, 15 jméno na boku, 30 širší vidle na dvě palety, 50 pohodlná sedačka s plynulejším rozjezdem, 80 zlatá ještěrka do vitríny. Razítka se neztrácejí a nejdou koupit.
+Hvězdy ze směn se sčítají do průkazky, splněné přání skladníka přidá jedno razítko navíc: 5 vlastní barva ještěrky, 15 jméno na boku, 30 klakson, který zahraje znělku, 50 pohodlná sedačka s plynulejším rozjezdem, 80 zlatá ještěrka do vitríny. Razítka se neztrácejí a nejdou koupit.
 
 ### Zvláštní náklad
-Jednou za dva až tři dny přijede jedna věc s příběhem: piano, obří dýně, akvárium, hasičský žebřík, plyšový medvěd větší než ty. Je jich dvanáct, každý se veze jako některý z nákladů výš. Po doručení přijde krátké poděkování a obrázek do alba.
+Jednou za dva až tři dny přijede jedna věc s příběhem: piano, obří dýně, akvárium, hasičský žebřík, plyšový medvěd větší než ty. Je jich dvanáct. Po doručení přijde krátké poděkování a obrázek do alba.
 
 ## 5. Ložení auta
 Druhá, úplně klidná hra bez řízení. Před odjezdem auta se palety poskládají dovnitř:
@@ -93,7 +106,8 @@ Hráč si vybere, který druh zboží stojí v kterém regálu. Co vozí nejčas
 Najme se jednou za 40 000 Kč. Mzdu dostane až s krokem 7.
 - Každé ráno doplní polici pro servis.
 - Hlídá zásobu, kterou hráč nastaví, a dokoupí ji. **Bez nastavení nekupuje nic.** Na jeden den nikdy neutratí víc než desetinu peněz na účtu.
-- Připraví náklad, auto potom odjede dřív.
+- Uklidí palety z rampy, když hráč na směnu nejede.
+- Na každou směnu má jedno nepovinné přání.
 - Den před začátkem období řekne jednu větu: „Zítra začíná zima, města budou chtít hračky.“
 
 Hráč, který sklad nechce řešit, ho najme a má klid. Kdo ho řeší rád, nepřijde o nic.
@@ -104,31 +118,31 @@ Nová pole: `state.warehouse.shelf`, `state.warehouse.keeper = { on, min: { zbo�
 
 **Pozor při zapojení:** `warehouse.js` sčítá obsah skladu výčtem čtyř názvů. Musí sčítat všechny druhy, jinak by se do skladu vešlo víc, než má.
 
-## 9. Pořadí ve hře
+## 9. Drobnosti, které sklad oživí
+Nic nevydělávají, takže nerozhodí peníze: elektrická ještěrka (90 000 Kč, tichá a plynulá), pelíšek pro kocoura (2 000 Kč), nástěnka s obrázky zvláštních nákladů a razítky (5 000 Kč).
+
+## 10. Pořadí ve hře
 | Část | Co | Na čem závisí |
 |---|---|---|
 | 5a | police pro servis | |
-| 5b | skladník | 5a |
+| 5b | skladník Matouš | 5a |
 | 5c | sezónní zboží | |
-| 5d | jízda podle nákladu, díly do servisu, křehké zboží, sudy, razítka | 5a, úprava jízdy ve `sklad3d.js` |
-| 5e | ložení auta | |
-| 5f | dlouhé kusy, třídění, inventura, zvláštní náklad | palety z G6 |
+| 5d | 3D směny a plán dne | schválený model G6, 5a |
+| 5e | razítka, kocour, nástěnka, zvláštní náklad | 5d |
+| 5f | ložení auta | |
 | 5g | vlastní rozmístění regálů | |
 
-Části 5d a 5e vystačí s dnešními paletami.
-
-**Pro 5f:** dnešní hala má mezi regály jen úzké uličky. Pro trubky potřebuje aspoň jedno místo šest metrů volné na délku, kde se dají otočit. V první verzi zkoušky chybělo a směna nešla dojet.
-
-## 10. Co musí hlídat testy
+## 11. Co musí hlídat testy
 - Oprava bez dílů na polici stojí přesně to co dnes.
 - Police a zboží na prodej se nikdy nepomíchají, kapacita sedí.
 - Sezónní zboží nepřebije elektroniku a doma ho nejde obratem prodat se ziskem.
 - Skladník bez nastavené zásoby nic nekoupí a nikdy nedostane firmu do minusu.
 - Odměna za směnu i ložení přijde jen jednou denně.
-- Každá směna jde dojet do konce, i s nejširším nákladem.
+- Každá naplánovaná směna jde dojet do konce, i s nejširším nákladem.
+- Plán dne používá jen místa a náklady, které model zná.
 - Kdo jede opatrně, má vždycky tři hvězdy.
 
-## 11. Co rozhodne majitel
+## 12. Co rozhodne majitel
 1. **Má skladník sám nakupovat**, nebo jen upozornit, že něco dochází?
 2. Jsou čtyři sezónní druhy zboží akorát, nebo stačí dva?
-3. **Která směna ze zkoušky tě bavila nejvíc a která vůbec?** Podle toho se pozná, co do hry nedávat.
+3. **Jak se má jmenovat kocour**, nebo si ho pojmenuje každý hráč sám?

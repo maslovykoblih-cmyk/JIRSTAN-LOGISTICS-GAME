@@ -17,7 +17,8 @@ const GOODS = {
     hracky: { n: 'Hračky', up: 'winter', price: 400, vol: 0.05, spread: 0.18, say: 'Stavebnice a plyšáci' }
 };
 
-// Co ještěrka veze, to mění jízdu. v = rychlost, acc = jak rychle zabírá a brzdí, w = šířka nákladu v metrech, calm = náklad je citlivý na trhnutí, turn = tlačítkem se otáčí
+// Co ještěrka veze, to mění jízdu. Ve 3D platí jízda z modelu grafiky (sklad-smeny3d.js), tahle čísla jsou jen pro plochou zkoušku zkouska-jesterka.html.
+// v = rychlost, acc = jak rychle zabírá a brzdí, w = šířka nákladu v metrech, calm = náklad je citlivý na trhnutí, turn = tlačítkem se otáčí
 const LOADS = {
     paleta: { n: 'Paleta', v: 1, acc: 1, w: 1.2, say: 'Obyčejná paleta. Jezdi, jak chceš.' },
     sklo: { n: 'Sklo', v: 0.85, acc: 0.8, w: 1.2, calm: 1, say: 'Rozjížděj se a zatáčej plynule. Když cinká, uber.' },
@@ -28,7 +29,8 @@ const LOADS = {
 // Směny na ještěrce. from = od kolika razítek se nabídne, when = kdy, gives = co navíc se stane ve skladu, worth = nejvýš kolik to má cenu v Kč (jednou denně)
 const SHIFTS = {
     prijem: { n: 'Příjem', loads: ['paleta'], from: 0, when: 'vždy', say: 'Vylož dodávku a každou paletu dej do jejího regálu.', gives: 'Z dnešního nákupu se vrátí dvě procenta.', worth: 3000, now: 1 },
-    vydej: { n: 'Výdej', loads: ['paleta'], from: 0, when: 'vždy', say: 'Nalož naše auto podle seznamu.', gives: 'Auto odjede hned, nečeká na nakládku.', worth: 0, now: 1 },
+    vydej: { n: 'Výdej', loads: ['paleta'], from: 0, when: 'vždy', say: 'Nalož naše auto podle seznamu.', gives: 'Zákazník přidá za pečlivý výdej.', worth: 3000, now: 1 },
+    kolecko: { n: 'Kolečko', loads: ['paleta'], from: 0, when: 'dnes něco přišlo a něco odjíždí', say: 'Dovnitř vezmi nákup, ven naše zboží. Skoro nikdy nejedeš s prázdnou.', gives: 'Z dnešního nákupu se vrátí dvě procenta.', worth: 3000 },
     dilna: { n: 'Díly do servisu', loads: ['paleta', 'sudy'], from: 0, when: 'na polici je míň než polovina', say: 'Přivez na polici pneumatiky, olej a baterie.', gives: 'Až šedesát dílů na polici vyjde o desetinu levněji.', worth: 3000 },
     krehke: { n: 'Křehké zboží', loads: ['sklo'], from: 5, when: 'vždy', say: 'Na paletě je sklo. Nic se nerozbije, jen to cinká.', gives: 'Dvacet kusů náhodného zboží jako poděkování.', worth: 4000 },
     trideni: { n: 'Třídění', loads: ['paleta', 'stoh'], from: 15, when: 'vždy', say: 'Palety mají kruh, trojúhelník a čtverec. Každá patří na svůj pruh.', gives: 'Firma, která si zboží objednala, přidá za přesnost.', worth: 3000 },
@@ -47,7 +49,13 @@ const SPECIALS = [
     { id: 'zvon', n: 'Zvon', load: 'sudy', say: 'Každé ťuknutí uslyší celá vesnice.' }, { id: 'medved', n: 'Plyšový medvěd', load: 'paleta', say: 'Vyšší než ty. Je připoutaný, aby se nebál.' }
 ];
 // Razítka: hvězdy ze směn se sčítají. Odměny jsou pro radost a pohodlí, ne za peníze.
-const STAMPS = [[5, 'Vlastní barva ještěrky'], [15, 'Jméno na boku ještěrky'], [30, 'Širší vidle: dvě palety na jednu cestu'], [50, 'Pohodlná sedačka: plynulejší rozjezd'], [80, 'Zlatá ještěrka do vitríny']];
+const STAMPS = [[5, 'Vlastní barva ještěrky'], [15, 'Jméno na boku ještěrky'], [30, 'Klakson, který zahraje znělku'], [50, 'Pohodlná sedačka: plynulejší rozjezd'], [80, 'Zlatá ještěrka do vitríny']];
 // Skladník. Mzda přijde až v kroku 7.
-const KEEPER = { n: 'Matouš', job: 'skladník', cost: 40000, does: ['Každé ráno doplní polici pro servis.', 'Hlídá zásobu, kterou mu hráč nastaví, a dokoupí ji.', 'Připraví náklad, auto pak odjede dřív.', 'Upozorní na zboží, které bude brzy v sezóně.'] };
-module.exports = { SHELF, SEASON_UP, GOODS, LOADS, SHIFTS, PACKING, SPECIALS, STAMPS, KEEPER };
+const KEEPER = { n: 'Matouš', job: 'skladník', cost: 40000, does: ['Každé ráno doplní polici pro servis.', 'Hlídá zásobu, kterou mu hráč nastaví, a dokoupí ji.', 'Uklidí palety z rampy, když hráč na směnu nejede.', 'Upozorní na zboží, které bude brzy v sezóně.'] };
+// Drobnosti do skladu. Nic nevydělávají, dělají sklad hezčí a jízdu příjemnější.
+const EXTRAS = {
+    elektro: { n: 'Elektrická ještěrka', cost: 90000, say: 'Skoro ji neslyšíš a rozjíždí se plynule.' },
+    pelisek: { n: 'Pelíšek pro kocoura', cost: 2000, say: 'Kocour dostane jméno a mezi procházkami spí tady.' },
+    nastenka: { n: 'Nástěnka', cost: 5000, say: 'Obrázky zvláštních nákladů a razítka na jednom místě.' }
+};
+module.exports = { EXTRAS, SHELF, SEASON_UP, GOODS, LOADS, SHIFTS, PACKING, SPECIALS, STAMPS, KEEPER };
