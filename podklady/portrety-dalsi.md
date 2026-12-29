@@ -322,13 +322,13 @@ Chimney sweep, man around 33, black uniform, soot on the cheek, cheerful wink
 
 ## Mechanici servisu (G3)
 
-- `mechanik_2` (Klára, učnice): **čeká**
+- `mechanik_2` (Klára, učnice): hotovo
 
 ```text
 Truck mechanic apprentice, woman around 22, short red hair, freckles, dark blue overalls with orange stitching, work gloves, eager smile
 ```
 
-- `mechanik_3` (Otakar, lakýrník): **čeká**
+- `mechanik_3` (Otakar, lakýrník): hotovo
 
 ```text
 Car painter, man around 50, grey moustache, white painter overalls with small colour stains, respirator hanging around his neck, calm smile

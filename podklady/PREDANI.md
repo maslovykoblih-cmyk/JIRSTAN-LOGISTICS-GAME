@@ -373,7 +373,7 @@ Náhled `portrety-servis.jpg`. Stejné umístění i rozměry jako dřív: `port
 
 ## Mechanici v servisu (G3)
 
-Náhled `servis-mechanici.jpg`, klikací maketa `servis-mechanici.html`, kód `modely/servis-mechanici3d.js`. **Čeká na schválení majitele.** Jména a obory jsou podle `mechaniky/servis-data.js`.
+Náhled `servis-mechanici.jpg`, klikací maketa `servis-mechanici.html`, kód `modely/servis-mechanici3d.js`. **Schváleno majitelem 29. 12. 2026.** Jména a obory jsou podle `mechaniky/servis-data.js`.
 
 ```js
 const crew = createServisCrew(THREE, hall, { calm });   // až po createServisGear
@@ -389,5 +389,5 @@ hall.at('', crew.head('klara'));        // místo pro štítek nad hlavou
 - Mezi stáními chodí předem, cesta trvá zhruba 5 až 20 s. S `{ now: true }` a při `calm` stojí hned na místě.
 - `diag` potřebuje koupenou diagnostiku, `lak` lakovnu s autem. `lak` jen ukazuje stříkání, barva mlhy je podle `color` auta.
 - **Odznaky:** `styl/kurz_brzdy.svg`, `kurz_elektrika.svg`, `kurz_lak.svg`. Liší se i znakem, čitelné jsou od 34 px. Kurzy ve hře jsou pro obory mechanika, elektrika a karoserie: brzdy patří k mechanice, lak ke karoserii.
-- **Chybí portréty `mechanik_2` a `mechanik_3`**, zadání je v `portrety-dalsi.md`. Do té doby ukaž v kolečku první písmeno jména.
+- **Portréty** `mechanik`, `mechanik_2` (Klára) a `mechanik_3` (Otakar) jsou v `portrety/` a `styl/`.
 - **Ověřeno:** všechny práce i přechody mezi nimi, růst haly od jednoho do čtyř stání, úklid, maketa na PC a v rozměru telefonu. Ve hře samotné a na skutečném telefonu vyzkoušeno není.
