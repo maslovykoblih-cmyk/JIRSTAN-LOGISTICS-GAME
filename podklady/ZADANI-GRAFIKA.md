@@ -23,7 +23,7 @@ Plán celé hry je v `PLAN-KROKY.md`. Tady je jen to, co z něj potřebuje model
 | G1b | Pět dalších scén zblízka | 3 | po G4 |
 | **G4** | Portréty zákazníků | 3 | třetí |
 | G3 | Mechanici | 2 | potom |
-| G5 | Renovace vraku | 4 | potom |
+| G5 | Renovace vraku | 4 | **odloženo, nedělat** |
 | G6 | Sklad | 5 | potom |
 | G7 | Události a řidiči | 6 | potom |
 | G8 | Vymyšlené značky | 10 | průběžně |
@@ -133,6 +133,8 @@ host_kominik (nosí štěstí): Chimney sweep, man around 33, black uniform, soo
 Generátor může postavy udělat ve dvou várkách jako minule. Všichni jsou dospělí a vymyšlení, žádná podoba skutečných lidí.
 
 ## G5. Renovace vraku
+**Odloženo 29. 12. 2026, nedělat.** Nejdřív možná při příštím velkém upgradu.
+
 - Jedna starší dodávka a jeden starší tahač **vlastního tvaru**, bez předlohy ve skutečné značce.
 - Čtyři stavy: vrak (rez, chybějící světla a kolo), rozebraný, v základní barvě, hotový v libovolné barvě hráče.
 - Funkce jako u ostatních aut: typ, barva a navíc `stage` 0 až 3.
@@ -160,6 +162,8 @@ Ještěrka a její ovládání se nemění, majitele hodně baví.
 - Vnitřek auta pro ložení: pohled shora do ložné plochy se 4, 8 nebo 12 místy, palety se dají položit ťuknutím.
 
 ## G7. Události a řidiči
+**Texty a možnosti jsou hotové** v `mechaniky/cesty-data.js`. Scény prosím pojmenuj stejně, hra je podle toho najde: `ovce, mlha, cyklo, svatba, rampa, vetev, veterani, vymena, trh, duha`. Některé slouží víc událostem: `ovce` i kachní rodince, `mlha` i motorestu a parkovišti, `trh` i koncertu a horku, `duha` i písničce v rádiu.
+
 - Ve hře je 8 scén (`ROAD_SETS` v `udalosti3d.js`): uzavírka, kontrola, píchlá pneumatika, stopař, hory, hranice, kolega u krajnice, balík. Ty neopakuj. Přidej 10 nových do nového souboru `modely/udalosti-dalsi3d.js` ve stejném tvaru `{ cam, at, build(W) }`.
 - Návrh: stádo ovcí na silnici, hustá mlha u motorestu, cyklistický závod přes silnici, svatební kolona, zamčená rampa u zákazníka, spadlá větev, sraz veteránů na parkovišti, sousední řidič si chce vyměnit náklad, trh ve vesnici přes silnici, duha a místo na fotku.
 - Nic nebezpečného ani smutného: žádné nehody se zraněním.

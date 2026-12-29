@@ -103,7 +103,7 @@ Druhá, úplně klidná hra bez řízení. Před odjezdem auta se palety posklá
 Hráč si vybere, který druh zboží stojí v kterém regálu. Co vozí nejčastěji, dá blízko rampy a má kratší cestu na směně. Je to zadarmo a jde to kdykoli změnit. Peníze to nemění.
 
 ## 7. Skladník Matouš
-Najme se jednou za 40 000 Kč. Mzdu dostane až s krokem 7.
+Najme se jednou za 40 000 Kč. Od kroku 7 bere 4 000 Kč týdně (`penize.md`).
 - Každé ráno doplní polici pro servis.
 - Hlídá zásobu, kterou hráč nastaví, a dokoupí ji. **Bez nastavení nekupuje nic.** Na jeden den nikdy neutratí víc než desetinu peněz na účtu.
 - Uklidí palety z rampy, když hráč na směnu nejede.

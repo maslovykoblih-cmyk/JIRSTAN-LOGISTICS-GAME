@@ -41,7 +41,9 @@ Majitel si má vyzkoušet, jestli ho to baví. Jen čtyři závady: brzdy, pneum
 
 **Od grafiky:** balík G4.
 
-## Krok 4: Vlastní renovace
+## Krok 4: Vlastní renovace (odloženo)
+**Majitel ji 29. 12. 2026 zatím vynechal. Nedělat ani nezapojovat**, nejdřív možná při příštím velkém upgradu.
+
 **Mechaniky navržené** v `mechaniky/renovace.md`, ve hře nejsou.
 
 Hráč koupí vrak, opraví ho po částech, nalakuje a prodá nebo si ho nechá.
@@ -57,6 +59,8 @@ Hráč koupí vrak, opraví ho po částech, nalakuje a prodá nebo si ho nechá
 **Od grafiky:** balík G6.
 
 ## Krok 6: Rozhodnutí a život na cestách
+**Mechaniky navržené** v `mechaniky/cesty-a-ridici.md`, ve hře nejsou.
+
 1. Ranní porada s jedním skutečným rozhodnutím.
 2. Víc událostí na cestě, dnes jich je osm a opakují se.
 3. Řidiči mají víc jmen, vlastní životopis a povahu.
@@ -64,6 +68,8 @@ Hráč koupí vrak, opraví ho po částech, nalakuje a prodá nebo si ho nechá
 **Od grafiky:** balík G7.
 
 ## Krok 7: Peníze
+**Mechaniky navržené** v `mechaniky/penize.md`, ve hře nejsou.
+
 1. Mzdy.
 2. Simona jako účetní: každé ráno jedna věta o penězích. Teď k jejímu najmutí nic neláká.
 3. Karta s výdělkem u každého auta a strop pro bonusy.

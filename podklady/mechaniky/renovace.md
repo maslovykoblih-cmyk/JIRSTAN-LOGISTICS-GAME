@@ -1,4 +1,6 @@
 # Mechaniky renovace: krok 4 (návrh, 29. 12. 2026)
+**Odloženo 29. 12. 2026.** Majitel renovaci zatím vynechal. Nedělat ani nezapojovat, nejdřív možná při příštím velkém upgradu.
+
 
 Pravidla pro **herní vlákno**. Je to teorie, **ve hře z toho není nic**. Zapojí se, až majitel řekne.
 
