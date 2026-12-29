@@ -198,6 +198,6 @@ function seatDriver(did, vid) {
     const d = state.drivers.find(x => String(x.id) === String(did)), v = state.vehicles.find(x => String(x.id) === String(vid)); if (!d || !v) return;
     const mine = getDriverCar(d); if (v.job || v.isBroken || (mine && mine.job)) return notify('ŘIDIČI', 'Přesednout jde, až když auto stojí na místě.', 'info');
     if (mine && mine !== v) mine.driverId = v.driverId || null;
-    v.driverId = d.id; closeModal(); notify('ŘIDIČI', `${d.name} teď jezdí s autem ${v.model}.`, 'success');
+    v.driverId = d.id; delete v.stayHome; closeModal(); notify('ŘIDIČI', `${d.name} teď jezdí s autem ${v.model}.`, 'success');
     renderHR(); renderOverview(); renderFleet(); saveGame();
 }

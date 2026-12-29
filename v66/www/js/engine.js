@@ -100,6 +100,7 @@ function autoDispatch(absTime) {
 
     // 2. Find all vehicles that can accept more jobs
     const availableVehicles = getDispatchedCars().filter(v => {
+        if (v.stayHome) return false; // hráč chce auto doma (garaz.js)
         if (v.autoDispatch === false) {
             return false; // Player explicitly disabled auto-dispatch for this vehicle
         }

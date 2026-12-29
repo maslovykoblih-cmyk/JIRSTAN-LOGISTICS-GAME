@@ -10,7 +10,7 @@ const NEWS_SILENT = ['PLÁNOVAČ TRAS', 'CHYTRÝ DISPEČINK'];                  
 const NEWS_MINOR = ['PORUCHA STROJE', 'TRŽNÍ KRACH'];                                           // znějí hrozivě, ale vyřeší se samy
 const NEWS_SHOW = 5000, TOAST_MAX = 2;
 const JUMP_TICKS = 12, JUMP_MS = 40, JUMP_HOURS = 24;                                           // Dál: kolik minut najednou, jak často a kdy se zastaví, i když je klid
-const JUMP_WATCH = { '🛡️': 1, '💰': 1, '🏦': 1, '📄': 1, '🧑‍✈️': 1, '🚛': 1, '🚚': 2, '🧑‍💻': 1, '📦': 2 };  // co z „Čeká na tebe“ čas zastaví. 2 = i když toho jen přibude
+const JUMP_WATCH = { '🏠': 1, '🛡️': 1, '💰': 1, '🏦': 1, '📄': 1, '🧑‍✈️': 1, '🚛': 1, '🚚': 2, '🧑‍💻': 1, '📦': 2 };  // co z „Čeká na tebe“ čas zastaví. 2 = i když toho jen přibude
 const klid = { deep: 0, queue: [], timer: 0, hide: 0, seen: null, jump: null };
 
 // Vrací true, když se o hlášku postaral tichý řádek

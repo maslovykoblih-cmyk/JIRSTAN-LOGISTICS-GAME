@@ -1,11 +1,12 @@
 // ============================================================
 // BUDOVA GARÁŽE
 // Jeden model pro základnu (base3d.js) i pro pohled dovnitř (garaz3d.js), proto je garáž zvenku stejně velká jako uvnitř.
-// Stojí nad řadou dvanácti dlouhých stání (BASE_ROWS.long). S každým místem je o jedno stání delší.
+// Stojí nad řadou dlouhých stání (BASE_ROWS.long). S každým místem je o jedno stání delší, nejvýš o tolik (max), aby nezakryla autoservis.
+// Další auta parkují venku: malá v přední řadě, kamiony na zbylých dlouhých stáních.
 // ============================================================
 
 // Metry. Nula je střed prvního stání. x, z = kde tahle nula leží na základně.
-const GARAZ = { pitch: 4.25, nose: 4.6, L: -7.4, B: -11.5, F: 5.6, W: 2.4, H: 5.8, max: 12, x: -17.5, z: 11.15 }; // W = kde vpředu končí boční stěny, dál je jen přečnívající střecha, ať mají auta místo na otáčení
+const GARAZ = { pitch: 4.25, nose: 4.6, L: -7.4, B: -11.5, F: 5.6, W: 2.4, H: 5.8, max: 6, x: -17.5, z: 11.15 }; // W = kde vpředu končí boční stěny, dál je jen přečnívající střecha, ať mají auta místo na otáčení
 const garazKonec = n => (n - 1) * GARAZ.pitch + 2.4; // pravý kraj haly s n místy
 const garazSloupy = n => Array.from({ length: n }, (_, i) => i).filter(i => i % 3 === 0).map(i => (i - 0.5) * GARAZ.pitch); // sloupy stojí uvnitř na čarách mezi stáními
 

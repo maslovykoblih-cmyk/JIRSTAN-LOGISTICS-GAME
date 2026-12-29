@@ -1174,3 +1174,11 @@ První etapa plánu. Nové soubory `js/klid.js` a `klid.css`, ceny, čísla ani 
 - **Multiplayer** je schovaný z nabídky, stránka a kód zůstaly. Nikam se nepřipojoval a k hráči přičítal peníze vymyšlené firmy.
 - **Výzkum** ukazuje stejnou částku jako horní lišta.
 - Testy: `tools/testy/klid.cjs`.
+
+## 64. Burza, červené tečky a garáž ve `v66`
+Podle postřehů z hraní. Ceny a uložené hry se nezměnily.
+- **Burza:** co si hráč vybere (třeba Dodávky), zůstane po vzetí zakázky, po nových nabídkách i po návratu z Domů. Dřív výběr zahodilo každé nové načtení nabídek. Druh auta je na kartě nahoře velkým barevným štítkem.
+- **Červená tečka** je i u podzáložky, kde věc čeká. Důvod je ve zvonečku a po najetí myší.
+- **Telefonát z cesty:** místo „lhůta neběží“ je tam „Tahle zakázka na tebe počká. Ostatní auta jedou dál.“
+- **Výměna řidiče a prodej:** auto, které jezdí pro dispečera, skoro nikdy nestálo doma, takže nešlo prodat ani přesadit. Na cestě teď jde klepnout na „Nechat doma“ (`v.stayHome`). Dispečer ho pak neposílá, zvoneček dá vědět a „Dál“ se na něm zastaví. Prodej je hned pod řidičem.
+- **Hala garáže** má nejvýš 6 stání (`GARAZ.max`), dřív 12 a zakryla autoservis. Kapacita firmy je pořád bez stropu, další auta parkují na dvoře.

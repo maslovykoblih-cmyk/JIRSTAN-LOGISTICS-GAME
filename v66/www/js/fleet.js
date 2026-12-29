@@ -329,7 +329,7 @@ function renderFleet() {
                             ${drOpts}
                         </select>
                         ${washBtn}
-                        <button class="btn btn-red" style="margin-top:10px; width:100%;" onclick="sellCar(${v.id})" ${v.job || v.isBroken || getSellBlockReason(v) ? 'disabled' : ''}>${getSellBlockReason(v) ? getSellBlockReason(v) : `PRODAT DO BAZARU (${getVehicleSellPrice(v).toLocaleString('cs-CZ')} Kč)`}</button>
+                        <button class="btn btn-red" style="margin-top:10px; width:100%;" onclick="sellCar(${v.id})" ${v.job || v.isBroken || getSellBlockReason(v) ? 'disabled' : ''}>${getSellBlockReason(v) ? getSellBlockReason(v) : `PRODAT DO BAZARU (${getVehicleSellPrice(v).toLocaleString('cs-CZ')} Kč)`}</button>${v.job ? `<button class="btn btn-dark" style="margin-top:8px; width:100%;" onclick="setStayHome('${v.id}', ${!v.stayHome})">${v.stayHome ? 'Po návratu zůstane doma. Zrušit' : 'Po návratu nechat doma'}</button>` : ''}
                     </div>
                 </div>`;
     }).join('');
@@ -362,6 +362,8 @@ function getSellBlockReason(v) {
 }
 
 function assignDriver(vid, did) { const v = state.vehicles.find(x => String(x.id) === String(vid)); if(v) v.driverId = did ? parseInt(did) : null; saveGame(); renderOverview(); renderFleet(); }
+// Auto po návratu zůstane doma, aby šlo vyměnit řidiče nebo ho prodat. Co má slíbené ve frontě, to nejdřív doveze.
+function setStayHome(vid, on) { const v = state.vehicles.find(x => String(x.id) === String(vid)); if (!v) return; if (on) v.stayHome = true; else delete v.stayHome; saveGame(); renderFleet(); }
 function sellCar(vid) { const v = state.vehicles.find(x => String(x.id) === String(vid)); if (!v) return; if (v.job) return notify("CHYBA", "Auto je na cestě!", "warning"); const blocked = getSellBlockReason(v); if (blocked) return notify("PRODEJ", blocked === 'Vůz ručí za úvěr' ? "Vůz ručí za rozvojový úvěr. Nejdřív úvěr splať." : "Poslední vůz flotily prodat nejde, firma by neměla čím jezdit.", "warning"); const price = getVehicleSellPrice(v); state.vehicles = state.vehicles.filter(x => String(x.id) !== String(vid)); addMoney(price, 'asset'); notify("PRODEJ", `${v.model} prodán do bazaru za ${price.toLocaleString('cs-CZ')} Kč.`, "success"); SysLog('FLOTILA', `💰 Prodán vůz ${v.model} za ${price.toLocaleString('cs-CZ')} Kč.`); renderAll(); saveGame(); }
 
 function towToZajezd(vid) {
@@ -853,6 +855,7 @@ function assignJobToVehicle(vid, offerId, type) {
         return;
     }
     
+    delete v.stayHome;
     const { first, now, back } = loadRide(v, o);
     state.offers = state.offers.filter(x => String(x.id) !== String(offerId));
     if (now && type !== 'ship' && type !== 'plane') notify('ZAKÁZKA', `${v.model} nakládá a jede do města ${first.dest}.${back ? ` Zpátky přiveze: ${back.cargo} (+${back.pay.toLocaleString('cs-CZ')} Kč).` : ''}${getRideButton(v)}`, 'success');

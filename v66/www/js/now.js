@@ -38,7 +38,9 @@ function getWaiting() {
     const bare = cars.filter(v => v.type === 'semi' && !v.trailer && !v.job);
     if (bare.length) add('🚛', one(bare, v => `${v.model} nemá návěs`, n => `${carsText(n)} ${n < 5 ? 'nemají' : 'nemá'} návěs`), 'Bez návěsu nemůže nic vézt.', 'trailers');
     const auto = !!(state.staff && state.staff.dispatcher && state.staff.dispatcher.active);
-    const helped = getDispatchedCars(), idle = cars.filter(v => v.driverId && !helped.includes(v) && !v.job && !v.isBroken && !(v.type === 'semi' && !v.trailer) && !v.moveTo && !(v.handlingUntil > getGameMinute())), orders = auto && cars.every(v => !v.driverId || helped.includes(v)) ? [] : getOpenOrders();
+    const kept = cars.filter(v => v.stayHome && !v.job && !v.isBroken);
+    if (kept.length) add('🏠', one(kept, v => `${v.model} čeká doma`, n => `${carsText(n)} ${n < 5 ? 'čekají' : 'čeká'} doma`), 'Teď můžeš vyměnit řidiče nebo prodat.', 'fleet', { car: kept[0].id });
+    const helped = getDispatchedCars(), idle = cars.filter(v => v.driverId && !v.stayHome && !helped.includes(v) && !v.job && !v.isBroken && !(v.type === 'semi' && !v.trailer) && !v.moveTo && !(v.handlingUntil > getGameMinute())), orders = auto && cars.every(v => !v.driverId || helped.includes(v)) ? [] : getOpenOrders();
     if (idle.length) add('🚚', one(idle, v => `${v.model} čeká na práci`, n => `${carsText(n)} ${n < 5 ? 'čekají' : 'čeká'} na práci`), 'Zakázky jsou na burze.', 'auction');
     const saved = getSavedOffers();
     if (saved.length) add('🧑‍💻', saved.length === 1 ? 'Dispečer ti nechal lepší zakázku' : `Dispečer ti nechal lepší zakázky: ${saved.length}`, `${saved[0].cargo} do města ${saved[0].dest} za ${kc(saved[0].pay)}.`, 'auction');
@@ -87,6 +89,7 @@ function openWaiting(tab, view, car) {
     const v = car && state.vehicles.find(x => String(x.id) === String(car));
     if (v) vyberAuto(v.id);
     if (v && (tab === 'workshop' || tab === 'carwash')) return openServisCar(v.id);
+    if (v && tab === 'fleet' && v.stayHome) return openCar(v.id);
     openTab(tab);
 }
 // Vedle mapy je vždycky jen jeden seznam: kdo jede, nebo co čeká na hráče. Po otevření mapy ten, který má co ukázat.
