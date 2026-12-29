@@ -169,7 +169,19 @@ const SERVICE_WORK = {
         scene: 'svetla', part: 'zarovka', cover: 'sklo', steps: [['Sundat sklo', 'odkryj'], ['Vyndat starou žárovku', 'ven'], ['Očistit svorky', 'prejed', 'spina'], ['Vložit novou žárovku', 'dovnitr'], ['Vrátit sklo', 'zakryj'], ['Zkusit rozsvítit', 'tukni']] },
     kapota: { place: 'karoserie', say: ['Kapota už nemá barvu, spíš vzpomínku.', 'Zákazníci si myslí, že máme dvě auta v jednom.'],
         clue: ['Všechno funguje, jen přední část je světlejší.', 'Lak je matný a na dotek drsný.'],
-        scene: 'karoserie', paint: 1, steps: [['Přebrousit kapotu', 'prejed', 'skrabanec'], ['Nastříkat základ', 'drz', 'barva'], ['Přebrousit najemno', 'prejed', 'mat'], ['Nastříkat barvu', 'drz', 'barva'], ['Vyleštit', 'prejed', 'mat']] }
+        scene: 'karoserie', paint: 1, steps: [['Přebrousit kapotu', 'prejed', 'skrabanec'], ['Nastříkat základ', 'drz', 'barva'], ['Přebrousit najemno', 'prejed', 'mat'], ['Nastříkat barvu', 'drz', 'barva'], ['Vyleštit', 'prejed', 'mat']] },
+    vzfiltr: { place: 'motor', say: ['Motor funí, jako by běžel do schodů.', 'Auto zívá víc než já.'], clue: ['Motoru se špatně dýchá.', 'V krabici vepředu něco šustí jako listí.'],
+        scene: 'motor', part: 'filtr', cover: 'kryt', steps: [['Sundat víko', 'odkryj'], ['Vyndat starý filtr', 'ven'], ['Vyčistit krabici', 'prejed', 'spina'], ['Vložit nový filtr', 'dovnitr'], ['Vrátit víko', 'zakryj']] },
+    kote: { place: 'motor', say: ['Motor mi mňouká. Vážně!', 'Pod kapotou se něco hýbe.'], clue: ['Mňoukání je slyšet, i když motor neběží.', 'Na blatníku jsou malé ťapky.'],
+        scene: 'motor', part: 'kote', cover: 'kryt', steps: [['Sundat kryt', 'odkryj'], ['Vyndat kotě ven', 'ven'], ['Utřít ťapky', 'prejed', 'spina'], ['Vrátit kryt', 'zakryj'], ['Nastartovat na zkoušku', 'tukni']] },
+    kuna: { place: 'motor', say: ['V noci tam něco dupalo a ráno auto nejelo.', 'Našel jsem pod autem kousek kabelu.'], clue: ['Na motoru jsou otisky tlapek.', 'Jeden kabel má stopy po zubech.'],
+        scene: 'motor', part: 'hadice', steps: [['Vyndat prokousaný kabel', 'ven'], ['Utřít otisky tlapek', 'prejed', 'spina'], ['Vložit nový kabel', 'dovnitr'], ['Ofoukat motor', 'drz', 'vzduch'], ['Nastartovat na zkoušku', 'tukni']] },
+    radio: { place: 'kabina', say: ['Rádio hraje jen jednu písničku. Pořád dokola.', 'Místo hudby slyším jen praskání.'], clue: ['Anténa je v pořádku, šum jde zevnitř.', 'Displej svítí, jen když se do něj bouchne.'],
+        scene: 'kabina', part: 'radio', cover: 'kryt', steps: [['Sundat rámeček', 'odkryj'], ['Vyndat staré rádio', 'ven'], ['Očistit konektor', 'prejed', 'spina'], ['Vložit nové rádio', 'dovnitr'], ['Vrátit rámeček', 'zakryj'], ['Pustit písničku', 'tukni']] },
+    kardan: { place: 'podvozek', say: ['Při rozjezdu to pode mnou bouchne.', 'Celá podlaha mi drnčí pod nohama.'], clue: ['Motor běží hladce, buší to až za ním.', 'Dlouhá tyč pod autem má vůli.'],
+        scene: 'podvozek', part: 'kardan', bolts: 4, steps: [['Povolit šrouby', 'povol'], ['Sundat starý hřídel', 'ven'], ['Očistit příruby', 'prejed', 'spina'], ['Nasadit nový hřídel', 'dovnitr'], ['Dotáhnout šrouby', 'utahni'], ['Namazat klouby', 'drz', 'mazivo']] },
+    kroupy: { place: 'karoserie', say: ['Byla bouřka a auto teď vypadá jako golfový míček.', 'Padaly kroupy velké jako ořechy.'], clue: ['Lak je celý, jen je plný důlků.', 'Ve světle lampy jsou vidět malé stíny.'],
+        scene: 'karoserie', paint: 1, steps: [['Vyrovnat důlky', 'prejed', 'dulek'], ['Přebrousit povrch', 'prejed', 'mat'], ['Nastříkat základ', 'drz', 'barva'], ['Nastříkat barvu', 'drz', 'barva'], ['Vyleštit', 'prejed', 'mat']] }
 };
 const SERVICE_EASY = ['brzdy', 'gumy', 'olej', 'baterie'], SERVICE_LOOK = 4, SERVICE_TIP = 0.1; // první závada je z těchhle, kolik míst je v nabídce, spropitné = díl z ceny práce
 
@@ -200,11 +212,14 @@ function lookAtPart(id, part) { // vrátí true, když je závada tady
     if (!isPartOk(j, part)) { j.seen.push(part); saveGame(); } return false;
 }
 function letMechanicFind(id) { const j = getServiceJob(id); if (j && j.st === 'wait' && j.find) { j.find = 0; j.how = pickCrew(j); saveGame(); } }
-function startOwnWork(id, best) { const j = getServiceJob(id); if (!j || !getServiceWork(j) || !startServiceJob(id, best)) return false; j.self = 1; j.step = 0; saveGame(); return true; }
+function startOwnWork(id, best) { const j = getServiceJob(id); if (!j || !getServiceWork(j) || !startServiceJob(id, best, true)) return false; j.self = 1; j.step = 0; saveGame(); return true; }
 function doWorkStep(id) { // jeden krok opravy, po posledním je hotovo
     const j = getServiceJob(id); if (!j || j.st !== 'work' || !j.self) return false; j.step++;
-    if (j.step >= getServiceWork(j).steps.length) { j.st = 'done'; j.left = 0; j.tip = getServiceTip(j); learnFromJob(j, true); delete j.self; state.service.own = numOr(state.service.own, 0) + 1; }
-    saveGame(); return true;
+    if (j.step >= getServiceWork(j).steps.length) return finishOwnWork(id); saveGame(); return true;
+}
+function finishOwnWork(id) { // hráč opravu dodělal, ať v obrázku, nebo ve 3D
+    const j = getServiceJob(id); if (!j || j.st !== 'work' || !j.self) return false;
+    j.st = 'done'; j.left = 0; j.tip = getServiceTip(j); learnFromJob(j, true); delete j.self; state.service.own = numOr(state.service.own, 0) + 1; saveGame(); return true;
 }
 function leaveOwnWork(id) { const j = getServiceJob(id); if (j && j.self) { delete j.self; saveGame(); } }
 // Když se hráč na opravu dívá, čas práce stojí. Když odejde, dodělá ji mechanik.

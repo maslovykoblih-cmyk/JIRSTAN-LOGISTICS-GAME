@@ -1237,3 +1237,18 @@ Auta k natření byla v jednom řádku se schovaným posuvníkem, takže s vět�
 - Řidičů je 16 tváří. Nový člověk má věk, město, životopis, co má rád, a umění z dřívějška. U většiny událostí mu umění přidá možnost navíc. Povaha teď patří k tváři.
 - Kdo už ve firmě je, tomu se jméno, tvář, povaha ani životopis nemění, dostane jen umění podle svého čísla.
 - Texty jsou v `road-dalsi.js` a `ridici-dalsi.js`, částky v `balance.js`.
+
+## 73. Servis zblízka: přístavba, parta v hale a oprava přímo na autě
+Zapojené schválené balíky G1b, G2 a G3. Ceny, čas práce, spropitné i pravidla zůstaly.
+
+- **Hala** ukazuje všechno koupené vybavení: diagnostiku, velké stání i lakovnu. Kdo má velké stání nebo lakovnu, má halu v plné velikosti. Na telefonu má přístavba vlastní pohled, vede k ní štítek.
+- **Dvě nová stání.** Točnice, kola, plachta a světla návěsu se dělají na velkém stání a tahač tam přijede i s návěsem. Lak dělá Otakar v lakovně, zvedák zůstane volný. Kdo lakuje sám, pracuje na zvedáku.
+- **Parta** chodí po hale podle toho, co kdo zrovna opravuje (`servis-mechanici3d.js`). U oborů v kartě člověka jsou odznaky, šedý znamená začátek.
+- **Hledání**: hráč klepne na místo, kamera tam dojede, posvítí si a hned je jasno. Závada je na autě opravdu vidět a po každém špatném místě výrazněji.
+- **Oprava prstem na autě**: točit, táhnout, přejíždět, držet, klepnout. Nic neběží na čas, nejde to pokazit a kdykoli jde říct „Udělat za mě“, „Dodělat vše“ nebo „Nechat to dodělat mechanika“. Kdo odejde a vrátí se, začíná prvním pohybem, zaplacené díly platí dál.
+- **Šest nových závad**: vzduchový filtr, kotě v motoru, kuna, rádio, kardan a důlky od krup. Celkem je jich 56.
+- **Bez 3D** nebo se seznamem zůstává oprava v kresleném obrázku (`servis-ruce.js`), nové závady v něm mají kroky taky.
+
+Spojení je v `servis-hala.js` (`buildServis`, `syncServisClose`, `peekServis`, `afterServisMove`, `placeServisCrew`). Ruce z modelů jsou v `servis-ruce3d.js`, protože název `servis-ruce.js` už ve hře byl. Staré hry: rozdělaná oprava návěsu se při načtení přesune na velké stání, jinak se nic nemění.
+
+Nezkoušeno na skutečném telefonu a zvuky poslechem.

@@ -4,7 +4,7 @@
 // Volá se z opravny.js (kdo opravu dělá) a ze servis.js (záložka Parta). Uloženo ve state.service.crew: { klara: { mechanika: 3, … } }.
 // ============================================================
 
-const CREW_FIELDS = { mechanika: { n: 'Mechanika', at: ['motor', 'brzdy', 'kola', 'chlazeni', 'podvozek'], d: 'motor, brzdy, kola, chlazení a podvozek' }, elektrika: { n: 'Elektrika', at: ['elektrika', 'kabina'], d: 'světla, baterie a všechno v kabině' }, karoserie: { n: 'Karoserie', at: ['karoserie'], d: 'dveře, plechy a lak' } };
+const CREW_FIELDS = { mechanika: { n: 'Mechanika', img: 'styl/kurz_brzdy.svg', at: ['motor', 'brzdy', 'kola', 'chlazeni', 'podvozek'], d: 'motor, brzdy, kola, chlazení a podvozek' }, elektrika: { n: 'Elektrika', img: 'styl/kurz_elektrika.svg', at: ['elektrika', 'kabina'], d: 'světla, baterie a všechno v kabině' }, karoserie: { n: 'Karoserie', img: 'styl/kurz_lak.svg', at: ['karoserie'], d: 'dveře, plechy a lak' } };
 const CREW_LEVELS = [{ n: 'začátek', jobs: 0, faster: 0 }, { n: 'zkušenost', jobs: 8, faster: 0.1, course: 15000 }, { n: 'mistr', jobs: 25, faster: 0.2, course: 35000 }];
 // start = s kolika opravami přišli, here = kdy v servisu jsou
 const SERVICE_CREW = {
@@ -24,6 +24,7 @@ const getCrewField = j => Object.keys(CREW_FIELDS).find(f => CREW_FIELDS[f].at.i
 // Kdo opravu udělá: volný člověk s nejvyšší úrovní v oboru. Když mají práci všichni, stihne to nejlepší z nich taky.
 function pickCrew(j) {
     const f = getCrewField(j), busy = state.service.jobs.filter(x => x.st === 'work' && !x.self && x !== j).map(x => x.who), can = Object.keys(SERVICE_CREW).filter(id => SERVICE_CREW[id].here() && f in SERVICE_CREW[id].start), free = can.filter(id => !busy.includes(id));
+    if (getServiceFault(j).need === 'paint' && can.includes('otakar')) return 'otakar'; // do lakovny nikoho jiného nepustí
     return (free.length ? free : can).reduce((a, id) => getCrewLevel(id, f) > getCrewLevel(a, f) ? id : a);
 }
 const getCrewHours = (j, who = pickCrew(j)) => getServiceHours(j) * (1 - CREW_LEVELS[getCrewLevel(who, getCrewField(j))].faster);
@@ -49,7 +50,7 @@ function renderServisCrew() {
 }
 function renderServisPerson(id) {
     const p = SERVICE_CREW[id];
-    return `${hallBack('Parta')}<h2>${p.n}, ${p.job}</h2><div class="sv-say">${p.say}<small>Kurz úroveň přeskočí. Práce bude kratší, zákazník platí stejně.</small></div><div class="sv-list">${Object.keys(p.start).map(f => {
+    return `${hallBack('Parta')}<h2>${p.n}, ${p.job}</h2><div class="sv-say">${p.say}<small>Kurz úroveň přeskočí. Práce bude kratší, zákazník platí stejně.</small></div><div class="sv-list tools">${Object.keys(p.start).map(f => {
         const l = getCrewLevel(id, f), n = getCrewJobs(id, f), next = CREW_LEVELS[l + 1], poor = next && state.money < next.course, from = CREW_LEVELS[l].jobs, left = next && next.jobs - n;
-        return `<div><div><b>${CREW_FIELDS[f].n}: ${CREW_LEVELS[l].n}</b><p>${next ? `Ještě ${left} ${plural(left, 'oprava', 'opravy', 'oprav')} do další úrovně.` : `Všechno o ${pct(CREW_LEVELS[l].faster, 0)} rychleji. Lepší už to nebude.`}</p>${next ? `<div class="silnice small"><i style="--p:${Math.round((n - from) / (next.jobs - from) * 100)}%"></i></div>` : ''}</div>${next ? `<button type="button" data-k="course-${f}" ${poor ? 'disabled' : ''}>${poor ? `Chybí ${kc(next.course - state.money)}` : `Kurz ${kc(next.course)}`}</button>` : hallDone('Mistr')}</div>`; }).join('')}</div>`;
+        return `<div><img class="sv-kurz${l ? '' : ' ne'}" src="${CREW_FIELDS[f].img}" alt=""><div><b>${CREW_FIELDS[f].n}: ${CREW_LEVELS[l].n}</b><p>${next ? `Ještě ${left} ${plural(left, 'oprava', 'opravy', 'oprav')} do další úrovně.` : `Všechno o ${pct(CREW_LEVELS[l].faster, 0)} rychleji. Lepší už to nebude.`}</p>${next ? `<div class="silnice small"><i style="--p:${Math.round((n - from) / (next.jobs - from) * 100)}%"></i></div>` : ''}</div>${next ? `<button type="button" data-k="course-${f}" ${poor ? 'disabled' : ''}>${poor ? `Chybí ${kc(next.course - state.money)}` : `Kurz ${kc(next.course)}`}</button>` : hallDone('Mistr')}</div>`; }).join('')}</div>`;
 }

@@ -81,7 +81,8 @@ const SERVICE_DID = {
     lozisko: 'vyměnili ložisko', rizeni: 'spravili řízení', cidlo: 'vyměnili čidlo motoru', alternator: 'vyměnili alternátor', vstriky: 'spravili vstřikování', klima: 'spravili klimatizaci', vzduch: 'našli únik vzduchu', tocnice: 'namazali točnici', navesgumy: 'přezuli návěs',
     naraznik: 'vyrovnali nárazník', skrabance: 'zahladili škrábance', rez: 'opravili rezavý práh', napis: 'nastříkali nový nápis', termostat: 'vyměnili termostat', klakson: 'vyměnili klakson', pojistka: 'vyměnili pojistku', palivo: 'vyměnili palivový filtr', svicky: 'vyměnili svíčky',
     zrcatko: 'vyměnili zrcátko', sklo: 'vyměnili čelní sklo', sedacka: 'vyměnili sedačku', tachometr: 'vyměnili tachometr', posuvne: 'spravili posuvné dveře', kapalina: 'vyměnili brzdovou kapalinu', stabilizator: 'vyměnili tyč stabilizátoru', tazne: 'vyměnili tažné zařízení',
-    geometrie: 'srovnali kola', turbo: 'vyměnili turbo', parkovani: 'spravili parkovací čidla', plachta: 'vyměnili plachtu', svetlanavesu: 'spravili světla návěsu', kapota: 'přestříkali kapotu'
+    geometrie: 'srovnali kola', turbo: 'vyměnili turbo', parkovani: 'spravili parkovací čidla', plachta: 'vyměnili plachtu', svetlanavesu: 'spravili světla návěsu', kapota: 'přestříkali kapotu',
+    vzfiltr: 'vyměnili vzduchový filtr', kote: 'zachránili kotě z motoru', kuna: 'spravili kabely po kuně', radio: 'vyměnili rádio', kardan: 'vyměnili kardan', kroupy: 'vyrovnali důlky od krup'
 };
 
 const getServicePerson = j => SERVICE_PEOPLE.find(p => p.id === j.p) || SERVICE_PEOPLE.find(p => p.n === j.n); // starší zakázky mají jen jméno

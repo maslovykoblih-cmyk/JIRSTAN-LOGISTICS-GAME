@@ -66,7 +66,13 @@ const SERVICE_FAULTS = [
     { id: 'parkovani', n: 'Parkovací čidla', say: ['Při couvání pípá, i když za mnou nic není.', 'Při couvání mlčí a potom to bouchne.'], h: 2, d: 3400, spot: 2, need: 'diag' },
     { id: 'plachta', n: 'Plachta návěsu', say: ['Náklad mi cestou zmokl.', 'Za jízdy to za mnou plácá jako vlajka.'], h: 3, d: 4200, spot: 2, need: 'truckBay', types: ['semi'] },
     { id: 'svetlanavesu', n: 'Světla návěsu', say: ['Zezadu prý nejsem vůbec vidět.', 'Tahač svítí, návěs ne.'], h: 2, d: 2200, spot: 1, need: 'truckBay', types: ['semi'] },
-    { id: 'kapota', n: 'Vybledlá kapota', say: ['Kapota už nemá barvu, spíš vzpomínku.', 'Zákazníci si myslí, že máme dvě auta v jednom.'], h: 4, d: 3600, spot: 2, need: 'paint' }
+    { id: 'kapota', n: 'Vybledlá kapota', say: ['Kapota už nemá barvu, spíš vzpomínku.', 'Zákazníci si myslí, že máme dvě auta v jednom.'], h: 4, d: 3600, spot: 2, need: 'paint' },
+    { id: 'vzfiltr', n: 'Vzduchový filtr', say: ['Motor funí, jako by běžel do schodů.', 'Auto zívá víc než já.'], h: 1, d: 900, spot: 0 },
+    { id: 'kote', n: 'Kotě v motoru', say: ['Motor mi mňouká. Vážně!', 'Pod kapotou se něco hýbe.'], h: 1, d: 300, spot: 0 },
+    { id: 'kuna', n: 'Kuna v motoru', say: ['V noci tam něco dupalo a ráno auto nejelo.', 'Našel jsem pod autem kousek kabelu.'], h: 2, d: 1900, spot: 0 },
+    { id: 'radio', n: 'Rádio', say: ['Rádio hraje jen jednu písničku. Pořád dokola.', 'Místo hudby slyším jen praskání.'], h: 1, d: 2400, spot: 2 },
+    { id: 'kardan', n: 'Kardanový hřídel', say: ['Při rozjezdu to pode mnou bouchne.', 'Celá podlaha mi drnčí pod nohama.'], h: 4, d: 6900, spot: 1, need: 'lift', types: ['solo', 'semi'] },
+    { id: 'kroupy', n: 'Důlky od krup', say: ['Byla bouřka a auto teď vypadá jako golfový míček.', 'Padaly kroupy velké jako ořechy.'], h: 4, d: 2200, spot: 2, need: 'paint' }
 ];
 
 // Chybějící nebo poškozený záznam se doplní, stará hra tak začne s prázdným parkovištěm
@@ -78,14 +84,15 @@ function prepareService() {
     const had = 'vanLift' in s ? !!s.vanLift : !!state.service || numOr(state.day, 1) > 1;
     state.service = { ...s, jobs, vanLift: had, jama: !!s.jama, diag: !!s.diag, truckBay: !!s.truckBay, paint: !!s.paint, n: numOr(s.n, 0), first: numOr(s.first, 1), lift: !!s.lift, pit: !!s.pit, done: numOr(s.done, 0), earned: numOr(s.earned, 0) };
     Object.assign(state.service, preparePeople(state.service)); state.service.crew = prepareCrew(state.service); jobs.forEach(checkServiceWork);
-    jobs.forEach(j => { if (j.st === 'wait') return; if (!(j.pay > 0)) j.pay = getServicePay(j); if (!(j.hours > 0)) j.hours = getServiceHours(j); j.cost = numOr(j.cost, 0); j.bay = SERVIS_BAYS[j.bay] ? j.bay : j.type === 'van' ? 'van' : 'truck'; });
+    jobs.forEach(j => { if (j.st === 'wait') return; if (!(j.pay > 0)) j.pay = getServicePay(j); if (!(j.hours > 0)) j.hours = getServiceHours(j); j.cost = numOr(j.cost, 0); j.bay = state.service.truckBay && SERVICE_TRAILER.includes(j.fault) ? 'truckBay' : SERVIS_BAYS[j.bay] || state.service[j.bay] === true ? j.bay : j.type === 'van' ? 'van' : 'truck'; });
 }
 const hasServiceTool = (f, type) => { const s = state.service, van = f.need === 'under' || f.need === 'vanLift'; return !f.need || !!(van && type !== 'van' ? s.lift : f.need === 'under' ? s.jama || s.vanLift : s[f.need]); }; // má servis na závadu vybavení?
 const getServiceFault = j => SERVICE_FAULTS.find(f => f.id === j.fault);
 const getServiceJob = id => state.service.jobs.find(j => String(j.id) === String(id));
 const getServiceJobs = st => (state.service ? state.service.jobs : []).filter(j => j.st === st);
-// Na kterém stání se oprava dělá. Brzdy mají se stolicí svoje.
-function getServiceBay(j) { return j.st !== 'wait' && j.bay ? j.bay : state.service.pit && getServiceFault(j).brake && !j.find ? 'pit' : j.type === 'van' ? 'van' : 'truck'; }
+// Na kterém stání se oprava dělá. Brzdy mají se stolicí svoje, tahač s návěsem velké stání a lak dělá mechanik v lakovně (mech). Kdo lakuje sám, zůstane na zvedáku.
+const SERVICE_TRAILER = ['tocnice', 'navesgumy', 'plachta', 'svetlanavesu'];
+function getServiceBay(j, mech) { return j.st !== 'wait' && j.bay ? j.bay : state.service.truckBay && SERVICE_TRAILER.includes(j.fault) ? 'truckBay' : mech && state.service.paint && getServiceFault(j).need === 'paint' ? 'paint' : state.service.pit && getServiceFault(j).brake && !j.find ? 'pit' : j.type === 'van' ? 'van' : 'truck'; }
 function getServiceOn(bay) { return state.service.jobs.find(j => j.st !== 'wait' && j.bay === bay); }
 const getServiceHours = j => { const f = getServiceFault(j), h = f.h * SERVICE_SCALE[j.type][0]; return Math.max(1, Math.round(f.brake && state.service.pit ? h * 2 / 3 : h)); }; // stolice zkrátí práci na brzdách o třetinu
 const getServiceParts = (j, best = j.best) => Math.round(getServiceFault(j).d * SERVICE_SCALE[j.type][1] * (best ? SERVICE_BEST : 1) / 10) * 10;
@@ -126,8 +133,8 @@ function serviceMinute() {
 }
 
 // --- Co udělá hráč ---
-function startServiceJob(id, best) {
-    const j = getServiceJob(id); if (!j || j.st !== 'wait' || j.find) return false; const bay = getServiceBay(j), cost = getServiceParts(j, best);
+function startServiceJob(id, best, own) { // own = hráč si to opraví sám
+    const j = getServiceJob(id); if (!j || j.st !== 'wait' || j.find) return false; const bay = getServiceBay(j, !own), cost = getServiceParts(j, best);
     if (getServiceOn(bay)) return notify('AUTOSERVIS', 'Stání je teď obsazené.', 'info'), false;
     if (bay === 'truck' && !state.service.lift) return false;
     if (state.money < cost) return notify('AUTOSERVIS', `Na díly chybí ${kc(cost - state.money)}.`, 'warning'), false;
@@ -150,7 +157,7 @@ const getVanTool = () => !state.service ? '' : state.service.vanLift ? 'vanLift'
 const getOwnLift = v => v.type === 'van' && getVanTool() ? 1 - SERVICE_OWN[getVanTool()] : 1;
 // Jak velká je hala: začíná jedním stáním a přidá se to, na co má firma vybavení. Myčka má svoje stání, až když do ní hráč něco dá.
 const hasWashBay = () => { const c = state.carwash || {}; return c.level > 1 || !!(c.recycleWater || c.autoWashStaff || c.publicAccess); };
-const getServiceRooms = () => hasWashBay() ? 4 : state.service.pit ? 3 : state.service.lift || state.vehicles.some(v => v.type !== 'van') ? 2 : 1;
+const getServiceRooms = () => hasWashBay() || state.service.truckBay || state.service.paint ? 4 : state.service.pit ? 3 : state.service.lift || state.vehicles.some(v => v.type !== 'van') ? 2 : 1;
 const SERVICE_BOUGHT = {
     jama: 'Jáma je hotová. Mechanik se dostane pod auto, i když stojí na zemi. Svoje dodávky opravíš o dvacetinu levněji.',
     vanLift: 'Zvedák pro dodávky stojí v hale. Svoje dodávky na něm opravíš o desetinu levněji a zákazníci přijedou i se spojkou nebo výfukem.', diag: 'Diagnostika je připravená. Při hledání sama vyškrtne dvě místa.', lift: 'Zvedák stojí v hale. Můžeš brát i velká auta zákazníků.',

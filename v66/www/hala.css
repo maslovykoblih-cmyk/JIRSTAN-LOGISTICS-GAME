@@ -86,3 +86,11 @@ body.shell .sv-why { max-width:300px; margin:0; padding:12px 18px; border-radius
 .sv-face { display:flex; align-items:center; gap:12px; padding-left:12px; } .sv-face > img { flex:none; width:64px; height:64px; border-radius:50%; object-fit:cover; } .sv-panel .sv-face h2, .sv-panel .sv-face p.sv-sub { padding:0 !important; } .sv-panel .sv-face h2 { font-size:25px !important; } .sv-heart { color:#d42350; } .sv-say .sv-hi { margin:0 0 6px; }
 @media (max-width:768px) { .sv-face > img { width:52px; height:52px; } .sv-panel .sv-face h2 { font-size:22px !important; } }
 #servis-box .sv-tabs b { position:absolute; top:-7px; right:-1px; margin:0; } /* čtyři záložky: počet je v rohu, ne pod textem */
+
+/* Servis zblízka: kulaté tlačítko na autě, hlášky a odznaky kurzů */
+.sv-hands { position:absolute; inset:0; z-index:1; overflow:hidden; pointer-events:none; } .sv-hands > .ruce { pointer-events:auto; }
+.sv-tell { position:absolute; transform:translateX(-50%); max-width:calc(100% - 24px); padding:12px 22px; border-radius:99px; background:#fff; color:var(--inkoust); box-shadow:0 8px 26px #14204a55; font-size:19px; font-weight:700; white-space:nowrap; animation:sv-tell .25s; } .sv-tell[hidden] { display:none; } .sv-tell.good { background:#ffc21a; }
+@keyframes sv-tell { from { opacity:0; translate:0 10px; } } .sv-gift { background:#fff3d6; } .sv-gift b { display:block; }
+.sv-kurz { width:44px; height:44px; } .sv-kurz.ne { filter:grayscale(1); opacity:.45; }
+@media (max-width:768px) { .sv-tell { font-size:17px; white-space:normal; text-align:center; } }
+@media (prefers-reduced-motion:reduce) { .sv-tell { animation:none; } }
