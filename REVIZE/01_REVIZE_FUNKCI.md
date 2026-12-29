@@ -1288,3 +1288,16 @@ Staré hry: Simona, dispečer i mechanik zůstanou s úrovní, kurzy a zaplacen�
 **Dopad na rozjezd:** mzda řidiče je u tahače vyšší než dřívějších 500 Kč denně. Ojetá Scania se proto splatí v průměru za 72 dní místo 68 (osm běhů po 60 dnech), mez v sadě `vyvazeni` je posunutá ze 70 na 80 dní. Dodávky, sólo i nové tahače zůstaly v původních mezích.
 
 Hlídá to nová sada `tools/testy/mzdy.cjs`. Návrhová kontrola `kontrola-firma.cjs` počítala rozdíl proti staré hře, po zapojení proto neplatí. Nezkoušeno na skutečném telefonu.
+
+## 76. Plynulejší hra, druhá stání v servisu a parta, která pracuje sama
+Podnět z hraní nahrané verze: servis se trhá, některé portréty nejsou vidět, naráz jde opravovat jen jedna dodávka a ruční opravy nejsou pro každého.
+
+- **Chybějící tváře:** 22 obrázků `styl/host_*.webp` se do nahrané složky vůbec nedostalo. Hra si jejich cestu skládá ze jména a `tools/pwa/sestav.cjs` hledal jen celou cestu. Teď je pozná i podle jména a hlídá to test v sadě `pwa`. Obrázek, který se nestáhne kvůli síti, se navíc zkusí ještě dvakrát.
+- **Přepínání stránek:** barva sekce se 0,7 s plynule měnila a prohlížeč při tom v každém snímku přebarvoval celou hru. Teď se mění hned. Práce prohlížeče při přepnutí klesla z asi 230 ms na 20 až 26 ms (měřeno v testovacím prohlížeči).
+- **Haly** (servis, garáž, sklad, benzinky) kreslí nejvýš 30 snímků za vteřinu, stíny v každém druhém. Jízda ještěrkou zůstala bez omezení snímků. Když hala nestíhá, sama ubere na ostrosti a stínech ve dvou krocích (`hallPace` v `hala.js`), teprve pak se přepne na seznam. Kdo si vybral 3D, tomu zůstane.
+- **Druhé stání pro dodávky** (100 000 Kč, potřebuje zvedák pro dodávky) a **pro nákladní auta** (140 000 Kč, potřebuje zvedák pro nákladní auta) jsou v Autoservis › Vybavení. Pracují na nich jen mechanici, auto při tom v hale stojí na dvoře s ukazatelem postupu; vlastní model zvedáku venku není. S každým stáním přijede občas zákazník navíc.
+- **Ať parta pracuje sama** je tlačítko v Autoservis › Zákazníci. Parta najde závadu, vezme běžné díly, opraví a předá. Na díly dá nejvýš polovinu peněz v pokladně a nesahá na auto, které má hráč zrovna otevřené. Neposílá zprávy ke každému autu, ráno v sedm řekne jednu větu. Ruční opravy zůstaly. Zapíná se ručně, staré i nové hry začínají s vypnutým.
+
+Ceny druhých stání a zákazníci navíc jsou nové, v návrhu nebyly. Plně vybavený servis s nimi vydělá asi 33 700 Kč denně (mez je 35 100 Kč), stání se vrátí za 64 a 88 dní.
+
+Nezkoušeno na skutečném telefonu.

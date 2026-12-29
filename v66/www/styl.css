@@ -23,7 +23,7 @@ body.shell {
   --bg-main:#1f1547; --bg-rail:#ffffffd6; --bg-sub:#ffffffc4; --surface-1:var(--plocha); --surface-2:var(--plocha2); --surface-hover:#fff; --border-light:var(--linka); --border-glow:#1f154733;
   --sklo:linear-gradient(150deg, color-mix(in srgb, var(--s) 60%, #ffffffd8), color-mix(in srgb, var(--s) 22%, #ffffffe6) 340px, color-mix(in srgb, var(--s) 7%, #ffffffe6) 900px); --hrana:#ffffffb0; --lesk:inset 0 0 0 1px #ffffffb0; --stin:0 18px 50px #120c2833;
   --r-s:14px; --r-m:20px; --r-l:var(--r-panel); --ui:Barlow,'Segoe UI',system-ui,sans-serif; --cedule:Cedule,Barlow,'Segoe UI',sans-serif;
-  font-family:var(--ui); color:var(--text-main); background:#6fb1ef; transition:--s .7s var(--klid);
+  font-family:var(--ui); color:var(--text-main); background:#6fb1ef; /* barva sekce se mění hned: plynulý přechod přebarvoval 40krát za sebou celou hru a přepnutí stránky se trhalo */
 }
 body.shell[data-sekce="Domů"] { --s:#ff8a3c; --na:#2b1402; --accent:var(--s); }
 body.shell[data-sekce="Kariéra"] { --s:#8f74ff; --na:#160a45; --accent:var(--s); }

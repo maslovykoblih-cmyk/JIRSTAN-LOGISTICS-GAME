@@ -87,7 +87,7 @@ function startHall(h) {
         try {
             h.host = document.createElement('div'); h.host.className = 'hl-scene'; box.prepend(h.host); h.phone = phone; h.frames = [];
             h.hall = h.build(window.THREE, h.host, { calm: isBaseCalm(), phone, onFrame: () => moveHallTags(h), onPick: n => { if (h.onScene) return h.onScene(n); if (h.place !== 'all' || isHallBusy(h)) return; const t = h.tags.find(q => q.n === n); if (t && t.act) t.act(); else if (h.pickMore) h.pickMore(n); } });
-            h.fill(true); aimHall(h, true); putHallTags(h); ready();
+            tameHall(h.hall.gl); h.fill(true); aimHall(h, true); putHallTags(h); ready();
         } catch (e) { console.warn('3D hala:', e); fail('Tohle zařízení 3D neumí, ukazuju seznam.'); }
     }, 30);
     if (window.THREE) return run();
@@ -98,10 +98,21 @@ function stopHall(h) {
     h.host.remove(); clearTimeout(h.bye); // vyjmutá scéna se sama přestane kreslit
     h.bye = setTimeout(() => { if (h.hall && !h.host.isConnected) dropHall(h); }, 60000); if (h.leave) h.leave();
 }
-// Když se hala trhá, přepne se sama na seznam. Kdo si 3D vybral, tomu zůstane.
+// Kvalita všech hal: 0 = plná, 1 = hrubší obraz a méně časté stíny, 2 = nejúspornější. Hala, která nestíhá, si sama ubere a do konce hraní u toho zůstane.
+const hallPace = { low: 0, ratio: [9, 1.25, 1], shade: [2, 5, 20] }; // shade = v kolikátém snímku se překreslí stíny
+function tameHall(gl) {
+    if (!gl) return; const draw = gl.render.bind(gl); let n = 0, owed = true, off = 0;
+    gl.render = (scene, cam) => {
+        const max = hallPace.ratio[hallPace.low], s = gl.shadowMap; if (gl.getPixelRatio() > max && !gl.getRenderTarget()) gl.setPixelRatio(max);
+        if (s.needsUpdate) owed = true; s.needsUpdate = owed && (n++ < 4 || n % hallPace.shade[hallPace.low] === 0); if (s.needsUpdate) owed = false; draw(scene, cam);
+        clearTimeout(off); if (owed) off = setTimeout(() => { if (owed && gl.domElement.isConnected) { owed = false; s.needsUpdate = true; draw(scene, cam); } }, 250); // když se scéna zastaví, dokreslí se stín na místo
+    };
+}
+// Když ani to nepomůže, přepne se sama na seznam. Kdo si 3D vybral, tomu zůstane.
 function watchHallSpeed(h) {
-    if (h.mode !== 'auto' || document.hidden) return; const f = h.frames, now = performance.now(); f.push(now); if (f.length < 60) return;
-    const gaps = f.slice(20).map((t, i, a) => i ? t - a[i - 1] : 0).slice(1).sort((a, b) => a - b); h.frames = []; if (gaps[Math.floor(gaps.length / 2)] < 90) return;
+    if (document.hidden) return; const f = h.frames, now = performance.now(); f.push(now); if (f.length < 60) return;
+    const gaps = f.slice(20).map((t, i, a) => i ? t - a[i - 1] : 0).slice(1).sort((a, b) => a - b); h.frames = []; const mid = gaps[Math.floor(gaps.length / 2)];
+    if (mid > 45 && hallPace.low < 2) { hallPace.low++; return; } if (h.mode !== 'auto' || mid < 90) return;
     h.why = 'Hala se tu trhala, ukazuju seznam.'; h.render();
 }
 // Vzadu zůstane volné místo vedle panelu, na telefonu nad ním

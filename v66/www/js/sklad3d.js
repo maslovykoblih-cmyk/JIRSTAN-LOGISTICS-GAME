@@ -220,7 +220,7 @@ function createSklad3d(T, host, o = {}) {
     function step(dt) { time += dt; const a = roll(dt), b = pallets(dt), c = drive(dt); seatFork(); table.rotation.y += dt * 0.7; for (const p of people) pose(p); return a || b || c; }
     function draw() { roof.visible = !['all', 'firm', 'play'].includes(view); gl.render(scene, cam); if (o.onFrame) o.onFrame(); }
     function tick(t) { // kreslí se jen, když je sklad vidět; v klidném režimu jen po změně
-        raf = 0; if (!canvas.isConnected) return; const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t; const busy = calm ? false : step(dt), moving = aim(false, dt);
+        raf = 0; if (!canvas.isConnected) return; if (!pl && last && t - last < 30) { raf = requestAnimationFrame(tick); return; } /* 30 snímků za vteřinu stačí a hala se netrhá */ const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t; const busy = calm ? false : step(dt), moving = aim(false, dt);
         if (!calm || shadow > 0) { gl.shadowMap.needsUpdate = true; shadow--; } draw(); if (busy || moving) awake = 3; else awake--; if (!document.hidden && (!calm || awake > 0)) raf = requestAnimationFrame(tick); else last = 0;
     }
     // Ovládání: tažení otáčí (v celé hale posouvá), dva prsty nebo kolečko přibližují, klepnutí vybere regál nebo auto

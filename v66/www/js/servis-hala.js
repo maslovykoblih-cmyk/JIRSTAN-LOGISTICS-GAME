@@ -98,7 +98,7 @@ function placeServisCrew(now) {
     const have = JSON.stringify(who); if (have !== kit.who) { kit.crew.hire(who, now); kit.who = have; kit.tasks = {}; }
     const own = servis.work && getServisPick(), helper = own && ['bohumil', 'klara'].find(id => who[id] && !jobs.some(j => j.who === id));
     for (const id in who) {
-        const all = jobs.filter(x => x.who === id), j = all.find(x => x.bay === 'paint') || all[0], bay = j ? j.bay : id === helper ? getServisBay(own.v) : '', task = j ? getCrewTask(j) : bay ? 'kolo' : 'volno', key = task + bay; if (!who[id] || kit.tasks[id] === key) continue;
+        const all = jobs.filter(x => x.who === id), j = all.find(x => x.bay === 'paint') || all[0], bay = j ? SERVIS_STANDS.includes(j.bay) ? j.bay : '' : id === helper ? getServisBay(own.v) : '', task = j && bay ? getCrewTask(j) : bay ? 'kolo' : 'volno', key = task + bay; if (!who[id] || kit.tasks[id] === key) continue;
         kit.tasks[id] = key; kit.crew.send(id, task, bay, { now, jama: bay === 'van' && !state.service.vanLift && state.service.jama });
     }
 }

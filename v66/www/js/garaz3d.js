@@ -135,7 +135,7 @@ function createGaraz3d(T, host, o = {}) {
     function step(dt) { time += dt; const a = roll(dt); lift = Math.max(0, Math.min(1, lift + (view === 'all' ? 1 : -1) * dt * 1.5)); for (const p of people.values()) if (p.mesh.visible) pose(p); return a; }
     function draw() { if (calm) lift = view === 'all' ? 1 : 0; roof.visible = lift < 1; roof.position.y = lift * lift * 11; sklo.opacity = 0.3 * (1 - lift); const x = Math.round((view === 'venku' ? (L + garazKonec(cap)) / 2 : now.x) / 4) * 4; if (x !== sunX) { sunX = x; sun.position.x = x - 6; sun.target.position.x = x; gl.shadowMap.needsUpdate = true; } gl.render(scene, cam); if (o.onFrame) o.onFrame(); }
     function tick(t) { // kreslí se jen, když je garáž vidět; v klidném režimu jen po změně
-        raf = 0; if (!canvas.isConnected) return; const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t; const busy = calm ? false : step(dt) || (lift > 0 && lift < 1), moving = aim(false, dt);
+        raf = 0; if (!canvas.isConnected) return; if (last && t - last < 30) { raf = requestAnimationFrame(tick); return; } /* 30 snímků za vteřinu stačí a hala se netrhá */ const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t; const busy = calm ? false : step(dt) || (lift > 0 && lift < 1), moving = aim(false, dt);
         if (!calm || shadow > 0) { gl.shadowMap.needsUpdate = true; shadow--; } draw(); if (busy || moving) awake = 3; else awake--; if (!document.hidden && (!calm || awake > 0)) raf = requestAnimationFrame(tick); else last = 0;
     }
     // Ovládání: tažení v celé garáži posouvá podél aut, u jednoho auta otáčí; dva prsty nebo kolečko přibližují

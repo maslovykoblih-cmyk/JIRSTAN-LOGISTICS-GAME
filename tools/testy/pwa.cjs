@@ -30,6 +30,7 @@ const novaVerze = (s, stary) => { // jiný main.js a k němu nový seznam
   s.jine['sw.js'] = sw().replace(/("js\/main\.js":")[^"]+/, '$1' + o).replace(/VERZE = '[^']*'/, "VERZE = 'zkouska'");
 };
 
+test('v seznamu ke stažení jsou všechny tváře zákazníků servisu i řidičů', async x => { const p = await otevri(x), chce = await p.evaluate(() => [...SERVICE_PEOPLE.map(q => `styl/${q.id}.webp`), ...Object.values(CUTOUTS).map(q => q[0]), ...Object.values(SERVICE_CREW).map(q => q.img)]), ma = seznam(), chybi = chce.filter(c => !ma[c]); return chce.length > 40 && !chybi.length || [chce.length, chybi]; });
 test('seznam souborů v sw.js odpovídá souborům hry', () => { try { execFileSync('node', [path.join(__dirname, '../pwa/sestav.cjs'), '--kontrola']); return true; } catch (e) { return String(e.stdout); } });
 test('prohlížeč hru uzná jako instalovatelnou, i v podsložce', async x => {
   const p = await otevri(x); await stazeno(p); const cdp = await x.c.newCDPSession(p);

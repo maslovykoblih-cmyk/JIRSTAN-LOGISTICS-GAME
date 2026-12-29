@@ -146,6 +146,11 @@ function gainDispatcherXP(amount) {
 }
 
 // Obrázek, který se nepodařilo načíst, nahradí popisek. Funguje i bez internetu.
+// Obrázek, který se napoprvé nestáhl (slabý signál, vytížený server), se zkusí ještě dvakrát. Teprve pak platí náhrada.
+window.addEventListener('error', e => {
+    const img = e.target; if (!(img instanceof HTMLImageElement) || !/^https?:/.test(img.src)) return; const src = img.src, n = img.again && img.again.src === src ? img.again.n + 1 : 1; if (n > 2) return;
+    img.again = { src, n }; e.stopImmediatePropagation(); setTimeout(() => { if (img.isConnected && img.src === src) img.src = src; }, n * 2000);
+}, true);
 function imgFallback(img) {
     img.onerror = null;
     const text = (img.alt || img.closest('.card')?.querySelector('h3')?.textContent || 'JIRSTAN').trim().slice(0, 28).replace(/[<>&]/g, '');

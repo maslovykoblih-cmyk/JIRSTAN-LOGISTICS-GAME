@@ -173,7 +173,7 @@ function createPumpy3d(T, host, o = {}) {
     function step(dt) { time += dt; drive(dt); haul(dt); if (filling()) setLevel(level + Math.max(-dt * 0.25, Math.min(dt * 0.25, want - level))); for (const id in pop) { pop[id] += dt * 1.4; const p = Math.min(1, pop[id]); parts[id].scale.y = 1 - (1 - p) ** 3; if (p === 1) delete pop[id]; } people.forEach(p => { if (p.mesh.visible) pose(p); }); }
     function draw() { gl.render(scene, cam); if (o.onFrame) o.onFrame(); }
     function tick(t) { // kreslí se jen, když je benzínka vidět; v klidném režimu jen po změně
-        raf = 0; if (!canvas.isConnected) return; const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t; if (!calm) step(dt); const moving = aim(false, dt);
+        raf = 0; if (!canvas.isConnected) return; if (last && t - last < 30) { raf = requestAnimationFrame(tick); return; } /* 30 snímků za vteřinu stačí a hala se netrhá */ const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t; if (!calm) step(dt); const moving = aim(false, dt);
         if (!calm || shadow > 0) { gl.shadowMap.needsUpdate = true; shadow--; } draw(); if (moving) awake = 3; else awake--; if (!document.hidden && (!calm || awake > 0)) raf = requestAnimationFrame(tick); else last = 0;
     }
     const pts = new Map(); let moved = 0, gap = 0; const clampTurn = () => { turn.a = Math.max(-0.75, Math.min(1.15, turn.a)); turn.e = Math.max(-0.12, Math.min(0.7, turn.e)); turn.zoom = Math.max(0.8, Math.min(2.6, turn.zoom)); wake(); };

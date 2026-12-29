@@ -10,9 +10,9 @@ const vse = [];
 (function projdi(d) { for (const f of fs.readdirSync(path.join(W, d), { withFileTypes: true })) { const c = d ? d + '/' + f.name : f.name; f.isDirectory() ? projdi(c) : vse.push(c); } })('');
 const cti = c => fs.readFileSync(path.join(W, c)), otisk = b => crypto.createHash('sha256').update(b).digest('hex').slice(0, 10);
 
-// Do hry patří jen to, na co se odněkud odkazuje. Nepoužité obrázky a poznámky zůstávají v repozitáři.
+// Do hry patří jen to, na co se odněkud odkazuje. Obrázky ve styl/ si hra skládá i ze jména (styl/${id}.webp), u nich stačí jméno v uvozovkách. Nepoužité obrázky a poznámky zůstávají v repozitáři.
 const texty = vse.filter(c => /\.(js|css|html|webmanifest)$/.test(c) && !/^lib\/(three|chart|leaflet)\S*\.js$/.test(c) && c !== 'sw.js').map(c => cti(c).toString()).join('\n');
-const pouzite = vse.filter(c => c !== 'sw.js' && !/\.(md|txt|json)$/.test(c) && (VZDY.includes(c) || texty.includes(c) || (c.startsWith('lib/') && texty.includes(c.slice(4)))));
+const pouzite = vse.filter(c => c !== 'sw.js' && !/\.(md|txt|json)$/.test(c) && (VZDY.includes(c) || texty.includes(c) || (c.startsWith('lib/') && texty.includes(c.slice(4))) || (/^styl\/[^/]+\.webp$/.test(c) && texty.includes(`'${c.slice(5, -5)}'`))));
 const jadro = {}, obrazky = {};
 pouzite.sort().filter(c => !c.startsWith('snimky/')).forEach(c => { (OBRAZEK.test(c) && !/^(lib\/|ikona)/.test(c) ? obrazky : jadro)[c] = otisk(cti(c)); });
 

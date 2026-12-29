@@ -9,6 +9,8 @@ const SERVICE_FROM = 3; // od kterého dne jezdí první zákazníci
 const SERVICE_RATE = { van: 900, solo: 1300, semi: 1800 }, SERVICE_MARGIN = 1.25, SERVICE_BEST = 1.4; // sazba za hodinu, přirážka na díly, kolikrát dražší jsou lepší díly
 const SERVICE_COST = { jama: 45000, vanLift: 110000, diag: 120000, lift: 600000, pit: 450000, truckBay: 160000, paint: 150000 }, SERVICE_WAIT = 4; // ceny vybavení, kolik aut se vejde na parkoviště
 const SERVICE_NEEDS = { truckBay: 'lift', paint: 'vanLift' }, SERVICE_OWN = { jama: 0.05, vanLift: 0.1 }; // co musí být v hale dřív, o kolik levněji se v jámě nebo na zvedáku opraví vlastní dodávka
+// Druhé stání venku před halou: cena, co musí být dřív, a zákazník navíc: hodina, šance ze sta, jaká auta
+const SERVICE_MORE = { van2: { cost: 100000, need: 'vanLift', extra: [17, 45, ['van']] }, truck2: { cost: 140000, need: 'lift', extra: [7, 22, ['solo', 'semi']] } };
 const SERVICE_MOOD = [2, 6], SERVICE_REP = 1; // o kolik potěší stálého zákazníka běžné a lepší díly, co udělají lepší díly s pověstí u ostatních
 const SERVICE_SLOTS = { small: [8, 13], big: [9, 15], pit: [11] }; // hodiny, kdy může někdo přijet: dodávky, velká auta se zvedákem, brzdy se stolicí
 const SERVICE_SCALE = { van: [1, 1], solo: [1.3, 2], semi: [1.5, 2.6] }; // kolikrát delší práce a dražší díly
@@ -82,7 +84,7 @@ function prepareService() {
     jobs.forEach(j => { j.left = Math.max(0, numOr(j.left, 0)); j.until = numOr(j.until, numOr(state.day, 1) + 1); });
     // Zvedák pro dodávky dřív stál v hale od začátku. Kdo servis už má, tomu zůstane, nová hra si ho koupí.
     const had = 'vanLift' in s ? !!s.vanLift : !!state.service || numOr(state.day, 1) > 1;
-    state.service = { ...s, jobs, vanLift: had, jama: !!s.jama, diag: !!s.diag, truckBay: !!s.truckBay, paint: !!s.paint, n: numOr(s.n, 0), first: numOr(s.first, 1), lift: !!s.lift, pit: !!s.pit, done: numOr(s.done, 0), earned: numOr(s.earned, 0) };
+    state.service = { ...s, jobs, vanLift: had, jama: !!s.jama, diag: !!s.diag, truckBay: !!s.truckBay, paint: !!s.paint, van2: !!s.van2, truck2: !!s.truck2, auto: !!s.auto, autoN: Math.max(0, numOr(s.autoN, 0)), autoSum: numOr(s.autoSum, 0), n: numOr(s.n, 0), first: numOr(s.first, 1), lift: !!s.lift, pit: !!s.pit, done: numOr(s.done, 0), earned: numOr(s.earned, 0) };
     Object.assign(state.service, preparePeople(state.service)); state.service.crew = prepareCrew(state.service); jobs.forEach(checkServiceWork);
     jobs.forEach(j => { if (j.st === 'wait') return; if (!(j.pay > 0)) j.pay = getServicePay(j); if (!(j.hours > 0)) j.hours = getServiceHours(j); j.cost = numOr(j.cost, 0); j.bay = state.service.truckBay && SERVICE_TRAILER.includes(j.fault) ? 'truckBay' : SERVIS_BAYS[j.bay] || state.service[j.bay] === true ? j.bay : j.type === 'van' ? 'van' : 'truck'; });
 }
@@ -93,6 +95,8 @@ const getServiceJobs = st => (state.service ? state.service.jobs : []).filter(j 
 // Na kterém stání se oprava dělá. Brzdy mají se stolicí svoje, tahač s návěsem velké stání a lak dělá mechanik v lakovně (mech). Kdo lakuje sám, zůstane na zvedáku.
 const SERVICE_TRAILER = ['tocnice', 'navesgumy', 'plachta', 'svetlanavesu'];
 function getServiceBay(j, mech) { return j.st !== 'wait' && j.bay ? j.bay : state.service.truckBay && SERVICE_TRAILER.includes(j.fault) ? 'truckBay' : mech && state.service.paint && getServiceFault(j).need === 'paint' ? 'paint' : state.service.pit && getServiceFault(j).brake && !j.find ? 'pit' : j.type === 'van' ? 'van' : 'truck'; }
+// Kde může oprava začít hned: na svém stání, nebo na venkovním. '' = všude je plno.
+function getServiceFree(j) { const bay = getServiceBay(j, true), more = bay + '2'; return !getServiceOn(bay) ? bay : SERVICE_MORE[more] && state.service[more] && !getServiceOn(more) ? more : ''; }
 function getServiceOn(bay) { return state.service.jobs.find(j => j.st !== 'wait' && j.bay === bay); }
 const getServiceHours = j => { const f = getServiceFault(j), h = f.h * SERVICE_SCALE[j.type][0]; return Math.max(1, Math.round(f.brake && state.service.pit ? h * 2 / 3 : h)); }; // stolice zkrátí práci na brzdách o třetinu
 const getServiceParts = (j, best = j.best) => Math.round(getServiceFault(j).d * SERVICE_SCALE[j.type][1] * (best ? SERVICE_BEST : 1) / 10) * 10;
@@ -113,7 +117,7 @@ function makeServiceJob(types, seed, brake, first, tool) {
 }
 function serviceHourly() {
     if (!state.service) prepareService(); const s = state.service, h = state.hour;
-    if (h === 7) collectServiceJobs();
+    if (h === 7) { if (s.auto) runServiceAuto(); collectServiceJobs(); tellServiceAuto(); }
     if (h === 18) s.jobs = s.jobs.filter(j => !(j.st === 'wait' && j.until <= state.day)); // kdo se nedočkal, přijede jindy
     if (state.day >= SERVICE_FROM && getServiceJobs('wait').length < SERVICE_WAIT) {
         const seed = `servis${state.day}-${h}-`, comes = baseHash(seed) % 5 > 0; let j = null;
@@ -121,24 +125,36 @@ function serviceHourly() {
         else if (comes && s.lift && SERVICE_SLOTS.big.includes(h)) j = makeServiceJob(['solo', 'semi'], seed, s.pit ? false : undefined);
         else if (comes && s.pit && SERVICE_SLOTS.pit.includes(h)) j = makeServiceJob(s.lift ? ['van', 'solo', 'semi'] : ['van'], seed, true);
         const more = Object.keys(SERVICE_EXTRA).find(id => s[id] && SERVICE_EXTRA[id][0] === h); if (!j && more && baseHash(seed + more) % 100 < SERVICE_EXTRA[more][1]) j = makeServiceJob(SERVICE_EXTRA[more][2].filter(t => t === 'van' || s.lift), seed + more, undefined, 0, more);
+        const yard = Object.keys(SERVICE_MORE).find(id => s[id] && SERVICE_MORE[id].extra[0] === h); if (!j && yard && baseHash(seed + yard) % 100 < SERVICE_MORE[yard].extra[1]) j = makeServiceJob(SERVICE_MORE[yard].extra[2], seed + yard, undefined, 0);
         if (j) { s.jobs.push(j); if (j.find) s.first = 0; }
     }
+    runServiceAuto();
     renderServis();
 }
 // Práce běží po minutách, i když je hráč jinde
 function serviceMinute() {
-    if (!state.service) return;
+    if (!state.service) return; let next = false;
     state.service.jobs.forEach(j => {
-        if (j.st !== 'work' || isWatchingWork(j) || --j.left > 0) return; j.left = 0; delete j.self; j.st = 'done'; learnFromJob(j);
+        if (j.st !== 'work' || isWatchingWork(j) || --j.left > 0) return; j.left = 0; delete j.self; j.st = 'done'; learnFromJob(j); if (state.service.auto) return void (next = true);
         notify('AUTOSERVIS', `${j.n}: ${getServiceFault(j).n.toLowerCase()} hotovo. Auto čeká na předání.`, 'success');
     });
+    if (next) { runServiceAuto(); renderServis(); }
 }
+// Parta pracuje sama: najde závadu, vezme běžné díly, opraví a předá. Na díly dá nejvýš polovinu peněz. Auto, u kterého hráč zrovna stojí, nechá na něm.
+function runServiceAuto() {
+    const s = state.service; if (!s.auto) return; const mine = getActiveTab() === 'workshop' && getServisJob();
+    getServiceJobs('done').filter(j => j !== mine).forEach(j => { s.autoN++; s.autoSum += payServiceJob(j) - numOr(j.cost, 0); });
+    getServiceJobs('wait').filter(j => j !== mine).forEach(j => { const bay = getServiceFree(j); if (!bay || /^truck/.test(bay) && !s.lift || getPartsBill(j, 0) > state.money / 2) return; if (j.find) { j.find = 0; j.how = pickCrew(j); if (!getServiceFree(j)) return; } startServiceJob(j.id, 0); });
+}
+function setServiceAuto(on) { state.service.auto = !!on; runServiceAuto(); saveGame(); }
+// Ráno jedna věta za celý včerejšek
+function tellServiceAuto() { const s = state.service, n = s.autoN; if (n) notify('AUTOSERVIS', `Parta sama opravila ${carsText(n)}. Servis vydělal ${kc(s.autoSum)}.`, 'success'); s.autoN = s.autoSum = 0; }
 
 // --- Co udělá hráč ---
 function startServiceJob(id, best, own) { // own = hráč si to opraví sám
-    const j = getServiceJob(id); if (!j || j.st !== 'wait' || j.find) return false; const bay = getServiceBay(j, !own), cost = getPartsBill(j, best);
+    const j = getServiceJob(id); if (!j || j.st !== 'wait' || j.find) return false; const main = getServiceBay(j, !own), bay = own ? main : getServiceFree(j) || main, cost = getPartsBill(j, best);
     if (getServiceOn(bay)) return notify('AUTOSERVIS', 'Stání je teď obsazené.', 'info'), false;
-    if (bay === 'truck' && !state.service.lift) return false;
+    if (/^truck2?$/.test(bay) && !state.service.lift) return false;
     if (state.money < cost) return notify('AUTOSERVIS', `Na díly chybí ${kc(cost - state.money)}.`, 'warning'), false;
     j.pay = getServicePay(j); j.who = pickCrew(j); j.hours = getCrewHours(j, j.who); j.left = j.hours * 60; j.cost = cost; j.best = best ? 1 : 0; j.bay = bay; j.st = 'work'; if (cost) addMoney(-cost); else takeFromShelf(getServiceParts(j, best)); saveGame(); return true;
 }
@@ -163,9 +179,10 @@ const getServiceRooms = () => hasWashBay() || state.service.truckBay || state.se
 const SERVICE_BOUGHT = {
     jama: 'Jáma je hotová. Mechanik se dostane pod auto, i když stojí na zemi. Svoje dodávky opravíš o dvacetinu levněji.',
     vanLift: 'Zvedák pro dodávky stojí v hale. Svoje dodávky na něm opravíš o desetinu levněji a zákazníci přijedou i se spojkou nebo výfukem.', diag: 'Diagnostika je připravená. Při hledání sama vyškrtne dvě místa.', lift: 'Zvedák stojí v hale. Můžeš brát i velká auta zákazníků.',
-    pit: 'Brzdová stolice stojí v hale. Práce na brzdách bude o třetinu rychlejší.', truckBay: 'Stání pro celý kamion je hotové. Zákazníci přijedou i s návěsem.', paint: 'Lakovna je hotová. Můžeš brát nárazníky, rez a nápisy.'
+    pit: 'Brzdová stolice stojí v hale. Práce na brzdách bude o třetinu rychlejší.', truckBay: 'Stání pro celý kamion je hotové. Zákazníci přijedou i s návěsem.', paint: 'Lakovna je hotová. Můžeš brát nárazníky, rez a nápisy.',
+    van2: 'Venkovní stání je hotové. Dvě dodávky zákazníků se teď opravují naráz.', truck2: 'Venkovní stání je hotové. Dvě velká auta zákazníků se teď opravují naráz.'
 };
 function buyServiceTool(id) {
-    const s = state.service, cost = SERVICE_COST[id]; if (!cost || s[id] || id === 'jama' && s.vanLift || SERVICE_NEEDS[id] && !s[SERVICE_NEEDS[id]]) return; if (state.money < cost) return notify('AUTOSERVIS', `Chybí ${kc(cost - state.money)}.`, 'warning');
+    const s = state.service, more = SERVICE_MORE[id], cost = more ? more.cost : SERVICE_COST[id], need = more ? more.need : SERVICE_NEEDS[id]; if (!cost || s[id] || id === 'jama' && s.vanLift || need && !s[need]) return; if (state.money < cost) return notify('AUTOSERVIS', `Chybí ${kc(cost - state.money)}.`, 'warning');
     addMoney(-cost, 'asset'); s[id] = true; notify('AUTOSERVIS', SERVICE_BOUGHT[id], 'success'); saveGame();
 }

@@ -199,7 +199,7 @@ function createServis3d(T, host, o = {}) {
     function pose(p, snap) {
         const b = bays[p.bay], down = b && p.low && b.y < 1.7, gone = b && (!b.have || (p.bay !== 'pit' && (!b.now || Math.abs(b.z) > 0.4))), t = clock.t + p.i * 3.1; let act = p.act, x = p.x, z = p.z, a = p.a; if (down) [act, x, z, a] = p.low; if (gone) { act = 'look'; if (p.low) [, x, z, a] = p.low; else { x += 2.3; } }
         const deep = p.deep && channel.visible && b.now && Math.abs(b.z) < 0.4; if (deep) [act, x, z, a] = p.deep;
-        const k = snap ? 1 : 0.12; if (p.cx === undefined || snap) { p.cx = x; p.cz = z; p.ca = a; } const dx = x - p.cx, dz = z - p.cz, d = Math.hypot(dx, dz), walk = d > 0.06; if (walk) { const v = Math.min(d, 0.032); p.cx += dx / d * v; p.cz += dz / d * v; a = Math.atan2(dx, dz); p.ph = (p.ph || 0) + 0.11; }
+        const f = Math.min(3, clock.f || 1), k = snap ? 1 : 1 - Math.pow(0.88, f); /* f = kolik šedesátin vteřiny uběhlo, ať lidé chodí všude stejně rychle */ if (p.cx === undefined || snap) { p.cx = x; p.cz = z; p.ca = a; } const dx = x - p.cx, dz = z - p.cz, d = Math.hypot(dx, dz), walk = d > 0.06; if (walk) { const v = Math.min(d, 0.032 * f); p.cx += dx / d * v; p.cz += dz / d * v; a = Math.atan2(dx, dz); p.ph = (p.ph || 0) + 0.11 * f; }
         p.ca += Math.atan2(Math.sin(a - p.ca), Math.cos(a - p.ca)) * k; const g = { la: 0, ra: 0, lz: 0, rz: 0, hx: 0, hy: 0, up: 0, ...ROOM_ACTS[walk ? 'walk' : act](t) }, w = walk ? Math.sin(p.ph) * 0.55 : 0, s = p.sit ? 1 : 0, B = p.B; if (walk) { g.la = w; g.ra = -w; }
         B[0].position.y = -s * 0.3; B[1].rotation.x = g.up + Math.sin(t * 1.4) * 0.008; B[2].rotation.set(g.hx, g.hy, 0); B[3].rotation.set(g.ra, 0, g.rz); B[4].rotation.set(g.la, 0, g.lz); B[5].rotation.x = -s * 1.52 + w; B[6].rotation.x = -s * 1.52 - w; B[7].rotation.x = s * 1.5 + Math.max(0, -w) * 0.9; B[8].rotation.x = s * 1.5 + Math.max(0, w) * 0.9; for (let i = 9; i < 13; i++) B[i].scale.setScalar(g.prop === i ? 1 : 0.0001);
         p.mesh.position.set(p.cx, deep && !walk ? -0.8 : p.cx < -18.7 ? 0.05 : 0, p.cz); p.mesh.rotation.y = p.ca; return walk;
@@ -256,7 +256,7 @@ function createServis3d(T, host, o = {}) {
     const wake = () => { awake = 3; if (!raf) raf = requestAnimationFrame(tick); };
 
     function step(dt) {
-        clock.t += dt; let busy = false; const go = (a, b, v) => a < b ? Math.min(b, a + v * dt) : Math.max(b, a - v * dt);
+        clock.t += dt; clock.f = dt * 60; let busy = false; const go = (a, b, v) => a < b ? Math.min(b, a + v * dt) : Math.max(b, a - v * dt);
         for (const n of names) {
             const b = bays[n], d = doors[n]; let y = b.up; // pořadí: spustit dolů, otevřít vrata, vyjet, přijet, zavřít, zvednout
             if (b.next !== undefined || Math.abs(b.z) > 0.01) y = 0;
@@ -274,7 +274,7 @@ function createServis3d(T, host, o = {}) {
     }
     function paint() { roof.visible = view !== 'all'; outside.visible = yard.visible = !roof.visible; gl.render(scene, cam); if (o.onFrame) o.onFrame(); }
     function tick(t) { // hala se kreslí jen, když je vidět; bez pohybu zůstává stát
-        raf = 0; if (!canvas.isConnected) return; const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t; const busy = step(calm ? 0 : dt), moving = aim(false, dt);
+        raf = 0; if (!canvas.isConnected) return; if (last && t - last < 30) { raf = requestAnimationFrame(tick); return; } /* 30 snímků za vteřinu stačí a hala se netrhá */ const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016); last = t; const busy = step(calm ? 0 : dt), moving = aim(false, dt);
         if (busy || shadow > 0) { gl.shadowMap.needsUpdate = true; shadow--; } paint(); if (busy || moving) awake = 3; else awake--;
         if (!document.hidden && (!calm || awake > 0)) raf = requestAnimationFrame(tick); else last = 0;
     }
