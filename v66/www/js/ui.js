@@ -105,9 +105,9 @@ function updateUI() {
     if (document.getElementById('bank-fuel-price')) document.getElementById('bank-fuel-price').innerText = fuelPriceStr;
     
     const s = state.staff;
-    if(document.getElementById('st-disp')) document.getElementById('st-disp').innerHTML = s.dispatcher.active ? `<span style="color:var(--green)">${daysText(s.dispatcher.days)}</span>` : '<span style="color:var(--red)">volné místo</span>';
-    if(document.getElementById('st-mech')) document.getElementById('st-mech').innerHTML = s.mechanic.active ? `<span style="color:var(--green)">${daysText(s.mechanic.days)}</span>` : '<span style="color:var(--red)">volné místo</span>';
-    if(document.getElementById('st-kat')) document.getElementById('st-kat').innerHTML = s.accountant.active ? `<span style="color:var(--pink)">${daysText(s.accountant.days)}</span>` : '<span style="color:var(--red)">volné místo</span>';
+    if(document.getElementById('st-disp')) document.getElementById('st-disp').innerHTML = s.dispatcher.active ? `<span style="color:var(--green)">pracuje</span>` : '<span style="color:var(--red)">volné místo</span>';
+    if(document.getElementById('st-mech')) document.getElementById('st-mech').innerHTML = s.mechanic.active ? `<span style="color:var(--green)">pracuje</span>` : '<span style="color:var(--red)">volné místo</span>';
+    if(document.getElementById('st-kat')) document.getElementById('st-kat').innerHTML = s.accountant.active ? `<span style="color:var(--pink)">${s.accountant.trial ? 'na zkoušku' : 'pracuje'}</span>` : '<span style="color:var(--red)">volné místo</span>';
 
     const usaBtn = document.getElementById('filter-usa-btn');
     if (usaBtn) usaBtn.style.display = getBranchLevel() > 0 ? 'block' : 'none';
@@ -271,7 +271,7 @@ function renderStats() {
 }
 
 // Řádky a okna kanceláře jsou v lide.js
-function hireStaff(role) { const sDef = STAFF_DEFS[role], lock = role === 'dispatcher' && getDispatcherLock(); if (lock) return notify('DISPEČER', lock, 'info'); if (state.money >= sDef.cost) { addMoney(-sDef.cost); state.staff[role].active = true; state.staff[role].days = 7; notify("KANCELÁŘ", `${OFFICE_TEAM[role].n}: smlouva na 7 dní je podepsaná.`, "success"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nedostatek peněz", "warning"); }
+function hireStaff(role) { if (role === 'accountant') return hireSimona(); const sDef = STAFF_DEFS[role], lock = role === 'dispatcher' && getDispatcherLock(); if (lock) return notify('DISPEČER', lock, 'info'); if (state.money >= sDef.cost) { addMoney(-sDef.cost); state.staff[role].active = true; state.staff[role].days = 7; notify("KANCELÁŘ", `${OFFICE_TEAM[role].n} nastoupil. První týden je v ceně, potom bere ${kc(OFFICE_WAGE[role])} týdně s ostatními výplatami.`, "success"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nedostatek peněz", "warning"); }
 function extendStaff(role, days, cost) { if (state.money >= cost) { addMoney(-cost); state.staff[role].days += days; notify("KANCELÁŘ", `${OFFICE_TEAM[role].n}: smlouva prodloužená o ${daysText(days)}.`, "success"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nemáš peníze na prodloužení!", "warning"); }
 function learnStaffSkill(role, skillId, cost) { if (state.money >= cost) { addMoney(-cost); state.stats.totalSpent += cost; state.staff[role].skills[skillId] = true; notify("KANCELÁŘ", `${OFFICE_TEAM[role].n} se naučí: ${STAFF_DEFS[role].skills.find(s => s.id === skillId).n}.`, "pink"); renderStaffHire(); saveGame(); } else notify("CHYBA", "Nemáš dost peněz!", "warning"); }
 // Audit najde jednou denně malou část vlastní hotovosti (půjčené peníze se nepočítají), nejvýš do stropu za úroveň účetní

@@ -171,6 +171,8 @@ function loadGame(slot) {
         state.garageCapacity = numOr(state.garageCapacity, 5) + (state.hq.garage || 0) * 2;
     }
     state.hqGarageCounted = true;
+    // Bonus ředitele má strop. Kdo měl ve starší hře víc, tomu zůstane, co měl.
+    if (!Number.isFinite(ld.ceoCap)) { const ceo = (state.drivers || []).find(d => isFounder(d, 1)); state.ceoCap = Math.max(CEO_FULL, numOr(ceo && ceo.level, 0)); }
     state.trailers = state.trailers || []; state.machines = state.machines || [];
     
     // Zajištění startovní licence pro řidiče #1 (Early game fix)

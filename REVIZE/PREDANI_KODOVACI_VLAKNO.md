@@ -4,7 +4,7 @@ Hra je ve `v66/www/` na větvi `claude/gracious-davinci-ahymd5`. Tohle vlákno d
 
 ## Co má nové vlákno udělat
 1. Zkontrolovat, že po skladu nic nespadlo (viz Stav testů).
-2. Zapojit **krok 7: mzdy a Simona**, části 7a až 7e.
+2. ~~Zapojit **krok 7: mzdy a Simona**, části 7a až 7e.~~ Hotovo, kapitola 75.
 3. Pustit všechny sady testů, dopsat kapitolu 75 do `01_REVIZE_FUNKCI.md` a uložit na GitHub.
 4. **Potom nahrát hru na Vercel.** Majitel si o to řekl předem, chce si ji hned zahrát. Na nic dalšího z plánu se s nahráním nečeká.
 5. Po nahrání: ranní porada (6c), pak sny řidičů (6d).
@@ -63,6 +63,6 @@ Repozitář s Vercelem nepropojovat, výchozí větev má starou hru. Adresa: ht
 ## Stav testů
 Po zapojení skladu prošlo: sklad 48 z 48, jesterka 37 z 37, obchod 33 z 33 a nová hra od dne 1 bez chyb.
 
-**Ostatních 34 sad a `stare.cjs` po skladu ještě nemá potvrzený výsledek.** Pustit je jako první věc, ať se chyby ze skladu nepletou s chybami z mezd.
+Po zapojení mezd prošly všechny sady i `stare.cjs` a `den1.cjs`. Sada `kapitoly` (přechod na volnou hru) a `sklad` občas spadnou jen na čas, když je počítač přetížený; samostatně projdou.
 
 Nezkoušeno na skutečném telefonu a zvuky poslechem.

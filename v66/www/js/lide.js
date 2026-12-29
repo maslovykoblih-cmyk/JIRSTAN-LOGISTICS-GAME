@@ -8,7 +8,7 @@
 const OFFICE_TEAM = {
     dispatcher: { n: 'Dispečer', img: 'styl/dispecer.webp', c: '#bcdcff', role: 'dispatcher', gives: 'Rozdělí za tebe běžné jízdy', job: 'Rozdělí běžné jízdy autům, která mu svěříš. S každou úrovní zvládne o auto víc. Lepší zakázky nechá tobě.' },
     mechanic: { n: 'Mechanik', img: 'styl/mechanik.webp', c: '#ffd27a', role: 'mechanic', gives: 'Zlevní opravy všech aut', job: `Stará se o všechna auta a opravy s ním stojí míň. S každou úrovní ušetří o ${pct(-MECHANIC_LEVEL_FX)} víc, nejvýš do úrovně ${MECHANIC_LEVEL_MAX + 1}.` },
-    accountant: { n: 'Simona Vránová', img: 'styl/simona.webp', c: '#ffc9dd', role: 'accountant', gives: 'Zvýší úrok na spořicím účtu', job: `Hlídá peníze a daně. S každou úrovní zvedne úrok na spořicím účtu o ${pct(SAVINGS_CFO_BONUS)} denně.` },
+    accountant: { n: 'Simona Vránová', img: 'styl/simona.webp', c: '#ffc9dd', role: 'accountant', gives: 'Spočítá výplaty a hlídá účty', job: `Spočítá výplaty, takže odpadne cizí kancelář. Každé ráno projde účty a řekne ti jednu větu o penězích. S každou úrovní zvedne i úrok na spořicím účtu o ${pct(SAVINGS_CFO_BONUS)} denně.` },
     radim: { n: 'Stanislav Srnka', img: 'portrety/ridic_1.jpg', driver: 1, job: 'Zakladatel a ředitel. Když je potřeba, sedne i za volant.' },
     vojta: { n: 'Jirka Silák', img: 'portrety/ridic_2.jpg', driver: 2, job: 'Spoluzakladatel a šéf provozu. Zná každý šroubek ve flotile.' },
     astra: { n: 'Astra', img: 'styl/astra.webp', c: '#a9dcf5', job: 'Hlídá firmu ve dne v noci. Zloděje a sabotéry zastaví dřív, než něco udělají.' }
@@ -42,9 +42,10 @@ function showPeopleTab(part) {
 function openOffice(who) { closeModal(); openTab('hr'); showPeopleTab('kancelar'); if (who) showOfficeWindow(who); }
 
 function renderStaffHire() {
+    renderPayBox(); // výplaty nad seznamem (mzdy.js)
     putTower(document.getElementById('staff-hire-grid'), Object.keys(OFFICE_TEAM).map(who => {
         const t = OFFICE_TEAM[who], s = t.role && state.staff[t.role], boss = t.driver && getBoss(who), face = `<img src="${txt(boss ? getCutout(boss) : t.img)}" alt="" ${t.face ? `style="object-position:${t.face}"` : ''} onerror="imgFallback(this)">`, lock = who === 'dispatcher' && !s.active && getDispatcherLock();
-        const [right, under] = who === 'astra' ? [`úroveň ${getAstraLevel()}`, 'ostraha'] : t.driver ? [boss ? `úroveň ${boss.level}` : '', boss ? 'vedení' : ''] : s.active ? [`úroveň ${s.level || 1}`, `smlouva ${daysText(s.days)}`] : lock ? ['', 'později'] : [kc(STAFF_DEFS[t.role].cost), 'najmout'];
+        const [right, under] = who === 'astra' ? [`úroveň ${getAstraLevel()}`, 'ostraha'] : t.driver ? [boss ? `úroveň ${boss.level}` : '', boss ? 'vedení' : ''] : s.active ? [`úroveň ${s.level || 1}`, s.trial ? 'na zkoušku' : `${kc(OFFICE_WAGE[t.role])} týdně`] : lock ? ['', 'později'] : [kc(STAFF_DEFS[t.role].cost), 'najmout'];
         return towerRow(who, face, t.c || (boss ? getFaceColor(boss) : '#e4e0f2'), t.n, getOfficeSay(who), right, under, lock || t.driver && !boss ? 'done' : s && !s.active && state.money < STAFF_DEFS[t.role].cost ? 'poor' : '');
     }).join(''));
 }
@@ -65,7 +66,7 @@ function showOfficeWindow(who) {
     const t = OFFICE_TEAM[who]; if (!t) return;
     if (t.role) return showStaffWindow(who, t); if (who === 'astra') return showAstraWindow(t);
     const d = getBoss(who), radim = who === 'radim'; if (!d) return showTowerModal(t.n, 'Ve firmě už nepracuje.', [], [], '', { id: 'lide-' + who });
-    const says = l => radim ? `odměny za všechny zakázky +${pct(getCeoBonus(l))}` : `ruční opravy −${pct(getCooDiscount(l))}`;
+    const says = l => radim ? getCeoSay(l) : `ruční opravy −${pct(getCooDiscount(l))}`;
     showTowerModal(t.n, t.job, [['Úroveň', d.level], ['Teď', says(d.level)], ['Po výcviku', says(d.level + 1)]], [trainKey(who, 20000 * (d.level || 1), `upgradeDriver(${d.id})`), ['Ukázat kartu řidiče', `closeModal(); openDriver(${d.id})`, 'btn-blue']], '',
         { id: 'lide-' + who, links: [radim ? linkTab('auction', 'krabice', '#ffe08a', 'Burza zakázek', 'Bonus je v každé odměně') : linkTab('workshop', 'klic', '#ffc0b0', 'Autoservis', 'Sleva platí na každou ruční opravu'), linkFloor(1, 'Tady má kancelář')] });
 }
@@ -75,19 +76,15 @@ function showAstraWindow(t) {
         { id: 'lide-astra', links: [linkTab('warehouse', 'krabice', '#ffcf9a', 'Velkosklad', 'Tudy zloději chodí nejčastěji'), linkTab('gate', 'misto', '#ffe08a', 'Vrátnice', 'Hlídá vjezd do areálu')] });
 }
 function showStaffWindow(who, t) {
-    const def = STAFF_DEFS[t.role], s = state.staff[t.role], lock = who === 'dispatcher' && getDispatcherLock(), renew = `sama se prodlouží o 30 dní za ${kc(STAFF_RENEW[t.role])}`, id = 'lide-' + who;
-    const links = { dispatcher: () => [linkTab('auction', 'krabice', '#ffe08a', 'Burza zakázek', 'Odtud vybírá jízdy'), linkTab('dispatch', 'misto', '#bcdcff', 'Mapa jízd', 'Kde teď auta jsou'), linkHq('office')], mechanic: () => [linkTab('workshop', 'klic', '#ffc0b0', 'Opravy a mytí', 'Tady je sleva vidět na každé opravě'), linkTab('fleet', 'auto', '#9fd0ff', 'Vozy', 'Stav všech aut'), linkHq('workshop')], accountant: () => [{ icon: 'cip', c: '#e2ccff', t: 'Finance', say: `Spořicí účet nese ${pct(getSavingsRate())} denně`, run: `closeModal(); openTab('bank')` }, linkFloor(1, 'Tady má kancelář')] }[who]();
-    if (!s.active) return showTowerModal(t.n, t.job, lock ? [] : [['Nástup', `${kc(def.cost)} na 7 dní`], ['Potom', `smlouva ${renew}`]], [lock ? [lock, '', 'btn-green', true] : [towerPrice('Najmout', def.cost), `hireStaff('${t.role}'); showOfficeWindow('${who}')`, 'btn-green', state.money < def.cost]], '', { id, links });
+    if (who === 'accountant') return showSimonaWindow(); // mzdy.js
+    const def = STAFF_DEFS[t.role], s = state.staff[t.role], lock = who === 'dispatcher' && getDispatcherLock(), id = 'lide-' + who;
+    const links = { dispatcher: () => [linkTab('auction', 'krabice', '#ffe08a', 'Burza zakázek', 'Odtud vybírá jízdy'), linkTab('dispatch', 'misto', '#bcdcff', 'Mapa jízd', 'Kde teď auta jsou'), linkHq('office')], mechanic: () => [linkTab('workshop', 'klic', '#ffc0b0', 'Opravy a mytí', 'Tady je sleva vidět na každé opravě'), linkTab('fleet', 'auto', '#9fd0ff', 'Vozy', 'Stav všech aut'), linkHq('workshop')] }[who]();
+    if (!s.active) return showTowerModal(t.n, t.job, lock ? [] : [['Nástup', `${kc(def.cost)}, první týden je v ceně`], ['Potom', `${kc(OFFICE_WAGE[t.role])} týdně`]], [lock ? [lock, '', 'btn-green', true] : [towerPrice('Najmout', def.cost), `hireStaff('${t.role}'); showOfficeWindow('${who}')`, 'btn-green', state.money < def.cost]], '', { id, links });
 
     const l = s.level || 1, left = Math.max(0, getStaffLevelXp(t.role) - numOr(s.xp, 0)), next = who === 'dispatcher' ? ridesText(Math.max(1, Math.ceil(left / DISPATCH_XP))) : daysText(Math.max(1, Math.ceil(left / STAFF_XP_DAILY)));
-    const audited = getGameMinute() - (s.lastAudit || 0) < 1440, find = who === 'accountant' && !audited && state.money > 0 ? getAuditFind() : 0, week = def.cost / 2;
-    const keys = {
-        dispatcher: () => [['Kdo vybírá zakázky', 'openDispatcher()']], mechanic: () => [],
-        accountant: () => [[audited ? 'Kontrola účtů hotová, zítra znovu' : find ? `Zkontrolovat účty: najde ${kc(find)}` : 'Zkontrolovat účty: teď nic nenajde', `runAudit(); showOfficeWindow('${who}')`, 'btn-green', !find], trainKey(who, getCfoTrainingPrice(), 'trainCfo()', 'btn-blue'), [`Čokoláda: nálada ve věži +${CHOCOLATE_MOOD} % za ${kc(5000)}`, `buyChocolate(); showOfficeWindow('${who}')`, 'btn-blue', state.money < 5000]]
-    }[who]();
-    keys.push([towerPrice('Prodloužit o 7 dní', week), `extendStaff('${t.role}', 7, ${week}); showOfficeWindow('${who}')`, 'btn-blue', state.money < week]);
+    const keys = who === 'dispatcher' ? [['Kdo vybírá zakázky', 'openDispatcher()']] : [];
     const skills = `<h3>Co se může naučit</h3><div class="pe-buys">${def.skills.map(k => buyRow(k.n, k.desc, s.skills && s.skills[k.id] ? 'umí' : kc(k.cost), `learnStaffSkill('${t.role}', '${k.id}', ${k.cost}); showOfficeWindow('${who}')`, s.skills && s.skills[k.id], state.money < k.cost)).join('')}</div>`;
-    showTowerModal(t.n, t.job, [['Úroveň', `${l}, další za ${next}`], ['Teď', getOfficeSay(who)], ['Smlouva', `${daysText(s.days)}, potom ${renew}`]], keys, '', { id, links, side: skills });
+    showTowerModal(t.n, t.job, [['Úroveň', `${l}, další za ${next}`], ['Teď', getOfficeSay(who)], ['Výplata', getStaffTerms(t.role)]], keys, '', { id, links, side: skills });
 }
 
 // --- Kurzy a licence: vždycky pro jednoho řidiče, nahoře se dá přepnout na jiného ---

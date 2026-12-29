@@ -60,7 +60,7 @@ const vynos = ({ model, dny, od, do: max }) => { T.ticho(); checkAchievements = 
     if (c.cat === 'bus') { if (v.fuel <= 50 + 5) refuelBus(v.id); if (v.cond < 50) repairBus(v.id) }
     else if (!v.job && !v.isBroken && m % 10 === 0) { const o = state.offers.filter(x => x.type === c.cat && getEligibility(v, x).eligible).sort((a, b) => b.pay / (b.dist + 40) - a.pay / (a.dist + 40))[0]; if (o) assignJobToVehicle(5, o.id, c.cat); else genOffers() } }
   const n = cena / ((state.money - 1e9) / dny); return n > od && n < max || `návratnost ${Math.round(n)} dní, má být ${od}–${max}` };
-for (const [model, od, max] of [['Fiat Ducato', 15, 35], ['MB Sprinter 319', 18, 40], ['Iveco Eurocargo', 30, 60], ['Scania R450 (Ojetá)', 35, 70], ['Scania S770 V8', 40, 80], ['Pobřežní trajekt', 40, 95], ['Oceánský ropný tanker', 40, 100], ['Cessna 208 Caravan', 45, 95], ['Boeing 747-8 Freighter', 40, 90], ['Městský autobus', 40, 80], ['Super Luxusní Autobus', 40, 85]])
+for (const [model, od, max] of [['Fiat Ducato', 15, 35], ['MB Sprinter 319', 18, 40], ['Iveco Eurocargo', 30, 60], ['Scania R450 (Ojetá)', 35, 80] /* mzdy (kapitola 75) přidaly průměrně čtyři dny, dřív byla mez 70 */, ['Scania S770 V8', 40, 80], ['Pobřežní trajekt', 40, 95], ['Oceánský ropný tanker', 40, 100], ['Cessna 208 Caravan', 45, 95], ['Boeing 747-8 Freighter', 40, 90], ['Městský autobus', 40, 80], ['Super Luxusní Autobus', 40, 85]])
   test('7 Návratnost strojů', `${model}: zaplatí se za ${od}–${max} dní`, vynos, { data: { model, dny: /trajekt|tanker/.test(model) ? 45 : /R450/.test(model) ? 60 : 20 /* ojetá Scania vydělává nejvíc nahodile, krátké měření kolísá o deset dní */, od, do: max } });
 
 // ---- 8 Průběh hry

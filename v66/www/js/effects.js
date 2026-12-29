@@ -176,16 +176,17 @@ function getGlobalFx() {
     list.push(getMechanicLevelFx());
     // Vedení: Stanislav Srnka (CEO) +1 % k odměnám a Jirka Silák (COO) sleva na ruční opravy v dílně za každou úroveň (čísla v balance.js)
     const ceo = (state.drivers || []).find(d => isFounder(d, 1));
-    if (ceo && ceo.level > 0) list.push({ pay: getCeoBonus(ceo.level) });
+    if (ceo && ceo.level > 0) { const save = getCeoSave(ceo.level); list.push({ pay: getCeoBonus(ceo.level) }); if (save) list.push({ hire: -save, training: -save }); }
     const coo = (state.drivers || []).find(d => isFounder(d, 2));
     if (coo && coo.level > 0) list.push({ repair: -getCooDiscount(coo.level) });
 
+    if (getWages().paid === 'stedre') list.push({ xp: WAGE_MODES.stedre.xp }); // štědrá výplata (mzdy.js)
     const buff = getOrderBuff();
     if (buff > 0) list.push({ pay: buff });
     return combineFx(list);
 }
 
-function getCeoBonus(level) { return (level || 0) * 0.01; }
+function getCeoBonus(level) { return Math.min(getCeoCap(), level || 0) * 0.01; }
 function getCooDiscount(level) { return Math.min(COO_REPAIR_MAX, (level || 0) * COO_REPAIR); }
 
 // Vylepšení tak, jak platí pro tenhle vůz: dodávka má u většiny vlastní cenu, název i účinek (core.js)

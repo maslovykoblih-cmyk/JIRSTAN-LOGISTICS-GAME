@@ -113,9 +113,10 @@ function getDriverPerks(d) {
     const t = TRAITS.find(x => x.id === d.trait) || TRAITS[0], speed = getDriverSpeedBonus(d), pay = (d.level >= 10 ? 1.03 : 1) * (d.level >= 20 ? 1.05 : 1) - 1, g = getGift(d), list = [`${getTraitName(t, d)}: ${t.desc}`, `${g.n}: ${g.say}${g.why ? ` ${g.why[0].toUpperCase() + g.why.slice(1)}.` : ''}`];
     if (speed > 0) list.push('Praxe: ' + fxText({ speed }));
     if (pay > 0) list.push('Zkušený profík: ' + fxText({ pay }));
-    if (d.id === 1) list.push(`Ředitel: odměny za všechny zakázky ${fxNumber(getCeoBonus(d.level), true)}`);
+    if (d.id === 1) list.push(`Ředitel: ${getCeoSay(d.level)}`);
     if (d.likes) list.push(`Má ${bySex(d, 'rád', 'ráda')}: ${d.likes}`);
     if (d.id === 2) list.push(`Šéf provozu: ruční opravy −${pct(getCooDiscount(d.level))}`);
+    list.push(isOwner(d) ? 'Výplata: jako zakladatel si ji nebere' : `Výplata: ${shareText(d.level)} z toho, co odveze`);
     return list;
 }
 

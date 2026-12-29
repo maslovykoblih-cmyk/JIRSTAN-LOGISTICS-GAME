@@ -1269,3 +1269,22 @@ Zapojený návrh 5a až 5g (`podklady/mechaniky/sklad.md`) a schválený balík 
 Hala `sklad3d.js` se nezměnila, nové věci k ní přidává `buildSklad` v `sklad.js`. Sezónní zboží se do auta nakládá bez jízdy ještěrky, protože ta ho v hale vozit neumí. Zvláštní náklad je zatím jen v textu, svůj model nemá, stejně jako pelíšek a nástěnka. Staré hry začnou s prázdnou policí, bez skladníka a s nulou razítek.
 
 Nezkoušeno na skutečném telefonu a zvuky poslechem.
+
+## 75. Mzdy, Simona a výdělek každého auta
+Zapojený návrh 7a až 7e (`podklady/mechaniky/penize.md`). Schválená čísla se nezměnila, jsou v `balance.js`, pravidla v `mzdy.js`, vzhled v `mzdy.css`.
+
+- **Výplaty** odejdou samy jednou týdně o půlnoci, těsně před týdenním přehledem, a jsou v něm rozepsané. Řidič má 4 až 7 % z toho, co opravdu odvezl, u vlastního zboží jen z dopravného. Zakladatelé (`isOwner`) si neberou nic a kdo stál, nic nestojí. Denních 500 Kč za auto zmizelo.
+- **Když peníze nestačí**, zaplatí se, kolik jde, a zbytek se přičte příště bez úroku. Pokladna kvůli výplatám do mínusu nikdy nejde.
+- **Skromné, běžné, štědré** se přepíná na stránce Lidé › Kancelář a platí od další výplaty. Nálada se mění řidičům, zakladatelům ne. O 10 % rychlejší učení platí, dokud byla poslední výplata štědrá.
+- **Kancelář** je na stejné pásce, i skladník Matouš. Smlouvy už nekončí a tlačítko na prodloužení zmizelo. Co bylo zaplacené dopředu, to se nejdřív odpracuje. Dispečer a mechanik mají první týden v ceně nástupu.
+- **Simona** přijde na pohovor, když jezdí čtyři řidiči (počítají se jen ti, kdo sedí v autě, protože čtyři lidi má firma od začátku). Týden na zkoušku je zdarma, potom ukáže, kolik ušetřila, a zeptá se. Bez odpovědi se nic nestrhne. Nástup je 30 000 Kč. Před přijetím okno ukáže odhad pro tuhle firmu a řekne, když se zatím nevyplatí.
+- **Ráno v sedm** projde účty (dřív ruční audit) a řekne jednu větu. Je v tichém řádku, nahoře ve Financích a v jejím okně. Vět je 15 druhů. Ukládání volných peněz jde vypnout a na peníze, na které se šetří, nesáhne.
+- **Karta výdělku** je v detailu auta v garáži a na kartě v seznamu: vydělalo, nafta, opravy, řidič, zbylo, za posledních sedm dní. Do oprav patří i odtah, mytí a tuning ne. Hodnotící věta přijde až po čtyřech dnech. V obou seznamech jde řadit podle toho, co zbylo.
+- **„Šetřím na tohle“** je u nového auta v autosalonu. Koupí auta se cíl sám splní.
+- **Bonus ředitele** roste do úrovně 30. Každá další úroveň zlevní nábor a školení o 1 %, nejvýš o 30 % (tohle číslo v návrhu nebylo). Kdo měl ve staré hře víc, tomu zůstane (`state.ceoCap`).
+
+Staré hry: Simona, dispečer i mechanik zůstanou s úrovní, kurzy a zaplacenými dny. Co se odvezlo před nahráním, z toho se mzda nepočítá, a kniha aut začíná prázdná. Funkce `extendStaff` a `runAudit` v kódu zůstaly, hra je už nenabízí.
+
+**Dopad na rozjezd:** mzda řidiče je u tahače vyšší než dřívějších 500 Kč denně. Ojetá Scania se proto splatí v průměru za 72 dní místo 68 (osm běhů po 60 dnech), mez v sadě `vyvazeni` je posunutá ze 70 na 80 dní. Dodávky, sólo i nové tahače zůstaly v původních mezích.
+
+Hlídá to nová sada `tools/testy/mzdy.cjs`. Návrhová kontrola `kontrola-firma.cjs` počítala rozdíl proti staré hře, po zapojení proto neplatí. Nezkoušeno na skutečném telefonu.

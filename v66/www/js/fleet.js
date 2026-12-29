@@ -292,6 +292,7 @@ function renderDispatch() {
 function renderFleet() {
     const el = document.getElementById('fleet-grid');
     if (!el) return;
+    const sorted = sortByNet(state.vehicles);
     el.innerHTML = state.vehicles.map(v => {
         const drOpts = state.drivers.map(dr => `<option value="${dr.id}" ${dr.id == v.driverId ? 'selected' : ''}>${dr.name}</option>`).join('');
         
@@ -315,7 +316,8 @@ function renderFleet() {
         const dbCar = CAR_DB.find(x => x.model === v.model) || { img: '' };
         const imgHtml = dbCar.img ? `<img src="${dbCar.img}" class="card-img" onerror="imgFallback(this)">` : `<div class="card-img" style="background:#111; display:flex; align-items:center; justify-content:center; color:#555;">🚗 Bez obrázku</div>`;
         
-        return `<div class="card" style="${v.isBroken ? 'border: 2px solid var(--red);' : ''}">
+        const book = getCarBook(v), order = carSort.on ? sorted.indexOf(v) : 0;
+        return `<div class="card" style="${v.isBroken ? 'border: 2px solid var(--red);' : ''}${order ? `order:${order};` : ''}">
                     ${imgHtml}
                     <div class="card-body">
                         <h3 style="margin:0; color:var(--blue)">${v.model}</h3>${getCarColorTag(v)}
@@ -323,6 +325,7 @@ function renderFleet() {
                         <div style="font-size:12px; margin-bottom:6px">${cleanlinessText} | Díly: <b>${partsText}</b></div>
                         ${v.job ? `<div style="font-size:12px; margin-bottom:6px">📦 ${v.job.cargo || 'Náklad'} → <b>${v.job.dest}</b> (${Math.floor(v.progress || 0)} %)${renderDeadline(v)}</div>` : ''}
                         <div style="font-size:12px; margin-bottom:10px">${wearText}</div>
+                        <div class="mz-card"><b>${!book.hours ? 'Výdělek se začíná počítat' : book.net < 0 ? `Za týden chybí ${kc(-book.net)}` : `Za týden zbylo ${kc(book.net)}`}</b>${getBookBar(book)}<small>${getBookNote(book)}</small></div>
                         ${statusHtml}
                         <select style="width:100%; padding:10px; background:rgba(0,0,0,0.5); color:white; border:1px solid var(--border-light); border-radius:6px; font-family:'Inter'; margin-bottom:10px;" onchange="assignDriver(${v.id}, this.value)" ${v.isBroken ? 'disabled' : ''}>
                             <option value="">- Vyber řidiče -</option>
@@ -372,7 +375,7 @@ function towToZajezd(vid) {
     
     const cost = getTowPrice();
     if (state.money >= cost) {
-        addMoney(-cost);
+        addMoney(-cost); addBook(v, 'r', cost);
         if (v.job) complain(REP_CONTRACT_FAIL); // Nedoručená zakázka kvůli poruše
         v.isBroken = false;
         v.wear = 0;

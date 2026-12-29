@@ -128,7 +128,7 @@ function upgradeDriver(driverId) {
 
         // VIP Vedení - Oznámení o pasivním globálním bonusu
         if (isFounder(d, 1)) {
-            pushToTicker(`<b>[VIP VEDENÍ]</b> Stanislav, úroveň ${d.level}: odměny za všechny zakázky +${d.level}%!`, 'gold');
+            pushToTicker(`<b>[VIP VEDENÍ]</b> Stanislav, úroveň ${d.level}: ${getCeoSay(d.level)}!`, 'gold');
         } else if (isFounder(d, 2)) {
             pushToTicker(`<b>[VIP VEDENÍ]</b> Jirka, úroveň ${d.level}: ruční opravy −${pct(getCooDiscount(d.level))}!`, 'cyan');
         }

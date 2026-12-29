@@ -4,6 +4,7 @@ function hourly() {
     processTransfers(); // auta objednaná k převozu přes oceán
     rivalsHourly();
     serviceHourly(); // zákazníci autoservisu (opravny.js)
+    booksHourly(); if (state.hour === 7) simonaMorning(); // kniha aut a Simonina ranní věta (mzdy.js)
 
     // 1. Idle & resting driver passive energy regeneration
     const absTime = state.day * 1440 + state.hour * 60 + state.minute;
@@ -62,7 +63,7 @@ function hourly() {
             if (v.isBroken || v.cond < 40 || v.wear > 60) {
                 const repairCost = getAutoServiceCost(v);
                 if (state.money >= repairCost) {
-                    addMoney(-repairCost);
+                    addMoney(-repairCost); addBook(v, 'r', repairCost);
                     v.cond = 100;
                     v.wear = 0;
                     v.isBroken = false;
@@ -70,7 +71,7 @@ function hourly() {
                     SysLog('DÍLNA', `🔧 Proveden servis stroje ${v.model} za ${repairCost.toLocaleString('cs-CZ')} Kč.`);
                 } else if (state.money > 1000) {
                     let partial = Math.min(state.money, 5000);
-                    addMoney(-partial);
+                    addMoney(-partial); addBook(v, 'r', partial);
                     if (typeof v.wear !== 'number') v.wear = 0;
                     v.cond = Math.max(v.cond, 70);
                     v.wear = Math.min(v.wear, 30);
@@ -321,7 +322,7 @@ function daily() {
     }
     
     // Automatické vklady - Účetní Simona
-    if (state.staff && state.staff.accountant && state.staff.accountant.active) {
+    if (state.staff && state.staff.accountant && state.staff.accountant.active && state.staff.accountant.autoSave !== false) {
         let lvl = state.staff.accountant.level || 1;
         let threshold = 1000000;
         let percent = 0.10;
@@ -337,6 +338,7 @@ function daily() {
             depositDays = 7;
         }
         
+        const goal = getGoal(); if (goal) threshold = Math.max(threshold, goal.price); // na co se šetří, to zůstane v pokladně
         if (state.money > threshold) {
             let surplus = state.money - threshold;
             let investAmount = Math.floor(surplus * percent);
@@ -386,41 +388,9 @@ function daily() {
     // ČÁST 3: ŽIVÉ TRHY (AKCIE & KRYPTO & KOMODITY SIMULACE)
     simulateMarkets();
 
-    // Personál contracts countdown & Auto-Renew (Vyvážené náklady)
-    state.staff = state.staff || {};
-    Object.keys(state.staff).forEach(k => {
-        if(state.staff[k] && state.staff[k].active) {
-            state.staff[k].days--;
-            if (k !== 'dispatcher') gainStaffXP(k, STAFF_XP_DAILY); // dispečer se učí doručenými zakázkami
-            if(state.staff[k].days <= 0) { 
-                const sDef = typeof STAFF_DEFS !== 'undefined' ? STAFF_DEFS[k] : null;
-                const roleName = OFFICE_TEAM[k] ? OFFICE_TEAM[k].n : sDef ? sDef.n : k;
-                const renewCost = STAFF_RENEW[k] || 25000;
+    // Kancelář a skladník: odpracovaný den, platí se s výplatami jednou týdně (mzdy.js). Smlouvy nekončí.
+    officeDaily();
 
-                if (state.money >= renewCost) {
-                    addMoney(-renewCost);
-                    state.staff[k].days = 30;
-                    state.staff[k].active = true;
-                    notify("HR ODDĚLENÍ", `${roleName}: smlouva se sama prodloužila o 30 dní za ${kc(renewCost)}.`, "success");
-                    pushToTicker(`<b>KANCELÁŘ:</b> ${roleName}: smlouva se sama prodloužila o 30 dní.`, "success");
-                    SysLog('HR', `Smlouva s ${roleName} byla automaticky prodloužena o 30 dní.`);
-                } else if (state.money >= 10000) {
-                    // Nouzové týdenní prodloužení
-                    addMoney(-10000);
-                    state.staff[k].days = 7;
-                    state.staff[k].active = true;
-                    notify("HR ODDĚLENÍ", `${roleName}: smlouva prodloužená jen o 7 dní, na delší teď nebylo dost peněz.`, "info");
-                    SysLog('HR', `Smlouva s ${roleName} prodloužena o 7 dní.`);
-                } else {
-                    state.staff[k].active = false; 
-                    notify("HR ODDĚLENÍ", `${roleName}: smlouva skončila a na novou nejsou peníze.`, "warning"); 
-                    pushToTicker(`<b>KANCELÁŘ:</b> ${roleName}: smlouva skončila.`, "danger");
-                    SysLog('HR', `⚠️ Vypršela pracovní smlouva personálu: ${roleName}.`);
-                }
-            }
-        }
-    });
-    
     if (state.insurance && state.insurance.active) {
         state.insurance.days--;
         if (state.insurance.days <= 0) {
@@ -684,7 +654,7 @@ function daily() {
     }
 
     seasonDaily();
-    weekDaily();
+    weekDaily(); simonaDaily();
     checkAchievements(); renderInvestments(); renderIPO(); renderStaffHire(); drawMarketChart(); renderStats(); renderContracts(); saveGame();
 }
 

@@ -111,7 +111,20 @@ const MECHANIC_LEVEL_FX = -0.01, MECHANIC_LEVEL_MAX = 15;    // mechanik zlevní
 const STAFF_XP_DAILY = 20;                                   // zkušenosti účetní a mechanika za den práce
 
 // --- Denní provoz ---
-const UPKEEP_BASE = 1500, UPKEEP_TRUCK = 500, UPKEEP_OVERSEAS = 0.0015; // lodě a letadla: podíl z ceny stroje
+const UPKEEP_BASE = 1500, UPKEEP_TRUCK = 0, UPKEEP_OVERSEAS = 0.0015; // lodě a letadla: podíl z ceny stroje. Auto samo nic nestojí, místo toho se platí řidiči podle odvezeného (mzdy.js).
+
+// --- Mzdy a Simona (mzdy.js, návrh podklady/mechaniky/penize.md) ---
+const WAGE = { base: 0.04, level: 0.002, max: 0.07 };        // podíl z odvezeného: úroveň 1 má 4 %, každá další přidá 0,2 %, nejvýš 7 %
+const WAGE_AGENCY = 0.20, WAGE_ROUND = 100;                  // dokud firma nemá účetní, počítá výplaty cizí kancelář a chce pětinu navíc
+const WAGE_MODES = {
+    skromne: { n: 'Skromné', k: 0.8, mood: -3, floor: 60, say: 'O pětinu míň. Nálada týmu bude pomalu klesat, ale nejvýš na 60 %.' },
+    bezne: { n: 'Běžné', k: 1, mood: 0, say: 'Podle úrovně řidiče a odvedené práce.' },
+    stedre: { n: 'Štědré', k: 1.3, mood: 8, xp: 0.10, say: 'O 30 % víc. Tým má lepší náladu a o 10 % rychleji se učí.' }
+};
+const OFFICE_WAGE = { dispatcher: 5800, mechanic: 10500, accountant: 6000, matous: 4000 }; // týdenní plat kanceláře a skladníka
+const SIMONA = { hire: 30000, from: 4, trial: 7 };           // nástup, od kolika řidičů za volantem přijde na pohovor, kolik dní je na zkoušku zdarma
+const BOOK_DAYS = 7, BOOK_READY = 4;                         // kniha auta: kolik dní se pamatuje a od kolika dní se dá hodnotit
+const CEO_FULL = 30, CEO_SAVE_MAX = 0.30;                    // ředitel: do které úrovně rostou odměny a o kolik nejvýš potom zlevní nábor a školení
 
 // --- Autobusy ---
 const BUS_REPAIR_RATE = 0.0005;        // 1 % stavu stojí tuhle část ceny autobusu
@@ -301,12 +314,13 @@ function refuelVehicle(v, type = v.type) {
     if (state.money >= buy * unit) {
         state.fuelTank = (state.fuelTank || 0) - fromTank;
         if (buy > 0) addMoney(-Math.floor(buy * unit));
-        v.fuel = 100;
+        addBook(v, 'f', missing * unit); v.fuel = 100;
     } else {
         const some = state.money > 1000 ? Math.min(buy, Math.floor(state.money / unit)) : 0;
         if (fromTank + some <= 0) return false;
         state.fuelTank = (state.fuelTank || 0) - fromTank;
         if (some > 0) addMoney(-Math.floor(some * unit));
+        addBook(v, 'f', (fromTank + some) * unit);
         v.fuel = Math.min(100, numOr(v.fuel, 0) + (fromTank + some) / tank * 100);
     }
     if (fromTank > 0) updateFuelUI();
@@ -503,7 +517,7 @@ function getGoodsFreight(type, city, qty) {
 }
 
 // --- Personál: účetní a mechanik se učí každý den, dispečer za doručené zakázky ---
-const STAFF_RENEW = { dispatcher: 25000, mechanic: 45000, accountant: 60000 }; // za kolik se smlouva sama prodlouží o 30 dní
+const STAFF_RENEW = { dispatcher: 25000, mechanic: 45000, accountant: 60000 }; // dřívější prodloužení o 30 dní, dnes platí OFFICE_WAGE
 function getStaffLevelXp(role) { return (state.staff[role].level || 1) * 100; }
 function gainStaffXP(role, amount) {
     const st = state.staff && state.staff[role];

@@ -17,7 +17,7 @@ const garage = addHall('fleet', {
     render: () => renderGarage(), click: clickGarage, back: backGarage, labels: () => getGarageTags(), fill: fillGarage,
     build: (T, host, o) => createGaraz3d(T, host, o), sign: () => garage.place + (garage.hall ? garage.hall.bays.map(b => (b.now ? b.now.id : '') + (b.next === undefined ? '' : '>')).join() : ''),
     onScene: i => { const { cap, bays } = getGarageBays(); if (i < 0) showGarage('veteran'); else if (i >= cap) showGarage('spot'); else if (!bays[i]) showGarage('free'); else if (garage.view !== 'car' || String(bays[i].id) !== garage.car) openGarageCar(bays[i].id); },
-    leave: () => { Object.assign(garage, { arrive: false, choose: false, sell: false, paint: null }); }
+    leave: () => { Object.assign(garage, { arrive: false, book: false, choose: false, sell: false, paint: null }); }
 });
 
 // --- Kdo kde stojí ---
@@ -50,9 +50,9 @@ const garageRow = (k, icon, c, n, say, right, cls = '', more = '') => `<button t
 function renderGarageList({ bays, list }) {
     const away = list.filter(isCarAway).length, usa = state.vehicles.length - list.length;
     return `${garageSeg('view', [['venku', 'Zvenku'], ['all', 'Uvnitř']], garage.view)}<h2>Garáž</h2><p class="sv-sub">${carsText(list.length)} na ${state.garageCapacity || 5} místech, ${away ? `${away} na cestě` : list.length > 1 ? 'všechna doma' : 'doma'}</p><div class="sv-rows">
-        ${list.map(v => { const d = getGarageDriver(v), [cls, say] = getGarageSay(v); return garageRow('car-' + v.id, d ? garageFace(d) : hallIcon('lide'), d ? '' : '#ffffffa8', txt(v.model), d ? txt(d.name) : 'zatím bez řidiče', txt(say), cls); }).join('')}
+        ${sortByNet(list).map(v => { const d = getGarageDriver(v), net = carSort.on && getCarBook(v), [cls, say] = net ? [net.net < 0 ? 'zle' : 'ok', kc(net.net)] : getGarageSay(v); return garageRow('car-' + v.id, d ? garageFace(d) : hallIcon('lide'), d ? '' : '#ffffffa8', txt(v.model), d ? txt(d.name) : 'zatím bez řidiče', txt(say), cls); }).join('')}
         ${bays.includes(null) ? garageRow('view-free', hallIcon('plus'), '#bdeed6', 'Volné místo', 'vyber nové auto v autosalonu', '') : ''}${garageRow('view-spot', hallIcon('stavba'), '#ffe08a', 'Přikoupit místo', bays.length < GARAZ.max ? 'garáž se prodlouží' : 'auto bude stát na dvoře', kc(getGarageSlotCost()))}</div>
-        <button type="button" class="sv-more" data-k="cards">${usa ? `Karty všech aut, i ${carsText(usa)} v Americe` : 'Karty všech aut'}</button>`;
+        ${list.length > 1 ? getSortKey() : ''}<button type="button" class="sv-more" data-k="cards">${usa ? `Karty všech aut, i ${carsText(usa)} v Americe` : 'Karty všech aut'}</button>`;
 }
 function renderGarageDriver(v) {
     const now = getGarageDriver(v), rows = (state.drivers || []).map(d => {
@@ -97,9 +97,9 @@ function renderGarageInfo(v) {
     return `${who}<button type="button" class="ga-sell" data-k="sell" ${no ? 'disabled' : ''}>${no || `Prodat auto za ${kc(getVehicleSellPrice(v))}`}</button>${bars}<div class="sv-keys">${v.isBroken ? main('go-service', 'Do autoservisu') : d ? main('go-auction', 'Najít zakázku') : main('who', 'Vybrat řidiče')}${x.bad && !v.isBroken ? side('go-service', 'Do servisu') : pct(v.cleanliness) < 95 ? side('wash', wash ? `Umýt, ${kc(wash)}` : 'Umýt zdarma', state.money < wash) : v.isBroken ? '' : side('go-service', 'Do servisu')}</div>${v.stayHome ? stay : ''}${kit}`;
 }
 function renderGarageCar(v, b) {
-    if (garage.choose) return renderGarageDriver(v); const i = b.bays.indexOf(v), [cls, say] = getGarageSay(v), tabs = [['info', 'Přehled'], ...(isCarAway(v) ? [] : [['paint', 'Barva'], ...(v.type === 'semi' ? [['trailer', 'Návěs']] : [])])]; if (!tabs.some(t => t[0] === garage.tab)) garage.tab = 'info';
+    if (garage.choose) return renderGarageDriver(v); if (garage.book) return renderCarBook(v); const i = b.bays.indexOf(v), [cls, say] = getGarageSay(v), tabs = [['info', 'Přehled'], ...(isCarAway(v) ? [] : [['paint', 'Barva'], ...(v.type === 'semi' ? [['trailer', 'Návěs']] : [])])]; if (!tabs.some(t => t[0] === garage.tab)) garage.tab = 'info';
     return `<div class="ga-top">${hallBack('Celá garáž')}${b.list.length > 1 ? '<button type="button" class="ga-step" data-k="step--1" aria-label="Předchozí auto"></button><button type="button" class="ga-step next" data-k="step-1" aria-label="Další auto"></button>' : ''}</div><h2>${txt(v.model)}</h2><p class="sv-sub">${i < 0 ? 'Na dvoře' : `Místo ${i + 1}`}, ${GARAGE_KIND[v.type] || 'auto'}. <b class="${cls}">${txt(say)}</b></p>
-        ${tabs.length > 1 ? garageSeg('tab', tabs, garage.tab) : ''}${({ paint: renderGaragePaint, trailer: renderGarageTrailers }[garage.tab] || renderGarageInfo)(v)}`;
+        ${tabs.length > 1 ? garageSeg('tab', tabs, garage.tab) : ''}${({ paint: renderGaragePaint, trailer: renderGarageTrailers }[garage.tab] || renderGarageInfo)(v)}${garage.tab === 'info' && !garage.sell ? getBookRow(v) : ''}`;
 }
 function renderGarageSpot({ cap }) {
     const cost = getGarageSlotCost(), poor = state.money < cost;
@@ -142,10 +142,10 @@ function getGarageTags() {
 }
 
 // --- Klepnutí ---
-function showGarage(view) { const from = getGarageCar(); Object.assign(garage, { view, choose: false, sell: false, paint: null, arrive: false, tab: view === 'car' ? garage.tab : 'info' }); renderGarage(); if (garage.hall && view === 'all' && from && Number.isInteger(from.bay)) garage.hall.slide(from.bay); if (!isHallFlat(garage)) getHallPanel(garage).scrollTop = 0; }
+function showGarage(view) { const from = getGarageCar(); Object.assign(garage, { view, choose: false, book: false, sell: false, paint: null, arrive: false, tab: view === 'car' ? garage.tab : 'info' }); renderGarage(); if (garage.hall && view === 'all' && from && Number.isInteger(from.bay)) garage.hall.slide(from.bay); if (!isHallFlat(garage)) getHallPanel(garage).scrollTop = 0; }
 function openGarageCar(id) { garage.car = String(id); vyberAuto((getHomeFleet().find(v => String(v.id) === garage.car) || {}).id); showGarage('car'); }
 function backGarage() {
-    if (garage.choose || garage.sell) { const k = garage.choose ? 'who' : 'sell'; garage.choose = garage.sell = false; renderGarage(); const b = getHallKey(garage, k); if (b) b.focus({ preventScroll: true, focusVisible: false }); return; }
+    if (garage.choose || garage.sell || garage.book) { const k = garage.choose ? 'who' : garage.book ? 'book' : 'sell'; garage.choose = garage.sell = garage.book = false; renderGarage(); const b = getHallKey(garage, k); if (b) b.focus({ preventScroll: true, focusVisible: false }); return; }
     if (['all', 'venku'].includes(garage.view)) return; const id = garage.view === 'car' ? 'car-' + garage.car : 'view-' + garage.view; showGarage('all'); const b = getHallKey(garage, id); if (b) { b.scrollIntoView({ block: 'nearest', behavior: 'instant' }); b.focus({ preventScroll: true, focusVisible: false }); }
 }
 // Klepnutí na halu garáže na základně: nejdřív celá budova, potom se střecha odklopí
@@ -153,6 +153,8 @@ function openGarageFromBase() { Object.assign(garage, { view: 'venku', cards: fa
 function clickGarage(k) {
     const v = getGarageCar(), [a, ...rest] = k.split('-'), id = rest.join('-'); garage.arrive = false;
     if (a === 'view') return showGarage(id); if (a === 'car') return openGarageCar(id); if (k === 'cards') { garage.cards = true; return renderGarage(); }
+    if (k === 'sort') { carSort.on = !carSort.on; renderFleet(); return renderGarage(); }
+    if (k === 'book') { garage.book = true; renderGarage(); getHallPanel(garage).scrollTop = 0; return; }
     if (k === 'cab') return openServisCab(v.id);
     if (a === 'go') { if (id === 'service') return openServisCar(v.id); return openTab(id); }
     if (k === 'buy') { const n = state.garageCapacity || 5; buyGarageSlot(); if ((state.garageCapacity || 5) > n) { showGarage('all'); if (garage.hall) garage.hall.slide(Math.min(n + 1, GARAZ.max) - 1); } return; }

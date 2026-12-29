@@ -110,7 +110,7 @@ function getServisTools() {
         tool('truckBay', 'auto', '#c9d6ff', 'Stání pro celý kamion', 'Kamion přijede i s návěsem. Bereš točnice, únik vzduchu a kola návěsu.'),
         tool('paint', 'vosk', '#ffc4e1', 'Lakovna', 'Bereš promáčklé nárazníky, škrábance, rez a nápisy firem.'),
         ['shop', 'klic', '#ffc98f', `Větší autoservis, úroveň ${lvl} z ${hq.maxLvl}`, 'Každá úroveň zlevní opravy o desetinu a auta se o něco míň opotřebí.', lvl < hq.maxLvl && !(state.hqBuild || {}).workshop ? hq.baseCost * (lvl + 1) : 0, lvl < hq.maxLvl ? `Staví se, ${getBuildEnd('workshop')}` : 'Nejvyšší', () => buyHqUpgrade('workshop', hq.baseCost * (lvl + 1))],
-        ['mech', 'klic', '#ffd27a', 'Hlavní mechanik', m.active ? `Opravy jsou o 30 % levnější, ${left(m.days)}. Smlouva se potom sama prodlouží o 30 dní za ${kc(STAFF_RENEW.mechanic)}.` : `Opravy budou o 30 % levnější. První týden, potom ${kc(45000)} měsíčně.`, m.active ? 0 : STAFF_DEFS.mechanic.cost, 'Pracuje', () => hireStaff('mechanic')],
+        ['mech', 'klic', '#ffd27a', 'Hlavní mechanik', m.active ? `Opravy jsou o 30 % levnější. Bere ${kc(OFFICE_WAGE.mechanic)} týdně s ostatními výplatami.` : `Opravy budou o 30 % levnější. První týden je v ceně, potom bere ${kc(OFFICE_WAGE.mechanic)} týdně.`, m.active ? 0 : STAFF_DEFS.mechanic.cost, 'Pracuje', () => hireStaff('mechanic')],
         ['level', 'voda', '#8fd3ff', `Myčka, úroveň ${cw.level} z 5`, cw.recycleWater ? 'Mytí už je napořád zdarma.' : `Další úroveň zlevní mytí o ${kc(WASH_DISCOUNT)}.`, cw.level < 5 && !cw.recycleWater ? CARWASH_COST.level * cw.level : 0, cw.recycleWater ? 'Zdarma' : 'Nejvyšší', upgradeCarwashLevel],
         ['rec', 'voda', '#8fe0b8', 'Recyklace vody', 'Mytí bude napořád zdarma.', cw.recycleWater ? 0 : CARWASH_COST.recycle, 'Máš', buyRecycleWaterUpgrade],
         ['wax', 'vosk', '#ffd9f0', 'Vosk na tři dny', cw.waxActivated ? `Umytá auta vydělávají o 5 % víc, ${left(Math.max(1, cw.waxUntil - state.day))}.` : 'Auta umytá s voskem vydělají tři dny o 5 % víc.', cw.waxActivated ? 0 : CARWASH_COST.wax, 'Máš', buyCarwashWax],
@@ -163,7 +163,7 @@ function washServisCar() {
 }
 function careServisFleet() {
     const care = getFleetCare(); if (!care.cost && !care.fix.length) return; if (state.money < care.cost) return notify('FINANCE', `Na opravy a mytí chybí ${kc(care.cost - state.money)}.`, 'warning');
-    addMoney(-care.cost); care.fix.forEach(x => fixMachine(x.v)); care.wash.forEach(x => washMachine(x.v));
+    addMoney(-care.cost); care.fix.forEach(x => { if (x.kind === 'truck') addBook(x.v, 'r', x.price); fixMachine(x.v); }); care.wash.forEach(x => washMachine(x.v));
     const count = (n, one, few, many) => `${n} ${n === 1 ? one : n < 5 ? few : many}`;
     notify('SERVIS', `${[care.fix.length && `Opraveno: ${count(care.fix.length, 'stroj', 'stroje', 'strojů')}`, care.wash.length && `umyto: ${count(care.wash.length, 'stroj', 'stroje', 'strojů')}`].filter(Boolean).join(', ')}. Stálo to ${kc(care.cost)}.`, 'success'); renderServis(); updateUI(); saveGame();
 }

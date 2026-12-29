@@ -40,7 +40,8 @@
   function sekce(tab, grid, pred, zaklad) {
     const el = $(grid), stav = { vse: false }, pane = $('tab-' + tab), kresli = pas(pane, pred(pane), () => zaklad() || el);
     const vse = tlacitko('pv-vse', '', () => { stav.vse = !stav.vse; uprav(); }); el.after(vse);
-    const uprav = () => { jenVybrane(el, stav); vse.textContent = stav.vse ? 'Ukázat jen vybrané auto' : 'Karty všech aut pod sebou'; vse.hidden = state.vehicles.length < 2; kresli(); };
+    const radit = tlacitko('pv-vse pv-radit', '', () => { carSort.on = !carSort.on; if (carSort.on) stav.vse = true; renderFleet(); uprav(); if (carSort.on) el.scrollIntoView({ block: 'start' }); }); vse.after(radit); // pořadí podle knihy aut (mzdy.js)
+    const uprav = () => { radit.textContent = carSort.on ? 'Seřadit zase podle místa' : 'Seřadit podle toho, co zbylo'; radit.setAttribute('aria-pressed', carSort.on); radit.hidden = state.vehicles.length < 2; jenVybrane(el, stav); vse.textContent = stav.vse ? 'Ukázat jen vybrané auto' : 'Karty všech aut pod sebou'; vse.hidden = state.vehicles.length < 2; kresli(); };
     hlidej(el, uprav); casti.push([tab, uprav, kresli, stav]);
   }
   sekce('fleet', 'fleet-grid', () => $('vozy-hero'), () => $('vozy-hero'));

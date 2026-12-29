@@ -1,5 +1,5 @@
 # Krok 7: Mzdy, Simona a výdělek každého auta
-Návrh z 29. 12. 2026. **Ve hře nic z toho není**, čísla majitel schválil 29. 12. 2026, na zapojení čeká jeho slovo. Data: `penize-data.js`.
+Návrh z 29. 12. 2026, čísla majitel schválil týž den. **Zapojeno ve hře**, viz kapitola 75 v `REVIZE/01_REVIZE_FUNKCI.md`. Data: `penize-data.js`.
 
 ## 1. Mzdy
 Řidiči dnes jezdí zadarmo. Nově dostane každý **podíl z toho, co opravdu odvozil**.

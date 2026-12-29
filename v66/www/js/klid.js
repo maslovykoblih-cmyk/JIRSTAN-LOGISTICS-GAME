@@ -5,7 +5,7 @@
 // Tlačítko Dál pustí čas, dokud hra hráče nepotřebuje. Vzhled v klid.css.
 // ============================================================
 
-const NEWS_ROUTINE = ['DORUČENO', 'PLÁNOVAČ TRAS', 'CHYTRÝ DISPEČINK', 'ŘIDIČ VYČERPÁN'];     // děje se pořád, do Zpráv nepatří
+const NEWS_ROUTINE = ['DORUČENO', 'PLÁNOVAČ TRAS', 'CHYTRÝ DISPEČINK', 'ŘIDIČ VYČERPÁN', 'SIMONA'];     // děje se pořád, do Zpráv nepatří
 const NEWS_SILENT = ['PLÁNOVAČ TRAS', 'CHYTRÝ DISPEČINK'];                                      // nestojí ani za řádek
 const NEWS_MINOR = ['PORUCHA STROJE', 'TRŽNÍ KRACH'];                                           // znějí hrozivě, ale vyřeší se samy
 const NEWS_SHOW = 5000, TOAST_MAX = 2;

@@ -82,7 +82,7 @@ function refuelAtStation(v) {
     const tank = getTankLitres(v), litres = Math.min(s.fuel, (100 - numOr(v.fuel, 100)) / 100 * tank);
     if (litres < 1) return;
     s.fuel -= litres;
-    v.fuel = Math.min(100, numOr(v.fuel, 0) + litres / tank * 100);
+    v.fuel = Math.min(100, numOr(v.fuel, 0) + litres / tank * 100); addBook(v, 'f', litres * getWholesalePrice());
     s.own = numOr(s.own, 0) + litres;
     renderPumps();
     state.gasNetwork.saved = numOr(state.gasNetwork.saved, 0) + litres * Math.max(0, getFuelUnitPrice() - getWholesalePrice());

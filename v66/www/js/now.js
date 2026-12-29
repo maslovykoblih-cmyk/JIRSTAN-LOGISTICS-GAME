@@ -42,6 +42,8 @@ function getWaiting() {
     if (kept.length) add('🏠', one(kept, v => `${v.model} čeká doma`, n => `${carsText(n)} ${n < 5 ? 'čekají' : 'čeká'} doma`), 'Teď můžeš vyměnit řidiče nebo prodat.', 'fleet', { car: kept[0].id });
     const helped = getDispatchedCars(), idle = cars.filter(v => v.driverId && !v.stayHome && !helped.includes(v) && !v.job && !v.isBroken && !(v.type === 'semi' && !v.trailer) && !v.moveTo && !(v.handlingUntil > getGameMinute())), orders = auto && cars.every(v => !v.driverId || helped.includes(v)) ? [] : getOpenOrders();
     if (idle.length) add('🚚', one(idle, v => `${v.model} čeká na práci`, n => `${carsText(n)} ${n < 5 ? 'čekají' : 'čeká'} na práci`), 'Zakázky jsou na burze.', 'auction');
+    if (simonaOffers()) add('👩‍💼', 'Simona přišla na pohovor', 'Nabízí týden v kanceláři na zkoušku zdarma.', 'hr', { view: 'simona' });
+    else if (getSimona().ask) add('👩‍💼', 'Simona se ptá, jestli má zůstat', 'Zkušební týden skončil, nic se nestrhlo.', 'hr', { view: 'simona' });
     const saved = getSavedOffers();
     if (saved.length) add('🧑‍💻', saved.length === 1 ? 'Dispečer ti nechal lepší zakázku' : `Dispečer ti nechal lepší zakázky: ${saved.length}`, `${saved[0].cargo} do města ${saved[0].dest} za ${kc(saved[0].pay)}.`, 'auction');
     if (orders.length) { const who = orders.map(o => CUSTOMERS.find(c => c.id === o.customerId).n); add('📦', orders.length === 1 ? `${who[0]} čeká na auto` : `${orders.length} ${orders.length < 5 ? 'zákazníci čekají' : 'zákazníků čeká'} na auto`, orders.length === 1 ? `${orders[0].cargo}, ${orders[0].dest}` : who.slice(0, 2).join(', ') + (who.length > 2 ? ' a další' : ''), 'customers'); }
@@ -84,6 +86,7 @@ function getHappening() {
 
 // Dílna se otevře rovnou na autě, o které jde (vozy.js), autobazar na správné části
 function openWaiting(tab, view, car) {
+    if (view === 'simona') return openOffice('accountant');
     if (tab === 'workshop' && view) { openTab(tab); return showServisTab(view); }
     if (view) setBazaarView(view);
     const v = car && state.vehicles.find(x => String(x.id) === String(car));

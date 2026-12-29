@@ -41,19 +41,21 @@ function getFuelSay() {
 // Co teď stojí za pozornost, nejdůležitější první. Pojištění a spoření se připomenou, až na ně má firma dost, na začátku jsou peníze potřeba na druhé auto. { icon, t, s, b: tlačítko, go, hot }
 function getFinanceNews() {
     const list = [], L = getLoans(), due = getLoansDue(), money = Math.floor(numOr(state.money, 0)), price = getInsurancePrice(), ins = state.insurance || {}, tank = numOr(state.fuelTank, 0), max = getFuelTankCapacity(), mood = getFuelMood();
-    if (money < 0) list.push({ icon: 'banka', t: `Pokladna je v mínusu ${kc(-money)}`, s: 'Pomůže doručená zakázka, výběr ze spoření nebo kontokorent.', b: 'Otevřít banku', go: 'banka', hot: true });
+    if (money < 0) list.push({ id: 'minus', icon: 'banka', t: `Pokladna je v mínusu ${kc(-money)}`, s: 'Pomůže doručená zakázka, výběr ze spoření nebo kontokorent.', b: 'Otevřít banku', go: 'banka', hot: true });
     if (state.raid) list.push({ icon: 'stit', t: 'Někdo skupuje tvoji firmu', s: 'Odkup svoje akcie dřív, než jich bude mít většinu.', b: 'Bránit firmu', go: 'competition', hot: true });
-    if (due > 0) list.push({ icon: 'den', t: `O půlnoci se strhne splátka ${kc(due)}`, s: money >= due ? 'Peněz na ni máš dost.' : `V pokladně je teď ${kc(Math.max(0, money))}.`, b: 'Půjčky', go: 'banka', hot: money < due });
+    if (due > 0) list.push({ id: 'splatka', icon: 'den', t: `O půlnoci se strhne splátka ${kc(due)}`, s: money >= due ? 'Peněz na ni máš dost.' : `V pokladně je teď ${kc(Math.max(0, money))}.`, b: 'Půjčky', go: 'banka', hot: money < due });
     else if (state.debt > 0 && !L.shark) list.push({ icon: 'banka', t: `Dluh u banky je ${kc(state.debt)}`, s: 'Dokud ho nesplatíš, přibývá na něm úrok.', b: 'Půjčky', go: 'banka' });
-    if (ins.active && ins.days <= 1) list.push({ icon: 'stit', t: 'Pojištění zítra končí', s: 'Prodloužení přičte dalších 7 dní.', b: `Prodloužit · ${kc(price)}`, go: 'insure' });
+    const pay = getDaysToPay() === 1 ? getSlip().total : 0;
+    if (pay > 0) list.push({ id: 'vyplaty', icon: 'clovek', t: `Zítra jsou výplaty, zatím ${kc(pay)}`, s: money >= pay ? 'Odejdou samy, peněz na ně máš dost.' : 'Co bude chybět, doplatí se příště.', b: 'Výplaty', go: 'payroll' });
+    if (ins.active && ins.days <= 1) list.push({ id: 'pojisteni', icon: 'stit', t: 'Pojištění zítra končí', s: 'Prodloužení přičte dalších 7 dní.', b: `Prodloužit · ${kc(price)}`, go: 'insure' });
     else if (!ins.active && money >= price * 4) list.push({ icon: 'stit', t: 'Auta nejsou pojištěná', s: 'Pokuty, škody a poruchy platíš v plné výši.', b: `Pojistit na 7 dní · ${kc(price)}`, go: 'insure' });
-    if (mood <= -3 && tank < max * 0.9) list.push({ icon: 'nafta', t: `Nafta je o ${-mood} % levnější než obvykle`, s: `V nádrži máš ${Math.floor(tank).toLocaleString('cs-CZ')} z ${max.toLocaleString('cs-CZ')} l.`, b: 'Koupit naftu', go: 'nafta' });
+    if (mood <= -3 && tank < max * 0.9) list.push({ id: 'nafta', icon: 'nafta', t: `Nafta je o ${-mood} % levnější než obvykle`, s: `V nádrži máš ${Math.floor(tank).toLocaleString('cs-CZ')} z ${max.toLocaleString('cs-CZ')} l.`, b: 'Koupit naftu', go: 'nafta' });
     else if (tank < max * 0.1) list.push({ icon: 'nafta', t: tank < 1 ? 'Firemní nádrž je prázdná' : 'Firemní nádrž dochází', s: `Litr teď stojí ${getTankFuelPrice().toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Kč. ${mood >= 3 ? 'Je to dráž než obvykle, auta zatím natankují cestou.' : 'Auta zatím tankují cestou.'}`, b: 'Nafta', go: 'nafta' });
     if (numOr(state.reputation, 100) < 80) list.push({ icon: 'obchod', t: `Reputace klesla na ${Math.round(state.reputation)} %`, s: 'Lepší zakázky chtějí lepší pověst. Pomůže reklama.', b: 'Reklama', go: 'firma' });
     if (!state.ipo.active && getNetWorth() >= IPO_MIN_VALUE) list.push({ icon: 'budova', t: 'Firma může na burzu', s: `Dostaneš ${kc(getIpoCapital())}, potom vyplácíš část zisku.`, b: 'Vstup na burzu', go: 'firma' });
     const next = (state.termDeposits || []).slice().sort((a, b) => a.daysLeft - b.daysLeft)[0];
     if (next) list.push({ icon: 'den', t: `Za ${daysText(next.daysLeft)} se vrátí vklad`, s: `Přijde ${kc(getTermDepositPayout(next))}.`, b: 'Vklady', go: 'banka' });
-    if (!(state.debt > 0) && money >= 500000 && getFinanceSavings() < money) list.push({ icon: 'banka', t: 'V pokladně leží volné peníze', s: `Spořicí účet nese ${pct(getSavingsRate())} denně a vybrat můžeš kdykoli.`, b: 'Uložit', go: 'banka' });
+    if (!(state.debt > 0) && money >= 500000 && getFinanceSavings() < money) list.push({ id: 'leze', icon: 'banka', t: 'V pokladně leží volné peníze', s: `Spořicí účet nese ${pct(getSavingsRate())} denně a vybrat můžeš kdykoli.`, b: 'Uložit', go: 'banka' });
     return list.slice(0, FINANCE_ROWS);
 }
 const financeRow = (n, i) => `<div class="fi-row${n.hot ? ' hot' : ''}"><i class="ikona">${homeIcon(n.icon)}</i><span><b>${txt(n.t)}</b><small>${txt(n.s)}</small></span><button type="button" class="btn ${i ? 'btn-dark' : 'btn-orange'}" data-fi-go="${n.go}">${txt(n.b)}</button></div>`;
@@ -67,13 +69,13 @@ function renderFinance() {
     document.getElementById('fi-take').hidden = !(numOr(state.bankDeposit, 0) >= 1);
     if (finance.part !== 'prehled') return;
     const w = getWeek(), profit = Math.round(getWeekProfit(w)), list = getFinanceNews();
-    const html = (list.length ? list.map(financeRow).join('') : '<p class="fi-ok">Všechno je v pořádku, nic teď řešit nemusíš.</p>')
+    const html = renderSimonaCard(list) + (list.length ? list.map(financeRow).join('') : '<p class="fi-ok">Všechno je v pořádku, nic teď řešit nemusíš.</p>')
         + `<button type="button" class="fi-week" data-fi-go="stats"><span>Tento týden: tržby <b>${kc(numOr(w.income, 0))}</b>, provoz <b>${kc(numOr(w.costs, 0))}</b></span><span>${profit < 0 ? 'Ztráta' : 'Zisk'} <b class="${profit < 0 ? 'zle' : 'ok'}">${kc(Math.abs(profit))}</b></span></button>`;
     if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; } // beze změny se nepřekresluje, ať tlačítko nezmizí pod prstem
 }
 document.getElementById('fi-now').addEventListener('click', e => {
     const b = e.target.closest('[data-fi-go]'); if (!b) return; const go = b.dataset.fiGo;
-    if (go === 'insure') { buyInsurance(); renderFinance(); } else if (FINANCE_PARTS.includes(go)) openFinance(go); else openTab(go);
+    if (go === 'insure') { buyInsurance(); renderFinance(); } else if (go === 'payroll') openPayroll(); else if (go === 'simona') goSimona(); else if (FINANCE_PARTS.includes(go)) openFinance(go); else openTab(go);
 });
 
 // --- Investice: seznam vlevo, vpravo graf a nákup toho, co je vybrané ---

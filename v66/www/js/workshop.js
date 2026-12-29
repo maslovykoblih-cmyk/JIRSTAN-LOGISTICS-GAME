@@ -21,7 +21,7 @@ function repairVehicle(vid, type, cost) {
     if(state.money >= cost) {
         addMoney(-cost);
         let v = type==='ship' ? state.ships.find(x=>x.id===vid) : (type==='plane' ? state.planes.find(x=>x.id===vid) : state.vehicles.find(x=>x.id===vid));
-        if(v) { fixMachine(v); notify("OPRAVA", "Stroj kompletně opraven!", "success"); renderWorkshop(); saveGame(); }
+        if(v) { if (type !== 'ship' && type !== 'plane') addBook(v, 'r', cost); fixMachine(v); notify("OPRAVA", "Stroj kompletně opraven!", "success"); renderWorkshop(); saveGame(); }
     } else notify("FINANCE", "Nemáš dost peněz!", "warning");
 }
 
@@ -36,7 +36,7 @@ function repairAll() {
     if(totalCost === 0) return notify("DÍLNA", "Všechny stroje jsou již opravené.", "info");
     
     if(state.money >= totalCost) {
-        addMoney(-totalCost);
+        addMoney(-totalCost); state.vehicles.forEach(v => addBook(v, 'r', calcCost(v, 'truck')));
         [...state.vehicles, ...state.ships, ...state.planes].forEach(fixMachine);
         notify("DÍLNA", `Celá flotila hromadně opravena za ${totalCost.toLocaleString('cs-CZ')} Kč.`, "success"); renderWorkshop(); saveGame();
     } else notify("FINANCE", "Nemáš dost peněz na kompletní servis!", "warning");

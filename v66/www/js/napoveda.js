@@ -16,7 +16,7 @@ const HELP_PAGES = {
     auction: ['Burza zakázek', 'Vybereš zakázku a auto, které ji odveze. Peníze přijdou, až dojede.'],
     customers: ['Zákazníci', 'Stálí zákazníci platí líp, když jim vozíš včas a čistým autem. Smlouva je víc jízd s odměnou na konci.'],
     today: ['Dnes', 'Jedna zakázka denně za dvojnásobek. Za pět splněných dnů v týdnu dostaneš nátěr na auto.'],
-    hr: ['Lidé', 'Tvoji řidiči. Každý potřebuje auto, odpočinek a dobrou náladu. Zkušenější vydělá víc.'],
+    hr: ['Lidé', 'Tvoji řidiči. Každý potřebuje auto, odpočinek a dobrou náladu. Zkušenější vydělá víc. Výplaty odejdou samy jednou týdně, podle toho, co kdo odvezl.'],
     workshop: ['Autoservis', 'Auta se jízdou opotřebují a zašpiní. Tady je opravíš, umyješ a vylepšíš. V kabině zařídíš řidiči pohodlí, třeba měnič napětí a kávovar.'],
     warehouse: ['Sklad', 'Zboží levně nakoupíš a pošleš do města, které ho zrovna shání. Vezou ho tvoje auta.'],
     gas: ['Benzínky', 'Tvoje auta tu tankují levněji a cizí ti za naftu platí. Hlídej jen, aby nádrž nebyla prázdná.'],

@@ -30,6 +30,7 @@ function countWeekMoney(amt, kind) {
 function countWeekTrip(v, d, pay) {
     const w = getWeek(), x = w.drivers[d.id] = w.drivers[d.id] || { n: 0, late: 0, km: 0, pay: 0 }, km = numOr(v.job.dist, 0);
     x.n++; x.km += km; x.pay += pay; x.car = v.model; if (isJobLate(v.job)) x.late++;
+    countTripWage(v, d, pay); // výplata řidiče a kniha auta (mzdy.js)
     if (km > numOr(w.far && w.far.km, 0)) w.far = { name: d.name, img: getDriverPortrait(d), to: v.job.dest, km, car: v.model };
 }
 // Příhoda z cesty. Do přehledu se dostane ta, o které se nejvíc mluví.
@@ -43,7 +44,8 @@ function tellWeek(d, text, fx) {
 // Volá se z daily(). Týden, který se počítá teprve chvilku (stará hra), se dopočítá s tím dalším.
 function weekDaily() {
     if ((state.day - 1) % 7 || state.day - getWeek().from < 3) return;
-    const r = createWeekReport(getWeek()), top = state.weekTop;
+    const slip = payWages(), r = createWeekReport(getWeek()), top = state.weekTop;
+    if (slip.total) r.pay = slip;
     state.weekTop = { income: Math.max(r.income, top ? top.income : 0), profit: Math.max(getWeekProfit(r), top ? top.profit : 0), all: top ? !!top.all : r.from === 1 };
     state.weeks = [...getWeeks(), r].slice(-WEEK_KEEP); state.week = null; getWeek(); state.weekNew = true;
     pushToTicker(`<b>TÝDENNÍ PŘEHLED:</b> ${r.title}.`, 'info');
@@ -116,6 +118,7 @@ function openWeek(i = getWeeks().length - 1) {
     showModal(`<div class="wk"><div class="wk-top">${photo}<div class="wk-title"><span>Týden ${r.n} · ${r.from === r.to ? 'den ' + r.to : `dny ${r.from}–${r.to}`}</span><h2>${txt(r.title)}</h2></div></div><div class="wk-body">
         <div class="wk-nums">${num('Tržby', kc(r.income), '#8be07a', was(o => o.income, kc))}${num('Zisk', weekSign(profit, '\u00A0Kč'), profit < 0 ? '#ffb38a' : '#8be07a', was(getWeekProfit, x => weekSign(x, '\u00A0Kč')))}${num('Zakázky', r.deliveries.toLocaleString('cs-CZ'), '#5fe0c8', was(o => o.deliveries, x => x.toLocaleString('cs-CZ')))}${num('Reputace', r.rep ? weekSign(r.rep) : 'beze změny', '#ffd66b', `<em>teď ${r.repNow}\u00A0%</em>`)}</div>
         <p class="wk-note">${r.costs ? `Provoz stál ${kc(r.costs)}: nafta, opravy, zboží, lidé a úroky.` : 'Provoz tentokrát nic nestál.'}${r.invest > 0 ? ` Do aut, budov a dalšího rozvoje šlo ${kc(r.invest)}.` : r.invest < 0 ? ` Prodej aut a vybavení přinesl ${kc(-r.invest)}.` : ''}${r.bank ? ` Půjčky, vklady a podíly (${weekSign(r.bank, '\u00A0Kč')}) se do zisku nepočítají.` : ''}${r.km ? ` Všechny stroje najely ${weekKm(r.km)}.` : ''}</p>
+        ${r.pay ? `<details class="mz-last"><summary>Výplaty ${kc(r.pay.paid)}</summary>${renderSlip(r.pay)}</details>` : ''}
         ${cards.length ? `<div class="wk-cards">${cards.join('')}</div>` : ''}
         <div class="wk-end">${old ? `<button type="button" class="btn btn-dark" onclick="openWeek(${i - 1})">‹ Týden ${old.n}</button>` : ''}${all[i + 1] ? `<button type="button" class="btn btn-dark" onclick="openWeek(${i + 1})">Týden ${all[i + 1].n} ›</button>` : ''}<button type="button" class="btn btn-green" onclick="closeModal()">Pokračovat</button></div></div></div>`);
     const box = document.querySelector('.modal-box'); if (box) box.scrollTop = 0;
