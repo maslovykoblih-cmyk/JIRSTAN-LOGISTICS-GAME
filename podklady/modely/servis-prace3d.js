@@ -131,7 +131,7 @@ function createServisWork(T, scene, o = {}) {
             const on = [mx + 0.25, my - y, mz], pile = [w.x0 - 0.55, w.r - y, w.z - 0.05], store = [w.x0 - 1.6, w.r - y, w.z + 1.6], dump = [w.x0 - 0.35, w.r - y, w.z + 1.95], worn = new T.Group(); S.wheel.remove(S.tire); car.add(worn); worn.add(S.tire); make(k => { k.box('metal', '#e8edf6', 0.03, 0.035, 0.035, -w.w * 0.2, w.r - 0.005, 0).tube('solid', '#6d5a48', w.r + 0.002, w.w * 0.3, 0, 0, 0, 'x', 28); }, S.tire); // sjetá guma: prošlapaný pruh a hřebík
             S.wheel.remove(S.fresh); const nova = new T.Group(); car.add(nova); nova.add(S.fresh); S.fresh.visible = true;
             const follow = g => { g.position.copy(S.wheel.position); g.rotation.copy(S.wheel.rotation); };
-            return { S, cut: S.cut, f(i, t) {
+            return { S, tyre: nova, cut: S.cut, f(i, t) {
                 if (i === 0) { S.bolts(t, 1); follow(worn); nova.position.set(...store); }
                 if (i === 1) { S.off(seg(t, 0, 0.8) * 0.72 + 0.001); const q = seg(t, 0.55, 1), p = S.wheel.position.clone(); S.wheel.position.set(mix(p.x, on[0], q), mix(p.y, on[1], q) + Math.sin(q * Math.PI) * 0.12, mix(p.z, on[2], q)); S.wheel.rotation.x = mix(S.wheel.rotation.x, 0, q); follow(worn); nova.position.set(...store); }
                 if (i === 2) { S.wheel.position.set(...on); const a = seg(t, 0, 0.32), c = seg(t, 0.28, 0.62), r = seg(t, 0.62, 1) * Math.PI * 4; const p = [on[0] - 0.55, on[1], on[2]]; a < 1 ? (a < 0.5 ? fly(worn, on, p, a * 2) : fly(worn, p, dump, a * 2 - 1, 0.1)) : worn.position.set(...dump); worn.rotation.set(a * 2, 0, 0); c < 0.6 ? fly(nova, store, p, c / 0.6, 0.15) : fly(nova, p, on, (c - 0.6) / 0.4); S.wheel.rotation.x = nova.rotation.x = r; ok.visible = t > 0.95; }
@@ -189,7 +189,7 @@ function createServisWork(T, scene, o = {}) {
     // Pomůcky pro další scény. y = výška auta, pro kterou se scéna staví.
     const kit = { T, C, M, car, floor, make, at, seg, mix, fly, cart, stand, stream, soft, surface, findWheels, wheelSet, carMeshes, own, BUILD, calm, phone, lifted, get y() { return y; }, get job() { return job; } };
 
-    const view = () => { if (!job) return null; const v = job.now.view(Math.min(3, next)), up = job.bay ? job.bay.up : y, p = [v.x + job.x, v.y + up, v.z + job.z]; return { ...v, x: p[0], y: p[1], z: p[2], w: v.w * (phone ? 0.86 : 1) }; };
+    let aim = null; const view = () => { if (!job) return null; const v = aim || job.now.view(Math.min(3, next)), up = job.bay ? job.bay.up : y, p = [v.x + job.x, v.y + up, v.z + job.z]; return { ...v, x: p[0], y: p[1], z: p[2], w: v.w * (phone ? 0.86 : 1) }; };
 
     // --- Značky: „tady to je“ má tvar kosočtverce s vykřičníkem, „v pořádku“ kruh s fajfkou, „klepni sem“ prstenec ---
     const icon = draw => { const c = document.createElement('canvas'); c.width = c.height = 128; draw(c.getContext('2d')); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const m = new T.SpriteMaterial({ map: t, depthTest: false, toneMapped: false, sizeAttenuation: true }); return m; };
@@ -239,7 +239,7 @@ function createServisWork(T, scene, o = {}) {
     function close() {
         if (!job) return; run = null; if (job.now && job.now.cut) job.now.cut.restore(); job.hid.forEach(q => { q.visible = true; }); if (job.bay) { job.bay.up = job.had; if (calm) { job.bay.y = job.had; job.bay.car.position.y = job.had; job.bay.moving.forEach(m => { m.position.y = job.had; }); } }
         scene.onBeforeRender = before; if (eye) { eye.cam.near = eye.near; eye.cam.updateProjectionMatrix(); eye = null; } folk.forEach(m => { m.visible = true; });
-        for (const g of [car, floor]) while (g.children.length) g.remove(g.children[0]); own.splice(0).forEach(g => g.dispose()); root.visible = false; ring.visible = false; clearMarks(); job = null; next = 0;
+        for (const g of [car, floor]) while (g.children.length) g.remove(g.children[0]); own.splice(0).forEach(g => g.dispose()); root.visible = false; ring.visible = false; clearMarks(); job = null; next = 0; aim = null;
     }
     function update(dt = 0) {
         let busy = false; clock += dt; for (const s of marks) if (s.age < 1) { s.age = Math.min(1, s.age + dt * 3.2); s.scale.setScalar(MARK * seg(s.age, 0, 1) + 0.001); busy = true; }
@@ -249,7 +249,8 @@ function createServisWork(T, scene, o = {}) {
     return {
         open, step, hold, drop, close, update, kit, get fault() { return job ? job.fault : ''; },
         get hand() { return job && next < 4 ? (SERVIS_HANDS[job.fault] || [])[next] || 'klep' : ''; }, // čím se dělá krok, který je na řadě
-        mark, clearMarks,
+        mark, clearMarks, world,
+        get now() { return job && job.now; }, set aim(v) { aim = v; }, // popis scény a vlastní pohled pro servis-pohyby3d.js
         spot: () => job && next < 4 ? world(job.now.spot(next)) : null, // bod ve scéně, na obrazovku ho převede hall.at('', bod)
         view, // pohled pro hall.VIEWS
         get next() { return next; }, get running() { return !!run; }, get ready() { return ready(); },
