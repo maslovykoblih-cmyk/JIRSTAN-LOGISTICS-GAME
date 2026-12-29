@@ -52,7 +52,8 @@ work.close();
 work.update(dt);                     // vrátí true, dokud se něco hýbe
 ```
 - Jeden krok trvá nejvýš 1,2 sekundy.
-- Místa závad na autě jsou v `servis.js` jako `PART_SPOTS`, stání v `servis3d.js` jako `SERVIS_BAYS`.
+- Zkušební verze už ve hře je. Přesné kroky a místa na autě jsou v `v66/www/js/servis-prace.js` (`SERVICE_WORK`, `at` a `steps`), stání v `servis3d.js` jako `SERVIS_BAYS`. **Drž se pořadí a počtu kroků odtud**, má přednost před tabulkou výš.
+- Dnes je v panelu jednoduchá kreslená scéna (`drawServiceWork`). Tvůj model ji nahradí ve 3D, v seznamu bez 3D zůstane.
 - Kolo a díly stačí obecné. Musí sednout na dodávku, sólo i tahač.
 - Navíc značka „tady je to v pořádku“ a „tady to je“, poznatelná i bez barvy.
 

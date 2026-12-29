@@ -1182,3 +1182,13 @@ Podle postřehů z hraní. Ceny a uložené hry se nezměnily.
 - **Telefonát z cesty:** místo „lhůta neběží“ je tam „Tahle zakázka na tebe počká. Ostatní auta jedou dál.“
 - **Výměna řidiče a prodej:** auto, které jezdí pro dispečera, skoro nikdy nestálo doma, takže nešlo prodat ani přesadit. Na cestě teď jde klepnout na „Nechat doma“ (`v.stayHome`). Dispečer ho pak neposílá, zvoneček dá vědět a „Dál“ se na něm zastaví. Prodej je hned pod řidičem.
 - **Hala garáže** má nejvýš 6 stání (`GARAZ.max`), dřív 12 a zakryla autoservis. Kapacita firmy je pořád bez stropu, další auta parkují na dvoře.
+
+## 65. Servis na zkoušku ve `v66`
+Krok 1 z `podklady/PLAN-KROKY.md`. Nový soubor `js/servis-prace.js`, vzhled na konci `hala.css`.
+- **Hledání:** u brzd, pneumatik, oleje a baterie zákazník řekne, jen co auto dělá. Hráč prohlíží čtyři místa v hale nebo v panelu. Špatné místo nic nestojí a přidá stopu. Najít to může i mechanik.
+- **Oprava vlastníma rukama:** čtyři až pět klepnutí na obrázku zblízka nebo na štítek ve 3D. Auto je hned hotové a zákazník přidá spropitné 10 % z ceny práce (`SERVICE_TIP`).
+- **Bez spěchu:** dokud se hráč na opravu dívá, čas práce stojí. Když odejde, dodělá ji mechanik bez spropitného.
+- **Beze změny:** ostatních pět závad, ceny, díly i oprava přes mechanika. Zákazníci z uložených her mají závadu známou jako dřív.
+- První zákazník po této změně má vždy jednu ze čtyř závad, ať si to hráč hned vyzkouší (`state.service.first`).
+- Test `servis.cjs` hlídá, že ani kdo opravuje všechno sám, nevydělá servisem víc než jízdami.
+- Obrázky oprav jsou jednoduché kresby v kódu. Nahradí je balík G1 od grafického vlákna.

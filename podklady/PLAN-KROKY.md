@@ -10,6 +10,8 @@ Dělá se jeden krok po druhém. Po každém si ho majitel zahraje a teprve poto
 - Garáž má nejvýš 6 stání a nezakrývá autoservis. Auto jde nechat doma, vyměnit řidiče a prodat.
 
 ## Krok 1: Servis na zkoušku
+**Stav 29. 12. 2026:** ve hře na `claude/gracious-davinci-ahymd5`, čeká na vyzkoušení majitelem. Kroky oprav a místa na autě jsou v `v66/www/js/servis-prace.js`.
+
 Majitel si má vyzkoušet, jestli ho to baví. Jen čtyři závady: brzdy, pneumatiky, olej, baterie.
 1. Zákazník řekne, co auto dělá. Neřekne, co je rozbité.
 2. Hráč v hale klepe na místa auta a hledá. Špatné místo nic nestojí, jen řekne „tady je to v pořádku“ a přidá stopu.
