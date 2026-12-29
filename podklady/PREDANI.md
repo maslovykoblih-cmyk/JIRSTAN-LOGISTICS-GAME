@@ -394,7 +394,7 @@ hall.at('', crew.head('klara'));        // místo pro štítek nad hlavou
 
 ## Hledání závady a oprava prstem (G1b)
 
-Náhled: `servis-zakazka.html` (celá zakázka od příjezdu po rozloučení, hratelná) a `servis-zakazka.jpg`. **První verzi si majitel zahrál a baví ho („to je fakt zábavný“).** Chtěl opravu delší a víc závad. Delší verze níž čeká na schválení.
+Náhled: `servis-zakazka.html` (celá zakázka od příjezdu po rozloučení, hratelná) a `servis-zakazka.jpg`. **První verzi si majitel zahrál a baví ho („to je fakt zábavný“).** Chtěl opravu delší a víc závad. Delší verzi i všechny 3D opravy níž schválil 29. 12. 2026, můžou do hry.
 Jeho přání: oprava **zábavná, ale ne složitá**, a „když už se rozhodnu opravovat, ať to není tak rychlý“. Proto je pohybů víc, ale každý je jednoduchý. Nic neběží na čas a nejde nic pokazit.
 
 Průběh: zákazník řekne, co auto dělá → „Najít závadu“ → čtyři místa na autě → „Tady to je!“ a jméno závady → oprava → předání, spropitné, rozloučení.
