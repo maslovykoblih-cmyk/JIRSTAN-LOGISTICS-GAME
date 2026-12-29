@@ -36,7 +36,7 @@ class HQVisualizer {
                 this.addFloatingText("Chybí peníze!", x, y - 10, "var(--red)");
             }
         }
-        // Vojta's desk is at x: 90-130, y: 40-90
+        // Jirka's desk is at x: 90-130, y: 40-90
         else if (x >= 90 && x <= 130 && y >= 40 && y <= 90) {
             this.vojtaDrink = 60; // Drink animation
             if (state.money >= 5000) {
@@ -44,9 +44,9 @@ class HQVisualizer {
                 this.addFloatingText("☕ Káva", x, y - 10, "var(--blue)");
                 if (state.staff.dispatcher.active) {
                     gainDispatcherXP(20);
-                    notify("VOJTA", "Dispečer Vojta dostal čerstvou kávu! (+20 XP)", "success");
+                    notify("JIRKA", "Dispečer Jirka dostal čerstvou kávu! (+20 XP)", "success");
                 } else {
-                    notify("VOJTA", "Vojta dostal kávu, ale momentálně pro tebe nepracuje.", "warning");
+                    notify("JIRKA", "Jirka dostal kávu, ale momentálně pro tebe nepracuje.", "warning");
                 }
             } else {
                 this.addFloatingText("Chybí peníze!", x, y - 10, "var(--red)");
@@ -171,11 +171,11 @@ class HQVisualizer {
         ctx.fillStyle = 'var(--gold)';
         ctx.fillRect(officeL + 31, floorY - 20, 4, 4);
         
-        // Dispatcher Desk (Vojta, x: 105)
+        // Dispatcher Desk (Jirka, x: 105)
         ctx.fillStyle = '#2c3e50'; // Chair
         ctx.fillRect(officeL + 95, floorY - 24, 6, 12);
         
-        // Vojta character
+        // Jirka character
         ctx.fillStyle = '#e0a899'; // Skin
         ctx.fillRect(officeL + 96, floorY - 30, 8, 8);
         ctx.fillStyle = '#4e3629'; // Hair
@@ -183,13 +183,13 @@ class HQVisualizer {
         ctx.fillStyle = this.vojtaDrink > 0 ? '#ff9d00' : '#00f260'; // Orange shirt when drinking
         ctx.fillRect(officeL + 97, floorY - 22, 7, 10);
         
-        // Headset on Vojta
+        // Headset on Jirka
         ctx.fillStyle = 'white';
         ctx.fillRect(officeL + 95, floorY - 28, 1, 3); // Mic
         ctx.fillStyle = 'black';
         ctx.fillRect(officeL + 99, floorY - 31, 3, 1); // Headband
         
-        // Vojta's Table
+        // Jirka's Table
         ctx.fillStyle = '#653815';
         ctx.fillRect(officeL + 90, floorY - 14, 2, 14);
         ctx.fillRect(officeL + 123, floorY - 14, 2, 14);

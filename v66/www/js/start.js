@@ -4,7 +4,7 @@
 // ============================================================
 
 const START_STEPS = [
-    { n: 'Vezmi první zakázku', t: 'Dodávka stojí na základně a řidič Radim má volno.', b: 'Vybrat zakázku', pay: 10000, go: () => { openTab('auction'); showMyOffers(); }, ok: () => getDeliveries() > 0 || state.vehicles.some(v => v.job) },
+    { n: 'Vezmi první zakázku', t: 'Dodávka stojí na základně a řidič Stanislav má volno.', b: 'Vybrat zakázku', pay: 10000, go: () => { openTab('auction'); showMyOffers(); }, ok: () => getDeliveries() > 0 || state.vehicles.some(v => v.job) },
     { n: 'Podívej se, kudy jede', t: 'Na mapě uvidíš svoje auto na silnici.', b: 'Otevřít mapu', pay: 10000, go: () => openTab('dispatch'), ok: () => state.start.map },
     { n: 'Doruč první zakázku', t: 'Auto dojede samo. Když nechceš čekat, posuň čas.', b: 'O hodinu dál', pay: 25000, go: () => skipTime(1), ok: () => getDeliveries() > 0 },
     { n: 'Pošli zboží ze skladu', t: 'V regálech leží první obilí a ocel. Města za ně zaplatí víc, než stojí u nás.', b: 'Do skladu', pay: 25000, go: () => openTab('warehouse'), ok: () => numOr(state.warehouse.sent, 0) > 0 },

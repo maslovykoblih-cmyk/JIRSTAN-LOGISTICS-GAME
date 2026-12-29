@@ -12,7 +12,13 @@ const PORTRAITS = [
     { img: 'portrety/ridic_7.jpg', f: false, trait: 'safe', bios: [3, 4, 5, 6] },
     { img: 'portrety/ridic_8.jpg', f: true, trait: 'eco', bios: [1, 2, 3, 7] },
     { img: 'portrety/ridic_9.jpg', f: false, trait: 'racer', bios: [0, 1, 2, 7] },
-    { img: 'portrety/ridic_10.jpg', f: false, trait: 'normal', bios: [0, 3, 4, 5] }
+    { img: 'portrety/ridic_10.jpg', f: false, trait: 'beast', bios: [0, 3, 4, 5] },
+    { img: 'portrety/ridic_11.jpg', f: false, trait: 'eco', bios: [3, 4, 5] },
+    { img: 'portrety/ridic_12.jpg', f: true, trait: 'iron', bios: [3, 5, 6] },
+    { img: 'portrety/ridic_13.jpg', f: false, trait: 'normal', bios: [2, 4, 5] },
+    { img: 'portrety/ridic_14.jpg', f: true, trait: 'nightowl', bios: [0, 1, 7] },
+    { img: 'portrety/ridic_15.jpg', f: true, trait: 'safe', bios: [3, 5, 6] },
+    { img: 'portrety/ridic_16.jpg', f: true, trait: 'beast', bios: [2, 6, 7] }
 ];
 const NAMES_W = ['Petra', 'Jana', 'Lucie', 'Tereza', 'Kateřina', 'Martina', 'Veronika', 'Lenka', 'Hana', 'Markéta', 'Eva', 'Barbora'];
 const NAMES_LW = ['Zemanová', 'Krejčí', 'Svobodová', 'Nováková', 'Dvořáková', 'Černá', 'Procházková', 'Kučerová', 'Veselá', 'Horáková', 'Němcová'];
@@ -43,6 +49,10 @@ function getFreePortrait(trait, woman, others, skip = []) {
     const used = p => others.filter(d => d.img === p.img).length, list = PORTRAITS.filter(p => (woman === undefined || p.f === woman) && !skip.includes(p.img)), min = Math.min(...list.map(used)), free = list.filter(p => used(p) === min);
     return free.find(p => p.trait === trait) || pickOne(free);
 }
+// Zakladatelé firmy. Druhé jméno měli ve starších hrách, při načtení se samo vymění. Jméno, které si hráč dal jinak, zůstane.
+const FOUNDERS = { 1: ['Stanislav Srnka', 'Radim Hradil'], 2: ['Jirka Silák', 'Vojtěch Lipan'] };
+const isFounder = (d, n) => String(d.id) === String(n) || FOUNDERS[n].includes(d.name);
+function renameFounder(d) { for (const [now, old] of Object.values(FOUNDERS)) if (d.name === old) d.name = now; }
 function getDriverPortrait(d) {
     if (!d) return 'staff_dispatcher.jpg';
     if (!d.img) d.img = (!isWoman(d) && PORTRAITS[FIRST_FACES[d.id]] || getFreePortrait(d.trait, isWoman(d), state.drivers || [])).img;
@@ -52,13 +62,14 @@ function getFavCar(d) {
     if (!d.fav) d.fav = FIRST_CARS[d.id] || FAV_CARS[Math.abs(Math.floor(numOr(Number(d.id), 0))) % FAV_CARS.length];
     return d.fav;
 }
+const getDriverFrom = d => d.age ? `<b>${d.age} let, ${txt(d.from)}.</b> ` : '';
 function isFavCar(v, d) { return !!v && !!d && getFavCar(d) === v.model; }
 
 function createDriver(others = state.drivers, skip) {
     state.drivers.forEach(getDriverPortrait); // ať se ví, které tváře už ve firmě jsou
-    const trait = pickOne(TRAITS).id, p = getFreePortrait(trait, undefined, others, skip), [first, last, bios] = p.f ? [NAMES_W, NAMES_LW, BIOS_W] : [NAMES_F, NAMES_L, BIOS];
+    const p = getFreePortrait('', undefined, others, skip), [first, last] = p.f ? [NAMES_W, NAMES_LW] : [NAMES_F, NAMES_L]; // povaha i životopis patří k tváři
     let name = '', tries = 0; do name = `${pickOne(first)} ${pickOne(last)}`; while (others.some(d => d.name === name) && ++tries < 20);
-    return { id: 0, name, gender: p.f ? 'f' : 'm', img: p.img, fav: pickOne(FAV_CARS), level: 1, xp: 0, req: 100, skills: { spd: 0 }, energy: 100, morale: 100, tacho: 0, restUntil: 0, lic: ['express', 'stehovani'], bio: bios[pickOne(p.bios)], trait, deliveries: 0 };
+    return { id: 0, name, gender: p.f ? 'f' : 'm', img: p.img, fav: pickOne(FAV_CARS), level: 1, xp: 0, req: 100, skills: { spd: 0 }, energy: 100, morale: 100, tacho: 0, restUntil: 0, lic: ['express', 'stehovani'], trait: p.trait, deliveries: 0, ...getNewLife(p, others) };
 }
 // Tři zájemci o práci. Druhý den přijdou noví, zavření okna je nemění.
 function getApplicants() {
@@ -89,6 +100,7 @@ function getDriverWords(d) {
     if (s === 'hold') say.push('Chvilku to tu zabere, pak pojedu dál.');
     if (d.road && ROAD_EVENTS[d.road.id] && state.day - d.road.day <= 2 && (s === 'road' || s === 'free')) say.push(ROAD_EVENTS[d.road.id].after);
     if (s === 'free') say.push('Auto je připravené. Stačí říct, kam pojedu.', 'Zatím si dám kafe a počkám na zakázku.');
+    if (d.says && (s === 'free' || s === 'road' || s === 'nocar')) say.push(d.says);
     if (s === 'nocar') say.push('Zatím nemám auto. Do kterého si můžu sednout?', 'Těším se, až zase pojedu.');
     if (s !== 'rest' && numOr(d.energy, 100) < 30) say.unshift('Síly docházejí. Hodil by se odpočinek nebo káva.');
     if (numOr(d.morale, 100) < 40) say.push('Dneska to nějak nejde. Trocha pohody by pomohla.');
@@ -98,10 +110,11 @@ function getDriverWords(d) {
 }
 // Co řidič firmě přináší. Čísla se berou ze stejných míst, ze kterých počítá jízda.
 function getDriverPerks(d) {
-    const t = TRAITS.find(x => x.id === d.trait) || TRAITS[0], speed = getDriverSpeedBonus(d), pay = (d.level >= 10 ? 1.03 : 1) * (d.level >= 20 ? 1.05 : 1) - 1, list = [`${t.n}: ${t.desc}`];
+    const t = TRAITS.find(x => x.id === d.trait) || TRAITS[0], speed = getDriverSpeedBonus(d), pay = (d.level >= 10 ? 1.03 : 1) * (d.level >= 20 ? 1.05 : 1) - 1, g = getGift(d), list = [`${getTraitName(t, d)}: ${t.desc}`, `${g.n}: ${g.say}${g.why ? ` ${g.why[0].toUpperCase() + g.why.slice(1)}.` : ''}`];
     if (speed > 0) list.push('Praxe: ' + fxText({ speed }));
     if (pay > 0) list.push('Zkušený profík: ' + fxText({ pay }));
     if (d.id === 1) list.push(`Ředitel: odměny za všechny zakázky ${fxNumber(getCeoBonus(d.level), true)}`);
+    if (d.likes) list.push(`Má ${bySex(d, 'rád', 'ráda')}: ${d.likes}`);
     if (d.id === 2) list.push(`Šéf provozu: ruční opravy −${pct(getCooDiscount(d.level))}`);
     return list;
 }
@@ -130,7 +143,7 @@ function renderPeople() {
     const next = Math.max(1, Math.ceil((numOr(d.req, 100) - numOr(d.xp, 0)) / getDeliveryXp())), jobs = n => `${n} ${n === 1 ? 'zakázka' : n < 5 ? 'zakázky' : 'zakázek'}`;
     put('.pe-face', `<button type="button" data-do="talk" aria-label="${txt(d.name)}, zeptat se, co je nového"><img src="${txt(getCutout(d))}" style="--c:${getFaceColor(d)}" alt="" onerror="imgFallback(this)"></button>`);
     const bars = [['Energie', full(d.energy), full(d.energy) + ' %', d.energy < 30 ? 'var(--red)' : 'var(--teal)'], ['Nálada', full(d.morale), full(d.morale) + ' %', d.morale < 40 ? 'var(--red)' : 'var(--gold)'], ['Zkušenosti', Math.min(100, d.level * 5), `úroveň ${d.level}`, 'var(--blue)']];
-    put('.pe-head', `<span class="pe-state ${s.id}">${s.long}</span><h2>${txt(d.name)}</h2><p class="pe-bio">${txt(d.bio || '')}</p>`);
+    put('.pe-head', `<span class="pe-state ${s.id}">${s.long}</span><h2>${txt(d.name)}</h2><p class="pe-bio">${getDriverFrom(d)}${txt(d.bio || '')}</p>`);
     const mine = ask && ask.driver === d, said = people.said && String(people.said.id) === String(d.id) && !people.talk;
     put('.pe-say', mine ? `„${txt(ask.text)}“` : txt(said ? people.said.t : say[(state.day + people.talk) % say.length]));
     put('.pe-ask', mine ? ask.options.map((o, i) => `<button type="button" data-ask="${i}">${txt(o.t)}<span class="${o.m > 0 ? 'plus' : 'minus'}">${getAskEffect(o)}</span></button>`).join('') : ''); box.querySelector('.pe-card').classList.toggle('asks', !!mine);
@@ -174,7 +187,7 @@ document.getElementById('people').addEventListener('click', e => {
 function openHireModal() {
     const price = getHirePrice(), broke = state.money < price;
     showModal(`<div class="pe-modal"><h2>Kdo přijde do firmy?</h2><p>Nábor stojí ${kc(price)}. Zítra přijdou další zájemci.${broke ? ' <b>Na nábor teď v pokladně není dost peněz.</b>' : ''}</p>
-        <div class="pe-hire">${getApplicants().map((a, i) => { const t = TRAITS.find(x => x.id === a.trait); return `<article><img src="${txt(a.img)}" alt="" onerror="imgFallback(this)"><div><h3>${txt(a.name)}</h3><p>${txt(a.bio)}</p><p><b>${t.n}</b>: ${t.desc}</p><p>♥ ${txt(a.fav)}</p></div><button type="button" class="btn btn-green" onclick="hireApplicant(${i})" ${broke ? 'disabled' : ''}>Najmout</button></article>`; }).join('')}</div>
+        <div class="pe-hire">${getApplicants().map((a, i) => { const t = TRAITS.find(x => x.id === a.trait), g = getGift(a); return `<article><img src="${txt(a.img)}" alt="" onerror="imgFallback(this)"><div><h3>${txt(a.name)}</h3><p>${getDriverFrom(a)}${txt(a.bio)}</p><p><b>${getTraitName(t, a)}</b>: ${t.desc}</p><p><b>${g.n}</b>: ${g.say}</p><p>♥ ${txt(a.fav)}</p></div><button type="button" class="btn btn-green" onclick="hireApplicant(${i})" ${broke ? 'disabled' : ''}>Najmout</button></article>`; }).join('')}</div>
         <button type="button" class="btn btn-dark" onclick="closeModal()">Zavřít</button></div>`);
 }
 function hireApplicant(i) {

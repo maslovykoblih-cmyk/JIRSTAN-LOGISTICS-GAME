@@ -1229,3 +1229,11 @@ Auta k natření byla v jednom řádku se schovaným posuvníkem, takže s vět�
 - Nikdo se nevrátí dřív než po osmi jiných, pokud je z koho vybírat, a mezi posledními šesti závadami se žádná neopakuje. Věty o závadě se střídají.
 - Hra si pamatuje poslední opravu každého zákazníka a připomene ji při návratu. Od třetí opravy má u jména srdíčko, slevu nedává.
 - Stará hra začne bez historie, rozpracované zakázky zůstanou.
+
+## 72. Zakladatelé, 35 událostí na cestě a řidiči s příběhem ve `v66`
+- Ředitel se jmenuje Stanislav Srnka a šéf provozu Jirka Silák. Uložená hra si jména vymění sama, jméno, které si hráč dal jinak, zůstane. Bonus zakladatele se pozná podle čísla nebo celého jména (`isFounder` v `drivers.js`), ne podle kousku jména.
+- Událostí na cestě je 35, dřív osm. Deset má novou scénu ve 3D (`udalosti-dalsi3d.js`), čtyři si půjčují podobnou, ostatní mají zatím kreslenou krajinu. Neopakuje se posledních deset.
+- Tři příběhy pokračují po pár dnech podle toho, co hráč zvolil: kapela, starý vůz a paní s balíkem. Hra si to pamatuje v `state.roadDid`.
+- Řidičů je 16 tváří. Nový člověk má věk, město, životopis, co má rád, a umění z dřívějška. U většiny událostí mu umění přidá možnost navíc. Povaha teď patří k tváři.
+- Kdo už ve firmě je, tomu se jméno, tvář, povaha ani životopis nemění, dostane jen umění podle svého čísla.
+- Texty jsou v `road-dalsi.js` a `ridici-dalsi.js`, částky v `balance.js`.

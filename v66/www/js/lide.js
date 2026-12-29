@@ -9,8 +9,8 @@ const OFFICE_TEAM = {
     dispatcher: { n: 'Dispečer', img: 'styl/dispecer.webp', c: '#bcdcff', role: 'dispatcher', gives: 'Rozdělí za tebe běžné jízdy', job: 'Rozdělí běžné jízdy autům, která mu svěříš. S každou úrovní zvládne o auto víc. Lepší zakázky nechá tobě.' },
     mechanic: { n: 'Mechanik', img: 'styl/mechanik.webp', c: '#ffd27a', role: 'mechanic', gives: 'Zlevní opravy všech aut', job: `Stará se o všechna auta a opravy s ním stojí míň. S každou úrovní ušetří o ${pct(-MECHANIC_LEVEL_FX)} víc, nejvýš do úrovně ${MECHANIC_LEVEL_MAX + 1}.` },
     accountant: { n: 'Simona Vránová', img: 'styl/simona.webp', c: '#ffc9dd', role: 'accountant', gives: 'Zvýší úrok na spořicím účtu', job: `Hlídá peníze a daně. S každou úrovní zvedne úrok na spořicím účtu o ${pct(SAVINGS_CFO_BONUS)} denně.` },
-    radim: { n: 'Radim Hradil', img: 'portrety/ridic_1.jpg', driver: 1, job: 'Zakladatel a ředitel. Když je potřeba, sedne i za volant.' },
-    vojta: { n: 'Vojtěch Lipan', img: 'portrety/ridic_2.jpg', driver: 2, job: 'Spoluzakladatel a šéf provozu. Zná každý šroubek ve flotile.' },
+    radim: { n: 'Stanislav Srnka', img: 'portrety/ridic_1.jpg', driver: 1, job: 'Zakladatel a ředitel. Když je potřeba, sedne i za volant.' },
+    vojta: { n: 'Jirka Silák', img: 'portrety/ridic_2.jpg', driver: 2, job: 'Spoluzakladatel a šéf provozu. Zná každý šroubek ve flotile.' },
     astra: { n: 'Astra', img: 'styl/astra.webp', c: '#a9dcf5', job: 'Hlídá firmu ve dne v noci. Zloděje a sabotéry zastaví dřív, než něco udělají.' }
 };
 const ASTRA_BLOCK = 0.05, ASTRA_MAX = 14; // kolik potíží zastaví za úroveň a od které úrovně už víc nejde (počítá engine.js)

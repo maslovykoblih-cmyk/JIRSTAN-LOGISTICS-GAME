@@ -107,7 +107,7 @@ function renderHqFloorDetails() {
         
         el.innerHTML = `
             <h3 style="color:var(--orange); margin-top:0; font-size:16px;">💼 Kancelář vedení</h3>
-            <p style="font-size:11px; color:#aaa; margin-bottom:12px;">Zde pracují CEO Radim, Vojtěch a Simona.</p>
+            <p style="font-size:11px; color:#aaa; margin-bottom:12px;">Zde pracují Stanislav Srnka, Jirka Silák a Simona.</p>
             
             <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px; margin-bottom:12px; font-size:12px;">
                 <div>Bonus k odměnám: <b>+${getHqBonus('logistics_center')}%</b></div>

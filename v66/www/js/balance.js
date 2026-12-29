@@ -92,10 +92,12 @@ const ROAD_CHANCE = 0.2, ROAD_GAP = 3, ROAD_SURE = 10;       // řidič zavolá:
 const ROAD_FROM = 2;                                         // první hovor přijde až po tolika doručených zakázkách
 const RANDOM_CHANCE = 0.08;                                  // šance za hodinu na drobnost, o které se nerozhoduje
 const WEEK_KEEP = 8, WEEK_THANKS = 5;                        // kolik týdenních přehledů se pamatuje a o kolik poděkování zvedne náladu řidiče týdne
+const ROAD_PAST = 10;                                        // kolik posledních událostí se neopakuje
 const ROAD_WAIT = 60;                                        // kolik minut auto počká na radu, pak si řidič poradí sám
 const ROAD_SIZE = { van: 0.35, solo: 0.65, semi: 1 };        // malé auto = menší výdaje i odměny
 const ROAD_DETOUR_KM = 40, ROAD_PAY_CUT = 0.05;              // objížďka a sleva zákazníkovi za zpoždění
 const ROAD_COST = { fine: 3000, bigFine: 12000, service: 8000, limp: 3000, suitcase: 50000, wanted: 20000, taxi: 500, bribe: 20000, agent: 6000, parcel: 4000 }; // pro tahač
+const ROAD_COST_MORE = { snack: 1000, wedding: 2000, gate: 3000, wood: 2500, fair: 1500, swap: 7000, show: 4000, photo: 3000 }; // další události, také pro tahač
 
 // --- Servis, nafta a obsluha podle velikosti stroje ---
 const SERVICE_COND = 300, SERVICE_WEAR = 200;                // za 1 % stavu a za 1 % opotřebení
@@ -104,7 +106,7 @@ const FUEL_USE = { van: 9, solo: 18, semi: 28 };             // litrů na 100 km
 const FUEL_TANK = { van: 80, solo: 200, semi: 400 };         // nádrž vozu v litrech
 const OVERSEAS_RANGE = { ship: 6000, plane: 6000 };          // dojezd na jednu nádrž v km
 const HANDLING_HOURS = { ship: 12, plane: 10 };              // vykládka a příprava před další zakázkou
-const COO_REPAIR = 0.005, COO_REPAIR_MAX = 0.40;             // Vojtěch (COO): sleva na ruční opravy za úroveň
+const COO_REPAIR = 0.005, COO_REPAIR_MAX = 0.40;             // Jirka Silák (COO): sleva na ruční opravy za úroveň
 const MECHANIC_LEVEL_FX = -0.01, MECHANIC_LEVEL_MAX = 15;    // mechanik zlevní opravy za každou další úroveň
 const STAFF_XP_DAILY = 20;                                   // zkušenosti účetní a mechanika za den práce
 

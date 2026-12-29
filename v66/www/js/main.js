@@ -199,8 +199,8 @@ function notify(title, msg, type = 'info') {
 // INICIALIZACE HRY
 // ==========================================
 let leaderboardData = [
-    { rank: 1, ceo: "Radim Hradil", name: "Hradil Global Express", day: 140, deliveries: 1250, money: 850000000 },
-    { rank: 2, ceo: "Vojtěch Lipan", name: "Lipan Trans s.r.o.", day: 120, deliveries: 980, money: 540000000 },
+    { rank: 1, ceo: "Stanislav Srnka", name: "Srnka Global Express", day: 140, deliveries: 1250, money: 850000000 },
+    { rank: 2, ceo: "Jirka Silák", name: "Silák Trans s.r.o.", day: 120, deliveries: 980, money: 540000000 },
     { rank: 3, ceo: "Oldřich K.", name: "Olda Heavy Cargo", day: 95, deliveries: 640, money: 120000000 },
     { rank: 4, ceo: "Fastex Logistika", name: "Fastex Logistika", day: 80, deliveries: 510, money: 85000000 },
     { rank: 5, ceo: "Greenroad Cargo", name: "Greenroad EKO Cargo", day: 75, deliveries: 430, money: 45000000 }

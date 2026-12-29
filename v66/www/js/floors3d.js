@@ -228,8 +228,8 @@ const ROOMS = {
         if (L > 2) r.aquarium(2.6, 1.2, 0);
         if (L > 3) { const k = r.set(-2.7, -6.25); k.box('solid', '#6b3f22', 1.5, 1, 0.5, 0, 0, 0); for (let i = 0; i < 3; i++) k.cyl('solid', BASE_PAL.gold, 0.13, 0.05, 0.22, -0.45 + i * 0.45, 1.16, 0, 10).box('solid', '#2a3040', 0.18, 0.14, 0.18, -0.45 + i * 0.45, 1, 0); r.block(1.5, 0.5); r.spot('look', 0, 0.8); }
         if (L > 2) r.sofa(3, 5.7, Math.PI, 2.6, '#24407f');
-        r.who('Jirstan · majitel firmy', roomLook('short', 0, 0, '#1c2f63', '#1c2f63', { tie: '#ffc21a', shirt: '#ffffff' }), boss, ['Dobrý den, vítej u mě v kanceláři!', () => `Máme ${roomCars((state.vehicles || []).length)}. To je paráda.`, () => `Je den ${state.day}. Co dneska podnikneme?`]);
-        r.who('Vojtěch Lipan · provoz', roomLook('short', 1, 1, '#38bdf8', '#2a3350', { glasses: 1 }), v, [() => { const n = roomOnRoad().length; return n ? `Na cestě: ${roomCars(n)}. Hlídám, ať dojedou včas.` : 'Všichni jsou doma. Hledám jim zakázky.'; }, 'Kafe mi dodá energii!', roomWeather]);
+        r.who('Stanislav Srnka · majitel firmy', roomLook('short', 0, 0, '#1c2f63', '#1c2f63', { tie: '#ffc21a', shirt: '#ffffff' }), boss, ['Dobrý den, vítej u mě v kanceláři!', () => `Máme ${roomCars((state.vehicles || []).length)}. To je paráda.`, () => `Je den ${state.day}. Co dneska podnikneme?`]);
+        r.who('Jirka Silák · provoz', roomLook('short', 1, 1, '#38bdf8', '#2a3350', { glasses: 1 }), v, [() => { const n = roomOnRoad().length; return n ? `Na cestě: ${roomCars(n)}. Hlídám, ať dojedou včas.` : 'Všichni jsou doma. Hledám jim zakázky.'; }, 'Kafe mi dodá energii!', roomWeather]);
         r.who('Simona Vránová · finance', roomLook('long', 3, 1, '#c0456f', '#3a2a50'), s, [() => `Počítám faktury. Doručených zakázek máme ${numOr(state.stats && state.stats.deliveries, 0).toLocaleString('cs-CZ')}.`, 'Všechno sedí do poslední koruny.', 'Čokoláda pomáhá při počítání.']);
         if (L > 1) r.who('Klára · asistentka', roomLook('bun', 4, 0, '#62b08a', '#2a3350'), null, ['Nesu poštu.', 'Schůzka je dneska odpoledne.']);
         if (L > 2) r.who('Tomáš · obchod', roomLook('short', 2, 2, '#eef1f7', '#2a3040', { tie: '#c8452f' }), seats[0], ['Domlouvám novou zakázku.', 'Zákazník je spokojený.']);
@@ -347,7 +347,7 @@ const ROOMS = {
         // terasa: lehátka u bazénu a slunečník
         for (const [x, z, a] of [[5.9, 2.6, -Math.PI / 2], [5.9, 0.9, -Math.PI / 2], [-5.9, 1.6, Math.PI / 2]]) r.set(x, z, a).box('solid', '#ffffff', 0.72, 0.1, 1.2, 0, 0.26, 0.2).box('solid', '#b48cff', 0.66, 0.07, 1.14, 0, 0.36, 0.2).box('solid', '#b48cff', 0.66, 0.1, 0.7, 0, 0.42, -0.62, 0, 0.7).box('solid', '#8a93ab', 0.6, 0.26, 0.08, 0, 0, 0.6).box('solid', '#8a93ab', 0.6, 0.26, 0.08, 0, 0, -0.2);
         r.set(5.9, -0.6).cyl('solid', '#ffffff', 0.05, 0.05, 2.2, 0, 0, 0, 6).cyl('solid', '#b48cff', 0.05, 1.1, 0.5, 0, 2.1, 0, 10);
-        r.who('Jirstan · majitel firmy', roomLook('short', 0, 0, '#6a4bc4', '#2a3040', { shirt: '#ffffff' }), boss, ['Vítej úplně nahoře!', () => `Firma je na světě ${state.day} dní.`, 'Odsud vidím každý kamion.']);
+        r.who('Stanislav Srnka · majitel firmy', roomLook('short', 0, 0, '#6a4bc4', '#2a3040', { shirt: '#ffffff' }), boss, ['Vítej úplně nahoře!', () => `Firma je na světě ${state.day} dní.`, 'Odsud vidím každý kamion.']);
         r.who('Albert · majordomus', roomLook('bald', 5, 0, '#15171f', '#15171f', { tie: '#ffffff', shirt: '#ffffff' }), null, ['Přeje si někdo čaj?', 'Všechno je připravené.']);
         r.who('Laura · pilotka', roomLook('long', 1, 1, '#24407f', '#20263d', { badge: 1 }), sofa[0], ['Vrtulník je připravený na střeše.', roomWeather]);
         if (L > 1) r.who('Host · návštěva', roomLook('curly', 2, 2, '#ffb347', '#3a3040'), one[0], ['To je ale výhled!']); if (L > 3) r.who('Emil · účetní', roomLook('short', 5, 0, '#8a93ab', '#2a3040', { glasses: 1, tie: '#2f66b8' }), win, ['Počítám hvězdy. Peníze už mám spočítané.']);

@@ -161,6 +161,22 @@ function getNearCity(v) {
 
 // --- Průběh ---
 
+// Co může hráč zvolit. i = pořadí v zápisu události. Umění přidá možnost jen tomu, kdo to umí, a vždycky až za ostatní.
+function getRoadPicks(ev, v, d) {
+    const own = getGift(d), more = ROAD_GIFT_PICKS[ev.id], list = ROAD_EVENTS[ev.id].pick(v, d, ev.kind).map((c, i) => ({ ...c, i }));
+    if (more && (!ev.kind || ev.kind === 'ok')) list.push({ ...more(v, d), i: 9 }); // pokutu papíry nespraví
+    return [...list.filter(c => !c.gift), ...list.filter(c => c.gift === own.id)];
+}
+// Pokračování příběhu, na které už dozrál čas. back = událost chodí i sama, ale teď ji řidič začne jinou větou.
+function getRoadStory(v, past) {
+    const did = state.roadDid || {}, due = f => did[f.id] && f.picks.includes(did[f.id].i) && state.day >= did[f.id].day + f.days, can = k => !past.includes(k) && (!ROAD_EVENTS[k].ok || ROAD_EVENTS[k].ok(v));
+    const id = Object.keys(ROAD_EVENTS).find(k => ROAD_EVENTS[k].from && due(ROAD_EVENTS[k].from) && can(k)), back = Object.keys(ROAD_RETURNS).find(k => due(ROAD_RETURNS[k]) && can(k));
+    return id ? { id, from: ROAD_EVENTS[id].from.id } : back ? { id: back, from: ROAD_RETURNS[back].id, back: true } : null;
+}
+function getRoadSay(ev, v, d) {
+    const say = ROAD_EVENTS[ev.id].say(v, d, ev.kind), mood = ROAD_TRAIT_SAY[d.trait];
+    return (ev.back ? ROAD_RETURNS[ev.id].say : say[ev.say % say.length]) + (mood && ev.say >= 3 ? ' ' + mood[ev.say % mood.length] : ''); // každý druhý hovor něco dodá podle povahy
+}
 function createRoadEvent(id, v, d) { const e = ROAD_EVENTS[id]; return { id, v: v.id, d: d.id, until: getGameMinute() + ROAD_WAIT, say: Math.floor(Math.random() * 6), near: getNearCity(v), kind: e.kind ? e.kind(v, d) : '' }; }
 // Je čas na další hovor? Chodí zhruba po stejné době, ať má firma jedno auto, nebo dvacet.
 function isRoadCallDue() {
@@ -172,9 +188,9 @@ function startRoadEvent() {
     if (state.roadEvent) return false;
     const cars = getRoadCars(); if (!cars.length) return false;
     const v = pickOne(cars), d = state.drivers.find(x => String(x.id) === String(v.driverId)), past = state.roadPast = Array.isArray(state.roadPast) ? state.roadPast : [];
-    const id = pickOne(Object.keys(ROAD_EVENTS).filter(k => !past.includes(k) && (!ROAD_EVENTS[k].ok || ROAD_EVENTS[k].ok(v)))); // poslední čtyři události se neopakují
-    past.push(id); if (past.length > 4) past.shift();
-    state.roadEvent = createRoadEvent(id, v, d); state.roadLast = getGameMinute(); state.stats.events++;
+    const story = getRoadStory(v, past), id = story ? story.id : pickOne(Object.keys(ROAD_EVENTS).filter(k => !ROAD_EVENTS[k].from && !past.includes(k) && (!ROAD_EVENTS[k].ok || ROAD_EVENTS[k].ok(v)))); // posledních deset událostí se neopakuje
+    past.push(id); if (past.length > ROAD_PAST) past.shift();
+    state.roadEvent = createRoadEvent(id, v, d); if (story) { delete state.roadDid[story.from]; if (story.back) state.roadEvent.back = true; } state.roadLast = getGameMinute(); state.stats.events++;
     pushToTicker(`<b>TELEFON Z CESTY:</b> Volá ${txt(d.name)}. ${ROAD_EVENTS[id].n}.`, 'info');
     SysLog('DISPEČINK', `📞 Volá ${d.name} (${v.model}): ${ROAD_EVENTS[id].n}.`);
     renderRoadCall(); renderOverview(); saveGame();
@@ -188,7 +204,7 @@ function tickRoad(now) {
     if (v.job.deadline) v.job.deadline++;
     if (isRoadOpen()) ev.until++;
     else if (now >= ev.until) {
-        const c = ROAD_EVENTS[ev.id].pick(v, d, ev.kind).find(x => x.own), out = settleRoad(ev, c);
+        const c = getRoadPicks(ev, v, d).find(x => x.own), out = settleRoad(ev, c);
         notify('Z CESTY', `${txt(d.name)} si ${bySex(d, 'poradil sám', 'poradila sama')}: ${c.t.toLowerCase()}. ${out.say}`, 'info');
     }
     renderRoadCall();
@@ -196,6 +212,7 @@ function tickRoad(now) {
 function settleRoad(ev, c) {
     const v = getRoadCar(ev), d = getRoadDriver(ev), n = ROAD_EVENTS[ev.id].n, out = c.p === undefined ? c : Math.random() < c.p ? c.win : c.lose;
     applyRoadFx(out.fx, v, d, n.toLowerCase()); tellWeek(d, `${n}. ${out.say}`, out.fx);
+    if ([...Object.values(ROAD_EVENTS).map(e => e.from), ...Object.values(ROAD_RETURNS)].some(f => f && f.id === ev.id)) (state.roadDid = state.roadDid || {})[ev.id] = { i: c.i, day: state.day }; // příběh může pokračovat
     state.roadEvent = null; d.road = { id: ev.id, day: state.day };
     pushToTicker(`<b>${txt(n.toUpperCase())}:</b> ${txt(c.t)}. ${out.say}`, 'info');
     SysLog('DISPEČINK', `${n} (${d.name}): ${c.t}. ${out.say}`);
@@ -228,13 +245,13 @@ function tryRoadEvent() {
     const ids = Object.keys(ROAD_EVENTS); showRoadWindow(createRoadEvent(ids[road.demo++ % ids.length], v, d), true);
 }
 function showRoadWindow(ev, demo) {
-    const e = ROAD_EVENTS[ev.id], v = getRoadCar(ev), d = getRoadDriver(ev), say = e.say(v, d, ev.kind), picks = e.pick(v, d, ev.kind);
+    const e = ROAD_EVENTS[ev.id], v = getRoadCar(ev), d = getRoadDriver(ev), say = getRoadSay(ev, v, d), picks = getRoadPicks(ev, v, d);
     road.open = { ev, picks, demo, done: false };
     const chips = list => list.map(([t, k]) => `<i class="${k}">${t}</i>`).join(''), from = getTripStart(v);
     showModal(`<div class="rd" style="--c:${e.c}"><div class="rd-pic">${getRoadScene(ev.id, v)}<div class="rd-3d"></div></div><div class="rd-body">
         <div class="rd-who"><img src="${txt(getDriverPortrait(d))}" alt="" onerror="imgFallback(this)"><div><small>${txt(d.name)} · ${txt(v.model)}</small><h2>${e.n}</h2><small>${v.job ? `${txt(from)} → ${txt(v.job.dest)}, ${Math.floor(numOr(v.progress, 0))} % cesty${ev.near ? `, nejblíž je ${txt(ev.near)}` : ''}` : 'Zrovna stojí na základně'}</small></div>${e.face ? `<img class="rd-other" src="${e.face}" alt="Policista" onerror="imgFallback(this)">` : ''}</div>
-        <blockquote>${txt(say[ev.say % say.length])}</blockquote>
-        <div class="rd-picks">${picks.map((c, i) => { const cost = c.fx && c.fx.money < 0 && state.money < -c.fx.money; return `<button type="button" onclick="chooseRoad(${i})" ${cost ? 'disabled' : ''}><b>${c.t}</b><span>${chips(getRoadPickTags(c))}${cost ? '<i>na to teď není dost peněz</i>' : ''}</span></button>`; }).join('')}</div>
+        <blockquote>${txt(say)}</blockquote>
+        <div class="rd-picks">${picks.map((c, i) => { const cost = c.fx && c.fx.money < 0 && state.money < -c.fx.money; return `<button type="button" onclick="chooseRoad(${i})" ${cost ? 'disabled' : ''}><b>${c.t}${c.gift ? `<small>Umí to${getGift(d).why ? ': ' + txt(getGift(d).why) : ''}</small>` : ''}</b><span>${chips(getRoadPickTags(c))}${cost ? '<i>na to teď není dost peněz</i>' : ''}</span></button>`; }).join('')}</div>
         <div class="rd-end"><p>${demo ? 'Tohle je jen ukázka. Nic se nezapočítá.' : 'Tahle zakázka na tebe počká. Ostatní auta jedou dál.'}</p><button type="button" class="btn btn-dark" onclick="closeModal(); renderRoadCall()">${demo ? 'Zavřít' : 'Rozhodnu později'}</button></div></div></div>`);
     renderRoadCall(); openRoad3d(ev, v, d);
 }
@@ -253,11 +270,11 @@ function chooseRoad(i) {
 // --- Obrázek ve 3D (udalosti3d.js). Bez něj zůstane kreslený obrázek níže. ---
 
 function openRoad3d(ev, v, d) {
-    if (getBaseMode() === 'flat' || typeof createEvent3d !== 'function') return; const host = document.querySelector('#modal-content .rd-3d'); if (!host) return;
+    if (getBaseMode() === 'flat' || typeof createEvent3d !== 'function' || ROAD_EVENTS[ev.id].scene === '') return; const host = document.querySelector('#modal-content .rd-3d'); if (!host) return;
     Promise.resolve(window.THREE || loadScriptOnce('lib/three.min.js')).then(() => new Promise(done => setTimeout(done, 30))).then(() => {
         const win = document.getElementById('modal-overlay'); if (!host.isConnected || win.style.display !== 'flex' || road.view) return; const e = ROAD_EVENTS[ev.id];
         const view = createEvent3d(window.THREE, host, { calm: isBaseCalm(), phone: window.innerWidth < 821 });
-        try { view.show({ id: ev.id, v: { type: v.type, model: v.model, color: v.color || '', trailer: v.type === 'semi' && v.trailer ? String(v.trailer.n || '') : '' }, look: getGarageLook(d), sign: v.type === 'van' ? 'JIRSTAN' : 'JIRSTAN LOGISTICS', night: getNightLevel(), weather: state.weather, season: getSeason().id, label: `${e.n}: ${v.model} stojí u silnice` }); } catch (x) { view.dispose(); throw x; }
+        try { view.show({ id: e.scene || ev.id, v: { type: v.type, model: v.model, color: v.color || '', trailer: v.type === 'semi' && v.trailer ? String(v.trailer.n || '') : '' }, look: getGarageLook(d), sign: v.type === 'van' ? 'JIRSTAN' : 'JIRSTAN LOGISTICS', night: getNightLevel(), weather: state.weather, season: getSeason().id, label: `${e.n}: ${v.model} stojí u silnice` }); } catch (x) { view.dispose(); throw x; }
         stopScenes(); road.view = view; host.classList.add('on'); host.querySelector('canvas').addEventListener('webglcontextlost', () => { host.classList.remove('on'); if (road.view === view) closeRoad3d(); });
         if (road.open && road.open.done) view.go();
     }).catch(e => { host.classList.remove('on'); console.warn('3D událost:', e); });
@@ -275,7 +292,7 @@ function getRoadScene(id, v) {
     const car = v.type === 'van' ? `<path d="M70 14q0-8 8-8h84q9 0 14 8l14 22 16 6q6 3 6 10v16H70Z" fill="#f4f6fa"/><path d="M70 48h142v8H70Z" fill="var(--c)"/><path d="M150 14h12q5 0 8 5l10 17h-30Z" fill="#2b3f63"/><text x="110" y="36" text-anchor="middle" font-size="14" font-weight="800" fill="#1c2a55">JIRSTAN</text>${wheels([98, 186])}`
         : v.type === 'solo' ? `${box(46, 106, 18)}${cab(158)}<rect x="46" y="64" width="166" height="6" fill="#171a24"/>${wheels([76, 188])}` : `${box(0, 150, 24)}${cab(158)}<rect y="64" width="212" height="6" fill="#171a24"/>${wheels([28, 62, 188])}`;
     const man = (x, suit, extra) => `<g transform="translate(${x} 118)"><circle cx="14" cy="8" r="8" fill="#f0c9a4"/><path d="M4 20q10-6 20 0v24H4Z" fill="${suit}"/><path d="M6 44h7v22H6zM15 44h7v22h-7z" fill="#1d2136"/>${extra || ''}</g>`;
-    const prop = {
+    const place = ROAD_EVENTS[id].scene || id, prop = {
         uzavirka: `<g transform="translate(430 140)"><g fill="#ff7a2f"><path d="M14 0l14 40H0Z"/><path d="M74 0l14 40H60Z"/><path d="M134 0l14 40h-28Z"/></g><path d="M9 16h10l3 8H6ZM69 16h10l3 8H66ZM129 16h10l3 8h-16Z" fill="#fff"/></g><g transform="translate(486 78)"><rect x="18" y="34" width="5" height="34" fill="#c9cfdd"/><circle cx="20" cy="18" r="19" fill="#fff" stroke="#e5383b" stroke-width="7"/></g>`,
         kontrola: `<g transform="translate(450 118)"><rect y="18" width="112" height="34" rx="10" fill="#e9edf5"/><path d="M22 18l14-18h40l16 18Z" fill="#e9edf5"/><path d="M30 17l9-12h14v12zM58 5h15l10 12H58Z" fill="#2b3f63"/><rect y="32" width="112" height="9" fill="#2a62c9"/><rect x="42" y="-8" width="28" height="8" rx="3" fill="#3f8cff"/><g fill="#12141c"><circle cx="26" cy="54" r="11"/><circle cx="88" cy="54" r="11"/></g></g>`,
         pneumatika: `<g transform="translate(470 116)"><path d="M30 0l32 54H-2Z" fill="#fff" stroke="#ff4355" stroke-width="8" stroke-linejoin="round"/><rect x="27" y="18" width="6" height="18" fill="#1d2136"/><circle cx="30" cy="44" r="4" fill="#1d2136"/></g>`,
@@ -284,11 +301,11 @@ function getRoadScene(id, v) {
         celnice: '<g transform="translate(470 74)"><rect y="20" width="56" height="70" rx="4" fill="#e9edf5"/><rect x="9" y="32" width="38" height="24" fill="#2b3f63"/><rect x="-6" y="12" width="68" height="10" rx="3" fill="#33406e"/></g><g transform="translate(452 128)"><rect x="-4" y="-6" width="12" height="44" rx="3" fill="#33406e"/><rect x="-76" y="0" width="80" height="9" rx="4" fill="#fff"/><path d="M-72 0h14v9h-14zM-44 0h14v9h-14zM-16 0h14v9h-14z" fill="#e5383b"/></g>',
         kolega: `<g transform="translate(420 88) scale(.86)"><rect width="104" height="62" rx="6" fill="#7fb7a0"/><path d="M110 12h34l20 26v30h-54Z" fill="#3c6e5e"/><path d="M134 18h9l13 18h-22Z" fill="#dbe9f5"/><rect y="64" width="164" height="6" fill="#171a24"/>${wheels([26, 140])}<rect x="-3" y="52" width="7" height="8" fill="#ffb020"/></g>${man(590, '#3c6e5e', '<path d="M24 22l10-16" stroke="#3c6e5e" stroke-width="6" stroke-linecap="round"/>')}`,
         balik: `<g transform="translate(448 70)"><rect width="120" height="14" rx="4" fill="#e5383b"/><rect x="12" y="14" width="7" height="82" fill="#dfe4ee"/><rect x="101" y="14" width="7" height="82" fill="#dfe4ee"/><rect x="74" y="50" width="20" height="46" rx="4" fill="#e9edf5"/><rect x="78" y="56" width="12" height="9" fill="#2b3f63"/></g>${man(486, '#b4577f', '<rect x="16" y="24" width="24" height="18" rx="2" fill="#c98d4f"/><path d="M28 24v18" stroke="#8a5a2b" stroke-width="3"/>')}`
-    }[id];
+    }[place] || '';
     const dots = (n, f) => Array.from({ length: n }, (_, i) => f((i * 97 + 31) % 640, (i * 53 + 17) % 200)).join('');
     const drops = w === 'snow' ? `<g fill="#fff" opacity=".85">${dots(46, (x, y) => `<circle cx="${x}" cy="${y}" r="2.2"/>`)}</g>` : w !== 'sun' ? `<g stroke="#dbe6f7" stroke-width="1.6" opacity=".5">${dots(46, (x, y) => `<path d="M${x} ${y}l-4 13"/>`)}</g>` : '';
     return `<svg class="rd-scene" viewBox="0 0 640 210" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${ROAD_EVENTS[id].n}: auto stojí u silnice"><defs><linearGradient id="rd-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
         <rect width="640" height="210" fill="url(#rd-sky)"/>${night > 0.6 ? `<circle cx="560" cy="40" r="16" fill="#f3efd8"/><g fill="#fff" opacity=".7">${dots(20, (x, y) => `<circle cx="${x}" cy="${y / 2}" r="1.3"/>`)}</g>` : w === 'sun' ? '<circle cx="560" cy="42" r="20" fill="#ffe08a"/>' : ''}
-        <path d="M0 140Q110 90 220 130T440 120T640 135V210H0Z" fill="${night > 0.6 ? '#1e2a4d' : getSeason().id === 'winter' ? '#e6ebf3' : { spring: '#5b9159', summer: '#4d7a5b', autumn: '#9a8743' }[getSeason().id]}"/>${id === 'hory' ? prop : ''}<rect y="152" width="640" height="58" fill="#33384c"/><path d="M0 186h640" stroke="#f4f6fb" stroke-width="4" stroke-dasharray="34 26" opacity=".6"/>
-        <g transform="translate(120 100)">${car}</g>${id === 'hory' ? '' : prop}${drops}</svg>`;
+        <path d="M0 140Q110 90 220 130T440 120T640 135V210H0Z" fill="${night > 0.6 ? '#1e2a4d' : getSeason().id === 'winter' ? '#e6ebf3' : { spring: '#5b9159', summer: '#4d7a5b', autumn: '#9a8743' }[getSeason().id]}"/>${place === 'hory' ? prop : ''}<rect y="152" width="640" height="58" fill="#33384c"/><path d="M0 186h640" stroke="#f4f6fb" stroke-width="4" stroke-dasharray="34 26" opacity=".6"/>
+        <g transform="translate(120 100)">${car}</g>${place === 'hory' ? '' : prop}${drops}</svg>`;
 }

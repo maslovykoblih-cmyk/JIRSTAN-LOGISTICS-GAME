@@ -5,7 +5,8 @@
 // ============================================================
 
 const ASK_FIRST = 3, ASK_EVERY = 3, ASK_COFFEE = 500;
-const CUTOUTS = { 'portrety/ridic_1.jpg': ['styl/ridic_1.webp', '#ff8f5a'], 'portrety/ridic_2.jpg': ['styl/ridic_2.webp', '#4db8ff'], 'portrety/ridic_3.jpg': ['styl/ridic_3.webp', '#ffcf4a'], 'portrety/ridic_4.jpg': ['styl/ridic_4.webp', '#5fd6a4'], 'portrety/ridic_5.jpg': ['styl/ridic_5.webp', '#b59bff'], 'portrety/ridic_6.jpg': ['styl/ridic_6.webp', '#ff8fb8'], 'portrety/ridic_7.jpg': ['styl/ridic_7.webp', '#a9d98a'], 'portrety/ridic_8.jpg': ['styl/ridic_8.webp', '#c7a8ff'], 'portrety/ridic_9.jpg': ['styl/ridic_9.webp', '#7cc8ff'], 'portrety/ridic_10.jpg': ['styl/ridic_10.webp', '#ffd873'] };
+const CUTOUTS = { 'portrety/ridic_1.jpg': ['styl/ridic_1.webp', '#ff8f5a'], 'portrety/ridic_2.jpg': ['styl/ridic_2.webp', '#4db8ff'], 'portrety/ridic_3.jpg': ['styl/ridic_3.webp', '#ffcf4a'], 'portrety/ridic_4.jpg': ['styl/ridic_4.webp', '#5fd6a4'], 'portrety/ridic_5.jpg': ['styl/ridic_5.webp', '#b59bff'], 'portrety/ridic_6.jpg': ['styl/ridic_6.webp', '#ff8fb8'], 'portrety/ridic_7.jpg': ['styl/ridic_7.webp', '#a9d98a'], 'portrety/ridic_8.jpg': ['styl/ridic_8.webp', '#c7a8ff'], 'portrety/ridic_9.jpg': ['styl/ridic_9.webp', '#7cc8ff'], 'portrety/ridic_10.jpg': ['styl/ridic_10.webp', '#ffd873'],
+    'portrety/ridic_11.jpg': ['styl/ridic_11.webp', '#c5dc8e'], 'portrety/ridic_12.jpg': ['styl/ridic_12.webp', '#ffb0a0'], 'portrety/ridic_13.jpg': ['styl/ridic_13.webp', '#f2b6a0'], 'portrety/ridic_14.jpg': ['styl/ridic_14.webp', '#d3b4ff'], 'portrety/ridic_15.jpg': ['styl/ridic_15.webp', '#8fdcd8'], 'portrety/ridic_16.jpg': ['styl/ridic_16.webp', '#a8d0ff'] };
 // Portrét bez pozadí a barva, na které stojí. Kdo ho nemá, zůstane na svojí fotce.
 function getCutout(d) { const img = getDriverPortrait(d); return (CUTOUTS[img] || [img])[0]; }
 function getFaceColor(d) { return (CUTOUTS[getDriverPortrait(d)] || ['', '#cfc8ea'])[1]; }

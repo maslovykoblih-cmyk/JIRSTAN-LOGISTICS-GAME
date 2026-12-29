@@ -174,10 +174,10 @@ function getGlobalFx() {
     if (state.insurance && state.insurance.active) list.push(INSURANCE_FX);
 
     list.push(getMechanicLevelFx());
-    // Vedení: Radim (CEO) +1 % k odměnám a Vojtěch (COO) sleva na ruční opravy v dílně za každou úroveň (čísla v balance.js)
-    const ceo = (state.drivers || []).find(d => d.id === 1 || d.name?.includes("Radim"));
+    // Vedení: Stanislav Srnka (CEO) +1 % k odměnám a Jirka Silák (COO) sleva na ruční opravy v dílně za každou úroveň (čísla v balance.js)
+    const ceo = (state.drivers || []).find(d => isFounder(d, 1));
     if (ceo && ceo.level > 0) list.push({ pay: getCeoBonus(ceo.level) });
-    const coo = (state.drivers || []).find(d => d.id === 2 || d.name?.includes("Vojtěch"));
+    const coo = (state.drivers || []).find(d => isFounder(d, 2));
     if (coo && coo.level > 0) list.push({ repair: -getCooDiscount(coo.level) });
 
     const buff = getOrderBuff();

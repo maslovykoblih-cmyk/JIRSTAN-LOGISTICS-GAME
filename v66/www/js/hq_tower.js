@@ -391,7 +391,7 @@ class TycoonCanvasEngine {
             this.drawPixelHelicopter(ctx, heliX, heliY - 2);
 
         } else if (id === 'floor_4') {
-            // Executive Penthouse (Radim & Vojtěch)
+            // Executive Penthouse (Stanislav & Jirka)
             const bgGrad = ctx.createLinearGradient(x, y, x + fw, y + fh);
             bgGrad.addColorStop(0, '#1a0b2e');
             bgGrad.addColorStop(1, '#0c0517');
@@ -416,8 +416,8 @@ class TycoonCanvasEngine {
             ctx.fillRect(x + 52, y + 18, 4, 4);
             ctx.fillRect(x + 64, y + 26, 4, 4);
 
-            // CEO Radim Hradil (Pixel Figure)
-            this.drawPixelPerson(ctx, x + leftW - 35, y + fh - 8, 'suit', 'Radim');
+            // CEO Stanislav Srnka (Pixel Figure)
+            this.drawPixelPerson(ctx, x + leftW - 35, y + fh - 8, 'suit', 'Stanislav');
 
             // Executive Boardroom Table on Right
             ctx.fillStyle = '#451a03';
@@ -426,8 +426,8 @@ class TycoonCanvasEngine {
             ctx.fillStyle = '#94a3b8';
             ctx.fillRect(rightX + 45, y + fh - 24, 12, 6);
 
-            // CTO Vojtěch Lipan
-            this.drawPixelPerson(ctx, rightX + rightW - 30, y + fh - 8, 'tech', 'Vojtěch');
+            // CTO Jirka Silák
+            this.drawPixelPerson(ctx, rightX + rightW - 30, y + fh - 8, 'tech', 'Jirka');
 
         } else if (id === 'floor_3') {
             // Central Dispatch Control Room

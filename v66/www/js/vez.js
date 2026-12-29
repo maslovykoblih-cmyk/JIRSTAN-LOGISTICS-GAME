@@ -81,7 +81,7 @@ const getFloorEnd = () => doneAt(getGameMinute() + Math.ceil((100 - state.tower.
 const driversHomeText = () => { const n = houseDrivers().length; return n ? `Teď ${plural(n, 'čeká', 'čekají', 'čeká')} na jízdu ${n} ${plural(n, 'řidič', 'řidiči', 'řidičů')}` : 'Všichni řidiči jsou na cestách'; };
 function renderTowerFloors(t) {
     const uc = t.underConstruction, lock = getLock('veci', 'patra'), no = n => `<span class="ve-no">${n}</span>`;
-    return [towerRow('floor-0', no('P'), '#ffd0a0', 'Přízemí: recepce a řidiči', driversHomeText(), '', 'Otevřít'), towerRow('floor-1', no(1), '#ffe08a', 'Vedení firmy', 'Jirstan, Vojtěch a Simona', '', 'Otevřít'),
+    return [towerRow('floor-0', no('P'), '#ffd0a0', 'Přízemí: recepce a řidiči', driversHomeText(), '', 'Otevřít'), towerRow('floor-1', no(1), '#ffe08a', 'Vedení firmy', 'Stanislav, Jirka a Simona', '', 'Otevřít'),
         ...TOWER_FLOORS_DB.map(f => {
             const own = t.floors.includes(f.id), building = uc && uc.floorId === f.id, l = towerLevel(f.id);
             return towerRow('floor-' + f.id, no(f.id), own || building ? BASE_COLORS[f.id] : '#e4e0f2', f.name, building ? 'Jeřáb pracuje, ' + getFloorEnd() : f.bonus, own ? l < 5 ? kc(floorUpgradeCost(f)) : '' : building ? 'Staví se' : kc(f.cost), own ? l < 5 ? `úroveň ${l} z 5` : 'nejvyšší úroveň' : building ? '' : lock ? `kapitola ${lock}` : 'postavit', own && l >= 5 ? 'done' : !own && !building && (lock || state.money < f.cost) ? 'poor' : '');
@@ -171,7 +171,7 @@ function showTowerFloorModal(id) {
         : building ? [] : [[towerPrice('Postavit', f.cost), `buyTowerFloor(${id}); closeModal(); renderTower()`, 'btn-green', !!lock || !!uc || state.money < f.cost]], '', { links: FLOOR_LINKS[id](), after: id === 7 && own ? '<div class="ve-face"><img src="styl/mala.webp" alt="Doktorka Malá" onerror="imgFallback(this)"></div>' : '' });
 }
 function showOfficeModal() {
-    showTowerModal('1. patro: Vedení firmy', '', [['Jirstan', 'majitel, vymýšlí, kam firma pojede dál'], ['Vojtěch Lipan', 'stará se o auta a provoz'], ['Simona Vránová', 'hlídá peníze']],
+    showTowerModal('1. patro: Vedení firmy', '', [['Stanislav Srnka', 'majitel, vymýšlí, kam firma pojede dál'], ['Jirka Silák', 'stará se o auta a provoz'], ['Simona Vránová', 'hlídá peníze']],
         [[`Vylepšit kancelář`, `showHqModal('office')`], [`Káva pro dispečera, +20 zkušeností za ${kc(5000)}`, 'buyCoffeeVojta(); closeModal()', 'btn-blue', state.money < 5000], [`Čokoláda pro Simonu, nálada týmu +${CHOCOLATE_MOOD} % za ${kc(5000)}`, 'buyChocolate(); renderTower()', 'btn-blue', state.money < 5000]]);
 }
 const showGarageModal = () => showHqModal('garage');

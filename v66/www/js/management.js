@@ -127,10 +127,10 @@ function upgradeDriver(driverId) {
         notify("NOVÁ ÚROVEŇ", `${driverWord(d)} ${d.name} ${bySex(d, 'postoupil', 'postoupila')} na úroveň ${d.level}.`, "gold");
 
         // VIP Vedení - Oznámení o pasivním globálním bonusu
-        if (d.id === 1 || d.name?.includes("Radim")) {
-            pushToTicker(`<b>[VIP VEDENÍ]</b> Radim, úroveň ${d.level}: odměny za všechny zakázky +${d.level}%!`, 'gold');
-        } else if (d.id === 2 || d.name?.includes("Vojtěch")) {
-            pushToTicker(`<b>[VIP VEDENÍ]</b> Vojtěch, úroveň ${d.level}: ruční opravy −${pct(getCooDiscount(d.level))}!`, 'cyan');
+        if (isFounder(d, 1)) {
+            pushToTicker(`<b>[VIP VEDENÍ]</b> Stanislav, úroveň ${d.level}: odměny za všechny zakázky +${d.level}%!`, 'gold');
+        } else if (isFounder(d, 2)) {
+            pushToTicker(`<b>[VIP VEDENÍ]</b> Jirka, úroveň ${d.level}: ruční opravy −${pct(getCooDiscount(d.level))}!`, 'cyan');
         }
 
         renderHR(); renderStaffHire();
