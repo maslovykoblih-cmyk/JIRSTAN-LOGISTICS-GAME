@@ -439,3 +439,25 @@ Soubory v tomhle pořadí, po `servis3d.js` a `servis-vybaveni3d.js`:
 - Spropitné v ukázce (300 Kč krát povaha) je jen příklad. Delší oprava si o vyšší spropitné říká, ale servis nemá vydělávat víc než jízdy.
 - Hala při každé výměně auta nechá v paměti asi tři tvary. Není to z těchhle souborů, stojí za to se na to podívat v `servis3d.js`.
 - Vyzkoušeno: všechny dvojice závada a auto včetně překvapení, 22 oprav opravdovými pohyby na velikosti počítače a telefonu, klidný režim. Nezkoušeno na skutečném telefonu, zvuky poslechem ani přímo ve hře.
+
+## G6 Sklad: sezónní zboží, díly pro servis a sedm směn na ještěrce
+
+Čeká na schválení. Ukázka `sklad-smeny.html`, náhled `sklad-smeny.jpg`. Hala `sklad3d.js` ze hry se nemění, nové věci se k ní přidají. Jízda, rychlost, otáčení i narážení jsou opsané z `play()` v `sklad3d.js`, takže se ještěrka řídí stejně. Pomalejší je jen s dlouhými trubkami.
+
+**`modely/sklad-zbozi3d.js`** – `createSkladZbozi(THREE, hala, { calm })`
+- `season(id, palet)`: jeden regál u levé stěny, mění se obsah i cedule. `id` je `zahrada`, `napoje`, `skola`, `hracky` nebo `''`, palet 0–9.
+- `shelf(0–1)`: police DÍLY PRO SERVIS vpravo vzadu (pneumatiky, olej, baterie, destičky).
+- `keeper(true)`: skladník Matouš. `photo(druh, px)` vrátí obrázek palety na tlačítko (data URL, chvíli trvá, připravit předem).
+- Pohledy navíc: `hala.look('season')`, `hala.look('shelf')`. `update(dt)` volat z `onFrame`.
+- Palety navíc: `sklo`, `sudy`, `prepravky`, `trubky` a na třídění `kruh`, `trojuhelnik`, `ctverec` (poznají se tvarem i bez barvy).
+
+**`modely/sklad-smeny3d.js`** – `createSkladSmeny(THREE, hala, zbozi)`
+- `play(id, { cold, legs, on })` místo `hala.play()`, vrací stejné `input, act, aims, near, speed` a k tomu `tasks` a `result`. `id`: `prijem, vydej, dilna, krehke, trideni, dlouhe, inventura`.
+- `legs` nahradí výchozí seznam skutečným nákladem: `[[odkud, kam, druh], …]`, např. `['firm', 'rack:food', 'food']`, `['season', 'mine', 'season']`, `['firm', 'shelf', 'pneu']`.
+- Události: `near, pick, put, bump, wrong, clink, done`. Čas neběží a nic se nerozbije. Špatný pruh jen napoví, kam paleta nepatří.
+- Hala musí mít `calm: false`, stejně jako u dnešní jízdy. `update(dt)` volat z `onFrame`.
+- Pořadí skriptů: `sklad3d`, `sklad-zbozi3d`, `sklad-smeny3d`.
+
+**Na hře zůstává:** odměny a texty podle `mechaniky/sklad-data.js`, stav zboží, které dvě směny se dnes hodí, hvězdy (v ukázce: nejvýš 1 ťuknutí nebo cinknutí = 3, nejvýš 4 = 2). Chybí portrét `skladnik`.
+
+Odzkoušeno: robot odjel všech sedm směn do konce, k tomu klávesy, tažení a okna 360 až 1280 px. Nezkoušeno ve hře, na skutečném telefonu a zvuky poslechem.
