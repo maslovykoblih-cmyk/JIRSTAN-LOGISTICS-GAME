@@ -316,3 +316,27 @@ Dodal uživatel z generátoru, náhled `stroje-nahled.jpg`. Každý stroj je v `
 - Staré fotky `mach_*.jpg` ve hře nepřepisovat ani nemazat, nové uložit do vlastní složky.
 - `mach_dozer.jpg` a `mach_roller.jpg` nahrazené nejsou, v seznamu strojů nejsou použité.
 - Obrázky nemají značku. V názvech ve hře jsou skutečné značky (CAT, Liebherr), texty se kvůli tomu nemění.
+
+## Práce na autě zblízka (G1)
+
+Náhled `servis-prace.jpg`, klikací maketa `servis-prace.html`, kód `modely/servis-prace3d.js`. Čeká na schválení majitelem.
+
+```js
+const work = createServisWork(THREE, hall.scene, { calm, phone });
+work.open('brzdy', 'van', hall.bays.van);      // brzdy | gumy | olej | baterie, van | solo | semi
+hall.VIEWS.work = work.view(); hall.look('work');
+work.step(work.next, () => { /* další krok: znovu VIEWS.work a look */ });
+work.spot();                                   // bod ve scéně, na obrazovku: hall.at('', bod)
+work.close(); hall.look('van');
+```
+
+- **Napojení:** třetí údaj v `open` je celé stání `hall.bays[n]`, ne jen bod. Podle něj se najde kolo a auto se zvedne do správné výšky. Se samotným bodem `{ x, y, z }` to běží taky, ale bez vyříznutého kola. Čtvrtý údaj je krok, od kterého pokračovat po načtení hry.
+- **`servis3d.js` se nemění.** `work.update(dt)` volej v `onFrame` a při `true` nastav `hall.gl.shadowMap.needsUpdate = true`. Názvy kroků jsou v `SERVIS_WORK`, další krok v `work.next`.
+- **Kolo je skutečné:** vyřízne se z modelu auta, takže sedí na všech 23 modelech. `close()` vrátí původní tvar. **Vždy zavolej `close()` dřív, než auto ze stání odjede nebo se vymění** (`hall.park`), i při odchodu z obrazovky.
+- **Krok nejde spustit, dokud se auto zvedá.** `work.ready` říká, že je připraveno, `step` jinak vrátí `false`. Do té doby tlačítko vypni. Krok trvá 1,15 s, v klidném režimu je hotový hned.
+- **Výška auta:** během práce ji drží `SERVIS_WORK_LIFT`, `close()` vrátí tu původní. Pro `truckBay` a `paint` z G2 se tam přidají řádky.
+- **Výhled:** co stojí mezi kamerou a prací, se nekreslí (řeší `scene.onBeforeRender`). Mechanik, který by stál v práci, na tu dobu zmizí.
+- **Značky:** `work.mark([x, y, z], true)` je zelený kruh s fajfkou (v pořádku), `false` oranžový kosočtverec s vykřičníkem (tady to je). Liší se tvarem, ne jen barvou. `clearMarks()` je uklidí, `close()` také. Volej je až po `close()`, fungují i bez otevřené opravy.
+- `debug(i, t)` je jen pro náhledy.
+- **Ověřeno:** 4 závady × 23 modelů na dvou stáních (736 kroků) na PC i telefonu: bod ke klepnutí je vždy v záběru, auto je po zavření celé, paměť neroste. Ve hře samotné vyzkoušeno není.
+
