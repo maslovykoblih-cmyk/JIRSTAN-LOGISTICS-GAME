@@ -1301,3 +1301,13 @@ Podnět z hraní nahrané verze: servis se trhá, některé portréty nejsou vid
 Ceny druhých stání a zákazníci navíc jsou nové, v návrhu nebyly. Plně vybavený servis s nimi vydělá asi 33 700 Kč denně (mez je 35 100 Kč), stání se vrátí za 64 a 88 dní.
 
 Nezkoušeno na skutečném telefonu.
+
+## 77. Srozumitelné půjčky, dražba bez otravování a konec blikání
+Podnět z hraní na počítači 30. 12.
+
+- **Půjčky:** „Banka ještě půjčí“ ukazovalo limit banky, který ale jde vybrat jen při koupi nového auta na splátky. Okno i karta v bance teď ukazují, kolik si jde vzít hned (`getLoanOffer`): zvlášť na auta, která ještě neručí, zvlášť v kontokorentu, a vedle toho, kolik banka přidá na nové auto. Sazby ani limity se nezměnily.
+- **Dražba** se připomíná, jen když na ni hráč opravdu má, tedy aspoň na nejnižší cenu, za kterou soupeři mohou skončit (45 % ceny nového). Auto, které si už prohlédl, se nepřipomíná. Stránka dražby předem řekne, za kolik se auto obvykle vydraží. Soupeř odpovídá vždycky až po celé vteřině.
+- **Lepší zakázky od dispečera** z přehledu zmizí, jakmile si je hráč na burze prohlédne. Na burze zůstanou stejně dlouho jako dřív. Věta „Hlavní dispečer prohledal trh“ se do zpráv už nepíše.
+- **Pruh o tlaku Apexu** odsouval na Domů celou stránku dolů a v noci nešel přečíst. Má světlý podklad a na Domů nic neodsouvá.
+- **Podlaha otevřených návěsů** (plachta, mega, frigo) a ložná plocha pro nadrozměr ležely přesně v rovině s rámem a barvy se přebíjely. Jsou od sebe o centimetr.
+- **Řidič ještěrky** blikal kvůli kapitole 76: stíny se kreslily jen v každém druhém snímku. Teď se kreslí v každém. Slabší zařízení místo toho dostane hrubší stíny a až nakonec žádné.

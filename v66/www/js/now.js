@@ -44,7 +44,7 @@ function getWaiting() {
     if (idle.length) add('🚚', one(idle, v => `${v.model} čeká na práci`, n => `${carsText(n)} ${n < 5 ? 'čekají' : 'čeká'} na práci`), 'Zakázky jsou na burze.', 'auction');
     if (simonaOffers()) add('👩‍💼', 'Simona přišla na pohovor', 'Nabízí týden v kanceláři na zkoušku zdarma.', 'hr', { view: 'simona' });
     else if (getSimona().ask) add('👩‍💼', 'Simona se ptá, jestli má zůstat', 'Zkušební týden skončil, nic se nestrhlo.', 'hr', { view: 'simona' });
-    const saved = getSavedOffers();
+    const saved = getSavedOffers().filter(o => !o.seen); // co už hráč na burze viděl, to se nepřipomíná
     if (saved.length) add('🧑‍💻', saved.length === 1 ? 'Dispečer ti nechal lepší zakázku' : `Dispečer ti nechal lepší zakázky: ${saved.length}`, `${saved[0].cargo} do města ${saved[0].dest} za ${kc(saved[0].pay)}.`, 'auction');
     if (orders.length) { const who = orders.map(o => CUSTOMERS.find(c => c.id === o.customerId).n); add('📦', orders.length === 1 ? `${who[0]} čeká na auto` : `${orders.length} ${orders.length < 5 ? 'zákazníci čekají' : 'zákazníků čeká'} na auto`, orders.length === 1 ? `${orders[0].cargo}, ${orders[0].dest}` : who.slice(0, 2).join(', ') + (who.length > 2 ? ' a další' : ''), 'customers'); }
     const worn = cars.filter(v => !v.isBroken && (numOr(v.wear, 0) > 80 || numOr(v.cond, 100) < 40));
@@ -57,7 +57,7 @@ function getWaiting() {
     const dry = state.gasNetwork && state.gasNetwork.autoSupply === false ? getStations().filter(s => s.fuel < STATION_TANK * STATION_RESERVE + 1) : [];
     if (dry.length) add('⛽', 'Dochází nafta na stanicích', dry.map(s => s.city).join(', '), 'gas');
     const a = state.liveAuction;
-    if (a && (a.phase === 'mine' || a.phase === 'ready' && !getBidBlock(AUCTION_STEP))) add('🔨', a.phase === 'mine' ? `Dražba čeká na tvůj příhoz` : `Dnes se draží ${a.vehicle.model}`, a.phase === 'mine' ? `${a.vehicle.model}, teď ${kc(a.currentBid)}.` : `Začíná na ${kc(a.vehicle.startBid)} a počká na tebe.`, 'bazaar', { view: 'auction' });
+    if (isAuctionWorth()) add('🔨', a.phase === 'mine' ? `Dražba čeká na tvůj příhoz` : `Dnes se draží ${a.vehicle.model}`, a.phase === 'mine' ? `${a.vehicle.model}, teď ${kc(a.currentBid)}.` : `Začíná na ${kc(a.vehicle.startBid)} a počká na tebe.`, 'bazaar', { view: 'auction' });
     return list;
 }
 

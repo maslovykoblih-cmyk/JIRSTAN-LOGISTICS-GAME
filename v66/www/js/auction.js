@@ -34,7 +34,7 @@ function startNewLiveAuction(force = false) {
 function auctionDaily() {
     const a = state.liveAuction; if (isAuctionOk(a) && ['mine', 'rivals'].includes(a.phase) && state.day - a.day < 2) return;
     startNewLiveAuction(true);
-    if (!getBidBlock(AUCTION_STEP)) pushToTicker(`<b>AUKCE:</b> Dnes se draží ${state.liveAuction.vehicle.model}. Začne, až přijdeš.`, 'info');
+    if (isAuctionWorth()) pushToTicker(`<b>AUKCE:</b> Dnes se draží ${state.liveAuction.vehicle.model}. Začne, až přijdeš.`, 'info');
 }
 
 // Proč teď přihodit nejde (prázdný text = jde)
@@ -45,6 +45,8 @@ function getBidBlock(amount) {
     if (getHomeFleetCount() >= (state.garageCapacity || 5)) return 'Garáž je plná. Nejdřív přikup stání.';
     const need = a.currentBid + amount; return state.money < need ? `Na příhoz ${kc(need)} zatím nemáš dost peněz.` : '';
 }
+// Má smysl na dražbu zvát? Jen když na ni hráč má: tahač nikdy neskončí pod nejnižším stropem soupeřů. Auto, na které se už přišel podívat, taky nepřipomínat.
+function isAuctionWorth() { const a = state.liveAuction; return isAuctionOk(a) && (a.phase === 'mine' || a.phase === 'ready' && !a.seen) && !getBidBlock(AUCTION_STEP) && state.money >= a.vehicle.price * AUCTION_LIMIT[0] + AUCTION_STEP; }
 function putBid(who, bid, mine) {
     const a = state.liveAuction; a.currentBid = bid; a.highestBidder = who; a.isPlayerWinning = mine; a.count = 0; a.phase = mine ? 'rivals' : 'mine';
     a.bidHistory.unshift({ bidder: who, amount: bid, isPlayer: mine }); if (a.bidHistory.length > 8) a.bidHistory.pop();
@@ -52,6 +54,7 @@ function putBid(who, bid, mine) {
 function bidAuction(amount) {
     const why = getBidBlock(amount); if (why) return void notify('AUKCE', why, 'info');
     putBid('Ty', state.liveAuction.currentBid + amount, true); renderLiveAuction();
+    if (window.liveAuctionTimer) { clearInterval(window.liveAuctionTimer); window.liveAuctionTimer = setInterval(liveAuctionTick, 1000); } // soupeř si vždycky chvilku rozmyslí odpověď
 }
 
 // Jednou za vteřinu, ale jen když jsou na řadě soupeři: někdo přihodí, nebo licitátor počítá poprvé, podruhé, prodáno
@@ -78,16 +81,19 @@ function finishAuction() {
     renderAll(); saveGame();
 }
 
+const fmtMil = n => n.toFixed(1).replace('.', ',');
 let auctionKey = ''; // tlačítko, na kterém stála klávesnice: po odpovědi soupeřů se na něj výběr vrátí
 function renderLiveAuction() {
     const el = document.getElementById('live-auction-container'); if (!el) return;
     if (!isAuctionOk(state.liveAuction)) return startNewLiveAuction(true);
     const a = state.liveAuction, v = a.vehicle, done = a.phase === 'done', wait = a.phase === 'rivals', small = getBidBlock(AUCTION_STEP), big = getBidBlock(AUCTION_STEP * 3), share = Math.round(a.currentBid / v.price * 100);
+    if (el.offsetParent) a.seen = true;
+    const [low, high] = AUCTION_LIMIT.map(x => Math.round(v.price * x / 1e5) / 10), usual = done || wait ? '' : `<p class="bz-why">Obvykle se vydraží za ${fmtMil(low)} až ${fmtMil(high)} mil. Kč.${state.money < v.price * AUCTION_LIMIT[0] ? ' Na to teď nemáš, soupeři by tě přehodili.' : ''}</p>`;
     const say = { ready: `Vyvolávací cena. Dražba začne tvým prvním příhozem.`, mine: `Vede ${txt(a.highestBidder)}. Dražba na tebe počká.`, rivals: a.count ? 'Vedeš ty. Nikdo další už nepřihazuje.' : 'Vedeš ty. Ostatní přemýšlejí.',
         done: a.result === 'won' ? 'Auto je tvoje a stojí v garáži. Ještě mu připoj návěs a posaď do něj řidiče.' : a.result === 'full' ? 'V garáži nebylo místo, auto si odvezli zpátky.' : a.result === 'nomoney' ? 'Na zaplacení už nebylo dost peněz, auto si odvezli zpátky.' : `Vydražil ${txt(a.highestBidder)}.` }[a.phase];
     const keys = done ? `<div class="bz-keys"><button type="button" class="btn btn-gold" data-k="next" onclick="startNewLiveAuction(true)">Další auto</button>${a.result === 'won' ? '<button type="button" class="btn btn-dark" data-k="show" onclick="openTab(\'fleet\')">Ukázat ve vozech</button>' : ''}</div>`
         : `<div class="bz-keys"><button type="button" class="btn btn-gold" data-k="small" onclick="bidAuction(${AUCTION_STEP})" ${small ? 'disabled' : ''}>Přihodit 50 tisíc</button><button type="button" class="btn btn-dark" data-k="big" onclick="bidAuction(${AUCTION_STEP * 3})" ${big ? 'disabled' : ''}>Přihodit 150 tisíc</button></div>
-           ${!wait && (small || big) ? `<p class="bz-why">${small || big}</p>` : ''}
+           ${!wait && (small || big) ? `<p class="bz-why">${small || big}</p>` : ''}${usual}
            <div class="bz-keys low">${a.phase === 'mine' ? '<button type="button" class="btn btn-dark" data-k="leave" onclick="leaveAuction()">Nechat ho soupeři</button>' : a.phase === 'ready' ? '<button type="button" class="btn btn-dark" data-k="other" onclick="startNewLiveAuction(true)">Ukázat jiné auto</button>' : ''}</div>`;
     const html = `<div class="bz-lot">
         <div><img src="${txt(v.img)}" alt="${txt(v.model)}"><h3>${txt(v.model)}</h3><p>${txt(v.desc)}</p>

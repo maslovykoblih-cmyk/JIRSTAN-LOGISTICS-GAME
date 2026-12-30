@@ -2,8 +2,8 @@
 .nw-now { display:flex; align-items:center; gap:12px; margin:0; text-align:left; }
 .nw-now b { display:block; font-size:14px; font-weight:600; line-height:1.35; } .nw-now small { display:block; margin-top:1px; font-size:13px; line-height:1.4; color:var(--text-muted); }
 .nw-now { padding:4px 12px; }
-body.shell #jirstan-pressure-banner { gap:16px; margin:0 0 16px; padding:10px 16px; border:1px solid color-mix(in srgb, var(--orange) 40%, transparent); border-radius:14px; background:#ffffff0a; box-shadow:none; animation:none; font-family:var(--ui); font-size:14px; font-weight:500; letter-spacing:0; line-height:1.45; color:var(--text-main); }
-#jirstan-pressure-desc { flex:1; min-width:0; } #jirstan-pressure-timer { flex:none; font-size:13px; color:var(--text-muted); } body.shell[data-tab="dispatch"] #jirstan-pressure-banner { display:none !important; }
+body.shell #jirstan-pressure-banner { gap:16px; margin:0 0 16px; padding:10px 16px; border:1px solid color-mix(in srgb, var(--orange) 40%, transparent); border-radius:14px; background:#fff6e6; box-shadow:none; animation:none; font-family:var(--ui); font-size:14px; font-weight:500; letter-spacing:0; line-height:1.45; color:#1f1547; }
+#jirstan-pressure-desc { flex:1; min-width:0; } #jirstan-pressure-timer { flex:none; font-size:13px; color:#554a7d; } body.shell[data-tab="dispatch"] #jirstan-pressure-banner { display:none !important; }
 
 .ms-box { text-align:left; } body.shell .ms-box h2 { margin:0 0 4px; } .ms-tip { margin:0 0 12px; font-size:14px; color:var(--text-muted); }
 .ms-list { max-height:52vh; overflow-y:auto; } body.shell .ms-list h3 { margin:14px 0 4px; font-size:13px; color:var(--text-muted); }
@@ -11,3 +11,7 @@ body.shell #jirstan-pressure-banner { gap:16px; margin:0 0 16px; padding:10px 16
 .ms time { font-variant-numeric:tabular-nums; } .ms b { color:var(--text-main); font-weight:600; } .ms:not(:has(time)) { display:block; }
 .ms.success b, .ms.gold b { color:var(--green); } .ms.warning b, .ms.danger b { color:var(--orange); }
 .ms-keys { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; } .ms-keys .btn { width:auto; min-height:44px; margin:0; text-transform:none; }
+/* Na Domů pruh leží přes obraz a nic neodsouvá, jinak karty dole vyjedou z obrazovky */
+body.shell[data-tab="home"] #jirstan-pressure-banner { height:0; margin:0; padding:0; border:0; gap:0; align-items:flex-start; background:none; }
+body.shell[data-tab="home"] #jirstan-pressure-banner > span { flex:0 1 auto; margin-top:10px; padding:7px 16px; font-size:14px; line-height:20px; color:#1f1547; background:#fff6e6; border-radius:14px; }
+body.shell[data-tab="home"] #jirstan-pressure-banner > #jirstan-pressure-timer { flex:none; margin-left:8px; }

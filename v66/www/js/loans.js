@@ -32,6 +32,11 @@ function getTrustHint() {
 }
 // Půjčené peníze hodnotu firmy nezvednou, limit proto půjčkou neroste
 function getLoanRoom() { return Math.max(0, Math.floor(getNetWorth() * getBankTrust().share - state.debt)); }
+// Kolik si jde opravdu vzít hned: na auta, která ještě za nic neručí, a v kontokorentu. room = kolik banka přidá na nové auto na splátky.
+function getLoanOffer() {
+    const room = getLoanRoom(), cars = getPledgeCars().filter(c => c.max >= LOAN_MIN), sum = Math.min(room, cars.reduce((s, c) => s + Math.floor(c.max / 1000) * 1000, 0)), od = getOverdraftRoom();
+    return { room, cars: sum >= LOAN_MIN ? sum : 0, od, all: (sum >= LOAN_MIN ? sum : 0) + od };
+}
 function getOverdraftLimit() { return Math.floor(getNetWorth() * OVERDRAFT_SHARE); }
 // Kontokorent má vlastní limit, ať mínus na účtu dorovná i firmě, která zrovna splácí auto
 function getOverdraftRoom() { return Math.max(0, Math.floor(getOverdraftLimit() - getLoans().overdraft)); }
@@ -273,9 +278,10 @@ function renderLoans() {
     renderCreditBox();
     const box = document.getElementById('loans'); if (!box) return;
     if (loanView.buy) return renderCarLoan(box);
-    const t = getBankTrust(), hint = getTrustHint(), tabs = [['dev', 'Úvěr na auto'], ['overdraft', 'Kontokorent'], ['shark', 'Lichvář']], back = box.contains(document.activeElement) && document.activeElement.dataset.tab;
+    const t = getBankTrust(), hint = getTrustHint(), offer = getLoanOffer(), tabs = [['dev', 'Úvěr na auto'], ['overdraft', 'Kontokorent'], ['shark', 'Lichvář']], back = box.contains(document.activeElement) && document.activeElement.dataset.tab;
     box.innerHTML = `<h2>Půjčky</h2>
-        <dl class="lo-sum"><div><dt>Dlužíš</dt><dd>${kc(state.debt)}</dd></div><div><dt>Banka ještě půjčí</dt><dd>${kc(getLoanRoom())}</dd></div><div><dt>${t.n}</dt><dd>${pct(t.rate)} denně</dd></div></dl>
+        <dl class="lo-sum"><div><dt>Dlužíš</dt><dd>${kc(state.debt)}</dd></div><div><dt>Teď si můžeš vzít</dt><dd>${kc(offer.all)}</dd></div><div><dt>${t.n}</dt><dd>${pct(t.rate)} denně</dd></div></dl>
+        <p class="lo-text">${offer.cars ? `Na auta, která ještě neručí, ${kc(offer.cars)}` : getPledgeCars().length ? 'Na auta teď nic' : 'Na auta nic, všechna už za úvěr ručí'}, v kontokorentu ${kc(offer.od)}.${offer.room >= LOAN_MIN ? ` Na nové auto na splátky banka půjčí až ${kc(offer.room)}.` : ''}</p>
         ${hint ? `<p class="lo-text">${hint}</p>` : ''}
         <div class="b3-seg lo-tabs" role="group" aria-label="Druh půjčky">${tabs.map(([id, n]) => `<button type="button" data-tab="${id}" aria-pressed="${loanView.tab === id}" onclick="loanView.tab='${id}';renderLoans()">${n}</button>`).join('')}</div>
         ${loanView.tab === 'overdraft' ? getOverdraftPanel() : loanView.tab === 'shark' ? getSharkPanel() : getDevPanel()}
@@ -364,8 +370,8 @@ function getCarLoanTag(v) { const l = getCarLoan(v); return l ? `<span>Ručí za
 
 function renderCreditBox() {
     updateDebtSum();
-    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; }, num = v => Math.floor(v).toLocaleString('cs-CZ'), t = getBankTrust(), due = getLoansDue();
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; }, num = v => Math.floor(v).toLocaleString('cs-CZ'), t = getBankTrust(), due = getLoansDue(), offer = getLoanOffer();
     const pay = document.getElementById('bank-pay'); if (pay) pay.hidden = !(state.debt > 0);
-    set('bank-debt', num(state.debt)); set('bank-company-value', num(getNetWorth())); set('bank-max-credit', num(getNetWorth() * t.share)); set('bank-credit-share', Math.round(t.share * 100)); set('bank-avail-credit', num(getLoanRoom()));
+    set('bank-debt', num(state.debt)); set('bank-company-value', num(getNetWorth())); set('bank-max-credit', num(getNetWorth() * t.share)); set('bank-credit-share', Math.round(t.share * 100)); set('bank-avail-credit', num(offer.all)); set('bank-cars-credit', num(offer.cars)); set('bank-od-credit', num(offer.od)); set('bank-new-credit', num(offer.room));
     set('bank-trust', `${t.n}, úvěr za ${pct(t.rate)} denně`); set('bank-due', due > 0 ? `O půlnoci se strhne ${kc(due)}.` : 'Žádné splátky teď nemáš.');
 }

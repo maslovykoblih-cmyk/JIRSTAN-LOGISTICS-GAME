@@ -49,8 +49,7 @@ function hourly() {
     if (state.staff && state.staff.dispatcher && state.staff.dispatcher.active) {
         let refreshRate = Math.max(1, 6 - Math.floor((state.staff.dispatcher.level || 1) / 2));
         if (state.hour % refreshRate === 0) {
-            renewOffers();
-            pushToTicker(`<b>DISPEČINK:</b> Hlavní dispečer prohledal trh a aktualizoval Burzu zakázek.`, "info");
+            renewOffers(); // do zpráv se to nepíše, dělo se to každou hodinu a zahlcovalo to přehled
             SysLog('DISPEČINK', `Hlavní dispečer prohledal trh (Lvl ${state.staff.dispatcher.level||1}) - burza obnovena.`);
         }
     }

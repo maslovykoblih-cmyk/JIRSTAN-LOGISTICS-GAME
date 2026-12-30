@@ -98,14 +98,15 @@ function stopHall(h) {
     h.host.remove(); clearTimeout(h.bye); // vyjmutá scéna se sama přestane kreslit
     h.bye = setTimeout(() => { if (h.hall && !h.host.isConnected) dropHall(h); }, 60000); if (h.leave) h.leave();
 }
-// Kvalita všech hal: 0 = plná, 1 = hrubší obraz a méně časté stíny, 2 = nejúspornější. Hala, která nestíhá, si sama ubere a do konce hraní u toho zůstane.
-const hallPace = { low: 0, ratio: [9, 1.25, 1], shade: [2, 5, 20] }; // shade = v kolikátém snímku se překreslí stíny
+// Kvalita všech hal: 0 = plná, 1 = hrubší obraz i stíny, 2 = nejúspornější, bez stínů. Hala, která nestíhá, si sama ubere a do konce hraní u toho zůstane.
+// Stíny se překreslují s každým snímkem. Když se kreslily jen občas, zůstávaly za jedoucí ještěrkou pozadu a řidič blikal.
+const hallPace = { low: 0, ratio: [9, 1.25, 1] };
 function tameHall(gl) {
-    if (!gl) return; const draw = gl.render.bind(gl); let n = 0, owed = true, off = 0;
+    if (!gl) return; const draw = gl.render.bind(gl); let done = 0;
     gl.render = (scene, cam) => {
-        const max = hallPace.ratio[hallPace.low], s = gl.shadowMap; if (gl.getPixelRatio() > max && !gl.getRenderTarget()) gl.setPixelRatio(max);
-        if (s.needsUpdate) owed = true; s.needsUpdate = owed && (n++ < 4 || n % hallPace.shade[hallPace.low] === 0); if (s.needsUpdate) owed = false; draw(scene, cam);
-        clearTimeout(off); if (owed) off = setTimeout(() => { if (owed && gl.domElement.isConnected) { owed = false; s.needsUpdate = true; draw(scene, cam); } }, 250); // když se scéna zastaví, dokreslí se stín na místo
+        const low = hallPace.low, max = hallPace.ratio[low]; if (gl.getPixelRatio() > max && !gl.getRenderTarget()) gl.setPixelRatio(max);
+        if (low !== done) { done = low; scene.traverse(q => { if (!q.isDirectionalLight || !q.castShadow) return; if (low > 1) q.castShadow = false; else { q.shadow.mapSize.multiplyScalar(0.5); if (q.shadow.map) { q.shadow.map.dispose(); q.shadow.map = null; } } }); gl.shadowMap.needsUpdate = true; }
+        draw(scene, cam);
     };
 }
 // Když ani to nepomůže, přepne se sama na seznam. Kdo si 3D vybral, tomu zůstane.

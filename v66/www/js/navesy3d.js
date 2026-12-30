@@ -95,7 +95,7 @@ function getTrailerSign(name) {
     // Rozhrnutý nebo odříznutý bok (k.open): z pravé strany je vidět dovnitř
     function shell(k, { y0, y1, z0, z1, wall, inner, floor }) {
         const L = z1 - z0, m = (z0 + z1) / 2, h = y1 - y0;
-        k.box('solid', wall, 0.05, h, L, -1.205, y0, m).box('solid', inner, 0.03, h, L, -1.17, y0, m).box('solid', wall, 2.44, h, 0.05, 0, y0, z1 - 0.03).box('solid', inner, 2.36, h, 0.03, 0, y0, z1 - 0.07).box('solid', inner, 2.36, h, 0.04, 0, y0, z0 + 0.03).box('solid', floor, 2.42, 0.06, L, 0, y0, m);
+        k.box('solid', wall, 0.05, h, L, -1.205, y0, m).box('solid', inner, 0.03, h, L, -1.17, y0, m).box('solid', wall, 2.44, h, 0.05, 0, y0, z1 - 0.03).box('solid', inner, 2.36, h, 0.03, 0, y0, z1 - 0.07).box('solid', inner, 2.36, h, 0.04, 0, y0, z0 + 0.03).box('solid', floor, 2.42, 0.07, L, 0, y0, m); // o centimetr nad ocelovým rámem, ve stejné výšce se obě barvy přebíjely a podlaha blikala
         for (let z = z0 + 0.6; z < z1; z += 1.2) k.box('solid', steel, 0.03, h, 0.07, -1.15, y0, z).box('solid', steel, 2.34, 0.05, 0.07, 0, y1 - 0.08, z);
     }
 
@@ -128,7 +128,7 @@ function getTrailerSign(name) {
         },
         cold(k) {
             const z0 = -7.95, z1 = 3.55, L = z1 - z0, m = (z0 + z1) / 2; chassis(k);
-            if (k.open) { shell(k, { y0: 1.14, y1: 3.96, z0, z1, wall: '#f7fafd', inner: '#dcebf6', floor: '#9fb0c4' }); k.box('solid', navy, 0.03, 0.96, L - 0.12, -1.245, 1.38, m); both(s => k.box('solid', '#f7fafd', 0.07, 2.82, 0.34, 1.215, 1.14, m + s * (L / 2 - 0.17))); for (const y of [1.14, 3.7]) k.box('solid', '#2aa8c9', 0.06, 0.24, L - 0.6, 1.215, y, m); k.box('solid', '#f7fafd', 2.5, 0.06, L, 0, 3.92, m); } // odříznutý bok ukazuje tloušťku izolace
+            if (k.open) { shell(k, { y0: 1.14, y1: 3.96, z0, z1, wall: '#f7fafd', inner: '#dcebf6', floor: '#9fb0c4' }); k.box('solid', navy, 0.03, 0.96, L - 0.12, -1.245, 1.38, m); both(s => k.box('solid', '#f7fafd', 0.07, 2.82, 0.34, 1.215, 1.14, m + s * (L / 2 - 0.17))); for (const y of [1.14, 3.7]) k.box('solid', '#2aa8c9', 0.06, 0.24, L - 0.6, 1.215, y, m); k.box('solid', '#f7fafd', 2.5, 0.07, L, 0, 3.91, m); } // odříznutý bok ukazuje tloušťku izolace
             else k.box('solid', '#f7fafd', 2.5, 2.82, L, 0, 1.14, m);
             k.box('solid', chrome, 2.54, 0.1, L + 0.03, 0, 1.1, m).box('solid', chrome, 2.54, 0.08, L + 0.03, 0, 3.92, m); if (!k.open) k.box('solid', navy, 2.52, 0.96, L - 0.12, 0, 1.38, m);
             pallets(k, 1.22, 'bedna', ['#5fb0c9', '#e9edf5', '#4f9a63', '#7fc3dc'], 1.75);
@@ -219,7 +219,7 @@ function getTrailerSign(name) {
         },
         heavy(k) {
             const c = '#2f8c86', y = 2.55, r = 1.3, z0 = -7.1, z1 = 2.1, m = (z0 + z1) / 2;
-            k.box('solid', gold, 2.3, 0.55, 2.6, 0, 1.1, 2.5).box('solid', dark, 2.5, 0.4, 9.2, 0, 0.78, -3.4).box('solid', gold, 2.54, 0.14, 9.2, 0, 1.04, -3.4);
+            k.box('solid', gold, 2.3, 0.55, 2.6, 0, 1.1, 2.5).box('solid', dark, 2.5, 0.41, 9.2, 0, 0.78, -3.4).box('solid', gold, 2.54, 0.14, 9.18, 0, 1.04, -3.4);
             wheels(k, [0.2, -0.85, -1.9, -2.95, -4.0, -5.05, -6.1, -7.15], 0.4, 1.02, 0.46); rear(k, -8.0, 0.84);
             cargo(k, k => { k.tube('glass', c, r, z1 - z0, 0, y, m, 'z', 28); for (const [z, d] of [[z0, -1], [z1, 1]]) { const g = new k.T.SphereGeometry(r, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(1, 0.42, 1); k.add('glass', '#246f6a', g, 0, y, z, d * Math.PI / 2); }
             for (const z of [-6.4, -2.5, 1.4]) k.tube('solid', '#1f625e', r + 0.06, 0.22, 0, y, z, 'z', 28);
