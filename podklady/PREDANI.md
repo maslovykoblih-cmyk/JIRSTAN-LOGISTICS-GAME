@@ -505,6 +505,23 @@ Odzkoušeno: robot odjel všech sedm směn do konce s náhodnými událostmi, k 
 
 Odzkoušeno: všech deset scén se čtyřmi vozy, auto při odjezdu do ničeho nenarazí. Den, večer, noc, déšť, sníh, klidný režim, okna 320 až 1280 px, paměť při opakování neroste. Scéna má 34 až 93 tisíc trojúhelníků, nejvíc ovce. Nezkoušeno ve hře a na skutečném telefonu.
 
+## G9 Náklady pro konvoj, první tři druhy
+**Čeká na schválení.** Ukázka `konvoj.html`, náhled `konvoj.jpg`. Hotové jsou `dino`, `pout` a `vrtule`, u každého všech pět částí na dodávce, sólu a kamionu. Zbývá `cirkus, koncert, hvezdarna, akvarium, hriste` a volitelná scéna dojezdu.
+
+**`modely/konvoj3d.js`** – načíst až za `base3d, models3d, navesy3d, tahace3d, dodavky3d`.
+- Stačí přidat autu pole `convoy`: `BASE_BUILD.truck(k, { …v, convoy: 'dino:0:1' }, 'cab' | 'trailer')`. Text je `druh:část`, první auto má na konci `:1` a dostane praporek. Část je pořadí v `parts` (`job.order`).
+- Sólo přijde o skříň nebo korbu a má plošinu, kamion má místo svého návěsu plošinový, dodávka střešní nosič. Kabina, barva a kola jsou ty schválené. Rozměry drží `getBaseRig`, takže jízdy ani couvání se nemění.
+- Bez pole `convoy` nebo u druhu, který ještě není hotový, se staví přesně to, co dřív. Zapojit jde hned, zbylé druhy se přidají samy.
+- `CONVOY_LOADS[druh][část](k, typ)` je jen náklad, `CONVOY_DECK` ložná plocha, `hasConvoyLoad(druh, část)` řekne, jestli náklad existuje, `addConvoyFlag(k, x, y, z, výška)` je samotný praporek.
+
+**Na co si dát pozor**
+- `convoy` přidat do klíčů, podle kterých se stavby pamatují: `carGeo` v `traffic3d.js`, `form` v `table3d.js`, `garaz3d.js` a kde se ještě auto staví. Jinak se ukáže auto bez nákladu.
+- V `dress` (`traffic3d.js`) u auta v konvoji nevěšet firemní nápis na sólo ani na návěs, skříň tam není a nápis by visel ve vzduchu. U dodávky zůstává.
+- Kamion bere náklad až v části `trailer`, podle `type`, na názvu návěsu nezáleží.
+- Nejvyšší auto i s nákladem má pod 5 m, brána na vrátnici má spodek nápisu 5,2 m.
+
+Odzkoušeno: všech 45 kombinací, náklad má nejvýš 1 500 trojúhelníků, do stran přesahuje nejvýš 0,41 m, délka auta sedí. List vrtule nesahá na kabinu žádného ze šesti sól. Okna 320 až 1280 px. Scéna je bez pohybu, klidný režim nic nepotřebuje. Nezkoušeno ve hře a na skutečném telefonu.
+
 ## Odloženo
 
 Renovaci vraku (G5) majitel 29. 12. 2026 zatím vynechal, nedělat ani nezapojovat. Možná až při příštím velkém upgradu.
