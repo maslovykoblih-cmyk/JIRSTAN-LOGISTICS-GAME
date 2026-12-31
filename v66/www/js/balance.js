@@ -88,7 +88,7 @@ const getBusyText = v => { const h = getBusyHours(v); return h < 1 ? 'do hodiny'
 const DEADLINE_FACTOR = 2, DEADLINE_RESERVE = 12;
 
 // --- Události na cestě (road.js) ---
-const ROAD_CHANCE = 0.2, ROAD_GAP = 3, ROAD_SURE = 10;       // řidič zavolá: šance za hodinu, kolik hodin je po hovoru klid a po kolika hodinách se někdo ozve určitě
+const ROAD_CHANCE = 0.1, ROAD_GAP = 14, ROAD_SURE = 30;     // řidič zavolá zhruba jednou za den: šance za hodinu, kolik hodin je po hovoru klid a po kolika hodinách se někdo ozve určitě
 const ROAD_FROM = 2;                                         // první hovor přijde až po tolika doručených zakázkách
 const RANDOM_CHANCE = 0.08;                                  // šance za hodinu na drobnost, o které se nerozhoduje
 const WEEK_KEEP = 8, WEEK_THANKS = 5;                        // kolik týdenních přehledů se pamatuje a o kolik poděkování zvedne náladu řidiče týdne

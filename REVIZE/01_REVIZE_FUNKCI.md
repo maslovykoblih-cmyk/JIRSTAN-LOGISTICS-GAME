@@ -1343,3 +1343,6 @@ Měřeno na velké firmě (14 aut) za 14 herních dní.
 - **Plynulost:** výpočet hry i velké firmy trvá jednotky milisekund, haly brzdí kreslení. Kvalita, na kterou si hala na slabším zařízení ubrala, se teď týden pamatuje, takže se příště nerozjíždí trháním.
 
 Nezkoušeno na skutečném telefonu.
+
+## 81. Méně telefonátů z cesty
+Přání hráče. Po hovoru je 14 hodin klid (dřív 3), potom je šance 10 % za hodinu (dřív 20 %) a po 30 hodinách se někdo ozve určitě (dřív po 10). Události, jejich ceny i odměny jsou stejné.
