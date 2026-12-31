@@ -506,7 +506,7 @@ Odzkoušeno: robot odjel všech sedm směn do konce s náhodnými událostmi, k 
 Odzkoušeno: všech deset scén se čtyřmi vozy, auto při odjezdu do ničeho nenarazí. Den, večer, noc, déšť, sníh, klidný režim, okna 320 až 1280 px, paměť při opakování neroste. Scéna má 34 až 93 tisíc trojúhelníků, nejvíc ovce. Nezkoušeno ve hře a na skutečném telefonu.
 
 ## G9 Náklady pro konvoj, první tři druhy
-**Čeká na schválení.** Ukázka `konvoj.html`, náhled `konvoj.jpg`. Hotové jsou `dino`, `pout` a `vrtule`, u každého všech pět částí na dodávce, sólu a kamionu. Zbývá `cirkus, koncert, hvezdarna, akvarium, hriste` a volitelná scéna dojezdu.
+Schváleno majitelem 31. 12. 2026. Ukázka `konvoj.html`, náhled `konvoj.jpg`. Hotové jsou `dino`, `pout` a `vrtule`, u každého všech pět částí na dodávce, sólu a kamionu. Zbývá `cirkus, koncert, hvezdarna, akvarium, hriste` a volitelná scéna dojezdu.
 
 **`modely/konvoj3d.js`** – načíst až za `base3d, models3d, navesy3d, tahace3d, dodavky3d`.
 - Stačí přidat autu pole `convoy`: `BASE_BUILD.truck(k, { …v, convoy: 'dino:0:1' }, 'cab' | 'trailer')`. Text je `druh:část`, první auto má na konci `:1` a dostane praporek. Část je pořadí v `parts` (`job.order`).
@@ -521,6 +521,32 @@ Odzkoušeno: všech deset scén se čtyřmi vozy, auto při odjezdu do ničeho n
 - Nejvyšší auto i s nákladem má pod 5 m, brána na vrátnici má spodek nápisu 5,2 m.
 
 Odzkoušeno: všech 45 kombinací, náklad má nejvýš 1 500 trojúhelníků, do stran přesahuje nejvýš 0,41 m, délka auta sedí. List vrtule nesahá na kabinu žádného ze šesti sól. Okna 320 až 1280 px. Scéna je bez pohybu, klidný režim nic nepotřebuje. Nezkoušeno ve hře a na skutečném telefonu.
+
+## Vrátnice: nová podoba, kamery a zvuky
+**Čeká na schválení.** Přání majitele z 31. 12. 2026: rozšířit a vylepšit vrátnici, doladit zvuky, kamera má po koupi něco přinést a pohled na most je zbytečný. Ukázka `vratnice.html`, náhled `vratnice.jpg`.
+
+**`modely/vratnice3d.js`** – načíst za `gate.js`, `floors3d.js`, `okoli3d.js` a `season3d.js`. V `base3d.js` stačí místo `createGate3d(X)` zavolat `createVratnice3d(X, { phone, onPass })`. Vrací totéž co dřív (`step, build, level, isOpen, settle, traffic, onCall, onGone`) a navíc `kamera`, `tap(id)`. Stav čte přes `getGate()` a další funkce z `gate.js`, nic nezapisuje. Barvy brány, text nápisu, místa klepnutí, výška průjezdu a koleje aut zůstaly.
+- `GATE_UP_DALSI`: pět nových vylepšení (`coffee, stop, parking, fountain, scale`), připojit za `GATE_UP_DB`. Ceny jsou návrh. Stará `up` v uložené hře platí dál. Do `buyGateUp` přidat pět vět vrátného, jinak řekne prázdnou bublinu.
+- `GATE_POHLEDY`: `guard` a nový `around` (Okolí) do `GATE_SPOTS`, tlačítko Okolí přidat k pohledům vrátnice.
+- Klepnutí na `gate:coffee`, `gate:fountain`, `gate:scale` předat do `gate.tap(id)`. V `base3d.js` u `own` ošetřit věci, které ještě nejsou koupené (jejich `visible` je vypnuté).
+- Změna v chodu vrátnice: `live.spot` musí být `guard`, aby se kreslil živý obraz na zdi v budce.
+
+**Kamery místo Mostu.** Tlačítko Most vyřadit. Po koupi kamery se na jeho místě ukáže Kamery, bez ní tam nebude nic. Popis v obchodě změnit z „Přidá pohled na bránu shora“ na „Pět živých záběrů, fotky projíždějících aut a brána, která pozná naše vozy“. Co kamera přinese:
+- Pět záběrů `GATE_KAMERY`: Brána, Dvůr, Rampy, Most a Sledovat auto. `gate.kamera.draw(canvas, id)` nakreslí živý obraz 320 × 200 (telefon 192 × 120). Volat nejvýš 4× za vteřinu, na telefonu 1× až 2×, a jen když je panel vidět.
+- Kniha průjezdů: `onPass({ name, way, guest, kg, img })` přijde jednou za průjezd. Držet jen v paměti pár posledních, fotky **neukládat do uložené hry**.
+- Vlastní vozy pustí brána sama i ve chvíli, kdy si ji hráč otevírá ručně. Hosté čekají dál.
+- Váha ukáže tuny na tabuli a pošle je v `kg`. Čísla jsou odhad podle typu auta. Kdo má skutečnou váhu nákladu, předá ji jako `weight(c, way)`.
+- V plochém zobrazení kamery nejsou, tam nechat knihu bez fotek.
+
+**`modely/vratnice-zvuky.js`** – `Object.assign(SOUND_KIT, GATE_ZVUKY); Object.assign(SOUND_KINDS, GATE_ZVUKY_DRUH);`, `baseSound` je pak použije sám. Nahradí zvonek, bránu, houkačku, klakson, psa, motor a loď. Nové jsou `gateShut, weigh, coffee, fountain, camera, snap, brake`, vypínače v nabídce zůstávají. `brake` zatím nic nevolá, hodí se při zastavení autobusu a kamionu u brány.
+
+**Na co si dát pozor**
+- `buildBaseLand(X)` volá nová funkce sama, nevolat ji podruhé.
+- Květiny jižně od cesty se kvůli parkovišti posunuly dozadu, pes a bouda o kousek doprava.
+- Všechna vylepšení mají dohromady 30 tisíc trojúhelníků a 47 vykreslení (dřív 7 tisíc a 37), základ 6 tisíc a 24.
+- Při šířce okna kolem 1 100 px se ve hře už dnes překrývá Most s tlačítkem Otevřít bránu a Vylepšit s Otáčet. Při zapojování to opravit.
+
+Odzkoušeno v kopii hry: všech 14 nákupů, brána, volání, klepnutí, host u brány, který čeká na hráče, zápis s fotkou, klidný režim, den, noc a zima. V ukázce okna 320 až 1280 px, telefonní režim, paměť při opakování neroste, v průjezdu nic nepřekáží víc než dřív. Zvuky jsou změřené (podobně hlasité jako dřív, bez ran), ale posoudit je musí majitel poslechem. Nezkoušeno na skutečném telefonu.
 
 ## Odloženo
 
