@@ -523,7 +523,7 @@ Schváleno majitelem 31. 12. 2026. Ukázka `konvoj.html`, náhled `konvoj.jpg`. 
 Odzkoušeno: všech 45 kombinací, náklad má nejvýš 1 500 trojúhelníků, do stran přesahuje nejvýš 0,41 m, délka auta sedí. List vrtule nesahá na kabinu žádného ze šesti sól. Okna 320 až 1280 px. Scéna je bez pohybu, klidný režim nic nepotřebuje. Nezkoušeno ve hře a na skutečném telefonu.
 
 ## Vrátnice: nová podoba, kamery a zvuky
-**Čeká na schválení.** Přání majitele z 31. 12. 2026: rozšířit a vylepšit vrátnici, doladit zvuky, kamera má po koupi něco přinést a pohled na most je zbytečný. Ukázka `vratnice.html`, náhled `vratnice.jpg`.
+Schváleno majitelem 31. 12. 2026. Přání majitele: rozšířit a vylepšit vrátnici, doladit zvuky, kamera má po koupi něco přinést a pohled na most je zbytečný. Ukázka `vratnice.html`, náhled `vratnice.jpg`.
 
 **`modely/vratnice3d.js`** – načíst za `gate.js`, `floors3d.js`, `okoli3d.js` a `season3d.js`. V `base3d.js` stačí místo `createGate3d(X)` zavolat `createVratnice3d(X, { phone, onPass })`. Vrací totéž co dřív (`step, build, level, isOpen, settle, traffic, onCall, onGone`) a navíc `kamera`, `tap(id)`. Stav čte přes `getGate()` a další funkce z `gate.js`, nic nezapisuje. Barvy brány, text nápisu, místa klepnutí, výška průjezdu a koleje aut zůstaly.
 - `GATE_UP_DALSI`: pět nových vylepšení (`coffee, stop, parking, fountain, scale`), připojit za `GATE_UP_DB`. Ceny jsou návrh. Stará `up` v uložené hře platí dál. Do `buyGateUp` přidat pět vět vrátného, jinak řekne prázdnou bublinu.
