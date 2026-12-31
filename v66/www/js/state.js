@@ -174,6 +174,7 @@ function loadGame(slot) {
     // Bonus ředitele má strop. Kdo měl ve starší hře víc, tomu zůstane, co měl.
     if (!Number.isFinite(ld.ceoCap)) { const ceo = (state.drivers || []).find(d => isFounder(d, 1)); state.ceoCap = Math.max(CEO_FULL, numOr(ceo && ceo.level, 0)); }
     state.trailers = state.trailers || []; state.machines = state.machines || [];
+    [...state.trailers, ...(state.vehicles || []).map(v => v && v.trailer)].forEach(t => { if (t && /radimrd/i.test(t.n || '')) t.n = 'PLACHTA'; }); // starší hra měla plachtu pod jiným jménem
     
     // Zajištění startovní licence pro řidiče #1 (Early game fix)
     if (state.drivers && state.drivers.length > 0) {

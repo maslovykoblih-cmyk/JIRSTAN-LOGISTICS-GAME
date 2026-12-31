@@ -165,7 +165,7 @@ const BUS_CATALOG = [
 ];
 
 const SEMI_TRAILER_CATALOG = [
-    { id: 'curtain',   name: 'Plachtový Návěs (Radimrd)', cost: 350000,  lic: 'none',      cap: 24, wear: 0.02, icon: '🚛', img: 'trailer_curtain.jpg' },
+    { id: 'curtain',   name: 'Plachtový Návěs', cost: 350000,  lic: 'none',      cap: 24, wear: 0.02, icon: '🚛', img: 'trailer_curtain.jpg' },
     { id: 'mega',      name: 'Mega Návěs (100 m³)',        cost: 450000,  lic: 'express',   cap: 28, wear: 0.02, icon: '📦', img: 'trailer_mega.jpg' },
     { id: 'reefer',    name: 'Chladírenský Návěs (Frigo)', cost: 650000,  lic: 'frigo',     cap: 22, wear: 0.03, icon: '❄️', img: 'trailer_reefer.jpg' },
     { id: 'tanker',    name: 'Cisternový Návěs (ADR)',     cost: 850000,  lic: 'adr',       cap: 26, wear: 0.03, icon: '🛢️', img: 'trailer_tanker.jpg' },

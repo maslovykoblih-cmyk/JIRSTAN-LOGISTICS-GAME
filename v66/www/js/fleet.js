@@ -436,16 +436,16 @@ function renderTrailers() {
     if(!my || !shop) return;
     my.innerHTML = state.trailers.map((t,i) => {
         let opts = state.vehicles.filter(v=>v.type!=='van').map(v=>`<option value="${v.id}" ${v.trailer&&v.trailer.id===t.id?'selected':''}>${v.model}</option>`).join('');
-        return `<div class="card"><div class="card-body"><h3>🔗 ${t.n}</h3><div style="color:var(--green); margin-bottom:15px">Bonus k výdělku: +${Math.round((t.bonus-1)*100)}%</div><select class="btn-dark" style="width:100%;padding:8px" onchange="assignTrailer(${i}, this.value)"><option value="">-- Bez tahače --</option>${opts}</select></div></div>`;
+        return `<div class="card"><div class="card-body"><h3>🔗 ${trailerName(t)}</h3><div style="color:var(--green); margin-bottom:15px">Bonus k výdělku: +${Math.round((t.bonus-1)*100)}%</div><select class="btn-dark" style="width:100%;padding:8px" onchange="assignTrailer(${i}, this.value)"><option value="">-- Bez tahače --</option>${opts}</select></div></div>`;
     }).join('') || '<div style="color:#555">Nemáš žádné návěsy.</div>';
     
-    shop.innerHTML = TRAILERS_DB.map((t,i) => `<div class="card"><img src="${t.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${t.n}</h3><div style="font-size:12px;margin-bottom:10px">+${Math.round((t.bonus-1)*100)}% k výdělku</div><b style="color:var(--orange)">${getBuyPrice(t.price).toLocaleString('cs-CZ')} Kč</b><button class="btn btn-teal" onclick="buyTrailer(${i})">Koupit</button></div></div>`).join('');
+    shop.innerHTML = TRAILERS_DB.map((t,i) => `<div class="card"><img src="${t.img}" class="card-img" onerror="this.style.display='none'"><div class="card-body"><h3>${trailerName(t)}</h3><div style="font-size:12px;margin-bottom:10px">+${Math.round((t.bonus-1)*100)}% k výdělku</div><b style="color:var(--orange)">${getBuyPrice(t.price).toLocaleString('cs-CZ')} Kč</b><button class="btn btn-teal" onclick="buyTrailer(${i})">Koupit</button></div></div>`).join('');
 }
 
 function buyTrailer(idx) {
     let t = TRAILERS_DB[idx];
     const price = getBuyPrice(t.price);
-    if(state.money >= price) { addMoney(-price, 'asset'); state.trailers.push({...t, id: Date.now()}); notify("NÁKUP", `Zakoupen návěs ${t.n}`, "success"); renderTrailers(); saveGame(); }
+    if(state.money >= price) { addMoney(-price, 'asset'); state.trailers.push({...t, id: Date.now()}); notify("NÁKUP", `Koupený návěs: ${trailerName(t)}.`, "success"); renderTrailers(); saveGame(); }
     else notify("FINANCE", "Nemáš dost peněz!", "warning");
 }
 
@@ -818,7 +818,7 @@ function takeJobModal(offerId) {
                             <span>
                                 <b>${v.model}</b> 
                                 <span style="font-size:11px;color:#888">(${dName})</span>
-                                ${v.trailer ? `<span style="font-size:11px; color:var(--gold)"> + ${v.trailer.n}</span>` : ''}
+                                ${v.trailer ? `<span style="font-size:11px; color:var(--gold)"> + ${trailerName(v.trailer)}</span>` : ''}
                             </span>
                             <span style="color:var(--blue); text-align:right; white-space:nowrap">≈ ${(ride.item ? ride.pay : getExpectedPay(v, ride) + (ride.lead ? getExpectedPay(v, ride.lead) : 0)).toLocaleString('cs-CZ')} Kč<br>${!v.job ? 'Připraven' : v.type === 'ship' || v.type === 'plane' ? 'Fronta: ' + (v.queue?.length || 0) : 'volno ' + getBusyText(v)}</span>
                          </button>`;
@@ -827,7 +827,7 @@ function takeJobModal(offerId) {
                             <span>
                                 <b>${v.model}</b>
                                 <span style="font-size:11px;color:#888">(${dName})</span>
-                                ${v.trailer ? `<span style="font-size:11px; color:var(--gold)"> + ${v.trailer.n}</span>` : ''}
+                                ${v.trailer ? `<span style="font-size:11px; color:var(--gold)"> + ${trailerName(v.trailer)}</span>` : ''}
                             </span>
                             <span style="color:var(--red); font-size:11px;">${eligibility.reason}</span>
                          </div>`;

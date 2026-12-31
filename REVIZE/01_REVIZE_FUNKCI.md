@@ -1319,5 +1319,6 @@ Zapojený návrh 6c (`podklady/mechaniky/cesty-a-ridici.md`, data `penize-data.j
 - **Klid:** porada neotevírá okno, nepočítá se do zvonečku a nezastaví „Dál“. Začíná po páté doručené zakázce. Když ten den čeká žádost řidiče, porada nepřijde.
 - **Peníze:** odpověď stojí nebo přinese 0,5 až 4 % běžné denní tržby (podle minulého týdne), nejméně 500 Kč a nejvýš 60 000 Kč. Tyto dvě meze jsou nové, v návrhu nebyly.
 - **Lepší zakázky od dispečera:** oprava z kapitoly 77 nestačila, protože každou hodinu přibyly nové a přehled počítal všechny. Teď je zmíní jednou denně, bez počtu, bez zvonečku a bez zastavení „Dál“. Po otevření burzy je do dalšího dne klid. Zakázky na burze zůstávají stejně dlouho jako dřív.
+- **Jméno plachty:** základní návěs se jmenoval „RADIMRD PLACHTA“ a nákup, výběr auta i staré karty to ukazovaly. Jmenuje se „Plachta“, uložené hry se při načtení opraví samy. Cena, bonus ani vzhled se nezměnily.
 
 Nezkoušeno na skutečném telefonu.

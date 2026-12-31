@@ -509,7 +509,7 @@ function runWorldSimulation(days = 30, options = {}) {
                         fuel: 100,
                         spd: carChoice.spd,
                         dayKm: 0,
-                        trailer: carChoice.cat === 'semi' ? (typeof TRAILERS_DB !== 'undefined' ? TRAILERS_DB[0] : { id: 'plachta', n: 'Radimrd návěs', bonus: 1.05 }) : null
+                        trailer: carChoice.cat === 'semi' ? (typeof TRAILERS_DB !== 'undefined' ? TRAILERS_DB[0] : { id: 'plachta', n: 'PLACHTA', bonus: 1.05 }) : null
                     };
                     state.vehicles.push(newVeh);
                     telemetry.events.vehiclesPurchased++;

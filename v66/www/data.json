@@ -90,7 +90,7 @@
     {"cat": "plane", "model": "Antonov An-225 Mriya II", "price": 300000000, "spd": 7.0, "fuelReq": 100, "img": "plane_antonov.jpg"}
   ],
   "TRAILERS_DB": [
-    {"id": "plachta", "n": "RADIMRD PLACHTA", "price": 300000, "bonus": 1.2, "img": "trailer_curtain.jpg"},
+    {"id": "plachta", "n": "PLACHTA", "price": 300000, "bonus": 1.2, "img": "trailer_curtain.jpg"},
     {"id": "mega", "n": "MEGA NÁVĚS", "price": 450000, "bonus": 1.3, "img": "trailer_mega.jpg"},
     {"id": "klanicovy", "n": "KLANICOVÝ (Dřevo)", "price": 500000, "bonus": 1.35, "img": "trailer_wood.jpg"},
     {"id": "sklopka", "n": "SKLOPKA (Sypké)", "price": 600000, "bonus": 1.4, "img": "trailer_tipper.jpg"},

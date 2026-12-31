@@ -369,7 +369,7 @@ const PLANE_DB = [
 ];
 
 const TRAILERS_DB = [ 
-    {id: 'plachta', n: 'RADIMRD PLACHTA', price: 300000, bonus: 1.05, img: 'trailer_curtain.jpg'}, 
+    {id: 'plachta', n: 'PLACHTA', price: 300000, bonus: 1.05, img: 'trailer_curtain.jpg'}, 
     {id: 'mega', n: 'MEGA NÁVĚS', price: 450000, bonus: 1.10, img: 'trailer_mega.jpg'}, 
     {id: 'klanicovy', n: 'KLANICOVÝ (Dřevo)', price: 500000, bonus: 1.12, img: 'trailer_wood.jpg'},
     {id: 'sklopka', n: 'SKLOPKA (Sypké)', price: 600000, bonus: 1.15, img: 'trailer_tipper.jpg'}, 
