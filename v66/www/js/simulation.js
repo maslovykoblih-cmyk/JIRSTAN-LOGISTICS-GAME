@@ -109,10 +109,9 @@ function hourly() {
             const wObj = WEATHER_TYPES.find(x => x.id === newW) || WEATHER_TYPES[0];
             if (newW !== 'sun') {
                 const speedLoss = Math.round((1 - (wObj.speedMod || 1.0)) * 100);
-                pushToTicker(`<b>POČASÍ:</b> ${wObj.n.split(' ')[1]}. Auta jedou o ${speedLoss} % pomaleji.`, 'info');
-                notify("POČASÍ", `Změna počasí na: ${wObj.n}!`, "info");
+                notify("POČASÍ", `${wObj.n.split(' ')[1]}. Auta jedou o ${speedLoss} % pomaleji.`, "info");
             } else {
-                pushToTicker('<b>POČASÍ:</b> Vyjasnilo se, cesty jsou suché.', 'info');
+                notify('POČASÍ', 'Vyjasnilo se, cesty jsou suché.', 'info');
             }
             updateUI();
         }
@@ -566,7 +565,6 @@ function daily() {
     const repDaily = getGlobalFx().repDaily;
     if (repDaily > 0) {
         addReputation(repDaily);
-        pushToTicker(`<b>PR:</b> Kancelář a věž zvýšily reputaci firmy o +${repDaily}.`, "success");
         SysLog('VĚŽ', `🏢 Kancelář a věž vygenerovaly +${repDaily} reputace.`);
     }
 

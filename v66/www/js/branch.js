@@ -61,7 +61,7 @@ function getTransferState(v) {
     if (v.moveTo) return v.job ? 'dojíždí zakázky, pak se nalodí' : 'čeká na nalodění';
     const left = (v.handlingUntil || 0) - getGameMinute();
     if (left > 0) return `na moři, zbývá ${Math.ceil(left / 60)} h`;
-    return v.job ? `na cestě do ${v.job.dest}` : `čeká na zakázku (${v.loc})`;
+    return v.job ? `na cestě do města ${v.job.dest}` : `čeká na zakázku (${v.loc})`;
 }
 
 function renderBranch() {

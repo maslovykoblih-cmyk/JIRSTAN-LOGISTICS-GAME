@@ -100,7 +100,11 @@ function stopHall(h) {
 }
 // Kvalita všech hal: 0 = plná, 1 = hrubší obraz i stíny, 2 = nejúspornější, bez stínů. Hala, která nestíhá, si sama ubere a do konce hraní u toho zůstane.
 // Stíny se překreslují s každým snímkem. Když se kreslily jen občas, zůstávaly za jedoucí ještěrkou pozadu a řidič blikal.
-const hallPace = { low: 0, ratio: [9, 1.25, 1] };
+// Zjištěná kvalita se pamatuje týden, ať se příští hraní nerozjíždí trháním. Potom se zařízení zkusí znovu.
+const HALL_PACE_KEY = 'jirstan_haly', HALL_PACE_DAYS = 7;
+function readHallPace() { try { const x = JSON.parse(localStorage.getItem(HALL_PACE_KEY)); return x && [1, 2].includes(x.low) && Math.abs(Date.now() - x.at) < HALL_PACE_DAYS * 864e5 ? x.low : 0; } catch (e) { return 0; } }
+function slowHallPace() { hallPace.low++; try { localStorage.setItem(HALL_PACE_KEY, JSON.stringify({ low: hallPace.low, at: Date.now() })); } catch (e) { /* platí jen teď */ } }
+const hallPace = { low: readHallPace(), ratio: [9, 1.25, 1] };
 function tameHall(gl) {
     if (!gl) return; const draw = gl.render.bind(gl); let done = 0;
     gl.render = (scene, cam) => {
@@ -113,7 +117,7 @@ function tameHall(gl) {
 function watchHallSpeed(h) {
     if (document.hidden) return; const f = h.frames, now = performance.now(); f.push(now); if (f.length < 60) return;
     const gaps = f.slice(20).map((t, i, a) => i ? t - a[i - 1] : 0).slice(1).sort((a, b) => a - b); h.frames = []; const mid = gaps[Math.floor(gaps.length / 2)];
-    if (mid > 45 && hallPace.low < 2) { hallPace.low++; return; } if (h.mode !== 'auto' || mid < 90) return;
+    if (mid > 45 && hallPace.low < 2) return slowHallPace(); if (h.mode !== 'auto' || mid < 90) return;
     h.why = 'Hala se tu trhala, ukazuju seznam.'; h.render();
 }
 // Vzadu zůstane volné místo vedle panelu, na telefonu nad ním

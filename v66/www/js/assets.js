@@ -367,11 +367,11 @@ function washBus(busId) {
 function upgradeBus(busId, type) {
     const bus = state.buses.find(b => b.id === busId);
     if (!bus) return;
-    if (bus.upgrades[type]) return notify("UPGRADES", "Tento upgrade už máš!", "warning");
+    if (bus.upgrades[type]) return notify("AUTOBUSY", "Tohle vylepšení už máš.", "warning");
     
     const costs = { engine: 1000000, interior: 750000 };
     const cost = costs[type];
-    if (state.money < cost) return notify("AUTOBUSY", `Potřebuješ ${cost.toLocaleString('cs-CZ')} Kč na upgrade.`, "warning");
+    if (state.money < cost) return notify("AUTOBUSY", `Potřebuješ ${cost.toLocaleString('cs-CZ')} Kč na vylepšení.`, "warning");
     
     addMoney(-cost, 'asset');
     bus.upgrades[type] = true;

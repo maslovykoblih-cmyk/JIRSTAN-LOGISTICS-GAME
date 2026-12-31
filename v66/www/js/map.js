@@ -73,10 +73,11 @@ function initMap() {
         })
     };
     
-    leafletMap = L.map('gameMap', { zoomControl: true, minZoom: 3, maxZoom: 18 }).setView([50, 10], 4);
+    leafletMap = L.map('gameMap', { zoomControl: false, minZoom: 3, maxZoom: 18 }).setView([50, 10], 4);
     baseMaps[DRAWN_MAP] = createDrawnMap(leafletMap);
     startBaseMap(baseMaps);
-    L.control.layers(baseMaps).addTo(leafletMap);
+    L.control.zoom({ zoomInTitle: 'Přiblížit', zoomOutTitle: 'Oddálit' }).addTo(leafletMap);
+    const layers = L.control.layers(baseMaps).addTo(leafletMap), key = layers.getContainer && layers.getContainer().querySelector('a'); if (key) key.title = 'Druh mapy';
     
     // Center to Europe Control
     L.Control.Europe = L.Control.extend({

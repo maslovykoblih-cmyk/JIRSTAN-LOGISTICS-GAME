@@ -100,7 +100,7 @@ function trainCfo() {
     addMoney(-cost);
     a.level = (a.level || 1) + 1;
     state.stats.trainings = (state.stats.trainings || 0) + 1;
-    notify("LEVEL UP", `Simona je na úrovni ${a.level}. Spořicí účet teď nese ${pct(getSavingsRate())} denně.`, "gold");
+    notify("NOVÁ ÚROVEŇ", `Simona je na úrovni ${a.level}. Spořicí účet teď nese ${pct(getSavingsRate())} denně.`, "gold");
     renderStaffHire(); updateUI(); saveGame();
 }
 

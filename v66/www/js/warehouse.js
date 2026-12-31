@@ -46,7 +46,7 @@ function upgradeColdStorage() {
     state.warehouse = state.warehouse || { stock: {}, capacity: 1000, level: 1, cold_storage: 0 };
     if (state.warehouse.cold_storage >= 3) return notify('Sklad', 'Chladicí systém je na maximu.', 'info');
     const cost = 2000000;
-    if (state.money < cost) return notify('Sklad', `Potřebuješ ${cost.toLocaleString('cs-CZ')} Kč na upgrade chladicího boxu.`, 'warning');
+    if (state.money < cost) return notify('Sklad', `Potřebuješ ${cost.toLocaleString('cs-CZ')} Kč na vylepšení chladicího boxu.`, 'warning');
     addMoney(-cost, 'asset');
     state.warehouse.cold_storage = (state.warehouse.cold_storage || 0) + 1;
     notify('Sklad', `Chladicí úroveň zvýšena na ${state.warehouse.cold_storage}. Zkažení čerstvého jídla klesá.`, 'success');
@@ -136,8 +136,8 @@ function dispatchCustomCommodity(explicitVid, explicitComm, explicitDest, explic
     v.newlyAssigned = true;
     
     if (typeof closeModal === 'function') closeModal();
-    notify("SKLAD", `${v.model} veze do ${dest} ${cs(qty)} ks (${label}).${v.job === customJob ? getRideButton(v) : ''}`, "success");
-    pushToTicker(`<b>SKLAD:</b> ${v.model} veze ${cs(qty)} ks (${label}) do ${dest}.`, "info");
+    notify("SKLAD", `${v.model} veze do města ${dest} ${cs(qty)} ks (${label}).${v.job === customJob ? getRideButton(v) : ''}`, "success");
+    pushToTicker(`<b>SKLAD:</b> ${v.model} veze ${cs(qty)} ks (${label}) do města ${dest}.`, "info");
     SysLog('SKLAD', `🚚 Vlastní expedice: ${v.model} veze ${cs(qty)} ks ${label} do ${dest}.`);
     
     renderWarehouse();

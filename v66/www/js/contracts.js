@@ -137,7 +137,7 @@ function progressContracts(dest, job) {
                 state.stats.contractsDone = (state.stats.contractsDone || 0) + 1;
                 if (c.customerId) moveMood(c.customerId, MOOD_MOVE.deal);
                 notify("SMLOUVA SPLNĚNA", `Doručen poslední náklad pro ${c.dest}. Odměna: ${reward.toLocaleString('cs-CZ')} Kč!`, "gold");
-                pushToTicker(`<b>SMLOUVA SPLNĚNA:</b> Trasa do ${c.dest} byla dokončena.`, "gold");
+                pushToTicker(`<b>SMLOUVA SPLNĚNA:</b> Všechny jízdy do města ${c.dest} jsou hotové.`, "gold");
                 
                 // Odemčení další fáze logistického řetězce
                 if (c.chainName && c.stageNum < 3) {

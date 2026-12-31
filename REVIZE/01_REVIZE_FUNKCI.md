@@ -1332,3 +1332,14 @@ Zapojený návrh 6d (`podklady/mechaniky/cesty-a-ridici.md`, data `ridici-data.j
 - **Telefon:** odpovědi na žádosti řidičů byly namačkané v úzkém sloupci, teď jsou přes celou šířku.
 
 Nezkoušeno na skutečném telefonu.
+
+## 80. Vyklepání před nahráním
+Měřeno na velké firmě (14 aut) za 14 herních dní.
+
+- **Pohledy na nástěnce** mají dvanáct kreslených obrázků (`DREAM_ART` ve `sny.js`), v rohu je tvář řidiče.
+- **Zprávy:** z 619 zpráv byla čtvrtina o špinavých autech. Teď mají jeden řádek na den (`tellOnceADay`). Stejně tak zakázky, které vzali soupeři. Počasí, denní reputace z kanceláře a cena ve městě po cizí zakázce do Zpráv nechodí. Chyba: spánek řidičky se na rozdíl od řidiče psal pokaždé, protože seznam znal jen mužský tvar.
+- **Zvoneček:** nová dražba je dál na Domů, ale zvoneček nezvedne. Rozjednaná dražba ano.
+- **Texty:** stránky a okna, která jdou otevřít tlačítky, prošly kontrolou pravopisu. Opraveno „pěněz“, „Lvl“, „Typ podvozku: SEMI“, „AETR pauza“, anglické popisky mapy a skloňování měst („do města Brno“). Čtyři názvy jsou česky: Předem domluvená nafta, Dotace na ekologii, Jméno, které lidé znají, Tajný kontakt. Účinky a ceny stejné.
+- **Plynulost:** výpočet hry i velké firmy trvá jednotky milisekund, haly brzdí kreslení. Kvalita, na kterou si hala na slabším zařízení ubrala, se teď týden pamatuje, takže se příště nerozjíždí trháním.
+
+Nezkoušeno na skutečném telefonu.

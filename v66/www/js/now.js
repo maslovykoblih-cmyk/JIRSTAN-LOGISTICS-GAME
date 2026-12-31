@@ -58,7 +58,7 @@ function getWaiting() {
     const dry = state.gasNetwork && state.gasNetwork.autoSupply === false ? getStations().filter(s => s.fuel < STATION_TANK * STATION_RESERVE + 1) : [];
     if (dry.length) add('⛽', 'Dochází nafta na stanicích', dry.map(s => s.city).join(', '), 'gas');
     const a = state.liveAuction;
-    if (isAuctionWorth()) add('🔨', a.phase === 'mine' ? `Dražba čeká na tvůj příhoz` : `Dnes se draží ${a.vehicle.model}`, a.phase === 'mine' ? `${a.vehicle.model}, teď ${kc(a.currentBid)}.` : `Začíná na ${kc(a.vehicle.startBid)} a počká na tebe.`, 'bazaar', { view: 'auction' });
+    if (isAuctionWorth()) add('🔨', a.phase === 'mine' ? `Dražba čeká na tvůj příhoz` : `Dnes se draží ${a.vehicle.model}`, a.phase === 'mine' ? `${a.vehicle.model}, teď ${kc(a.currentBid)}.` : `Začíná na ${kc(a.vehicle.startBid)} a počká na tebe.`, 'bazaar', { view: 'auction', quiet: a.phase !== 'mine' });
     return list;
 }
 
@@ -130,6 +130,12 @@ function pushToTicker(msg, type) {
     const m = { d: state.day, h: `${pad(state.hour)}:${pad(state.minute)}`, title, text: rest, type: type || 'info' }, last = state.messages[0];
     if (last && last.title === m.title && last.text === m.text) { last.n = numOr(last.n, 1) + 1; last.d = m.d; last.h = m.h; } else state.messages.unshift(m);
     if (state.messages.length > MESSAGES_MAX) state.messages.length = MESSAGES_MAX;
+}
+// Co se stává víckrát za den, má ve Zprávách jeden řádek na den. say(kolikrát) = text řádku
+function tellOnceADay(key, title, say, type = 'info') {
+    const old = (state.messages || []).find(m => m.day1 === key && m.d === state.day);
+    if (old) { old.k = numOr(old.k, 1) + 1; old.text = plain(say(old.k)); old.h = `${pad(state.hour)}:${pad(state.minute)}`; return; }
+    pushToTicker(`<b>${title}:</b> ${say(1)}`, type); const m = (state.messages || [])[0]; if (m && m.d === state.day) { m.day1 = key; m.k = 1; }
 }
 function showMessages() {
     let day = null; const dayName = d => d === state.day ? 'Dnes' : d === state.day - 1 ? 'Včera' : `Den ${d}`;

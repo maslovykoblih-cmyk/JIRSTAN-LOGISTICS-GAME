@@ -44,7 +44,7 @@ class HQVisualizer {
                 this.addFloatingText("☕ Káva", x, y - 10, "var(--blue)");
                 if (state.staff.dispatcher.active) {
                     gainDispatcherXP(20);
-                    notify("JIRKA", "Dispečer Jirka dostal čerstvou kávu! (+20 XP)", "success");
+                    notify("DISPEČER", "Dostal čerstvou kávu (+20 zkušeností).", "success");
                 } else {
                     notify("JIRKA", "Jirka dostal kávu, ale momentálně pro tebe nepracuje.", "warning");
                 }

@@ -146,7 +146,7 @@ function rivalsHourly() {
     if (Math.random() > rivals.length / COMPETITORS_DB.length) return;
     const o = state.offers.splice(Math.floor(Math.random() * state.offers.length), 1)[0];
     const db = getRivalDb(rivals[Math.floor(Math.random() * rivals.length)]);
-    pushToTicker(`<b>${db.n}:</b> Vzal z burzy zakázku do města ${o.dest} za ${kc(o.pay)}.`, 'info');
+    tellOnceADay('rivals', 'BURZA', n => n === 1 ? `${db.n} vzal zakázku do města ${o.dest} za ${kc(o.pay)}.` : `Soupeři dnes vzali ${n} ${plural(n, 'zakázku', 'zakázky', 'zakázek')}, naposled ${db.n} do města ${o.dest}.`);
     if (document.getElementById('tab-auction')?.classList.contains('active')) renderAuction();
 }
 

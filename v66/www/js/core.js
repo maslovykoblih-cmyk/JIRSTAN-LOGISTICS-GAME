@@ -225,15 +225,15 @@ const TECH_DB = [
     {id: 'bulk_buy', n: 'Hromadný nákup paliva', cost: 100000, fx: {fuelPrice: -0.10}, req: null, time: 120, minRep: 0},
     {id: 'recruit', n: 'HR Oddělení', cost: 150000, fx: {hire: -0.50}, req: null, time: 180, minRep: 100},
     {id: 'logistics', n: 'Pokročilá logistika', cost: 250000, fx: {speed: 0.05}, req: 'bulk_buy', time: 300, minRep: 110},
-    {id: 'branding', n: 'Firemní branding', cost: 500000, fx: {pay: 0.05}, req: 'logistics', time: 480, minRep: 120},
-    {id: 'eco_trucks', n: 'Eko Dotace', cost: 600000, fx: {fuel: -0.15}, req: 'branding', time: 400, minRep: 130},
+    {id: 'branding', n: 'Jméno, které lidé znají', cost: 500000, fx: {pay: 0.05}, req: 'logistics', time: 480, minRep: 120},
+    {id: 'eco_trucks', n: 'Dotace na ekologii', cost: 600000, fx: {fuel: -0.15}, req: 'branding', time: 400, minRep: 130},
     {id: 'sim', n: 'Simulátor jízdy', cost: 300000, fx: {xp: 1}, req: 'recruit', time: 360, minRep: 115},
     {id: 'global_lic', n: 'Globální licence', cost: 2000000, fx: {pay: 0.10}, req: 'branding', time: 720, minRep: 150},
     {id: 'gps_fleet', n: 'Satelitní flotila', cost: 800000, fx: {speed: 0.15}, req: 'logistics', time: 600, minRep: 140},
     {id: 'ai_disp', n: 'AI Dispečink', cost: 6000000, fx: {pay: 0.20}, req: 'sim', time: 1000, minRep: 200},
     {id: 'nightshift', n: 'Noční provoz', cost: 1000000, fx: {payNight: 0.40}, req: 'logistics', time: 300, minRep: 120},
     {id: 'corp_network', n: 'Korporátní sítě', cost: 750000, note: 'Odemkne zakázky partnerů (frakcí). Roste s nimi vztah a ten dává další bonusy.', fx: {partnerPay: 0.15}, req: 'branding', time: 400, minRep: 130},
-    {id: 'darkweb', n: 'Přístup na Dark Web', cost: 1500000, note: 'Odemyká přístup k Černému trhu. Brutální odměny, ale riskantní.', req: 'logistics', time: 600, minRep: 80},
+    {id: 'darkweb', n: 'Tajný kontakt', cost: 1500000, note: 'Odemyká přístup k Černému trhu. Brutální odměny, ale riskantní.', req: 'logistics', time: 600, minRep: 80},
     {id: 'mega_trailers', n: 'Vývoj Mega-Návěsů', cost: 3000000, fx: {payTrailer: 0.20}, req: 'logistics', time: 500, minRep: 120},
     {id: 'aero_design', n: 'Aero Dynamika', cost: 1500000, fx: {wear: -0.30}, req: 'eco_trucks', time: 600, minRep: 140},
     {id: 'drone_delivery', n: 'Dronové trasování', cost: 3000000, note: 'Díky dronům se auta vyhnou zácpám.', fx: {speed: 0.10}, req: 'ai_disp', time: 800, minRep: 180},
@@ -282,7 +282,7 @@ const DEFAULT_CTO_SILHOUETTE = "data:image/svg+xml;utf8,<svg xmlns='http://www.w
 const STAFF_DEFS = {
     dispatcher: { id: 'dispatcher', n: 'HLAVNÍ DISPEČER', cost: 20000, img: 'portrety/dispecer.jpg', desc: 'Rozdělí běžné jízdy autům, která mu svěříš. Začne se dvěma a s každou úrovní zvládne další. Lepší zakázky nechá tobě.', xpPerLevel: 200, skills: [{id: 'negotiator', n: 'Vyjednávač', fx: {pay: 0.10}, cost: 80000}, {id: 'routing', n: 'Efektivní trasy', fx: {speed: 0.10}, cost: 80000}] },
     mechanic: { id: 'mechanic', n: 'HLAVNÍ MECHANIK', cost: 75000, img: 'portrety/mechanik.jpg', desc: 'Udržuje flotilu v kondici.', fx: {service: -0.30}, xpPerLevel: 200, skills: [{id: 'preventive', n: 'Prevence', fx: {wear: -0.25, breakdown: -0.25}, cost: 80000}, {id: 'quickfix', n: 'Rychloservis', note: 'Porucha bez odtahu.', fx: {service: -0.20}, cost: 100000}] },
-    accountant: { id: 'accountant', n: 'SIMONA VRÁNOVÁ (CFO)', cost: 30000, img: 'portrety/simona.jpg', desc: 'Optimalizuje firemní cashflow, pasivní výnosy ze spoření a hlídá daně.', xpPerLevel: 150, skills: [{id: 'tax', n: 'Daně bez chyb', fx: {dailyCost: -0.20}, cost: 80000}, {id: 'audit', n: 'Auditní profík', fx: {audit: 1}, cost: 100000}, {id: 'investment', n: 'Investiční guru', fx: {interest: 0.20}, cost: 120000}, {id: 'costcutter', n: 'Šetřitel', fx: {buy: -0.10}, cost: 150000}, {id: 'payroll', n: 'Mzdová', fx: {training: -0.25}, cost: 100000}, {id: 'hedging', n: 'Palivový Hedging', fx: {fuelPrice: -0.10}, cost: 80000}] }
+    accountant: { id: 'accountant', n: 'SIMONA VRÁNOVÁ (CFO)', cost: 30000, img: 'portrety/simona.jpg', desc: 'Optimalizuje firemní cashflow, pasivní výnosy ze spoření a hlídá daně.', xpPerLevel: 150, skills: [{id: 'tax', n: 'Daně bez chyb', fx: {dailyCost: -0.20}, cost: 80000}, {id: 'audit', n: 'Auditní profík', fx: {audit: 1}, cost: 100000}, {id: 'investment', n: 'Investiční guru', fx: {interest: 0.20}, cost: 120000}, {id: 'costcutter', n: 'Šetřitel', fx: {buy: -0.10}, cost: 150000}, {id: 'payroll', n: 'Mzdová', fx: {training: -0.25}, cost: 100000}, {id: 'hedging', n: 'Předem domluvená nafta', fx: {fuelPrice: -0.10}, cost: 80000}] }
 };
 
 const MARKET_DB = { 

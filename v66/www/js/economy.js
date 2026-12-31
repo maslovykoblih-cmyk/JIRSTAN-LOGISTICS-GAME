@@ -3,7 +3,7 @@ function buyCoffeeVojtaSilent() {
         addMoney(-5000);
         if (state.staff.dispatcher && state.staff.dispatcher.active) {
             state.staff.dispatcher.xp = (state.staff.dispatcher.xp || 0) + 20;
-            notify("DISPEČINK", "Hlavní dispečer dostal čerstvou kávu! (+20 XP)", "success");
+            notify("DISPEČINK", "Hlavní dispečer dostal čerstvou kávu! (+20 zkušeností)", "success");
         } else {
             notify("DISPEČINK", "Dispečer není najatý, ale káva provoněla prázdnou kancelář.", "info");
         }
@@ -173,7 +173,7 @@ function renderHqFloorDetails() {
             
             ${isUnlocked ? `
                 <div style="background:rgba(0,0,0,0.3); padding:10px; border-radius:6px; margin-bottom:12px; font-size:12px;">
-                    <div>Úroveň patra: <b>Level ${lvl}</b></div>
+                    <div>Úroveň patra: <b>${lvl}</b></div>
                     <div>Stat bonusu: <b>x${lvl} účinnost</b></div>
                 </div>
                 

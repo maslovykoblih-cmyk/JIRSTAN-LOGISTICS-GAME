@@ -22,7 +22,7 @@ function renderOverview() {
         if(d) {
             if(d.level >= 20) dTitle = '<span class="driver-badge badge-master">Mistr</span>';
             else if (d.level >= 10) dTitle = '<span class="driver-badge badge-elite">Elita</span>';
-            else dTitle = `<span class="driver-badge badge-lvl">Lvl ${d.level}</span>`;
+            else dTitle = `<span class="driver-badge badge-lvl">Úroveň ${d.level}</span>`;
         }
 
         let typeLabel = (v.type || 'van').toUpperCase();
@@ -321,7 +321,7 @@ function renderFleet() {
                     ${imgHtml}
                     <div class="card-body">
                         <h3 style="margin:0; color:var(--blue)">${v.model}</h3>${getCarColorTag(v)}
-                        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px; margin-top:5px">Typ podvozku: ${v.type.toUpperCase()}</div>
+                        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px; margin-top:5px">${{ van: 'Dodávka', solo: 'Nákladní auto', semi: 'Tahač' }[v.type] || 'Auto'}</div>
                         <div style="font-size:12px; margin-bottom:6px">${cleanlinessText} | Díly: <b>${partsText}</b></div>
                         ${v.job ? `<div style="font-size:12px; margin-bottom:6px">📦 ${v.job.cargo || 'Náklad'} → <b>${v.job.dest}</b> (${Math.floor(v.progress || 0)} %)${renderDeadline(v)}</div>` : ''}
                         <div style="font-size:12px; margin-bottom:10px">${wearText}</div>

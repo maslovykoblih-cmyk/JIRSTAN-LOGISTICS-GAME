@@ -1093,7 +1093,7 @@ function useTowerFloor(floorId) {
     const y = base => getTowerYield(floorId, base);
     switch(floorId) {
         case 2: addMoney(y(TOWER_DAILY[2])); notify("VĚŽ", `Optimalizace tras přinesla ${kc(y(TOWER_DAILY[2]))}.`, "success"); break;
-        case 3: state.drivers.forEach(d => d.xp += y(50)); notify("ŠKOLENÍ", `Řidiči získali +${y(50)} XP!`, "success"); break;
+        case 3: state.drivers.forEach(d => d.xp += y(50)); notify("ŠKOLENÍ", `Řidiči získali +${y(50)} zkušeností.`, "success"); break;
         case 4: addReputation(y(2)); notify("PR KAMPAŇ", `Reputace zvýšena o +${y(2)}!`, "success"); break;
         case 5: notify("BEZPEČNOST", `Flotila je dnes pod satelitní ochranou, riziko škod −${Math.round(getPatrolProtection() * 100)} %.`, "info"); break;
         case 6: state.tower.happiness = Math.min(100, state.tower.happiness + 10 * lvl); state.drivers.forEach(d => { d.morale = Math.min(100, numOr(d.morale, 100) + 10 * lvl); }); notify("VĚŽ", `Spokojenost týmu a morálka řidičů +${10 * lvl} %.`, "pink"); break;

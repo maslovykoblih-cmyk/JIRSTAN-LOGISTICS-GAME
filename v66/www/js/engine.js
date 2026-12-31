@@ -228,7 +228,7 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
             d.energy = 0;
             const sleep = getSleepHours(9, v); // povinný AETR spánek
             d.restUntil = absTime + sleep * 60;
-            notify(bySex(d, "ŘIDIČ VYČERPÁN", "ŘIDIČKA VYČERPÁNA"), `${d.name} ${bySex(d, 'zastavil', 'zastavila')} na odpočívadle a spí (AETR pauza ${sleep} h).`, "warning");
+            notify(bySex(d, "ŘIDIČ VYČERPÁN", "ŘIDIČKA VYČERPÁNA"), `${d.name} ${bySex(d, 'zastavil', 'zastavila')} na odpočívadle a spí ${sleep} hodin.`, "warning");
             SysLog('HR', `💤 ${driverWord(d)} ${d.name} ${bySex(d, 'vyčerpal', 'vyčerpala')} energii (9h jízdy). Automaticky spí na ${sleep}h.`);
             return false;
         }
@@ -373,7 +373,7 @@ function completeJob(v, type) {
         let oldP = state.cityPrices[v.job.dest][deliveredType];
         let pctDrop = v.job.isCustomCommodity ? Math.max(0.70, 1 - (v.job.qty * 0.006)) : 0.95;
         state.cityPrices[v.job.dest][deliveredType] = Math.max(10, Math.floor(oldP * pctDrop));
-        pushToTicker(`<b>LOKÁLNÍ TRH:</b> Dodávka ${v.job.cargo} do ${v.job.dest} snížila lokální cenu na ${cs(state.cityPrices[v.job.dest][deliveredType])} Kč.`, "info");
+        if (v.job.isCustomCommodity) pushToTicker(`<b>TRH:</b> Tvoje dodávka srazila cenu ve městě ${v.job.dest}: ${v.job.cargo}, teď ${cs(state.cityPrices[v.job.dest][deliveredType])} Kč za kus.`, "info");
     }
     
     if (state.jirstanPressure && state.jirstanPressure.eventType === 'dumping' && (v.job.dest === state.jirstanPressure.targetCity || v.loc === state.jirstanPressure.targetCity)) {
@@ -393,7 +393,7 @@ function completeJob(v, type) {
         pay = Math.floor(pay * (1 - LATE_PAY_CUT));
         const lateLoss = complain(REP_LATE);
         state.stats.lateDeliveries = (state.stats.lateDeliveries || 0) + 1;
-        notify("ZPOŽDĚNÍ", `${v.model} doručil do ${v.job.dest} po termínu: −${pct(LATE_PAY_CUT)} odměny, −${lateLoss} reputace.`, "warning");
+        notify("ZPOŽDĚNÍ", `${v.model} dojel do města ${v.job.dest} po termínu: −${pct(LATE_PAY_CUT)} odměny, −${lateLoss} reputace.`, "warning");
         pushToTicker(`<b>STÍŽNOST:</b> Zákazník z města ${v.job.dest} čekal déle, než bylo domluveno (−${lateLoss} reputace).`, "warning");
     } else if (!isPrSabotage() && !dirtyPenalty) {
         addReputation(getDeliveryRep(type));
@@ -404,7 +404,8 @@ function completeJob(v, type) {
         // Zákazníci si na jeden vůz stěžují nejvýš jednou denně
         const loss = v.dirtyComplaintDay === state.day ? 0 : complain(REP_DIRTY);
         v.dirtyComplaintDay = state.day;
-        pushToTicker(`<b>${loss ? 'STÍŽNOST' : 'ŠPINAVÝ VŮZ'}:</b> ${v.model} přijel špinavý (−${dirtyPenalty} % odměny${loss ? `, −${loss} reputace` : ''}). Pomůže myčka.`, "warning");
+        SysLog('FLOTILA', `${v.model} přijel špinavý (−${dirtyPenalty} % odměny, −${loss} reputace).`);
+        tellOnceADay('dirty', 'ŠPINAVÁ AUTA', n => n === 1 ? `${v.model} přijel špinavý, zákazník strhl ${dirtyPenalty} % odměny. Pomůže myčka.` : `Dnes už ${n}× strhl zákazník část odměny kvůli špíně, naposled za ${v.model}. Pomůže myčka.`, "warning");
     }
     
     if (v.shinyUntil && v.shinyUntil > state.day) {
@@ -489,7 +490,7 @@ function completeJob(v, type) {
                 d.xp = 0; 
                 d.req = Math.floor(d.req * 1.5); 
                 d.skills.spd = (d.skills.spd || 0) + 1; 
-                notify("LEVEL UP", `${d.name} ${bySex(d, 'dosáhl', 'dosáhla')} levelu ${d.level}!`, "gold"); 
+                notify("NOVÁ ÚROVEŇ", `${d.name} má úroveň ${d.level}.`, "gold"); 
                 SysLog('HR', `⭐ ${driverWord(d)} ${d.name} ${bySex(d, 'dosáhl', 'dosáhla')} Levelu ${d.level}!`);
                 renderHR(); 
             }

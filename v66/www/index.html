@@ -185,7 +185,7 @@
     <div class="hud-actions-container top-bar-actions">
       <button class="hud-btn hud-btn-default hud-short" onclick="openMenu()" title="Úvodní menu a nastavení" aria-label="Menu"><span style="font-size:13px">☰</span> <span>Menu</span></button>
       <button class="hud-btn hud-btn-default hud-short" onclick="openHelp()" title="Co teď a jak to funguje" aria-label="Nápověda"><span class="hud-help" aria-hidden="true">?</span> <span>Nápověda</span></button>
-      <button class="hud-btn hud-btn-default hud-short" onclick="manualRefresh()" title="Obnovit data" aria-label="Refresh"><span style="font-size:13px">🔄</span> <span>REFRESH</span></button>
+      <button class="hud-btn hud-btn-default hud-short" onclick="manualRefresh()" title="Obnovit data" aria-label="Obnovit data"><span style="font-size:13px">🔄</span> <span>REFRESH</span></button>
       <button class="hud-btn hud-btn-default" id="hud-bell" onclick="showMessages()" title="Co čeká na tebe a co se stalo" aria-label="Zprávy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20.500h4"/></svg><b hidden></b></button>
       <button class="hud-btn hud-btn-default" onclick="skipTime(1)" title="Posunout čas o 1 hodinu"><span>+1 h</span></button>
       <button class="hud-btn hud-btn-default" id="hud-jump" onclick="jumpAhead()" title="Jeď, dokud mě nebudeš potřebovat" aria-pressed="false"><span style="font-size:13px" aria-hidden="true">⏩</span> <span>Dál</span></button>
@@ -396,7 +396,7 @@
       <div style="background: rgba(0,0,0,0.4); border: 1px solid var(--border-light); border-radius: 12px; padding: 15px; margin-bottom: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
               <span style="font-family:'Rajdhani'; font-weight:700; font-size:18px; color:var(--teal); letter-spacing:1px">👾 Interaktivní simulátor centrály</span>
-              <span style="font-size:12px; color:var(--text-muted)">Kliknutím potěšíš Simonu (čokoláda 5k) nebo Vojtu (káva 5k za +20 XP)!</span>
+              <span style="font-size:12px; color:var(--text-muted)">Kliknutím potěšíš Simonu (čokoláda za 5 000 Kč) nebo dispečera (káva za 5 000 Kč, +20 zkušeností).</span>
           </div>
           <div style="width:100%; overflow:hidden; border-radius:8px; background:#060913; border:1px solid rgba(255,255,255,0.05); position:relative;">
               <canvas id="hqPixelCanvas" style="width:100%; height:240px; display:block; image-rendering:pixelated; cursor:pointer;"></canvas>
@@ -493,7 +493,7 @@
         <div class="stat-card"><div class="stat-value" id="stat-events">0</div><div class="stat-label">Události na cestách</div></div>
         <div class="stat-card"><div class="stat-value" id="stat-trainings">0</div><div class="stat-label">Školení řidičů</div></div>
         <div class="stat-card"><div class="stat-value" id="stat-contracts-done">0</div><div class="stat-label">Splněné smlouvy</div></div>
-        <div class="stat-card"><div class="stat-value" id="stat-max-money">0</div><div class="stat-label">Historické maximum pěněz</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-max-money">0</div><div class="stat-label">Historické maximum peněz</div></div>
       </div>
       
       <!-- Capital History Chart -->
