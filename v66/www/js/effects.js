@@ -181,6 +181,7 @@ function getGlobalFx() {
     if (coo && coo.level > 0) list.push({ repair: -getCooDiscount(coo.level) });
 
     if (getWages().paid === 'stedre') list.push({ xp: WAGE_MODES.stedre.xp }); // štědrá výplata (mzdy.js)
+    const meet = getMeetFx(); if (meet) list.push(meet); // na čem jsme se dnes domluvili na poradě (porada.js)
     const buff = getOrderBuff();
     if (buff > 0) list.push({ pay: buff });
     return combineFx(list);

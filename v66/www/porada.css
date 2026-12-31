@@ -1,0 +1,4 @@
+/* Ranní porada: otázka a dvě odpovědi na Domů (porada.js) */
+.hm-meet { padding:12px; border-radius:var(--r-blok); background:#fff; } .hm-meet > div:first-child { display:flex; align-items:center; gap:12px; } .hm-meet p { flex:1; min-width:0; margin:0; font-size:15px; line-height:1.35; color:var(--text-main); } .hm-meet p b { font-size:15px; }
+.hm-pick { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; } body.shell .hm-news .hm-pick button { display:block; min-height:48px; padding:9px 12px !important; border:0 !important; border-radius:18px; background:#ffe3c4; text-align:left; } body.shell .hm-news .hm-pick button:hover { background:#ffd3a3; } body.shell .hm-news .hm-pick button::after { display:none; }
+.hm-news .hm-pick b { font-size:15px; } .hm-news .hm-pick small { margin-top:2px; font-size:13px; }

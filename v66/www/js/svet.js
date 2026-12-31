@@ -143,15 +143,15 @@ function getHomeNews() {
 }
 function renderHome() {
     const box = document.getElementById('home-box'); if (!box || getActiveTab() !== 'home') return;
-    const g = getHomeGoal(), news = getHomeNews(), more = news.length - HOME_ROWS;
+    const g = getHomeGoal(), news = getHomeNews(), meet = getMeetingHtml(), rows = meet ? HOME_ROWS - 2 : HOME_ROWS, more = news.length - rows;
     const html = `<section class="hm-goal glass"><h2>${g.t}</h2>${getRoad(g.part)}<p>${g.s}</p><div class="hm-keys"><button type="button" class="btn btn-green" data-h="go">${g.b}</button>${getChapters().volna ? '' : '<button type="button" class="btn" data-h="career">Celá cesta</button>'}<button type="button" class="${getChapters().volna ? 'btn' : 'hm-hide'}" data-h="help">Jak to funguje</button>${g.first ? '<button type="button" class="hm-hide" data-h="hide">Nechci radit</button>' : ''}</div></section>
-        <section class="hm-news glass" aria-label="Co na tebe čeká">${news.length ? news.slice(0, HOME_ROWS).map((x, i) => { const [icon, c] = HOME_LOOK[x.tab] || ['bedna', '#7fe3bf']; return `<button type="button" data-n="${i}">${x.img ? `<img src="${x.img}" alt="" style="--c:${x.c}">` : `<i class="ikona" style="--c:${c}">${homeIcon(icon)}</i>`}<span><b>${txt(x.t)}</b><small>${txt(x.s)}</small></span></button>`; }).join('') : '<p><b>Všechno běží.</b> Teď na tebe nic nečeká.</p>'}${more > 0 ? `<button type="button" class="hm-more" data-h="more">Další (${more})</button>` : ''}</section>`;
+        <section class="hm-news glass" aria-label="Co na tebe čeká">${meet}${news.length ? news.slice(0, rows).map((x, i) => { const [icon, c] = HOME_LOOK[x.tab] || ['bedna', '#7fe3bf']; return `<button type="button" data-n="${i}">${x.img ? `<img src="${x.img}" alt="" style="--c:${x.c}">` : `<i class="ikona" style="--c:${c}">${homeIcon(icon)}</i>`}<span><b>${txt(x.t)}</b><small>${txt(x.s)}</small></span></button>`; }).join('') : meet ? '' : '<p><b>Všechno běží.</b> Teď na tebe nic nečeká.</p>'}${more > 0 ? `<button type="button" class="hm-more" data-h="more">Další (${more})</button>` : ''}</section>`;
     if (box.dataset.html === html) return;
     const on = box.contains(document.activeElement) ? document.activeElement.dataset : null; box.dataset.html = html; box.innerHTML = html;
     if (on) { const b = on.h ? box.querySelector(`[data-h="${on.h}"]`) : box.querySelector(`[data-n="${on.n}"]`); if (b) b.focus({ preventScroll: true }); }
 }
 document.getElementById('home-box').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
+    const b = e.target.closest('button'); if (!b) return; if (b.dataset.meet) return answerMeeting(Number(b.dataset.meet));
     if (b.dataset.n) { const x = getHomeNews()[b.dataset.n]; return x.who ? openDriver(x.who) : openWaiting(x.tab, x.view, x.car); }
     ({ go: () => getHomeGoal().go(), career: () => openTab('career'), help: openHelp, hide: () => { hideStartSteps(); renderHome(); renderGoal(); }, more: () => { openTab('dispatch'); setMapSide('ceka'); } })[b.dataset.h]();
 });

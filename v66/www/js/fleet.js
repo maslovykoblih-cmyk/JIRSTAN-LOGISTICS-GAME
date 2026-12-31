@@ -714,7 +714,7 @@ function genOffers(force = false) {
 
 function renderAuction() {
     const el = document.getElementById('auction-list'); if(!el) return;
-    renderFreightToday(); markAuctionFilter(); if (el.offsetParent) state.offers.forEach(o => { if (o.keptTo || isBestOffer(o)) o.seen = true; }); // burza je otevřená, přehled už tyhle zakázky nepřipomíná
+    renderFreightToday(); markAuctionFilter(); if (el.offsetParent && isDispatcherOn()) getDispatcher().seenDay = state.day; // burza je otevřená, lepší zakázky už dnes přehled nepřipomíná
     let offers = state.offers.filter(o => state.auctionFilter === 'all' || o.type === state.auctionFilter || (state.auctionFilter==='blackmarket' && o.isBlackMarket) || (state.auctionFilter==='usa' && o.region==='usa') || (state.auctionFilter==='mine' && canTakeOffer(o)) || o.factionId === state.auctionFilter);
     const partner = FACTIONS_DB[state.auctionFilter], only = partner ? `<div class="offer-only"><span>Jen zakázky od ${partner.n}</span><button type="button" class="btn" onclick="filterAuction('all', document.querySelector('.filter-btn'))">Ukázat všechny</button></div>` : '';
     const mine = new Set(offers.filter(canTakeOffer).map(o => o.id)), kinds = { van: 'Dodávka', solo: 'Sólo náklaďák', semi: 'Kamion s návěsem', ship: 'Loď', plane: 'Letadlo' };

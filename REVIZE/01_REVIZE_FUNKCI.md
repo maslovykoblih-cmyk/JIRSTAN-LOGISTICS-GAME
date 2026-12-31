@@ -1311,3 +1311,13 @@ Podnět z hraní na počítači 30. 12.
 - **Pruh o tlaku Apexu** odsouval na Domů celou stránku dolů a v noci nešel přečíst. Má světlý podklad a na Domů nic neodsouvá.
 - **Podlaha otevřených návěsů** (plachta, mega, frigo) a ložná plocha pro nadrozměr ležely přesně v rovině s rámem a barvy se přebíjely. Jsou od sebe o centimetr.
 - **Řidič ještěrky** blikal kvůli kapitole 76: stíny se kreslily jen v každém druhém snímku. Teď se kreslí v každém. Slabší zařízení místo toho dostane hrubší stíny a až nakonec žádné.
+
+## 78. Ranní porada a tichý dispečer
+Zapojený návrh 6c (`podklady/mechaniky/cesty-a-ridici.md`, data `penize-data.js`). Pravidla i otázky jsou v `js/porada.js`, vzhled v `porada.css`, testy v `tools/testy/porada.cjs`.
+
+- **Porada:** v sedm ráno se na Domů objeví řádek s jednou otázkou a dvěma odpověďmi, obě jsou dobré. Otázek je 24, ptají se jen lidé, které firma má, a některé jen když se hodí (sníh, špinavá auta, unavení řidiči). Účinek platí do půlnoci a je vidět v přehledu. Kdo neodpoví, o nic nepřijde. Stejná otázka se vrátí nejdřív po pěti dnech.
+- **Klid:** porada neotevírá okno, nepočítá se do zvonečku a nezastaví „Dál“. Začíná po páté doručené zakázce. Když ten den čeká žádost řidiče, porada nepřijde.
+- **Peníze:** odpověď stojí nebo přinese 0,5 až 4 % běžné denní tržby (podle minulého týdne), nejméně 500 Kč a nejvýš 60 000 Kč. Tyto dvě meze jsou nové, v návrhu nebyly.
+- **Lepší zakázky od dispečera:** oprava z kapitoly 77 nestačila, protože každou hodinu přibyly nové a přehled počítal všechny. Teď je zmíní jednou denně, bez počtu, bez zvonečku a bez zastavení „Dál“. Po otevření burzy je do dalšího dne klid. Zakázky na burze zůstávají stejně dlouho jako dřív.
+
+Nezkoušeno na skutečném telefonu.

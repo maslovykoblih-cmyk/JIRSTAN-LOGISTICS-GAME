@@ -7,7 +7,7 @@ Hra je ve `v66/www/` na větvi `claude/gracious-davinci-ahymd5`. Tohle vlákno d
 2. ~~Zapojit **krok 7: mzdy a Simona**, části 7a až 7e.~~ Hotovo, kapitola 75.
 3. Pustit všechny sady testů, dopsat kapitolu 75 do `01_REVIZE_FUNKCI.md` a uložit na GitHub.
 4. **Potom nahrát hru na Vercel.** Majitel si o to řekl předem, chce si ji hned zahrát. Na nic dalšího z plánu se s nahráním nečeká.
-5. Po nahrání: ranní porada (6c), pak sny řidičů (6d).
+5. Ranní porada (6c) je hotová, kapitola 78. Další jsou sny řidičů a nástěnka (6d).
 
 ## Co je hotové
 Kapitoly 72 až 74 v `01_REVIZE_FUNKCI.md`: zakladatelé, události a řidiči, celý servis, celý sklad. Na Vercelu je zatím jen stav po kapitole 64, takže hráč po nahrání uvidí najednou všechno od kapitoly 65.

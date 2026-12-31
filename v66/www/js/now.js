@@ -44,8 +44,9 @@ function getWaiting() {
     if (idle.length) add('🚚', one(idle, v => `${v.model} čeká na práci`, n => `${carsText(n)} ${n < 5 ? 'čekají' : 'čeká'} na práci`), 'Zakázky jsou na burze.', 'auction');
     if (simonaOffers()) add('👩‍💼', 'Simona přišla na pohovor', 'Nabízí týden v kanceláři na zkoušku zdarma.', 'hr', { view: 'simona' });
     else if (getSimona().ask) add('👩‍💼', 'Simona se ptá, jestli má zůstat', 'Zkušební týden skončil, nic se nestrhlo.', 'hr', { view: 'simona' });
-    const saved = getSavedOffers().filter(o => !o.seen); // co už hráč na burze viděl, to se nepřipomíná
-    if (saved.length) add('🧑‍💻', saved.length === 1 ? 'Dispečer ti nechal lepší zakázku' : `Dispečer ti nechal lepší zakázky: ${saved.length}`, `${saved[0].cargo} do města ${saved[0].dest} za ${kc(saved[0].pay)}.`, 'auction');
+    // Lepší zakázky od dispečera: jedna klidná zmínka denně, bez počtu a bez zvonečku. Zmizí, jakmile se hráč ten den na burzu podívá.
+    const saved = getSavedOffers(), told = saved.length && getDispatcher().seenDay === state.day;
+    if (saved.length && !told) add('🧑‍💻', 'Dispečer ti nechal lepší zakázky', `Třeba ${saved[0].cargo} do města ${saved[0].dest} za ${kc(saved[0].pay)}.`, 'auction', { quiet: true });
     if (orders.length) { const who = orders.map(o => CUSTOMERS.find(c => c.id === o.customerId).n); add('📦', orders.length === 1 ? `${who[0]} čeká na auto` : `${orders.length} ${orders.length < 5 ? 'zákazníci čekají' : 'zákazníků čeká'} na auto`, orders.length === 1 ? `${orders[0].cargo}, ${orders[0].dest}` : who.slice(0, 2).join(', ') + (who.length > 2 ? ' a další' : ''), 'customers'); }
     const worn = cars.filter(v => !v.isBroken && (numOr(v.wear, 0) > 80 || numOr(v.cond, 100) < 40));
     if (worn.length) add('🔧', one(worn, v => `${v.model} potřebuje servis`, n => `${carsText(n)} ${n < 5 ? 'potřebují' : 'potřebuje'} servis`), worn.length > 1 ? names(worn) : 'Bez něj se může porouchat.', 'workshop', { car: worn[0].id });
@@ -74,6 +75,7 @@ function getHappening() {
     if (w && w.id !== 'sun') add(...w.n.split(' '), `Auta jedou o ${pct(1 - w.speedMod, 0)} pomaleji.`);
     const p = getPressure(); if (p) add(p.i, p.t, `${p.s} Ještě ${p.days}.`);
     if (getOrderBuff(getGameMinute()) > 0) add('📈', `Všechny zakázky platí o ${pct(state.orderBuff.pct, 0)} víc`, `Ještě ${Math.max(1, Math.ceil((state.orderBuff.until - getGameMinute()) / 60))} h.`);
+    const meet = getMeetFx(); if (meet) add('☕', fxText(meet).replace(/^./, c => c.toUpperCase()), 'Domluveno na ranní poradě, platí do půlnoci.');
     if (on(state.planeBonus)) add('✈️', 'Letadla vydělávají o polovinu víc', until(state.planeBonus) + '.');
     if (on(state.fuelDiscount)) add('⛽', 'Nafta je ve slevě', until(state.fuelDiscount) + '.');
     if (on(state.shipPenalty)) add('⚓', 'Přístavy jsou plné, lodě se zdrží', until(state.shipPenalty) + '.');
