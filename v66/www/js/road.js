@@ -151,7 +151,7 @@ function getRoadNote(v) {
 // Auta, která právě teď opravdu jedou a nejsou ani na dvoře, ani těsně před cílem
 function getRoadCars() {
     const now = getGameMinute();
-    return state.vehicles.filter(v => { const d = v.job && state.drivers.find(x => String(x.id) === String(v.driverId)), p = numOr(v.progress, 0); return d && !v.isBroken && p >= 8 && p <= 88 && !(d.restUntil > now) && numOr(v.dayKm, 0) < 800 && !isRoadStop(v, now) && !canSeeDeparture(v); });
+    return state.vehicles.filter(v => { const d = v.job && state.drivers.find(x => String(x.id) === String(v.driverId)), p = numOr(v.progress, 0); return d && !v.isBroken && !v.job.convoy && p >= 8 && p <= 88 && !(d.restUntil > now) && numOr(v.dayKm, 0) < 800 && !isRoadStop(v, now) && !canSeeDeparture(v); });
 }
 function getNearCity(v) {
     if (!v.job || !CITIES[v.job.dest]) return '';

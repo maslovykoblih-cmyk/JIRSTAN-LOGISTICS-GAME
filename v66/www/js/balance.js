@@ -343,7 +343,7 @@ function getJobLimitHours(dist, type, spd = 1) {
 }
 // Lhůta běží od chvíle, kdy se stroj rozjede
 function startJobClock(v, type, now) {
-    if (!v.job || v.job.deadline) return;
+    if (!v.job || v.job.deadline || v.job.convoy) return; // konvoj lhůtu nemá
     if (type === 'truck') loadGravel(v);
     v.job.deadline = now + getJobLimitHours(v.job.dist, type, v.spd) * (v.job.slow || 1) * 60;
 }

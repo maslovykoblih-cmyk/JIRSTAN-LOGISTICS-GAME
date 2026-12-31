@@ -222,10 +222,11 @@ function getTruckStats(v, d, g = getGlobalFx()) {
     const trait = TRAITS.find(t => d && t.id === d.trait) || { speed: 1, cons: 1, fatigue: 1 };
     const part = combineFx([PART_FX[v.partQuality] || {}]);
     const dirty = numOr(v.cleanliness, 100) < 50 ? 1 + DIRTY_FX.fuel : 1;
+    const pack = getConvoyFx(v) || {}; // povaha prvního řidiče v konvoji (konvoj.js)
     return {
-        speed: (1 + g.speed + own.speed + getDriverSpeedBonus(d)) * (Number(trait.speed) || 1),
-        fuel: g.fuel * own.fuel * part.fuel * dirty * (Number(trait.cons) || 1),
-        fatigue: g.fatigue * own.fatigue * getMoraleFatigue(d) * (Number(trait.fatigue) || 1),
+        speed: (1 + g.speed + own.speed + getDriverSpeedBonus(d)) * (Number(trait.speed) || 1) * (pack.speed || 1),
+        fuel: g.fuel * own.fuel * part.fuel * dirty * (Number(trait.cons) || 1) * (pack.fuel || 1),
+        fatigue: g.fatigue * own.fatigue * getMoraleFatigue(d) * (Number(trait.fatigue) || 1) * (pack.fatigue || 1),
         wear: g.wear * own.wear * part.wear,
         breakdown: g.breakdown * own.breakdown,
         mood: own.mood

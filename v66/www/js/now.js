@@ -38,7 +38,7 @@ function getWaiting() {
     const bare = cars.filter(v => v.type === 'semi' && !v.trailer && !v.job);
     if (bare.length) add('🚛', one(bare, v => `${v.model} nemá návěs`, n => `${carsText(n)} ${n < 5 ? 'nemají' : 'nemá'} návěs`), 'Bez návěsu nemůže nic vézt.', 'trailers');
     const auto = !!(state.staff && state.staff.dispatcher && state.staff.dispatcher.active);
-    const kept = cars.filter(v => v.stayHome && !v.job && !v.isBroken);
+    const kept = cars.filter(v => v.stayHome && !v.job && !v.isBroken && !inConvoy(v));
     if (kept.length) add('🏠', one(kept, v => `${v.model} čeká doma`, n => `${carsText(n)} ${n < 5 ? 'čekají' : 'čeká'} doma`), 'Teď můžeš vyměnit řidiče nebo prodat.', 'fleet', { car: kept[0].id });
     const helped = getDispatchedCars(), idle = cars.filter(v => v.driverId && !v.stayHome && !helped.includes(v) && !v.job && !v.isBroken && !(v.type === 'semi' && !v.trailer) && !v.moveTo && !(v.handlingUntil > getGameMinute())), orders = auto && cars.every(v => !v.driverId || helped.includes(v)) ? [] : getOpenOrders();
     if (idle.length) add('🚚', one(idle, v => `${v.model} čeká na práci`, n => `${carsText(n)} ${n < 5 ? 'čekají' : 'čeká'} na práci`), 'Zakázky jsou na burze.', 'auction');

@@ -27,6 +27,7 @@ Plán celé hry je v `PLAN-KROKY.md`. Tady je jen to, co z něj potřebuje model
 | G6 | Sklad | 5 | potom |
 | G7 | Události a řidiči | 6 | **schváleno**, G7b volitelné |
 | G8 | Vymyšlené značky | 10 | průběžně |
+| **G9** | Náklady pro konvoj | konvoj | nové, hra běží i bez nich |
 
 ---
 
@@ -207,6 +208,23 @@ Majitel chce hru jednou zveřejnit. Modely jsou povedené, jen nesmí nést ciz�
 - Dnešní masky a nápisy jsou v `tahace3d.js`, `dodavky3d.js` a `models3d.js`. **Nepřepisuj je**, udělej druhou sadu, mezi kterou jde přepnout.
 - Obrázky aut z vlastních modelů: 1200 × 800, stejné světlo a úhel, `.webp` do 120 kB. Nahradí dnešní fotky, na kterých jsou skutečné značky a u dvou i cizí vodoznak.
 - Nejdřív ukaž majiteli **tři auta** (dodávka, sólo, tahač) a pokračuj, až je schválí.
+
+---
+
+## G9. Náklady pro konvoj
+Konvoj je ve hře (`v66/www/js/konvoj.js`, kapitola 82 v `REVIZE/01_REVIZE_FUNKCI.md`). 3 až 5 aut veze jednu velkou věc po částech. Dnes jedou zavřená auta, náklad je vidět jen na obrázku v kódu (`CONVOY_ART`). Cílem je, aby byl poznat na autě: na základně, u brány i na malém autě na mapě.
+
+- **Soubor:** nový `podklady/modely/konvoj3d.js`, stavba přes `BaseKit`. Funkce `CONVOY_LOADS[druh][část](k, typ)`, část je 0 až 4 ve stejném pořadí jako `parts` v `CONVOYS`, typ je `van`, `solo` nebo `semi`.
+- **Kam náklad patří:** u `semi` a `solo` na otevřenou plošinu místo skříně, u `van` na střešní nosič nebo malý přívěs. Auto samo se nemění. Náklad nesmí přesáhnout obrys auta o víc než půl metru do stran.
+- **Osm druhů, u každého hlavně první část:** cirkus (šapitó), koncert (pódium), vrtule (list vrtule), dino (hlava dinosaura), pout (ruské kolo), hvezdarna (kopule), akvarium (sklo s vodou), hriste (pirátská loď).
+- **Praporek konvoje:** malý oranžový praporek na první auto, stejný pro všechny typy.
+- **Velikost:** do 1 500 trojúhelníků na část, bez nových textur. Na mapě je auto malé, proto jednoduché tvary a jasné barvy.
+- **Začni třemi druhy:** dino, pout a vrtule. Ukaž je majiteli a pokračuj, až je schválí.
+- **Volitelné G9b:** scéna dojezdu, kde věc stojí hotová na náměstí a auta kolem ní. Klidný záběr, bez pohybu v režimu `calm`.
+
+**Zpráva k vložení do grafického vlákna:**
+
+> Z větve `claude/gracious-davinci-ahymd5` si načti `podklady/ZADANI-GRAFIKA.md` a udělej balík G9, náklady pro konvoj. Začni druhy dino, pout a vrtule, ukaž mi náhled na dodávce, sólu a kamionu a pushni ho. `v66/` neupravuj.
 
 ---
 

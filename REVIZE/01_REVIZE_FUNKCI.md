@@ -1346,3 +1346,15 @@ Nezkoušeno na skutečném telefonu.
 
 ## 81. Méně telefonátů z cesty
 Přání hráče. Po hovoru je 14 hodin klid (dřív 3), potom je šance 10 % za hodinu (dřív 20 %) a po 30 hodinách se někdo ozve určitě (dřív po 10). Události, jejich ceny i odměny jsou stejné.
+
+## 82. Konvoj
+Nová stránka Zakázky → Konvoj (`konvoj.js`, `konvoj.css`, testy `konvoj.cjs`).
+
+- **Nabídka:** velká zakázka pro 3 až 5 aut podle velikosti firmy. První přijde po 12 doručených zakázkách, když má firma tři auta s řidičem. Další nejdřív 6 dní po dojezdu, po odmítnutí za 2 dny. Čeká bez termínu, na Domů je jeden klidný řádek a zvoneček se nezvedne. Druhů je osm: cirkus, koncert, větrná elektrárna, dinosauři, pouť, hvězdárna, akvárium, hřiště.
+- **Výběr:** hráč vybere auta a kdo pojede první. Povaha prvního řidiče platí pro celý konvoj: rychleji o 10 %, míň nafty o 15 %, míň únavy o 20 %, větší prémie, nebo dvojnásobná nálada.
+- **Příprava:** auta dojezdí, co mají, a sejdou se doma (`stayHome`). Dispečer jim mezitím nic nepřidá. Příprava jde zrušit.
+- **Cesta:** nikdo neodjede víc než 4 km před posledního, všichni spí najednou, na mapě jedou za sebou a první má cedulku Konvoj. Konvoj nemá lhůtu, poruchu z opotřebení ani telefonáty z cesty. Odtažené auto vypadne a ostatní dojedou.
+- **Odměna:** každé auto dostane 1,4násobek běžné jízdy, po dojezdu všech je společná prémie 20 % (u opatrného řidiče 30 %), reputace +5, nálada řidičů +8 a obrázek do sbírky.
+- **Stav:** `state.convoy`. Stará i poškozená uložená hra se srovná v `getConvoy()`.
+
+Nezkoušeno na skutečném telefonu.

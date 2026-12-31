@@ -200,6 +200,7 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
     startJobClock(v, type, absTime); // lhůta běží i při poruše nebo spánku řidiče
     if (v.isBroken) return false;
     if (v.handlingUntil && absTime < v.handlingUntil) return false; // loď se vykládá, letadlo se připravuje
+    if (type === 'truck' && isConvoyWaiting(v)) return false; // v konvoji nikdo neujíždí (konvoj.js)
     if (type === 'truck' && isRoadStop(v, absTime)) return false; // řidič volá, nebo se událost na cestě ještě vyřizuje
     
     let speedBonus = 1;
@@ -324,7 +325,7 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
     v.wear = Math.min(100, (Number(v.wear) || 0) + (wearRate * wearKm));
     state.stats.fuelUsed = (Number(state.stats.fuelUsed) || 0) + fuelLoss / 100 * getTankLitres(v, type);
     
-    if (v.wear > 80 && Math.random() < 0.0005 * (v.wear - 75) * breakdownRisk) {
+    if (v.wear > 80 && !v.job.convoy && Math.random() < 0.0005 * (v.wear - 75) * breakdownRisk) {
         v.isBroken = true; playNews('broken');
         notify("PORUCHA STROJE", `Vozidlo ${v.model} se porouchalo na trase! Odtáhni jej do Autodílny Zájezd.`, "danger");
         pushToTicker(`<b>PORUCHA:</b> Vozidlo ${v.model} se porouchalo na trase! Vyžaduje odtah.`, "danger");
@@ -500,6 +501,7 @@ function completeJob(v, type) {
     gainDispatcherXP(DISPATCH_XP);
     if (v.base !== 'usa') progressContracts(v.loc, v.job); // smlouvy se plní zbožím z Evropy
     if (v.job.customerId) customerDelivered(v, v.job, late, dirtyPenalty > 0);
+    if (v.job.convoy) convoyDelivered(v, pay); // konvoj.js
     if (v.job.daily) dailyDelivered(v.job); // denní zakázka (today.js)
     
     if (v.queue && v.queue.length > 0) {
@@ -741,6 +743,7 @@ function runMinute() {
             if(v.progress >= 100) completeJob(v, 'truck');
         }
     });
+    convoyTick();
 
     // Lodě
     state.ships.forEach(s => {

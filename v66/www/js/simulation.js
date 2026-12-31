@@ -651,7 +651,7 @@ function daily() {
     }
 
     seasonDaily();
-    weekDaily(); simonaDaily(); dreamsDaily();
+    weekDaily(); simonaDaily(); dreamsDaily(); convoyDaily();
     checkAchievements(); renderInvestments(); renderIPO(); renderStaffHire(); drawMarketChart(); renderStats(); renderContracts(); saveGame();
 }
 

@@ -152,7 +152,7 @@ function createMap3d(T, host) {
         fleet.forEach((c, k) => { if (!seen.has(k)) { fleet.delete(k); dirty = true; if (pick && pick.key === k) choose(null); } });
         if (again) { cardKeys = ''; if (follow && !homeOf(pick)) follow = false; route(); }
         // Víc vozů na stejné cestě jede za sebou, ne v sobě
-        Object.values(groups).forEach(g => { g.sort((a, b) => b.p - a.p); g.forEach((c, i) => { c.rank = i; c.ahead = g[i - 1]; }); });
+        Object.values(groups).forEach(g => { g.sort((a, b) => isConvoyRide(a.v) && isConvoyRide(b.v) ? a.v.job.order - b.v.job.order : b.p - a.p); g.forEach((c, i) => { c.rank = i; c.ahead = g[i - 1]; }); });
         Object.values(cities).forEach(x => ['truck', 'ship', 'plane'].forEach(kind => x.here.filter(c => c.kind === kind).forEach((c, i) => { c.slot = i; })));
         const night = getNightLevel(); if (Math.abs(night - dark) > 0.01) { dark = night; table().night(night); host.style.background = `linear-gradient(${mix('#4f93e0', '#090a1f', night)}, ${mix('#cfe5fa', '#221d52', night)})`; dirty = true; }
         if (table().season(getSeasonLook())) dirty = true;
@@ -217,7 +217,7 @@ function createMap3d(T, host) {
     // Hvězda u města, kam je VIP nabídka, a popisek u vozu, který něco potřebuje
     function marks() {
         const stars = new Set((state.offers || []).filter(o => o && o.isVIP).map(o => o.dest)), list = [];
-        fleet.forEach(c => { if (c.v.isBroken) list.push([c, 'Porucha', 'bad']); else if (c.v.awaitingUnload) list.push([c, 'Čeká na vyložení', 'ask']); else if (c.kind === 'truck' && isCalling(c.v)) list.push([c, 'Volá', 'ask']); else if (c.vip && c.path) list.push([c, '★ VIP', 'vip']); });
+        fleet.forEach(c => { if (c.v.isBroken) list.push([c, 'Porucha', 'bad']); else if (c.v.awaitingUnload) list.push([c, 'Čeká na vyložení', 'ask']); else if (c.kind === 'truck' && isCalling(c.v)) list.push([c, 'Volá', 'ask']); else if (c.path && !c.end && isConvoyRide(c.v) && c.v.job.order === 0) list.push([c, 'Konvoj', 'vip']); else if (c.vip && c.path) list.push([c, '★ VIP', 'vip']); });
         const now = [...stars].join() + '|' + list.map(x => x[0].key + x[1]).join(); if (now === marks.was) return; marks.was = now; marks.stars = stars; special = list; dirty = true; labels.forEach(t => t.e.remove()); labels.clear();
     }
     marks.stars = new Set();

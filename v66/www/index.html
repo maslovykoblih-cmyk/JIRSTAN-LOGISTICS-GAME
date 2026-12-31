@@ -51,6 +51,7 @@
 <link rel="stylesheet" href="klid.css">
 <link rel="stylesheet" href="mzdy.css">
 <link rel="stylesheet" href="porada.css">
+<link rel="stylesheet" href="konvoj.css">
 </head>
 <body>
 
@@ -116,6 +117,7 @@
       <button class="nav-btn" onclick="switchTab('auction', this)"><span class="nav-icon">📦</span> Burza zakázek</button>
       <button class="nav-btn" onclick="switchTab('customers', this)"><span class="nav-icon">🤝</span> Zákazníci <span id="customers-count" class="nav-count" title="Objednávky, které čekají na auto" hidden></span></button>
       <button class="nav-btn" onclick="switchTab('today', this)"><span class="nav-icon">📅</span> Dnes</button>
+      <button class="nav-btn" onclick="switchTab('convoy', this)"><span class="nav-icon">🚛</span> Konvoj</button>
       <button class="nav-btn" onclick="switchTab('trailers', this)"><span class="nav-icon">🔗</span> Návěsy</button>
     </div>
 
@@ -206,6 +208,7 @@
 
     <!-- DENNÍ ZAKÁZKA (js/today.js) A SROVNÁNÍ TEHDY A TEĎ (js/svet.js) -->
     <div id="tab-today" class="tab-pane"><div id="today-box"></div></div>
+    <div id="tab-convoy" class="tab-pane"><div id="convoy-box"></div></div>
     <div id="tab-growth" class="tab-pane"><div id="growth-box"></div></div>
 
     <!-- OVERVIEW (GLASSMORPHISM CARDS) -->
@@ -818,6 +821,7 @@
 <script src="js/career.js"></script>
 <script src="js/requests.js"></script>
 <script src="js/sny.js"></script>
+<script src="js/konvoj.js"></script>
 <script src="js/today.js"></script>
 <script src="js/prokliky.js"></script>
 <script src="js/klid.js"></script>
