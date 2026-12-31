@@ -248,8 +248,8 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
         wearRate *= stats.wear;
         breakdownRisk = stats.breakdown;
 
-        if (numOr(v.cleanliness, 100) < 50) d.morale = Math.max(0, numOr(d.morale, 100) - 0.05);
-        if (v.partQuality === 'cheap') d.morale = Math.max(0, numOr(d.morale, 100) - 0.05);
+        if (numOr(v.cleanliness, 100) < 50) d.morale = Math.max(getMoodFloor(d), numOr(d.morale, 100) - 0.05);
+        if (v.partQuality === 'cheap') d.morale = Math.max(getMoodFloor(d), numOr(d.morale, 100) - 0.05);
         else if (v.partQuality === 'premium') d.morale = Math.min(100, numOr(d.morale, 100) + 0.02);
         if (isFavCar(v, d)) d.morale = Math.min(100, numOr(d.morale, 100) + FAV_MORALE);
         if (stats.mood) d.morale = Math.min(100, numOr(d.morale, 100) + stats.mood * 100 / 60); // pohodlná kabina, číslo je za hodinu
@@ -831,7 +831,7 @@ function triggerRandomEvent() {
     tellWeek(d, story, { money: ev.cost || ev.reward, rep: ev.rep });
     if (ev.rep) addReputation(ev.rep);
     if (ev.energy) d.energy = Math.min(100, Math.max(0, numOr(d.energy, 100) + ev.energy));
-    if (ev.morale) d.morale = Math.min(100, Math.max(0, numOr(d.morale, 100) + ev.morale));
+    if (ev.morale) d.morale = Math.min(100, Math.max(getMoodFloor(d), numOr(d.morale, 100) + ev.morale));
 
     let color = ev.type === "good" ? "success" : (ev.type === "bad" ? "warning" : "info");
     notify("UDÁLOST", ev.msg, color);

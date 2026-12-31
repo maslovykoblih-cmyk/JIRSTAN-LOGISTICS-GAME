@@ -53,7 +53,7 @@ body.shell .content #people h2 { margin:8px 0 0; font-size:clamp(26px,2.6vw,34px
 
 @media (max-width:1180px) { .pe-card { grid-template-columns:minmax(200px,260px) minmax(0,1fr); } .pe-side { grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; } .pe-lic { grid-column:1 / -1; } }
 @media (max-width:768px) {
-  .pe-card { grid-template-columns:42% minmax(0,1fr); gap:14px; padding:12px; } .pe-main { display:contents; } .pe-face button { min-height:0; aspect-ratio:.92; } .pe-head { align-self:center; } .pe-say, .pe-keys, .pe-info { grid-column:1 / -1; } .pe-say { justify-self:start; } .pe-side { display:flex; }
+  .pe-card { grid-template-columns:42% minmax(0,1fr); gap:14px; padding:12px; } .pe-main { display:contents; } .pe-face button { min-height:0; aspect-ratio:.92; } .pe-head { align-self:center; } .pe-say, .pe-ask, .pe-keys, .pe-info { grid-column:1 / -1; } .pe-say { justify-self:start; } .pe-side { display:flex; }
   .pe-row { order:-1; display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; } .pe-row button { flex:0 0 92px; }
   .pe-keys button { flex:1 1 40%; padding:0 10px; } .pe-keys .big { flex-basis:100%; }
   .pe-hire { grid-template-columns:minmax(0,1fr); } .pe-hire article { display:grid; grid-template-columns:104px 1fr; align-items:start; } .pe-hire img { aspect-ratio:.9; } .pe-hire .btn { grid-column:1 / -1; }

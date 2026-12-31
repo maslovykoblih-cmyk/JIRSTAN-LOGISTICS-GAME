@@ -138,6 +138,7 @@ function getHomeGoal() {
 function getHomeNews() {
     const list = [], ask = getRequest(), day = getDaily();
     if (ask) list.push({ img: getCutout(ask.driver), c: getFaceColor(ask.driver), t: `${ask.driver.name.split(' ')[0]} s tebou chce mluvit`, s: ask.short, tab: 'hr', who: ask.driver.id });
+    const post = getNewPostcard(); if (post) list.push({ img: post.img, c: post.c, t: 'Přišel pohled', s: `${post.name}: ${DREAM_SHORT[post.id].toLowerCase()}`, tab: 'hr', board: true });
     if (day.offer) list.push({ t: 'Denní zakázka', s: `${day.offer.cargo}, ${day.offer.dest}`, tab: 'today' });
     return [...list, ...getWaiting()];
 }
@@ -152,6 +153,6 @@ function renderHome() {
 }
 document.getElementById('home-box').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; if (b.dataset.meet) return answerMeeting(Number(b.dataset.meet));
-    if (b.dataset.n) { const x = getHomeNews()[b.dataset.n]; return x.who ? openDriver(x.who) : openWaiting(x.tab, x.view, x.car); }
+    if (b.dataset.n) { const x = getHomeNews()[b.dataset.n]; if (x.board) { openTab('hr'); renderHR(); return document.getElementById('dream-box').scrollIntoView({ block: 'start' }); } return x.who ? openDriver(x.who) : openWaiting(x.tab, x.view, x.car); }
     ({ go: () => getHomeGoal().go(), career: () => openTab('career'), help: openHelp, hide: () => { hideStartSteps(); renderHome(); renderGoal(); }, more: () => { openTab('dispatch'); setMapSide('ceka'); } })[b.dataset.h]();
 });

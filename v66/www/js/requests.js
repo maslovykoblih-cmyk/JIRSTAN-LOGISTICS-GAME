@@ -16,9 +16,10 @@ const ASK_WORDS = {
     pay: ['Za poslední dobu toho mám najeto dost. Šla by nějaká prémie?', 'Potřebujeme doma novou ledničku. Nepřidal by se k výplatě nějaký bonus?', 'Kolegové říkají, že jezdím dobře. Co takhle malá odměna?'],
     car: ['Na dvoře stojí {auto} a nikdo s ním nejezdí. Můžu ho dostat já?', 'S autem {auto} bych si rozuměl{a}. Nechal bys mi ho?'],
     cab: ['Šéfe, do kabiny by se mi hodila jedna věc: {vec}. Šlo by to?', 'V autě teď trávím dost času. Nejvíc by mi pomohlo tohle: {vec}. Co ty na to?'],
+    dream: ['Mám jeden sen.'], // věta je ve sny.js
     good: ['Dneska jsem to k rampě trefil{a} na první pokus. Bez jediné opravy!', 'Zákazník mi dneska poděkoval a dal mi koláč. To se nestává.', 'Celý týden bez jediného škrábance. Jen aby se vědělo!']
 };
-const ASK_SHORT = { off: 'Jde o volno', pay: 'Jde o prémii', car: 'Jde o auto', cab: 'Jde o kabinu', good: 'Má dobrou zprávu' };
+const ASK_SHORT = { off: 'Jde o volno', pay: 'Jde o prémii', car: 'Jde o auto', cab: 'Jde o kabinu', good: 'Má dobrou zprávu', dream: 'Má jeden sen' };
 const getAskPrize = d => 2000 + 1500 * Math.max(1, numOr(d.level, 1));
 // Auto pro řidiče bez auta: nikdo s ním nejezdí, stojí a není rozbité
 function getAskCar(d) { const mine = getDriverCar(d); if (mine) return null; return state.vehicles.find(v => !v.driverId && !v.job && !v.isBroken && !isBranchVehicle(v)) || null; }
@@ -28,18 +29,19 @@ function getAskCab(d) { const v = getDriverCar(d); return v && getMissingUpgrade
 
 function prepareAsk() {
     const a = state.ask, day = getToday();
-    if (a && (!state.drivers.some(d => String(d.id) === String(a.driver)) || !ASK_WORDS[a.kind] || a.kind === 'car' && !getAskCar(state.drivers.find(d => String(d.id) === String(a.driver))) || a.kind === 'cab' && !getAskCab(state.drivers.find(d => String(d.id) === String(a.driver))))) state.ask = null; // řidič odešel, nebo už auto má
+    if (a && (!state.drivers.some(d => String(d.id) === String(a.driver)) || !ASK_WORDS[a.kind] || a.kind === 'car' && !getAskCar(state.drivers.find(d => String(d.id) === String(a.driver))) || a.kind === 'cab' && !getAskCab(state.drivers.find(d => String(d.id) === String(a.driver))) || a.kind === 'dream' && getDream(state.drivers.find(d => String(d.id) === String(a.driver))))) state.ask = null; // řidič odešel, nebo už auto má
     if (!Number.isFinite(state.askNext)) state.askNext = Math.max(ASK_FIRST, day + 1);
     if (state.ask || day < state.askNext) return;
     const who = state.drivers.filter(d => String(d.id) !== String(state.askLast)), list = who.length ? who : state.drivers; if (!list.length) return;
-    const h = baseHash(`žádost ${day} ${state.currentSaveSlot || 1}`), waiting = list.find(getAskCar), d = waiting || list[h % list.length];
-    const kinds = waiting ? ['car'] : ['off', numOr(d.level, 1) >= 2 && state.money > getAskPrize(d) * 5 && 'pay', numOr(d.deliveries, 0) > 0 && 'good', getAskCab(d) && 'cab'].filter(Boolean), kind = kinds[(h >>> 3) % kinds.length];
+    const h = baseHash(`žádost ${day} ${state.currentSaveSlot || 1}`), waiting = list.find(getAskCar), dreamer = !waiting && state.askKind !== 'dream' && list.find(canTellDream), d = waiting || dreamer || list[h % list.length];
+    const kinds = waiting ? ['car'] : dreamer ? ['dream'] : ['off', numOr(d.level, 1) >= 2 && state.money > getAskPrize(d) * 5 && 'pay', numOr(d.deliveries, 0) > 0 && 'good', getAskCab(d) && 'cab'].filter(Boolean), kind = kinds[(h >>> 3) % kinds.length];
     state.ask = { kind, driver: d.id, day, line: (h >>> 6) % ASK_WORDS[kind].length };
 }
 // Otevřená žádost i s odpověďmi, nebo null
 function getRequest() {
     const a = state.ask, d = a && state.drivers.find(x => String(x.id) === String(a.driver)); if (!d) return null;
     const car = a.kind === 'car' ? getAskCar(d) : null; if (!ASK_WORDS[a.kind] || a.kind === 'car' && !car) return null; const kit = a.kind === 'cab' ? getAskCab(d) : null; if (a.kind === 'cab' && !kit) return null;
+    if (a.kind === 'dream') { const x = getDreamAsk(d); return { driver: d, kind: a.kind, short: ASK_SHORT.dream, ...x }; }
     const to = bySex(d, 'mu', 'jí'), him = bySex(d, 'ho', 'ji'), v = getDriverCar(d), prize = getAskPrize(d), hours = getSleepHours(8, v), text = ASK_WORDS[a.kind][a.line] || ASK_WORDS[a.kind][0];
     const options = {
         off: [{ t: 'Jasně, běž', s: `${hours} h volna${v && v.job ? ', náklad počká' : ''}`, m: 10, run: () => forceRest(d.id) }, { t: 'Zítra to půjde líp', m: 4 }, { t: 'Tentokrát ne', m: -6 }],
@@ -50,13 +52,13 @@ function getRequest() {
     }[a.kind];
     return { driver: d, kind: a.kind, short: ASK_SHORT[a.kind], text: text.replace('{auto}', car ? car.model : '').replace('{vec}', kit ? kit.ask : '').replace('{a}', bySex(d, '', 'a')), options };
 }
-const getAskEffect = o => [o.s, o.cost && !o.t.includes('Kč') ? kc(o.cost) : '', `nálada ${o.m > 0 ? '+' : '−'}${Math.abs(o.m)}`].filter(Boolean).join(', ');
+const getAskEffect = o => [o.s, o.cost && !o.t.includes('Kč') ? kc(o.cost) : '', o.m ? `nálada ${o.m > 0 ? '+' : '−'}${Math.abs(o.m)}` : ''].filter(Boolean).join(', ');
 function answerRequest(i) {
     const r = getRequest(), o = r && r.options[i]; if (!o) return;
     const price = o.cost || o.need; if (price && state.money < price) return notify('ŘIDIČI', `Na tohle teď ve firmě chybí peníze (${kc(price)}).`, 'info'); // need zaplatí až nákup dílu
     const d = r.driver; if (o.cost) addMoney(-o.cost);
-    d.morale = Math.max(0, Math.min(100, numOr(d.morale, 100) + o.m)); state.ask = null; state.askLast = d.id; state.askNext = getToday() + ASK_EVERY;
+    d.morale = Math.max(getMoodFloor(d), Math.min(100, numOr(d.morale, 100) + o.m)); state.ask = null; state.askKind = r.kind; state.askLast = d.id; state.askNext = getToday() + ASK_EVERY;
     if (o.run) o.run();
-    people.said = { id: d.id, t: o.m >= 8 ? 'Díky, šéfe. Tohle ti nezapomenu.' : o.m > 0 ? 'Díky, to potěší.' : 'Dobře, chápu. Tak snad příště.' };
+    people.said = { id: d.id, t: o.say ? o.say : o.m >= 8 ? 'Díky, šéfe. Tohle ti nezapomenu.' : o.m > 0 ? 'Díky, to potěší.' : 'Dobře, chápu. Tak snad příště.' };
     saveGame(); updateUI(); renderHR(); renderHome(); refreshDots();
 }

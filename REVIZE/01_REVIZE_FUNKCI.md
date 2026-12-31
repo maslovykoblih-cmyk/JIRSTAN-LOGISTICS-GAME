@@ -1322,3 +1322,13 @@ Zapojený návrh 6c (`podklady/mechaniky/cesty-a-ridici.md`, data `penize-data.j
 - **Jméno plachty:** základní návěs se jmenoval „RADIMRD PLACHTA“ a nákup, výběr auta i staré karty to ukazovaly. Jmenuje se „Plachta“, uložené hry se při načtení opraví samy. Cena, bonus ani vzhled se nezměnily.
 
 Nezkoušeno na skutečném telefonu.
+
+## 79. Sny řidičů a nástěnka
+Zapojený návrh 6d (`podklady/mechaniky/cesty-a-ridici.md`, data `ridici-data.js`). Kód je v `js/sny.js`, vzhled v `porada.css`, testy v `tools/testy/sny.cjs`.
+
+- **Sen:** po 25 zakázkách řidič jednou přijde a řekne, co by chtěl zažít. Chodí stejnou cestou jako ostatní žádosti, takže nejvýš jedna za tři dny a nikdy dva sny po sobě. Snů je dvanáct, stojí 6 000 až 24 000 Kč a lidé ve firmě mají každý jiný (když je jich nejvýš dvanáct).
+- **Splnit, nebo počkat:** splnění zvedne náladu o 15 a pod 60 % už nikdy neklesne. Když hráč počká, nic se nestane a sen jde splnit kdykoliv z karty řidiče. Těch 15 a dva dny do příchodu pohledu jsou nová čísla, v návrhu nebyla.
+- **Nástěnka:** za dva dny přijde pohled. Na Domů je o něm jeden tichý řádek, který po prohlédnutí zmizí. Pohledy visí na stránce Lidé a zůstanou, i když řidič odejde. Obrázky pohledů zatím nejsou, je tam tvář řidiče a text.
+- **Telefon:** odpovědi na žádosti řidičů byly namačkané v úzkém sloupci, teď jsou přes celou šířku.
+
+Nezkoušeno na skutečném telefonu.

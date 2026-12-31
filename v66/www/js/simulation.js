@@ -653,7 +653,7 @@ function daily() {
     }
 
     seasonDaily();
-    weekDaily(); simonaDaily();
+    weekDaily(); simonaDaily(); dreamsDaily();
     checkAchievements(); renderInvestments(); renderIPO(); renderStaffHire(); drawMarketChart(); renderStats(); renderContracts(); saveGame();
 }
 

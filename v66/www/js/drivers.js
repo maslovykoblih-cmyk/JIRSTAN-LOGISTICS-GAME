@@ -147,7 +147,7 @@ function renderPeople() {
     put('.pe-head', `<span class="pe-state ${s.id}">${s.long}</span><h2>${txt(d.name)}</h2><p class="pe-bio">${getDriverFrom(d)}${txt(d.bio || '')}</p>`);
     const mine = ask && ask.driver === d, said = people.said && String(people.said.id) === String(d.id) && !people.talk;
     put('.pe-say', mine ? `„${txt(ask.text)}“` : txt(said ? people.said.t : say[(state.day + people.talk) % say.length]));
-    put('.pe-ask', mine ? ask.options.map((o, i) => `<button type="button" data-ask="${i}">${txt(o.t)}<span class="${o.m > 0 ? 'plus' : 'minus'}">${getAskEffect(o)}</span></button>`).join('') : ''); box.querySelector('.pe-card').classList.toggle('asks', !!mine);
+    put('.pe-ask', mine ? ask.options.map((o, i) => `<button type="button" data-ask="${i}">${txt(o.t)}<span class="${o.m >= 0 ? 'plus' : 'minus'}">${getAskEffect(o)}</span></button>`).join('') : ''); box.querySelector('.pe-card').classList.toggle('asks', !!mine);
     put('.pe-info', `<div class="pe-bars">${bars.map(([n, x, t, c]) => `<span>${n}</span><i style="--v:${x}%;--c:${c}"></i><b>${t}</b>`).join('')}</div>
         <ul class="pe-perks">${getDriverPerks(d).map(t => `<li>${txt(t)}</li>`).join('')}${d.deliveries > 0 ? `<li>Doručené zakázky: ${d.deliveries}</li>` : ''}${next <= 99 ? `<li>Do další úrovně ještě ${jobs(next)}</li>` : ''}</ul>`);
 
@@ -155,6 +155,7 @@ function renderPeople() {
     const keys = [main, s.id !== 'rest' && ['rest', `Odpočinek (${getSleepHours(8, v)} h)`], d.energy < 100 && ['coffee', `Káva (${kc(5000)})`], ['school', 'Kurzy a licence'], v && !v.job && !v.isBroken && ['seat', 'Jiné auto'], ['fire', 'Propustit']].filter(Boolean);
     put('.pe-keys', keys.map(([id, t], i) => `<button type="button" class="${i === 0 && main ? 'big' : id === 'fire' ? 'quiet' : ''}" data-do="${id}">${t}</button>`).join(''));
     put('.pe-side', `<div class="pe-car"><img src="${txt(v ? v.img || getCarPhoto(v.model) : 'fleet_base.jpg')}" alt="" onerror="imgFallback(this)"><div><small>${v ? 'Jezdí s autem' : 'Auto'}</small><b>${v ? jit('auto', v.id, v.model) : 'Zatím žádné'}</b><span>${!v ? `Vyber ${to} ho tlačítkem Posadit do auta.` : v.job ? `${txt(v.job.cargo || 'Náklad')} → ${jit('jizda', v.id, v.job.dest)}` : `Stojí: ${txt(v.loc || 'Zájezd')}`}</span></div>${v ? getCabRow(v) : ''}</div>
+        ${getDreamHtml(d, mine && ask.kind === 'dream')}
         ${inFav ? `<div class="pe-fav on"><b>♥ Oblíbené auto</b><span>Za jízdy ${to} v něm roste nálada o ${fxNumber(FAV_MORALE * 60).slice(1)} % za hodinu.</span></div>` : `<div class="pe-car pe-fav"><img src="${txt(getCarPhoto(fav))}" alt="" onerror="imgFallback(this)"><div><small>♥ Oblíbené auto</small><b>${txt(fav)}</b><span>${hasFav ? `Firma ho má. Když ${him} do něj posadíš, poroste ${to} za jízdy nálada.` : `Firma ho zatím nemá. Nálada by ${to} v něm za jízdy rostla.`}</span></div></div>`}
         <p class="pe-lic"><small>Smí vozit</small>${(d.lic || []).map(l => `<span>${txt(licName(LICENSES.find(x => x.id === l) || { n: l }))}</span>`).join('') || '<span>Zatím jen běžné zboží</span>'}</p>`);
 }
@@ -179,7 +180,7 @@ document.getElementById('people').addEventListener('click', e => {
     const d = getPeoplePick(), v = d && getDriverCar(d);
     ({
         hire: openHireModal, answer: openRoadEvent, talk: () => { people.talk++; renderPeople(); }, seat: () => openSeatModal(d.id), ride: () => goWithCar(v.id), map: () => showOnMap('truck', String(v.id)),
-        job: () => { openTab('auction'); showMyOffers(v && v.type); }, tow: () => { towToZajezd(v.id); renderHR(); }, rest: () => forceRest(d.id), coffee: () => giveCoffee(d.id), school: () => openTrainingCenter(d.id), fire: () => fireDriver(d.id), cab: () => openServisCab(v.id)
+        job: () => { openTab('auction'); showMyOffers(v && v.type); }, tow: () => { towToZajezd(v.id); renderHR(); }, rest: () => forceRest(d.id), coffee: () => giveCoffee(d.id), school: () => openTrainingCenter(d.id), fire: () => fireDriver(d.id), cab: () => openServisCab(v.id), dream: () => fulfilFromCard(d.id)
     })[b.dataset.do]();
 });
 

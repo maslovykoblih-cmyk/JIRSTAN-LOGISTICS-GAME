@@ -88,7 +88,7 @@ function renderAchievements() {
 // HR & DRIVERS
 function renderHR() {
     renderPeople();
-    renderTeam();
+    renderTeam(); renderBoard();
 }
 
 // Simona (CFO) je v personálu, ne mezi řidiči. Každá její úroveň přidá k úroku spořicího účtu.
