@@ -10,7 +10,7 @@
   let vybrany = null, posledni = '';
 
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const obrazek = v => v.img || (CAR_DB.find(c => c.model === v.model) || CAR_DB.find(c => c.cat === v.type) || {}).img || 'fleet_base.jpg';
+  const obrazek = getCarImage; // drivers.js
   const procenta = x => Math.round(Math.max(0, Math.min(100, typeof x === 'number' && !isNaN(x) ? x : 100)));
   const barva = x => x > 65 ? 'var(--green)' : x > 35 ? 'var(--orange)' : 'var(--red)';
 

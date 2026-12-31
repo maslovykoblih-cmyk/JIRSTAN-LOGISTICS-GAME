@@ -138,9 +138,7 @@ function upgradeDriver(driverId) {
         saveGame();
 
         const overlay = document.getElementById('modal-overlay');
-        if (overlay && overlay.style.display === 'flex' && document.querySelector('#modal-content [data-id=kurzy]')) {
-            openTrainingCenter();
-        }
+        if (overlay) renderSchool(); // skoleni.js
     } else {
         notify("FINANCE", `Na výcvik chybí ${kc(cost - state.money)}.`, "warning");
         pushToTicker(`<b>[HR]</b> Na výcvik chybí peníze: ${d.name} (${kc(cost)}).`, 'warning');
@@ -201,7 +199,7 @@ function trainDriver(did, tid, cost, xp) {
                 d.level++; d.xp=0; d.req*=1.5; d.skills.spd++; 
                 notify("NOVÁ ÚROVEŇ", `${d.name} ${bySex(d, 'postoupil', 'postoupila')} na úroveň ${d.level}.`, "gold"); 
             } else notify("TRÉNINK", "Školení úspěšně proběhlo.", "success"); 
-            openTrainingCenter(); renderHR(); saveGame(); 
+            renderHR(); renderSchool(); saveGame(); 
         } 
     } else notify("FINANCE", "Nemáš peníze!", "warning");
 }
@@ -213,7 +211,7 @@ function assignLicence(did, lid, cost) {
         let d = state.drivers.find(x=>x.id===did); 
         if(d && !d.lic.includes(lid)) { 
             d.lic.push(lid); notify("LICENCE", `${d.name} teď smí vozit: ${licName(LICENSES.find(l => l.id === lid))}.`, "success"); 
-            openTrainingCenter(); renderHR(); saveGame(); 
+            renderHR(); renderSchool(); saveGame(); 
         } 
     } else notify("FINANCE", "Nemáš peníze na certifikát!", "warning");
 }

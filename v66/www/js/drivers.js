@@ -123,7 +123,9 @@ function getDriverPerks(d) {
 // --- Velká karta a řada tváří ---
 
 const txt = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const getCarPhoto = model => (CAR_DB.find(c => c.model === model) || {}).img || 'fleet_base.jpg';
+const getCarPhoto = model => (CAR_DB.find(c => c.model === model) || LUXURY_AUCTION_VEHICLES.find(c => c.model === model) || {}).img || 'fleet_base.jpg';
+// Fotka konkrétního auta: vlastní, podle modelu, a u neznámého modelu první auto stejného druhu. Používají ji všechny seznamy aut.
+const getCarImage = v => v.img || (CAR_DB.find(c => c.model === v.model) || LUXURY_AUCTION_VEHICLES.find(c => c.model === v.model) || CAR_DB.find(c => c.cat === v.type) || {}).img || 'fleet_base.jpg';
 const getPeoplePick = () => state.drivers.find(d => String(d.id) === String(people.pick)) || state.drivers[0];
 
 function renderPeople() {
@@ -138,6 +140,7 @@ function renderPeople() {
     const d = getPeoplePick(), ask = getRequest(); box.querySelector('.pe-card').hidden = !d;
     put('.pe-row', state.drivers.map(x => { const s = getDriverState(x); return `<button type="button" data-who="${x.id}" aria-pressed="${x === d}"><img src="${txt(getCutout(x))}" style="--c:${getFaceColor(x)}" alt="" onerror="imgFallback(this)">${ask && ask.driver === x ? '<em aria-label="chce mluvit">!</em>' : ''}<b>${txt(x.name)}</b><span class="${s.id}">${s.short}</span></button>`; }).join('')
         + `<button type="button" class="pe-new" data-do="hire"><i>+</i><b>Najmout řidiče</b></button>`);
+    renderSchool(); // skoleni.js
     if (!d) return;
 
     const v = getDriverCar(d), s = getDriverState(d), fav = getFavCar(d), inFav = isFavCar(v, d), hasFav = state.vehicles.some(x => x.model === fav), him = bySex(d, 'ho', 'ji'), to = bySex(d, 'mu', 'jí'), say = getDriverWords(d), full = x => Math.round(Math.max(0, Math.min(100, numOr(x, 100))));
@@ -149,12 +152,12 @@ function renderPeople() {
     put('.pe-say', mine ? `„${txt(ask.text)}“` : txt(said ? people.said.t : say[(state.day + people.talk) % say.length]));
     put('.pe-ask', mine ? ask.options.map((o, i) => `<button type="button" data-ask="${i}">${txt(o.t)}<span class="${o.m >= 0 ? 'plus' : 'minus'}">${getAskEffect(o)}</span></button>`).join('') : ''); box.querySelector('.pe-card').classList.toggle('asks', !!mine);
     put('.pe-info', `<div class="pe-bars">${bars.map(([n, x, t, c]) => `<span>${n}</span><i style="--v:${x}%;--c:${c}"></i><b>${t}</b>`).join('')}</div>
-        <ul class="pe-perks">${getDriverPerks(d).map(t => `<li>${txt(t)}</li>`).join('')}${d.deliveries > 0 ? `<li>Doručené zakázky: ${d.deliveries}</li>` : ''}${next <= 99 ? `<li>Do další úrovně ještě ${jobs(next)}</li>` : ''}</ul>`);
+        ${getNumbersHtml(d)}<ul class="pe-perks">${getDriverPerks(d).map(t => `<li>${txt(t)}</li>`).join('')}${d.deliveries > 0 ? `<li>Doručené zakázky: ${d.deliveries}</li>` : ''}${next <= 99 ? `<li>Do další úrovně ještě ${jobs(next)}</li>` : ''}</ul>`);
 
     const main = { call: ['answer', 'Zvednout telefon'], hold: ['map', 'Ukázat na mapě'], road: ['ride', `Jet s ${bySex(d, 'ním', 'ní')}`], free: ['job', 'Najít zakázku'], nocar: ['seat', 'Posadit do auta'], broken: ['tow', `Odtáhnout do dílny (${kc(getTowPrice())})`], rest: v && v.job ? ['map', 'Ukázat na mapě'] : null }[s.id];
-    const keys = [main, s.id !== 'rest' && ['rest', `Odpočinek (${getSleepHours(8, v)} h)`], d.energy < 100 && ['coffee', `Káva (${kc(5000)})`], ['school', 'Kurzy a licence'], v && !v.job && !v.isBroken && ['seat', 'Jiné auto'], ['fire', 'Propustit']].filter(Boolean);
+    const keys = [main, s.id !== 'rest' && ['rest', `Odpočinek (${getSleepHours(8, v)} h)`], d.energy < 100 && ['coffee', `Káva (${kc(5000)})`], ['school', 'Školení'], v && !v.job && !v.isBroken && ['seat', 'Jiné auto'], ['fire', 'Propustit']].filter(Boolean);
     put('.pe-keys', keys.map(([id, t], i) => `<button type="button" class="${i === 0 && main ? 'big' : id === 'fire' ? 'quiet' : ''}" data-do="${id}">${t}</button>`).join(''));
-    put('.pe-side', `<div class="pe-car"><img src="${txt(v ? v.img || getCarPhoto(v.model) : 'fleet_base.jpg')}" alt="" onerror="imgFallback(this)"><div><small>${v ? 'Jezdí s autem' : 'Auto'}</small><b>${v ? jit('auto', v.id, v.model) : 'Zatím žádné'}</b><span>${!v ? `Vyber ${to} ho tlačítkem Posadit do auta.` : v.job ? `${txt(v.job.cargo || 'Náklad')} → ${jit('jizda', v.id, v.job.dest)}` : `Stojí: ${txt(v.loc || 'Zájezd')}`}</span></div>${v ? getCabRow(v) : ''}</div>
+    put('.pe-side', `<div class="pe-car"><img src="${txt(v ? getCarImage(v) : 'fleet_base.jpg')}" alt="" onerror="imgFallback(this)"><div><small>${v ? 'Jezdí s autem' : 'Auto'}</small><b>${v ? jit('auto', v.id, v.model) : 'Zatím žádné'}</b><span>${!v ? `Vyber ${to} ho tlačítkem Posadit do auta.` : v.job ? `${txt(v.job.cargo || 'Náklad')} → ${jit('jizda', v.id, v.job.dest)}` : `Stojí: ${txt(v.loc || 'Zájezd')}`}</span></div>${v ? getCabRow(v) : ''}</div>
         ${getDreamHtml(d, mine && ask.kind === 'dream')}
         ${inFav ? `<div class="pe-fav on"><b>♥ Oblíbené auto</b><span>Za jízdy ${to} v něm roste nálada o ${fxNumber(FAV_MORALE * 60).slice(1)} % za hodinu.</span></div>` : `<div class="pe-car pe-fav"><img src="${txt(getCarPhoto(fav))}" alt="" onerror="imgFallback(this)"><div><small>♥ Oblíbené auto</small><b>${txt(fav)}</b><span>${hasFav ? `Firma ho má. Když ${him} do něj posadíš, poroste ${to} za jízdy nálada.` : `Firma ho zatím nemá. Nálada by ${to} v něm za jízdy rostla.`}</span></div></div>`}
         <p class="pe-lic"><small>Smí vozit</small>${(d.lic || []).map(l => `<span>${txt(licName(LICENSES.find(x => x.id === l) || { n: l }))}</span>`).join('') || '<span>Zatím jen běžné zboží</span>'}</p>`);
@@ -203,7 +206,7 @@ function openSeatModal(did) {
     const d = state.drivers.find(x => String(x.id) === String(did)); if (!d) return; const mine = getDriverCar(d);
     const rows = state.vehicles.filter(v => v !== mine).map(v => {
         const who = state.drivers.find(x => String(x.id) === String(v.driverId)), no = v.isBroken ? 'Má poruchu' : v.job ? 'Je na cestě' : '';
-        return { v, no, html: `<button type="button" onclick="seatDriver('${d.id}', '${v.id}')" ${no ? 'disabled' : ''}><img src="${txt(v.img || getCarPhoto(v.model))}" alt="" onerror="imgFallback(this)"><span><b>${isFavCar(v, d) ? '♥ ' : ''}${txt(v.model)}</b><small>${no || (who ? `Teď v něm jezdí ${txt(who.name)}${mine ? ', auta si vymění' : ', zůstane bez auta'}` : 'Volné, nikdo v něm nejezdí')}</small></span></button>` };
+        return { v, no, html: `<button type="button" onclick="seatDriver('${d.id}', '${v.id}')" ${no ? 'disabled' : ''}><img src="${txt(getCarImage(v))}" alt="" onerror="imgFallback(this)"><span><b>${isFavCar(v, d) ? '♥ ' : ''}${txt(v.model)}</b><small>${no || (who ? `Teď v něm jezdí ${txt(who.name)}${mine ? ', auta si vymění' : ', zůstane bez auta'}` : 'Volné, nikdo v něm nejezdí')}</small></span></button>` };
     }).sort((a, b) => !!a.no - !!b.no || !!a.v.driverId - !!b.v.driverId || isFavCar(b.v, d) - isFavCar(a.v, d));
     showModal(`<div class="pe-modal"><h2>Do kterého auta? ${txt(d.name)}</h2>${rows.some(r => !r.no) ? '' : '<p>Zrovna tu žádné volné auto není. Počkej, až se některé vrátí, nebo kup další.</p>'}<div class="pe-seats">${rows.map(r => r.html).join('')}</div>
         <button type="button" class="btn btn-green" onclick="closeModal(); openTab('dealer')">Koupit další auto</button> <button type="button" class="btn btn-dark" onclick="closeModal()">Zavřít</button></div>`);

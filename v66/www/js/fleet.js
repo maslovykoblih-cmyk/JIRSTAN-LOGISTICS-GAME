@@ -28,7 +28,7 @@ function renderOverview() {
         let typeLabel = (v.type || 'van').toUpperCase();
         let dbCar = (typeof CAR_DB !== 'undefined') ? (CAR_DB.find(x => x.model === v.model) || CAR_DB.find(x => x.cat === v.type)) : null;
         let fallbackImg = v.type === 'semi' ? 'semi_scania.jpg' : (v.type === 'solo' ? 'solo_iveco.jpg' : 'van_fiat.jpg');
-        let imgSrc = v.img || (dbCar ? dbCar.img : fallbackImg);
+        let imgSrc = getCarImage(v);
 
         let isAutoDisp = isDispatched(v);
         let autoDispBtn = `<button class="${isAutoDisp ? 'vcard-btn-disp-on' : 'vcard-btn-disp-off'}" onclick="toggleVehicleAutoDispatch(${v.id})" title="Kdo autu vybírá zakázky">${isAutoDisp ? 'Vybírá dispečer' : 'Vybíráš ty'}</button>`; if (!isDispatcherOn()) autoDispBtn = '';
@@ -279,7 +279,7 @@ function renderDispatch() {
     const crew = v => v.vCat === 'ship' ? 'Lodní posádka' : v.vCat === 'plane' ? 'Piloti a obsluha' : (state.drivers.find(x => String(x.id) === String(v.driverId)) || { name: 'Bez řidiče' }).name;
     const part = v => Math.floor(Math.max(0, Math.min(100, numOr(v.progress, 0)))), rows = active.map(v => {
         const rest = (v.queue || []).length, then = rest ? ` · potom ${v.queue[0].dest}${rest > 1 ? ` a ještě ${rest - 1}×` : ''}` : '', bad = v.isBroken ? 'Stojí s poruchou' : v.job.isBlackMarket ? 'Nelegální náklad' : '';
-        return getRow({ tab: v.vCat === 'truck' ? 'fleet' : 'overseas', img: v.vCat === 'truck' ? v.img || getCarPhoto(v.model) : '', t: v.model, s: `→ ${v.job.dest}, ${bad ? bad.toLowerCase() : String(v.job.cargo || 'zboží').replace('⭐ VIP ', '★ VIP ')}${then}`, cls: `on-map${bad ? ' zle' : ''}`, attr: `title="${txt(crew(v))}. Ukázat na mapě" data-ride="${v.vCat}:${txt(v.id)}" onclick="showOnMap('${v.vCat}', '${txt(v.id)}')"`, more: '<span class="ms-line"><i></i></span>', end: '<span class="ms-proc"></span>' });
+        return getRow({ tab: v.vCat === 'truck' ? 'fleet' : 'overseas', img: v.vCat === 'truck' ? getCarImage(v) : '', t: v.model, s: `→ ${v.job.dest}, ${bad ? bad.toLowerCase() : String(v.job.cargo || 'zboží').replace('⭐ VIP ', '★ VIP ')}${then}`, cls: `on-map${bad ? ' zle' : ''}`, attr: `title="${txt(crew(v))}. Ukázat na mapě" data-ride="${v.vCat}:${txt(v.id)}" onclick="showOnMap('${v.vCat}', '${txt(v.id)}')"`, more: '<span class="ms-line"><i></i></span>', end: '<span class="ms-proc"></span>' });
     });
     const html = rows.length ? `<div class="radky">${rows.join('')}</div>` : '<div class="ms-none"><b>Teď nikdo nejede.</b> Vyber autu zakázku a uvidíš ho tady i na mapě.<br><button type="button" class="btn btn-green" onclick="openTab(\'auction\'); showMyOffers()">Najít zakázku</button></div>';
     if (el.dataset.html !== html) { // jede se dál, řádky zůstanou stát a mění se jen čísla, takže klepnutí nikdy nemine
@@ -313,7 +313,7 @@ function renderFleet() {
         
         let washBtn = `<button class="btn btn-sm btn-teal btn-wash-action" data-id="${v.id}" style="margin-top:10px; width:100%;">Umýt (${getWashPrice().toLocaleString('cs-CZ')} Kč)</button>`;
         
-        const dbCar = CAR_DB.find(x => x.model === v.model) || { img: '' };
+        const dbCar = { img: getCarImage(v) };
         const imgHtml = dbCar.img ? `<img src="${dbCar.img}" class="card-img" onerror="imgFallback(this)">` : `<div class="card-img" style="background:#111; display:flex; align-items:center; justify-content:center; color:#555;">🚗 Bez obrázku</div>`;
         
         const book = getCarBook(v), order = carSort.on ? sorted.indexOf(v) : 0;

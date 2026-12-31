@@ -52,6 +52,7 @@
 <link rel="stylesheet" href="mzdy.css">
 <link rel="stylesheet" href="porada.css">
 <link rel="stylesheet" href="konvoj.css">
+<link rel="stylesheet" href="skoleni.css">
 </head>
 <body>
 
@@ -511,9 +512,9 @@
     <!-- HR -->
     <div id="tab-hr" class="tab-pane">
       
-      <!-- Dvě záložky, plní je js/drivers.js (karta řidiče) a js/lide.js (kancelář, tým, okna) -->
+      <!-- Tři záložky, plní je js/drivers.js (karta řidiče), js/skoleni.js (školení) a js/lide.js (kancelář, tým, okna) -->
       <div class="lide">
-        <div class="sv-tabs lide-tabs" role="tablist" aria-label="Lidé"><button type="button" role="tab" data-lide="ridici" aria-selected="true">Řidiči</button><button type="button" role="tab" data-lide="kancelar" aria-selected="false">Kancelář</button></div>
+        <div class="sv-tabs lide-tabs" role="tablist" aria-label="Lidé"><button type="button" role="tab" data-lide="ridici" aria-selected="true">Řidiči</button><button type="button" role="tab" data-lide="skola" aria-selected="false">Školení</button><button type="button" role="tab" data-lide="kancelar" aria-selected="false">Kancelář</button></div>
         <section data-lide-part="ridici">
           <div id="people">
             <div class="pe-card"><div class="pe-face"></div><div class="pe-main"><div class="pe-head"></div><p class="pe-say" aria-live="polite"></p><div class="pe-ask"></div><div class="pe-keys"></div><div class="pe-info"></div></div><div class="pe-side"></div></div>
@@ -523,6 +524,7 @@
           <div id="dream-box"></div>
           <details class="pe-all"><summary>Všichni řidiči pod sebou</summary><div id="hr-grid" class="ve-rows"></div></details>
         </section>
+        <section data-lide-part="skola" hidden><div id="school-box"></div></section>
         <section data-lide-part="kancelar" hidden><div id="pay-box"></div><div id="staff-hire-grid" class="ve-rows"></div></section>
       </div>
     </div>
@@ -835,6 +837,7 @@
 <script src="js/hala.js"></script>
 <script src="js/vez.js"></script>
 <script src="js/lide.js"></script>
+<script src="js/skoleni.js"></script>
 <script src="js/stroje.js"></script>
 <script src="js/vyzkum.js"></script>
 <script src="js/uspechy.js"></script>

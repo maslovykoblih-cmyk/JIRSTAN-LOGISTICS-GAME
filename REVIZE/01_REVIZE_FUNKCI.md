@@ -1358,3 +1358,15 @@ Nová stránka Zakázky → Konvoj (`konvoj.js`, `konvoj.css`, testy `konvoj.cjs
 - **Stav:** `state.convoy`. Stará i poškozená uložená hra se srovná v `getConvoy()`.
 
 Nezkoušeno na skutečném telefonu.
+
+## 83. Školení na jednom místě a fotky aut
+Majitel napsal, že školení a licence jsou rozházené, nemají být složité ani podmíněné, chce větší přehled bonusů řidičů a že auta v přehledu mají fotku jedné dodávky.
+
+- **Lidé → Školení** (`skoleni.js`, `skoleni.css`) nahradilo okno Kurzy a licence. Vlevo je vybraný řidič, vpravo všichni pod sebou: rychlost, spotřeba, únava, odměna a co smějí vozit. Na telefonu je vybraný řidič nahoře.
+- **Další úroveň** je jedno tlačítko místo čtyř kurzů. Vybere nejlevnější cestu, která na úroveň stačí. Ceny kurzů i instruktora jsou stejné. Základní kurz jen za část zkušeností hra už nenabízí.
+- **Licence** se kupují v pěti skupinách místo deseti kusů: Rozvoz, Stavba a dřevo, Chlazené a léky, Těžké a nebezpečné, Ceniny. Cena je součet licencí, které řidiči chybí, takže koupené se znovu neplatí. **Podmínka úrovně zmizela.** Uvnitř hry licence zůstaly po kusech, staré hry i burza fungují stejně.
+- **Čísla řidiče** (`getDriverNumbers`) jsou rozdíl proti nováčkovi a sedí s jízdou i odměnou. Jsou i na kartě řidiče.
+- **Fotky aut:** okno dispečera ukazovalo Fiat u každého auta bez vlastního obrázku, tedy u všech koupených ve hře. Všechny seznamy teď berou fotku z `getCarImage`, správnou mají i vozy z dražby.
+- Koncese a výzkum z kroku 8 v `podklady/PLAN-KROKY.md` ve hře nejsou.
+
+Testy jsou v `ridici.cjs`. Nezkoušeno na skutečném telefonu.

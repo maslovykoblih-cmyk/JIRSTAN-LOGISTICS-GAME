@@ -1,5 +1,5 @@
 // ============================================================
-// LIDÉ: záložky Řidiči a Kancelář, okna lidí z kanceláře, kurzy a nálada týmu
+// LIDÉ: záložky Řidiči, Školení (skoleni.js) a Kancelář, okna lidí z kanceláře a nálada týmu
 // Každý člověk je na stránce jednou, jako krátký řádek s tím, co firmě opravdu přináší. Klepnutí nic neutratí, jen otevře okno.
 // Velká karta řidiče je v drivers.js, nákupy v ui.js a management.js, čísla v balance.js a effects.js, vzhled v drivers.css.
 // ============================================================
@@ -38,6 +38,7 @@ function getOfficeSay(who) {
 function showPeopleTab(part) {
     people.part = part; document.querySelectorAll('.lide-tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.lide === part));
     document.querySelectorAll('#tab-hr [data-lide-part]').forEach(s => { s.hidden = s.dataset.lidePart !== part; });
+    renderSchool(); // skoleni.js
 }
 function openOffice(who) { closeModal(); openTab('hr'); showPeopleTab('kancelar'); if (who) showOfficeWindow(who); }
 
@@ -85,21 +86,6 @@ function showStaffWindow(who, t) {
     const keys = who === 'dispatcher' ? [['Kdo vybírá zakázky', 'openDispatcher()']] : [];
     const skills = `<h3>Co se může naučit</h3><div class="pe-buys">${def.skills.map(k => buyRow(k.n, k.desc, s.skills && s.skills[k.id] ? 'umí' : kc(k.cost), `learnStaffSkill('${t.role}', '${k.id}', ${k.cost}); showOfficeWindow('${who}')`, s.skills && s.skills[k.id], state.money < k.cost)).join('')}</div>`;
     showTowerModal(t.n, t.job, [['Úroveň', `${l}, další za ${next}`], ['Teď', getOfficeSay(who)], ['Výplata', getStaffTerms(t.role)]], keys, '', { id, links, side: skills });
-}
-
-// --- Kurzy a licence: vždycky pro jednoho řidiče, nahoře se dá přepnout na jiného ---
-function openTrainingCenter(did) {
-    if (did !== undefined) { people.pick = did; people.talk = 0; renderPeople(); }
-    const d = getPeoplePick(), box = document.querySelector('.modal-box'), old = document.querySelector('#modal-content [data-id=kurzy]'), top = old ? box.scrollTop : 0, side = old ? old.querySelector('.pe-who').scrollLeft : 0; if (!d) return openHireModal();
-    const left = Math.max(0, numOr(d.req, 100) - numOr(d.xp, 0)), one = 20000 * (d.level || 1), short = c => state.money < c;
-    const course = (t, i) => { const c = getTrainingPrice(t.cost), same = i > 0 && TRAINING_DB[i - 1].xp >= left; return buyRow(t.n, same ? 'Teď by přinesl totéž co levnější kurz' : t.xp >= left ? 'Hned nová úroveň' : `+${t.xp} zkušeností, do úrovně chybí ${Math.ceil(left)}`, kc(c), `trainDriver(${d.id}, '${t.id}', ${t.cost}, ${t.xp})`, false, same || short(c)); };
-    const own = LICENSES.filter(l => d.lic.includes(l.id)), can = LICENSES.filter(l => !own.includes(l) && d.level >= l.minLvl), later = LICENSES.filter(l => !own.includes(l) && !can.includes(l));
-    showModal(`<div class="ve-modal two" data-id="kurzy"><h2>Kurzy a licence</h2><div class="pe-who" role="group" aria-label="Pro koho">${state.drivers.map(x => `<button type="button" aria-pressed="${x === d}" onclick="openTrainingCenter(${x.id})"><img src="${txt(getCutout(x))}" style="--c:${getFaceColor(x)}" alt="" onerror="imgFallback(this)"><span>${txt(x.name.split(' ')[0])}</span></button>`).join('')}</div>
-        <div class="ve-half"><h3>${txt(d.name)}, úroveň ${d.level}</h3><div class="pe-buys">${buyRow('Výcvik s instruktorem', 'Nová úroveň, plná energie i nálada', kc(one), `upgradeDriver(${d.id})`, false, short(one))}${TRAINING_DB.map(course).join('')}</div></div>
-        <div class="ve-half"><h3>Co smí vozit</h3><p class="pe-lic">${own.map(l => `<span>${licName(l)}</span>`).join('') || '<span>Zatím jen běžné zboží</span>'}</p>
-        ${can.length ? `<div class="pe-buys">${can.map(l => buyRow(licName(l), 'Otevře další zakázky na burze', kc(getTrainingPrice(l.cost)), `assignLicence(${d.id}, '${l.id}', ${l.cost})`, false, short(getTrainingPrice(l.cost)))).join('')}</div>` : ''}
-        ${later.length ? `<p class="pe-later">Později: ${later.map(l => `${licName(l)} od úrovně ${l.minLvl}`).join(', ')}.</p>` : ''}<div class="ve-keys"><button type="button" class="btn btn-dark" onclick="closeModal()">Zavřít</button></div></div></div>`);
-    box.scrollTop = top; const row = document.querySelector('.pe-who'), on = row.querySelector('[aria-pressed=true]'); row.scrollLeft = old ? side : on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
 }
 
 // --- Nálada týmu ---
