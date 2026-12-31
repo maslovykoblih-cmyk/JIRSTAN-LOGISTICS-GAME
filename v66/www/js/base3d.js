@@ -471,7 +471,7 @@ const BASE_BUILD = {
 
 // --- Scéna ---
 
-const BASE_SKY = { night: ['#090a1f', '#221d52'], dusk: ['#3a2a6b', '#ff9d6b'], day: ['#4f93e0', '#cfe5fa'], rain: ['#4d5877', '#98a4bd'] };
+const BASE_SKY = { night: ['#090a1f', '#221d52'], dusk: ['#3a2a6b', '#ff9d6b'], day: ['#4585cd', '#a9cbea'], rain: ['#4d5877', '#98a4bd'] };
 
 function createBase3d(T, host) {
     let calm = isBaseCalm(); const phone = matchMedia('(max-width: 768px)').matches;
@@ -960,8 +960,8 @@ function createBase3d(T, host) {
         const pair = [0, 1].map(i => mix(mix(mix(BASE_SKY.day[i], BASE_SKY.rain[i], bad ? 0.85 : 0), BASE_SKY.night[i], night), BASE_SKY.dusk[i], bad ? dusk * 0.4 : dusk * 0.9));
         host.style.background = `linear-gradient(${pair[0]}, ${pair[1]})`;
         const h = Math.max(6, Math.min(20, m.hour)), arc = (h - 6) / 14 * Math.PI;
-        sun.position.set(Math.cos(arc) * 80, 40 + Math.sin(arc) * 60, 62); sun.color.set(mix(mix('#fff3df', '#ffb27a', dusk), '#8fa4ff', night)); sun.intensity = (bad ? 1.3 : 2.5) * (1 - night) + 0.7 * night;
-        hemi.color.set(mix('#e6efff', '#6f78d8', night)); hemi.groundColor.set(mix('#7a7891', '#2c2a55', night)); hemi.intensity = (bad ? 1.9 : 1.55) * (1 - night) + 0.95 * night;
+        sun.position.set(Math.cos(arc) * 80, 40 + Math.sin(arc) * 60, 62); sun.color.set(mix(mix('#fff3df', '#ffb27a', dusk), '#8fa4ff', night)); sun.intensity = (bad ? 1.1 : 1.9) * (1 - night) + 0.7 * night;
+        hemi.color.set(mix('#e6efff', '#6f78d8', night)); hemi.groundColor.set(mix('#7a7891', '#2c2a55', night)); hemi.intensity = (bad ? 1.5 : 1.2) * (1 - night) + 0.95 * night;
         litMat.emissiveIntensity = night * 1.0; litMat.color.set(mix('#5d86b8', '#1d2440', night)); carMats.lit.emissiveIntensity = Math.max(0.25, night); carMats.lit.color.set(mix('#c9d3e6', '#1d2440', night)); glowMat.opacity = night * 0.75; carGlow.opacity = night * 0.9; starMat.opacity = bad ? 0 : night * 0.8;
         drops.visible = bad; drops.material.map = m.weather === 'snow' ? petal : rainDrop; drops.material.size = m.weather === 'snow' ? 0.8 : 1.7; drops.userData.v = m.weather === 'snow' ? 7 : 55;
         gl.shadowMap.needsUpdate = true; dirty = true;

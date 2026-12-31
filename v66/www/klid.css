@@ -4,7 +4,7 @@
 body:is(.menu-open, .chapter-open) #news-line { display:none; }
 #hud-bell { position:relative; } #hud-bell b { position:absolute; top:-2px; right:-4px; min-width:20px; height:20px; box-sizing:border-box; padding:0 5px; border-radius:99px; background:#ffc21a; color:#1b1230; font-size:12px; line-height:20px; text-align:center; } #hud-bell b.hot { background:#e5344f; color:#fff; } #hud-bell b[hidden] { display:none; }
 #hud-bell svg { width:20px; height:20px; display:block; }
-body.shell #hud-jump { gap:6px; background:#ffc21a !important; color:#1b1230 !important; } body.shell #hud-jump.on { background:#fff !important; }
+body.shell #hud-jump { gap:6px; background:#ffc21a !important; color:#1b1230 !important; } body.shell #hud-jump.on { background:var(--bila,#fff) !important; }
 .kl-sum { display:block; margin-top:6px; font-size:13px; color:var(--text-muted); } .toast .kl-go { display:block; width:auto; min-height:44px; margin-top:10px; }
 .ms-wait { display:grid; gap:6px; margin:0 0 16px; }
 @media (min-width:769px) and (max-width:1500px) { body.shell .top-bar-actions .hud-short { width:44px; padding:0 !important; } body.shell .top-bar-actions .hud-short > span:last-child { display:none; } }

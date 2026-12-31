@@ -321,13 +321,13 @@ function renderFleet() {
                     ${imgHtml}
                     <div class="card-body">
                         <h3 style="margin:0; color:var(--blue)">${v.model}</h3>${getCarColorTag(v)}
-                        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px; margin-top:5px">${{ van: 'Dodávka', solo: 'Nákladní auto', semi: 'Tahač' }[v.type] || 'Auto'}</div>
-                        <div style="font-size:12px; margin-bottom:6px">${cleanlinessText} | Díly: <b>${partsText}</b></div>
+                        <div class="fl-dup" style="font-size:12px; color:var(--text-muted); margin-bottom:6px; margin-top:5px">${{ van: 'Dodávka', solo: 'Nákladní auto', semi: 'Tahač' }[v.type] || 'Auto'}</div>
+                        <div style="font-size:12px; margin-bottom:6px"><span class="fl-dup">${cleanlinessText} | </span>Díly: <b>${partsText}</b></div>
                         ${v.job ? `<div style="font-size:12px; margin-bottom:6px">📦 ${v.job.cargo || 'Náklad'} → <b>${v.job.dest}</b> (${Math.floor(v.progress || 0)} %)${renderDeadline(v)}</div>` : ''}
-                        <div style="font-size:12px; margin-bottom:10px">${wearText}</div>
+                        <div class="fl-dup" style="font-size:12px; margin-bottom:10px">${wearText}</div>
                         <div class="mz-card"><b>${!book.hours ? 'Výdělek se začíná počítat' : book.net < 0 ? `Za týden chybí ${kc(-book.net)}` : `Za týden zbylo ${kc(book.net)}`}</b>${getBookBar(book)}<small>${getBookNote(book)}</small></div>
                         ${statusHtml}
-                        <select style="width:100%; padding:10px; background:rgba(0,0,0,0.5); color:white; border:1px solid var(--border-light); border-radius:6px; font-family:'Inter'; margin-bottom:10px;" onchange="assignDriver(${v.id}, this.value)" ${v.isBroken ? 'disabled' : ''}>
+                        <label class="fl-kdo">Kdo v něm jezdí</label><select style="width:100%; padding:10px; background:rgba(0,0,0,0.5); color:white; border:1px solid var(--border-light); border-radius:6px; font-family:'Inter'; margin-bottom:10px;" onchange="assignDriver(${v.id}, this.value)" ${v.isBroken ? 'disabled' : ''}>
                             <option value="">- Vyber řidiče -</option>
                             ${drOpts}
                         </select>

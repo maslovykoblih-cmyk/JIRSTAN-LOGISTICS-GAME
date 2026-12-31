@@ -26,7 +26,7 @@
 .sa-strip { grid-column:1 / -1; min-width:0; } .sa-rows { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:8px; }
 body.shell .content .sa-strip h3 { margin:16px 4px 8px; font:600 17px/1.3 var(--ui); color:var(--text-main); } body.shell .content .sa-strip h3:first-child { margin-top:4px; } .sa-tip { margin:4px 4px 0; color:var(--text-main); font-size:15px; line-height:1.45; }
 .sa-strip button { display:flex; align-items:center; gap:12px; min-width:0; min-height:76px; padding:8px 14px 8px 8px; border:0; border-radius:20px; background:var(--plocha); color:var(--text-main); font:inherit; text-align:left; cursor:pointer; }
-.sa-strip button:hover { background:#fff; } .sa-strip button[aria-pressed=true] { background:color-mix(in srgb, var(--s) 34%, #fff); box-shadow:inset 0 0 0 2px var(--inkoust); }
+.sa-strip button:hover { background:var(--bila,#fff); } .sa-strip button[aria-pressed=true] { background:color-mix(in srgb, var(--s) 34%, var(--mix,#fff)); box-shadow:inset 0 0 0 2px var(--inkoust); }
 .sa-strip img { flex:none; width:86px; height:60px; border-radius:14px; object-fit:cover; } .sa-strip span { flex:1; min-width:0; display:grid; grid-template-columns:1fr auto; gap:1px 8px; align-items:baseline; } .sa-strip :is(b, small) { grid-column:1 / -1; }
 .sa-strip b { font-size:15.5px; line-height:1.25; font-weight:600; } .sa-strip strong { font:700 16px/1.3 var(--cedule); white-space:nowrap; } .sa-strip em { font-style:normal; font-size:14px; text-align:right; } .sa-strip small { font-size:13.5px; line-height:1.3; color:var(--text-muted); }
 .sa button:focus-visible, .sa input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }

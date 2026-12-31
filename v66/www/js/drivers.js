@@ -120,6 +120,27 @@ function getDriverPerks(d) {
     return list;
 }
 
+// Poznámky na kartě: bez čísel, která jsou vedle v rámečcích (skoleni.js)
+function getDriverNotes(d) {
+    const g = getGift(d), list = [`${g.n}: ${g.say}${g.why ? ` ${g.why[0].toUpperCase() + g.why.slice(1)}.` : ''}`];
+    if (d.id === 1) list.push(`Ředitel: ${getCeoSay(d.level)}`);
+    if (d.id === 2) list.push(`Šéf provozu: ruční opravy −${pct(getCooDiscount(d.level))}`);
+    if (d.likes) list.push(`Má ${bySex(d, 'rád', 'ráda')}: ${d.likes}`);
+    list.push(isOwner(d) ? 'Výplata: jako zakladatel si ji nebere' : `Výplata: ${shareText(d.level)} z toho, co odveze`);
+    if (d.deliveries > 0) list.push(`Doručené zakázky: ${d.deliveries}`);
+    return list;
+}
+// Co by se do auta tohohle řidiče hodilo nejvíc. Povaha rozhodne, co má přednost, mezi stejnými vyhraje levnější díl. Kabina má vlastní řádek.
+function getCarTip(v, d) {
+    const want = { racer: 'speed', beast: 'speed', eco: 'fuel', safe: 'fuel', iron: 'fatigue', nightowl: 'fatigue' }[d && d.trait] || 'fuel', all = getUpgradesFor(v);
+    return all.filter(u => u.part !== SERVIS_CAB && !hasUpgrade(v, u.id) && (!u.requires || hasUpgrade(v, u.requires)) && !all.some(o => o.replaces === u.id && hasUpgrade(v, o.id))).sort((a, b) => !!(b.fx || {})[want] - !!(a.fx || {})[want] || a.cost - b.cost)[0];
+}
+function openCarTip(id) { const v = state.vehicles.find(x => String(x.id) === String(id)), u = v && getCarTip(v, state.drivers.find(x => String(x.id) === String(v.driverId))); if (!v) return; openServisCar(v.id); if (u && servis.part !== u.part) showServisPart(u.part); }
+function getCarTipRow(v, d) {
+    const u = getCarTip(v, d); if (!u) return '';
+    return `<button type="button" class="pe-tip" data-do="tip"><span><small>Vylepšit auto</small><b>${txt(u.n)}</b>${u.fx ? fxText(u.fx) : ''}</span><em>${kc(u.cost)}</em></button>`;
+}
+
 // --- Velká karta a řada tváří ---
 
 const txt = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -146,21 +167,20 @@ function renderPeople() {
     const v = getDriverCar(d), s = getDriverState(d), fav = getFavCar(d), inFav = isFavCar(v, d), hasFav = state.vehicles.some(x => x.model === fav), him = bySex(d, 'ho', 'ji'), to = bySex(d, 'mu', 'jí'), say = getDriverWords(d), full = x => Math.round(Math.max(0, Math.min(100, numOr(x, 100))));
     const next = Math.max(1, Math.ceil((numOr(d.req, 100) - numOr(d.xp, 0)) / getDeliveryXp())), jobs = n => `${n} ${n === 1 ? 'zakázka' : n < 5 ? 'zakázky' : 'zakázek'}`;
     put('.pe-face', `<button type="button" data-do="talk" aria-label="${txt(d.name)}, zeptat se, co je nového"><img src="${txt(getCutout(d))}" style="--c:${getFaceColor(d)}" alt="" onerror="imgFallback(this)"></button>`);
-    const bars = [['Energie', full(d.energy), full(d.energy) + ' %', d.energy < 30 ? 'var(--red)' : 'var(--teal)'], ['Nálada', full(d.morale), full(d.morale) + ' %', d.morale < 40 ? 'var(--red)' : 'var(--gold)'], ['Zkušenosti', Math.min(100, d.level * 5), `úroveň ${d.level}`, 'var(--blue)']];
-    put('.pe-head', `<span class="pe-state ${s.id}">${s.long}</span><h2>${txt(d.name)}</h2><p class="pe-bio">${getDriverFrom(d)}${txt(d.bio || '')}</p>`);
+    const bars = [['Energie', full(d.energy), full(d.energy) + ' %', d.energy < 30 ? 'var(--red)' : 'var(--teal)'], ['Nálada', full(d.morale), full(d.morale) + ' %', d.morale < 40 ? 'var(--red)' : 'var(--gold)'], [`Úroveň ${d.level}`, Math.round(Math.max(0, Math.min(1, numOr(d.xp, 0) / Math.max(1, numOr(d.req, 100)))) * 100), next <= 99 ? `další za ${jobs(next)}` : 'další časem', 'var(--blue)']];
+    put('.pe-head', `<span class="pe-state ${s.id}">${s.long}</span> <span class="pe-state pe-trait">${getTraitName(TRAITS.find(x => x.id === d.trait) || TRAITS[0], d)}</span><h2>${txt(d.name)}</h2><p class="pe-bio">${getDriverFrom(d)}${txt(d.bio || '')}</p>`);
     const mine = ask && ask.driver === d, said = people.said && String(people.said.id) === String(d.id) && !people.talk;
     put('.pe-say', mine ? `„${txt(ask.text)}“` : txt(said ? people.said.t : say[(state.day + people.talk) % say.length]));
     put('.pe-ask', mine ? ask.options.map((o, i) => `<button type="button" data-ask="${i}">${txt(o.t)}<span class="${o.m >= 0 ? 'plus' : 'minus'}">${getAskEffect(o)}</span></button>`).join('') : ''); box.querySelector('.pe-card').classList.toggle('asks', !!mine);
     put('.pe-info', `<div class="pe-bars">${bars.map(([n, x, t, c]) => `<span>${n}</span><i style="--v:${x}%;--c:${c}"></i><b>${t}</b>`).join('')}</div>
-        ${getNumbersHtml(d)}<ul class="pe-perks">${getDriverPerks(d).map(t => `<li>${txt(t)}</li>`).join('')}${d.deliveries > 0 ? `<li>Doručené zakázky: ${d.deliveries}</li>` : ''}${next <= 99 ? `<li>Do další úrovně ještě ${jobs(next)}</li>` : ''}</ul>`);
+        ${getNumbersHtml(d)}<ul class="pe-perks">${getDriverNotes(d).map(t => `<li>${txt(t)}</li>`).join('')}</ul>`);
 
     const main = { call: ['answer', 'Zvednout telefon'], hold: ['map', 'Ukázat na mapě'], road: ['ride', `Jet s ${bySex(d, 'ním', 'ní')}`], free: ['job', 'Najít zakázku'], nocar: ['seat', 'Posadit do auta'], broken: ['tow', `Odtáhnout do dílny (${kc(getTowPrice())})`], rest: v && v.job ? ['map', 'Ukázat na mapě'] : null }[s.id];
     const keys = [main, s.id !== 'rest' && ['rest', `Odpočinek (${getSleepHours(8, v)} h)`], d.energy < 100 && ['coffee', `Káva (${kc(5000)})`], ['school', 'Školení'], v && !v.job && !v.isBroken && ['seat', 'Jiné auto'], ['fire', 'Propustit']].filter(Boolean);
     put('.pe-keys', keys.map(([id, t], i) => `<button type="button" class="${i === 0 && main ? 'big' : id === 'fire' ? 'quiet' : ''}" data-do="${id}">${t}</button>`).join(''));
-    put('.pe-side', `<div class="pe-car"><img src="${txt(v ? getCarImage(v) : 'fleet_base.jpg')}" alt="" onerror="imgFallback(this)"><div><small>${v ? 'Jezdí s autem' : 'Auto'}</small><b>${v ? jit('auto', v.id, v.model) : 'Zatím žádné'}</b><span>${!v ? `Vyber ${to} ho tlačítkem Posadit do auta.` : v.job ? `${txt(v.job.cargo || 'Náklad')} → ${jit('jizda', v.id, v.job.dest)}` : `Stojí: ${txt(v.loc || 'Zájezd')}`}</span></div>${v ? getCabRow(v) : ''}</div>
+    put('.pe-side', `<div class="pe-car"><img src="${txt(v ? getCarImage(v) : 'fleet_base.jpg')}" alt="" onerror="imgFallback(this)"><div><small>${v ? 'Jezdí s autem' : 'Auto'}</small><b>${v ? jit('auto', v.id, v.model) : 'Zatím žádné'}</b><span>${!v ? `Vyber ${to} ho tlačítkem Posadit do auta.` : v.job ? `${txt(v.job.cargo || 'Náklad')} → ${jit('jizda', v.id, v.job.dest)}` : `Stojí: ${txt(v.loc || 'Zájezd')}`}</span></div>${v ? getCarTipRow(v, d) + getCabRow(v) : ''}</div>
         ${getDreamHtml(d, mine && ask.kind === 'dream')}
-        ${inFav ? `<div class="pe-fav on"><b>♥ Oblíbené auto</b><span>Za jízdy ${to} v něm roste nálada o ${fxNumber(FAV_MORALE * 60).slice(1)} % za hodinu.</span></div>` : `<div class="pe-car pe-fav"><img src="${txt(getCarPhoto(fav))}" alt="" onerror="imgFallback(this)"><div><small>♥ Oblíbené auto</small><b>${txt(fav)}</b><span>${hasFav ? `Firma ho má. Když ${him} do něj posadíš, poroste ${to} za jízdy nálada.` : `Firma ho zatím nemá. Nálada by ${to} v něm za jízdy rostla.`}</span></div></div>`}
-        <p class="pe-lic"><small>Smí vozit</small>${(d.lic || []).map(l => `<span>${txt(licName(LICENSES.find(x => x.id === l) || { n: l }))}</span>`).join('') || '<span>Zatím jen běžné zboží</span>'}</p>`);
+        ${inFav ? `<div class="pe-fav on"><b>♥ Oblíbené auto</b><span>Za jízdy ${to} v něm roste nálada o ${fxNumber(FAV_MORALE * 60).slice(1)} % za hodinu.</span></div>` : `<div class="pe-car pe-fav"><img src="${txt(getCarPhoto(fav))}" alt="" onerror="imgFallback(this)"><div><small>♥ Oblíbené auto</small><b>${txt(fav)}</b><span>${hasFav ? `Firma ho má. Když ${him} do něj posadíš, poroste ${to} za jízdy nálada.` : `Firma ho zatím nemá. Nálada by ${to} v něm za jízdy rostla.`}</span></div></div>`}`);
 }
 
 function getCabRow(v) { const c = getCabKit(v); return `<button type="button" class="pe-cab" data-do="cab"><span><b>Pohodlí v kabině</b>${c.say}${c.fx ? ', ' + c.fx.replace('řidičů ', '') : ''}</span><em>${c.own.length < c.all.length ? 'Vybavit' : 'Ukázat'}</em></button>`; }
@@ -183,7 +203,7 @@ document.getElementById('people').addEventListener('click', e => {
     const d = getPeoplePick(), v = d && getDriverCar(d);
     ({
         hire: openHireModal, answer: openRoadEvent, talk: () => { people.talk++; renderPeople(); }, seat: () => openSeatModal(d.id), ride: () => goWithCar(v.id), map: () => showOnMap('truck', String(v.id)),
-        job: () => { openTab('auction'); showMyOffers(v && v.type); }, tow: () => { towToZajezd(v.id); renderHR(); }, rest: () => forceRest(d.id), coffee: () => giveCoffee(d.id), school: () => openTrainingCenter(d.id), fire: () => fireDriver(d.id), cab: () => openServisCab(v.id), dream: () => fulfilFromCard(d.id)
+        job: () => { openTab('auction'); showMyOffers(v && v.type); }, tow: () => { towToZajezd(v.id); renderHR(); }, rest: () => forceRest(d.id), coffee: () => giveCoffee(d.id), school: () => openTrainingCenter(d.id), fire: () => fireDriver(d.id), cab: () => openServisCab(v.id), tip: () => openCarTip(v.id), dream: () => fulfilFromCard(d.id)
     })[b.dataset.do]();
 });
 

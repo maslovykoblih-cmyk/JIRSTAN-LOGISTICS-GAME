@@ -1,0 +1,29 @@
+/* ============================================================
+   TMAVÝ REŽIM (Menu → Nastavení). Načítá se jako poslední a platí jen s třídou tmavy na body.
+   Barvy sekcí zůstávají, ztmavnou panely, karty a okna. Světlý vzhled se tím nemění: proměnné --bila, --bila2, --tint, --ink a --mix mají v ostatních souborech jako náhradu původní barvu.
+   ============================================================ */
+body.shell.tmavy {
+  color-scheme:dark; background:#0f0c20;
+  --text-main:#f6f3ff; --text-muted:#c9c1e8; --linka:#ffffff24; --vrstva:#ffffff17; --vrstva2:#ffffff2b;
+  --karta:color-mix(in srgb, var(--s) 9%, #252044); --plocha:var(--karta); --plocha2:color-mix(in srgb, var(--s) 14%, #2d2752);
+  --bila:color-mix(in srgb, var(--s) 16%, #332c5c); --bila2:color-mix(in srgb, var(--s) 11%, #29234b); --tint:#ffffff17; --ink:#f6f3ff; --mix:#1d1838; --mixp:#241e46e6;
+  --surface-1:var(--plocha); --surface-2:var(--plocha2); --surface-hover:#3b3368; --border-light:#ffffff24; --border-glow:#ffffff40; --bg-sub:#1d1838;
+  --orange:#ffb35c; --gold:#ffd166; --green:#5fe3a1; --red:#ff8a98; --blue:#a9bcff; --cyan:#86e0ec; --teal:#6ee7c8; --purple:#c9b8ff; --pink:#ffa8cf; --accent-text:color-mix(in srgb, var(--s) 72%, #fff);
+  --sklo:linear-gradient(165deg, color-mix(in srgb, var(--s) 46%, #17122f), color-mix(in srgb, var(--s) 22%, #17122f) 200px, color-mix(in srgb, var(--s) 11%, #17122f) 600px); --hrana:#ffffff2e; --lesk:inset 0 0 0 1.5px #ffffff1f; --stin:0 18px 50px #0000007a;
+}
+/* Obrazy ve 3D, nabídka a celoobrazovkové okamžiky jsou tmavé i ve světlém režimu a mají svoje barvy */
+body.shell.tmavy :is(#menu, #chapter-end, .b3-scene, .b3-big .b3-stage, .m3-scene, .sa-stage, #minigame-container, .banner-overlay, .tma) { --bila:initial; --bila2:initial; --tint:initial; --ink:initial; --mix:initial; --mixp:initial; }
+body.shell.tmavy .modal-box { background:linear-gradient(165deg, color-mix(in srgb, var(--s) 38%, #17122f), color-mix(in srgb, var(--s) 17%, #17122f) 230px, color-mix(in srgb, var(--s) 9%, #17122f) 620px); }
+body.shell.tmavy :is(#svet, #hala)::after { background:linear-gradient(180deg,#0a0718c4,#0a071873 110px,#0a071859); }
+body.shell.tmavy :is(.content, .modal-box) :is(input, select, textarea):not([type=range]):not([type=checkbox]) { background:#120e26 !important; color:var(--text-main) !important; border-color:#ffffff33 !important; }
+/* Stránky, které mají vlastní barvu písma nebo namalované pozadí */
+body.shell.tmavy :is(#trailer-center, #tab-tech, #tab-achievements) { --i:var(--text-main); --t:var(--text-muted); }
+body.shell.tmavy .rv-card { background:linear-gradient(155deg, color-mix(in srgb, var(--c) 40%, #17122f), color-mix(in srgb, var(--c) 14%, #17122f) 55%, #1a1535); }
+body.shell.tmavy .vy-lab { background:linear-gradient(120deg, #2a2450, #17423f); }
+body.shell.tmavy .vy-mapa { background:linear-gradient(#20403a, #1a3530); box-shadow:inset 0 0 0 2px #ffffff1f; }
+body.shell.tmavy .pe-tip :is(small, b, em), body.shell.tmavy .pe-tip { color:var(--na) !important; }
+body.shell.tmavy #trailer-center :is(.tr-parts button[aria-pressed=true], .tr-tools .hl, .tr-do:not(:disabled)), body.shell.tmavy :is(.vy-start:not(:disabled), .us-jdi) { background:var(--s) !important; color:var(--na) !important; }
+body.shell.tmavy .vy-uzel span { background:#16302be6; } body.shell.tmavy .vy-uzel:is(.zamek, .reputace) > i { background:#2c4743; }
+body.shell.tmavy .us-stena { --i:#1f1547; --t:#554a7d; background:#cfcadf; } body.shell.tmavy #ach-head .us-dal, body.shell.tmavy .us-dal small { --i:#1f1547; color:#3a2800; }
+body.shell.tmavy .sa-strip button[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--s); }
+body.shell.tmavy .us-stena canvas { filter:brightness(.8); }

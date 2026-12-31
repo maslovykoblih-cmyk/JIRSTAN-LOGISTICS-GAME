@@ -58,9 +58,9 @@ const MENU_PAGES = {
     main() {
         const n = [1, 2, 3].filter(readMenuSlot).length, row = (m, t, s) => `<button type="button" data-m="${m}"><b>${t}</b><span>${s}</span></button>`;
         if (menu.fresh || menu.gone) return `<button type="button" class="mn-main" data-m="go"><b>Začít hrát</b><span>jedna dodávka a velké plány</span></button>
-            ${row('free', 'Volná hra', 'všechno je odemčené od začátku')}${row('load', 'Uložené hry', n ? countSlots(n) : 'zatím žádná')}${row('settings', 'Nastavení', 'zvuk, pohyb, 3D')}${row('about', 'O hře', '')}`;
+            ${row('free', 'Volná hra', 'všechno je odemčené od začátku')}${row('load', 'Uložené hry', n ? countSlots(n) : 'zatím žádná')}${row('settings', 'Nastavení', 'tmavý režim, zvuk, pohyb, 3D')}${row('about', 'O hře', '')}`;
         return `<button type="button" class="mn-main" data-m="go"><b>Pokračovat</b><span>${getMenuInfo(state)}</span></button>
-            ${row('new', 'Nová hra', 'začneš znovu s jednou dodávkou')}${row('load', 'Uložené hry', countSlots(n))}${row('settings', 'Nastavení', 'zvuk, pohyb, 3D')}${row('about', 'O hře', '')}
+            ${row('new', 'Nová hra', 'začneš znovu s jednou dodávkou')}${row('load', 'Uložené hry', countSlots(n))}${row('settings', 'Nastavení', 'tmavý režim, zvuk, pohyb, 3D')}${row('about', 'O hře', '')}
             ${menu.start ? '' : '<p class="mn-note">Hra je uložená a čas v ní teď stojí.</p>'}`;
     },
     new() {
@@ -80,6 +80,7 @@ const MENU_PAGES = {
         const s = getSettings(), check = (id, on, t, small) => `<label><span><b>${t}</b><small>${small}</small></span><input type="checkbox" data-set="${id}" ${on ? 'checked' : ''}></label>`;
         return `<h2>Nastavení</h2><div class="mn-set">
             <label><span><b>Hlasitost</b><small id="mn-vol">${getVolumeText(s.volume)}</small></span><input type="range" min="0" max="100" step="5" value="${s.volume}" data-set="volume" aria-label="Hlasitost"></label>
+            ${check('dark', isDarkMode(), 'Tmavý režim', 'tmavé pozadí i karty, barvy zůstanou')}
             ${check('calm', isBaseCalm(), 'Méně pohybu', 'auta, lidé ani obrázky se nehýbou')}
             ${check('fine3d', s.fine3d, 'Vysoká kvalita 3D', 'stíny a jemný obraz, vypni ji na slabším telefonu')}
             ${check('world', getWorldMode() === 'live', 'Živá základna za hrou', 'na slabším zařízení ji zastoupí fotka')}</div>
@@ -150,12 +151,20 @@ menu.box.addEventListener('input', e => {
     const id = e.target.dataset.set; if (!id) return;
     if (id === 'volume') { saveSettings({ volume: Number(e.target.value) }); menu.box.querySelector('#mn-vol').textContent = getVolumeText(getSettings().volume); }
     else if (id === 'calm') setCalmMode(e.target.checked);
+    else if (id === 'dark') setDarkMode(e.target.checked);
     else if (id === 'world') setWorldMode(e.target.checked ? 'live' : 'photo');
     else if (id === 'base') { setBaseSound(e.target.checked); showMenuPage('sounds', true); menu.box.querySelector('[data-set=base]').focus({ preventScroll: true }); }
     else saveSettings({ [id]: e.target.checked });
     if (id === 'fine3d') [base3d.view, map3d.view, salon.view].forEach(v => v && v.setFine(e.target.checked));
 });
 menu.box.addEventListener('change', e => { if (e.target.dataset.set === 'volume') playClickSound(); }); // na zkoušku, jak je to nahlas
+
+// Tmavý režim: celý vzhled je v tmavy.css, tady se jen zapíná. Volba platí pro tohle zařízení.
+const isDarkMode = () => document.body.classList.contains('tmavy');
+function setDarkMode(on) {
+    try { localStorage.setItem('jirstan_tma', on ? '1' : '0'); } catch (e) { /* platí jen teď */ }
+    document.body.classList.toggle('tmavy', on);
+}
 
 // Méně pohybu platí pro 3D i pro obyčejné obrazovky
 function setCalmMode(on) {
@@ -183,6 +192,7 @@ new MutationObserver(() => { if (menu.open && document.getElementById('modal-ove
     // preventDefault, protože stejná klávesa by jinak hned zmáčkla Pokračovat
     if (logo) { logo.title = 'Úvodní menu'; logo.tabIndex = 0; logo.setAttribute('role', 'button'); logo.onclick = openMenu; logo.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMenu(); } }; }
     try { document.body.classList.toggle('calm', localStorage.getItem('jirstan_pohyb') === '0'); } catch (e) { /* bez uložené volby */ }
+    try { document.body.classList.toggle('tmavy', localStorage.getItem('jirstan_tma') === '1'); } catch (e) { /* bez uložené volby */ }
     let skip = false; try { skip = !!sessionStorage.getItem(MENU_SKIP_KEY); sessionStorage.removeItem(MENU_SKIP_KEY); } catch (e) { /* bez úložiště se ukáže menu */ }
     if (skip) { menu.box.hidden = true; return; }
     menu.open = menu.start = true;

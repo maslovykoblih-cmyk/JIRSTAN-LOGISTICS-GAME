@@ -4,7 +4,7 @@
    ============================================================ */
 body.shell {
   --text-muted:#3b3062; --plocha:#ffffffd1; --plocha2:#fff; --linka:#1f154726;
-  --sklo:linear-gradient(165deg, color-mix(in srgb, var(--s) 84%, #fff), color-mix(in srgb, var(--s) 52%, #fff) 190px, color-mix(in srgb, var(--s) 31%, #fff) 560px, color-mix(in srgb, var(--s) 24%, #fff)); --hrana:#ffffff80; --lesk:inset 0 0 0 1.5px #ffffff8c; --stin:0 18px 50px #120c2847;
+  --sklo:linear-gradient(165deg, color-mix(in srgb, var(--s) 98%, var(--mix,#fff)), color-mix(in srgb, var(--s) 72%, var(--mix,#fff)) 190px, color-mix(in srgb, var(--s) 52%, var(--mix,#fff)) 560px, color-mix(in srgb, var(--s) 44%, var(--mix,#fff))); --hrana:#ffffff80; --lesk:inset 0 0 0 1.5px #ffffff8c; --stin:0 18px 50px #120c2847;
 }
 body.shell[data-sekce="Domů"] { --s:#ff8527; --na:#2b1402; }
 body.shell[data-sekce="Kariéra"] { --s:#957aff; --na:#160a45; }
@@ -36,16 +36,16 @@ body.shell .hud-btn { background:#1c1342eb !important; color:#fff !important; } 
 body.shell :is(.rail-btn, .nav-btn, .hud-btn):focus-visible { outline-color:#fff; box-shadow:0 0 0 6px #1c1342; }
 
 /* Řádky na panelech jsou bílé karty */
-.sv-rows, .radky { display:grid; gap:6px; } .sv-row, .radek { background:var(--plocha); border-top:0 !important; border-radius:var(--r-blok) !important; } .sv-row:hover, .radek:hover { background:#fff; } #map-side .radek { padding-left:10px !important; padding-right:10px !important; }
-.hm-news { display:grid; gap:6px; padding:12px !important; } .hm-news button:not(.hm-more) { padding:10px 14px 10px 10px !important; border:0 !important; border-radius:var(--r-blok); background:var(--plocha); } .hm-news button:not(.hm-more):hover { background:#fff; }
-.sv-tabs { background:#1f154726; } .sv-tabs button:hover { background:#ffffff80; }
-body.shell .modal-box { background:linear-gradient(165deg, color-mix(in srgb, var(--s) 66%, #fff), color-mix(in srgb, var(--s) 30%, #fff) 230px, color-mix(in srgb, var(--s) 13%, #fff) 620px); }
+.sv-rows, .radky { display:grid; gap:6px; } .sv-row, .radek { background:var(--plocha); border-top:0 !important; border-radius:var(--r-blok) !important; } .sv-row:hover, .radek:hover { background:var(--bila,#fff); } #map-side .radek { padding-left:10px !important; padding-right:10px !important; }
+.hm-news { display:grid; gap:6px; padding:12px !important; } .hm-news button:not(.hm-more) { padding:10px 14px 10px 10px !important; border:0 !important; border-radius:var(--r-blok); background:var(--plocha); } .hm-news button:not(.hm-more):hover { background:var(--bila,#fff); }
+.sv-tabs { background:var(--tint,#1f154726); } .sv-tabs button:hover { background:var(--bila2,#ffffff80); }
+body.shell .modal-box { background:linear-gradient(165deg, color-mix(in srgb, var(--s) 84%, var(--mix,#fff)), color-mix(in srgb, var(--s) 48%, var(--mix,#fff)) 230px, color-mix(in srgb, var(--s) 28%, var(--mix,#fff)) 620px); }
 
 /* Údaje nahoře se čtou na jakékoli obloze */
 #hala::after { z-index:1; } #svet::after, #hala::after { background:linear-gradient(180deg,#120c28b3,#120c2866 90px,#120c2800 190px); }
-body.shell :is(#_, .vcard-btn-disp-on) { background:color-mix(in srgb, #2fcf9b 34%, #fff) !important; color:#065a39 !important; }
+body.shell :is(#_, .vcard-btn-disp-on) { background:color-mix(in srgb, #2fcf9b 34%, var(--mix,#fff)) !important; color:#065a39 !important; }
 /* Burza: karty leží rovnou na barvě, filtry a hlavní tlačítko jsou vidět */
-body.shell #tab-auction > div > div:last-child { background:none !important; } body.shell .filter-group { background:none !important; } body.shell .filter-btn:not(.active) { background:var(--plocha) !important; } body.shell .filter-btn:not(.active):hover { background:#fff !important; }
+body.shell #tab-auction > div > div:last-child { background:none !important; } body.shell .filter-group { background:none !important; } body.shell .filter-btn:not(.active) { background:var(--plocha) !important; } body.shell .filter-btn:not(.active):hover { background:var(--bila,#fff) !important; }
 body.shell #auction-list .btn-blue:not(:disabled) { background:var(--s) !important; color:var(--na) !important; }
 .radek { padding-left:10px !important; padding-right:12px !important; }
 body.shell .content [style*="rgba(30,35,45"] { background:var(--plocha) !important; }

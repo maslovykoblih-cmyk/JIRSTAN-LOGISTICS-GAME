@@ -1370,3 +1370,16 @@ Majitel napsal, že školení a licence jsou rozházené, nemají být složité
 - Koncese a výzkum z kroku 8 v `podklady/PLAN-KROKY.md` ve hře nejsou.
 
 Testy jsou v `ridici.cjs`. Nezkoušeno na skutečném telefonu.
+
+## 84. Tmavý režim, sytější barvy a karty bez opakování
+Majitel napsal, že barvy se mu líbí, ale jsou trochu pastelové, chce tmavší režim, základna přes den hodně svítí a na kartách se údaje opakují. Karty mají zůstat velké a z řidiče má jít kliknout rovnou na vylepšení jeho auta.
+
+- **Tmavý režim:** Menu → Nastavení. Sám od sebe je vypnutý, volba se pamatuje v zařízení (`jirstan_tma`). Celý vzhled je v `tmavy.css`, načítá se jako poslední a platí jen s třídou `tmavy` na `body`.
+- **Jak přidávat nové styly:** bílé pozadí piš `var(--bila,#fff)`, průsvitné bílé `var(--bila2,…)`, průsvitné tmavé `var(--tint,…)`, tmavé písmo `var(--ink,…)` a v `color-mix` místo bílé `var(--mix,#fff)`. Ve světlém režimu proměnné nejsou a platí barva za čárkou.
+- **Světlý režim:** panely a okna mají sytější barvu sekce, karty na nich zůstaly bílé.
+- **Základna přes den:** slabší slunce i světlo z oblohy v `base3d.js`, tmavší obloha a fotka. Noc se nezměnila.
+- **Karta řidiče:** povaha je štítek, její účinek jen v barevných rámečcích, úroveň a cesta k další jsou jeden řádek. Co smí vozit, je jen ve Školení. Ve Školení se zase neopakují poznámky z karty.
+- **Vylepšit auto:** na kartě řidiče je návrh dílu pro jeho auto s účinkem a cenou (`getCarTip`). Vybírá podle povahy: závodníkovi rychlost, ekologovi spotřebu. Klepnutí otevře autoservis u správné části auta, nic se nekoupí samo.
+- **Vozy:** u jednoho auta se pod velkou kartou neopakuje druh, čistota a opotřebení. V kartách všech aut pod sebou zůstaly.
+
+Testy jsou v `tmavy.cjs`, měří i čitelnost textu na všech stránkách v obou režimech. Nezkoušeno na skutečném telefonu.

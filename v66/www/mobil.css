@@ -17,7 +17,7 @@
   body.shell .sv-why { flex:1 0 100%; box-sizing:border-box; max-width:none; }
   body.shell .sv-panel { max-height:52%; } body.shell .sv-panel:has(.sv-choice) { max-height:62%; } body.shell .hala-box.tall .sv-panel { max-height:calc(100% - 60px); }
   body.shell .hala-box .sv-mode { margin-left:auto; } .sv-mode button { padding:0 14px; }
-  .hala-box .sv-grab { pointer-events:auto; display:inline-flex; align-items:center; gap:9px; min-height:52px; padding:0 18px 0 16px; border:0; border-radius:99px; background:#fffffff0; font-size:15px; font-weight:600; box-shadow:0 4px 16px #1f154733; }
+  .hala-box .sv-grab { pointer-events:auto; display:inline-flex; align-items:center; gap:9px; min-height:52px; padding:0 18px 0 16px; border:0; border-radius:99px; background:var(--bila2,#fffffff0); font-size:15px; font-weight:600; box-shadow:0 4px 16px #1f154733; }
   .sv-grab::before { content:''; width:9px; height:9px; margin-top:5px; border:solid currentColor; border-width:2.5px 0 0 2.5px; transform:rotate(45deg); } .tall .sv-grab::before { margin-top:-5px; transform:rotate(225deg); }
   .sv-grab .on, .tall .sv-grab .off { display:none; } .tall .sv-grab .on { display:inline; }
   .hala-box:not(.je-3d) .sv-grab { display:none; } #hala.flat ~ .app-body .hala-box .sv-panel { max-height:none; }
