@@ -16,8 +16,8 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 | 10. Předpověď | počasí, nafta a poptávka na tři dny dopředu | ne | |
 | 11. Překladiště | malá hala v jiném městě, rozvoz po okolí | **ano, G13** | |
 | 12. Zámoří bez lodi | místo pro kontejner na cizí lodi | ne | |
-| 13. Licence a firma od nuly | koncese, kurzy, nový druh začátku | podle návrhu | |
-| 14. Zveřejnění | vymyšlené značky, zkouška na telefonech | G8 | až po ostatním |
+| 13. Licence | koncese a kurzy na zvláštní náklady | podle návrhu | |
+| 14. Před vydáním | tři začátky hry, nová firma bez Jirstanu, vymyšlené značky aut, zkouška na telefonech | **ano**, nová základna a G8 | přání majitele 1. 1. 2027, až těsně před vydáním |
 
 Čísla níže jsou první odhad. Před zapojením se vždycky změří na odehrané hře.
 
@@ -237,16 +237,33 @@ Etapa má čtyři části, po každé se dá hrát.
 
 **Dotkne se:** `trade.js`, `branch.js`, zámoří ve `fleet.js`, `lode3d.js`.
 
-## Etapa 13: Licence a firma od nuly
+## Etapa 13: Licence
 
-1. Koncese pro zvláštní náklady ve Školicím centru (ADR, nadrozměr, chlazené, živá zvířata). Kdo je má dnes, nepřijde o ně.
-2. „Firma od nuly“ jako třetí volba u nové hry: půjčené auto, garáž u domu a první zákazník ze sousedství. Kariéra a Volná hra zůstanou.
+Koncese pro zvláštní náklady ve Školicím centru (ADR, nadrozměr, chlazené, živá zvířata). Kdo je má dnes, nepřijde o ně. Přesný návrh vznikne před začátkem etapy.
 
-Přesný návrh vznikne před začátkem etapy.
+## Etapa 14: Před vydáním
 
-## Etapa 14: Příprava na zveřejnění
+**Přání majitele z 1. 1. 2027. Dělá se až těsně před vydáním, po všech ostatních etapách.**
 
-Vymyšlené značky a masky aut (G8), fotky aut nahradí obrázky vlastních modelů, zkouška na skutečných telefonech, cizí hráči. Případně nové jméno městečka, až ho majitel vymyslí. Jméno je dnes v desítkách textů i v uložených hrách, přejmenování je proto samostatný krok a staré hry se při něm musí převést.
+**14a. Hráč si u nové hry vybere ze tří cest**
+1. **Volná hra**, jak je dnes.
+2. **Kariéra za Jirstan**, dnešní kariéra. Změní se v ní jen kousek.
+3. **Nová firma od nuly**, úplně bez Jirstanu.
+
+**14b. Nová firma od nuly**
+1. Nová, jiná základna: jeden barák, jedno parkoviště a stodola, ve které se dá jakžtakž něco opravit. Všechno další si hráč opravdu vybuduje sám od začátku.
+2. Nikde v ní není Jirstan: jméno firmy, logo, nápisy na budovách a autech, zakladatelé, městečko, postavy ani texty. Jméno firmy si hráč vymyslí.
+3. Jméno Jirstan je dnes v desítkách textů, v modelech i v uložených hrách. Nejdřív se proto sepíše, kde všude je, a texty si začnou jméno brát z jednoho místa. Cesta za Jirstan přitom zůstane stejná.
+4. Staré uložené hry pokračují jako hra za Jirstan.
+
+**14c. Značky aut a zkouška**
+1. Vymyšlené značky a masky aut (G8). Návrhy na změnu aut udělá majitel. Fotky aut nahradí nové obrázky.
+2. Zkouška na skutečných telefonech a s cizími hráči.
+3. Případně nové jméno městečka, až ho majitel vymyslí.
+
+**Od grafiky:** základna s barákem, parkovištěm a stodolou a její růst, auta podle G8. Zadání se napíše před začátkem etapy.
+**Rozhodne se před začátkem:** co přesně se změní v kariéře za Jirstan.
+**Hotové, když:** jdou začít všechny tři cesty, v nové firmě se slovo Jirstan nikde neobjeví a staré hry fungují dál.
 
 ## Odloženo, nenabízet
 Renovace vraku (G5), malované městečko předělané do 3D.

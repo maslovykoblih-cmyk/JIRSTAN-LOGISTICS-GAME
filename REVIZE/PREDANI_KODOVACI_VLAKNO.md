@@ -20,6 +20,7 @@ Po každé etapě nechat majitele hrát a na další počkat.
 - Do servisu podle něj jezdí málo aut a nevydělává. Zmínil to dvakrát, při dalším ladění se ho zeptat, jestli to po posledních úpravách sedí.
 - Líbí se mu myčka, městečko, ještěrka a syté barvy. Pastelové nechce. Chce velké karty a každý údaj jen jednou.
 - Jirstanov možná jednou přejmenuje.
+- Těsně před vydáním chce tři začátky hry: volnou hru, kariéru za Jirstan a úplně novou firmu bez Jirstanu od nuly, k tomu vymyšlené značky aut. Popis je v etapě 14, dřív to nedělat.
 - Hraje na počítači (asi 1536×712) v nejlepší kvalitě obrazu.
 
 ## Pravidla
