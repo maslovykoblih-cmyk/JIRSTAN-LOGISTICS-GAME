@@ -1449,7 +1449,9 @@ Nový plán po etapách je v `podklady/PLAN-ETAPY.md`, zadání pro grafiku k da
 | Nejdelší zásek při otevření návěsů | 1,5 s | 0,7 s |
 | Nejdelší zásek při otevření autosalonu | 1,0 s | 0,7 s |
 | Nejdelší zásek v Síni slávy | 0,8 s | 0,5 s |
-| Živých 3D obrazů po obejití všech hal | 6 | 2 |
+| Paměť po jednom a po čtyřech obejitích celé hry (i se čtyřmi herními dny) | 74 → 85 MB | 71 → 69 MB |
+| Živých 3D obrazů po obejití celé hry | 5 | 4 |
+| Překreslení textů za dva herní dny | 1,1 s | 0,7 s |
 
 Haly (garáž, servis, sklad, benzínky) se tu otevírají stejně dlouho jako dřív, bez grafické karty je brzdí samotné kreslení. Příprava bokem jim má pomoct až na skutečné grafice, to je potřeba vyzkoušet.
 
@@ -1474,7 +1476,7 @@ Haly (garáž, servis, sklad, benzínky) se tu otevírají stejně dlouho jako d
 
 **Dlouhé hraní**
 - U návěsů běžely po prvním obrázku dvě kreslicí smyčky a odchod ze stránky zastavil jen jednu. Druhá zůstala na pozadí i s celou scénou, po každé návštěvě další, každá držela asi 4 MB paměti a jeden 3D obraz. Chyba byla starší než tahle etapa. V `navesy-centrum3d.js`, `trofeje3d.js` a `udalosti3d.js` teď smyčku spouští jen `again()` a `wake()`, obě se dívají, jestli už jedna neběží.
-- Zavřené haly vracejí grafickou paměť (`forceContextLoss`), dřív po nich zůstávaly celé scény.
+- Zavřené haly vracejí grafickou paměť (`forceContextLoss`), dřív čekaly, až si je prohlížeč uklidí sám.
 - Počasí na mapě se nepočítá, když je mapa schovaná nebo svítí slunce. Zápis čísel se připraví jednou místo pokaždé.
 - Hala opuštěná uprostřed přípravy se příště otevře znovu, místo aby zůstala viset na nápisu.
 
@@ -1482,4 +1484,4 @@ Haly (garáž, servis, sklad, benzínky) se tu otevírají stejně dlouho jako d
 
 **Nezměněno a nezkoušeno:** kód hry se dál načítá celý najednou (132 souborů, 3,3 MB). Rozdělit ho po stránkách by start ještě zrychlilo, ale všechno je v jednom společném prostoru jmen a riziko chyb je velké. Na skutečném telefonu a slabším počítači to musí posoudit majitel.
 
-Testy jsou v nové sadě `kvalita.cjs`.
+Testy jsou v nové sadě `kvalita.cjs`. Po změnách prošlo všech 44 sad, `stare.cjs` i `den1.cjs`. Sady `styl` a `udalosti` teď čekají, až je 3D obraz opravdu vidět.
