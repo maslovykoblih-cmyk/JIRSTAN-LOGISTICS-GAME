@@ -1438,7 +1438,7 @@ Zapojené jsou tři balíky, které majitel schválil v grafickém vlákně. Pop
 Testy jsou v `mestecko.cjs`, `konvoj.cjs`, `brana.cjs` a `vez3d.cjs`. Nezkoušeno na skutečném telefonu, zvuky musí posoudit majitel.
 
 ## 89. Etapa 1: optimalizace a volba kvality obrazu
-Nový plán po etapách je v `podklady/PLAN-ETAPY.md`, zadání pro grafiku k dalším etapám (G11 zima, G12 slavnosti, G13 překladiště) v `podklady/ZADANI-GRAFIKA.md`. Tohle je první z nich. Ceny, mechaniky ani vzhled modelů se nemění.
+Nový plán po etapách je v `podklady/PLAN-ETAPY.md`, zadání pro grafiku k dalším etapám (G11 zima, G12 slavnosti, G13 překladiště, G14 myčka) v `podklady/ZADANI-GRAFIKA.md`. Tohle je první z nich. Ceny, mechaniky ani vzhled modelů se nemění.
 
 **Měření.** Všechno je z počítače bez grafické karty (`tools/pomoc/mereni.cjs`), stará a nová verze za stejných podmínek. Na skutečném počítači a telefonu se neměřilo.
 

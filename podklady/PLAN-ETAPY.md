@@ -6,16 +6,17 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 |---|---|---|---|
 | **1. Optimalizace** | hra naskočí dřív, míň se seká, volba kvality obrazu | ne | **hotovo 1. 1. 2027** (kapitola 89) |
 | 2. Městečko žije | hotové stavby posílají vlastní zakázky | ne | další na řadě |
-| 3. Pravidelné linky | auto jezdí stálou trasu a linka se zlepšuje | ne | |
-| 4. Řidiči a cesty | řidič zná cestu, zkušený učí nováčka | ne | |
-| 5. Dispečer a dokládka | pravidla pro dispečera, zásilka po cestě navíc | ne | |
-| 6. Slavnosti a roční období | pouť, dožínky, vánoční trh, zimní městečko | **ano, G11 a G12** | |
-| 7. Předpověď | počasí, nafta a poptávka na tři dny dopředu | ne | |
-| 8. Překladiště | malá hala v jiném městě, rozvoz po okolí | **ano, G13** | |
-| 9. Zámoří bez lodi | místo pro kontejner na cizí lodi | ne | |
-| 10. Soupeři s povahou | společné linky a výpomoc | ne | |
-| 11. Licence, výzkum, firma od nuly | koncese, kurzy, nový druh začátku | podle návrhu | |
-| 12. Zveřejnění | vymyšlené značky, zkouška na telefonech | G8 | až po ostatním |
+| 3. Vlastní myčka | vlastní stránka a pohled, ruční mytí, zákazníci a parta | **ano, G14** | přání majitele 1. 1. 2027 |
+| 4. Pravidelné linky | auto jezdí stálou trasu a linka se zlepšuje | ne | |
+| 5. Řidiči a cesty | řidič zná cestu, zkušený učí nováčka | ne | |
+| 6. Dispečer a dokládka | pravidla pro dispečera, zásilka po cestě navíc | ne | |
+| 7. Slavnosti a roční období | pouť, dožínky, vánoční trh, zimní městečko | **ano, G11 a G12** | |
+| 8. Předpověď | počasí, nafta a poptávka na tři dny dopředu | ne | |
+| 9. Překladiště | malá hala v jiném městě, rozvoz po okolí | **ano, G13** | |
+| 10. Zámoří bez lodi | místo pro kontejner na cizí lodi | ne | |
+| 11. Soupeři s povahou | společné linky a výpomoc | ne | |
+| 12. Licence, výzkum, firma od nuly | koncese, kurzy, nový druh začátku | podle návrhu | |
+| 13. Zveřejnění | vymyšlené značky, zkouška na telefonech | G8 | až po ostatním |
 
 Čísla níže jsou první odhad. Před zapojením se vždycky změří na odehrané hře.
 
@@ -51,7 +52,45 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 **Dotkne se:** `mestecko.js`, `mestecko-obraz.js`, `freight.js`, `dispecer.js`, `napoveda.js`.
 **Hotové, když:** nové zakázky nezvednou výdělek za den o víc než 5 % a hra bez městečka běží jako dřív.
 
-## Etapa 3: Pravidelné linky
+## Etapa 3: Vlastní myčka
+
+**Přání majitele:** mytí aut a pohled na myčku se mu líbí, chce je doladit a rozšířit o další funkce.
+
+**Jak je to dnes:** myčka je jedno stání na konci haly autoservisu. Auto se umyje jedním tlačítkem za 2 400 Kč a každá úroveň mytí zlevní o 300 Kč. Jdou přikoupit recyklace vody, vosk na tři dny, myčkový tým a provoz pro veřejnost. Veřejnost je ale jen číslo (25 000 Kč denně), žádné cizí auto není vidět. Na základně myčka svůj domek má, klepnutí na něj vede do autoservisu.
+
+Etapa má čtyři části, po každé se dá hrát.
+
+**3a. Vlastní stránka a pohled**
+1. „Myčka“ dostane vlastní záložku vedle Autoservisu a klepnutí na domek na základně vede do ní. Tlačítko Umýt v autoservisu a hromadný úklid zůstanou, kdo nechce nic nového, hraje jako dřív.
+2. Hala přes celou obrazovku jako u servisu a skladu: příjezd, pěna, kartáče, oplach, sušení a místo na leštění.
+3. Tři pohledy: *zvenku* na frontu aut, *uvnitř* na linku a *z auta*, kde kartáče jezdí po předním skle a po něm stéká pěna.
+4. Auta jsou opravdu špinavá podle své čistoty a po mytí se lesknou.
+
+**3b. Mytí vlastníma rukama**
+1. Čtyři kroky tahem myší nebo prstem: opláchnout, napěnit, vydrhnout kartáčem, opláchnout a vyleštit. Špína mizí tam, kudy hráč přejede.
+2. Ruční mytí vlastního auta je zdarma a auto se po něm den leskne. Linka je hned a stojí jako dnes. **Rozhodnutí:** chvilka práce, nebo peníze.
+3. Bez času a bez chyby. Tlačítko „Dodělat za mě“ je vidět pořád.
+4. Špína podle cesty: bláto po dešti, sůl v zimě, prach a mušky v létě. Každá vypadá jinak.
+5. Tři programy v lince: *Rychlé* (dnešní mytí za dnešní cenu), *S podvozkem* (v zimě smyje sůl, auto se tři dny míň opotřebí) a *S voskem* (jedno auto, lesk na tři dny). Dnešní vosk pro celou firmu zůstane.
+
+**3c. Zákazníci**
+1. Dnešních 25 000 Kč denně se rozdělí na skutečná auta ve frontě, součet zůstane stejný.
+2. Nový levný začátek pro malou firmu: samoobslužné stání asi za 80 000 Kč, jedno až tři auta denně. Dnes je první příjem z myčky až za 1,5 milionu.
+3. Zvláštní hosté: hasičské auto a školní autobus z Jirstanova, traktor, veterán, svatební auto, popeláři, cirkusový vůz. Každý má svou větu a svoje přání.
+4. Kdo chce, umyje zákazníka sám a dostane spropitné. Jinak ho umyje linka nebo parta. Když je plno, zákazník přijede jindy a nic se nestane.
+5. Zákazník po pátém mytí dostane věrnostní kartičku a začne jezdit i do autoservisu. Tím přibude práce i tam.
+
+**3d. Růst a parta**
+1. Tři velikosti: jedno stání, portál s kartáči, velká linka i pro kamion s návěsem a autobus. Každá je vidět i na základně.
+2. Drobnosti, které jsou vidět: barva pěny, světla v lince, vysavače, čekárna s kávou, rádio. Zákazníci se pak rádi vracejí.
+3. Vlasta, Dušan a Eliška, kteří dnes v domku jen stojí, dostanou karty jako mechanici a prací se učí: Vlasta linku, Dušan šampony, Eliška leštění.
+4. Šampon týdne, vybírá se ze tří: *citron* (vyšší spropitné), *borovice* (lepší nálada řidičů v umytých autech), *med* (lesk vydrží o den déle).
+
+**Dotkne se:** nový `mycka.js`, `mycka3d.js` a `mycka.css`, `assets.js` (mytí), `servis.js`, `base3d.js` a `houses3d.js` (vstup a parta), `simulation.js` (veřejnost a špinění), `season.js`.
+**Od grafiky:** hala a linka (G14). Část 3a na ni čeká, část 3b jde mezitím vyzkoušet na dnešním stání v autoservisu.
+**Hotové, když:** dnešní ceny mytí, vosku, recyklace, týmu i veřejnosti platí dál, stará hra otevře myčku se vším, co měla koupené, a myčka nevydělá víc než servis ani jízdy.
+
+## Etapa 4: Pravidelné linky
 
 **Co to dá:** smysl pro každé další auto. Hráč vidí na mapě, jak mu roste síť.
 
@@ -67,7 +106,7 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 **Dotkne se:** nový `linky.js` a `linky.css`, `engine.js` (výběr další jízdy), `dispecer.js`, `map3d.js`, `porada.js`, `week.js`.
 **Hotové, když:** linka nikdy nevydělá víc než dobře vybrané zakázky, konvoj si auto z linky půjčí a zase vrátí, a rozbité auto linku jen pozastaví.
 
-## Etapa 4: Řidiči a cesty
+## Etapa 5: Řidiči a cesty
 
 **Postup**
 1. **Zná cestu.** Po pěti jízdách do stejného města tam řidič jezdí o 3 % rychleji, po patnácti o 6 %. Na kartě řidiče je seznam jeho tří nejoblíbenějších měst.
@@ -78,7 +117,7 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 **Dotkne se:** `drivers.js`, `skoleni.js`, `lide.js`, `linky.js`.
 **Hotové, když:** řidič bez cest jezdí přesně jako dnes a čísla na školení sedí se součtem.
 
-## Etapa 5: Pravidla pro dispečera a dokládka
+## Etapa 6: Pravidla pro dispečera a dokládka
 
 **Postup**
 1. Tři přepínače u dispečera: *doma každý večer*, *nejdřív stálí zákazníci*, *nejdřív výdělek*. U každého auta navíc *jezdí jen po okolí*.
@@ -89,7 +128,7 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 **Dotkne se:** `dispecer.js`, `freight.js`, `engine.js`, `customers.js`.
 **Hotové, když:** s vypnutými pravidly rozděluje dispečer jízdy stejně jako dnes.
 
-## Etapa 6: Slavnosti a roční období v městečku
+## Etapa 7: Slavnosti a roční období v městečku
 
 **Nejdřív podklady** (G11 a G12 v `ZADANI-GRAFIKA.md`), potom zapojení.
 
@@ -102,7 +141,7 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 
 **Hotové, když:** vynechaná slavnost nic nevezme a proběhne menší, bez výčitek.
 
-## Etapa 7: Předpověď a plán na pár dní
+## Etapa 8: Předpověď a plán na pár dní
 
 **Postup**
 1. Na Dnešku přibude proužek „Příští tři dny“: počasí, cena nafty, po čem bude ve městech sháňka.
@@ -112,7 +151,7 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 **Dotkne se:** `season.js`, `simulation.js`, `today.js`, `trade.js`.
 **Hotové, když:** dnešní počasí a ceny vycházejí stejně často jako dřív, jen se o nich ví předem.
 
-## Etapa 8: Překladiště ve městech
+## Etapa 9: Překladiště ve městech
 
 **Největší rozšíření.** Chybějící schod mezi domácí firmou a pobočkou v Americe za 60 milionů.
 
@@ -127,7 +166,7 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 **Od grafiky:** tři velikosti haly na mapu (G13).
 **Hotové, když:** hra bez překladiště běží přesně jako dnes a zrušený pronájem vrátí auta domů.
 
-## Etapa 9: Zámoří bez vlastní lodi
+## Etapa 10: Zámoří bez vlastní lodi
 
 **Postup**
 1. Od čtvrté kapitoly jde zaplatit místo pro jeden kontejner na cizí lodi.
@@ -137,7 +176,7 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 
 **Dotkne se:** `trade.js`, `branch.js`, zámoří ve `fleet.js`, `lode3d.js`.
 
-## Etapa 10: Soupeři s povahou
+## Etapa 11: Soupeři s povahou
 
 **Postup**
 1. Apex Global Freight spěchá a občas nestíhá: hráč může jízdu převzít.
@@ -149,7 +188,7 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 **Dotkne se:** `rivals.js`, `competition.js`, `linky.js`, `konvoj.js`.
 **Hotové, když:** koupě akcií a dnešní soupeření fungují dál a spolupráce je jen třetí, klidnější cesta.
 
-## Etapa 11: Licence, výzkum a firma od nuly
+## Etapa 12: Licence, výzkum a firma od nuly
 
 1. Koncese pro zvláštní náklady ve Školicím centru (ADR, nadrozměr, chlazené, živá zvířata). Kdo je má dnes, nepřijde o ně.
 2. Výzkum, který opravdu něco odemkne, ne jen přidá procenta.
@@ -157,7 +196,7 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 
 Přesný návrh vznikne před začátkem etapy.
 
-## Etapa 12: Příprava na zveřejnění
+## Etapa 13: Příprava na zveřejnění
 
 Vymyšlené značky a masky aut (G8), fotky aut nahradí obrázky vlastních modelů, zkouška na skutečných telefonech, cizí hráči. Případně nové jméno městečka, až ho majitel vymyslí. Jméno je dnes v desítkách textů i v uložených hrách, přejmenování je proto samostatný krok a staré hry se při něm musí převést.
 

@@ -294,7 +294,7 @@ Období a noc (úprava hotové letní krajiny):
 ---
 
 ## G11. Jirstanov v zimě a v dalších obdobích
-Malované městečko je ve hře (`v66/www/jirstanov/`, skládá ho `v66/www/js/mestecko-obraz.js`). Dnes je v něm pořád léto. Potřeba pro **etapu 6** v `PLAN-ETAPY.md`, do té doby nespěchá.
+Malované městečko je ve hře (`v66/www/jirstanov/`, skládá ho `v66/www/js/mestecko-obraz.js`). Dnes je v něm pořád léto. Potřeba pro **etapu 7** v `PLAN-ETAPY.md`, do té doby nespěchá.
 
 - **Zima je nejdůležitější.** Jaro a podzim jsou menší změna, jdou udělat později.
 - **Nic se nesmí posunout.** Každý nový obrázek má stejnou velikost a stejné místo jako dnešní letní, hra je jen prolne. Zdroj jsou dnešní soubory: vezmi je a nech generátor změnit jen období.
@@ -303,7 +303,7 @@ Malované městečko je ve hře (`v66/www/jirstanov/`, skládá ho `v66/www/js/m
 - **Začni krajinou, pekárnou a parkem** a ukaž je majiteli složené v jednom náhledu.
 
 ## G12. Slavnosti v městečku
-Potřeba pro **etapu 6**. Čtyři slavnosti, ke každé:
+Potřeba pro **etapu 7**. Čtyři slavnosti, ke každé:
 
 1. **Vrstva do obrázku** `podklady/jirstanov/slavnosti/<jméno>.webp`, 2400 × 1029, průhledné pozadí, do 200 kB. Leží na náměstí kolem kašny (střed 1050, 620) a na volné trávě pod ním, nesmí zakrýt stavby. Postup stejný jako u staveb: generátor slavnost namaluje rovnou do obrázku městečka a vrstva se vyřízne z rozdílu obou obrázků. Věci malované zvlášť a vložené potom vypadaly majiteli uměle.
 2. **Plakát** `podklady/styl/slavnost_<jméno>.webp`, 800 × 500, bez nápisů, do 70 kB.
@@ -318,12 +318,34 @@ Potřeba pro **etapu 6**. Čtyři slavnosti, ke každé:
 Nápisy a loga prosím ne, doplní je hra. **Začni poutí** a ukaž ji majiteli.
 
 ## G13. Překladiště na mapu
-Potřeba pro **etapu 8**, do té doby nespěchá.
+Potřeba pro **etapu 9**, do té doby nespěchá.
 
 - **Soubor:** nový `podklady/modely/prekladiste3d.js`, stavba přes `BaseKit` stejně jako domy na mapě v `table3d.js`. Funkce `DEPOT_BUILD[stupen](k)`, stupeň je 1 až 3.
 - **Tři velikosti:** malá rampa se stříškou, hala se dvěma vraty, velká hala se šesti vraty a dvorem. Tmavě modré střechy a oranžový pruh jako na základně.
 - **Velikost:** do 900 trojúhelníků na stupeň, bez textur. Na mapě je hala malá, proto jednoduché tvary.
 - Jeden **obrázek haly zblízka** `podklady/styl/prekladiste.webp`, 1600 × 900, do 160 kB, na stránku překladiště.
+
+---
+
+## G14. Vlastní myčka
+Potřeba pro **etapu 3** v `PLAN-ETAPY.md`, ze všech zbývajících balíků je na řadě **první**. Majiteli se dnešní mytí líbí, chce mu dát vlastní halu a víc funkcí.
+
+- **Soubor:** nový `podklady/modely/mycka3d.js`, stavba přes `BaseKit`, stejný způsob jako `servis3d.js` a `sklad3d.js` (funkce `createMycka3d(T, host, možnosti)`, pohledy `look`, body pro štítky `at`, `frame(dt)`, `dispose()`). Auta přijdou z `dodavky3d.js` a `tahace3d.js`, nové nedělej.
+- **Vyjdi z dnešního:** portál s modrobílými kartáči a cedulí MYČKA JIRSTAN je v `v66/www/js/servis3d.js` (část `wash`), parta Vlasta, Dušan a Eliška v `houses3d.js`. Ať je poznat, že je to ta samá myčka.
+- **Hala:** příjezd s frontou na tři auta, linka (pěna, kartáče, oplach, sušení), vedle místo na ruční mytí a leštění, pult a čekárna. Světlo vodní a veselé, syté barvy, ne pastel.
+- **Tři velikosti** v jedné scéně: jedno stání s wapkou, portál s kartáči, velká linka pro kamion s návěsem a autobus.
+- **Tři pohledy:** zvenku, uvnitř a z auta (přední sklo, po kterém jezdí kartáče a stéká pěna). Pohled z auta nesmí blikat ani rychle mrkat.
+- **Špína a pěna** po dílech auta (kapota, střecha, boky, záď, kola, sklo). Každý díl jde očistit zvlášť hodnotou 0 až 1, aby špína mizela tam, kudy hráč jede. Čtyři druhy: bláto, sůl, prach, mušky. Pěna ve třech barvách a na konci lesk.
+- **Nářadí do ruky:** wapka, pěnovač, kartáč, hadřík. Pohyby stejné jako u oprav v servisu (`servis-ruce3d.js`).
+- **Drobnosti ke koupi:** světla v lince, vysavače, kávovar v čekárně, rádio.
+- **Zvláštní hosté:** hasičské auto, školní autobus, traktor, veterán a popelářský vůz. Pokud už některý v modelech je, použij ho.
+- **Velikost:** nejvýš 100 tisíc trojúhelníků a 110 kreslení na snímek jako dnešní servis, kapky do 450 bodů, na telefonu do 260. V klidném režimu se nic samo nehýbe.
+- **Na základnu:** domek myčky ve třech velikostech, stejné místo a půdorys jako dnes.
+- **Začni jedním stáním s ručním mytím a pohledem z auta**, ukaž je majiteli a pokračuj, až je schválí.
+
+**Zpráva k vložení do grafického vlákna:**
+
+> Z větve `claude/gracious-davinci-ahymd5` si načti `podklady/ZADANI-GRAFIKA.md` a `podklady/PLAN-ETAPY.md` a udělej balík G14, vlastní myčku. Začni jedním stáním s ručním mytím a pohledem z auta, ukaž mi náhled a pushni ho. `v66/` neupravuj.
 
 ---
 
