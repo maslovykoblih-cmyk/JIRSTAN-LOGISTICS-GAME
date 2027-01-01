@@ -581,10 +581,13 @@ Renovaci vraku (G5) majitel 29. 12. 2026 zatím vynechal, nedělat ani nezapojov
 
 Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští velký upgrade. Návrhy na změnu aut připraví sám. S auty se pak musí předělat i jejich fotky ve hře. Do té doby nechat vozy, názvy i fotky, jak jsou: hra na Vercelu je testovací verze, veřejně vydaná není.
 
-## Jirstanov z obrázků: vrstvy a fáze stavby (podle zadání majitele)
+## Jirstanov z obrázků: pět fází stavby a živé město (podle zadání majitele)
 **Zatím nezapojovat, majitel schvaluje ukázku.** Nahrazuje vkládání samostatně vystřižených staveb i 3D verzi z kapitol výše.
-- Ukázka: `podklady/jirstanov.html`, obrázky v `podklady/jirstanov/vrstvy/` (celkem asi 1,1 MB, krajina 390 kB, stavba 10 až 45 kB).
-- Plátno má 2400 × 1029 px. `INFO` v ukázce říká, kam která vrstva patří: `[x, y, šířka, výška]`.
-- Každá stavba má tři fáze `stavba`, `hotovo`, `vylepseno`. Ukazuje se vždy jen jedna. Škola a knihovna mají navíc `bedna`, která visí na jeřábu a houpe se, patří k fázi `stavba`.
-- **Kreslit odzadu dopředu** v pořadí klíčů `INFO`. **Stavět v pořadí** `PORADI` nebo aspoň pekárnu před školou, tržnici před knihovnou a kino před nádražím. Stavba vzadu má místo za sousedem vpředu prázdné, opačné pořadí by ukázalo díru.
-- Nápisy JIRSTANOV a JIRSTAN jsou text v SVG, v obrázcích nejsou. Prach, kouř, konfety, třpyt vody a žárovky kreslí jedno plátno. Při omezeném pohybu se nehýbe nic.
+- Ukázka: `podklady/jirstanov.html`. Obrázky pro hru: `podklady/jirstanov/vrstvy/` (celkem asi 1,9 MB, z toho krajina 390 kB a atlas postav a aut 160 kB). Jednotlivé díly ve větší velikosti jsou v `podklady/jirstanov/dily/`, ty hra nenačítá.
+- Plátno má 2400 × 1029 px. `INFO` říká, kam patří každá vrstva stavby `[x, y, šířka, výška]`, `POP` totéž pro popředí, `DIL` je výřez dílu v atlasu `postavy.webp`.
+- Fáze stavby: `zaklady`, `stavba`, `dokonceni`, `hotovo`, `vylepseno`. Ukazuje se vždy jen jedna. Škola a knihovna mají navíc `bedna` na jeřábu, patří k fázi `stavba`.
+- **Pořadí vrstev odzadu:** krajina, vlak, `popredi-vlak`, stavby od rozhledny po tržnici, ulice s auty a lidmi, `popredi-silnice`, stavby od parku po hasičárnu, nápisy, vzduch a dělníci.
+- **Stavba vzadu nesmí předběhnout souseda před sebou** (`PRED`: škola za pekárnou, knihovna za tržnicí, nádraží za kinem), jinak je vidět díra. Hlídá to `dalsi()` i `posun()`.
+- Nádraží po dokončení spustí vlak, hasičárna hasičské auto a s počtem hotových staveb přibývají lidé.
+- Stačí načíst vrstvy fází, které hráč právě má. Kreslí se nejvýš 30 snímků za sekundu, na skryté stránce nic. Při omezeném pohybu se díly nekreslí a stavby se jen přepnou.
+- Nápisy JIRSTANOV a JIRSTAN jsou text v SVG. Zatím nepoužité díly: kolotoč, houpačka, kruh, loďka, balónek, hodiny, vrata, kolečko a díly jeřábu.
