@@ -6,16 +6,16 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 |---|---|---|---|
 | **1. Optimalizace** | hra naskočí dřív, míň se seká, volba kvality obrazu | ne | **hotovo 1. 1. 2027** (kapitola 89) |
 | **2. Městečko žije** | hotové stavby posílají vlastní zakázky | ne | **hotovo 1. 1. 2027** (kapitola 90) |
-| 3. Vlastní myčka | vlastní stránka a pohled, ruční mytí, zákazníci a parta | **ano, G14** | další na řadě |
+| 3. Vlastní myčka | vlastní stránka a pohled, ruční mytí, zákazníci a parta | **ano, G14** | grafické vlákno na ní dělá, čeká na podklady |
 | 4. Pověst, promo a výzkum | pověst se stupni, reklama s vlastní tváří, výzkum, který něco odemkne | možná, podle návrhu | přání majitele 1. 1. 2027 |
-| 5. Pravidelné linky | auto jezdí stálou trasu a linka se zlepšuje | ne | |
-| 6. Řidiči a cesty | řidič zná cestu, zkušený učí nováčka | ne | |
-| 7. Dispečer a dokládka | pravidla pro dispečera, zásilka po cestě navíc | ne | |
-| 8. Slavnosti a roční období | pouť, dožínky, vánoční trh, zimní městečko | **ano, G11 a G12** | |
-| 9. Předpověď | počasí, nafta a poptávka na tři dny dopředu | ne | |
-| 10. Překladiště | malá hala v jiném městě, rozvoz po okolí | **ano, G13** | |
-| 11. Zámoří bez lodi | místo pro kontejner na cizí lodi | ne | |
-| 12. Soupeři s povahou | společné linky a výpomoc | ne | |
+| 5. Trh a rivalové | firmy, které opravdu jezdí, jméno ve městech, podíly a partneři k něčemu | ne | přání majitele 1. 1. 2027 |
+| 6. Pravidelné linky | auto jezdí stálou trasu a linka se zlepšuje | ne | |
+| 7. Řidiči a cesty | řidič zná cestu, zkušený učí nováčka | ne | |
+| 8. Dispečer a dokládka | pravidla pro dispečera, zásilka po cestě navíc | ne | |
+| 9. Slavnosti a roční období | pouť, dožínky, vánoční trh, zimní městečko | **ano, G11 a G12** | |
+| 10. Předpověď | počasí, nafta a poptávka na tři dny dopředu | ne | |
+| 11. Překladiště | malá hala v jiném městě, rozvoz po okolí | **ano, G13** | |
+| 12. Zámoří bez lodi | místo pro kontejner na cizí lodi | ne | |
 | 13. Licence a firma od nuly | koncese, kurzy, nový druh začátku | podle návrhu | |
 | 14. Zveřejnění | vymyšlené značky, zkouška na telefonech | G8 | až po ostatním |
 
@@ -120,7 +120,38 @@ Etapa má čtyři části, po každé se dá hrát.
 **Od grafiky:** možná plakáty a cedule. Rozhodne se v návrhu před začátkem, zadání pak přibude do `ZADANI-GRAFIKA.md`.
 **Hotové, když:** hráč na první pohled ví, co mu pověst dává, každá kampaň i výzkum má viditelný výsledek a výdělek za den nestoupne o víc než 5 %.
 
-## Etapa 5: Pravidelné linky
+## Etapa 5: Trh a rivalové
+
+**Přání majitele:** trh a rivalové moc nefungují, stránka je zbytečná.
+
+**Jak je to dnes:** stránka počítá správně, ale hráči nic nedává. Procento nejlevnější firmy stojí asi 60 tisíc a nese 225 Kč denně, vrátí se tedy za 265 dní. Převzetí začíná na 3,8 milionu. Partneři jsou zamčení za výzkumem za 750 tisíc a první výhodu dají po 250 bodech vztahu. Výzvy jsou jen pět počítadel. Rivaly jinde než v tabulce skoro nepotkáš.
+
+**5a. Rivalové opravdu jezdí**
+1. Na mapě jezdí auta soupeřů v jejich barvě, od každého jedno až dvě. Klepnutí řekne, čí je, kdo ho řídí a co veze.
+2. Každý šéf má svou povahu a občas se ozve s návrhem, který se dá v klidu odmítnout:
+   - *Apex Global Freight* pořád spěchá a občas nestíhá. Můžeš jeho jízdu převzít.
+   - *Vanguard Transport* je slušný a nabídne společnou linku nebo výpomoc, když tobě auto stojí.
+   - *Obsidian Logistics* má velké objemy a hodí se k němu konvoj.
+   - *Premium Links* hledá spolehlivého parťáka na drahý náklad.
+   - *Apex Monolith* je obr, kterého chceš jednou dohnat.
+3. Vztah s každým funguje jako nálada stálých zákazníků: *cizí, známý, parťák*. Roste výpomocí a sám neklesá.
+
+**5b. Jméno ve městech**
+1. Každé město ukáže, kdo tam vozí nejvíc. Tvoje jízdy tam tvůj podíl zvedají, bez nich se nic neztrácí.
+2. Kde jsi první, stojí na mapě tvoje vlajka, chodí odtud o něco víc zakázek a stálí zákazníci.
+3. Pořadí firem zůstane, ale vedle něj bude vždycky jeden blízký cíl, třeba „V Kolíně ti k prvnímu místu chybí čtyři jízdy“.
+
+**5c. Podíly, partneři a výzvy k něčemu**
+1. Podíl dá kromě peněz i výhodu: od 5 % si půjčíš jejich auto, od 10 % jezdí společné jízdy, od 25 % máš jejich slevu (každá firma jinou). Od 51 % je firma tvoje jako dnes. Ceny akcií a dluhy se nemění a u nákupu bude napsané, za jak dlouho se vrátí.
+2. Partneři pošlou první malé zakázky hned, bez výzkumu. Výzkum přidá to, co dnes.
+3. K dnešním výzvám přibude přátelský týdenní souboj, třeba kdo odveze víc do Brna. Kdo prohraje, nic neztratí.
+4. Nepřátelské převzetí dnes umí vzít čtvrtinu hotovosti a aut. To nesedí ke klidné hře, proto se zmírní na jednorázovou výplatu akcionářům. Sabotáž zůstane schovaná v Dalších možnostech.
+
+**Dotkne se:** `rivals.js`, `competition.js`, `map3d.js`, `contracts.js`, `konvoj.js`, `balance.js`.
+**Navazuje na:** etapu 4, stupně pověsti a jméno ve městech se budou doplňovat.
+**Hotové, když:** malá firma má na stránce od prvního týdne co dělat, koupené podíly a převzaté firmy ze staré hry platí dál a výdělek za den nestoupne o víc než 5 %.
+
+## Etapa 6: Pravidelné linky
 
 **Co to dá:** smysl pro každé další auto. Hráč vidí na mapě, jak mu roste síť.
 
@@ -136,7 +167,7 @@ Etapa má čtyři části, po každé se dá hrát.
 **Dotkne se:** nový `linky.js` a `linky.css`, `engine.js` (výběr další jízdy), `dispecer.js`, `map3d.js`, `porada.js`, `week.js`.
 **Hotové, když:** linka nikdy nevydělá víc než dobře vybrané zakázky, konvoj si auto z linky půjčí a zase vrátí, a rozbité auto linku jen pozastaví.
 
-## Etapa 6: Řidiči a cesty
+## Etapa 7: Řidiči a cesty
 
 **Postup**
 1. **Zná cestu.** Po pěti jízdách do stejného města tam řidič jezdí o 3 % rychleji, po patnácti o 6 %. Na kartě řidiče je seznam jeho tří nejoblíbenějších měst.
@@ -147,7 +178,7 @@ Etapa má čtyři části, po každé se dá hrát.
 **Dotkne se:** `drivers.js`, `skoleni.js`, `lide.js`, `linky.js`.
 **Hotové, když:** řidič bez cest jezdí přesně jako dnes a čísla na školení sedí se součtem.
 
-## Etapa 7: Pravidla pro dispečera a dokládka
+## Etapa 8: Pravidla pro dispečera a dokládka
 
 **Postup**
 1. Tři přepínače u dispečera: *doma každý večer*, *nejdřív stálí zákazníci*, *nejdřív výdělek*. U každého auta navíc *jezdí jen po okolí*.
@@ -158,7 +189,7 @@ Etapa má čtyři části, po každé se dá hrát.
 **Dotkne se:** `dispecer.js`, `freight.js`, `engine.js`, `customers.js`.
 **Hotové, když:** s vypnutými pravidly rozděluje dispečer jízdy stejně jako dnes.
 
-## Etapa 8: Slavnosti a roční období v městečku
+## Etapa 9: Slavnosti a roční období v městečku
 
 **Nejdřív podklady** (G11 a G12 v `ZADANI-GRAFIKA.md`), potom zapojení.
 
@@ -171,7 +202,7 @@ Etapa má čtyři části, po každé se dá hrát.
 
 **Hotové, když:** vynechaná slavnost nic nevezme a proběhne menší, bez výčitek.
 
-## Etapa 9: Předpověď a plán na pár dní
+## Etapa 10: Předpověď a plán na pár dní
 
 **Postup**
 1. Na Dnešku přibude proužek „Příští tři dny“: počasí, cena nafty, po čem bude ve městech sháňka.
@@ -181,7 +212,7 @@ Etapa má čtyři části, po každé se dá hrát.
 **Dotkne se:** `season.js`, `simulation.js`, `today.js`, `trade.js`.
 **Hotové, když:** dnešní počasí a ceny vycházejí stejně často jako dřív, jen se o nich ví předem.
 
-## Etapa 10: Překladiště ve městech
+## Etapa 11: Překladiště ve městech
 
 **Největší rozšíření.** Chybějící schod mezi domácí firmou a pobočkou v Americe za 60 milionů.
 
@@ -196,7 +227,7 @@ Etapa má čtyři části, po každé se dá hrát.
 **Od grafiky:** tři velikosti haly na mapu (G13).
 **Hotové, když:** hra bez překladiště běží přesně jako dnes a zrušený pronájem vrátí auta domů.
 
-## Etapa 11: Zámoří bez vlastní lodi
+## Etapa 12: Zámoří bez vlastní lodi
 
 **Postup**
 1. Od čtvrté kapitoly jde zaplatit místo pro jeden kontejner na cizí lodi.
@@ -205,18 +236,6 @@ Etapa má čtyři části, po každé se dá hrát.
 4. Kontejner je vidět na mapě zámoří mezi cizími loděmi.
 
 **Dotkne se:** `trade.js`, `branch.js`, zámoří ve `fleet.js`, `lode3d.js`.
-
-## Etapa 12: Soupeři s povahou
-
-**Postup**
-1. Apex Global Freight spěchá a občas nestíhá: hráč může jízdu převzít.
-2. Vanguard Transport je slušný a nabídne společnou linku.
-3. Obsidian Logistics potřebuje pomoct s velkým objemem, hodí se na konvoj.
-4. Premium Links hledá na drahý náklad spolehlivého partnera.
-5. Apex Monolith zůstává ten, kterého chce hráč jednou dohnat.
-
-**Dotkne se:** `rivals.js`, `competition.js`, `linky.js`, `konvoj.js`.
-**Hotové, když:** koupě akcií a dnešní soupeření fungují dál a spolupráce je jen třetí, klidnější cesta.
 
 ## Etapa 13: Licence a firma od nuly
 
