@@ -640,7 +640,7 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 - Jestli hráč fleky nechal, poznáš z `state().linka.flicky` před zavoláním `pust()`. Hodí se na cenu nebo spokojenost.
 - Kartáče kopírují obrys auta, závěs z pruhů se sveze po střeše. Obrys se měří z modelu, takže sedne na každé auto.
 - V klidném režimu se program udělá hned a nic se samo nehýbe.
-- Dodávka je v portálu asi 17 s, souprava ve velké lince 20 až 27 s. Nejvíc za snímek má velká linka: 96 tisíc trojúhelníků a 77 kreslení, portál 77 tisíc a 86.
+- Dodávka je v portálu 11 až 19 s, souprava ve velké lince 19 až 25 s podle programu. Nejvíc za snímek má velká linka: 96 tisíc trojúhelníků a 77 kreslení, portál 77 tisíc a 86.
 - Autobus je zatím jednoduchý model ze základny, lepší přijde se zvláštními hosty.
 
 **Vyzkoušeno:** celý průchod myší v portálu i lince (program, tři fleky, odjezd, další auto), všech 23 aut a autobus ve velké lince, klidný režim, paměť po čtyřech kolech, šířky 320, 390 a 844 bodů. Ruční mytí a kabiny znovu, beze změny. **Nevyzkoušeno:** skutečný telefon.
