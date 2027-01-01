@@ -6,7 +6,7 @@
 // K čemu stránka je. Jedna až dvě věty, první říká, co se tu dělá.
 const HELP_PAGES = {
     home: ['Domů', 'Odsud řídíš celou firmu. Vlevo je další krok, vpravo to, co na tebe čeká. Budovy i auta na dvoře jdou rozkliknout.'],
-    town: ['Jirstanov', 'Městečko vedle základny. Vyber, co se postaví, a tvoje auta to po fůrách navozí. Jízdy se platí jako každé jiné a hotové stavby jdou rozkliknout.'],
+    town: ['Jirstanov', 'Městečko vedle základny. Vyber, co se postaví, a tvoje auta to po fůrách navozí. Jízdy se platí jako každé jiné a hotové stavby jdou rozkliknout. Když stojí všechny, můžeš je vylepšovat.'],
     career: ['Kariéra', 'Kapitola má tři cíle. Když je splníš, dostaneš odměnu a odemkne se další část firmy.'],
     fleet: ['Flotila', 'Tady stojí tvoje auta. Klepni na auto a posadíš do něj řidiče, umyješ ho, přelakuješ nebo prodáš.'],
     overview: ['Přehled', 'Všechna auta pod sebou: kdo jede, kdo má volno a co potřebuje pomoc.'],
@@ -23,7 +23,7 @@ const HELP_PAGES = {
     warehouse: ['Sklad', 'Zboží levně nakoupíš a pošleš do města, které ho zrovna shání. Vezou ho tvoje auta.'],
     gas: ['Benzínky', 'Tvoje auta tu tankují levněji a cizí ti za naftu platí. Hlídej jen, aby nádrž nebyla prázdná.'],
     tower: ['Věž a budovy', 'Každá budova a patro něco zlepší. Klepni na ni a uvidíš, co přibude, kolik to stojí a s čím to souvisí. Stavba chvíli trvá.'],
-    gate: ['Vrátnice', 'Tudy vyjíždí a vrací se tvoje auta. Bránu můžeš otevírat a vylepšovat, vrátný ti řekne, kdo jede.'],
+    gate: ['Vrátnice', 'Tudy vyjíždí a vrací se tvoje auta. Bránu můžeš otevírat a vylepšovat, vrátný ti řekne, kdo jede. Po koupi kamer uvidíš i dvůr, rampy a fotky projíždějících aut.'],
     overseas: ['Zámoří', 'Lodě a letadla vozí velké zakázky přes moře.'],
     buses: ['Autobusy', 'Autobusy jezdí na linkách samy a vydělávají každý den.'],
     machines: ['Stroje a servery', 'Vydělávají každý den samy. Bagr, drtič a rypadlo těží štěrk pro tvoje sklápěče, servery těží mince a platí elektřinu.'],

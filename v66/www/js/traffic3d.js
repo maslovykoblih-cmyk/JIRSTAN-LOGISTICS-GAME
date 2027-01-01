@@ -209,7 +209,7 @@ function createTraffic3d(X) {
 
     // --- Vozy ---
     function carGeo(v) {
-        const key = [v.type, v.model, v.trailer, v.paint, v.color].join('|');
+        const key = [v.type, v.model, v.trailer, v.paint, v.color, v.convoy].join('|');
         if (!geos[key]) {
             const rig = getBaseRig(v), part = p => { const k = new BaseKit(T); v.type === 'bus' ? BASE_BUILD.bus(k, v.paint || 0) : BASE_BUILD.truck(k, v, p); return k.geometry(); };
             geos[key] = { rig, cab: part('cab'), tail: rig.tow ? part('trailer') : null };
@@ -223,8 +223,9 @@ function createTraffic3d(X) {
         c.rig = geo.rig; c.g = group(geo.cab); c.tail = null; c.beam = null;
         if (geo.tail) { c.tail = group(geo.tail); c.tail.position.z = geo.rig.ref; c.g.add(c.tail); }
         if (!c.guest) { // firemní nápis na bocích
-            const ts = c.tail && getTrailerSign(c.v.trailer); if (ts) c.tail.add(X.sideSign(ts.text, ts.w, ts.h, ts.x, ts.y, ts.z - c.rig.ref));
-            if (c.v.type === 'solo') c.g.add(X.sideSign('JIRSTAN LOGISTICS', 4.8, 0.72, 1.29, 2.7, -1.4));
+            const load = !!c.v.convoy; // plošina s nákladem nemá boky na nápis
+            const ts = !load && c.tail && getTrailerSign(c.v.trailer); if (ts) c.tail.add(X.sideSign(ts.text, ts.w, ts.h, ts.x, ts.y, ts.z - c.rig.ref));
+            if (c.v.type === 'solo' && !load) c.g.add(X.sideSign('JIRSTAN LOGISTICS', 4.8, 0.72, 1.29, 2.7, -1.4));
             if (c.v.type === 'van') c.g.add(X.sideSign('JIRSTAN', 2.2, 0.5, 1.04, 1.82, -0.9));
         }
         const plate = !c.guest && getTruckPlate(c.v); // značka na masce podle modelu (models3d.js)
@@ -289,7 +290,8 @@ function createTraffic3d(X) {
             if (c.route || c.retry > road) continue;
             if (c.guest) { if (c.at === 'out') { send(c, [[planBaseVisit(c.rig), 0]]); return; } continue; }
             if (c.at === 'slot' && !c.home) {
-                const v = (state.vehicles || []).find(x => String(x.id) === c.id), leave = d => planBaseLeave(c.rig, c.row, c.slot, d);
+                const v = (state.vehicles || []).find(x => String(x.id) === c.id), leave = d => planBaseLeave(c.rig, c.row, c.slot, d), load = getConvoyLook(v);
+                if (load !== (c.v.convoy || '')) { c.v = { ...c.v, convoy: load }; dress(c); } // konvoj vyjíždí už s nákladem
                 shown.set(c.id, getBaseJobKey(v));
                 // prodané auto jede rovnou pryč, ostatní naloží (když je dlouhá fronta, některá vyrazí bez nakládky)
                 if (!send(c, v && c.v.type ? [...pickDocks(c.v).map((d, i) => [leave(d), i]), [leave(null), 40]] : [[leave(null), 0]]) && c.tries > 8) remove(c);

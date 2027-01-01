@@ -51,6 +51,10 @@ const canConvoy = v => !isBranchVehicle(v) && !v.moveTo && !v.isBroken && !!getC
 const getConvoyCars = () => state.vehicles.filter(canConvoy).sort((a, b) => getBusyHours(a) - getBusyHours(b));
 const getConvoySize = n => n >= 10 ? CONVOY_MAX : n >= 6 ? 4 : CONVOY_MIN;
 const inConvoy = v => { const r = getConvoy().run; return !!r && r.team.some(id => String(id) === String(v.id)); };
+// Náklad na autě pro 3D (konvoj3d.js): 'druh:část', první auto navíc ':1' a má praporek. '' = jede jako obvykle.
+function getConvoyLook(v) {
+    const r = v && v.job && v.job.convoy && state.convoy && getConvoy().run; if (!r || r.id !== v.job.convoy) return ''; const k = getConvoyKind(r), i = Number(v.job.order) || 0; return k ? `${k.id}:${i % k.parts.length}${i === 0 ? ':1' : ''}` : '';
+}
 const isConvoyRide = v => { const r = v && v.job && v.job.convoy && getConvoy().run; return !!r && r.id === v.job.convoy; };
 function getConvoyTeam() { const r = getConvoy().run; return r ? r.team.map(id => state.vehicles.find(v => String(v.id) === String(id))).filter(Boolean) : []; }
 function getConvoyLead(d) { return d && CONVOY_LEAD[d.trait] || CONVOY_LEAD.normal; }

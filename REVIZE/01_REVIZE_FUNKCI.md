@@ -1396,7 +1396,7 @@ Majitel chtěl Zájezd přejmenovat úplně jinak, na smyslené město se zákla
 
 Obrázek města je dočasný. Majitel vybral 3D Jirstanov (`podklady/modely/mestecko3d.js` na `claude/youthful-carson-5o75d1`), ale zapojí se **až po optimalizaci celé hry**, aby nezatěžoval slabší počítače. Malovaný balík G10 se dělat nebude.
 
-Kód je v `mestecko.js`, obrázky v `mestecko-obraz.js`, testy v `mestecko.cjs`. Nezkoušeno na skutečném telefonu.
+Kód je v `mestecko.js`, obrázky v `mestecko-obraz.js`, testy v `mestecko.cjs`. Nezkoušeno na skutečném telefonu. Kreslený obrázek a pořadí staveb změnila kapitola 88.
 
 ## 86. Víc zákazníků v autoservisu
 Majitel napsal, že do servisu jezdí málo aut.
@@ -1417,3 +1417,22 @@ Majitel napsal, že na opravu jezdí málo aut a servis nevydělává. Příčin
 - **Vyvážení:** v měření vydělá nová dílna na dodávky asi 7 800 Kč denně a nejlepší 17 400 Kč. Se vším vybavením je to 35 100 a 57 300 Kč. Strop je nový: dílna na dodávky musí vydělat míň než dvě jezdící dodávky, plně vybavená míň než dodávka, sólo a kamion dohromady. Staré testy platí pro dílnu bez jména.
 
 Testy jsou v `servis.cjs`. Nezkoušeno na skutečném telefonu.
+
+## 88. Podklady z grafického vlákna: Jirstanov z obrázků, náklady konvoje a nová vrátnice
+Zapojené jsou tři balíky, které majitel schválil v grafickém vlákně. Popis je v `podklady/PREDANI.md` na jeho větvi. 3D městečko zůstává odložené.
+
+**Jirstanov z obrázků** (`mestecko-obraz.js`, vrstvy ve složce `jirstanov/`)
+- Krajina a na ní vystřižené stavby v pěti fázích: základy, stavba, dokončení, hotovo, vylepšeno. Fázi určí počet přivezených fůr. Stahují se jen obrázky fází, které jsou vidět.
+- Auta, lidi, vlak, dělníky a prach kreslí tři lehká plátna nejvýš 30× za vteřinu, jen na záložce Jirstanov. V klidném režimu nic neběží. Večer a noc dělá barva přes obrázek, roční období na obrázku zatím není.
+- Scéna se staví jednou, při změně se jen přepnou vrstvy. Škola čeká na pekárnu, knihovna na tržnici a nádraží na kino, jinak by v obrázku byla díra (`TOWN_AFTER`).
+- **Nové:** když stojí všech dvanáct staveb, jdou jedna po druhé vylepšit za polovinu fůr (`now.up`, `have[].up`). Stará hra funguje dál.
+
+**Náklady konvoje** (`konvoj3d.js`): auta z konvoje vezou na základně i na mapě náklad svého druhu, první má praporek. Druh a část předává `getConvoyLook(v)`. Nové pole `convoy` je v klíčích uložených tvarů, aby se auta nepletla.
+
+**Vrátnice** (`vratnice3d.js`, `vratnice-kamery.js`, `vratnice-zvuky.js`)
+- Nová brána, zařízená budka, vrátný a pes. Pět nových vylepšení: kávovar, zastávka, parkoviště, kašna a váha. Koupené věci zůstávají a na stránce jsou zmenšené do jednoho řádku tlačítek.
+- Kamera dává pět živých záběrů a knihu průjezdů s fotkami. Obraz se kreslí jen při otevřeném okně, nejvýš třikrát za vteřinu, na telefonu jednou. Fotky jsou jen v paměti, do uložené hry se nedostanou. Vlastní auta brána pustí sama. Pohled Shora a tlačítko Most jsou pryč, přibyl pohled Okolí.
+- Zvonek, brána, houkačka, pes, motor a loď mají nové zvuky. Původní `createGate3d` zůstává v `gate.js` jako záloha.
+- Opravené překrytí tlačítek na okně kolem 1 100 bodů.
+
+Testy jsou v `mestecko.cjs`, `konvoj.cjs`, `brana.cjs` a `vez3d.cjs`. Nezkoušeno na skutečném telefonu, zvuky musí posoudit majitel.

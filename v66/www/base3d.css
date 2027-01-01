@@ -13,7 +13,7 @@
   .gate-bar .gate-spots { position:absolute; left:50%; bottom:58px; transform:translateX(-50%); }
 }
 /* Na užším okně počítače se tlačítka brány nevejdou vedle ostatních, tak jsou o patro výš */
-@media (min-width:769px) and (max-width:1200px) and (min-height:501px) { .gate-bar { bottom:64px; } }
+@media (min-width:769px) and (max-width:1200px) and (min-height:501px) { .b3 .gate-bar { bottom:64px; } }
 @media (min-width:1500px) { .b3-chip b { font-size:14px; } .b3-chip span { font-size:13px; } .b3-chip { max-width:220px; } }
 
 /* Základna přes celé okno */
@@ -91,6 +91,9 @@
 /* Obchod s vylepšením brány přímo v obraze */
 .gate-shop { position:absolute; z-index:4; right:12px; top:64px; bottom:70px; width:352px; display:flex; flex-direction:column; border-radius:18px; background:#0f0d20f2; color:#fff; overflow:hidden; }
 .gate-shop[hidden] { display:none; }
+.gate-dal summary { min-height:44px; margin-top:8px; padding:0 14px; display:flex; align-items:center; border-radius:16px; background:var(--plocha); font-weight:600; cursor:pointer; } .gate-dal .ve-rows, .gate-mame { margin-top:10px; }
+.gate-shop.gate-cams { bottom:12px; overflow-y:auto; } .b3-stage:has(.gate-cams:not([hidden])) .b3-tools { visibility:hidden; } @media (min-width:769px) and (max-width:1400px) { .b3-stage:has(.gate-cams:not([hidden])) [data-g=shop] { visibility:hidden; } } .gate-shop.gate-cams ul { flex:none; overflow:visible; } .gate-cams canvas { display:block; flex:none; width:auto; max-width:calc(100% - 28px); height:clamp(130px, 21vh, 200px); aspect-ratio:1.6; margin:0 auto; border-radius:12px; background:#1b2036; } .gate-cam-keys { display:flex; gap:5px; padding:10px 12px; } .gate-shop .gate-cam-keys button { flex:1 1 auto; padding:0 6px; font-size:13px; } .gate-shop .gate-cam-keys [aria-pressed=true] { background:var(--accent); color:var(--accent-ink); }
+.gate-cams li img { flex:none; width:84px; aspect-ratio:1.6; border-radius:8px; object-fit:cover; }
 .gate-shop header { display:flex; justify-content:space-between; align-items:center; padding:14px 10px 10px 18px; }
 .gate-shop header b { display:block; font-size:17px; } .gate-shop header span { color:var(--accent); font-size:13px; font-weight:600; }
 .gate-shop button { min-width:44px; min-height:44px; border:0; border-radius:99px; background:#ffffff1f; color:#fff; font-size:14px; font-weight:600; cursor:pointer; }
@@ -150,7 +153,7 @@ body.shell #gate-panel .gate-up .btn.far { background:#1f154714 !important; colo
   .b3-mode { right:8px; top:8px; } .b3-views { left:8px; bottom:8px; } [data-place=gate] .b3-views, .b3-stage .b3-drag { display:none; } .b3-mode [data-do=big] { font-size:0; } .b3-mode [data-do=big]::before { content:'⛶'; font-size:17px; }
   .b3-stage .b3-tools { justify-content:flex-start; bottom:60px; } [data-place=gate] .b3-stage .b3-tools { bottom:8px; }
   .b3-big[data-place=gate] .b3-views { display:flex; top:52px; bottom:auto; } .b3-big .gate-talk { top:106px; }
-  .gate-shop { left:8px; right:8px; top:auto; bottom:8px; width:auto; height:54%; } .shopping .gate-bar, .shopping .gate-talk p:nth-last-child(n+2) { display:none; }
+  .gate-shop { left:8px; right:8px; top:auto; bottom:8px; width:auto; height:54%; } .gate-shop.gate-cams { height:66%; } .shopping .gate-bar, .shopping .gate-talk p:nth-last-child(n+2) { display:none; }
   .b3-ride { left:8px; right:8px; bottom:8px; padding:10px 12px; gap:8px; }
   .b3-ride-keys .wide { display:none; } .b3-say { font-size:14px; }
   .b3-ride-keys { width:100%; } .b3-ride-keys button { flex:1 1 auto; padding:0 8px; font-size:13px; }

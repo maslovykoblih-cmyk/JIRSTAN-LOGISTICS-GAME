@@ -38,7 +38,7 @@ function getNightLevel(hour = state.hour + state.minute / 60) {
 function getBaseYard() {
     const own = (state.vehicles || []).filter(v => !isBranchVehicle(v) && !(v.handlingUntil > getGameMinute())), home = own.filter(v => !v.job);
     const inHall = Math.min(GARAZ.max, state.garageCapacity || 5), semis = own.filter(v => v.type === 'semi').length; let small = 0; const seat = new Map(own.map(v => [v.id, v.type === 'semi' || semis + small++ < inHall ? 'long' : 'short'])); // malé vozy stojí v hale, dokud v ní je místo
-    const card = v => ({ id: String(v.id), type: v.type, model: v.model, color: v.color, row: seat.get(v.id), trailer: v.trailer ? String(v.trailer.n || '') : '', broken: !!v.isBroken });
+    const card = v => ({ id: String(v.id), type: v.type, model: v.model, color: v.color, row: seat.get(v.id), trailer: v.trailer ? String(v.trailer.n || '') : '', broken: !!v.isBroken, ...(getConvoyLook(v) ? { convoy: getConvoyLook(v) } : {}) });
     const yard = [], n = { long: 0, short: 0 };
     home.forEach(v => { const c = card(v); if (n[c.row] < BASE_YARD_ROWS[c.row]) { n[c.row]++; yard.push(c); } });
     const fresh = own.filter(v => v.job && !v.isBroken && isJustStarted(v) && isStartingHome(v)).sort((a, b) => (String(b.id) === base3d.want) - (String(a.id) === base3d.want)).slice(0, 3).map(v => ({ ...card(v), job: getBaseJobKey(v) }));
@@ -121,7 +121,7 @@ function renderBase3d(behind) {
     if (!base3d.box) {
         const box = document.createElement('section');
         box.className = 'b3';
-        box.innerHTML = '<div class="b3-stage"><div class="b3-scene"><div class="b3-wait">Stavím základnu…</div></div><div class="b3-flat" hidden></div><div class="b3-seg b3-views" role="group" aria-label="Kam se dívat"><button type="button" data-do="base">Základna</button><button type="button" data-do="tower">Věž</button><button type="button" data-do="gate">Vrátnice</button><button type="button" data-do="bridge">Most</button></div><div class="b3-seg b3-mode" role="group" aria-label="Zobrazení"><button type="button" data-mode="3d">3D</button><button type="button" data-do="flat" data-mode="flat">2D</button><button type="button" data-do="big" aria-pressed="false">Zvětšit</button></div><button type="button" class="b3-snd">' + SPEAKER + '</button></div><p class="b3-hint"></p>';
+        box.innerHTML = '<div class="b3-stage"><div class="b3-scene"><div class="b3-wait">Stavím základnu…</div></div><div class="b3-flat" hidden></div><div class="b3-seg b3-views" role="group" aria-label="Kam se dívat"><button type="button" data-do="base">Základna</button><button type="button" data-do="tower">Věž</button><button type="button" data-do="gate">Vrátnice</button></div><div class="b3-seg b3-mode" role="group" aria-label="Zobrazení"><button type="button" data-mode="3d">3D</button><button type="button" data-do="flat" data-mode="flat">2D</button><button type="button" data-do="big" aria-pressed="false">Zvětšit</button></div><button type="button" class="b3-snd">' + SPEAKER + '</button></div><p class="b3-hint"></p>';
         box.querySelector('.b3-snd').onclick = () => setBaseSound(!isBaseHeard());
         box.querySelector('.b3-mode').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.do === 'big') return setBaseBig(!base3d.big); if (b) { base3d.why = ''; setBaseMode(b.dataset.mode); } };
         box.querySelector('.b3-views').onclick = e => { const b = e.target.closest('button'); if (b) goBaseView(b.dataset.do); };
@@ -661,7 +661,7 @@ function createBase3d(T, host) {
     // Brána a dvůr. Vozy drží svoje místo, jezdí k rampám a branou ven a zase se vracejí.
     const X = { T, scene, picks, mats, meshes, outdoor, sound: k => baseSound(k), site: id => model && model.site.find(s => s.id === id), drop, make2, sign, sideSign, glowMat: carGlow, pickGeo, pickMat, touch: () => { gl.shadowMap.needsUpdate = true; respin = true; dirty = true; }, riding: () => !!riding, onGone, hasGravel: () => things.has('gravel'), host, cam, gl, things, angle: () => look.a, night: () => Math.max(0, night), steer: (a, e, dt) => { if (turned) return; const k = Math.min(1, dt * 0.9); goal.a += baseWrap(a - goal.a) * k; goal.e += (e - goal.e) * k; }, wake: () => { dirty = true; }, openFloor: id => openFloor(id), setView: v => setView(v), zoomBy: f => zoomBy(f) };
     let respin = true, riding = null, busy = false, digging = false;
-    const gate = createGate3d(X); X.gate = gate;
+    const gate = createVratnice3d(X, { phone, calm, onPass: addGatePass }); X.gate = gate;
     const traffic = createTraffic3d(X), cars = traffic.cars, fleet = createFleet3d(X); X.fleet = fleet; const floors = createFloors3d(X);
     function applyYard(m, jump) {
         traffic.apply(m, { jump, still: calm }); fleet.apply(m, { jump, calm });
@@ -884,7 +884,7 @@ function createBase3d(T, host) {
         ray.setFromCamera({ x: (ev.clientX - r.left) / r.width * 2 - 1, y: 1 - (ev.clientY - r.top) / r.height * 2 }, cam);
         const all = ray.intersectObjects(picks.children).map(h => h.object.userData).filter(h => !h.car || cars.get(h.id.slice(4)).g.visible);
         if (view === 'floor') { const h = all.find(h => /^(who|ship|plane):/.test(h.id)); return h ? h.id : null; }
-        const own = h => view === 'gate' ? h.car || /^gate/.test(h.id) && (h.id !== 'gate:dog' || hasGateUp('dog')) : view === 'tower' ? /^floor/.test(h.id) : !/^(gate|who):/.test(h.id);
+        const own = h => view === 'gate' ? h.car || /^gate/.test(h.id) && (!/^gate:(dog|coffee|fountain|scale)$/.test(h.id) || hasGateUp(h.id.slice(5))) : view === 'tower' ? /^floor/.test(h.id) : !/^(gate|who):/.test(h.id);
         const hits = all.filter(own), solid = hits.find(h => view !== 'base' || !h.ghost) || hits[0] || (view === 'tower' ? all.find(h => h.id !== 'yard' && !h.car) : null); // z dálky má hotová budova přednost před plánem
         if (!solid) return null;
         // Na malé obrazovce jsou auta drobná, tak stačí klepnout vedle
@@ -896,6 +896,7 @@ function createBase3d(T, host) {
         if (id === 'gate:guard') return callGate();
         if (id === 'gate:dog') return petGateDog();
         if (id === 'gate:season') return tapSeasonCorner();
+        if (/^gate:/.test(id)) return gate.tap(id);
         if (id === 'tower') return setView('tower');
         if (/^who:/.test(id)) return floors.talk(id === 'who:dog' ? 'dog' : +id.slice(4));
         if (/^floor/.test(id)) return openFloor(+id.slice(5));
@@ -1057,5 +1058,5 @@ function createBase3d(T, host) {
     new ResizeObserver(() => { if (canvas.offsetParent) { const was = size; resize(); if (calm || size !== was) draw(0); } }).observe(host);
     setView('base'); Object.assign(look, goal); if (!getSettings().fine3d) setFine(false);
     const expect = id => { traffic.expect(id); modelText = ''; refresh(); };
-    return { start, stop, shoot, setFine, get fine() { return !low; }, lookAtBridge, lookAtSite, setView, refresh, expect, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, drift, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
+    return { start, stop, shoot, setFine, get fine() { return !low; }, kamera: gate.kamera, lookAtBridge, lookAtSite, setView, refresh, expect, pickAt, openPick, ride, endRide, nextRide, zoomBy, invite: v => !calm && traffic.invite(v), setCalm: v => { calm = v; modelText = ''; dirty = true; }, fleet, wake: () => { dirty = true; }, goal, openHouse: id => openHouse(id), riding: () => riding, cabin: () => inCab, traffic, gate, floors, drift, openFloor, things, cars, chips, get moving() { return traffic.moving(); }, scene, gl, cam, running: () => !!raf, step: dt => { clock += dt; refresh(); draw(dt); }, snap: () => { Object.assign(look, goal); spotAt = null; floors.reset(); dirty = true; draw(0); } };
 }
