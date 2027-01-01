@@ -549,7 +549,7 @@ Schváleno majitelem 31. 12. 2026. Přání majitele: rozšířit a vylepšit vr
 Odzkoušeno v kopii hry: všech 14 nákupů, brána, volání, klepnutí, host u brány, který čeká na hráče, zápis s fotkou, klidný režim, den, noc a zima. V ukázce okna 320 až 1280 px, telefonní režim, paměť při opakování neroste, v průjezdu nic nepřekáží víc než dřív. Zvuky jsou změřené (podobně hlasité jako dřív, bez ran), ale posoudit je musí majitel poslechem. Nezkoušeno na skutečném telefonu.
 
 ## Jirstanov: městečko ve 3D a předlohy pro generátor
-**Nezapojovat, čeká se na zkoušku obrázků.** Majitel nejdřív vybral 3D a pak se rozhodl zkusit hotové obrázky v útulném 3D stylu z generátoru, aby hra tolik nezatěžovala. Zadání jsou v `jirstanov/ZADANI-GENERATOR.md`. 3D město zůstává jako předloha a záloha. Náhled `mestecko.jpg`, ukázka `mestecko.html`.
+**Nezapojovat, nahradila ho obrázková verze v kapitole „Jirstanov z obrázků“.** Majitel nejdřív vybral 3D a pak se rozhodl zkusit hotové obrázky v útulném 3D stylu z generátoru, aby hra tolik nezatěžovala. Zadání jsou v `jirstanov/ZADANI-GENERATOR.md`. 3D město zůstává jako předloha a záloha. Náhled `mestecko.jpg`, ukázka `mestecko.html`.
 
 ### A) 3D městečko
 **`modely/mestecko3d.js`** – načíst až za `base3d, season3d, models3d, navesy3d, tahace3d, dodavky3d`. Nahradí obsah `.mt-scene`, kreslený obrázek nechat jako náhradu, když 3D nejde spustit.
@@ -582,7 +582,7 @@ Renovaci vraku (G5) majitel 29. 12. 2026 zatím vynechal, nedělat ani nezapojov
 Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští velký upgrade. Návrhy na změnu aut připraví sám. S auty se pak musí předělat i jejich fotky ve hře. Do té doby nechat vozy, názvy i fotky, jak jsou: hra na Vercelu je testovací verze, veřejně vydaná není.
 
 ## Jirstanov z obrázků: pět fází stavby a živé město (podle zadání majitele)
-**Zatím nezapojovat, majitel schvaluje ukázku.** Nahrazuje vkládání samostatně vystřižených staveb i 3D verzi z kapitol výše.
+**Schváleno majitelem 1. 1. 2027, může se zapojit.** Platí tahle obrázková verze. 3D městečko (`modely/mestecko3d.js`) a samostatně vystřižené stavby z kapitol výše se nezapojují. Na opravdovém telefonu zatím nezkoušeno.
 - Ukázka: `podklady/jirstanov.html`. Obrázky pro hru: `podklady/jirstanov/vrstvy/` (celkem asi 1,9 MB, z toho krajina 390 kB a atlas postav a aut 160 kB). Jednotlivé díly ve větší velikosti jsou v `podklady/jirstanov/dily/`, ty hra nenačítá.
 - Plátno má 2400 × 1029 px. `INFO` říká, kam patří každá vrstva stavby `[x, y, šířka, výška]`, `POP` totéž pro popředí, `DIL` je výřez dílu v atlasu `postavy.webp`.
 - Fáze stavby: `zaklady`, `stavba`, `dokonceni`, `hotovo`, `vylepseno`. Ukazuje se vždy jen jedna. Škola a knihovna mají navíc `bedna` na jeřábu, patří k fázi `stavba`.
