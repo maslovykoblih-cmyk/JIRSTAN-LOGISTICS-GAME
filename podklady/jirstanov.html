@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jirstanov se staví</title>
+<meta name="claude:search" content="Hravá ukázka městečka Jirstanov v útulném 3D stylu. Dvanáct staveb postupně roste od staveniště přes hotovou budovu po vylepšenou verzi, jeřáb nosí bedny, kouří se z komínů. Stavby se mění klepnutím nebo se celé město přehraje samo.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1d1838;color:#fff;font:600 16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#okno{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;position:relative;background:linear-gradient(#5d9fdc,#a9cdec 55%);display:flex;align-items:flex-end;-webkit-overflow-scrolling:touch}
+#mesto{position:relative;flex:none;margin:0 auto;height:min(100%,calc(100vw*1029/2400));aspect-ratio:2400/1029;overflow:hidden;user-select:none}
+@media(max-aspect-ratio:13/10){#mesto{height:min(100%,78vh,calc(260vw*1029/2400))}}
+#mesto img,#mesto canvas,#mesto svg{position:absolute;display:block;pointer-events:none}#mesto>.kraj,#mesto>canvas,#mesto>svg{left:0;top:0;width:100%;height:100%}
+.kraj{-webkit-mask-image:linear-gradient(transparent,#000 7%);mask-image:linear-gradient(transparent,#000 7%)}
+.v{opacity:0;visibility:hidden}.v.on{opacity:1;visibility:visible}
+.v.roste{animation:roste var(--t,2.4s) cubic-bezier(.3,.1,.3,1) both}.v.mizi{animation:mizi .5s both;visibility:visible}
+@keyframes roste{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(-2% 0 0 0)}}@keyframes mizi{from{opacity:1}to{opacity:0}}
+.bedna.on{animation:houpe 5s ease-in-out infinite}@keyframes houpe{0%,100%{transform:translateY(0) rotate(-1.5deg)}25%{transform:translateY(22%) rotate(1.5deg)}50%{transform:translateY(45%) rotate(-1deg)}75%{transform:translateY(20%) rotate(1.5deg)}}
+.cil{position:absolute;border:0;background:none;padding:0;cursor:pointer;border-radius:14px}.cil:focus-visible{outline:3px solid #ffc93c}
+#jm{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#2d2752;padding:6px 14px;border-radius:999px;font-weight:800;font-size:15px;white-space:nowrap;box-shadow:0 4px 14px #0005;pointer-events:none;opacity:0;transition:opacity .25s}#jm.on{opacity:1}
+#dole{flex:none;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+#stav{flex:1 1 220px;max-width:420px}#stav b{display:block;font-size:18px}#stav span{color:#cfc8ee;font-size:14px;font-weight:500}
+#dole button{min-height:48px;border:0;border-radius:16px;padding:0 20px;font:800 16px/1 inherit;font-family:inherit;color:#2d2752;background:#ffc93c;cursor:pointer}#dole button.b{background:#3b3268;color:#fff}#dole button:disabled{opacity:.45;cursor:default}#dole button:focus-visible{outline:3px solid #fff}
+.stoji .bedna.on{animation:none}@media(prefers-reduced-motion:reduce){.v.roste,.v.mizi,.bedna.on{animation:none!important}}
+</style></head><body>
+<div id="okno"><div id="mesto"><img class="kraj" src="jirstanov/vrstvy/krajina.webp" alt="Krajina kolem Jirstanova"></div></div>
+<div id="dole"><div id="stav" aria-live="polite"><b></b><span></span></div><button id="dal">Stavět</button><button id="auto" class="b">Přehrát vše</button><button id="znovu" class="b">Od začátku</button></div>
+<script>
+const INFO={"rozhledna": {"hotovo": [277, 155, 214, 378], "vylepseno": [277, 155, 356, 378], "stavba": [374, 315, 172, 218]}, "nadrazi": {"hotovo": [1484, 333, 391, 360], "vylepseno": [1484, 333, 393, 360], "stavba": [1484, 398, 362, 284]}, "skola": {"hotovo": [470, 356, 412, 328], "vylepseno": [399, 356, 483, 328], "bedna": [673, 375, 42, 70], "stavba": [471, 314, 428, 370]}, "knihovna": {"hotovo": [1166, 377, 255, 205], "vylepseno": [1166, 377, 261, 205], "bedna": [1296, 379, 38, 69], "stavba": [1160, 312, 304, 271]}, "kino": {"hotovo": [1397, 473, 250, 216], "vylepseno": [1397, 447, 250, 242], "stavba": [1392, 510, 290, 177]}, "pekarna": {"hotovo": [733, 395, 218, 295], "vylepseno": [641, 395, 331, 295], "stavba": [720, 543, 231, 145]}, "kasna": {"hotovo": [934, 544, 240, 142], "vylepseno": [934, 544, 240, 142], "stavba": [934, 560, 253, 121]}, "trznice": {"hotovo": [1152, 571, 259, 119], "vylepseno": [1152, 548, 259, 142], "stavba": [1178, 556, 219, 127]}, "park": {"hotovo": [81, 693, 406, 240], "vylepseno": [81, 693, 406, 243], "stavba": [129, 693, 358, 235]}, "hriste": {"hotovo": [478, 711, 398, 221], "vylepseno": [478, 711, 398, 221], "stavba": [478, 745, 397, 189]}, "koupaliste": {"hotovo": [1269, 712, 446, 238], "vylepseno": [1269, 712, 446, 238], "stavba": [1307, 746, 401, 207]}, "hasicarna": {"hotovo": [1652, 593, 741, 436], "vylepseno": [1652, 593, 741, 436], "stavba": [1682, 620, 523, 409]}};
+const KRESLENI=Object.keys(INFO),PORADI=['park','hriste','pekarna','kasna','skola','trznice','knihovna','hasicarna','koupaliste','kino','rozhledna','nadrazi'];
+const JMENO={park:'Park',hriste:'Hřiště',pekarna:'Pekárna',kasna:'Kašna',skola:'Škola',trznice:'Tržnice',knihovna:'Knihovna',hasicarna:'Hasičárna',koupaliste:'Koupaliště',kino:'Kino',rozhledna:'Rozhledna',nadrazi:'Nádraží'};
+const FAZE=['prazdno','stavba','hotovo','vylepseno'],POPIS=['volné místo','staví se','hotovo','vylepšeno'],klid=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const m=document.getElementById('mesto'),okno=document.getElementById('okno'),pc=(v,c)=>v/c*100+'%',el={},stav={};
+for(const n of KRESLENI){stav[n]=0;el[n]={};for(const f of['stavba','bedna','hotovo','vylepseno']){const r=INFO[n][f];if(!r)continue;const i=new Image;i.src=`jirstanov/vrstvy/${n}-${f}.webp`;i.alt='';i.className='v'+(f=='bedna'?' bedna':'');i.style.cssText=`left:${pc(r[0],2400)};top:${pc(r[1],1029)};width:${pc(r[2],2400)};height:${pc(r[3],1029)};transform-origin:50% -20%`;m.append(i);el[n][f]=i}}
+m.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 2000 857" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="800" text-anchor="middle"><text x="920" y="642" font-size="23" letter-spacing="2" fill="#fff6dd">JIRSTANOV</text><text x="1737" y="157" font-size="26" letter-spacing="1" textLength="112" fill="#ffc93c">JIRSTAN</text></svg>`);
+const cv=document.createElement('canvas'),x=cv.getContext('2d');m.append(cv);const jm=document.createElement('div');jm.id='jm';m.append(jm);
+for(const n of KRESLENI){const r=INFO[n].hotovo,b=document.createElement('button');b.className='cil';b.setAttribute('aria-label',JMENO[n]);b.style.cssText=`left:${pc(r[0],2400)};top:${pc(r[1],1029)};width:${pc(r[2],2400)};height:${pc(r[3],1029)}`;b.onclick=()=>{stop();posun(n)};m.append(b)}
+let castice=[],prach=null,tj=0;
+function jmeno(n){const r=INFO[n].hotovo;jm.textContent=JMENO[n]+', '+POPIS[stav[n]];jm.style.left=pc(Math.min(2200,Math.max(200,r[0]+r[2]/2)),2400);jm.style.top=pc(Math.max(70,r[1]-8),1029);jm.classList.add('on');clearTimeout(tj);tj=setTimeout(()=>jm.classList.remove('on'),2200)}
+function ukaz(n,nova,hned){const E=el[n],f=FAZE[nova],s=FAZE[stav[n]];stav[n]=nova;
+ for(const[k,i]of Object.entries(E)){const on=k==f||k=='bedna'&&f=='stavba';i.classList.remove('roste','mizi');
+  if(on){i.classList.add('on');if(!hned&&!klid){void i.offsetWidth;i.style.setProperty('--t',f=='stavba'?'1.6s':'2.4s');if(k!='bedna')i.classList.add('roste')}}
+  else if(i.classList.contains('on')){if(hned||klid)i.classList.remove('on');else{setTimeout(()=>{if(FAZE[stav[n]]==k||k=='bedna'&&stav[n]==1)return;i.classList.remove('on');i.classList.add('mizi');setTimeout(()=>i.classList.remove('mizi'),500)},f=='prazdno'?0:k=='bedna'?0:2100)}}}
+ if(!hned&&!klid&&nova)prach={r:INFO[n][f],t:0,d:nova==1?1.6:2.4,konec:nova>1};napis()}
+function posun(n){ukaz(n,(stav[n]+1)%4);jmeno(n)}
+function dalsi(){let a=PORADI.find(a=>stav[a]==1);if(a)return[a,2];a=PORADI.find(a=>!stav[a]);if(a)return[a,1];a=PORADI.find(a=>stav[a]==2);return a?[a,3]:null}
+const B=document.querySelector('#stav b'),S=document.querySelector('#stav span'),dal=document.getElementById('dal'),auto=document.getElementById('auto');
+function napis(){const h=PORADI.filter(a=>stav[a]>1).length,v=PORADI.filter(a=>stav[a]>2).length,d=dalsi();B.textContent=`Postaveno ${h} z 12`;S.textContent=v?`Vylepšeno ${v} z 12. Klepni na stavbu a změní se.`:'Klepni na stavbu a změní se.';dal.disabled=!d;dal.textContent=!d?'Hotovo':d[1]==1?`Začít: ${JMENO[d[0]]}`:d[1]==2?`Dokončit: ${JMENO[d[0]]}`:`Vylepšit: ${JMENO[d[0]]}`}
+function jdi(n){const r=INFO[n].hotovo,s=m.clientWidth/2400;if(m.clientWidth>okno.clientWidth)okno.scrollTo({left:(r[0]+r[2]/2)*s-okno.clientWidth/2,behavior:klid?'auto':'smooth'})}
+function krok(){const d=dalsi();if(!d){stop();return}ukaz(d[0],d[1]);jmeno(d[0]);jdi(d[0])}
+let iv=0;function stop(){clearInterval(iv);iv=0;auto.textContent='Přehrát vše'}
+dal.onclick=()=>{stop();krok()};auto.onclick=()=>{if(iv)return stop();if(!dalsi())KRESLENI.forEach(n=>ukaz(n,0,1));auto.textContent='Zastavit';krok();iv=setInterval(krok,2900)};
+document.getElementById('znovu').onclick=()=>{stop();prach=null;castice=[];KRESLENI.forEach(n=>ukaz(n,0,1))};
+// Drobný život: prach při stavbě, kouř z komínů, mraky, třpyt vody, blikání žárovek. Kreslí se na jedno lehké plátno.
+let W=0;function vel(){const q=Math.min(devicePixelRatio||1,1.5);W=Math.min(1600,Math.round(m.clientWidth*q));cv.width=W;cv.height=Math.round(W*1029/2400)}addEventListener('resize',vel);vel();
+const KOMIN=[['pekarna',892,478,2],['rozhledna',527,325,3],[0,316,457,0],[0,1862,517,0]],VODA=[['kasna',1075,612,48,14,2],['park',318,846,66,16,2],['koupaliste',1540,868,78,22,2]];
+let pos=0,cas=0;function snim(t){requestAnimationFrame(snim);if(document.hidden||t-pos<33)return;const dt=Math.min(.1,(t-pos)/1000);pos=t;cas+=dt;const s=W/2400;x.setTransform(s,0,0,s,0,0);x.clearRect(0,0,2400,1029);
+ if(prach){prach.t+=dt;const[a,b,w,h]=prach.r,p=Math.min(1,prach.t/prach.d),y=b+h*(1-p*p*(3-2*p));if(castice.length<110)for(let i=0;i<3;i++){castice.push({x:a+Math.random()*w,y:prach.konec&&i?y+Math.random()*12:b+h*(.8+Math.random()*.18),vx:(Math.random()-.5)*36,vy:-12-Math.random()*26,r:5+Math.random()*9,z:1,d:.9+Math.random()*.5,c:'214,190,150'})}
+  if(prach.t>prach.d){if(prach.konec)for(let i=0;i<26;i++)castice.push({x:a+w/2+(Math.random()-.5)*w*.7,y:b+h*.35,vx:(Math.random()-.5)*150,vy:-60-Math.random()*130,g:190,r:4,z:1,d:1.3+Math.random()*.6,k:['#ffc93c','#f0483c','#7a5ae0','#2fa37a','#2fa3d8'][i%5],o:Math.random()*6});prach=null}}
+ for(const[n,a,b,f]of KOMIN)if((n?stav[n]>=f:1)&&Math.random()<dt*2.2)castice.push({x:a,y:b,vx:5+Math.random()*6,vy:-20-Math.random()*8,r:5,rr:7,z:.55,d:2.6,c:'255,255,255'});
+ castice=castice.filter(p=>(p.z-=dt/p.d*(p.rr?.55:1))>0);for(const p of castice){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.g)p.vy+=p.g*dt;if(p.rr)p.r+=p.rr*dt;if(p.k){x.save();x.globalAlpha=Math.min(1,p.z*2);x.fillStyle=p.k;x.translate(p.x,p.y);x.rotate(p.o+cas*5);x.fillRect(-5,-3,10,6);x.restore()}else{const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,`rgba(${p.c},${p.z*.6})`);g.addColorStop(1,`rgba(${p.c},0)`);x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}}
+ for(const[n,a,b,rx,ry,f]of VODA)if(stav[n]>=f)for(let i=0;i<7;i++){const z=Math.sin(cas*1.7+i*2.1);if(z>.3){const u=i*2.4,k=.3+.65*((i*37%10)/10);x.fillStyle=`rgba(255,255,255,${(z-.3)*.8})`;x.beginPath();x.ellipse(a+Math.cos(u)*rx*k,b+Math.sin(u)*ry*k,5,1.5,0,0,7);x.fill()}}
+ if(stav.kino>=2)for(let i=0;i<10;i++){const z=Math.sin(cas*3+i*1.9)*.5+.5,r=9;const a=1448+i*19.5,b=598,g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,`rgba(255,240,170,${z*.8})`);g.addColorStop(1,'rgba(255,220,120,0)');x.fillStyle=g;x.fillRect(a-r,b-r,2*r,2*r)}
+}
+napis();if(!klid)requestAnimationFrame(snim);window.hra={ukaz,stav,krok,dalsi,jmeno};
+</script></body></html>

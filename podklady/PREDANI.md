@@ -580,3 +580,11 @@ První zkouška z generátoru (`nahled.jpg`): `krajina-zkouska.webp`, `pekarna.w
 Renovaci vraku (G5) majitel 29. 12. 2026 zatím vynechal, nedělat ani nezapojovat. Možná až při příštím velkém upgradu.
 
 Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští velký upgrade. Návrhy na změnu aut připraví sám. S auty se pak musí předělat i jejich fotky ve hře. Do té doby nechat vozy, názvy i fotky, jak jsou: hra na Vercelu je testovací verze, veřejně vydaná není.
+
+## Jirstanov z obrázků: vrstvy a fáze stavby (podle zadání majitele)
+**Zatím nezapojovat, majitel schvaluje ukázku.** Nahrazuje vkládání samostatně vystřižených staveb i 3D verzi z kapitol výše.
+- Ukázka: `podklady/jirstanov.html`, obrázky v `podklady/jirstanov/vrstvy/` (celkem asi 1,1 MB, krajina 390 kB, stavba 10 až 45 kB).
+- Plátno má 2400 × 1029 px. `INFO` v ukázce říká, kam která vrstva patří: `[x, y, šířka, výška]`.
+- Každá stavba má tři fáze `stavba`, `hotovo`, `vylepseno`. Ukazuje se vždy jen jedna. Škola a knihovna mají navíc `bedna`, která visí na jeřábu a houpe se, patří k fázi `stavba`.
+- **Kreslit odzadu dopředu** v pořadí klíčů `INFO`. **Stavět v pořadí** `PORADI` nebo aspoň pekárnu před školou, tržnici před knihovnou a kino před nádražím. Stavba vzadu má místo za sousedem vpředu prázdné, opačné pořadí by ukázalo díru.
+- Nápisy JIRSTANOV a JIRSTAN jsou text v SVG, v obrázcích nejsou. Prach, kouř, konfety, třpyt vody a žárovky kreslí jedno plátno. Při omezeném pohybu se nehýbe nic.
