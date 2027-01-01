@@ -294,7 +294,7 @@ Období a noc (úprava hotové letní krajiny):
 ---
 
 ## G11. Jirstanov v zimě a v dalších obdobích
-Malované městečko je ve hře (`v66/www/jirstanov/`, skládá ho `v66/www/js/mestecko-obraz.js`). Dnes je v něm pořád léto. Potřeba pro **etapu 7** v `PLAN-ETAPY.md`, do té doby nespěchá.
+Malované městečko je ve hře (`v66/www/jirstanov/`, skládá ho `v66/www/js/mestecko-obraz.js`). Dnes je v něm pořád léto. Potřeba pro **etapu 8** v `PLAN-ETAPY.md`, do té doby nespěchá.
 
 - **Zima je nejdůležitější.** Jaro a podzim jsou menší změna, jdou udělat později.
 - **Nic se nesmí posunout.** Každý nový obrázek má stejnou velikost a stejné místo jako dnešní letní, hra je jen prolne. Zdroj jsou dnešní soubory: vezmi je a nech generátor změnit jen období.
@@ -303,7 +303,7 @@ Malované městečko je ve hře (`v66/www/jirstanov/`, skládá ho `v66/www/js/m
 - **Začni krajinou, pekárnou a parkem** a ukaž je majiteli složené v jednom náhledu.
 
 ## G12. Slavnosti v městečku
-Potřeba pro **etapu 7**. Čtyři slavnosti, ke každé:
+Potřeba pro **etapu 8**. Čtyři slavnosti, ke každé:
 
 1. **Vrstva do obrázku** `podklady/jirstanov/slavnosti/<jméno>.webp`, 2400 × 1029, průhledné pozadí, do 200 kB. Leží na náměstí kolem kašny (střed 1050, 620) a na volné trávě pod ním, nesmí zakrýt stavby. Postup stejný jako u staveb: generátor slavnost namaluje rovnou do obrázku městečka a vrstva se vyřízne z rozdílu obou obrázků. Věci malované zvlášť a vložené potom vypadaly majiteli uměle.
 2. **Plakát** `podklady/styl/slavnost_<jméno>.webp`, 800 × 500, bez nápisů, do 70 kB.
@@ -318,7 +318,7 @@ Potřeba pro **etapu 7**. Čtyři slavnosti, ke každé:
 Nápisy a loga prosím ne, doplní je hra. **Začni poutí** a ukaž ji majiteli.
 
 ## G13. Překladiště na mapu
-Potřeba pro **etapu 9**, do té doby nespěchá.
+Potřeba pro **etapu 10**, do té doby nespěchá.
 
 - **Soubor:** nový `podklady/modely/prekladiste3d.js`, stavba přes `BaseKit` stejně jako domy na mapě v `table3d.js`. Funkce `DEPOT_BUILD[stupen](k)`, stupeň je 1 až 3.
 - **Tři velikosti:** malá rampa se stříškou, hala se dvěma vraty, velká hala se šesti vraty a dvorem. Tmavě modré střechy a oranžový pruh jako na základně.
