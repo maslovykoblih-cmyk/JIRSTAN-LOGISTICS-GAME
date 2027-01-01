@@ -35,10 +35,10 @@ Cozy stylized 3D illustration for a warm, family-friendly management game, like 
 ## Zkouška: hotovo
 Krajina, pekárna, vylepšená pekárna a staveniště jsou vystřižené ve složce (`nahled.jpg`). Krajina se ještě upraví, generátor do ní přidal dva domky na místa pro stavby.
 
-### Úprava krajiny
-Přilož hotovou krajinu.
+### Živější krajina
+První výsledek se majiteli nelíbil, krajina byla prázdná a do hněda. Přilož hotovou krajinu, formát 21:9.
 ```text
-Edit the attached landscape. Keep the camera, composition, style, colors and lighting exactly the same. Make only these changes: remove the two cottages with wooden fences next to the church (the one with the blue roof and the one with the red roof and two dormer windows) together with their fences and gardens, and replace them with empty lawn. Remove the four round trees standing in the lower half of the front lawn, and remove the sheep and hay bales cut off by the bottom edge. Leave the front lawn empty with only grass and small flowers. Do not add anything new. No text, no letters, no logos, no watermark. Aspect ratio 21:9.
+Redraw the attached landscape as a much more charming, cheerful and cozy version of the same place. Keep the camera height and keep these things in the same positions: the church, the town square, the trucking base with the tower and warehouse on the right, the road and the railway. Changes: fresh vivid green meadows instead of olive brown grass, bright golden sunlight, a gently curving road with a stone edge, a small stream with a little stone bridge, flower beds, low stone walls and winding footpaths connecting the places, blossoming bushes, varied lush trees instead of identical round ones, warm colorful facades. Make the office tower friendlier: cream walls, orange and violet accents, balconies with plants, an empty violet sign on top. Warehouse in matching orange and violet. Remove the two cottages with wooden fences next to the church. Leave exactly these places as empty, neatly mown building plots with a thin path leading to each: two plots left of the church, one plot right of the square, one behind it by the railway, and five plots in a row along the front side of the road. Keep the paved square empty. Keep trees, flowers and fences between the plots, not on them. No vehicles, no people, no text, no letters, no logos, no watermark. Aspect ratio 21:9.
 ```
 
 ## Rychlejší postup pro ostatní stavby
