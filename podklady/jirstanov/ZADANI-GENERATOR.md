@@ -1,0 +1,178 @@
+# Jirstanov z grafického generátoru: hotová zadání
+Styl: útulné 3D jako propracovaný model, hotové obrázky, aby hra nezatěžovala telefon. Předlohy jsou v téhle složce a určují jen úhel a rozmístění.
+
+**Jak na to**
+1. Na zkoušku stačí první čtyři: krajina, pekárna, vylepšená pekárna a staveniště. Teprve když styl sedne, pokračovat.
+2. Ke každému zadání přilož předlohu, která je u něj napsaná. Od druhé stavby přilož navíc hotovou pekárnu a na konec zadání připiš: `Match the art style, materials and lighting of the second attached image exactly.`
+3. Vylepšená verze se dělá úpravou už hotového obrázku, ne znovu od nuly.
+4. Růžové pozadí je schválně, vystřihne ho grafické vlákno. Obrázky posílej v plné velikosti.
+
+## Zkouška
+### 1. Krajina
+Přilož `predloha-krajina.jpg`, formát 21:9.
+```text
+Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A wide panorama of a small Czech town on rolling green hills: cottages with colorful tiled roofs on the left, a small white church with a red spire behind an empty paved town square in the center, a railway track behind the town, a two-lane road across the whole picture, and on the right the base of a friendly trucking company: a modern office tower with golden stripes and a dark violet top with an empty sign, a long warehouse with garage doors and a paved yard. Use the attached image as the exact layout reference: keep the same camera angle and the same position of the road, square, church, houses, hills, railway and trucking base. Do not copy its simple low-poly look, redraw everything with much richer detail: flowers in the grass, fences, bushes, lush trees, soft clouds. Very important: keep all the empty lawns and the empty square empty, they are reserved for buildings added later. Keep the road empty, without vehicles. Calm clear sky at the top. No text, no letters, no logos, no watermark. Aspect ratio 21:9.
+```
+
+### 2. Pekárna
+Přilož `predloha-pekarna.jpg`, formát 5:4.
+```text
+Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A charming small-town Czech bakery with a warm terracotta tiled roof, three dormer windows, a red and white striped awning, a display window full of golden bread and rolls, a giant pretzel on the roof, a brick chimney, a small cafe table with a parasol, flower boxes, and a baker in white standing by the door; leave the shop sign blank. Use the attached image as the exact layout reference: keep the same camera angle, the same size and position in the frame and the same main parts. Do not copy its simple low-poly look, redraw everything with much richer detail. Show only this single object, the whole object visible with a clear margin on all sides, on a perfectly flat solid magenta background (#FF00FF). No ground plane, no scenery, no gradient, and no shadow on the magenta background. Do not use magenta in the object itself. Aspect ratio 5:4. No text, no letters, no logos, no watermark.
+```
+
+### 3. Vylepšená pekárna
+Přilož hotovou pekárnu z bodu 2.
+```text
+Edit the attached image. This is the upgraded version of the same building. Keep the same building, camera angle, scale, style, lighting and the flat solid magenta background (#FF00FF). Keep everything that is there and add a glass cafe annex on the left side with a rooftop terrace, more tables with parasols, warm string lights and more flowers. Keep the whole object inside the frame with a clear margin. No text, no letters, no logos, no watermark.
+```
+
+### 4. Staveniště, jedno pro všechny stavby
+Přilož hotovou pekárnu z bodu 2 kvůli úhlu a stylu.
+```text
+Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A cheerful small construction site: half-built brick walls with wooden scaffolding, a yellow tower crane lifting a wooden crate, neat piles of bricks and planks, a concrete mixer, a red and white barrier and two friendly builders with yellow helmets and orange vests. Slightly elevated front view, the same camera angle as the attached building. Show only this single object, the whole object visible with a clear margin on all sides, on a perfectly flat solid magenta background (#FF00FF). No ground plane, no scenery, no gradient, and no shadow on the magenta background. Do not use magenta in the object itself. Aspect ratio 5:4. No text, no letters, no logos, no watermark.
+```
+
+## Ostatní stavby
+### Škola
+Přilož `predloha-skola.jpg` a hotovou pekárnu, formát 5:4.
+```text
+Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A friendly Czech village school with two wings, orange-red tiled roofs, a central gable with a round clock without numbers, a blue front door, large white windows, a small blue flag on top, bushes, a colorful hopscotch on the path and a few children with backpacks. Use the attached image as the exact layout reference: keep the same camera angle, the same size and position in the frame and the same main parts. Do not copy its simple low-poly look, redraw everything with much richer detail. Show only this single object, the whole object visible with a clear margin on all sides, on a perfectly flat solid magenta background (#FF00FF). No ground plane, no scenery, no gradient, and no shadow on the magenta background. Do not use magenta in the object itself. Aspect ratio 5:4. No text, no letters, no logos, no watermark.
+```
+
+**Vylepšená verze**, přilož hotový obrázek této stavby:
+```text
+Edit the attached image. This is the upgraded version of the same building. Keep the same building, camera angle, scale, style, lighting and the flat solid magenta background (#FF00FF). Keep everything that is there and add a small observatory dome on the left wing, solar panels on the right wing, a small yellow school bus parked in front and a flower bed by the entrance. Keep the whole object inside the frame with a clear margin. No text, no letters, no logos, no watermark.
+```
+
+### Kašna
+Přilož `predloha-kasna.jpg` a hotovou pekárnu, formát 5:4.
+```text
+Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A round stone town fountain with clear turquoise water and, on top of the center column, a small truck carved from stone with water arcs spraying around it, a light stone paving circle around the basin, small flower beds and two people enjoying it. Use the attached image as the exact layout reference: keep the same camera angle, the same size and position in the frame and the same main parts. Do not copy its simple low-poly look, redraw everything with much richer detail. Show only this single object, the whole object visible with a clear margin on all sides, on a perfectly flat solid magenta background (#FF00FF). No ground plane, no scenery, no gradient, and no shadow on the magenta background. Do not use magenta in the object itself. Aspect ratio 5:4. No text, no letters, no logos, no watermark.
+```
+
+**Vylepšená verze**, přilož hotový obrázek této stavby:
+```text
+Edit the attached image. This is the upgraded version of the same building. Keep the same building, camera angle, scale, style, lighting and the flat solid magenta background (#FF00FF). Keep everything that is there and add golden trims on the basin, a ring of colorful flowers around it, more elegant water arcs, two benches and two small old-style street lamps. Keep the whole object inside the frame with a clear margin. No text, no letters, no logos, no watermark.
+```
+
+### Park
+Přilož `predloha-park.jpg` a hotovou pekárnu, formát 5:4.
+```text
+Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A small oval town park with a blue pond, a little wooden bridge, white ducks, a violet-roofed wooden gazebo, a sandy path, lush round trees, flower beds and wooden benches. Use the attached image as the exact layout reference: keep the same camera angle, the same size and position in the frame and the same main parts. Do not copy its simple low-poly look, redraw everything with much richer detail. Show only this single object, the whole object visible with a clear margin on all sides, on a perfectly flat solid magenta background (#FF00FF). No ground plane, no scenery, no gradient, and no shadow on the magenta background. Do not use magenta in the object itself. Aspect ratio 5:4. No text, no letters, no logos, no watermark.
+```
+
+**Vylepšená verze**, přilož hotový obrázek této stavby:
+```text
+Edit the attached image. This is the upgraded version of the same building. Keep the same building, camera angle, scale, style, lighting and the flat solid magenta background (#FF00FF). Keep everything that is there and add a small wooden pier with a rowing boat, a rose arch over the path, lanterns and a playful topiary shaped like a duck. Keep the whole object inside the frame with a clear margin. No text, no letters, no logos, no watermark.
+```
+
+### Hřiště
+Přilož `predloha-hriste.jpg` a hotovou pekárnu, formát 5:4.
+```text
+Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A sandy oval children's playground with a violet and yellow swing set, a wooden tower with a red roof and a yellow slide, a colorful sandbox, a small merry-go-round, spring riders, a bench and happy children. Use the attached image as the exact layout reference: keep the same camera angle, the same size and position in the frame and the same main parts. Do not copy its simple low-poly look, redraw everything with much richer detail. Show only this single object, the whole object visible with a clear margin on all sides, on a perfectly flat solid magenta background (#FF00FF). No ground plane, no scenery, no gradient, and no shadow on the magenta background. Do not use magenta in the object itself. Aspect ratio 5:4. No text, no letters, no logos, no watermark.
+```
+
+**Vylepšená verze**, přilož hotový obrázek této stavby:
+```text
+Edit the attached image. This is the upgraded version of the same building. Keep the same building, camera angle, scale, style, lighting and the flat solid magenta background (#FF00FF). Keep everything that is there and add a big wooden play truck to climb in, a zip line between two posts and a climbing net. Keep the whole object inside the frame with a clear margin. No text, no letters, no logos, no watermark.
+```
+
+### Tržnice
+Přilož `predloha-trznice.jpg` a hotovou pekárnu, formát 5:4.
+```text
+Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A lively open-air market made of five wooden stalls with striped awnings in red, green, violet, orange and blue, full of crates with fruit, strawberries, vegetables and flowers, with cheerful stallholders and shoppers. Use the attached image as the exact layout reference: keep the same camera angle, the same size and position in the frame and the same main parts. Do not copy its simple low-poly look, redraw everything with much richer detail. Show only this single object, the whole object visible with a clear margin on all sides, on a perfectly flat solid magenta background (#FF00FF). No ground plane, no scenery, no gradient, and no shadow on the magenta background. Do not use magenta in the object itself. Aspect ratio 5:4. No text, no letters, no logos, no watermark.
+```
+
+**Vylepšená verze**, přilož hotový obrázek této stavby:
+```text
+Edit the attached image. This is the upgraded version of the same building. Keep the same building, camera angle, scale, style, lighting and the flat solid magenta background (#FF00FF). Keep everything that is there and add string lights above the stalls, one extra stall with honey and cheese, barrels used as tables and hanging flower baskets. Keep the whole object inside the frame with a clear margin. No text, no letters, no logos, no watermark.
+```
+
+### Knihovna
+Přilož `predloha-knihovna.jpg` a hotovou pekárnu, formát 5:4.
+```text
+Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A small classical town library in soft lavender stone with four white columns, a violet roof, an open book relief on the gable, tall windows, wide steps, a dark violet door, a reading bench and an outdoor sculpture of giant stacked books with a child sitting on top. Use the attached image as the exact layout reference: keep the same camera angle, the same size and position in the frame and the same main parts. Do not copy its simple low-poly look, redraw everything with much richer detail. Show only this single object, the whole object visible with a clear margin on all sides, on a perfectly flat solid magenta background (#FF00FF). No ground plane, no scenery, no gradient, and no shadow on the magenta background. Do not use magenta in the object itself. Aspect ratio 5:4. No text, no letters, no logos, no watermark.
+```
+
+**Vylepšená verze**, přilož hotový obrázek této stavby:
+```text
+Edit the attached image. This is the upgraded version of the same building. Keep the same building, camera angle, scale, style, lighting and the flat solid magenta background (#FF00FF). Keep everything that is there and add a glass reading room on the right side with visible bookshelves, a small reading garden with armchairs and two lanterns by the steps. Keep the whole object inside the frame with a clear margin. No text, no letters, no logos, no watermark.
+```
+
+### Hasičárna
+Přilož `predloha-hasicarna.jpg` a hotovou pekárnu, formát 5:4.
+```text
+Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A red fire station with two garage doors, one closed and one open, a tall square tower with a pointed red roof, a shiny red fire engine with a ladder driving out, a hydrant, a coiled hose and two friendly firefighters. Use the attached image as the exact layout reference: keep the same camera angle, the same size and position in the frame and the same main parts. Do not copy its simple low-poly look, redraw everything with much richer detail. Show only this single object, the whole object visible with a clear margin on all sides, on a perfectly flat solid magenta background (#FF00FF). No ground plane, no scenery, no gradient, and no shadow on the magenta background. Do not use magenta in the object itself. Aspect ratio 5:4. No text, no letters, no logos, no watermark.
+```
+
+**Vylepšená verze**, přilož hotový obrázek této stavby:
+```text
+Edit the attached image. This is the upgraded version of the same building. Keep the same building, camera angle, scale, style, lighting and the flat solid magenta background (#FF00FF). Keep everything that is there and add a third garage door with a small rescue van, a golden bell on the tower, a training climbing wall and flower boxes under the windows. Keep the whole object inside the frame with a clear margin. No text, no letters, no logos, no watermark.
+```
+
+### Koupaliště
+Přilož `predloha-koupaliste.jpg` a hotovou pekárnu, formát 5:4.
+```text
+Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A summer outdoor swimming pool with clear turquoise water, a long curvy coral-orange water slide with a small tower, a sandy sunbathing area, colorful parasols and deck chairs, small changing cabins and happy swimmers with inflatable rings. Use the attached image as the exact layout reference: keep the same camera angle, the same size and position in the frame and the same main parts. Do not copy its simple low-poly look, redraw everything with much richer detail. Show only this single object, the whole object visible with a clear margin on all sides, on a perfectly flat solid magenta background (#FF00FF). No ground plane, no scenery, no gradient, and no shadow on the magenta background. Do not use magenta in the object itself. Aspect ratio 5:4. No text, no letters, no logos, no watermark.
+```
+
+**Vylepšená verze**, přilož hotový obrázek této stavby:
+```text
+Edit the attached image. This is the upgraded version of the same building. Keep the same building, camera angle, scale, style, lighting and the flat solid magenta background (#FF00FF). Keep everything that is there and add a second shorter blue slide, a small children's pool with a mushroom fountain, palm trees in pots and an ice cream kiosk. Keep the whole object inside the frame with a clear margin. No text, no letters, no logos, no watermark.
+```
+
+### Kino
+Přilož `predloha-kino.jpg` a hotovou pekárnu, formát 5:4.
+```text
+Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A cozy retro small-town cinema with a deep violet facade, a big empty coral-red marquee framed with glowing light bulbs, glass doors with warm light inside, two abstract picture posters, a short red carpet with golden posts and a small popcorn cart. Use the attached image as the exact layout reference: keep the same camera angle, the same size and position in the frame and the same main parts. Do not copy its simple low-poly look, redraw everything with much richer detail. Show only this single object, the whole object visible with a clear margin on all sides, on a perfectly flat solid magenta background (#FF00FF). No ground plane, no scenery, no gradient, and no shadow on the magenta background. Do not use magenta in the object itself. Aspect ratio 5:4. No text, no letters, no logos, no watermark.
+```
+
+**Vylepšená verze**, přilož hotový obrázek této stavby:
+```text
+Edit the attached image. This is the upgraded version of the same building. Keep the same building, camera angle, scale, style, lighting and the flat solid magenta background (#FF00FF). Keep everything that is there and add a rooftop open-air screen with a few deck chairs, a golden star ornament on the marquee and more warm light bulbs along the facade. Keep the whole object inside the frame with a clear margin. No text, no letters, no logos, no watermark.
+```
+
+### Rozhledna
+Přilož `predloha-rozhledna.jpg` a hotovou pekárnu, formát 5:4.
+```text
+Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A tall wooden lookout tower with crossed beams, a winding staircase, a viewing platform with railings, a red pointed roof with a small yellow flag, a telescope and two small visitors waving. Use the attached image as the exact layout reference: keep the same camera angle, the same size and position in the frame and the same main parts. Do not copy its simple low-poly look, redraw everything with much richer detail. Show only this single object, the whole object visible with a clear margin on all sides, on a perfectly flat solid magenta background (#FF00FF). No ground plane, no scenery, no gradient, and no shadow on the magenta background. Do not use magenta in the object itself. Aspect ratio 5:4. No text, no letters, no logos, no watermark.
+```
+
+**Vylepšená verze**, přilož hotový obrázek této stavby:
+```text
+Edit the attached image. This is the upgraded version of the same building. Keep the same building, camera angle, scale, style, lighting and the flat solid magenta background (#FF00FF). Keep everything that is there and add a wider second platform halfway up with flower boxes, warm lanterns on the railings and a small wooden refreshment hut at its foot. Keep the whole object inside the frame with a clear margin. No text, no letters, no logos, no watermark.
+```
+
+### Nádraží
+Přilož `predloha-nadrazi.jpg` a hotovou pekárnu, formát 5:4.
+```text
+Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A charming small Czech railway station with a cream facade, a blue tiled roof, a central clock tower with a clock without numbers, a covered platform behind it, benches, suitcases, a stationmaster with a red cap and a few travelers. Use the attached image as the exact layout reference: keep the same camera angle, the same size and position in the frame and the same main parts. Do not copy its simple low-poly look, redraw everything with much richer detail. Show only this single object, the whole object visible with a clear margin on all sides, on a perfectly flat solid magenta background (#FF00FF). No ground plane, no scenery, no gradient, and no shadow on the magenta background. Do not use magenta in the object itself. Aspect ratio 5:4. No text, no letters, no logos, no watermark.
+```
+
+**Vylepšená verze**, přilož hotový obrázek této stavby:
+```text
+Edit the attached image. This is the upgraded version of the same building. Keep the same building, camera angle, scale, style, lighting and the flat solid magenta background (#FF00FF). Keep everything that is there and add a glass and iron canopy above the entrance, a small historic green steam locomotive on display next to the building, hanging flower baskets and lanterns. Keep the whole object inside the frame with a clear margin. No text, no letters, no logos, no watermark.
+```
+
+## Období a noc
+Přilož hotovou letní krajinu, pokaždé tu letní.
+### Jaro
+```text
+Edit the attached image. Keep the composition exactly the same: do not move, add or remove any building, road or tree and keep the same camera. Change only the season to spring: blossoming pink and white trees, fresh light green grass and tulips. No text, no letters, no logos, no watermark.
+```
+
+### Podzim
+```text
+Edit the attached image. Keep the composition exactly the same: do not move, add or remove any building, road or tree and keep the same camera. Change only the season to autumn: orange, red and golden trees, fallen leaves and slightly golden grass. No text, no letters, no logos, no watermark.
+```
+
+### Zima
+```text
+Edit the attached image. Keep the composition exactly the same: do not move, add or remove any building, road or tree and keep the same camera. Change only the season to winter: snow on the roofs, trees, hills and lawns, the road cleared of snow, a clear cold sky. No text, no letters, no logos, no watermark.
+```
+
+### Noc
+```text
+Edit the attached image. Keep the composition exactly the same: do not move, add or remove any building, road or tree and keep the same camera. Change only the time to night: deep blue starry sky with a moon, warm glowing windows, lit street lamps with soft pools of light, still friendly and well readable. No text, no letters, no logos, no watermark.
+```
+
