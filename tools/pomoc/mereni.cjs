@@ -17,8 +17,9 @@ const hlidac = () => {
   const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { const c = g.call(this, k, ...a); if (/webgl/.test(k) && c && !M.ctx.some(x => x.deref() === c)) M.ctx.push(new WeakRef(c)); return c; };
   const r = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => r(t => { const a = performance.now(); try { f(t); } finally { M.raf += performance.now() - a; } });
   const i = window.setInterval.bind(window); window.setInterval = (f, ms, ...a) => i(() => { const b = performance.now(); try { f(...a); } finally { M.tim += performance.now() - b; } }, ms);
+  // Při měření paměti se scény nesledují, měřidlo by je samo drželo při životě
   // Každé překreslení 3D zvlášť: kolik stojí jeden snímek které scény
-  let T3; M.sc = new Map(); Object.defineProperty(window, 'THREE', { configurable: true, get: () => T3, set(v) { T3 = v; queueMicrotask(() => { const W = v.WebGLRenderer; if (!W || W.mereno) return; v.WebGLRenderer = function (o) { const gl = new W(o), f = gl.render; gl.render = function (a, b) { const d = M.draws, q = M.tris, t = performance.now(), sh = gl.shadowMap.enabled && (gl.shadowMap.autoUpdate || gl.shadowMap.needsUpdate); f.call(gl, a, b); const x = M.sc.get(gl) || { n: 0, d: 0, q: 0, ms: 0, sh: 0 }; x.n++; x.d += M.draws - d; x.q += M.tris - q; x.ms += performance.now() - t; x.sh += sh ? 1 : 0; x.px = gl.domElement.width * gl.domElement.height; M.sc.set(gl, x); }; return gl; }; v.WebGLRenderer.mereno = true; }); } });
+  let T3; M.sc = new Map(); Object.defineProperty(window, 'THREE', { configurable: true, get: () => T3, set(v) { T3 = v; queueMicrotask(() => { const W = v.WebGLRenderer; if (!W || W.mereno || window.__bezScen) return; v.WebGLRenderer = function (o) { const gl = new W(o), f = gl.render; gl.render = function (a, b) { const d = M.draws, q = M.tris, t = performance.now(), sh = gl.shadowMap.enabled && (gl.shadowMap.autoUpdate || gl.shadowMap.needsUpdate); f.call(gl, a, b); const x = M.sc.get(gl) || { n: 0, d: 0, q: 0, ms: 0, sh: 0 }; x.n++; x.d += M.draws - d; x.q += M.tris - q; x.ms += performance.now() - t; x.sh += sh ? 1 : 0; x.px = gl.domElement.width * gl.domElement.height; M.sc.set(gl, x); }; return gl; }; v.WebGLRenderer.mereno = true; }); } });
   const krok = () => { M.frames++; r(krok); }; r(krok);
   try { new PerformanceObserver(l => l.getEntries().forEach(e => M.long.push(Math.round(e.duration)))).observe({ entryTypes: ['longtask'] }); } catch (e) { /* bez dlouhých úloh */ }
 };
@@ -26,7 +27,7 @@ const STRANKY = ['home', 'town', 'tower', 'gate', 'workshop', 'warehouse', 'gas'
 (async () => {
   const b = await chromium.launch({ args: ['--js-flags=--expose-gc', '--enable-precise-memory-info'] }), okno = kde === 'tel' ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } : { viewport: { width: 1536, height: 712 }, deviceScaleFactor: 1.25 };
   const c = await b.newContext(okno), p = await c.newPage(), chyby = []; p.on('pageerror', e => chyby.push(e.message));
-  await p.route(/^https?:/, x => x.abort()); await p.addInitScript(hlidac);
+  await p.route(/^https?:/, x => x.abort()); if (co === 'pamet') await p.addInitScript(() => { window.__bezScen = true; }); await p.addInitScript(hlidac);
   await p.addInitScript(() => { sessionStorage.setItem('jirstan_rovnou', '1'); if (!localStorage.getItem('jirstan_svet')) localStorage.setItem('jirstan_svet', 'live'); localStorage.setItem('jirstan_pohyb', '1'); });
   const url = 'file://' + www + '/index.html'; await p.goto(url); await p.waitForTimeout(800);
   const out = {};

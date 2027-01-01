@@ -1473,6 +1473,7 @@ Haly (garáž, servis, sklad, benzínky) se tu otevírají stejně dlouho jako d
 - Panely už nepočítají rozmazané pozadí, od úpravy barev ho stejně nebylo vidět.
 
 **Dlouhé hraní**
+- U návěsů běžely po prvním obrázku dvě kreslicí smyčky a odchod ze stránky zastavil jen jednu. Druhá zůstala na pozadí i s celou scénou, po každé návštěvě další, každá držela asi 4 MB paměti a jeden 3D obraz. Chyba byla starší než tahle etapa. V `navesy-centrum3d.js`, `trofeje3d.js` a `udalosti3d.js` teď smyčku spouští jen `again()` a `wake()`, obě se dívají, jestli už jedna neběží.
 - Zavřené haly vracejí grafickou paměť (`forceContextLoss`), dřív po nich zůstávaly celé scény.
 - Počasí na mapě se nepočítá, když je mapa schovaná nebo svítí slunce. Zápis čísel se připraví jednou místo pokaždé.
 - Hala opuštěná uprostřed přípravy se příště otevře znovu, místo aby zůstala viset na nápisu.

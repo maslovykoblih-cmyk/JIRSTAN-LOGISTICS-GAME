@@ -178,11 +178,12 @@ function createEvent3d(T, host, o = {}) {
         lamp.position.set(truck.position.x + 0.2, 1.1, truck.position.z); lamp.target.position.set(truck.position.x + 14, 0.2, truck.position.z);
         const tall = Math.max(1, 1.62 / cam.aspect), s = calm ? 0 : Math.sin(time * 0.28) * 0.05, dx = e.cam[0] - e.at[0], dz = e.cam[2] - e.at[2], near = now.v.type === 'van' && now.id !== 'celnice' ? 0.84 : 1; at.set(...e.at); if (near < 1) at.y -= 0.15; cam.position.set(at.x + (dx * Math.cos(s) - dz * Math.sin(s)) * tall * near, at.y + (e.cam[1] - e.at[1]) * tall * near, at.z + (dz * Math.cos(s) + dx * Math.sin(s)) * tall * near); cam.lookAt(at); gl.render(scene, cam);
     }
-    let raf = 0, last = 0; const on = () => host.isConnected && !document.hidden;
-    function loop(t) { raf = 0; if (!on()) return; size(); if (!warm(scene, cam)) { last = t; raf = requestAnimationFrame(loop); return; } if (t - last < 30) { raf = requestAnimationFrame(loop); return; } const dt = Math.min(0.05, (t - last) / 1000 || 0); /* 30 snímků za vteřinu stačí i na rychlém monitoru */ last = t; frame(dt); if (!calm) raf = requestAnimationFrame(loop); }
+    let raf = 0, last = 0, shut = false; const on = () => !shut && host.isConnected && !document.hidden;
+    const again = () => { if (!raf) raf = requestAnimationFrame(loop); }; // probudit se umí i samo kreslení, dvě smyčky najednou ale běžet nesmí
+    function loop(t) { raf = 0; if (!on()) return; size(); if (!warm(scene, cam)) { last = t; return again(); } if (t - last < 30) return again(); const dt = Math.min(0.05, (t - last) / 1000 || 0); /* 30 snímků za vteřinu stačí i na rychlém monitoru */ last = t; frame(dt); if (!calm) again(); }
     function wake() { if (!raf && on() && !o.hand) { last = performance.now(); raf = requestAnimationFrame(loop); } }
     const seen = () => wake(); document.addEventListener('visibilitychange', seen); const ro = new ResizeObserver(() => { size(); if (now && warm(scene, cam)) frame(0); }); ro.observe(host); warm.after(() => frame(0));
     const KEEP = new Set(Object.keys(W));
-    function dispose() { cancelAnimationFrame(raf); raf = 0; o.hand = true; now = null; ro.disconnect(); document.removeEventListener('visibilitychange', seen); wipe(world); wipe(truck); for (const g of geos.values()) for (const n in g) g[n].dispose(); pics.forEach(m => { m.map.dispose(); m.dispose(); }); if (skyMap) skyMap.dispose(); scene.environment.dispose(); gl.dispose(); gl.forceContextLoss(); canvas.remove(); }
+    function dispose() { cancelAnimationFrame(raf); raf = 0; o.hand = true; shut = true; now = null; ro.disconnect(); document.removeEventListener('visibilitychange', seen); wipe(world); wipe(truck); for (const g of geos.values()) for (const n in g) g[n].dispose(); pics.forEach(m => { m.map.dispose(); m.dispose(); }); if (skyMap) skyMap.dispose(); scene.environment.dispose(); gl.dispose(); gl.forceContextLoss(); canvas.remove(); }
     return { show, go, frame, dispose, warm, gl, scene, cam, wake, stop: () => { cancelAnimationFrame(raf); raf = 0; } };
 }

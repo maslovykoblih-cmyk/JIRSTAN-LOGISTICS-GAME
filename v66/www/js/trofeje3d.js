@@ -128,12 +128,13 @@ function createTrophies3d(T, host, o = {}) {
         }
         if (!live) return false; dirty = false; gl.shadowMap.needsUpdate = true; gl.render(scene, cam); return true;
     }
-    let raf = 0, last = 0, seenNow = true, held = false; const on = () => host.isConnected && !document.hidden && seenNow && !o.hand;
-    function loop(t) { raf = 0; if (!on()) return; size(); if (!warm(scene, cam)) { last = t; raf = requestAnimationFrame(loop); return; } if (t - last < 30) { raf = requestAnimationFrame(loop); return; } const dt = Math.min(0.05, (t - last) / 1000 || 0); /* 30 snímků za vteřinu stačí i na rychlém monitoru */ last = t; if (frame(dt) || held) raf = requestAnimationFrame(loop); } // když se nic nehýbe, nekreslí se
+    let raf = 0, last = 0, seenNow = true, held = false, gone = false; const on = () => !gone && host.isConnected && !document.hidden && seenNow && !o.hand;
+    const again = () => { if (!raf) raf = requestAnimationFrame(loop); }; // probudit se umí i samo kreslení, dvě smyčky najednou ale běžet nesmí
+    function loop(t) { raf = 0; if (!on()) return; size(); if (!warm(scene, cam)) { last = t; return again(); } if (t - last < 30) return again(); const dt = Math.min(0.05, (t - last) / 1000 || 0); /* 30 snímků za vteřinu stačí i na rychlém monitoru */ last = t; if (frame(dt) || held) again(); } // když se nic nehýbe, nekreslí se
     function wake() { if (!raf && on()) { last = performance.now(); raf = requestAnimationFrame(loop); } }
     function twist(d) { const s = slots.find(q => q.a.id === picked); if (!s) return; s.spin += d; dirty = true; wake(); }
     const hold = v => { held = v; dirty = true; wake(); };
     const seen = () => wake(), ro = new ResizeObserver(() => { size(); dirty = true; if (!raf && warm(scene, cam)) frame(0); }), io = new IntersectionObserver(e => { seenNow = e[e.length - 1].isIntersecting; wake(); }); document.addEventListener('visibilitychange', seen); ro.observe(host); io.observe(host); size();
-    function dispose() { cancelAnimationFrame(raf); raf = 0; o.hand = true; ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', seen); wipe(wall); slots.length = 0; for (const m of [...Object.values(M), ghost]) m.dispose(); halo.dispose(); scene.environment.dispose(); gl.dispose(); gl.forceContextLoss(); canvas.remove(); }
+    function dispose() { cancelAnimationFrame(raf); raf = 0; o.hand = true; gone = true; ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', seen); wipe(wall); slots.length = 0; for (const m of [...Object.values(M), ghost]) m.dispose(); halo.dispose(); scene.environment.dispose(); gl.dispose(); gl.forceContextLoss(); canvas.remove(); }
     return { set, pick, twist, hold, frame, size, ratio, dispose, gl, scene, cam, slots, wake, get running() { return !!raf; } };
 }
