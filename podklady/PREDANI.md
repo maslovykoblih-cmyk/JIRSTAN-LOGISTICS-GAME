@@ -622,5 +622,10 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 - `postavKabinu(...)` se dá použít i mimo myčku. Kdo ji volá, musí před další kabinou zavolat `zahod()` a uvolnit geometrie.
 - Stírače při sušení dvakrát setřou, přívěsky se houpou. V klidném režimu stojí.
 - V kabinách nejsou žádná loga ani značky.
+- **Povrchy:** `kabinaMaty(T, M)` vrátí materiály `latka`, `kuze`, `prosev`, `drevo`, `karbon`, `hlinik` a jemný plast. Kresba se počítá ve stínování, žádné obrázky se nenačítají. Zdálky se sama ztratí, aby neblikala. Potah a vložku palubky vybírá `pot` a `dekor` v `KABINY`.
+- **Stíny v koutech:** po postavení kabiny se jednou spočítá prostorová mapa (`maty.obsazeni`), během jízdy už nic nestojí. Při úklidu volej i `maty.zahod()`, myčka to dělá sama.
+- **Ruce řidiče** v kabině jsou oblé a drží volant (`K.ruce`), ruce samotné postavy jsou tu schované. Postavy jinde ve hře se nemění.
+- Tmavé palubky černých aut se samy trochu zesvětlí.
+- Nejvíc za snímek: 95 tisíc trojúhelníků a 108 kreslení (limit 100 tisíc a 110).
 
 **Vyzkoušeno:** všech 23 kabin ze všech tří míst, paměť po čtyřech kolech všemi kabinami, klidný režim, šířky 320, 390 a 844 bodů. **Nevyzkoušeno:** skutečný telefon.
