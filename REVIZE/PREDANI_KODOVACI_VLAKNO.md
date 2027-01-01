@@ -8,8 +8,8 @@ Hra je ve `v66/www/` na větvi `claude/gracious-davinci-ahymd5`, commituje a pus
 - **Plán:** `podklady/PLAN-ETAPY.md`. Etapy 1 a 2 jsou hotové. `PLAN-KROKY.md` je starší plán.
 
 ## Co je na řadě
-1. Dočíst výsledek testů dole a co chybí, dopustit.
-2. Počkat na slovo majitele, čím pokračovat. Otázka zní: **pověst, promo a výzkum (etapa 4)**, nebo **trh a rivalové (etapa 5)**. Obojí jde bez nové grafiky. Doporučená je čtyřka, pětka na ni naváže.
+1. Testy jsou hotové, není co dopouštět.
+2. Řídit se tím, co majitel napíše v první zprávě. Když etapu neurčí, na výběr je **pověst, promo a výzkum (etapa 4)**, nebo **trh a rivalové (etapa 5)**. Obojí jde bez nové grafiky. Doporučená je čtyřka, pětka na ni naváže.
 3. **Vlastní myčka (etapa 3)** čeká na grafiku. První část (jedno stání, ruční mytí, pohled z auta) už je na grafické větvi v commitu `538bc9a`, popis na konci jejího `podklady/PREDANI.md`. K 1. 1. 2027 u ní stojí „Čeká na schválení majitelem, zatím nezapojovat“. Před prací větev znovu stáhnout a podívat se, jestli už je schválená.
 4. Kapitolu 90 nahrát na Vercel, až si majitel řekne.
 
@@ -52,10 +52,8 @@ Nové sezení nejspíš nebude přihlášené. Pustit `vercel login`, odkaz posl
 5. `node tools/pomoc/zkouska-slozky.cjs $S/nahrat20 https://jirstan-logistics.vercel.app/`
 
 ## Stav testů
-Po kapitole 90 prošlo bez chyby 28 sad ze 44: `mestecko zakazky dispecer styl tmavy mobil aukce brana cesta finance garaz jesterka kapitoly klid konvoj kvalita mapa3d menu mzdy napoveda obchod obdobi opravy porada prehledy propojeni pujcky pumpy`.
+Po kapitole 90 doběhlo všech 44 sad: 43 bez chyby, v sadě `blikani` nevyšel při souběhu jeden test (odchod z garáže a návrat) a samostatně pak prošel. Nová hra (`den1.cjs`) i staré uložené hry (`stare.cjs`) jsou bez chyb. Nic nezbývá dopustit.
 
-V sadě `blikani` nevyšel jeden test (odchod z garáže a návrat), samostatně pak prošel, byla to zátěž při souběhu.
-
-**Ještě bez výsledku, dopustit:** `patra pwa ridici salon servis sklad sny trh tyden ucinky udalosti vez3d vyvazeni zivot zvuky` a k tomu `tools/pomoc/stare.cjs` a `den1.cjs`.
+`stare.cjs` potřebuje v novém sezení napřed knihovny: `npm i --prefix $S/lib leaflet chart.js`, jinak hlásí „Chart is not defined“.
 
 Nezkoušeno na skutečném telefonu a zvuky poslechem. Rychlost byla měřená bez grafické karty.
