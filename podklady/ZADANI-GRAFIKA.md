@@ -305,7 +305,7 @@ Malované městečko je ve hře (`v66/www/jirstanov/`, skládá ho `v66/www/js/m
 ## G12. Slavnosti v městečku
 Potřeba pro **etapu 6**. Čtyři slavnosti, ke každé:
 
-1. **Vrstva do obrázku** `podklady/jirstanov/slavnosti/<jméno>.webp`, 2400 × 1029, průhledné pozadí, do 200 kB. Leží na náměstí kolem kašny (střed 1050, 620) a na volné trávě pod ním, nesmí zakrýt stavby.
+1. **Vrstva do obrázku** `podklady/jirstanov/slavnosti/<jméno>.webp`, 2400 × 1029, průhledné pozadí, do 200 kB. Leží na náměstí kolem kašny (střed 1050, 620) a na volné trávě pod ním, nesmí zakrýt stavby. Postup stejný jako u staveb: generátor slavnost namaluje rovnou do obrázku městečka a vrstva se vyřízne z rozdílu obou obrázků. Věci malované zvlášť a vložené potom vypadaly majiteli uměle.
 2. **Plakát** `podklady/styl/slavnost_<jméno>.webp`, 800 × 500, bez nápisů, do 70 kB.
 
 | Jméno | Co na ní je |
