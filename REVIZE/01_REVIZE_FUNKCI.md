@@ -1436,3 +1436,49 @@ Zapojené jsou tři balíky, které majitel schválil v grafickém vlákně. Pop
 - Opravené překrytí tlačítek na okně kolem 1 100 bodů.
 
 Testy jsou v `mestecko.cjs`, `konvoj.cjs`, `brana.cjs` a `vez3d.cjs`. Nezkoušeno na skutečném telefonu, zvuky musí posoudit majitel.
+
+## 89. Etapa 1: optimalizace a volba kvality obrazu
+Nový plán po etapách je v `podklady/PLAN-ETAPY.md`, zadání pro grafiku k dalším etapám (G11 zima, G12 slavnosti, G13 překladiště) v `podklady/ZADANI-GRAFIKA.md`. Tohle je první z nich. Ceny, mechaniky ani vzhled modelů se nemění.
+
+**Měření.** Všechno je z počítače bez grafické karty (`tools/pomoc/mereni.cjs`), stará a nová verze za stejných podmínek. Na skutečném počítači a telefonu se neměřilo.
+
+| | dřív | teď |
+|---|---|---|
+| Načtení s živou základnou | 2,2 s | 0,65 s |
+| Obrázky stažené při startu | 2,8 až 3,0 MB | 1,1 MB |
+| Nejdelší zásek při otevření návěsů | 1,5 s | 0,7 s |
+| Nejdelší zásek při otevření autosalonu | 1,0 s | 0,7 s |
+| Nejdelší zásek v Síni slávy | 0,8 s | 0,5 s |
+| Živých 3D obrazů po obejití všech hal | 6 | 2 |
+
+Haly (garáž, servis, sklad, benzínky) se tu otevírají stejně dlouho jako dřív, bez grafické karty je brzdí samotné kreslení. Příprava bokem jim má pomoct až na skutečné grafice, to je potřeba vyzkoušet.
+
+**Kvalita obrazu** (`kvalita.js`, Menu → Nastavení) nahradila přepínač „Vysoká kvalita 3D“.
+- Úsporná: bez stínů, ostrost 1, základna za otevřenou stránkou stojí. Běžná (výchozí): stíny, ostrost nejvýš 1,5. Pěkná: ostrost nejvýš 2 jako dřív.
+- Kdo měl vysokou kvalitu vypnutou, zůstane na Úsporné. Staré nastavení `fine3d` se dál zapisuje. Nová volba smaže, co si haly samy ubraly (`hallPace`).
+- Ostrost se všude bere z `getSharpness()`, nikde jinde ji nepočítej.
+
+**Start hry**
+- Mapa se staví až při prvním otevření, dřív se stavěla schovaná při každém startu.
+- Obrázky lodí, letadel, strojů, benzínky a hlaviček stránek se stahují, až když jsou vidět. `mapa_pozadi.jpg` se nestahuje vůbec, nikde se nekreslila. Soubor zůstává.
+
+**Otevírání 3D**
+- `createWarmUp(gl, host, nápis)` připraví grafiku vedle a kreslit se začne, až je hotová, nejdéle za tři vteřiny. Každá smyčka se ptá `warm(scene, cam)` a co má přijít po prvním snímku, patří do `warm.after(f)`.
+- Materiály s ořezem (auto zajíždí za bránu, loď do doku) mají vlastní přípravu v `compileScene`, jinak by se chystaly až v prvním snímku. První snímek základny je díky tomu 111 ms místo 285 ms.
+- Základna za hrou se chystá neviditelná pod fotkou (třída `chysta` na `#svet`), potom ji vystřídá (`live`).
+
+**Za stránkami**
+- Když stránka sahá až dolů, kreslí se základna pětkrát za vteřinu místo dvanáctkrát. Pod krátkou stránkou jako dřív, aby auta necukala (`getWorldPace`, `isWorldCovered`). Auta jedou pořád stejně rychle.
+- U návěsů, v Síni slávy, v Jirstanově a v příběhu firmy stojí, běží tam jiný obraz.
+- Panely už nepočítají rozmazané pozadí, od úpravy barev ho stejně nebylo vidět.
+
+**Dlouhé hraní**
+- Zavřené haly vracejí grafickou paměť (`forceContextLoss`), dřív po nich zůstávaly celé scény.
+- Počasí na mapě se nepočítá, když je mapa schovaná nebo svítí slunce. Zápis čísel se připraví jednou místo pokaždé.
+- Hala opuštěná uprostřed přípravy se příště otevře znovu, místo aby zůstala viset na nápisu.
+
+**Opraveno cestou:** na telefonu širším než 360 bodů byl cíl kapitoly nahoře zmáčknutý pod tlačítky. Teď má vlastní řádek, když se vedle nich nevejde. Hlídá to sada `mobil.cjs`.
+
+**Nezměněno a nezkoušeno:** kód hry se dál načítá celý najednou (132 souborů, 3,3 MB). Rozdělit ho po stránkách by start ještě zrychlilo, ale všechno je v jednom společném prostoru jmen a riziko chyb je velké. Na skutečném telefonu a slabším počítači to musí posoudit majitel.
+
+Testy jsou v nové sadě `kvalita.cjs`.

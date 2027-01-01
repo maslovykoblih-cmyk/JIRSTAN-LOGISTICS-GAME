@@ -74,7 +74,7 @@ function createEvent3d(T, host, o = {}) {
     const calm = !!o.calm, phone = !!o.phone, soft = window.TRUCK_KIT.soft;
     const canvas = document.createElement('canvas'); canvas.setAttribute('role', 'img'); host.append(canvas);
     const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep });
-    gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.08;
+    const warm = createWarmUp(gl); gl.shadowMap.enabled = getQuality() !== 'nizka'; gl.shadowMap.type = T.PCFSoftShadowMap; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.08;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(27, 1, 0.5, 260); scene.fog = new T.Fog('#ffffff', 40, 170);
     { const s = new T.Scene(), pm = new T.PMREMGenerator(gl), add = (c, p, w, h, d, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })); m.material.color.multiplyScalar(p); m.position.set(x, y, z); s.add(m); };
       add('#8ea6cc', 1, 40, 20, 40, 0, 8, 0); add('#ffffff', 4, 24, 0.2, 14, 0, 16, 0); add('#ffe6c8', 2, 24, 6, 0.2, 0, 6, 18); scene.environment = pm.fromScene(s, 0.03).texture; pm.dispose(); s.traverse(q => { if (q.geometry) { q.geometry.dispose(); q.material.dispose(); } }); }
@@ -167,7 +167,7 @@ function createEvent3d(T, host, o = {}) {
         const s = p.to && leave > 0 ? ease2(Math.min(1, leave / 0.8)) : 0; p.mesh.position.set(p.x + (s && (p.to[0] - p.x) * s), (p.y || 0) + (g.low ? -0.36 : 0), p.z + (s && (p.to[1] - p.z) * s)); p.mesh.rotation.y = p.a;
     }
     let W0 = 0, H0 = 0; const at = new T.Vector3();
-    function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; if (w !== W0 || h !== H0) { W0 = w; H0 = h; gl.setPixelRatio(o.ratio || Math.min(devicePixelRatio || 1, phone ? 1.75 : 2)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } }
+    function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; if (w !== W0 || h !== H0) { W0 = w; H0 = h; gl.setPixelRatio(o.ratio || getSharpness(phone ? 1.75 : 2)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } }
     function frame(dt) {
         if (!now) return; const e = now.e; time += dt; ride = Math.min(1, ride + dt / 1.7); if (leave >= 0) leave += dt;
         let near2 = 0; const go2 = Math.max(0, leave - 0.9), out = leave >= 0 ? go2 * go2 * 2.6 : 0; near2 = ease2(Math.min(1, out / 3.6)); truck.position.x = -(1 - ease(ride)) * 17 + out; truck.position.z = ROAD_LANE + (e.side || 0) * (1 - near2); truck.rotation.y = Math.PI / 2 + (e.side || 0) * 0.05 * Math.sin(Math.PI * near2); truck.position.y = ride < 1 || out ? Math.abs(Math.sin(time * 19)) * 0.012 : 0; if (out > 34 && !gone) { gone = true; truck.visible = false; } if (leave < 0) truck.visible = true;
@@ -179,10 +179,10 @@ function createEvent3d(T, host, o = {}) {
         const tall = Math.max(1, 1.62 / cam.aspect), s = calm ? 0 : Math.sin(time * 0.28) * 0.05, dx = e.cam[0] - e.at[0], dz = e.cam[2] - e.at[2], near = now.v.type === 'van' && now.id !== 'celnice' ? 0.84 : 1; at.set(...e.at); if (near < 1) at.y -= 0.15; cam.position.set(at.x + (dx * Math.cos(s) - dz * Math.sin(s)) * tall * near, at.y + (e.cam[1] - e.at[1]) * tall * near, at.z + (dz * Math.cos(s) + dx * Math.sin(s)) * tall * near); cam.lookAt(at); gl.render(scene, cam);
     }
     let raf = 0, last = 0; const on = () => host.isConnected && !document.hidden;
-    function loop(t) { raf = 0; if (!on()) return; size(); const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; frame(dt); if (!calm) raf = requestAnimationFrame(loop); }
+    function loop(t) { raf = 0; if (!on()) return; size(); if (!warm(scene, cam)) { last = t; raf = requestAnimationFrame(loop); return; } if (t - last < 30) { raf = requestAnimationFrame(loop); return; } const dt = Math.min(0.05, (t - last) / 1000 || 0); /* 30 snímků za vteřinu stačí i na rychlém monitoru */ last = t; frame(dt); if (!calm) raf = requestAnimationFrame(loop); }
     function wake() { if (!raf && on() && !o.hand) { last = performance.now(); raf = requestAnimationFrame(loop); } }
-    const seen = () => wake(); document.addEventListener('visibilitychange', seen); const ro = new ResizeObserver(() => { size(); frame(0); }); ro.observe(host);
+    const seen = () => wake(); document.addEventListener('visibilitychange', seen); const ro = new ResizeObserver(() => { size(); if (now && warm(scene, cam)) frame(0); }); ro.observe(host); warm.after(() => frame(0));
     const KEEP = new Set(Object.keys(W));
     function dispose() { cancelAnimationFrame(raf); raf = 0; o.hand = true; now = null; ro.disconnect(); document.removeEventListener('visibilitychange', seen); wipe(world); wipe(truck); for (const g of geos.values()) for (const n in g) g[n].dispose(); pics.forEach(m => { m.map.dispose(); m.dispose(); }); if (skyMap) skyMap.dispose(); scene.environment.dispose(); gl.dispose(); gl.forceContextLoss(); canvas.remove(); }
-    return { show, go, frame, dispose, gl, scene, cam, wake, stop: () => { cancelAnimationFrame(raf); raf = 0; } };
+    return { show, go, frame, dispose, warm, gl, scene, cam, wake, stop: () => { cancelAnimationFrame(raf); raf = 0; } };
 }

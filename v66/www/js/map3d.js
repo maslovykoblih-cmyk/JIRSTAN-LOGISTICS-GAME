@@ -36,6 +36,7 @@ function showMap3d() {
     box.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.mode === 'flat') === flat));
     why.hidden = !(flat && map3d.why); why.textContent = map3d.why;
     if (flat) { if (map3d.view) map3d.view.stop(); return false; }
+    if (!map3d.view && !place.getClientRects().length) return true; // mapa se staví, až když ji hráč otevře, ne při startu hry
     initWeatherOverlay();
     if (map3d.view) { map3d.view.start(); return true; }
     if (map3d.loading) return true;
@@ -117,7 +118,7 @@ function createMap3d(T, host) {
     host.addEventListener('click', e => { const key = touched && touched.closest('button'); touched = null; if (!key || key.contains(e.target)) return; e.stopPropagation(); e.preventDefault(); key.click(); }, true);
 
     const gl = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false; const warm = createWarmUp(gl, host, 'Stavím krajinu…');
     const cam = new T.PerspectiveCamera(32, 1, 1, 600), tmp = new T.Vector3(), tables = {}, fleet = new Map(), MAX = 6;
     let name = 'eu', calm = isBaseCalm(), pick = null, follow = false, dirty = true, W = 0, H = 0, raf = 0, last = 0, clock = 0, poll = 9, dark = -1, shade = 9, onScreen = true, low = false, slow = [], cities = {}, lift = 0;
     const look = {}, goal = {}; for (const [id, r] of Object.entries(MAP_TABLES)) { const [x, z] = r.xz(r.home); look[id] = { x, z, zoom: r.home[2], yaw: 0 }; goal[id] = { ...look[id] }; }
@@ -298,7 +299,7 @@ function createMap3d(T, host) {
     }
 
     // --- Smyčka ---
-    function resize() { const w = host.clientWidth, h = host.clientHeight, d = low ? 1 : Math.min(devicePixelRatio || 1, phone ? 1.75 : 2); if (!w || !h || (w === W && h === H && gl.getPixelRatio() === d)) return; W = w; H = h; gl.setPixelRatio(d); gl.setSize(W, H, false); cam.aspect = W / H; cam.clearViewOffset(); lift = 0; cam.updateProjectionMatrix(); dirty = true; }
+    function resize() { const w = host.clientWidth, h = host.clientHeight, d = low ? 1 : getSharpness(phone ? 1.75 : 2); if (!w || !h || (w === W && h === H && gl.getPixelRatio() === d)) return; W = w; H = h; gl.setPixelRatio(d); gl.setSize(W, H, false); cam.aspect = W / H; cam.clearViewOffset(); lift = 0; cam.updateProjectionMatrix(); dirty = true; }
     function draw(dt, now = performance.now()) {
         resize(); if (!W) return; if (!calm) { clock += dt; table().drift(dt); }
         move(now); const moved = glide(dt); place(); shade += dt; if (shade > 0.4 || dirty) { shade = 0; gl.shadowMap.needsUpdate = true; } // vozy se hýbou pomalu, stíny stačí párkrát za vteřinu
@@ -306,7 +307,7 @@ function createMap3d(T, host) {
     }
     function frame(now) {
         if (!canvas.offsetParent || document.hidden || !onScreen) { raf = 0; return; }
-        raf = requestAnimationFrame(frame); const ms = now - last; if (ms < 30) return;
+        raf = requestAnimationFrame(frame); if (!warm(table().scene, cam)) { last = now; return; } const ms = now - last; if (ms < 30) return;
         last = now; const dt = Math.min(0.1, ms / 1000); poll += dt; if (poll > 0.5) { poll = 0; refresh(); }
         const t0 = performance.now(); draw(dt, t0); watch(Math.max(ms - 34, performance.now() - t0));
     }
@@ -325,7 +326,7 @@ function createMap3d(T, host) {
     const wake = () => { if (map3d.view && !raf && !isMapFlat() && canvas.offsetParent) start(); };
     new IntersectionObserver(e => { onScreen = e[e.length - 1].isIntersecting; if (onScreen) wake(); }).observe(host);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
-    new ResizeObserver(() => { if (!canvas.offsetParent) return; const was = [W, H].join(); resize(); if ([W, H].join() !== was && raf) draw(0); }).observe(host); // změna velikosti plátno smaže, hned se překreslí
+    new ResizeObserver(() => { if (!canvas.offsetParent) return; const was = [W, H].join(); resize(); if ([W, H].join() !== was && raf && warm(table().scene, cam)) draw(0); }).observe(host); // změna velikosti plátno smaže, hned se překreslí
 
     // --- Myš, prsty, klávesy ---
     const fingers = new Map(); let travel = 0, press = null, pinch = null;
@@ -361,5 +362,5 @@ function createMap3d(T, host) {
     places.onclick = e => { const b = e.target.closest('button'); if (b) { choose(null); goTable(b.dataset.t); refresh(); } };
 
     goTable('eu'); if (!getSettings().fine3d) setFine(false);
-    return { start, stop, setFine, refresh, draw, choose, depart, goTable, hit, zoom, carAt, screen, fleet, tables, goal, look, labels, gl, snap() { for (const id in goal) Object.assign(look[id], goal[id]); dirty = true; }, get table() { return table(); }, get name() { return name; }, get pick() { return pick; }, get follow() { return follow; }, get running() { return !!raf; } };
+    return { start, stop, warm, setFine, refresh, draw, choose, depart, goTable, hit, zoom, carAt, screen, fleet, tables, goal, look, labels, gl, snap() { for (const id in goal) Object.assign(look[id], goal[id]); dirty = true; }, get table() { return table(); }, get name() { return name; }, get pick() { return pick; }, get follow() { return follow; }, get running() { return !!raf; } };
 }

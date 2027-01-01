@@ -13,7 +13,7 @@ function createNavesy3d(T, host, o = {}) {
     const calm = !!o.calm, phone = !!o.phone, soft = window.TRUCK_KIT.soft, FACE = -1.12, FAR = 17; // FACE = natočení, při kterém je vidět otevřený bok
     const canvas = document.createElement('canvas'); canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); host.append(canvas);
     const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep });
-    gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.1; gl.localClippingEnabled = true;
+    const warm = createWarmUp(gl); gl.shadowMap.enabled = getQuality() !== 'nizka'; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.1; gl.localClippingEnabled = true;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, 1, 260); scene.fog = new T.Fog('#d8eefc', 60, 190);
     { const s = new T.Scene(), pm = new T.PMREMGenerator(gl), add = (c, p, w, h, d, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })); m.material.color.multiplyScalar(p); m.position.set(x, y, z); s.add(m); };
       add('#93a9cd', 1, 40, 20, 40, 0, 8, 0); add('#ffffff', 4, 24, 0.2, 14, 0, 16, 0); add('#ffe6c8', 2, 24, 6, 0.2, 0, 6, 18); scene.environment = pm.fromScene(s, 0.03).texture; pm.dispose(); s.traverse(q => { if (q.geometry) { q.geometry.dispose(); q.material.dispose(); } }); }
@@ -110,7 +110,7 @@ function createNavesy3d(T, host, o = {}) {
         goal.dist = Math.max((R + 0.3) / Math.sin(side), R * 0.8 * Math.cos(goal.e) + (TALL / 2 * Math.cos(goal.e) + R * Math.sin(goal.e) + 0.5) / tan);
     }
     let W0 = 0, H0 = 0;
-    function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h || w === W0 && h === H0) return; W0 = w; H0 = h; gl.setPixelRatio(o.ratio || Math.min(devicePixelRatio || 1, phone ? 1.75 : 2)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); fit(); look.dist = goal.dist; dirty = true; }
+    function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h || w === W0 && h === H0) return; W0 = w; H0 = h; gl.setPixelRatio(o.ratio || getSharpness(phone ? 1.75 : 2)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); fit(); look.dist = goal.dist; dirty = true; }
     function turn(dx, dy) { if (spin) setSpin(false); goal.a += dx; if (dy) { goal.e = Math.max(0.05, Math.min(0.95, goal.e + dy)); fit(); } dirty = true; wake(); }
     function zoom(f) { goal.zoom = Math.max(1, Math.min(2.6, goal.zoom * f)); dirty = true; wake(); }
     function setNight(n) {
@@ -134,7 +134,7 @@ function createNavesy3d(T, host, o = {}) {
         const d = look.dist / look.zoom, y = TALL * 0.46; cam.position.set(0, y + Math.sin(look.e) * d, Math.cos(look.e) * d); cam.lookAt(0, y, 0); gl.shadowMap.needsUpdate = true; gl.render(scene, cam); dirty = false;
     }
     let raf = 0, last = 0, seenNow = true; const on = () => host.isConnected && !document.hidden && seenNow;
-    function loop(t) { raf = 0; if (!on()) return; size(); const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; frame(dt); if (!calm || dirty) raf = requestAnimationFrame(loop); }
+    function loop(t) { raf = 0; if (!on()) return; size(); if (!warm(scene, cam)) { last = t; raf = requestAnimationFrame(loop); return; } if (t - last < 30) { raf = requestAnimationFrame(loop); return; } const dt = Math.min(0.05, (t - last) / 1000 || 0); /* 30 snímků za vteřinu stačí i na rychlém monitoru */ last = t; frame(dt); if (!calm || dirty) raf = requestAnimationFrame(loop); }
     function wake() { if (!raf && on() && !o.hand) { last = performance.now(); raf = requestAnimationFrame(loop); } }
 
     // --- Prsty, myš, klávesnice ---

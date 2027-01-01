@@ -51,7 +51,7 @@ body.shell :is(.hud-stat-value, .cislo, .stat-value, .hm-goal h2) { font-family:
 #svet { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
 #svet::after { content:''; position:absolute; inset:0; z-index:3; pointer-events:none; background:linear-gradient(180deg,#120c2873,#120c2800 22%); }
 #svet .sv-photo { position:absolute; inset:-4px; width:calc(100% + 8px); height:calc(100% + 8px); object-fit:cover; object-position:52% 50%; filter:saturate(1.15) brightness(.92); transition:opacity 1.2s var(--klid); } #svet .sv-photo.away { opacity:0; }
-#svet .b3 { display:none; } #svet.live .b3 { display:block; position:absolute; inset:0; margin:0; z-index:2; } #svet.live .sv-photo { opacity:0; }
+#svet .b3 { display:none; } #svet:is(.live, .chysta) .b3 { display:block; position:absolute; inset:0; margin:0; z-index:2; } #svet.live .sv-photo { opacity:0; } #svet.chysta:not(.live) .b3 { visibility:hidden; }
 #svet .b3-stage, #svet .b3-scene { position:absolute; inset:0; height:100% !important; border:0; border-radius:0; }
 #svet :is(.b3-tools, .b3-mode, .b3-views, .b3-hint, .b3-snd, .b3-info, .b3-labels, .b3-flat, .gate-bar, .gate-hud) { display:none !important; }
 #svet.front { pointer-events:auto; } #svet.front .b3-ride:not([hidden]) { bottom:auto; top:var(--pod, 120px); left:50%; right:auto; transform:translateX(-50%); width:max-content; max-width:min(720px, 92vw); }
@@ -196,7 +196,7 @@ body.shell .tab-pane.active { animation:vjezd .5s var(--klid) both; } body.shell
   body.shell .hud-stats-container { order:1; flex:1 1 100%; width:100%; margin:0; gap:8px !important; justify-content:space-between; overflow:visible !important; padding:0 !important; } body.shell .hud-stat-box { min-width:0 !important; min-height:0 !important; } body.shell .hud-stat-value .hud-unit { font-size:11px; } body.shell .hud-stat-primary { order:0; } body.shell .hud-stat-box:not(.hud-stat-primary) .hud-stat-header { font-size:12px; } body.shell .hud-stat-value { font-size:16px; } body.shell .hud-stat-box.hud-stat-primary .hud-stat-value, body.shell .hud-stat-box.hud-stat-primary .hud-stat-value span { font-size:23px; } body.shell .day-tag { font-size:14px; } body.shell .hud-stat-box:nth-child(4) { display:none; }
   body.shell .hud-stat-value .hud-unit { display:none; } body.shell .weather-val { max-width:74px; overflow:hidden; text-overflow:ellipsis; } body.shell .hud-btn { padding:0 12px; gap:0; } body.shell .hud-short > span:last-child { display:none; }
   body.shell .top-bar-actions { order:3; flex:0 0 auto; margin:0 0 0 auto !important; width:auto !important; } body.shell .hud-btn { flex:none; height:44px; }
-  body.shell #goal-bar { order:2; flex:1 1 0; min-width:0; max-width:none; padding:9px 16px 11px; font-size:14px; }
+  body.shell #goal-bar { order:2; flex:1 1 170px; /* vedle tlačítek jen když se vejde, jinak má vlastní řádek */ min-width:0; max-width:none; padding:9px 16px 11px; font-size:14px; }
   body.shell .subbar { margin:0 10px 8px; } .subbar .subgroup.on { width:auto; } body.shell .subbar .nav-btn, body.shell .subbar .nav-btn:hover { min-height:44px !important; padding:0 14px !important; }
   body.shell .content { padding:0 10px 10px !important; } body.shell .tab-pane.active { padding:18px 14px 22px; backdrop-filter:none; -webkit-backdrop-filter:none; } .glass { padding:22px; backdrop-filter:none; -webkit-backdrop-filter:none; }
   body.shell .content h2 { font-size:23px; } body.shell .vz-info { margin:0; padding:18px 4px 4px; background:none !important; } .td-job, .gr-tag { box-sizing:border-box; }

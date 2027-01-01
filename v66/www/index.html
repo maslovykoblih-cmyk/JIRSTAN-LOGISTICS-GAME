@@ -255,7 +255,7 @@
         <div class="sv-side-box"><p class="sv-why glass" hidden></p><div class="sv-mode glass" role="group" aria-label="Jak garáž ukázat"><button type="button" data-k="mode-3d">3D garáž</button><button type="button" data-k="mode-list">Seznam</button></div></div>
       </div>
       <div class="banner">
-        <img src="fleet_base.jpg" onerror="this.style.display='none'">
+        <img src="fleet_base.jpg" loading="lazy" onerror="this.style.display='none'">
         <div class="banner-overlay"><h2>Tvoje auta</h2></div>
       </div>
       <div class="grid" id="fleet-grid"></div>
@@ -264,7 +264,7 @@
     <!-- OVERSEAS (NEW V4.0) -->
     <div id="tab-overseas" class="tab-pane">
       <div class="banner">
-        <img src="overseas.jpg" onerror="this.style.display='none'">
+        <img src="overseas.jpg" loading="lazy" onerror="this.style.display='none'">
         <div class="banner-overlay"><h2>Zámoří a letecká doprava</h2></div>
       </div>
       <p style="color:var(--text-muted); margin-bottom:30px; font-size:15px">Spoj Evropu a Severní Ameriku. Lodě uvezou gigantický náklad, ale jsou pomalé. Letadla jsou blesková, ale provoz stojí majlant. O stroje se starají automatické profesionální posádky.</p>
@@ -289,7 +289,7 @@
       <!-- Stará prodejna, záloha pro renderTrailers() bez navesy.js -->
       <div id="trailers-old" hidden>
       <div class="banner">
-        <img src="trailers_hub.jpg" onerror="this.style.display='none'">
+        <img src="trailers_hub.jpg" loading="lazy" onerror="this.style.display='none'">
         <div class="banner-overlay"><h2>Centrum návěsů</h2></div>
       </div>
       <h3>Tvoje návěsy</h3>
@@ -346,7 +346,7 @@
     <!-- FACTIONS -->
     <div id="tab-factions" class="tab-pane">
       <div class="banner">
-        <img src="factions_bg.jpg" onerror="this.style.display='none'">
+        <img src="factions_bg.jpg" loading="lazy" onerror="this.style.display='none'">
         <div class="banner-overlay"><h2>Korporátní aliance</h2></div>
       </div>
       <p style="color:var(--text-muted); margin-bottom:30px; font-size:15px">Vyzkoumej "Korporátní sítě" pro přístup k těmto gigantům. Plněním jejich specifických zakázek zvyšuješ reputaci a odemykáš exkluzivní, trvalé bonusy pro celou firmu.</p>
@@ -759,6 +759,7 @@
 <script src="lib/chart.umd.js"></script>
 <script src="data.js"></script>
 <script src="js/core.js"></script>
+<script src="js/kvalita.js"></script>
 <script src="js/balance.js"></script>
 <script src="js/effects.js"></script>
 <script src="js/state.js"></script>

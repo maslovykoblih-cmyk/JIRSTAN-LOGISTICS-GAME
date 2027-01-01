@@ -1,0 +1,165 @@
+# Další etapy hry (od 1. 1. 2027)
+
+Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji majitel zahraje a teprve potom jde další. Nahrání na Vercel se domlouvá pokaždé zvlášť.
+
+| Etapa | Co přinese | Potřebuje grafiku | Stav |
+|---|---|---|---|
+| **1. Optimalizace** | hra naskočí dřív, míň se seká, volba kvality obrazu | ne | **hotovo 1. 1. 2027** (kapitola 89) |
+| 2. Městečko žije | hotové stavby posílají vlastní zakázky | ne | další na řadě |
+| 3. Pravidelné linky | auto jezdí stálou trasu a linka se zlepšuje | ne | |
+| 4. Řidiči a cesty | řidič zná cestu, zkušený učí nováčka | ne | |
+| 5. Dispečer a dokládka | pravidla pro dispečera, zásilka po cestě navíc | ne | |
+| 6. Slavnosti a roční období | pouť, dožínky, vánoční trh, zimní městečko | **ano, G11 a G12** | |
+| 7. Předpověď | počasí, nafta a poptávka na tři dny dopředu | ne | |
+| 8. Překladiště | malá hala v jiném městě, rozvoz po okolí | **ano, G13** | |
+| 9. Zámoří bez lodi | místo pro kontejner na cizí lodi | ne | |
+| 10. Soupeři s povahou | společné linky a výpomoc | ne | |
+| 11. Licence, výzkum, firma od nuly | koncese, kurzy, nový druh začátku | podle návrhu | |
+| 12. Zveřejnění | vymyšlené značky, zkouška na telefonech | G8 | až po ostatním |
+
+Čísla níže jsou první odhad. Před zapojením se vždycky změří na odehrané hře.
+
+## Co platí v každé etapě
+
+- Klidné tempo: žádný odpočet, prohrání, blikání ani náhlé zvuky. Co hráč nechá být, počká nebo tiše zmizí bez trestu.
+- Hráč si vybírá mezi dvěma dobrými možnostmi a výsledek je vidět na mapě, na základně nebo v městečku.
+- Žádná nová měna ani body. Stačí peníze, reputace, spokojenost a nálada.
+- Staré uložené hry se načtou beze změny. Starý kód a obrázky se nemažou.
+- Každá etapa končí stejně: vlastní testy, všechny testy, měření výdělku za den před a po, počítač, menší okno a telefon, kapitola v `REVIZE/01_REVIZE_FUNKCI.md`, GitHub.
+
+---
+
+## Etapa 1: Optimalizace (hotovo)
+
+1. Změřit, co hru brzdí: start, každá stránka, herní den, dlouhé hraní. Měření zůstává v `tools/pomoc/mereni.cjs`.
+2. Opravit nejhorší nálezy beze změny vzhledu.
+3. Nastavení „Kvalita obrazu“: Úsporná, Běžná, Pěkná.
+4. Výsledky jsou v kapitole 89.
+
+## Etapa 2: Městečko žije
+
+**Co to dá:** stavby, na které hráč dovezl materiál, začnou samy něco potřebovat. Městečko není jen obrázek.
+
+**Postup**
+1. Tabulka zakázek ke 12 stavbám (`mestecko.js`): pekárna rozváží rohlíky, tržnice jahody a sýry, knihovna objíždí obce, škola jede na výlet, kino čeká na filmy, hasičárna na výstroj, koupaliště na lehátka, nádraží posílá balíky dál, park sazenice, hřiště písek, kašna květiny, rozhledna dalekohled. Ke každé náklad, cíl, druh auta a tři různé věty.
+2. Zakázky chodí z hotových staveb, nejvýš jedna nová za dva dny a dvě otevřené najednou. Čekají, dokud je hráč nevezme nebo neodmítne.
+3. Platí jako běžná jízda na stejnou vzdálenost. Navíc je malé poděkování: svačina z pekárny zvedne náladu řidiče, škola přidá reputaci, kino pustí partu na film (nálada všech +1).
+4. Zakázka je vidět na třech místech: u stavby na obrázku (klidný štítek), v kartě stavby v seznamu a na Zakázkách mezi ostatními. Auto vybírá hráč, nebo ji vezme dispečer jako každou jinou.
+5. Když auto do Jirstanova dojede, v obrázku městečka projede ulicí a stavba poděkuje jednou větou.
+6. Vylepšená stavba posílá zakázky o něco větší.
+
+**Dotkne se:** `mestecko.js`, `mestecko-obraz.js`, `freight.js`, `dispecer.js`, `napoveda.js`.
+**Hotové, když:** nové zakázky nezvednou výdělek za den o víc než 5 % a hra bez městečka běží jako dřív.
+
+## Etapa 3: Pravidelné linky
+
+**Co to dá:** smysl pro každé další auto. Hráč vidí na mapě, jak mu roste síť.
+
+**Postup**
+1. Stránka Zakázky dostane část „Linky“. Linka má dvě města, jedno auto a řidiče.
+2. Otevřít ji jde od druhé kapitoly, pokud má firma aspoň tři auta. Počet linek roste: 1, pak 2, 4 a 6 podle kapitoly.
+3. Auto na lince jezdí samo tam a zpátky. Nebere zakázky z burzy, dokud ho hráč neuvolní. Uvolnit jde kdykoli a linka si pamatuje, co se naučila.
+4. Linka se zlepšuje jízdami, má tři stupně: Nová, Zajetá a Vyhlášená. Zajetá spotřebuje o 5 % míň nafty, Vyhlášená přidá stálého zákazníka.
+5. Výdělek je klidnější, asi 85 až 95 % dobře vybrané zakázky z burzy. **Rozhodnutí:** jistota, nebo volné auto pro lepší nabídky.
+6. Na mapě má linka vlastní barevnou čáru a na základně auto malou cedulku s trasou.
+7. Ranní porada a týdenní přehled řeknou, jak si linky vedou.
+
+**Dotkne se:** nový `linky.js` a `linky.css`, `engine.js` (výběr další jízdy), `dispecer.js`, `map3d.js`, `porada.js`, `week.js`.
+**Hotové, když:** linka nikdy nevydělá víc než dobře vybrané zakázky, konvoj si auto z linky půjčí a zase vrátí, a rozbité auto linku jen pozastaví.
+
+## Etapa 4: Řidiči a cesty
+
+**Postup**
+1. **Zná cestu.** Po pěti jízdách do stejného města tam řidič jezdí o 3 % rychleji, po patnácti o 6 %. Na kartě řidiče je seznam jeho tří nejoblíbenějších měst.
+2. **Učitel.** Řidič od šesté úrovně vezme nováčka na týden s sebou. Nováček se učí dvakrát rychleji, jeho auto mezitím stojí nebo jezdí s někým jiným.
+3. **Sedí mu to.** U zakázky je krátká věta, komu sedne: noční jezdec má rád noční linky, opatrný křehké zboží.
+4. Dva lidé, kteří spolu jezdili, si v příbězích a na poradě občas řeknou o společné jízdě.
+
+**Dotkne se:** `drivers.js`, `skoleni.js`, `lide.js`, `linky.js`.
+**Hotové, když:** řidič bez cest jezdí přesně jako dnes a čísla na školení sedí se součtem.
+
+## Etapa 5: Pravidla pro dispečera a dokládka
+
+**Postup**
+1. Tři přepínače u dispečera: *doma každý večer*, *nejdřív stálí zákazníci*, *nejdřív výdělek*. U každého auta navíc *jezdí jen po okolí*.
+2. Každý přepínač řekne jednou větou, co se změní, a druhý den na poradě dispečer shrne, jak to dopadlo.
+3. Dokládka: když auto nejede plné a po cestě leží menší zásilka, nabídka ukáže jedno tlačítko „Vzít i balíky do Kolína, +1 400 Kč“.
+4. Bez dokládky je auto u zákazníka dřív a zákazník má lepší náladu. Obě volby jsou v pořádku.
+
+**Dotkne se:** `dispecer.js`, `freight.js`, `engine.js`, `customers.js`.
+**Hotové, když:** s vypnutými pravidly rozděluje dispečer jízdy stejně jako dnes.
+
+## Etapa 6: Slavnosti a roční období v městečku
+
+**Nejdřív podklady** (G11 a G12 v `ZADANI-GRAFIKA.md`), potom zapojení.
+
+**Postup**
+1. Zimní obrázek městečka. Prolne se stejně klidně jako dnes den a noc.
+2. Čtyři slavnosti do roka: jarní pouť, letní kino pod širým nebem, dožínky a vánoční trh.
+3. Týden předem městečko řekne, co potřebuje dovézt: kolotoč, stánky, strom. Jde to konvojem, po jednom autě, nebo vůbec.
+4. V den slavnosti je obrázek živější, hraje tichá hudba a všem řidičům stoupne nálada.
+5. Fotka ze slavnosti zůstane v příběhu firmy.
+
+**Hotové, když:** vynechaná slavnost nic nevezme a proběhne menší, bez výčitek.
+
+## Etapa 7: Předpověď a plán na pár dní
+
+**Postup**
+1. Na Dnešku přibude proužek „Příští tři dny“: počasí, cena nafty, po čem bude ve městech sháňka.
+2. Předpověď na zítřek sedí vždycky, na třetí den ve čtyřech z pěti případů.
+3. U každé karty je jedno tlačítko, co s tím: natankovat zásobu, poslat auta do servisu před sněhem, nakoupit zboží do skladu.
+
+**Dotkne se:** `season.js`, `simulation.js`, `today.js`, `trade.js`.
+**Hotové, když:** dnešní počasí a ceny vycházejí stejně často jako dřív, jen se o nich ví předem.
+
+## Etapa 8: Překladiště ve městech
+
+**Největší rozšíření.** Chybějící schod mezi domácí firmou a pobočkou v Americe za 60 milionů.
+
+**Postup**
+1. Od čtvrté kapitoly si hráč pronajme halu v jednom ze šesti měst (první Brno, Plzeň, Ostrava, později Vídeň, Drážďany, Bratislava).
+2. Kamion do ní doveze velký náklad, dodávky s domovem v tom městě ho rozvezou po okolí. Malá auta tak mají práci i ve velké firmě.
+3. Hala má tři stupně: malá rampa, hala, velká hala. Podle nich se vejde 2, 4 a 8 aut.
+4. Na mapě je hala vidět jako malá stavba s logem, klepnutím se ukáže, kdo tam zrovna je.
+5. Linky můžou vést mezi dvěma halami.
+
+**Dotkne se:** nový `prekladiste.js`, `branch.js` (stejný princip jako pobočka), `map3d.js`, `table3d.js`, `engine.js`.
+**Od grafiky:** tři velikosti haly na mapu (G13).
+**Hotové, když:** hra bez překladiště běží přesně jako dnes a zrušený pronájem vrátí auta domů.
+
+## Etapa 9: Zámoří bez vlastní lodi
+
+**Postup**
+1. Od čtvrté kapitoly jde zaplatit místo pro jeden kontejner na cizí lodi.
+2. Hráč vybere zboží ze skladu a přístav. Kamion ho odveze, loď odpluje a za pár dní přijde výplata.
+3. Vydělá míň než s vlastní lodí, zato je dostupné o desítky dní dřív a hráč ví, na co šetří.
+4. Kontejner je vidět na mapě zámoří mezi cizími loděmi.
+
+**Dotkne se:** `trade.js`, `branch.js`, zámoří ve `fleet.js`, `lode3d.js`.
+
+## Etapa 10: Soupeři s povahou
+
+**Postup**
+1. Apex Global Freight spěchá a občas nestíhá: hráč může jízdu převzít.
+2. Vanguard Transport je slušný a nabídne společnou linku.
+3. Obsidian Logistics potřebuje pomoct s velkým objemem, hodí se na konvoj.
+4. Premium Links hledá na drahý náklad spolehlivého partnera.
+5. Apex Monolith zůstává ten, kterého chce hráč jednou dohnat.
+
+**Dotkne se:** `rivals.js`, `competition.js`, `linky.js`, `konvoj.js`.
+**Hotové, když:** koupě akcií a dnešní soupeření fungují dál a spolupráce je jen třetí, klidnější cesta.
+
+## Etapa 11: Licence, výzkum a firma od nuly
+
+1. Koncese pro zvláštní náklady ve Školicím centru (ADR, nadrozměr, chlazené, živá zvířata). Kdo je má dnes, nepřijde o ně.
+2. Výzkum, který opravdu něco odemkne, ne jen přidá procenta.
+3. „Firma od nuly“ jako třetí volba u nové hry: půjčené auto, garáž u domu a první zákazník ze sousedství. Kariéra a Volná hra zůstanou.
+
+Přesný návrh vznikne před začátkem etapy.
+
+## Etapa 12: Příprava na zveřejnění
+
+Vymyšlené značky a masky aut (G8), fotky aut nahradí obrázky vlastních modelů, zkouška na skutečných telefonech, cizí hráči. Případně nové jméno městečka, až ho majitel vymyslí. Jméno je dnes v desítkách textů i v uložených hrách, přejmenování je proto samostatný krok a staré hry se při něm musí převést.
+
+## Odloženo, nenabízet
+Renovace vraku (G5), malované městečko předělané do 3D.

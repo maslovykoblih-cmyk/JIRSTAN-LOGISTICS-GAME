@@ -25,6 +25,9 @@ body.shell[data-tab="machines"] { --s:#2fc8d6; --na:#012c31; }
 body.shell[data-tab="tech"] { --s:#a98aff; --na:#170a45; }
 .rail-btn[data-s="Domů"] { --b:#ff8527; } .rail-btn[data-s="Kariéra"] { --b:#a78fff; } .rail-btn[data-s="Vozy"] { --b:#4fb3ff; } .rail-btn[data-s="Mapa"] { --b:#2fd0ca; } .rail-btn[data-s="Zakázky"] { --b:#35d79c; } .rail-btn[data-s="Lidé"] { --b:#ff7aa6; } .rail-btn[data-s="Firma"] { --b:#ffc42e; }
 
+/* Panely mají plné pozadí, rozmazané sklo pod nimi není vidět. Grafika ho ale počítala znovu s každým snímkem základny, proto je vypnuté. isolation drží stejné pořadí vrstev jako dřív. */
+body.shell :is(#_, .sidebar, .subgroup.on, .tab-pane.active, .glass:not(.rv-card), .tab-pane :is(.card, .btn)) { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; isolation:isolate; }
+
 /* Lišty: tmavé, aby se nepletly s obsahem */
 body.shell .sidebar { background:#1c1342f2; box-shadow:0 10px 34px #120c2859; }
 body.shell .rail-btn, body.shell .rail-btn:hover { color:#d5cdf3; } body.shell .rail-btn.on { color:#fff; }

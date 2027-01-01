@@ -5,11 +5,17 @@
 // ============================================================
 
 const WORLD_PHOTOS = ['styl/firma_1.webp', 'styl/firma_2.webp', 'styl/firma_3.webp', 'styl/firma_4.webp', 'styl/firma_5.webp', 'styl/firma_6.webp'];
-const world = { mode: null, slow: false, front: false }; // front = scéna je na obrazovce Domů vpředu a jde na ni klikat
+const world = { mode: null, slow: false, front: false, covered: false, seen: 0 }; // front = scéna je na obrazovce Domů vpředu a jde na ni klikat, covered = panel stránky ji zakrývá až dolů, seen = kdy se to naposledy zjišťovalo
+// Po kolika milisekundách se kreslí základna za otevřenou stránkou (kvalita.js)
+function getWorldPace() {
+    const now = performance.now(), q = QUALITY[getQuality()]; if (now - world.seen > 500 || !world.seen) { world.seen = now; world.covered = isWorldCovered(); } return (world.covered ? q.covered : q.behind) || 80;
+}
+// Krátká stránka nechá pod sebou kus základny vidět, tam by pomalé kreslení působilo jako sekání
+function isWorldCovered() { const p = !world.front && document.querySelector('.tab-pane.active'); return !!p && getComputedStyle(p).backgroundImage !== 'none' && p.getBoundingClientRect().bottom > innerHeight - 40; }
 
 // Procesor kreslí 3D místo grafiky: hra by se trhala celá, ne jen základna
 function isSoftwareGl() {
-    try { const gl = document.createElement('canvas').getContext('webgl'), x = gl && gl.getExtension('WEBGL_debug_renderer_info'); return !gl || /swiftshader|llvmpipe|software|basic render/i.test(x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch (e) { return true; }
+    try { const gl = document.createElement('canvas').getContext('webgl'), x = gl && gl.getExtension('WEBGL_debug_renderer_info'); const soft = !gl || /swiftshader|llvmpipe|software|basic render/i.test(x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)), free = gl && gl.getExtension('WEBGL_lose_context'); if (free) free.loseContext(); return soft; } catch (e) { return true; }
 }
 function getWorldMode() {
     if (getBaseMode() === 'flat' || world.slow) return 'photo';
@@ -38,20 +44,22 @@ function setWorldPhoto(n) {
 function refreshWorld() {
     const box = document.getElementById('svet'); if (!box) return; refreshHalls();
     const tab = getActiveTab(), framed = tab === 'tower' || tab === 'gate', live = getWorldMode() === 'live';
-    world.front = tab === 'home'; box.classList.toggle('front', world.front); setWorldPhoto(getWorldStage());
+    world.front = tab === 'home'; world.seen = 0; box.classList.toggle('front', world.front); setWorldPhoto(getWorldStage());
     if (world.front) placeWorldCard();
-    if (framed || !live) { box.classList.remove('live'); if (!live && base3d.place === 'world' && base3d.view) base3d.view.stop(); return; }
+    if (framed || !live) { box.classList.remove('live', 'chysta'); if (!live && base3d.place === 'world' && base3d.view) base3d.view.stop(); return; }
     if (document.readyState === 'loading') return document.addEventListener('DOMContentLoaded', refreshWorld, { once: true }); // při startu ještě nejsou načtené všechny skripty
     renderBase3d(true); // scénu přinese sem dozadu
-    // Na mapě a v autosalonu běží jiná 3D scéna, na telefonu stránka základnu zakryje. Vzadu pak zůstane stát poslední obraz.
-    const still = ['dispatch', 'dealer'].includes(tab) || isHallTab(tab) || (!world.front && matchMedia('(max-width: 768px)').matches) || !document.getElementById('menu').hidden;
+    // Na mapě, v autosalonu, u návěsů, v Síni slávy a v městečku běží jiný živý obraz a na Úspornou kvalitu základna za stránkami stojí vždycky, na telefonu stránka základnu zakryje. Vzadu pak zůstane stát poslední obraz.
+    const still = ['dispatch', 'dealer', 'trailers', 'achievements', 'town', 'growth'].includes(tab) || (!world.front && !QUALITY[getQuality()].behind) || isHallTab(tab) || (!world.front && matchMedia('(max-width: 768px)').matches) || !document.getElementById('menu').hidden;
     if (base3d.view && still) setTimeout(() => { if (base3d.place === 'world' && getActiveTab() === tab) base3d.view.stop(); }, 400);
 }
 // Karta budovy nebo vozu na Domů patří hned pod lištu záložek, ta má podle šířky okna jeden nebo dva řádky
 function placeWorldCard() { const bar = document.querySelector('.subbar'); if (bar) document.getElementById('svet').style.setProperty('--pod', Math.round(bar.getBoundingClientRect().bottom + 12) + 'px'); }
 addEventListener('resize', () => { if (world.front) placeWorldCard(); });
 // Volá základna, když je hotová nebo když se na tomhle zařízení trhá
-function worldReady() { if (base3d.place === 'world') document.getElementById('svet').classList.add('live'); }
+function worldReady() { const box = document.getElementById('svet'); box.classList.remove('chysta'); if (base3d.place === 'world') box.classList.add('live'); }
+// Než se grafika připraví, zůstává vzadu fotka a základna se pod ní chystá neviditelná
+function worldSoon() { if (base3d.place === 'world' && !document.getElementById('svet').classList.contains('live')) document.getElementById('svet').classList.add('chysta'); base3d.view.warm.after(worldReady); }
 function worldTooSlow() { world.slow = true; refreshWorld(); }
 
 // Červená tečka u sekce: řidič chce mluvit, je tu nová denní zakázka, někdo sahá na firmu

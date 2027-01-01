@@ -197,6 +197,6 @@ function createPumpy3d(T, host, o = {}) {
         inset(q) { inset = { left: 0, bottom: 0, top: 0, ...q }; wake(); },
         step, // posune čas bez kreslení
         frame(sec = 0) { for (let i = 0; i < sec * 30; i++) step(1 / 30); people.forEach(pose); aim(true); gl.shadowMap.needsUpdate = true; draw(); }, // jeden snímek do obrázku
-        dispose() { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', seen); scene.traverse(q => { if (q.geometry) q.geometry.dispose(); }); geos.forEach(g => Object.values(g).forEach(x => x.dispose())); pics.forEach(m => { m.map.dispose(); m.dispose(); }); gl.dispose(); canvas.remove(); }
+        dispose() { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', seen); scene.traverse(q => { if (q.geometry) q.geometry.dispose(); }); geos.forEach(g => Object.values(g).forEach(x => x.dispose())); pics.forEach(m => { m.map.dispose(); m.dispose(); }); gl.dispose(); gl.forceContextLoss(); canvas.remove(); }
     };
 }

@@ -275,7 +275,7 @@ function openRoad3d(ev, v, d) {
         const win = document.getElementById('modal-overlay'); if (!host.isConnected || win.style.display !== 'flex' || road.view) return; const e = ROAD_EVENTS[ev.id];
         const view = createEvent3d(window.THREE, host, { calm: isBaseCalm(), phone: window.innerWidth < 821 });
         try { view.show({ id: e.scene || ev.id, v: { type: v.type, model: v.model, color: v.color || '', trailer: v.type === 'semi' && v.trailer ? String(v.trailer.n || '') : '' }, look: getGarageLook(d), sign: v.type === 'van' ? 'JIRSTAN' : 'JIRSTAN LOGISTICS', night: getNightLevel(), weather: state.weather, season: getSeason().id, label: `${e.n}: ${v.model} stojí u silnice` }); } catch (x) { view.dispose(); throw x; }
-        stopScenes(); road.view = view; host.classList.add('on'); host.querySelector('canvas').addEventListener('webglcontextlost', () => { host.classList.remove('on'); if (road.view === view) closeRoad3d(); });
+        stopScenes(); road.view = view; view.warm.after(() => { if (road.view === view) host.classList.add('on'); }); host.querySelector('canvas').addEventListener('webglcontextlost', () => { host.classList.remove('on'); if (road.view === view) closeRoad3d(); });
         if (road.open && road.open.done) view.go();
     }).catch(e => { host.classList.remove('on'); console.warn('3D událost:', e); });
 }

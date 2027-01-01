@@ -1,5 +1,7 @@
 # Plán hry po krocích (29. 12. 2026)
 
+> **Stav 1. 1. 2027:** kroky 1, 2, 3, 5, 6 a 7 jsou ve hře. Krok 4 (renovace) je odložený. Co se dělá dál a přesný postup je v **`PLAN-ETAPY.md`**, kam přešly i kroky 8, 9 a 10. Tenhle soubor zůstává jako záznam.
+
 Společný plán pro obě vlákna. **Herní vlákno** (`claude/gracious-davinci-ahymd5`) dělá pravidla, čísla a zapojení. **Grafické vlákno** (`claude/youthful-carson-5o75d1`) dělá modely, obrázky a makety do `podklady/`. Co má připravit grafika, je v `ZADANI-GRAFIKA.md`.
 
 **Od 29. 12. 2026 na přání majitele:** nejdřív se připraví teorie mechanik pro další kroky, vedle hry ve složce `mechaniky/`. Do hry se nic dalšího nezapojuje, dokud to majitel neřekne. Totéž platí pro schválené 3D modely servisu.

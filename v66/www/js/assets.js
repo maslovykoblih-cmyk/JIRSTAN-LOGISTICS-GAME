@@ -12,7 +12,7 @@ function renderGasNetwork() {
 
     let html = `
         <div class="banner">
-            <img src="JIRSTAN BENZINKA.jpg" alt="Benzínka" style="width:100%; height:200px; object-fit:cover; border-radius:8px;" onerror="imgFallback(this)">
+            <img src="JIRSTAN BENZINKA.jpg" loading="lazy" alt="Benzínka" style="width:100%; height:200px; object-fit:cover; border-radius:8px;" onerror="imgFallback(this)">
              <div class="banner-overlay"><h2>Síť čerpacích stanic Jirstan</h2></div>
         </div>
         <p style="color:var(--text-muted); margin-bottom:30px; font-size:15px">Buduj vlastní impérium čerpacích stanic. Generují pasivní příjem a poskytují slevy a bonusy pro tvou flotilu.</p>
@@ -271,7 +271,7 @@ function renderBuses() {
     if (shopEl) {
         shopEl.innerHTML = BUS_DB.map(b => `
             <div class="card">
-                <img src="${b.img}" class="card-img" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(45deg, #333, #555)'; this.parentElement.innerHTML+='<span style=&quot;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.8);padding:10px 15px;border-radius:6px;font-size:12px;color:#999&quot;>Foto chybí</span>'">
+                <img src="${b.img}" loading="lazy" class="card-img" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(45deg, #333, #555)'; this.parentElement.innerHTML+='<span style=&quot;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.8);padding:10px 15px;border-radius:6px;font-size:12px;color:#999&quot;>Foto chybí</span>'">
                 <div class="card-body">
                     <h3>${b.model}</h3>
                     <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Kapacita: ${b.capacity} | Luxus: ${'⭐'.repeat(b.luxury)}<br>Tržby linek ×${b.load.toLocaleString('cs-CZ')}</div>

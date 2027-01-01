@@ -423,7 +423,7 @@ const allLandCargoes = Object.keys(CARGO_TYPES)
 const licensedCargoes = Object.keys(cargoToLicenseMap);
 
 const mapBgImage = new Image();
-mapBgImage.src = 'mapa_pozadi.jpg';
+// mapBgImage.src = 'mapa_pozadi.jpg'; // starý podklad mapy se už nikde nekreslí, proto se při startu nestahuje
 mapBgImage.onload = () => {
     if (document.getElementById('tab-dispatch').classList.contains('active')) {
         renderMap();

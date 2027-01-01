@@ -24,6 +24,8 @@ body.shell #menu h2 { margin:0 0 4px; font-size:22px; color:#fff; }
 
 .mn-set { display:flex; flex-direction:column; padding:4px 20px; border:1px solid #ffffff24; border-radius:18px; background:#2a2448d9; }
 .mn-set label { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:62px; padding:8px 0; border-bottom:1px solid #ffffff17; cursor:pointer; } .mn-set label:last-child { border:0; }
+.mn-kval { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; padding:12px 0; border-bottom:1px solid #ffffff17; } .mn-kval > span { flex:1 1 200px; } .mn-kval > div { display:flex; gap:4px; padding:4px; border-radius:99px; background:#ffffff14; }
+.mn-kval button { min-height:44px; padding:0 16px; border:0; border-radius:99px; background:none; color:#fff; font:600 14.5px var(--text); cursor:pointer; } .mn-kval button:hover { background:#ffffff1f; } .mn-kval button[aria-pressed=true] { background:#ffb27a; color:#2b1402; }
 .mn-set b { display:block; font-size:15.5px; } .mn-set small { display:block; margin-top:2px; color:#c3bede; font-size:13px; line-height:1.4; }
 .mn-set input { flex:none; margin:0; accent-color:var(--accent); cursor:pointer; } .mn-set input[type=checkbox] { width:26px; height:26px; } .mn-set input[type=range] { width:170px; height:44px; }
 

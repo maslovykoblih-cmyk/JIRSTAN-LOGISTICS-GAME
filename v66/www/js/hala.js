@@ -73,7 +73,7 @@ function refreshHalls() {
 }
 
 // --- Scéna. Staví se, až když je potřeba. Po odchodu stojí a za minutu se uklidí, ať telefonu nebere paměť. ---
-function dropHall(h) { clearTimeout(h.bye); h.bye = 0; if (h.hall) h.hall.dispose(); if (h.host) h.host.remove(); h.hall = null; }
+function dropHall(h) { clearTimeout(h.bye); h.bye = 0; if (h.hall) { h.loading = false; h.hall.dispose(); } /* i hala, která se teprve chystala, se příště otevře znovu */ if (h.host) h.host.remove(); h.hall = null; }
 const isHallOn = h => !!h.hall && h.host.isConnected;
 function startHall(h) {
     clearTimeout(h.bye); h.bye = 0; const box = document.getElementById('hala'), phone = matchMedia('(max-width: 768px)').matches;
@@ -87,7 +87,7 @@ function startHall(h) {
         try {
             h.host = document.createElement('div'); h.host.className = 'hl-scene'; box.prepend(h.host); h.phone = phone; h.frames = [];
             h.hall = h.build(window.THREE, h.host, { calm: isBaseCalm(), phone, onFrame: () => moveHallTags(h), onPick: n => { if (h.onScene) return h.onScene(n); if (h.place !== 'all' || isHallBusy(h)) return; const t = h.tags.find(q => q.n === n); if (t && t.act) t.act(); else if (h.pickMore) h.pickMore(n); } });
-            tameHall(h.hall.gl); h.fill(true); aimHall(h, true); putHallTags(h); ready();
+            const gl = h.hall.gl; if (!gl) ready(); tameHall(gl, () => { h.frames = []; ready(); }); h.fill(true); aimHall(h, true); putHallTags(h);
         } catch (e) { console.warn('3D hala:', e); fail('Tohle zařízení 3D neumí, ukazuju seznam.'); }
     }, 30);
     if (window.THREE) return run();
@@ -105,10 +105,15 @@ const HALL_PACE_KEY = 'jirstan_haly', HALL_PACE_DAYS = 7;
 function readHallPace() { try { const x = JSON.parse(localStorage.getItem(HALL_PACE_KEY)); return x && [1, 2].includes(x.low) && Math.abs(Date.now() - x.at) < HALL_PACE_DAYS * 864e5 ? x.low : 0; } catch (e) { return 0; } }
 function slowHallPace() { hallPace.low++; try { localStorage.setItem(HALL_PACE_KEY, JSON.stringify({ low: hallPace.low, at: Date.now() })); } catch (e) { /* platí jen teď */ } }
 const hallPace = { low: readHallPace(), ratio: [9, 1.25, 1] };
-function tameHall(gl) {
-    if (!gl) return; const draw = gl.render.bind(gl); let done = 0;
+const getHallLow = () => getQuality() === 'nizka' ? 2 : hallPace.low;
+// Hráč si vybral jinou kvalitu: haly se postaví znovu a co si samy ubraly, zkusí ještě jednou
+function resetHallPace() { hallPace.low = 0; try { localStorage.removeItem(HALL_PACE_KEY); } catch (e) { /* platí jen teď */ } Object.values(halls).forEach(h => { if (!isHallOn(h) && !h.loading) dropHall(h); }); }
+function tameHall(gl, onReady) {
+    if (!gl) return; const draw = gl.render.bind(gl), warm = createWarmUp(gl); let done = 0, at = null;
+    warm.after(() => { if (at) gl.render(...at); if (onReady) onReady(); });
     gl.render = (scene, cam) => {
-        const low = hallPace.low, max = hallPace.ratio[low]; if (gl.getPixelRatio() > max && !gl.getRenderTarget()) gl.setPixelRatio(max);
+        if (!gl.getRenderTarget()) { at = [scene, cam]; if (!warm(scene, cam)) return; }
+        const low = getHallLow(), max = Math.min(hallPace.ratio[low], getSharpness()); if (gl.getPixelRatio() > max && !gl.getRenderTarget()) gl.setPixelRatio(max);
         if (low !== done) { done = low; scene.traverse(q => { if (!q.isDirectionalLight || !q.castShadow) return; if (low > 1) q.castShadow = false; else { q.shadow.mapSize.multiplyScalar(0.5); if (q.shadow.map) { q.shadow.map.dispose(); q.shadow.map = null; } } }); gl.shadowMap.needsUpdate = true; }
         draw(scene, cam);
     };
@@ -117,7 +122,7 @@ function tameHall(gl) {
 function watchHallSpeed(h) {
     if (document.hidden) return; const f = h.frames, now = performance.now(); f.push(now); if (f.length < 60) return;
     const gaps = f.slice(20).map((t, i, a) => i ? t - a[i - 1] : 0).slice(1).sort((a, b) => a - b); h.frames = []; const mid = gaps[Math.floor(gaps.length / 2)];
-    if (mid > 45 && hallPace.low < 2) return slowHallPace(); if (h.mode !== 'auto' || mid < 90) return;
+    if (mid > 45 && getHallLow() < 2) return slowHallPace(); if (h.mode !== 'auto' || mid < 90) return;
     h.why = 'Hala se tu trhala, ukazuju seznam.'; h.render();
 }
 // Vzadu zůstane volné místo vedle panelu, na telefonu nad ním

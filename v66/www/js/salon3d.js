@@ -11,7 +11,7 @@ function createSalon3d(T, host) {
         <div class="b3-seg sa-zoom"><button type="button" data-do="in" aria-label="Přiblížit">+</button><button type="button" data-do="out" aria-label="Oddálit">−</button></div></div>`;
     const canvas = host.querySelector('canvas'), said = host.querySelector('.sa-say'), key = d => host.querySelector(`[data-do=${d}]`);
     const gl = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true, powerPreference: 'high-performance' });
-    gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false; const warm = createWarmUp(gl, host, 'Rozsvěcím salon…');
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 90);
     let calm = isBaseCalm(), low = false, dirty = true, raf = 0, last = 0, clock = 0, poll = 0, onScreen = true, slow = [], sky = -1, size = '';
     let car = null, sig = '', roll = 0, inCab = false, spin = !calm, lampsOn = false, lamp = 0, sayAt = 0;
@@ -199,7 +199,7 @@ function createSalon3d(T, host) {
 
     // --- Smyčka ---
     function resize() {
-        const w = host.clientWidth, h = host.clientHeight, dpr = low ? 1 : Math.min(window.devicePixelRatio || 1, 2); if (!w || !h || size === [w, h, dpr].join()) return;
+        const w = host.clientWidth, h = host.clientHeight, dpr = low ? 1 : getSharpness(); if (!w || !h || size === [w, h, dpr].join()) return;
         size = [w, h, dpr].join(); gl.setPixelRatio(dpr); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (inCab) sit(true); else { fit(); if (car) look.dist = car.dist; } dirty = true;
     }
     const at = new T.Vector3(), dir = new T.Euler(0, 0, 0, 'YXZ');
@@ -229,7 +229,7 @@ function createSalon3d(T, host) {
     function light() { const n = getNightLevel(); if (n === sky) return; sky = n; panes.color.set('#a9d2f7').lerp(new T.Color('#1b1f4d'), n); hemi.intensity = 0.75 - n * 0.12; dirty = true; }
     function frame(now) {
         if (!canvas.offsetParent || document.hidden || !onScreen) { raf = 0; return; }
-        raf = requestAnimationFrame(frame); const ms = now - last; if (ms < 30) return;
+        raf = requestAnimationFrame(frame); if (!warm(scene, cam)) { last = now; return; } const ms = now - last; if (ms < 30) return;
         last = now; const dt = Math.min(0.1, ms / 1000); clock += dt; poll += dt; if (poll > 1) { poll = 0; light(); }
         const t0 = performance.now(); draw(dt); watch(Math.max(ms - 34, performance.now() - t0));
     }
@@ -246,10 +246,10 @@ function createSalon3d(T, host) {
     const wake = () => { if (salon.view && !raf && !isSalonPhoto() && !isMenuOpen() && canvas.offsetParent) start(); };
     new IntersectionObserver(e => { onScreen = e[e.length - 1].isIntersecting; if (onScreen) wake(); }).observe(host);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
-    new ResizeObserver(() => { if (canvas.offsetParent) { const was = size; resize(); if (size !== was && raf) draw(0); wake(); } }).observe(host);
+    new ResizeObserver(() => { if (canvas.offsetParent) { const was = size; resize(); if (size !== was && raf && warm(scene, cam)) draw(0); wake(); } }).observe(host);
 
     setSpin(spin); if (!getSettings().fine3d) setFine(false);
-    return { start, stop, show, setFine, wake, turn, zoom, sit, setLamps, goal, look, gl, scene, cam, draw, hitAt, sides, seller,
+    return { start, stop, warm, show, setFine, wake, turn, zoom, sit, setLamps, goal, look, gl, scene, cam, draw, hitAt, sides, seller,
         greet() { setLamps(true); if (inCab) sit(false); dirty = true; }, // po koupi se auto rozsvítí a dostane firemní nápis
         setCalm(on) { calm = on; setSpin(!on); dirty = true; }, get car() { return car; }, get inCab() { return inCab; }, get spin() { return spin; }, get lamps() { return lampsOn; }, get running() { return !!raf; }, get fine() { return !low; }, get said() { return said.hidden ? '' : said.textContent; } };
 }

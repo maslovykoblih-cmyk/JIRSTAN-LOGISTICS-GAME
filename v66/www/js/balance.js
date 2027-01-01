@@ -249,11 +249,13 @@ const DEMAND_PREMIUM = { food: 0.90, parts: 0.50, electronics: 0.30, fresh_food:
 const CHIP_CRISIS = 2.5, FOOD_GLUT = 0.7;
 const STORAGE_PENALTY = 0.20, STORAGE_PENALTY_DAYS = 3;
 
+// Zápis čísel se připraví jednou a pak se jen používá, chystat ho při každém čísle je pomalé
+const csFormat = (() => { const made = {}; return d => made[d] = made[d] || new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: d }); })();
 function pct(value, digits = 2) {
-    return (Math.round(value * 100 * 1e6) / 1e6).toLocaleString('cs-CZ', { maximumFractionDigits: digits }) + '\u00A0%';
+    return csFormat(digits).format(Math.round(value * 100 * 1e6) / 1e6) + '\u00A0%';
 }
 // Číslo česky: 1 234 567,5. d = nejvyšší počet desetinných míst.
-const cs = (n, d = 0) => Number(n).toLocaleString('cs-CZ', { maximumFractionDigits: d });
+const cs = (n, d = 0) => csFormat(d).format(Number(n));
 function kc(value) { return Math.floor(value).toLocaleString('cs-CZ') + '\u00A0Kč'; }
 function daysText(n) { return n + (n === 1 ? ' den' : n > 0 && n < 5 ? ' dny' : ' dní'); }
 

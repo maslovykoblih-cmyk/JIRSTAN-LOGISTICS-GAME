@@ -293,6 +293,40 @@ Období a noc (úprava hotové letní krajiny):
 
 ---
 
+## G11. Jirstanov v zimě a v dalších obdobích
+Malované městečko je ve hře (`v66/www/jirstanov/`, skládá ho `v66/www/js/mestecko-obraz.js`). Dnes je v něm pořád léto. Potřeba pro **etapu 6** v `PLAN-ETAPY.md`, do té doby nespěchá.
+
+- **Zima je nejdůležitější.** Jaro a podzim jsou menší změna, jdou udělat později.
+- **Nic se nesmí posunout.** Každý nový obrázek má stejnou velikost a stejné místo jako dnešní letní, hra je jen prolne. Zdroj jsou dnešní soubory: vezmi je a nech generátor změnit jen období.
+- **Soubory:** složka `podklady/jirstanov/zima/`, jména stejná jako dnes: `krajina.webp` (2400 × 1029, do 450 kB), `popredi-silnice.webp`, `popredi-vlak.webp` a ke každé z 12 staveb jen `…-hotovo.webp` a `…-vylepseno.webp`. Rozestavěné fáze v zimě zůstanou dnešní.
+- **Co se v zimě změní:** sníh na střechách, trávě a stromech, zamrzlé jezírko, koupaliště zakryté, na náměstí teplá světla. Silnice a koleje odklizené.
+- **Začni krajinou, pekárnou a parkem** a ukaž je majiteli složené v jednom náhledu.
+
+## G12. Slavnosti v městečku
+Potřeba pro **etapu 6**. Čtyři slavnosti, ke každé:
+
+1. **Vrstva do obrázku** `podklady/jirstanov/slavnosti/<jméno>.webp`, 2400 × 1029, průhledné pozadí, do 200 kB. Leží na náměstí kolem kašny (střed 1050, 620) a na volné trávě pod ním, nesmí zakrýt stavby.
+2. **Plakát** `podklady/styl/slavnost_<jméno>.webp`, 800 × 500, bez nápisů, do 70 kB.
+
+| Jméno | Co na ní je |
+|---|---|
+| pout | kolotoč, řetízák, stánky s balonky |
+| kino | plátno mezi dvěma stromy, deky a lampiony, večer |
+| dozinky | věnec, vůz se slámou, dlouhé stoly |
+| vanoce | strom se světýlky, dřevěné stánky, kluziště (patří k zimě z G11) |
+
+Nápisy a loga prosím ne, doplní je hra. **Začni poutí** a ukaž ji majiteli.
+
+## G13. Překladiště na mapu
+Potřeba pro **etapu 8**, do té doby nespěchá.
+
+- **Soubor:** nový `podklady/modely/prekladiste3d.js`, stavba přes `BaseKit` stejně jako domy na mapě v `table3d.js`. Funkce `DEPOT_BUILD[stupen](k)`, stupeň je 1 až 3.
+- **Tři velikosti:** malá rampa se stříškou, hala se dvěma vraty, velká hala se šesti vraty a dvorem. Tmavě modré střechy a oranžový pruh jako na základně.
+- **Velikost:** do 900 trojúhelníků na stupeň, bez textur. Na mapě je hala malá, proto jednoduché tvary.
+- Jeden **obrázek haly zblízka** `podklady/styl/prekladiste.webp`, 1600 × 900, do 160 kB, na stránku překladiště.
+
+---
+
 ## Zpráva pro grafické vlákno
 Tohle stačí vložit do druhého vlákna:
 

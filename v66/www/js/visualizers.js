@@ -659,7 +659,7 @@ function initMegaHqVisualizer() {
     function animLoop() {
         if (megaHqVisualizer && megaHqVisualizer.canvas && document.getElementById('tab-dispatch').classList.contains('active')) {
             megaHqVisualizer.update();
-        }
+        } else return setTimeout(animLoop, 500); // mimo mapu se nic nekreslí
         requestAnimationFrame(animLoop);
     }
     requestAnimationFrame(animLoop);

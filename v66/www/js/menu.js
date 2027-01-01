@@ -82,7 +82,7 @@ const MENU_PAGES = {
             <label><span><b>Hlasitost</b><small id="mn-vol">${getVolumeText(s.volume)}</small></span><input type="range" min="0" max="100" step="5" value="${s.volume}" data-set="volume" aria-label="Hlasitost"></label>
             ${check('dark', isDarkMode(), 'Tmavý režim', 'tmavé pozadí i karty, barvy zůstanou')}
             ${check('calm', isBaseCalm(), 'Méně pohybu', 'auta, lidé ani obrázky se nehýbou')}
-            ${check('fine3d', s.fine3d, 'Vysoká kvalita 3D', 'stíny a jemný obraz, vypni ji na slabším telefonu')}
+            <div class="mn-kval" role="group" aria-label="Kvalita obrazu"><span><b>Kvalita obrazu</b><small>${QUALITY[getQuality()].s}</small></span><div>${Object.entries(QUALITY).map(([k, q]) => `<button type="button" data-m="quality" data-q="${k}" aria-pressed="${k === getQuality()}">${q.n}</button>`).join('')}</div></div>
             ${check('world', getWorldMode() === 'live', 'Živá základna za hrou', 'na slabším zařízení ji zastoupí fotka')}</div>
             <button type="button" data-m="sounds"><b>Zvuky</b><span>co má být slyšet</span></button>
             <div class="mn-small"><button type="button" data-m="refresh">Obnovit obrazovku</button><button type="button" data-m="reset">Začít tuhle hru znovu</button></div>
@@ -140,6 +140,7 @@ menu.box.addEventListener('click', e => {
     else if (m === 'new') { menu.free = false; showMenuPage('new'); }
     else if (m === 'start') startNewGame(slot);
     else if (m === 'play') playSlot(slot);
+    else if (m === 'quality') { const q = e.target.closest('[data-q]').dataset.q; setQuality(q); showMenuPage('settings', true); menu.box.querySelector(`[data-q=${q}]`).focus({ preventScroll: true }); }
     else if (m === 'refresh') { closeMenu(); manualRefresh(); }
     else if (m === 'reset') { closeMenu(); resetGame(); }
     else if (m === 'manager') openSaveManager();

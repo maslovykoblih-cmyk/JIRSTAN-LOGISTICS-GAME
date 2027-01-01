@@ -55,7 +55,7 @@ const TROPHY_CUP = { bg: '#a9b4ff', make(k, X) { // pro úspěchy, které svou t
 function createTrophies3d(T, host, o = {}) {
     const calm = !!o.calm, phone = !!o.phone, soft = window.TRUCK_KIT.soft, CW = 2.75, CH = 3.5, OH = 2.53, DEEP = 1.9;
     const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); host.append(canvas);
-    const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep }); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false; gl.toneMapping = T.NeutralToneMapping || T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.02;
+    const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep }); const warm = createWarmUp(gl); gl.shadowMap.enabled = getQuality() !== 'nizka'; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false; gl.toneMapping = T.NeutralToneMapping || T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.02;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(18, 1, 1, 120); scene.background = new T.Color('#e9ecfa');
     // Odrazy: světlá místnost s okny a tmavším dolním okrajem, ať má zlato kresbu
     { const s = new T.Scene(), pm = new T.PMREMGenerator(gl), add = (c, p, w, h, d, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })); m.material.color.multiplyScalar(p); m.position.set(x, y, z); s.add(m); };
@@ -115,7 +115,7 @@ function createTrophies3d(T, host, o = {}) {
     function fit() { if (!W0) return; const tan = Math.tan(cam.fov * Math.PI / 360), w = cols * CW + 0.24, h = rows * CH + 0.12; cam.aspect = W0 / H0; cam.position.set(0, 0, Math.max(h / 2 / tan, w / 2 / tan / cam.aspect)); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); if (o.onPlace && slots.length) { const p = new T.Vector3(), at = (x, y) => { p.set(x, y, 0.2).project(cam); return [(p.x + 1) / 2 * W0, (1 - p.y) / 2 * H0]; }; o.onPlace(slots.map(s => { const a = at(s.x - CW / 2 + 0.12, s.y + OH), b = at(s.x + CW / 2 - 0.12, s.y - 0.92); return { id: s.a.id, x: a[0], y: a[1], w: b[0] - a[0], h: b[1] - a[1], sill: at(s.x, s.y - 0.2)[1] - a[1] }; })); } }
     // Poměr stran, při kterém stěna vyplní obraz přesně
     const ratio = (n, c) => (c * CW + 0.24) / (Math.ceil(n / c) * CH + 0.12);
-    function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h || w === W0 && h === H0) return; W0 = w; H0 = h; gl.setPixelRatio(o.ratio || Math.min(devicePixelRatio || 1, phone ? 1.75 : 2)); gl.setSize(w, h, false); fit(); dirty = true; }
+    function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h || w === W0 && h === H0) return; W0 = w; H0 = h; gl.setPixelRatio(o.ratio || getSharpness(phone ? 1.75 : 2)); gl.setSize(w, h, false); fit(); dirty = true; }
     const ease = t => t * t * (3 - 2 * t), M4 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), one = new T.Vector3(1, 1, 1), P = new T.Vector3();
     function frame(dt) {
         if (!slots.length || !W0) return; clock += dt; let live = dirty;
@@ -129,11 +129,11 @@ function createTrophies3d(T, host, o = {}) {
         if (!live) return false; dirty = false; gl.shadowMap.needsUpdate = true; gl.render(scene, cam); return true;
     }
     let raf = 0, last = 0, seenNow = true, held = false; const on = () => host.isConnected && !document.hidden && seenNow && !o.hand;
-    function loop(t) { raf = 0; if (!on()) return; size(); const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; if (frame(dt) || held) raf = requestAnimationFrame(loop); } // když se nic nehýbe, nekreslí se
+    function loop(t) { raf = 0; if (!on()) return; size(); if (!warm(scene, cam)) { last = t; raf = requestAnimationFrame(loop); return; } if (t - last < 30) { raf = requestAnimationFrame(loop); return; } const dt = Math.min(0.05, (t - last) / 1000 || 0); /* 30 snímků za vteřinu stačí i na rychlém monitoru */ last = t; if (frame(dt) || held) raf = requestAnimationFrame(loop); } // když se nic nehýbe, nekreslí se
     function wake() { if (!raf && on()) { last = performance.now(); raf = requestAnimationFrame(loop); } }
     function twist(d) { const s = slots.find(q => q.a.id === picked); if (!s) return; s.spin += d; dirty = true; wake(); }
     const hold = v => { held = v; dirty = true; wake(); };
-    const seen = () => wake(), ro = new ResizeObserver(() => { size(); dirty = true; if (!raf) frame(0); }), io = new IntersectionObserver(e => { seenNow = e[e.length - 1].isIntersecting; wake(); }); document.addEventListener('visibilitychange', seen); ro.observe(host); io.observe(host); size();
+    const seen = () => wake(), ro = new ResizeObserver(() => { size(); dirty = true; if (!raf && warm(scene, cam)) frame(0); }), io = new IntersectionObserver(e => { seenNow = e[e.length - 1].isIntersecting; wake(); }); document.addEventListener('visibilitychange', seen); ro.observe(host); io.observe(host); size();
     function dispose() { cancelAnimationFrame(raf); raf = 0; o.hand = true; ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', seen); wipe(wall); slots.length = 0; for (const m of [...Object.values(M), ghost]) m.dispose(); halo.dispose(); scene.environment.dispose(); gl.dispose(); gl.forceContextLoss(); canvas.remove(); }
     return { set, pick, twist, hold, frame, size, ratio, dispose, gl, scene, cam, slots, wake, get running() { return !!raf; } };
 }

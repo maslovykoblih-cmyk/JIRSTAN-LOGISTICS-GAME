@@ -31,7 +31,7 @@ function renderMachines() {
     putTower(shop, MACHINES_DB.map(kind => {
         const n = getMachinesOf(kind).length, price = getBuyPrice(kind.c), gain = getMachineGain(kind);
         const say = gain > 0 ? `${n ? 'Další ' : ''}+${kc(gain)} denně` : 'Další by si na elektřinu nevydělal';
-        return towerRow('mach-' + kind.id, `<img src="${kind.img}" alt="" onerror="imgFallback(this)">`, kind.bg || '#fff', kind.n, say, kc(price), n ? `máš ${n}` : 'zatím nemáš', 'ma-row' + (n ? ' own' : '') + (state.money < price ? ' poor' : ''));
+        return towerRow('mach-' + kind.id, `<img src="${kind.img}" loading="lazy" alt="" onerror="imgFallback(this)">`, kind.bg || '#fff', kind.n, say, kc(price), n ? `máš ${n}` : 'zatím nemáš', 'ma-row' + (n ? ' own' : '') + (state.money < price ? ' poor' : ''));
     }).join(''));
     // Podíly a trasy po převzatých firmách se koupit ani prodat nedají
     const other = machines.map((m, i) => getMachineKind(m) ? '' : `<div class="ve-row done"><i class="ikona" style="--c:#ffe08a">${hallIcon('stavba')}</i><span><b>${txt(m.n)}</b><small>${incomes[i] > 0 ? `Vydělá ${kc(incomes[i])} denně` : 'Máš z převzetí firmy'}</small></span></div>`).join('');
@@ -52,7 +52,7 @@ function showMachineWindow(id) {
     const kind = MACHINES_DB.find(m => m.id === id); if (!kind) return;
     const own = getMachinesOf(kind), n = own.length, price = getBuyPrice(kind.c), gain = getMachineGain(kind), last = own[n - 1], back = last ? Math.floor(numOr(last.c, 0) * MACHINE_SELL) : 0, tons = QUARRY_MACHINES.includes(id) ? x => ` (${cs(Math.floor(x / GRAVEL_PRICE))} t)` : () => '';
     const lines = [['Máš', n ? `${n}×` : 'zatím žádný'], n ? ['Dohromady denně', kc(getMachineTotal(kind)) + tons(getMachineTotal(kind))] : null, [n ? 'Další kus přidá' : 'Vydělá denně', gain > 0 ? kc(gain) + tons(gain) : 'nic, elektřina by stála víc'], gain > 0 ? ['Zaplatí se za', daysText(Math.ceil(price / gain))] : null].filter(Boolean);
-    const photo = place => `<span class="ma-photo ${place}" style="--c:${kind.bg || '#fff'}"><img src="${kind.img}" alt="" onerror="imgFallback(this)"></span>`; // na telefonu nahoře, na počítači vpravo, aby byla koupě vidět bez posouvání
+    const photo = place => `<span class="ma-photo ${place}" style="--c:${kind.bg || '#fff'}"><img src="${kind.img}" loading="lazy" alt="" onerror="imgFallback(this)"></span>`; // na telefonu nahoře, na počítači vpravo, aby byla koupě vidět bez posouvání
     showTowerModal(kind.n, `${photo('top')}${MACHINE_JOBS[id] || ''} ${kind.inc > 0 ? `Každý další stejný stroj vydělá o ${pct(1 - MACHINE_REPEAT)} míň, v okolí pro něj není tolik práce.` : 'Čím víc serverů, tím míň vytěží každý z nich.'}`, lines,
         [[towerPrice(n ? 'Koupit další' : 'Koupit', price), `buyMachine(${MACHINES_DB.indexOf(kind)})`, 'btn-green', state.money < price], back > 0 && [`Prodat jeden za ${kc(back)}`, `sellMachine('${last.id}', ${back})`, 'btn-dark']], '', { side: photo('side'), links: getMachineLinks(kind), id: 'mach-' + id });
 }

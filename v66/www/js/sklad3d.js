@@ -241,6 +241,6 @@ function createSklad3d(T, host, o = {}) {
         still: n => !!docks[n].now && docks[n].next === undefined && docks[n].x === 0, // auto stojí u rampy
         inset(q) { inset = { left: 0, bottom: 0, top: 0, ...q }; wake(); },
         frame(sec = 0) { for (let i = 0; i < sec * 30; i++) step(1 / 30); seatFork(); people.forEach(p => pose(p)); aim(true); gl.shadowMap.needsUpdate = true; draw(); }, // jeden snímek do obrázku
-        dispose() { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', seen); scene.traverse(q => { if (q.geometry) q.geometry.dispose(); }); pics.forEach(m => { m.map.dispose(); m.dispose(); }); gl.dispose(); canvas.remove(); }
+        dispose() { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', seen); scene.traverse(q => { if (q.geometry) q.geometry.dispose(); }); pics.forEach(m => { m.map.dispose(); m.dispose(); }); gl.dispose(); gl.forceContextLoss(); canvas.remove(); }
     };
 }

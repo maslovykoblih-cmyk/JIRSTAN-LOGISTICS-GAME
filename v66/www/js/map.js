@@ -192,18 +192,17 @@ function initWeatherOverlay() {
         weatherParticles.push(new Particle());
     }
     
+    let clean = true;
     function animate() {
-        requestAnimationFrame(animate);
-        if (!canvas.offsetParent) return;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        
-        const w = state.weather || 'sun';
-        if (w === 'sun' || w === 'storm') return;
+        const w = state.weather || 'sun', dry = w === 'sun' || w === 'storm';
+        if (!canvas.offsetParent || dry) { if (!clean) { ctx.clearRect(0, 0, canvas.width, canvas.height); clean = true; } return setTimeout(animate, 400); } // schovaná mapa ani slunečno nic nekreslí, stačí se občas podívat
+        setTimeout(() => requestAnimationFrame(animate), 20); // 30 snímků za vteřinu stačí
+        clean = false; ctx.clearRect(0, 0, canvas.width, canvas.height);
         
         if (canvas.width !== Math.floor(canvas.clientWidth) || canvas.height !== Math.floor(canvas.clientHeight)) resizeCanvas();
         
         weatherParticles.forEach(p => {
-            p.update();
+            p.update(); p.update(); // snímků je polovina, kapky padají stejně rychle
             p.draw();
         });
     }

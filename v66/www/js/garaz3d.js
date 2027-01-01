@@ -155,6 +155,6 @@ function createGaraz3d(T, host, o = {}) {
         at(i, [x, y, z]) { const b = bays[i]; tv.set(i < 0 ? vx + x : X(i) + x, y, z + (b ? b.z : 0)).project(cam); return [(tv.x + 1) / 2 * W, (1 - tv.y) / 2 * HH, tv.z < 1]; }, // bod u místa i na obrazovce, slouží štítkům
         inset(q) { inset = { left: 0, bottom: 0, top: 0, ...q }; wake(); },
         frame(sec = 0) { for (let i = 0; i < sec * 30; i++) step(1 / 30); people.forEach(pose); aim(true); gl.shadowMap.needsUpdate = true; draw(); }, // jeden snímek do obrázku
-        dispose() { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', seen); scene.traverse(q => { if (q.geometry) q.geometry.dispose(); }); pics.forEach(m => { m.map.dispose(); m.dispose(); }); gl.dispose(); canvas.remove(); }
+        dispose() { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener('visibilitychange', seen); scene.traverse(q => { if (q.geometry) q.geometry.dispose(); }); pics.forEach(m => { m.map.dispose(); m.dispose(); }); gl.dispose(); gl.forceContextLoss(); canvas.remove(); }
     };
 }
