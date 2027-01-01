@@ -506,7 +506,7 @@ Odzkoušeno: robot odjel všech sedm směn do konce s náhodnými událostmi, k 
 Odzkoušeno: všech deset scén se čtyřmi vozy, auto při odjezdu do ničeho nenarazí. Den, večer, noc, déšť, sníh, klidný režim, okna 320 až 1280 px, paměť při opakování neroste. Scéna má 34 až 93 tisíc trojúhelníků, nejvíc ovce. Nezkoušeno ve hře a na skutečném telefonu.
 
 ## G9 Náklady pro konvoj, všech osm druhů
-`dino`, `pout` a `vrtule` schválil majitel 31. 12. 2026 a od té doby se nezměnily (náhled `konvoj.jpg`). `cirkus, koncert, hvezdarna, akvarium` a `hriste` **čekají na schválení** (náhled `konvoj-dalsi.jpg`). Každý druh má všech pět částí na dodávce, sólu a kamionu, ukázka je `konvoj.html`. Zbývá jen volitelná scéna dojezdu (G9b).
+Všech osm druhů schválil majitel (`dino`, `pout`, `vrtule` náhled `konvoj.jpg`, `cirkus, koncert, hvezdarna, akvarium, hriste` náhled `konvoj-dalsi.jpg`). Každý druh má všech pět částí na dodávce, sólu a kamionu, ukázka je `konvoj.html`. Zbývá jen volitelná scéna dojezdu (G9b).
 
 **`modely/konvoj3d.js`** – načíst až za `base3d, models3d, navesy3d, tahace3d, dodavky3d`.
 - Stačí přidat autu pole `convoy`: `BASE_BUILD.truck(k, { …v, convoy: 'dino:0:1' }, 'cab' | 'trailer')`. Text je `druh:část`, první auto má na konci `:1` a dostane praporek. Část je pořadí v `parts` (`job.order`).
@@ -547,6 +547,41 @@ Schváleno majitelem 31. 12. 2026. Přání majitele: rozšířit a vylepšit vr
 - Při šířce okna kolem 1 100 px se ve hře už dnes překrývá Most s tlačítkem Otevřít bránu a Vylepšit s Otáčet. Při zapojování to opravit.
 
 Odzkoušeno v kopii hry: všech 14 nákupů, brána, volání, klepnutí, host u brány, který čeká na hráče, zápis s fotkou, klidný režim, den, noc a zima. V ukázce okna 320 až 1280 px, telefonní režim, paměť při opakování neroste, v průjezdu nic nepřekáží víc než dřív. Zvuky jsou změřené (podobně hlasité jako dřív, bez ran), ale posoudit je musí majitel poslechem. Nezkoušeno na skutečném telefonu.
+
+## Jirstanov: městečko ve 3D a předlohy pro generátor
+**Čeká na schválení.** Náhled `mestecko.jpg`, ukázka `mestecko.html`. Majitel si v programujícím vlákně řekl o malovaný obrázek z generátoru (G10), tohle vzniklo souběžně. Má vybrat: 3D rovnou do hry, nebo malovaný obrázek podle předloh níž. Do té doby nic nezapojovat.
+
+### A) 3D městečko
+**`modely/mestecko3d.js`** – načíst až za `base3d, season3d, models3d, navesy3d, tahace3d, dodavky3d`. Nahradí obsah `.mt-scene`, kreslený obrázek nechat jako náhradu, když 3D nejde spustit.
+- `const m = createTown3d(box, { town: getTown, see: id => …, base: () => openTab('tower'), night: getNightLevel, trucks: () => state.vehicles, sound: playSound, calm, phone })` a pak `m.start()`. `box` musí mít výšku. Přesný popis je v záhlaví souboru.
+- Po každé změně `state.town` zavolat `m.build()`, po změně hodiny nebo období `m.sky()`. Při odchodu ze záložky `m.stop()`, při zrušení prvku `m.dispose()`. Prvek nesmí `renderTown` pokaždé přepsat přes `innerHTML`, jinak se scéna staví znovu.
+- `town()` vrací `{ have: [{ id }], now: { id, need, got } }`, tedy přímo `getTown()`. Model stav jen čte.
+- Dvanáct staveb podle `id` z `TOWN_BUILDS`. Rozestavěná stavba roste podle `got / need`: zdi, lešení, jeřáb a hromada za každou fůru. Po dokončení vyskočí a jednou se nad ní rozsypou konfety.
+- S každou stavbou přibude domek a chodci, cestičky vedou jen k tomu, co stojí nebo se staví.
+- `m.focus(id)` přiblíží stavbu, `m.focus(null)` vrátí celé město. Klepnutí volá `see(id)` a `base()`. Tažením se město na telefonu posouvá, na počítači pootočí.
+- `m.deliver(auto, hotovo)` pošle po silnici fůru, zastaví u stavby a teprve pak zavolá `hotovo`.
+- `m.photo(id, šířka, výška)` vrátí obrázek stavby na kartu při výběru. Stačí vyrobit jednou a zapamatovat.
+- **`modely/mestecko-zvuky.js`**: `Object.assign(SOUND_KIT, TOWN_ZVUKY)`. Tři zvuky: `townDone`, `townLoad`, `townTrain`. Druh doplnit do `SOUND_KINDS`.
+- V režimu `calm` se nic nehýbe a snímek se kreslí jen po změně.
+
+**Na co si dát pozor**
+- Celé město má asi 80 tisíc trojúhelníků a 115 kreslení na snímek. Mimo záložku ho nenechávat běžet, na telefonu předat `phone`.
+- Základna v obrázku je vždycky stejná, neroste podle věže hráče.
+
+**Vyzkoušeno:** všech dvanáct staveb postavených po fůrách, klepnutí na každou i na základnu, čtyři období, den, večer a noc, klidný režim, paměť po opakovaném stavění, šířky 320 až 1280 bodů. Scéna se spustila i nad kopií hry z `claude/gracious-davinci-ahymd5`. **Nevyzkoušeno:** skutečný telefon a zapojení do záložky Jirstanov.
+
+### B) Předlohy pro malovaný obrázek (G10)
+Ve složce `jirstanov/`, 3D snímky bez nápisů. Generátor z nich má převzít úhel, světlo a rozmístění, malbu udělá sám. Všechny mají stejnou kameru, takže stavba sedne do krajiny.
+
+| Předloha | K čemu | Místo v krajině 2600 × 1016 (vlevo, nahoře, šířka, výška) |
+|---|---|---|
+| `predloha-krajina.jpg` | krajina bez staveb | celá |
+| `predloha-pekarna.jpg` | Pekárna | 627, 436, 357, 278 |
+| `predloha-skola.jpg` | Škola | 446, 299, 407, 317 |
+| `predloha-kasna.jpg` | Kašna | 951, 518, 239, 186 |
+| `predloha-cele.jpg` | celé město, jen pro představu | |
+
+Zbylých devět předloh se dodělá, když majitel vybere malovanou cestu. Místa platí pro tyhle předlohy, ne pro rozložení v zadání G10.
 
 ## Odloženo
 
