@@ -32,7 +32,77 @@ Přilož hotovou pekárnu z bodu 2 kvůli úhlu a stylu.
 Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A cheerful small construction site: half-built brick walls with wooden scaffolding, a yellow tower crane lifting a wooden crate, neat piles of bricks and planks, a concrete mixer, a red and white barrier and two friendly builders with yellow helmets and orange vests. Slightly elevated front view, the same camera angle as the attached building. Show only this single object, the whole object visible with a clear margin on all sides, on a perfectly flat solid magenta background (#FF00FF). No ground plane, no scenery, no gradient, and no shadow on the magenta background. Do not use magenta in the object itself. Aspect ratio 5:4. No text, no letters, no logos, no watermark.
 ```
 
-## Ostatní stavby
+## Zkouška: hotovo
+Krajina, pekárna, vylepšená pekárna a staveniště jsou vystřižené ve složce (`nahled.jpg`). Krajina se ještě upraví, generátor do ní přidal dva domky na místa pro stavby.
+
+### Úprava krajiny
+Přilož hotovou krajinu.
+```text
+Edit the attached landscape. Keep the camera, composition, style, colors and lighting exactly the same. Make only these changes: remove the two cottages with wooden fences next to the church (the one with the blue roof and the one with the red roof and two dormer windows) together with their fences and gardens, and replace them with empty lawn. Remove the four round trees standing in the lower half of the front lawn, and remove the sheep and hay bales cut off by the bottom edge. Leave the front lawn empty with only grass and small flowers. Do not add anything new. No text, no letters, no logos, no watermark. Aspect ratio 21:9.
+```
+
+## Rychlejší postup pro ostatní stavby
+V Gemini stačí v jedné konverzaci poslat jednou úvod s hotovou pekárnou a pak ke každé stavbě jen předlohu a krátký popis.
+```text
+I will now ask for more objects for the same game, one per message. The attached bakery is the style master. Every object must match its art style, materials, level of detail, lighting and camera height exactly. With each request I attach a simple layout reference: keep its camera angle, size and position in the frame and its main parts, but redraw it with the same rich detail as the bakery. Always show only the single object, whole, with a clear margin, on a perfectly flat solid magenta background (#FF00FF), without shadow on the background. Aspect ratio 5:4. No text, no letters, no logos, no watermark. Do not generate anything yet, just confirm.
+```
+
+**Škola**, přilož `predloha-skola.jpg`
+```text
+A friendly Czech village school with two wings, orange-red tiled roofs, a central gable with a round clock without numbers, a blue front door, large white windows, a small blue flag on top, bushes, a colorful hopscotch on the path and a few children with backpacks.
+```
+
+**Kašna**, přilož `predloha-kasna.jpg`
+```text
+A round stone town fountain with clear turquoise water and, on top of the center column, a small truck carved from stone with water arcs spraying around it, a light stone paving circle around the basin, small flower beds and two people enjoying it.
+```
+
+**Park**, přilož `predloha-park.jpg`
+```text
+A small oval town park with a blue pond, a little wooden bridge, white ducks, a violet-roofed wooden gazebo, a sandy path, lush round trees, flower beds and wooden benches.
+```
+
+**Hřiště**, přilož `predloha-hriste.jpg`
+```text
+A sandy oval children's playground with a violet and yellow swing set, a wooden tower with a red roof and a yellow slide, a colorful sandbox, a small merry-go-round, spring riders, a bench and happy children.
+```
+
+**Tržnice**, přilož `predloha-trznice.jpg`
+```text
+A lively open-air market made of five wooden stalls with striped awnings in red, green, violet, orange and blue, full of crates with fruit, strawberries, vegetables and flowers, with cheerful stallholders and shoppers.
+```
+
+**Knihovna**, přilož `predloha-knihovna.jpg`
+```text
+A small classical town library in soft lavender stone with four white columns, a violet roof, an open book relief on the gable, tall windows, wide steps, a dark violet door, a reading bench and an outdoor sculpture of giant stacked books with a child sitting on top.
+```
+
+**Hasičárna**, přilož `predloha-hasicarna.jpg`
+```text
+A red fire station with two garage doors, one closed and one open, a tall square tower with a pointed red roof, a shiny red fire engine with a ladder driving out, a hydrant, a coiled hose and two friendly firefighters.
+```
+
+**Koupaliště**, přilož `predloha-koupaliste.jpg`
+```text
+A summer outdoor swimming pool with clear turquoise water, a long curvy coral-orange water slide with a small tower, a sandy sunbathing area, colorful parasols and deck chairs, small changing cabins and happy swimmers with inflatable rings.
+```
+
+**Kino**, přilož `predloha-kino.jpg`
+```text
+A cozy retro small-town cinema with a deep violet facade, a big empty coral-red marquee framed with glowing light bulbs, glass doors with warm light inside, two abstract picture posters, a short red carpet with golden posts and a small popcorn cart.
+```
+
+**Rozhledna**, přilož `predloha-rozhledna.jpg`
+```text
+A tall wooden lookout tower with crossed beams, a winding staircase, a viewing platform with railings, a red pointed roof with a small yellow flag, a telescope and two small visitors waving.
+```
+
+**Nádraží**, přilož `predloha-nadrazi.jpg`
+```text
+A charming small Czech railway station with a cream facade, a blue tiled roof, a central clock tower with a clock without numbers, a covered platform behind it, benches, suitcases, a stationmaster with a red cap and a few travelers.
+```
+
+## Ostatní stavby, celá zadání a vylepšené verze
 ### Škola
 Přilož `predloha-skola.jpg` a hotovou pekárnu, formát 5:4.
 ```text
