@@ -75,6 +75,49 @@ Přilož hotovou pekárnu z bodu 2 kvůli úhlu a stylu.
 Cozy stylized 3D illustration for a warm, family-friendly management game, like a high-quality handcrafted diorama: soft rounded shapes, slightly chunky proportions, smooth matte clay-like materials with subtle hand-painted texture, rich saturated but warm colors, soft global illumination, gentle contact shadows, warm summer daylight from the upper left. A cheerful small construction site: half-built brick walls with wooden scaffolding, a yellow tower crane lifting a wooden crate, neat piles of bricks and planks, a concrete mixer, a red and white barrier and two friendly builders with yellow helmets and orange vests. Slightly elevated front view, the same camera angle as the attached building. Show only this single object, the whole object visible with a clear margin on all sides, on a perfectly flat solid magenta background (#FF00FF). No ground plane, no scenery, no gradient, and no shadow on the magenta background. Do not use magenta in the object itself. Aspect ratio 5:4. No text, no letters, no logos, no watermark.
 ```
 
+## Díly pro animace
+Generátor dodá dílky a pózy, pohyb dělá kód. Kouř, prach, jiskření vody, světýlka a déšť kreslí kód úplně sám. Vše je i v `jirstanov-animace.zip`.
+
+### Stavba: začátek (přilož obrázek D)
+```text
+Edit the attached picture with the construction sites. Same camera, and everything outside the sites must stay exactly the same. Show every site at an earlier stage: only a dug foundation pit, concrete foundations, the first two rows of bricks, piles of soil, pallets with material and a low fence. No scaffolding, no cranes, no people. Each site stays on its own plot and fades naturally into the grass. No text, no logos. Aspect ratio 21:9.
+```
+
+### Stavba: těsně před dokončením (přilož obrázek A)
+```text
+Edit the attached picture of the complete town. Same camera, and everything else must stay exactly the same. Show the twelve public places (lookout tower, school, bakery, fountain, market, library, cinema, railway station, park, playground, swimming pool, fire station) almost finished: their final shape and roof are done, but light wooden scaffolding stands in front, some walls are still unpainted, windows are covered with foil and a few planks and paint buckets lie around. Cottages, church and trucking base stay finished. No cranes, no people at the sites. No text, no logos. Aspect ratio 21:9.
+```
+
+### Dělníci (přilož obrázek A)
+```text
+The attached town picture is the style master: match its cozy 3D look, materials, colors, sunlight from the upper left and its camera looking slightly down. Create a sprite sheet of one friendly builder, always the same person: yellow helmet, orange vest, blue trousers, the same size and facing right in every pose. Twelve poses in 4 columns and 3 rows. Row 1: four steps of a walk cycle. Row 2: four steps of a walk cycle carrying a plank on the shoulder. Row 3: hammer raised, hammer down, laying a brick, waving happily. Arrange the items in a clean grid with wide empty gaps, nothing touching or overlapping, every item whole. Perfectly flat solid magenta background (#FF00FF), no shadows on the background, no pink or magenta in the items. No text, no letters, no numbers, no logos, no watermark, no grid lines. Aspect ratio 4:3, highest resolution.
+```
+
+### Stavební stroje po dílech (přilož obrázek A)
+```text
+The attached town picture is the style master: match its cozy 3D look, materials, colors, sunlight from the upper left and its camera looking slightly down. Create separate parts of construction machines, seen from the side, so they can be animated. Items: 1. yellow tower crane mast with cabin but without the horizontal arm, 2. only the horizontal crane arm with its counterweight, 3. only the crane hook with a short straight rope, 4. a wooden crate, 5. a pallet with bricks, 6. a bundle of planks, 7. a small yellow excavator body with cabin and tracks but without its arm, 8. only the excavator arm with the bucket, 9. the stand of an orange concrete mixer without the drum, 10. only the mixer drum, 11. a wheelbarrow, 12. a wooden construction fence segment. Arrange the items in a clean grid with wide empty gaps, nothing touching or overlapping, every item whole. Perfectly flat solid magenta background (#FF00FF), no shadows on the background, no pink or magenta in the items. No text, no letters, no numbers, no logos, no watermark, no grid lines. Aspect ratio 4:3, highest resolution.
+```
+
+### Lidé ve městě (přilož obrázek A)
+```text
+The attached town picture is the style master: match its cozy 3D look, materials, colors, sunlight from the upper left and its camera looking slightly down. Create a sprite sheet of six townspeople, one per row, each drawn in four steps of a walk cycle, facing right, identical clothes, face and size within the row. Row 1: a woman in a yellow dress with a shopping bag. Row 2: a man in a green sweater. Row 3: a boy with a blue backpack. Row 4: a girl with a balloon. Row 5: an older man with a hat and a cane. Row 6: a person in a red jacket walking a small brown dog on a leash. Arrange the items in a clean grid with wide empty gaps, nothing touching or overlapping, every item whole. Perfectly flat solid magenta background (#FF00FF), no shadows on the background, no pink or magenta in the items. No text, no letters, no numbers, no logos, no watermark, no grid lines. Aspect ratio 3:4, highest resolution.
+```
+
+### Auta a vlak (přilož obrázek A)
+```text
+The attached town picture is the style master: match its cozy 3D look, materials, colors, sunlight from the upper left and its camera looking slightly down. Create small vehicles for the road, all in exact side view facing right, seen slightly from above, in matching scale, without any brand marks: 1. a red family car, 2. a blue family car, 3. a yellow town bus, 4. a white delivery van with an orange stripe, 5. a truck with a cream cab and a violet trailer, 6. a cyclist, 7. a green locomotive, 8. a green passenger wagon. Arrange the items in a clean grid with wide empty gaps, nothing touching or overlapping, every item whole. Perfectly flat solid magenta background (#FF00FF), no shadows on the background, no pink or magenta in the items. No text, no letters, no numbers, no logos, no watermark, no grid lines. Aspect ratio 4:3, highest resolution.
+```
+
+### Zvířata a obloha (přilož obrázek A)
+```text
+The attached town picture is the style master: match its cozy 3D look, materials, colors, sunlight from the upper left and its camera looking slightly down. Create small decorative items. Row 1: a white sheep standing, the same sheep grazing, the same sheep in two walking steps. Row 2: a small bird flying to the right in four wing positions. Row 3: a white duck swimming, the same duck with its head under water, a cat sitting, the same cat stretching. Row 4: three different soft white clouds and one colorful hot air balloon. Arrange the items in a clean grid with wide empty gaps, nothing touching or overlapping, every item whole. Perfectly flat solid magenta background (#FF00FF), no shadows on the background, no pink or magenta in the items. No text, no letters, no numbers, no logos, no watermark, no grid lines. Aspect ratio 4:3, highest resolution.
+```
+
+### Pohyblivé části města (přilož obrázek A)
+```text
+The attached town picture is the style master: match its cozy 3D look, materials, colors, sunlight from the upper left and its camera looking slightly down. Create separate small parts to be animated: 1. a yellow flag on a pole in three waving positions, 2. a blue flag on a pole in the same three waving positions, 3. a merry-go-round for children seen slightly from above, 4. only a swing seat with its two straight ropes and a happy child, 5. a red and white inflatable ring with a swimmer, 6. a small wooden rowing boat with a person, 7. a red balloon, 8. a round clock face without numbers and without hands, 9. a closed garage door of a fire station, 10. a small red fire engine with a ladder facing right. Arrange the items in a clean grid with wide empty gaps, nothing touching or overlapping, every item whole. Perfectly flat solid magenta background (#FF00FF), no shadows on the background, no pink or magenta in the items. No text, no letters, no numbers, no logos, no watermark, no grid lines. Aspect ratio 4:3, highest resolution.
+```
+
 ## Zkouška: hotovo
 Krajina, pekárna, vylepšená pekárna a staveniště jsou vystřižené ve složce (`nahled.jpg`). Krajina se ještě upraví, generátor do ní přidal dva domky na místa pro stavby.
 
