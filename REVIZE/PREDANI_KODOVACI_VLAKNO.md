@@ -1,68 +1,60 @@
-# Předání pro nové kódovací vlákno (29. 12. 2026)
+# Předání pro nové kódovací vlákno (1. 1. 2027)
 
-Hra je ve `v66/www/` na větvi `claude/gracious-davinci-ahymd5`. Tohle vlákno dělá mechaniky a kód. Modely a obrázky dělá druhé vlákno na `claude/youthful-carson-5o75d1`.
+Hra je ve `v66/www/` na větvi `claude/gracious-davinci-ahymd5`, commituje a pushuje se přímo na ni. Tohle vlákno dělá mechaniky a kód. Modely a obrázky dělá grafické vlákno na `claude/youthful-carson-5o75d1`, tu větev jen číst. Starší znění předání je v historii gitu.
 
-## Co má nové vlákno udělat
-1. Zkontrolovat, že po skladu nic nespadlo (viz Stav testů).
-2. ~~Zapojit **krok 7: mzdy a Simona**, části 7a až 7e.~~ Hotovo, kapitola 75.
-3. Pustit všechny sady testů, dopsat kapitolu 75 do `01_REVIZE_FUNKCI.md` a uložit na GitHub.
-4. **Potom nahrát hru na Vercel.** Majitel si o to řekl předem, chce si ji hned zahrát. Na nic dalšího z plánu se s nahráním nečeká.
-5. Hotovo: ranní porada (6c, kapitola 78) a sny řidičů s nástěnkou (6d, kapitola 79). K nástěnce chybí jen dvanáct obrázků, zatím stačí text.
+## Kde to stojí
+- **Hotovo:** kapitoly do 90 v `01_REVIZE_FUNKCI.md`. Poslední je 89 (optimalizace, volba kvality obrazu) a 90 (přání hotových staveb v Jirstanově).
+- **Na Vercelu:** stav po kapitole 89, 19. nahrání, verze `66.20270101.519a`. Kapitola 90 je jen na GitHubu.
+- **Plán:** `podklady/PLAN-ETAPY.md`. Etapy 1 a 2 jsou hotové. `PLAN-KROKY.md` je starší plán.
 
-## Co je hotové
-Kapitoly 72 až 74 v `01_REVIZE_FUNKCI.md`: zakladatelé, události a řidiči, celý servis, celý sklad. Na Vercelu je zatím jen stav po kapitole 64, takže hráč po nahrání uvidí najednou všechno od kapitoly 65.
+## Co je na řadě
+1. Dočíst výsledek testů dole a co chybí, dopustit.
+2. Počkat na slovo majitele, čím pokračovat. Otázka zní: **pověst, promo a výzkum (etapa 4)**, nebo **trh a rivalové (etapa 5)**. Obojí jde bez nové grafiky. Doporučená je čtyřka, pětka na ni naváže.
+3. **Vlastní myčka (etapa 3)** čeká na grafiku. První část (jedno stání, ruční mytí, pohled z auta) už je na grafické větvi v commitu `538bc9a`, popis na konci jejího `podklady/PREDANI.md`. K 1. 1. 2027 u ní stojí „Čeká na schválení majitelem, zatím nezapojovat“. Před prací větev znovu stáhnout a podívat se, jestli už je schválená.
+4. Kapitolu 90 nahrát na Vercel, až si majitel řekne.
 
-## Krok 7: mzdy a Simona
-Návrh `podklady/mechaniky/penize.md`, data `penize-data.js`. Čísla majitel schválil, neměnit.
+Po každé etapě nechat majitele hrát a na další počkat.
 
-| Část | Co |
-|---|---|
-| 7a | karta výdělku u auta: vydělalo, nafta, opravy, řidič, zbylo, a řazení vozového parku podle toho, co zbylo |
-| 7b | mzdy a výplatní páska jednou týdně s týdenním přehledem, tři velikosti platu na stránce Lidé |
-| 7c | Simona: nástup 30 000 Kč, 6 000 Kč týdně, týden zdarma od čtyř řidičů, ranní věta o penězích, audit sama |
-| 7d | „Šetřím na tohle“ v salonu |
-| 7e | bonus ředitele roste do úrovně 30, kdo má víc, tomu zůstane |
-
-Na co si dát pozor:
-- V návrhu jsou ještě stará jména Radim a Vojtěch. Ve hře jsou to **Stanislav Srnka a Jirka Silák**, výplatu neberou. Poznají se přes `isFounder` v `drivers.js`.
-- `UPKEEP_TRUCK` (500 Kč za auto a den) klesne na 0, `UPKEEP_BASE` 1 500 Kč zůstane.
-- Smlouvy dispečera, mechanika a Simony přestanou končit (`STAFF_RENEW`). Zaplacený zbytek se dočerpá, výplata začne až potom.
-- Skladník Matouš (`hasKeeper()` v `sklad-provoz.js`) začne brát 4 000 Kč týdně. Dnes nebere nic a texty ve skladu to musí říct.
-- Výplata nikdy nepošle pokladnu do mínusu, zbytek se přičte k příštímu týdnu.
-- Věty o ceně Simony jsou na víc místech: `core.js` (`cost: 150000`), `lide.js`, `vez.js`, `management.js`, `ui.js` (`runAudit`), automatické vklady v `simulation.js`.
-- „Daňové ráje“ se přejmenují na „Daně bez chyb“, účinek je stejný.
-- Peníze jdou přes `addMoney(částka, druh)`, týdenní přehled dělá `weekDaily()`.
-- Sady, které se změny dotknou nejvíc: `finance vyvazeni ucinky tyden ridici dispecer pujcky prehledy zivot napoveda`.
+## Co majitel řekl při hraní
+- Reputace a promo potřebují vyladit, výzkum je slabý. Trh a rivalové „moc nefungují“ a stránka je zbytečná. Rozbor i návrh obojího je v plánu.
+- Do servisu podle něj jezdí málo aut a nevydělává. Zmínil to dvakrát, při dalším ladění se ho zeptat, jestli to po posledních úpravách sedí.
+- Líbí se mu myčka, městečko, ještěrka a syté barvy. Pastelové nechce. Chce velké karty a každý údaj jen jednou.
+- Jirstanov možná jednou přejmenuje.
+- Hraje na počítači (asi 1536×712) v nejlepší kvalitě obrazu.
 
 ## Pravidla
-- S majitelem česky, krátce, bez dialogů s otázkami. Rozumnou volbu zvolit a říct jakou.
-- Nic nerozbít, kód ani staré obrázky nemazat, `v65/` neměnit. Staré uložené hry musí fungovat, `loadGame` doplňuje chybějící pole. ID porovnávat přes `String(a) === String(b)`.
+- S majitelem česky a krátce, bez dialogů s otázkami, na maličkosti se neptat.
+- Nic nerozbít, kód ani staré obrázky nemazat, `v65/` neměnit. Staré uložené hry musí fungovat. ID porovnávat přes `String(a) === String(b)`.
 - Ceny a čísla mimo schválený návrh neměnit. Vzhled 3D modelů neměnit.
-- Klidné tempo: žádné odpočty, žádná prohra, nic blikajícího ani hlasitého z ničeho nic.
-- **Netlify nenahrávat.** Zbývá tam málo kreditů, poslední nahrání se šetří.
-- Renovace vraku (G5) a vymyšlené značky aut (G8) jsou odložené, nenabízet. `podklady/fotky/van_mb.jpg` a `solo_volvo.jpg` do hry nepatří.
+- Klidné tempo: žádné odpočty, žádná prohra, nic blikajícího ani hlasitého.
+- **Každé nahrání na Vercel potřebuje majitelovo slovo**, svolení platí jen pro to jedno. Repozitář s Vercelem nepropojovat. **Na Netlify nenahrávat.**
+- Obrázky nekreslit. Hned říct, jaké podklady chybí, a napsat zadání do `podklady/ZADANI-GRAFIKA.md` (další volné je G15).
+- Odložené, nenabízet: renovace vraku (G5), vymyšlené značky aut (G8), 3D Jirstanov. `podklady/fotky/van_mb.jpg` a `solo_volvo.jpg` do hry nepatří.
 - Osobní údaje nepatří do kódu, dokumentů ani ven.
 
 ## Jak pracovat
-- Pomůcky jsou v `tools/pomoc/`, začít `. tools/pomoc/s.sh`. Sady testů po dvou na pozadí přes `hlidka.sh`.
-- Po každé změně hry `node tools/pwa/sestav.cjs`, jinak telefon novou verzi nedostane.
-- Soubory ve `v66/www/js/` sdílejí jeden společný prostor jmen, nové jméno nejdřív vyhledat.
-- Zkoušet na telefonu 390×844 a na počítači 1280×593.
+- Pomůcky jsou v `tools/pomoc/` (viz README), začít `. tools/pomoc/s.sh`. Sady testů pouštět přes `hlidka.sh` na pozadí, nejvýš dvě naráz, při třech padají na čas.
+- Testy pouštět na kopii složek `v66 tools podklady REVIZE`, pak se dá mezitím dál psát.
+- Po každé změně hry `node tools/pwa/sestav.cjs`, kontrola `--kontrola`.
+- Soubory ve `v66/www/js/` sdílejí jeden prostor jmen, nové jméno nejdřív vyhledat.
+- Barvy v nových stylech přes `var(--bila,#fff)`, `var(--text-main)` a podobně, jinak nefunguje tmavý režim.
+- Zkoušet na 1536×712, 1280×593 a telefonu 390×844.
+- Přání staveb: logika `mestecko-zakazky.js`, stránka `mestecko.js`, obrázek `mestecko-obraz.js`, test `tools/testy/mestecko.cjs`.
 
 ## Nahrání na Vercel
-Nové sezení nemá přihlášení. Pustit `vercel login`, odkaz poslat majiteli a počkat, platí asi 10 minut. Nic víc od něj není potřeba, na klíče se neptat.
+Nové sezení nejspíš nebude přihlášené. Pustit `vercel login`, odkaz poslat majiteli, platí asi 10 minut.
 
-1. `node tools/pwa/vercel.cjs --slozka $S/vercel-mzdy` (složka nesmí existovat)
-2. `node tools/pomoc/mistni.cjs $S/vercel-mzdy $R/tools/pomoc/zive5m.cjs $S/ok/mistni`
+1. `node tools/pwa/vercel.cjs --slozka $S/nahrat20` (složka nesmí existovat)
+2. `node tools/pomoc/zkouska-slozky.cjs $S/nahrat20`, čeká se `chyby []`
 3. ve složce `vercel deploy --prod --yes --scope <tým> --project jirstan-logistics`, tým ukáže `vercel teams ls`
-4. ověřit součty souborů přes `vercel api /v6/deployments/<id>/files`. Nestahovat všechny soubory naráz, web pak chvíli odpovídá 403.
-5. `node tools/pomoc/ziveklid.cjs`
-
-Repozitář s Vercelem nepropojovat, výchozí větev má starou hru. Adresa: https://jirstan-logistics.vercel.app
+4. `vercel api /v6/deployments/<id>/files > $S/soubory.json` a `python3 tools/pomoc/soucty.py $S/soubory.json $S/nahrat20`. Soubory z webu nestahovat všechny naráz, odpovídá pak chvíli 403.
+5. `node tools/pomoc/zkouska-slozky.cjs $S/nahrat20 https://jirstan-logistics.vercel.app/`
 
 ## Stav testů
-Po zapojení skladu prošlo bez chyby 22 sad a nová hra od dne 1: `sklad jesterka servis obchod pwa vyvazeni zakazky opravy zvuky propojeni styl klid napoveda mobil blikani obdobi prehledy kapitoly finance pujcky garaz pumpy`.
+Po kapitole 90 prošlo bez chyby 28 sad ze 44: `mestecko zakazky dispecer styl tmavy mobil aukce brana cesta finance garaz jesterka kapitoly klid konvoj kvalita mapa3d menu mzdy napoveda obchod obdobi opravy porada prehledy propojeni pujcky pumpy`.
 
-Po zapojení mezd prošly všechny sady i `stare.cjs` a `den1.cjs`. Sada `kapitoly` (přechod na volnou hru) a `sklad` občas spadnou jen na čas, když je počítač přetížený; samostatně projdou.
+V sadě `blikani` nevyšel jeden test (odchod z garáže a návrat), samostatně pak prošel, byla to zátěž při souběhu.
 
-Nezkoušeno na skutečném telefonu a zvuky poslechem.
+**Ještě bez výsledku, dopustit:** `patra pwa ridici salon servis sklad sny trh tyden ucinky udalosti vez3d vyvazeni zivot zvuky` a k tomu `tools/pomoc/stare.cjs` a `den1.cjs`.
+
+Nezkoušeno na skutečném telefonu a zvuky poslechem. Rychlost byla měřená bez grafické karty.

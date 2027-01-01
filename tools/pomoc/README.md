@@ -12,3 +12,5 @@ Nejdřív `. tools/pomoc/s.sh`. Obrázky a výpisy jdou do `$S`, ne do repozitá
 | prst.cjs | příklad opravdového tažení prstem na telefonu |
 | mistni.cjs, zive5m.cjs | zkouška složky pro Vercel na místním serveru |
 | ziveklid.cjs | zkouška živé adresy po nahrání |
+| zkouska-slozky.cjs | projde stránky hry na počítači a telefonu: `node tools/pomoc/zkouska-slozky.cjs <složka> [adresa živé hry]`, čeká se `chyby []` |
+| soucty.py | porovná nahranou složku se soubory na Vercelu |
