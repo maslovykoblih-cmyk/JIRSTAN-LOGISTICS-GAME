@@ -590,4 +590,5 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 - **Stavba vzadu nesmí předběhnout souseda před sebou** (`PRED`: škola za pekárnou, knihovna za tržnicí, nádraží za kinem), jinak je vidět díra. Hlídá to `dalsi()` i `posun()`.
 - Nádraží po dokončení spustí vlak, hasičárna hasičské auto a s počtem hotových staveb přibývají lidé.
 - Stačí načíst vrstvy fází, které hráč právě má. Kreslí se nejvýš 30 snímků za sekundu, na skryté stránce nic. Při omezeném pohybu se díly nekreslí a stavby se jen přepnou.
+- Auta, vlak a lidé jsou vyříznutí z města, do kterého je generátor domaloval, proto mají správný úhel i stín. Koncovka `-p` jede doprava, `-l` doleva, `-s` je stín člověka. `DIL` má navíc kotvu (střed kol nebo chodidel). Auta si drží rozestup a nová vždy přijedou od kraje.
 - Nápisy JIRSTANOV a JIRSTAN jsou text v SVG. Zatím nepoužité díly: kolotoč, houpačka, kruh, loďka, balónek, hodiny, vrata, kolečko a díly jeřábu.
