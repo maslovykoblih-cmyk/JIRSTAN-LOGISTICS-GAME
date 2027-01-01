@@ -609,7 +609,7 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 - Kamera se sama otočí, když jsou viditelné díly hotové. Tažení vedle auta ji otáčí ručně.
 - Velké kartáče jsou zatím vidět jen při pohledu z auta. Portál a velká linka jako další velikosti přijdou po schválení.
 - Při `calm` se nic nehýbe samo, „Dodělat za mě“ umyje auto hned a pohled z auta ukáže rovnou čisté sklo.
-- Ruční mytí má asi 57 tisíc trojúhelníků a nejvýš 77 kreslení, pohled z auta nejvýš 90 tisíc a 100.
+- Ruční mytí má asi 57 tisíc trojúhelníků a nejvýš 77 kreslení, pohled z auta nejvýš 95 tisíc a 108.
 
 **Vyzkoušeno:** všech pět kroků tažením na dodávce, sólu a tahači, čtyři druhy špíny (asi 80 s na auto), samočinné domytí (23 s), klidný režim, paměť po výměně aut, šířky 320 až 1100 bodů. **Nevyzkoušeno:** plynulost na skutečném telefonu.
 
