@@ -53,7 +53,7 @@ Nové sezení nejspíš nebude přihlášené. Pustit `vercel login`, odkaz posl
 5. `node tools/pomoc/zkouska-slozky.cjs $S/nahrat20 https://jirstan-logistics.vercel.app/`
 
 ## Stav testů
-Po kapitole 90 doběhlo všech 44 sad: 43 bez chyby, v sadě `blikani` nevyšel při souběhu jeden test (odchod z garáže a návrat) a samostatně pak prošel. Nová hra (`den1.cjs`) i staré uložené hry (`stare.cjs`) jsou bez chyb. Nic nezbývá dopustit.
+Po kapitole 91 doběhlo všech 45 sad a opravené čtyři sady znovu, všechno bez chyby. Nová hra (`den1.cjs <složka www>`) i staré uložené hry (`stare.cjs`) jsou bez chyb. Nic nezbývá dopustit. Výdělek měřit aspoň na 18 hrách, šest je málo.
 
 `stare.cjs` potřebuje v novém sezení napřed knihovny: `npm i --prefix $S/lib leaflet chart.js`, jinak hlásí „Chart is not defined“.
 

@@ -1505,7 +1505,7 @@ Nové soubory `povest.js`, `promo.js`, `vyzkum-objevy.js` a `povest.css`. Strán
 
 **Pověst** (`state.renown`)
 - Pět stupňů podle reputace: Neznámá firma, Známá v okolí (110), Zavedená (130), Jméno v kraji (160), Pojem (190). Jednou získaný stupeň zůstane, i když číslo klesne. Stará hra ho dostane potichu podle dnešní reputace.
-- Co přináší: od prvního stupně se lidé ozvou sami (zvláštní zakázky na burze, drží tři dny), od druhého se hlásí zkušený řidič, od třetího přijede do servisu o zákazníka víc. Zvláštní zakázky platí běžnou cenu plus 0 až 10 %. Dispečer je nechá hráči. Jejich náklad se nesmí jmenovat jako zboží z trhu.
+- Co přináší: od prvního stupně se lidé ozvou sami (zvláštní zakázky na burze, drží tři dny), od druhého se hlásí zkušený řidič, od třetího přijede jednou za čtrnáct dní do servisu zákazník navíc (i jednou týdně by servis u velké firmy přelezl hranici ze sady `servis.cjs`). Zvláštní zakázky platí běžnou cenu plus 0 až 10 %. Dispečer je nechá hráči. Jejich náklad se nesmí jmenovat jako zboží z trhu.
 - „Čím jsi známý“: spolehlivost, pěkná auta, dobré srdce. Počítá se podíl z dnešních jízd, ne počet, takže velikost firmy nerozhoduje. Den bez jízd nic nemění. Podle nejsilnějšího chodí zakázky.
 - Posledních osm důvodů, proč reputace stoupla nebo klesla. `addReputation` a `complain` mají druhý údaj `why`, nové volání ho má uvést.
 
@@ -1523,4 +1523,6 @@ Nové soubory `povest.js`, `promo.js`, `vyzkum-objevy.js` a `povest.css`. Strán
 
 **Co čeká na grafiku (G15):** malovaná pozadí plakátů, billboard a cedule na mapu, jméno firmy na autech a spojler. Nápis na autech a spojler z návrhu proto ve hře zatím nejsou.
 
-**Výdělek.** Měření po změně se dopíše.
+**Výdělek.** Střední firma (čtyři auta, 18 odehraných her po 15 dnech) 316 900 Kč denně před změnou a 317 900 po ní, tedy +0,3 %. Velká firma (deset aut, 6 her) 1 171 400 a 1 171 300. Jednotlivé hry se liší až o třetinu, menší vzorek nestačí: prvních šest her ukazovalo +5,7 %, dalších dvanáct −2,3 %.
+
+Testy jsou v nové sadě `povest.cjs` (29). Všech 45 sad běželo po zapojení etapy, opravené sady (`servis`, `tmavy`, `povest`, `kvalita`) znovu a bez chyby, stejně tak `den1.cjs` a `stare.cjs`.

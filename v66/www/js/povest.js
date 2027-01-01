@@ -11,11 +11,11 @@ const RENOWN = [
     { rep: 0, n: 'Neznámá firma', say: 'Zatím tě znají hlavně sousedé.', offers: 0, pay: 0 },
     { rep: 110, n: 'Známá v okolí', say: 'V okolí už si tvoje auta lidé spojí se jménem.', gain: 'Lidé, kteří o tobě slyšeli, si sami řeknou o odvoz.', offers: 1, pay: 0 },
     { rep: 130, n: 'Zavedená firma', say: 'Kdo něco potřebuje odvézt, vzpomene si na tebe.', gain: 'O práci se hlásí i zkušený řidič a zvláštní zakázky platí o 5 % líp.', offers: 1, pay: 0.05 },
-    { rep: 160, n: 'Jméno v kraji', say: 'Od hranic k hranicím kraje tě znají na každé pumpě.', gain: 'Do servisu přijede každý den zákazník navíc, zvláštní zakázky jsou dvě a platí o 8 % líp.', offers: 2, pay: 0.08 },
+    { rep: 160, n: 'Jméno v kraji', say: 'Od hranic k hranicím kraje tě znají na každé pumpě.', gain: 'Jednou za čtrnáct dní přijede do servisu zákazník navíc, zvláštní zakázky jsou dvě a platí o 8 % líp.', offers: 2, pay: 0.08 },
     { rep: 190, n: 'Pojem', say: 'Když se řekne kamion, řekne se Jirstan.', gain: 'Jirstanov kvůli tobě vyvěsil praporky a zvláštní zakázky platí o 10 % líp.', offers: 2, pay: 0.1 }
 ];
 const RENOWN_KEEP = 0.93, RENOWN_LOG = 8, KNOWN_DAYS = 3; // kolik ze včerejška zůstane, kolik změn se pamatuje, kolik dní zvláštní zakázka počká
-const SKILLED_LEVEL = 3, GUEST_AT = [12, 14];             // úroveň zkušeného zájemce o práci a hodiny, kdy přijede zákazník servisu navíc
+const SKILLED_LEVEL = 3, GUEST_AT = [12, 14], GUEST_EVERY = 14;             // úroveň zkušeného zájemce o práci a hodiny, kdy přijede zákazník servisu navíc
 // Z čeho je firma známá
 const RENOWN_BY = {
     jizdy: { n: 'Spolehlivost', c: '#3f8cff', say: 'Roste za jízdy doručené včas.', known: 'Vědí, že přijedeš včas.' },
@@ -81,7 +81,7 @@ function addKnownOffers(tidy) {
 }
 
 // --- Co jméno přináší jinde ---
-const getServiceGuests = () => (getRenownTop() >= 3 ? 1 : 0) + (isPromoOn('social') ? 1 : 0);                                   // servis-jmeno.js
+const getServiceGuests = () => (getRenownTop() >= 3 && state.day % GUEST_EVERY === 0 ? 1 : 0) + (isPromoOn('social') ? 1 : 0);                                   // servis-jmeno.js
 const getSkilledCount = () => (getRenownTop() >= 2 ? 1 : 0) + (isPromoOn('radio') ? 1 : 0);                                    // drivers.js
 const getApplicantCount = () => 3 + (state.tech.includes('recruit') ? 1 : 0) + (isPromoOn('radio') ? 1 : 0);
 const hasTownFlags = () => getRenownTop() >= 4 || isPromoOn('esport');                                                         // mestecko-obraz.js
