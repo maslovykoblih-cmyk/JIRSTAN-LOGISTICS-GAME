@@ -107,7 +107,7 @@ function welcomeServicePerson(p, fault) { // zapíše návštěvu a vrátí, kte
 }
 function thankServicePerson(j) { // předání: nálada nebo pověst a zápis do historie
     const p = getServicePerson(j), t = getServiceTrait(j), b = j.best ? 1 : 0, own = t.own && j.tip > 0;
-    if (j.customerId) moveMood(j.customerId, Math.round(SERVICE_MOOD[b] * (t.mood || [1, 1])[b]) + (own ? 2 : 0)); else { const rep = (b ? t.rep === undefined ? SERVICE_REP : t.rep : 0) + (own ? SERVICE_REP : 0); if (rep) addReputation(rep); }
+    if (j.customerId) moveMood(j.customerId, Math.round(SERVICE_MOOD[b] * (t.mood || [1, 1])[b]) + (own ? 2 : 0)); else { const rep = (b ? t.rep === undefined ? SERVICE_REP : t.rep : 0) + (own ? SERVICE_REP : 0); if (rep) addReputation(rep, 'spokojený zákazník servisu'); }
     if (p) state.service.people[p.id] = { at: 0, ...state.service.people[p.id], n: getServiceVisits(p) + 1, last: j.fault };
 }
 

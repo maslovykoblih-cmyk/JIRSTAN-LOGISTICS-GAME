@@ -74,8 +74,12 @@ function createDriver(others = state.drivers, skip) {
 // Tři zájemci o práci. Druhý den přijdou noví, zavření okna je nemění.
 function getApplicants() {
     const a = state.applicants = state.applicants && Array.isArray(state.applicants.list) ? state.applicants : { day: state.day, list: [] };
-    if (a.day !== state.day) { a.day = state.day; a.list = []; }
-    while (a.list.length < 3) a.list.push(createDriver([...state.drivers, ...a.list], a.list.map(d => d.img))); // tři různé tváře
+    if (a.day !== state.day) { a.day = state.day; a.list = []; a.skilled = a.hired = 0; }
+    while (a.list.length < getApplicantCount(a)) { // různé tváře
+        const d = createDriver([...state.drivers, ...a.list], a.list.map(d => d.img));
+        if (numOr(a.skilled, 0) < getSkilledCount()) { a.skilled = numOr(a.skilled, 0) + 1; Object.assign(d, { level: SKILLED_LEVEL, req: Math.round(100 * 1.5 ** (SKILLED_LEVEL - 1)), skills: { spd: SKILLED_LEVEL - 1 } }); } // přišel za jménem firmy (povest.js)
+        a.list.push(d);
+    }
     return a.list;
 }
 
@@ -100,6 +104,7 @@ function getDriverWords(d) {
     if (s === 'hold') say.push('Chvilku to tu zabere, pak pojedu dál.');
     if (d.road && ROAD_EVENTS[d.road.id] && state.day - d.road.day <= 2 && (s === 'road' || s === 'free')) say.push(ROAD_EVENTS[d.road.id].after);
     if (s === 'free') say.push('Auto je připravené. Stačí říct, kam pojedu.', 'Zatím si dám kafe a počkám na zakázku.');
+    if (isOnPoster(d)) say.push('U pumpy mě dneska poznali. Prý z plakátu!');
     if (d.says && (s === 'free' || s === 'road' || s === 'nocar')) say.push(d.says);
     if (s === 'nocar') say.push('Zatím nemám auto. Do kterého si můžu sednout?', 'Těším se, až zase pojedu.');
     if (s !== 'rest' && numOr(d.energy, 100) < 30) say.unshift('Síly docházejí. Hodil by se odpočinek nebo káva.');
@@ -212,7 +217,7 @@ document.getElementById('people').addEventListener('click', e => {
 function openHireModal() {
     const price = getHirePrice(), broke = state.money < price;
     showModal(`<div class="pe-modal"><h2>Kdo přijde do firmy?</h2><p>Nábor stojí ${kc(price)}. Zítra přijdou další zájemci.${broke ? ' <b>Na nábor teď v pokladně není dost peněz.</b>' : ''}</p>
-        <div class="pe-hire">${getApplicants().map((a, i) => { const t = TRAITS.find(x => x.id === a.trait), g = getGift(a); return `<article><img src="${txt(a.img)}" alt="" onerror="imgFallback(this)"><div><h3>${txt(a.name)}</h3><p>${getDriverFrom(a)}${txt(a.bio)}</p><p><b>${getTraitName(t, a)}</b>: ${t.desc}</p><p><b>${g.n}</b>: ${g.say}</p><p>♥ ${txt(a.fav)}</p></div><button type="button" class="btn btn-green" onclick="hireApplicant(${i})" ${broke ? 'disabled' : ''}>Najmout</button></article>`; }).join('')}</div>
+        <div class="pe-hire">${getApplicants().map((a, i) => { const t = TRAITS.find(x => x.id === a.trait), g = getGift(a); return `<article><img src="${txt(a.img)}" alt="" onerror="imgFallback(this)"><div><h3>${txt(a.name)}${a.level > 1 ? ` · úroveň ${a.level}` : ''}</h3><p>${getDriverFrom(a)}${txt(a.bio)}</p><p><b>${getTraitName(t, a)}</b>: ${t.desc}</p><p><b>${g.n}</b>: ${g.say}</p><p>♥ ${txt(a.fav)}</p></div><button type="button" class="btn btn-green" onclick="hireApplicant(${i})" ${broke ? 'disabled' : ''}>Najmout</button></article>`; }).join('')}</div>
         <button type="button" class="btn btn-dark" onclick="closeModal()">Zavřít</button></div>`);
 }
 function hireApplicant(i) {

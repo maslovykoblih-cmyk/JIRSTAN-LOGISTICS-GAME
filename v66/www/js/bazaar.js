@@ -269,11 +269,11 @@ function transferBazaarCarToFleet(idx) {
 
 function checkBazaarSalePR(car) {
     if (car.partQuality === 'cheap' && Math.random() < 0.25) {
-        state.reputation = Math.max(0, (state.reputation || 0) - 15);
+        addReputation(-15, 'levné díly v prodaném autě');
         notify('PR KATASTROFA!', `Zákazník reklamoval vůz ${car.model}! Levné druhovýrobové díly selhaly hned druhý den. Ztráta 15 reputace!`, 'danger');
         pushToTicker(`<b>REKLAMACE BAZARU:</b> Vůz ${car.model} s levnými díly se rozbil. Zákazník požaduje penále. Ztráta 15 reputace.`, 'danger');
     } else if (car.partQuality === 'premium') {
-        addReputation(5);
+        addReputation(5, 'poctivě opravené auto z bazaru');
         notify('SPOKOJENÝ ZÁKAZNÍK', `Zákazník oceňuje prémiové náhradní díly a doporučuje tvůj bazar dále. +5 reputace!`, 'success');
         pushToTicker(`<b>BOP BONUS:</b> Vynikající pověst bazaru díky prémiové opravě vozu ${car.model}. +5 reputace.`, 'success');
     }

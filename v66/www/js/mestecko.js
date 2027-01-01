@@ -72,7 +72,7 @@ function townDelivered(job) {
 function townDaily() {
     townOrdersDaily(); const t = getTown(), n = t.now; if (!n || n.got < n.need || state.day < n.ready) return;
     const b = getTownBuild(n.id), pay = getTownBonus(n); t.now = null; t.pick = []; if (n.up) t.have.find(x => x.id === b.id).up = 1; else t.have.push({ id: b.id, day: state.day }); t.news = b.id; t.seen = true; townView.see = '';
-    addMoney(pay); state.stats.totalEarned += pay; addReputation(TOWN_REP);
+    addMoney(pay); state.stats.totalEarned += pay; addReputation(TOWN_REP, 'nová stavba v Jirstanově'); addGoodDeed(2);
     notify('JIRSTANOV ROSTE', `${n.up ? `${b.n}: vylepšení je hotové.` : `${b.n} stojí. ${b.end}`} Obec přispěla ${kc(pay)}.`, 'success'); pushToTicker(`<b>JIRSTANOV:</b> ${b.n} ${n.up ? 'je hezčí' : 'stojí'} a obyvatel je ${cs(getTownPeople())}.`, 'success'); renderTown();
 }
 // Řádek na Domů: hotová stavba, nebo první pozvánka, dokud se na ni hráč nepodívá
@@ -112,5 +112,5 @@ function renderTown() {
 function leaveTown() { const t = state.town && getTown(); if (t && (t.news || t.thanks) && getActiveTab() === 'town') { t.news = ''; t.thanks = null; townView.see = ''; } }
 document.getElementById('town-box').addEventListener('click', e => {
     const b = e.target.closest('[data-mt]'); if (!b) return; const id = b.dataset.id;
-    ({ pick: () => startTownBuild(id), send: () => { const r = getTownRides()[0]; if (r) takeJobModal(r.id); }, see: () => { townView.see = townView.see === id ? '' : id; renderTown(); }, base: () => openTab('tower') })[b.dataset.mt]();
+    ({ pick: () => startTownBuild(id), send: () => { const r = getTownRides()[0]; if (r) takeJobModal(r.id); }, poster: () => openTab('povest'), see: () => { townView.see = townView.see === id ? '' : id; renderTown(); }, base: () => openTab('tower') })[b.dataset.mt]();
 });

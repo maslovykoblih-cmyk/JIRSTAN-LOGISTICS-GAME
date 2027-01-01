@@ -376,7 +376,7 @@ function towToZajezd(vid) {
     const cost = getTowPrice();
     if (state.money >= cost) {
         addMoney(-cost); addBook(v, 'r', cost);
-        if (v.job) complain(REP_CONTRACT_FAIL); // Nedoručená zakázka kvůli poruše
+        if (v.job) complain(REP_CONTRACT_FAIL, 'náklad z porouchaného auta nedorazil'); // Nedoručená zakázka kvůli poruše
         v.isBroken = false;
         v.wear = 0;
         v.cond = 30; // low cond, must be repaired in Workshop
@@ -549,6 +549,7 @@ function genOffers(force = false) {
         }
         addMoney(-500);
     }
+    const known = getKnownOffers(); // kdo si o firmu řekl sám, počká (povest.js)
     state.offers = [];
     let num = 15 + Math.floor(state.reputation / 10) + (state.hq.office * 2);
     const dests = Object.keys(CITIES);
@@ -708,6 +709,7 @@ function genOffers(force = false) {
         state.offers.push({ id: Date.now() + i, type, dest, pay, cargo, reqLic, isBlackMarket: isBM, isVIP, dist, factionId, why, ...(usa ? { region: 'usa' } : {}), ...(start ? { starter: true } : {}), ...(special ? { special: true } : {}), ...(seasonal ? { season: getSeason().id } : {}), ...(series ? { series: SERIES_RIDES } : {}) });
     }
 
+    state.offers.unshift(...known);
     renderAuction();
     saveGame();
 }
@@ -719,7 +721,7 @@ function renderAuction() {
     const partner = FACTIONS_DB[state.auctionFilter], town = getTownOffersHtml(state.auctionFilter); if (town && el.offsetParent) seenTownOrders(); // přání z Jirstanova (mestecko-zakazky.js)
     const only = town + (partner ? `<div class="offer-only"><span>Jen zakázky od ${partner.n}</span><button type="button" class="btn" onclick="filterAuction('all', document.querySelector('.filter-btn'))">Ukázat všechny</button></div>` : '');
     const mine = new Set(offers.filter(canTakeOffer).map(o => o.id)), kinds = { van: 'Dodávka', solo: 'Sólo náklaďák', semi: 'Kamion s návěsem', ship: 'Loď', plane: 'Letadlo' };
-    if (state.auctionFilter === 'all') offers = [...offers].sort((a, b) => !!b.keptTo - !!a.keptTo || !!b.starter - !!a.starter || (a.starter && b.starter && getDeliveries() < START_NEAR[0][0] ? a.dist - b.dist : 0) || mine.has(b.id) - mine.has(a.id) || getRideRate(b) - getRideRate(a)); // nahoře to, co můžeš vzít hned a co vydělá nejvíc za čas
+    if (state.auctionFilter === 'all') offers = [...offers].sort((a, b) => !!b.keptTo - !!a.keptTo || !!b.starter - !!a.starter || !!b.known - !!a.known || (a.starter && b.starter && getDeliveries() < START_NEAR[0][0] ? a.dist - b.dist : 0) || mine.has(b.id) - mine.has(a.id) || getRideRate(b) - getRideRate(a)); // nahoře to, co můžeš vzít hned a co vydělá nejvíc za čas
     const top = new Set(['van', 'solo', 'semi'].map(t => offers.filter(o => o.type === t && mine.has(o.id)).sort((a, b) => getRideRate(b) - getRideRate(a))).filter(l => l.length > 2).map(l => l[0].id)); // nejvýhodnější jízda pro každý druh auta
     
     if (offers.length === 0) {
@@ -743,7 +745,7 @@ function renderAuction() {
         el.innerHTML = only + offers.map(o => {
             let cardClass = o.isBlackMarket ? 'bm-card' : (o.isVIP ? 'vip-card' : '');
             let titleColor = o.isBlackMarket ? 'var(--red)' : (o.isVIP ? 'var(--gold)' : 'var(--orange)');
-            let extra = (top.has(o.id) ? '<span class="lic-badge offer-best">Nejvíc vydělá za čas</span>' : '') + (o.keptTo ? '<span class="lic-badge offer-special">Nechal ti dispečer</span>' : '') + (o.starter ? '<span class="lic-badge offer-start">Do začátku</span>' : '') + (o.special ? '<span class="lic-badge offer-special">Zvláštní zakázka</span>' : '') + (o.season ? `<span class="lic-badge offer-season">${(SEASONS.find(s => s.id === o.season) || getSeason()).i} Sezóna</span>` : '') + (o.series > 1 ? `<span class="lic-badge offer-series">${o.series}× za sebou, na konci navíc ${getSeriesBonus(o).toLocaleString('cs-CZ')} Kč</span>` : '');
+            let extra = (top.has(o.id) ? '<span class="lic-badge offer-best">Nejvíc vydělá za čas</span>' : '') + (o.keptTo ? '<span class="lic-badge offer-special">Nechal ti dispečer</span>' : '') + (KNOWN[o.known] ? `<span class="lic-badge offer-known">${KNOWN[o.known].n}</span>` : '') + (o.starter ? '<span class="lic-badge offer-start">Do začátku</span>' : '') + (o.special ? '<span class="lic-badge offer-special">Zvláštní zakázka</span>' : '') + (o.season ? `<span class="lic-badge offer-season">${(SEASONS.find(s => s.id === o.season) || getSeason()).i} Sezóna</span>` : '') + (o.series > 1 ? `<span class="lic-badge offer-series">${o.series}× za sebou, na konci navíc ${getSeriesBonus(o).toLocaleString('cs-CZ')} Kč</span>` : '');
             let badgeHtml = extra + (o.isVIP ? '<span class="lic-badge" style="background:var(--gold);color:black">VIP zakázka</span>' : (o.reqLic ? '<span class="lic-badge">'+LICENSES.find(l=>l.id===o.reqLic).n+'</span>' : (extra ? '' : '<span style="color:var(--text-muted); font-size:11px;">📦 Běžný náklad</span>')));
             let borderStyle = o.isVIP ? 'border-top: 3px solid var(--gold);' : (o.isBlackMarket ? 'border-left: 3px solid var(--red);' : '');
             let distKm = o.dist || Math.floor(Math.random() * 400 + 200);
@@ -765,7 +767,7 @@ function renderAuction() {
                     
                     <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
                         <span style="color:#e2e8f0; font-weight:600;">📦 ${o.cargo || 'Zboží'}</span>
-                        <span style="color:var(--blue); font-family:'Rajdhani'; font-weight:700;">🛣️ ~${cs(distKm)} km</span>
+                        <span style="color:var(--blue); font-family:'Rajdhani'; font-weight:700;">🛣️ ~${cs(distKm)} km${getRoundTrip(o)}</span>
                     </div>
                     ${renderSiteTag(o)}${renderWhy(o)}${o.region === 'usa' ? '' : getBackNote(o.type, o.dest)}
 
@@ -821,7 +823,7 @@ function takeJobModal(offerId) {
                                 <span style="font-size:11px;color:#888">(${dName})</span>
                                 ${v.trailer ? `<span style="font-size:11px; color:var(--gold)"> + ${trailerName(v.trailer)}</span>` : ''}
                             </span>
-                            <span style="color:var(--blue); text-align:right; white-space:nowrap">≈ ${(ride.item ? ride.pay : getExpectedPay(v, ride) + (ride.lead ? getExpectedPay(v, ride.lead) : 0)).toLocaleString('cs-CZ')} Kč<br>${!v.job ? 'Připraven' : v.type === 'ship' || v.type === 'plane' ? 'Fronta: ' + (v.queue?.length || 0) : 'volno ' + getBusyText(v)}</span>
+                            <span style="color:var(--blue); text-align:right; white-space:nowrap">≈ ${(ride.item ? ride.pay : getExpectedPay(v, ride) + (ride.lead ? getExpectedPay(v, ride.lead) : 0)).toLocaleString('cs-CZ')} Kč<br>${!v.job ? 'Připraven' : v.type === 'ship' || v.type === 'plane' ? 'Fronta: ' + (v.queue?.length || 0) : 'volno ' + getBusyText(v)}${isNightArrival(v, ride) ? '<br>🌙 dojede v noci' : ''}</span>
                          </button>`;
             } else {
                 html += `<div class="btn btn-dark" style="text-align:left; justify-content:space-between; opacity:0.5; cursor:not-allowed;">

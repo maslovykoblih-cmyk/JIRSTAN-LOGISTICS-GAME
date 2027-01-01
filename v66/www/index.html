@@ -54,6 +54,7 @@
 <link rel="stylesheet" href="konvoj.css">
 <link rel="stylesheet" href="skoleni.css">
 <link rel="stylesheet" href="mestecko.css">
+<link rel="stylesheet" href="povest.css">
 <link rel="stylesheet" href="tmavy.css">
 </head>
 <body>
@@ -134,6 +135,7 @@
       <button class="nav-btn" onclick="switchTab('workshop', this)"><span class="nav-icon">🔧</span> Autoservis</button>
       <button class="nav-btn" onclick="switchTab('bazaar', this)"><span class="nav-icon">🚗</span> Autobazar</button>
       <button class="nav-btn" onclick="switchTab('dealer', this)"><span class="nav-icon">💰</span> Autosalon</button>
+      <button class="nav-btn" onclick="switchTab('povest', this)"><span class="nav-icon">⭐</span> Pověst</button>
       <button class="nav-btn" onclick="switchTab('stats', this)"><span class="nav-icon">📈</span> Statistiky</button>
     </div>
 
@@ -178,7 +180,7 @@
         <div class="hud-stat-header"><span class="hud-stat-icon">⏱️</span> Čas</div>
         <div class="hud-stat-value time-val"><span class="day-tag">Den <span id="ui-day">1</span></span> <span class="time-clock" id="ui-time">08:00</span></div>
       </div>
-      <div class="hud-stat-box">
+      <div class="hud-stat-box hud-rep" role="button" tabindex="0" title="Pověst firmy" onclick="openRenown()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openRenown(); }">
         <div class="hud-stat-header"><span class="hud-stat-icon">⭐</span> Reputace</div>
         <div class="hud-stat-value rep-val"><span id="ui-rep">100</span><span class="hud-unit">%</span></div>
       </div>
@@ -214,6 +216,7 @@
     <div id="tab-today" class="tab-pane"><div id="today-box"></div></div>
     <!-- JIRSTANOV, městečko vedle základny (js/mestecko.js) -->
     <div id="tab-town" class="tab-pane"><div id="town-box"></div></div>
+    <div id="tab-povest" class="tab-pane"><div id="povest-box"></div></div>
     <div id="tab-convoy" class="tab-pane"><div id="convoy-box"></div></div>
     <div id="tab-growth" class="tab-pane"><div id="growth-box"></div></div>
 
@@ -428,6 +431,7 @@
       <!-- Záhlaví i mapu kreslí js/vyzkum.js -->
       <div id="tech-status" style="margin-bottom:25px"></div>
       <div class="grid" id="tech-grid"></div>
+      <div id="lab-log"></div>
     </div>
 
     <!-- ACHIEVEMENTS -->
@@ -683,7 +687,8 @@
           <h3>Reklama · reputace <span id="ui-rep2">100</span> %</h3>
           <div class="fi-bar"><i id="ui-rep-bar" style="width:66%"></i></div>
           <div id="pr-active-campaigns"></div>
-          <div class="fi-ads">
+          <div class="fi-keys"><button type="button" class="btn btn-green" onclick="openRenown('plakat')">Vymyslet plakát</button></div>
+          <div class="fi-ads" hidden><!-- starý výběr reklam, nahradila ho stránka Pověst, Plakáty (promo.js) -->
             <button type="button" onclick="buyMarketing('paper')"><span id="camp-paper">Místní noviny</span></button>
             <button type="button" onclick="buyMarketing('radio')"><span id="camp-radio">Kampaň v rádiu</span></button>
             <button type="button" onclick="buyMarketing('social')"><span id="camp-social">Sociální sítě</span></button>
@@ -836,6 +841,9 @@
 <script src="js/mestecko-obraz.js"></script>
 <script src="js/mestecko-zakazky.js"></script>
 <script src="js/mestecko.js"></script>
+<script src="js/povest.js"></script>
+<script src="js/promo.js"></script>
+<script src="js/vyzkum-objevy.js"></script>
 <script src="js/today.js"></script>
 <script src="js/prokliky.js"></script>
 <script src="js/klid.js"></script>

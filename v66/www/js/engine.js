@@ -390,20 +390,21 @@ function completeJob(v, type) {
 
     // Reputace roste za doručení včas a čistým vozem. Klesá jen za zpoždění nebo stížnost.
     const dirtyPenalty = Math.max(0, Math.floor((50 - numOr(v.cleanliness, 100)) / 10) * 10), late = isJobLate(v.job);
+    if (type === 'truck') { noteRide(v, late); countTrialRide(v); } // z čeho je firma známá (povest.js) a zkouška z laboratoře (vyzkum-objevy.js)
     if (late) {
         pay = Math.floor(pay * (1 - LATE_PAY_CUT));
-        const lateLoss = complain(REP_LATE);
+        const lateLoss = complain(REP_LATE, 'pozdní doručení');
         state.stats.lateDeliveries = (state.stats.lateDeliveries || 0) + 1;
         notify("ZPOŽDĚNÍ", `${v.model} dojel do města ${v.job.dest} po termínu: −${pct(LATE_PAY_CUT)} odměny, −${lateLoss} reputace.`, "warning");
         pushToTicker(`<b>STÍŽNOST:</b> Zákazník z města ${v.job.dest} čekal déle, než bylo domluveno (−${lateLoss} reputace).`, "warning");
     } else if (!isPrSabotage() && !dirtyPenalty) {
-        addReputation(getDeliveryRep(type));
+        addReputation(getDeliveryRep(type), 'doručení včas');
     }
 
     if (dirtyPenalty) {
         pay = Math.floor(pay * (1 - dirtyPenalty / 100));
         // Zákazníci si na jeden vůz stěžují nejvýš jednou denně
-        const loss = v.dirtyComplaintDay === state.day ? 0 : complain(REP_DIRTY);
+        const loss = v.dirtyComplaintDay === state.day ? 0 : complain(REP_DIRTY, 'špinavé auto');
         v.dirtyComplaintDay = state.day;
         SysLog('FLOTILA', `${v.model} přijel špinavý (−${dirtyPenalty} % odměny, −${loss} reputace).`);
         tellOnceADay('dirty', 'ŠPINAVÁ AUTA', n => n === 1 ? `${v.model} přijel špinavý, zákazník strhl ${dirtyPenalty} % odměny. Pomůže myčka.` : `Dnes už ${n}× strhl zákazník část odměny kvůli špíně, naposled za ${v.model}. Pomůže myčka.`, "warning");
@@ -686,12 +687,12 @@ function runMinute() {
     if (state.money > state.stats.maxMoney) { state.stats.maxMoney = state.money; renderStats(); }
     
     if (state.researching) {
-        state.researching.progress += 1 + fx.research;
+        state.researching.progress += 1 + fx.research; labTick(state.researching);
         if (state.researching.progress >= state.researching.duration) { 
             state.researching.progress = state.researching.duration; // cap it 
             state.tech.push(state.researching.id); 
             notify("VÝZKUM DOKONČEN", `Výzkum technologie dokončen!`, "success"); 
-            state.researching = null; 
+            labDone(state.researching.id); state.researching = null; 
             renderTech(); updateUI();
             saveGame(); 
         } else if (state.minute % 10 === 0 && document.getElementById('tab-tech')?.classList.contains('active')) {
@@ -732,7 +733,7 @@ function runMinute() {
                 notify("POLICIE ZASAHUJE!", `Auto ${v.model} chyceno! Pojištění nebo Bezpečnostní oddělení uhradilo většinu pokuty. Stálo tě to jen ${fine.toLocaleString('cs-CZ')} Kč!`, "warning");
             } else {
                 notify("POLICIE ZASAHUJE!", `Vozidlo ${v.model} chyceno! Pokuta ${fine.toLocaleString('cs-CZ')} Kč a obří pokles reputace!`, "danger");
-                addReputation(-Math.round(15 * fx.damage));
+                addReputation(-Math.round(15 * fx.damage), 'policie chytla černý náklad');
             }
             addMoney(-fine);
             v.job = null; v.progress = 0; if (getTripStart(v) === 'Jirstanov') dropFarRides(v);
@@ -835,7 +836,7 @@ function triggerRandomEvent() {
     if (ev.cost) addMoney(ev.cost);
     if (ev.reward) addMoney(ev.reward);
     tellWeek(d, story, { money: ev.cost || ev.reward, rep: ev.rep });
-    if (ev.rep) addReputation(ev.rep);
+    if (ev.rep) addReputation(ev.rep, 'příhoda ve firmě');
     if (ev.energy) d.energy = Math.min(100, Math.max(0, numOr(d.energy, 100) + ev.energy));
     if (ev.morale) d.morale = Math.min(100, Math.max(getMoodFloor(d), numOr(d.morale, 100) + ev.morale));
 

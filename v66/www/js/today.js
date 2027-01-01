@@ -54,7 +54,7 @@ function dailyDelivered(job) {
     else {
         const p = [job.season, ...Object.keys(SEASON_PAINTS)].find(x => SEASON_PAINTS[x] && !s.paints.includes(x));
         if (p) { s.paints.push(p); notify('NOVÝ NÁTĚR', `${SEASON_PAINTS[p].n} je tvoje. Natřít s ní můžeš kterékoli auto v Zakázkách na záložce Dnes.`, 'success'); }
-        else { addReputation(DAILY_REP); notify('DENNÍ ZAKÁZKA', `Pět dní za týden. Lidé o firmě mluví, reputace +${DAILY_REP}.`, 'success'); }
+        else { addReputation(DAILY_REP, 'pět denních zakázek za týden'); notify('DENNÍ ZAKÁZKA', `Pět dní za týden. Lidé o firmě mluví, reputace +${DAILY_REP}.`, 'success'); }
     }
     renderToday();
 }

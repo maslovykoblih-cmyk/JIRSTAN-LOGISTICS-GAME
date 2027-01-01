@@ -1499,3 +1499,28 @@ Hotová stavba v Jirstanově občas potřebuje něco odvézt nebo přivézt. Kó
 - **Uložení:** `state.town` má navíc `orders`, `next`, `done` a `thanks`, stavby `asked` a `jobs`. Stará hra si je doplní sama. Jízda nese `townOrder`, cesta pro náklad `townOrderLead`. Rozvoz materiálu (`town`, `townLead`) je beze změny.
 
 **Výdělek.** Za 16 dní přijde nejvýš 8 přání. I kdyby byla všechna navíc, malé firmě se dvěma dodávkami přidají kolem 3 až 4 % denního výdělku, střední s pěti auty asi 3 %. V odehraných hrách (dispečer bere všechno) vyšel rozdíl jednou −6 %, jednou +4 %, to je náhoda v nabídce burzy, ne vliv přání.
+
+## 91. Etapa 4: pověst, promo a výzkum
+Nové soubory `povest.js`, `promo.js`, `vyzkum-objevy.js` a `povest.css`. Stránka Pověst je ve Firmě vedle Financí.
+
+**Pověst** (`state.renown`)
+- Pět stupňů podle reputace: Neznámá firma, Známá v okolí (110), Zavedená (130), Jméno v kraji (160), Pojem (190). Jednou získaný stupeň zůstane, i když číslo klesne. Stará hra ho dostane potichu podle dnešní reputace.
+- Co přináší: od prvního stupně se lidé ozvou sami (zvláštní zakázky na burze, drží tři dny), od druhého se hlásí zkušený řidič, od třetího přijede do servisu o zákazníka víc. Zvláštní zakázky platí běžnou cenu plus 0 až 10 %. Dispečer je nechá hráči. Jejich náklad se nesmí jmenovat jako zboží z trhu.
+- „Čím jsi známý“: spolehlivost, pěkná auta, dobré srdce. Počítá se podíl z dnešních jízd, ne počet, takže velikost firmy nerozhoduje. Den bez jízd nic nemění. Podle nejsilnějšího chodí zakázky.
+- Posledních osm důvodů, proč reputace stoupla nebo klesla. `addReputation` a `complain` mají druhý údaj `why`, nové volání ho má uvést.
+
+**Plakáty** (`state.promo`)
+- Kdo na něm je (řidič, auto, Jirstanov), heslo a místo. Vlastní heslo je po výzkumu reklamy. Album drží šedesát posledních.
+- Ceny a body kampaní jsou stejné. Navíc: noviny dvě zakázky z okolí, rádio zkušený řidič, internet host do servisu, televize smlouva, slavnost praporky v Jirstanově a nálada +8, „Všude naráz“ noviny, rádio a internet dohromady.
+- Plakát stojí na stráni v Jirstanově a heslo je na mapě nad základnou. Řidič z plakátu má náladu +10 a mluví o tom.
+- Ve Financích je místo starých tlačítek kampaní jedno „Vymyslet plakát“, stará jsou schovaná.
+
+**Výzkum** (`state.lab`, tabulka `LAB`)
+- Každý ze 16 výzkumů něco odemkne: čas příjezdu na mapě, objížďku, noční příjezd na burze, zelené a zahraniční zakázky, trénink na simulátoru, hlídání levné nafty a další.
+- V půlce se laboratoř zeptá, kterou ze dvou cest jít (výhoda do 5 %). Výzkum nestojí a vybrat jde i později.
+- Novinka pro auta se zkouší na jednom autě, po třech jízdách ji mají všechna. Když si hráč nevybere, druhý den vybere laboratoř. Ve staré hře platí hotové výzkumy rovnou všem.
+- Deník laboratoře ukazuje i pokusy, které nevyšly.
+
+**Co čeká na grafiku (G15):** malovaná pozadí plakátů, billboard a cedule na mapu, jméno firmy na autech a spojler. Nápis na autech a spojler z návrhu proto ve hře zatím nejsou.
+
+**Výdělek.** Měření po změně se dopíše.

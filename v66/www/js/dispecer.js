@@ -15,7 +15,7 @@ function getDispatcherLock() {
 
 // --- Která auta řídí ---
 // cars = kolik aut měl na starosti ve starší uložené hře, o ta nikdo nepřijde
-function getDispatcherLimit() { const d = getDispatcher(); return Math.max(numOr(d.cars, 0), DISPATCH_CARS - 1 + Math.max(1, numOr(d.level, 1))); }
+function getDispatcherLimit() { const d = getDispatcher(); return Math.max(numOr(d.cars, 0), DISPATCH_CARS - 1 + Math.max(1, numOr(d.level, 1))) + getAiCars(); }
 function getDispatchedCars() { return isDispatcherOn() ? state.vehicles.filter(v => v.driverId && v.autoDispatch !== false).slice(0, getDispatcherLimit()) : []; }
 function isDispatched(v) { return getDispatchedCars().includes(v); }
 // Starší hra: dispečer si nechá všechna auta, která už řídil
@@ -30,8 +30,8 @@ function setDispatched(id, on) {
 }
 
 // --- Lepší zakázky ---
-function isBestOffer(o) { return !!(o.special || o.isVIP || o.series > 1); }
-function getSavedOffers() { return isDispatcherOn() && !getDispatcher().best ? state.offers.filter(o => isBestOffer(o) && !o.isBlackMarket && canTakeOffer(o)).sort((a, b) => b.pay - a.pay) : []; }
+function isBestOffer(o) { return !!(o.special || o.isVIP || o.known || o.series > 1); }
+function getSavedOffers() { return isDispatcherOn() && !getDispatcher().best ? state.offers.filter(o => isBestOffer(o) && !o.known && !o.isBlackMarket && canTakeOffer(o)).sort((a, b) => b.pay - a.pay) : []; }
 // Nová nabídka na burze, ale lepší zakázky na ní ještě den počkají
 function renewOffers() {
     const now = getGameMinute(), keep = getSavedOffers().filter(o => !o.keptTo || o.keptTo > now).slice(0, DISPATCH_KEEP).map(o => ({ ...o, id: o.keptTo ? o.id : newRideId(), keptTo: o.keptTo || now + DISPATCH_HOURS * 60 }));
@@ -47,7 +47,7 @@ function getDispatcherOffers() {
 function getDispatcherHtml() {
     const d = getDispatcher(), kc = n => Math.floor(n).toLocaleString('cs-CZ') + '\u00A0Kč', lock = getDispatcherLock(), close = '<button type="button" class="btn btn-dark" data-dp="close">Zavřít</button>';
     if (!d.active) return `<div class="dp"><h2>Dispečer</h2><p class="dp-lead">Rozdělí běžné jízdy za tebe. Začne se dvěma auty a s každou úrovní zvládne další. Lepší zakázky nechá tobě.</p>${lock ? `<p class="dp-lock">${lock}</p>` : `<p>Stojí ${kc(STAFF_DEFS.dispatcher.cost)} na 7 dní.</p>`}<div class="ms-keys">${lock ? '' : `<button type="button" class="btn btn-green" data-dp="hire" ${state.money < STAFF_DEFS.dispatcher.cost ? 'disabled' : ''}>Najmout</button>`}${close}</div></div>`;
-    const cars = getDispatchedCars(), limit = getDispatcherLimit(), next = DISPATCH_CARS + d.level, rides = Math.max(1, Math.ceil((d.level * 100 - numOr(d.xp, 0)) / DISPATCH_XP));
+    const cars = getDispatchedCars(), limit = getDispatcherLimit(), next = DISPATCH_CARS + d.level + getAiCars(), rides = Math.max(1, Math.ceil((d.level * 100 - numOr(d.xp, 0)) / DISPATCH_XP));
     const pick = (key, name, on, a, b) => `<div class="dp-pick"><b>${name}</b><div class="sv-tabs" role="group" aria-label="${name}"><button type="button" data-dp="${key}-0" aria-pressed="${!on}">${a}</button><button type="button" data-dp="${key}-1" aria-pressed="${on}">${b}</button></div></div>`;
     const row = v => { const r = state.drivers.find(x => String(x.id) === String(v.driverId)), on = cars.includes(v); return `<div class="dp-car"><img src="${txt(getCarImage(v))}" alt="" onerror="imgFallback(this)"><span><b>${txt(v.model)}</b><small>${r ? txt(r.name) : 'zatím bez řidiče'}</small></span><div class="sv-tabs" role="group" aria-label="Kdo řídí ${txt(v.model)}"><button type="button" data-dp="on-${v.id}" aria-pressed="${on}" ${r ? '' : 'disabled'}>Dispečer</button><button type="button" data-dp="off-${v.id}" aria-pressed="${!on}">Já</button></div></div>`; };
     return `<div class="dp"><h2>Dispečer, úroveň ${d.level}</h2><p class="dp-lead">Řídí ${cars.length} z ${limit} aut, která teď zvládne. ${next > limit ? `Za ${ridesText(rides)} přibere další.` : ''}</p>

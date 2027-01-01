@@ -150,7 +150,8 @@ function setOrderBuff(pct, hours) {
 // Všechno, co právě působí na celou firmu
 function getGlobalFx() {
     const list = [];
-    (state.tech || []).forEach(id => { const t = TECH_DB.find(x => x.id === id); if (t && t.fx) list.push(t.fx); });
+    (state.tech || []).forEach(id => { const t = TECH_DB.find(x => x.id === id); if (t && t.fx && !isOnTrial(id)) list.push(t.fx); });
+    list.push(...getLabFx()); // cesty, které hráč vybral v laboratoři (vyzkum-objevy.js)
 
     Object.keys(STAFF_DEFS).forEach(role => {
         const st = state.staff && state.staff[role];
@@ -222,12 +223,13 @@ function getTruckStats(v, d, g = getGlobalFx()) {
     const trait = TRAITS.find(t => d && t.id === d.trait) || { speed: 1, cons: 1, fatigue: 1 };
     const part = combineFx([PART_FX[v.partQuality] || {}]);
     const dirty = numOr(v.cleanliness, 100) < 50 ? 1 + DIRTY_FX.fuel : 1;
+    const test = getTrialFx(v); // novinka, která se zkouší jen na tomhle autě
     const pack = getConvoyFx(v) || {}; // povaha prvního řidiče v konvoji (konvoj.js)
     return {
-        speed: (1 + g.speed + own.speed + getDriverSpeedBonus(d)) * (Number(trait.speed) || 1) * (pack.speed || 1),
-        fuel: g.fuel * own.fuel * part.fuel * dirty * (Number(trait.cons) || 1) * (pack.fuel || 1),
+        speed: (1 + g.speed + own.speed + test.speed + getDriverSpeedBonus(d)) * (Number(trait.speed) || 1) * (pack.speed || 1),
+        fuel: g.fuel * own.fuel * test.fuel * part.fuel * dirty * (Number(trait.cons) || 1) * (pack.fuel || 1),
         fatigue: g.fatigue * own.fatigue * getMoraleFatigue(d) * (Number(trait.fatigue) || 1) * (pack.fatigue || 1),
-        wear: g.wear * own.wear * part.wear,
+        wear: g.wear * own.wear * test.wear * part.wear,
         breakdown: g.breakdown * own.breakdown,
         mood: own.mood
     };
@@ -304,9 +306,11 @@ function getWashPrice() {
     return cw.recycleWater ? 0 : WASH_PRICE - WASH_DISCOUNT * (Math.min(5, cw.level || 1) - 1);
 }
 
-function addReputation(amount) {
+// why = za co to je, ať to hráč najde na stránce Pověst (povest.js)
+function addReputation(amount, why) {
     const now = numOr(state.reputation, 100);
     state.reputation = amount > 0 ? Math.max(now, Math.min(MAX_REPUTATION, now + amount)) : Math.max(0, now + amount);
+    noteRenown(state.reputation - now, why);
 }
 
 // Satelitní patrola (5. patro věže) dnes hlídá flotilu: 50 % na 1. úrovni, 90 % na 5.

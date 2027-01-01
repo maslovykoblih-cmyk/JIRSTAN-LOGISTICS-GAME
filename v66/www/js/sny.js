@@ -59,7 +59,7 @@ function getDreamAsk(d) {
 function fulfilDream(id, mood = 0) {
     const d = state.drivers.find(x => String(x.id) === String(id)); if (!d || isDreamDone(d)) return false;
     const x = getDream(d) || pickDream(d); if (state.money < x.cost) { notify('ŘIDIČI', `Na tenhle sen teď ve firmě chybí peníze (${kc(x.cost)}). Počká.`, 'info'); return false; }
-    tellDream(d); addMoney(-x.cost); d.dream.done = state.day; d.morale = Math.max(DREAM_FLOOR, Math.min(100, numOr(d.morale, 100) + mood));
+    tellDream(d); addMoney(-x.cost); addGoodDeed(2); d.dream.done = state.day; d.morale = Math.max(DREAM_FLOOR, Math.min(100, numOr(d.morale, 100) + mood));
     getBoard().push({ id: x.id, name: d.name, img: getCutout(d), c: getFaceColor(d), at: state.day + DREAM_POST, seen: false }); return true;
 }
 function fulfilFromCard(id) {

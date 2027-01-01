@@ -34,6 +34,7 @@ function prepareServiceName(s) {
 function serviceNameHourly(h) {
     const s = state.service, l = SERVICE_NAMES[getNameLevel()], seed = `jmeno${state.day}-${h}-`;
     if (SERVICE_NAME_AT.includes(h) && getYardCount() < SERVICE_WAIT && baseHash(seed) % 100 < l.more) { const j = makeServiceJob(s.lift && baseHash(seed + 'velke') % 3 === 0 ? ['solo', 'semi'] : ['van'], seed, undefined, 0); if (j) s.jobs.push(j); }
+    if (GUEST_AT.slice(0, getServiceGuests()).includes(h) && getYardCount() < SERVICE_WAIT) { const j = makeServiceJob(['van'], seed + 'povest', undefined, 0); if (j) s.jobs.push(j); } // přijel za jménem firmy nebo podle plakátu (povest.js)
     const f = s.fleet, p = getFleetPerson();
     if (f && f.st === 'on' && f.got < f.n && state.day >= f.day && (state.day > f.day || h >= FLEET_AT[f.got])) { const j = makeServiceJob(getFleetTypes(p), seed + 'smlouva', undefined, 0, undefined, false, p); if (j) { j.fleet = 1; f.got++; s.jobs.push(j); } }
     if (h === 7 && !f && l.cars && state.day >= s.fleetAt) { const can = SERVICE_PEOPLE.filter(x => x.known && getFleetTypes(x).length), who = can[baseHash(seed + 'firma') % can.length]; s.fleet = { p: who.id, n: l.cars, got: 0, done: 0, sum: 0, st: 'offer', day: 0 }; notify('AUTOSERVIS', `${who.n} nabízí smlouvu na opravu celého vozového parku.`, 'info'); }

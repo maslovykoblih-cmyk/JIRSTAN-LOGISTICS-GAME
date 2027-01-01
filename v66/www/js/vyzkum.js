@@ -56,7 +56,7 @@ function getResearchPath(t, s) { const l = []; for (let q = TECH_DB.find(x => x.
 function getResearchHours(min) { const h = Math.floor(min / 60), m = Math.round(min % 60); return [h ? `${h} h` : '', m ? `${m} min` : ''].filter(Boolean).join(' ') || 'chvilka'; }
 // Součet toho, co hotové výzkumy dávají, každý účinek zvlášť
 function getResearchGain(s) {
-    const list = TECH_DB.filter(t => s.tech.includes(t.id)), sum = combineFx(list.map(t => t.fx || {})), keys = [...new Set(list.flatMap(t => Object.keys(t.fx || {})))];
+    const list = TECH_DB.filter(t => s.tech.includes(t.id) && t.id !== s.trial), fx = [...list.map(t => t.fx || {}), ...(s.paths || [])], sum = combineFx(fx), keys = [...new Set(fx.flatMap(x => Object.keys(x)))];
     return [...keys.map(k => fxSentence({ [k]: FX_ADD.includes(k) ? sum[k] : sum[k] - 1 })), ...list.map(t => (RESEARCH_MAP[t.id] || {}).gain)].filter(Boolean);
 }
 
@@ -108,9 +108,9 @@ function createResearch(host, o) {
         const t = TECH_DB.find(x => x.id === pick); if (!t) return; const st = getResearchState(t, s), q = look(t), run = s.researching, path = getResearchPath(t, s), next = kids(t.id), pts = !run && st !== 'hotovo' ? Math.min(numOr(s.points, 0), t.time) : 0, fx = fxSentence(t.fx) || q.gain || '';
         const need = [t.req && [`${TECH_DB.find(x => x.id === t.req).n}`, s.tech.includes(t.req)], t.minRep > 0 && [`Reputace ${t.minRep}, máš ${Math.floor(s.reputation)}`, s.reputation >= t.minRep], [`${KC(t.cost)}, máš ${KC(s.money)}`, s.money >= t.cost]].filter(Boolean);
         const why = run ? `Laboratoř teď zkoumá ${run.n}. Další může začít, až bude hotovo.` : st === 'penize' ? `Zbývá našetřit ${KC(t.cost - s.money)}.` : st === 'reputace' ? `Zbývá získat ${Math.ceil(t.minRep - s.reputation)} bodů reputace. Přibývají za včas doručené zakázky.` : st === 'zamek' ? path.length > 1 ? `Nejdřív jsou před ním ${path.length} jiné výzkumy.`.replace(/([5-9]) jiné/, '$1 jiných').replace(/jsou před ním ([5-9])/, 'je před ním $1') : '' : pts ? `Laboratoř má nastřádáno ${pts} bodů, výzkum bude o ${getResearchHours(pts)} kratší.` : '';
-        const act = st === 'hotovo' ? `<p class="vy-ok">${researchIcon('ok')}<b>Hotovo, výhoda platí napořád.</b></p>` : st === 'bezi' ? `<div class="vy-prubeh"><div style="--c:${q.c}"><i style="width:${run.progress / run.duration * 100}%"></i></div><p><b>${Math.floor(run.progress / run.duration * 100)}\u00a0%</b><span>${o.end((run.duration - run.progress) / (o.speed ? o.speed() : 1))}</span></p></div>`
+        const act = st === 'hotovo' ? `<p class="vy-ok">${researchIcon('ok')}<b>${s.trial === t.id ? 'Hotovo, teď se zkouší.' : 'Hotovo, výhoda platí napořád.'}</b></p>` : st === 'bezi' ? `<div class="vy-prubeh"><div style="--c:${q.c}"><i style="width:${run.progress / run.duration * 100}%"></i></div><p><b>${Math.floor(run.progress / run.duration * 100)}\u00a0%</b><span>${o.end((run.duration - run.progress) / (o.speed ? o.speed() : 1))}</span></p></div>`
             : `<button type="button" class="vy-start" data-start="${t.id}" ${run || st !== 'jde' ? 'disabled' : ''}>Začít za ${KC(t.cost)}</button>${why ? `<p class="vy-proc">${why}</p>` : ''}${path.length ? `<button type="button" class="vy-krok" data-id="${path[0].id}">Ukázat, čím začít: ${path[0].n}</button>` : ''}`;
-        const now = `<button type="button" class="vy-zavri" aria-label="Zavřít">${researchIcon('x')}</button><header style="--c:${q.c}"><i>${researchIcon(q.icon)}</i><h2>${t.n}</h2></header><p>${q.say}</p>${fx ? `<p class="vy-zisk">${fx}</p>` : ''}${act}${st === 'hotovo' || st === 'bezi' ? '' : `<ul>${need.map(([n, ok]) => `<li class="${ok ? 'ma' : 'nema'}">${researchIcon(ok ? 'ok' : 'x')}<span>${n}</span></li>`).join('')}</ul><p class="vy-doba">Trvá <b>${getResearchHours(t.time)}</b> herního času.</p>`}${next.length ? `<div class="vy-dal"><span>${st === 'hotovo' ? 'Otevřelo cestu k' : 'Otevře cestu k'}</span>${next.map(n => `<button type="button" data-id="${n.id}" style="--c:${look(n).c}"><i>${researchIcon(look(n).icon)}</i>${n.n}</button>`).join('')}</div>` : ''}`;
+        const now = `<button type="button" class="vy-zavri" aria-label="Zavřít">${researchIcon('x')}</button><header style="--c:${q.c}"><i>${researchIcon(q.icon)}</i><h2>${t.n}</h2></header><p>${q.say}</p>${fx ? `<p class="vy-zisk">${fx}</p>` : ''}${act}${o.extra ? o.extra(t, st) : ''}${st === 'hotovo' || st === 'bezi' ? '' : `<ul>${need.map(([n, ok]) => `<li class="${ok ? 'ma' : 'nema'}">${researchIcon(ok ? 'ok' : 'x')}<span>${n}</span></li>`).join('')}</ul><p class="vy-doba">Trvá <b>${getResearchHours(t.time)}</b> herního času.</p>`}${next.length ? `<div class="vy-dal"><span>${st === 'hotovo' ? 'Otevřelo cestu k' : 'Otevře cestu k'}</span>${next.map(n => `<button type="button" data-id="${n.id}" style="--c:${look(n).c}"><i>${researchIcon(look(n).icon)}</i>${n.n}</button>`).join('')}</div>` : ''}`;
         if (now !== html) { const f = card.contains(document.activeElement); html = card.innerHTML = now; if (f) card.focus({ preventScroll: true }); } card.classList.toggle('je', open);
     }
     function draw() {
@@ -121,7 +121,7 @@ function createResearch(host, o) {
     }
     function choose(id, show = true) { pick = id; open = show; draw(); if (show && sheet) card.focus({ preventScroll: true }); }
     function shut() { if (!open) return; open = false; card.classList.remove('je'); const b = box.querySelector(`[data-id="${pick}"]`); if (b && sheet) b.focus({ preventScroll: true }); }
-    host.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) { if (!card.contains(e.target)) shut(); return; } if (b.dataset.id) return choose(b.dataset.id); if (b.dataset.start) { o.start(b.dataset.start); open = false; return draw(); } if (b.classList.contains('vy-zavri')) shut(); });
+    host.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) { if (!card.contains(e.target)) shut(); return; } if (b.dataset.lab) { o.click(b); return draw(); } if (b.dataset.id) return choose(b.dataset.id); if (b.dataset.start) { o.start(b.dataset.start); open = false; return draw(); } if (b.classList.contains('vy-zavri')) shut(); });
     host.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
     const ro = new ResizeObserver(() => { if (map.clientWidth !== W || (host.clientWidth < 940) !== sheet) draw(); }); ro.observe(map); ro.observe(host); draw();
     return { draw, choose, shut, dispose: () => { ro.disconnect(); host.innerHTML = ''; }, get pick() { return pick; } };
@@ -129,7 +129,7 @@ function createResearch(host, o) {
 
 // --- Stránka ve hře: záhlaví s laboratoří a mapa. Kreslí ji renderTech() v management.js, výzkum spouští startResearch() tamtéž. ---
 const research = { map: null, seen: null, novy: '' }; // seen = hotové výzkumy při posledním kreslení, novy = co se právě dozkoumalo
-const getResearchSave = () => ({ tech: state.tech, researching: state.researching, money: state.money, reputation: state.reputation, points: numOr(state.tower && state.tower.researchPoints, 0) });
+const getResearchSave = () => ({ tech: state.tech, researching: state.researching, money: state.money, reputation: state.reputation, points: numOr(state.tower && state.tower.researchPoints, 0), paths: getLabFx(), trial: getLab().trial ? getLab().trial.id : '' });
 function getResearchSay(s) {
     const r = s.researching, all = s.tech.length >= TECH_DB.length, free = TECH_DB.filter(t => getResearchState(t, s) === 'jde').length;
     if (r) return `Právě zkoumáme: ${r.n}, ${doneAt(getGameMinute() + (r.duration - r.progress) / (1 + getGlobalFx().research))}.`;
@@ -145,9 +145,11 @@ function renderResearchPage() {
         <p class="vy-mam"><span>Hotovo <b>${TECH_DB.filter(t => s.tech.includes(t.id)).length} z ${TECH_DB.length}</b></span><span>Máš <b>${kc(s.money)}</b></span><span>Reputace <b>${Math.floor(s.reputation)}</b></span></p>
         ${gain.length ? `<details${open ? ' open' : ''}><summary>Co ti výzkum už dává (${gain.length})</summary><p class="vy-dava">${gain.map(g => `<span>${g}</span>`).join('')}</p></details>` : ''}</div>${lab ? '<img class="vy-foto" src="styl/vyzkum_laborator.webp" alt="Laboratoř v 7. patře věže">' : ''}</div>`;
     if (head._html !== html) { const f = head.contains(document.activeElement); head.innerHTML = head._html = html; if (f) head.querySelector('summary')?.focus({ preventScroll: true }); }
+    renderLabLog();
     if (!pane.classList.contains('active')) return; // mapa potřebuje znát svoji šířku
     if (!research.map) {
         host.className = 'vy'; host.setAttribute('aria-label', 'Mapa výzkumu');
-        research.map = createResearch(host, { get: getResearchSave, start: id => { const t = TECH_DB.find(x => x.id === id); if (t && getResearchState(t, getResearchSave()) === 'jde') startResearch(t.id, t.cost, t.time, t.n); }, end: min => doneAt(getGameMinute() + min), speed: () => 1 + getGlobalFx().research, car: 'styl/vyzkum_auto.webp' });
+        research.map = createResearch(host, { get: getResearchSave, start: id => { const t = TECH_DB.find(x => x.id === id); if (t && getResearchState(t, getResearchSave()) === 'jde') startResearch(t.id, t.cost, t.time, t.n); }, end: min => doneAt(getGameMinute() + min), speed: () => 1 + getGlobalFx().research, car: 'styl/vyzkum_auto.webp', extra: getLabCard, click: clickLab });
     } else research.map.draw();
+    const ask = getLab().ask; if (ask) { getLab().ask = ''; research.map.choose(ask); } // laboratoř se na něco ptá (vyzkum-objevy.js)
 }

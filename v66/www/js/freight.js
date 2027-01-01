@@ -29,7 +29,7 @@ function priceRide(pay, type, km, cargo, dest, why) {
     return Math.max(100, Math.floor(pay * (1 + shift) + fuel));
 }
 
-const WHY = { daily: ['denní zakázka'], fuel: ['drahá nafta', 'levná nafta'], start: ['pomoc do začátku'], special: ['zvláštní zakázka'], lic: ['licence řidiče'], season: ['sezóna'], vip: ['VIP zákazník'], partner: ['partner firmy'], black: ['černý trh'], usa: ['americké ceny'], dump: ['', 'soupeř tam tlačí ceny dolů'], mood: ['spokojený zákazník'], sorry: ['', 'na usmířenou'], big: ['větší náklad'] };
+const WHY = { daily: ['denní zakázka'], fuel: ['drahá nafta', 'levná nafta'], start: ['pomoc do začátku'], special: ['zvláštní zakázka'], lic: ['licence řidiče'], season: ['sezóna'], vip: ['VIP zákazník'], partner: ['partner firmy'], black: ['černý trh'], usa: ['americké ceny'], dump: ['', 'soupeř tam tlačí ceny dolů'], mood: ['spokojený zákazník'], sorry: ['', 'na usmířenou'], big: ['větší náklad'], known: ['dobrá pověst'] };
 function getWhyList(o) {
     return (o.why || []).filter(([, p]) => Math.abs(p) >= 0.005).map(([key, p, item]) => {
         const name = key === 'goods' ? GOODS[item] && `${p > 0 ? 'vysoká' : 'nízká'} cena ${GOODS[item].ceho} v cíli` : WHY[key] && (p < 0 && WHY[key][1] || WHY[key][0]);

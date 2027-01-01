@@ -349,6 +349,17 @@ Potřeba pro **etapu 3** v `PLAN-ETAPY.md`, ze všech zbývajících balíků je
 
 ---
 
+## G15. Plakáty, cedule a jméno firmy na autech
+Pro **etapu 4**, ta je hotová a běží i bez toho. Hra si zatím plakát skládá z portrétů, fotek aut a obrázku městečka na barevném podkladu.
+
+- **Pozadí plakátů:** šest obrázků `podklady/styl/plakat_<misto>.webp`, 1200 × 800, do 120 kB. Místa: `paper` (noviny), `radio`, `social` (internet), `tv`, `esport` (slavnost), `viral` (všude naráz). Syté barvy, žádný text ani loga. Vlevo nahoře klidná plocha pro heslo, vpravo místo pro postavu nebo auto.
+- **Billboard k silnici na mapu:** `podklady/modely/cedule3d.js`, funkce `SIGN_BUILD.billboard(k)`. Dvě nohy a deska 3 : 2, kam hra dá obrázek plakátu. Do 200 trojúhelníků.
+- **Cedule firmy:** `SIGN_BUILD.cedule(k, stupen)`, stupeň 1 až 4, od dřevěné tabule po velkou svítící. Svítí klidně, nebliká. Do 300 trojúhelníků.
+- **Jméno firmy na autech:** průhledný polep `podklady/styl/polep_jirstan.webp` na bok dodávky a návěsu, s popisem umístění. Samotné modely aut se nemění, polep je vrstva navíc.
+- **Spojler nad kabinu:** samostatný díl `SIGN_BUILD.spojler(k)` pro výzkum Aero dynamika. Nasadí se na hotové auto a dá se sundat.
+
+---
+
 ## Zpráva pro grafické vlákno
 Tohle stačí vložit do druhého vlákna:
 

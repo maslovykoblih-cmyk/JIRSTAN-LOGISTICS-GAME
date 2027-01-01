@@ -77,7 +77,7 @@ function answerMeeting(i) {
     const q = getMeeting(), o = q && q.pick[i]; if (!o) return false;
     const money = getMeetMoney(o); if (money < 0 && state.money < -money) { notify('PORADA', `Na tohle teď chybí peníze (${kc(-money)}).`, 'info'); return false; }
     const up = (list, k, n) => { if (n) list.forEach(x => { x[k] = Math.max(0, Math.min(100, numOr(x[k], 100) + n)); }); };
-    state.meet.pick = i; if (money) addMoney(money); if (o.rep) addReputation(o.rep); up(state.drivers, 'morale', o.morale); up(state.drivers, 'energy', o.energy); up(state.vehicles, 'cleanliness', o.clean);
+    state.meet.pick = i; if (money) addMoney(money); if (o.rep) addReputation(o.rep, 'rozhodnutí z porady'); up(state.drivers, 'morale', o.morale); up(state.drivers, 'energy', o.energy); up(state.vehicles, 'cleanliness', o.clean);
     showNews(q.who.n, `Domluveno: ${o.t.replace(/[.!]$/, '')}. ${getMeetEffect(o).replace(/^./, c => c.toUpperCase())}.`, 'success'); saveGame(); updateUI(); renderHome(); return true;
 }
 // Řádek na Domů

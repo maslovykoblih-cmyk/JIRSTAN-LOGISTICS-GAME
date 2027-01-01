@@ -70,7 +70,7 @@ function moveMood(id, points) {
 function customerDelivered(v, job, late, dirty) {
     const c = CUSTOMERS.find(x => x.id === job.customerId), s = c && state.customers[c.id]; if (!s) return;
     const happy = getMoodLevel(s.mood) === 3, good = !late && !dirty; s.rides = numOr(s.rides, 0) + 1;
-    if (good && happy) { const d = state.drivers.find(x => String(x.id) === String(v.driverId)); if (c.rep) addReputation(c.rep); if (c.morale && d) d.morale = Math.min(100, numOr(d.morale, 100) + c.morale); }
+    if (good && happy) { const d = state.drivers.find(x => String(x.id) === String(v.driverId)); if (c.rep) addReputation(c.rep, 'spokojený stálý zákazník'); if (c.morale && d) d.morale = Math.min(100, numOr(d.morale, 100) + c.morale); }
     if (late) moveMood(c.id, MOOD_MOVE.late); else if (dirty) moveMood(c.id, MOOD_MOVE.dirty);
     else if (!getMoodLevel(s.mood)) moveMood(c.id, MOOD_MOVE.peace - s.mood); else moveMood(c.id, MOOD_MOVE.good + (numOr(v.cleanliness, 100) >= 80 ? MOOD_MOVE.clean : 0));
     if (getCustomerRides(c.id).length <= 1) { s.order = null; s.next = state.day + 1; } renderCustomers();

@@ -118,7 +118,7 @@ function finishConvoy() {
     const c = getConvoy(), r = c.run, k = getConvoyKind(r); c.run = null; c.next = state.day + CONVOY_AGAIN;
     if (!r.got.length) { c.next = state.day + 1; return saveGame(); }
     const lead = CONVOY_LEAD[r.style] || CONVOY_LEAD.normal, sum = r.got.reduce((s, x) => s + numOr(x.pay, 0), 0), bonus = Math.floor(sum * getConvoyBonus(lead)), crew = r.got.map(x => state.drivers.find(d => String(d.id) === String(x.d))).filter(Boolean);
-    addMoney(bonus); state.stats.totalEarned += bonus; addReputation(CONVOY_REP); crew.forEach(d => { d.morale = Math.min(100, numOr(d.morale, 100) + CONVOY_MOOD * (lead.mood || 1)); });
+    addMoney(bonus); state.stats.totalEarned += bonus; addReputation(CONVOY_REP, 'konvoj dojel společně'); crew.forEach(d => { d.morale = Math.min(100, numOr(d.morale, 100) + CONVOY_MOOD * (lead.mood || 1)); });
     c.done.unshift({ kind: r.kind, day: state.day, dest: r.dest, cars: r.got.length, lead: r.lead, pay: sum + bonus, bonus }); if (c.done.length > 60) c.done.length = 60; c.news = true;
     if (crew[0]) tellWeek(crew[0], `${k.n}. ${k.end}`, { money: bonus });
     notify('KONVOJ DOJEL', `${k.n}: ${k.end} Společná prémie ${kc(bonus)}.`, 'success'); saveGame(); renderConvoy();

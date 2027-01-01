@@ -123,6 +123,7 @@ window.addEventListener('resize', () => { clearTimeout(growth.timer); growth.tim
 
 const HOME_ROWS = 4;
 const HOME_ICONS = {
+    hvezda: '<path d="M12 3.500l2.700 5.500 6 .900-4.400 4.200 1 6-5.300-2.800-5.300 2.800 1-6L3.300 9.900l6-.900z"/>', banka_lab: '<path d="M9.500 3.500h5M10.500 3.500v6L5 18a1.700 1.700 0 0 0 1.500 2.500h11A1.700 1.700 0 0 0 19 18l-5.500-8.500v-6M7.500 15h9"/>',
     mapa: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', budova: '<path d="M5 21V4h9v17M14 10h5v11M3 21h18M8 8h3M8 12h3M8 16h3"/>',
     auto: '<path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17.500" cy="18" r="2"/>', klic: '<path d="M14.500 6.500a4.500 4.500 0 0 1 5.700-1.200l-3 3 .5 2 2 .5 2-2a4.500 4.500 0 0 1-6 5.200L8 21.500 3.500 17l7.500-7.500"/>',
     banka: '<path d="M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/>', clovek: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.600-4.400 3.800-6.500 8-6.500s7.400 2.100 8 6.500"/>',
@@ -131,7 +132,7 @@ const HOME_ICONS = {
     kladivo: '<path d="M13 5l6 6-3 3-6-6zM10.500 10.500L3 18l3 3 7.500-7.500M12 21h9"/>', nafta: '<path d="M5 20V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 20h14M8 7h4M15 9h2a2 2 0 0 1 2 2v5a1.500 1.500 0 0 0 3 0V9l-3-3"/>', lod: '<path d="M4 14h16l-2 5H6zM7 14V8h10v6M12 8V4"/>'
 };
 // Kam řádek vede, takovou má ikonu a barvu
-const HOME_LOOK = { workshop: ['klic', '#ffb07a'], bank: ['banka', '#ffd27a'], hr: ['clovek', '#ffa9c6'], trailers: ['auto', '#8fd3ff'], auction: ['bedna', '#7fe3bf'], customers: ['obchod', '#5fdcb0'], convoy: ['auto', '#ffd27a'], today: ['den', '#ffd27a'], carwash: ['voda', '#8fd3ff'], competition: ['stit', '#ffa9c6'], bazaar: ['kladivo', '#ffd27a'], gas: ['nafta', '#ffb07a'], overseas: ['lod', '#8fd3ff'], fleet: ['auto', '#8fd3ff'], dispatch: ['mapa', '#7fdcd8'], warehouse: ['bedna', '#ffd27a'], tower: ['budova', '#c9b8ff'], town: ['budova', '#a6e3a1'] };
+const HOME_LOOK = { workshop: ['klic', '#ffb07a'], bank: ['banka', '#ffd27a'], hr: ['clovek', '#ffa9c6'], trailers: ['auto', '#8fd3ff'], auction: ['bedna', '#7fe3bf'], customers: ['obchod', '#5fdcb0'], convoy: ['auto', '#ffd27a'], today: ['den', '#ffd27a'], carwash: ['voda', '#8fd3ff'], competition: ['stit', '#ffa9c6'], bazaar: ['kladivo', '#ffd27a'], gas: ['nafta', '#ffb07a'], overseas: ['lod', '#8fd3ff'], fleet: ['auto', '#8fd3ff'], dispatch: ['mapa', '#7fdcd8'], warehouse: ['bedna', '#ffd27a'], tower: ['budova', '#c9b8ff'], town: ['budova', '#a6e3a1'], povest: ['hvezda', '#ffd27a'], tech: ['banka_lab', '#c9b8ff'] };
 const homeIcon = id => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${HOME_ICONS[id]}</svg>`;
 
 // Jedna velká věta, silnice k ní a jedno hlavní tlačítko
@@ -147,7 +148,7 @@ function getHomeNews() {
     const list = [], ask = getRequest(), day = getDaily();
     if (ask) list.push({ img: getCutout(ask.driver), c: getFaceColor(ask.driver), t: `${ask.driver.name.split(' ')[0]} s tebou chce mluvit`, s: ask.short, tab: 'hr', who: ask.driver.id });
     const post = getNewPostcard(); if (post) list.push({ img: post.img, c: post.c, t: 'Přišel pohled', s: `${post.name}: ${DREAM_SHORT[post.id].toLowerCase()}`, tab: 'hr', board: true });
-    const big = getConvoyNews(); if (big) list.push(big); const town = getTownNews(); if (town) list.push(town);
+    const big = getConvoyNews(); if (big) list.push(big); const town = getTownNews(); if (town) list.push(town); const name = getRenownNews(); if (name) list.push(name); const lab = getLabNews(); if (lab) list.push(lab);
     if (day.offer) list.push({ t: 'Denní zakázka', s: `${day.offer.cargo}, ${day.offer.dest}`, tab: 'today' });
     return [...list, ...getWaiting()];
 }

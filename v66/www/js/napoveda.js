@@ -7,6 +7,7 @@
 const HELP_PAGES = {
     home: ['Domů', 'Odsud řídíš celou firmu. Vlevo je další krok, vpravo to, co na tebe čeká. Budovy i auta na dvoře jdou rozkliknout.'],
     town: ['Jirstanov', 'Městečko vedle základny. Vyber, co se postaví, a tvoje auta to po fůrách navozí. Jízdy se platí jako každé jiné a hotové stavby jdou rozkliknout. Hotová stavba občas něco potřebuje odvézt nebo přivézt. Přání počká, platí se jako běžná jízda a na konci ti poděkují. Když stojí všechny, můžeš je vylepšovat.'],
+    povest: ['Pověst', 'Jak se o tvojí firmě mluví a co ti dobré jméno přináší. Roste za jízdy včas, čistá auta a splněná přání. Na druhé záložce si složíš vlastní plakát a vybereš, kde bude viset.'],
     career: ['Kariéra', 'Kapitola má tři cíle. Když je splníš, dostaneš odměnu a odemkne se další část firmy.'],
     fleet: ['Flotila', 'Tady stojí tvoje auta. Klepni na auto a posadíš do něj řidiče, umyješ ho, přelakuješ nebo prodáš.'],
     overview: ['Přehled', 'Všechna auta pod sebou: kdo jede, kdo má volno a co potřebuje pomoc.'],
@@ -27,7 +28,7 @@ const HELP_PAGES = {
     overseas: ['Zámoří', 'Lodě a letadla vozí velké zakázky přes moře.'],
     buses: ['Autobusy', 'Autobusy jezdí na linkách samy a vydělávají každý den.'],
     machines: ['Stroje a servery', 'Vydělávají každý den samy. Bagr, drtič a rypadlo těží štěrk pro tvoje sklápěče, servery těží mince a platí elektřinu.'],
-    tech: ['Výzkum', 'Co tu objevíš, platí pro celou firmu a napořád.'],
+    tech: ['Výzkum', 'Co tu objevíš, platí pro celou firmu a napořád. V půlce výzkumu vybereš jednu ze dvou cest. Nic neuteče, vybrat si můžeš i později.'],
     growth: ['Tehdy a teď', 'Táhlem uprostřed porovnáš první den firmy s dneškem.'],
     bank: ['Finance a banka', 'Půjčky, spoření a investice. Půjčka se hodí na auto, které si na ni samo vydělá.'],
     stats: ['Statistiky', 'Kolik firma vydělala a kam peníze šly.'],

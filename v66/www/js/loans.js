@@ -211,7 +211,7 @@ function missInstalment(l, interest, due) {
     const v = state.vehicles.find(x => String(x.id) === String(l.collateralVehicleId));
     if (!v || !canTakeCar(v)) {
         l.rate = numOr(l.rate, 0) || getBankTrust().rate; l.missed = 0; l.daysRemaining = LOAN_RESCUE_DAYS; l.dailyRepayment = getLoanPlan(l.amount, LOAN_RESCUE_DAYS, l.rate).daily;
-        state.reputation = Math.max(0, state.reputation - LOAN_RESCUE_REP);
+        addReputation(-LOAN_RESCUE_REP, 'banka odpustila dluh');
         notify("BANKA", `Auto ti banka nechala. Zbytek dluhu rozložila na ${daysText(LOAN_RESCUE_DAYS)} po ${kc(l.dailyRepayment)}, reputace klesla o ${LOAN_RESCUE_REP}.`, "warning");
         SysLog('BANKA', 'Poslední auto zůstalo firmě, úvěr je rozložený znovu.');
         return;
@@ -251,7 +251,7 @@ function collectShark() {
     if (left > 0) L.overdraft += left;
     if (!cars.length && !left) notify("LICHVÁŘ", `Vzal si z účtu ${kc(paid)}. Dluh je srovnaný.`, "info");
     else {
-        state.reputation = Math.max(0, state.reputation - SHARK_REP);
+        addReputation(-SHARK_REP, 'nezaplacená půjčka');
         notify("LICHVÁŘ", [paid && `Vzal si ${kc(paid)} z účtu.`, cars.length && `Za zbytek odvezl: ${cars.join(', ')}.`, left && `Dalších ${kc(left)} přešlo na kontokorent.`, `Reputace klesla o ${SHARK_REP}.`].filter(Boolean).join(' '), "danger");
     }
     pushToTicker(`<b>LICHVÁŘ:</b> ${cars.length ? `Odvezl si ${txt(cars.join(', '))}.` : 'Dluh si vybral z účtu.'}`, cars.length ? "danger" : "info");

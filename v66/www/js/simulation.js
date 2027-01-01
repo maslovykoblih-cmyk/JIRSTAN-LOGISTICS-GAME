@@ -293,7 +293,7 @@ function daily() {
                 pushToTicker(`<b>EXEKUCE MAJETKU:</b> Zabaven stroj ${m.n}.`, "danger");
             } else {
                 // POSLEDNÍ VOZIDLO UŠETŘENO
-                state.reputation = Math.max(0, state.reputation - 30);
+                addReputation(-30, 'dluh vymáhala banka');
                 state.bankruptDays = 0;
                 notify("BANKROT: OCHRANA", `Banka ušetřila tvé poslední vozidlo, abys mohl firmu zachránit zakázkami! Reputace firmy klesla o 30 bodů.`, "warning");
                 pushToTicker(`<b>BANKROT:</b> Poslední vozidlo ušetřeno exekuce. Reputace snížena o 30 bodů.`, "warning");
@@ -455,14 +455,14 @@ function daily() {
     state.contracts = (state.contracts || []).filter(c => c.deadlineDay > state.day);
     const expired = beforeCount - state.contracts.length;
     if (expired > 0) {
-        const loss = complain(REP_CONTRACT_FAIL * expired);
+        const loss = complain(REP_CONTRACT_FAIL * expired, 'nesplněná smlouva');
         notify("PENÁLE", `Nesplněné smlouvy: ${expired}. Reputace −${loss}.`, "warning");
         pushToTicker(`<b>STÍŽNOST:</b> Firma nesplnila smlouvu v termínu (−${loss} reputace).`, "danger");
     }
 
     // Cleanliness decay for active jobs
     (state.vehicles || []).forEach(v => {
-        if(v.job) v.cleanliness = Math.max(0, numOr(v.cleanliness, 100) - 5);
+        if(v.job) v.cleanliness = Math.max(0, numOr(v.cleanliness, 100) - getDailyDirt());
     });
     
     (state.ships || []).forEach(s => {
@@ -564,7 +564,7 @@ function daily() {
     // Reputace z kanceláře (od 3. úrovně) a z 5. patra věže
     const repDaily = getGlobalFx().repDaily;
     if (repDaily > 0) {
-        addReputation(repDaily);
+        addReputation(repDaily, 'kancelář a věž');
         SysLog('VĚŽ', `🏢 Kancelář a věž vygenerovaly +${repDaily} reputace.`);
     }
 
@@ -573,7 +573,7 @@ function daily() {
     const campaignRep = getCampaignRep();
     Object.keys(state.marketingCampaigns).forEach(k => { if (state.marketingCampaigns[k] > 0) state.marketingCampaigns[k]--; });
     if (campaignRep > 0) {
-        addReputation(campaignRep);
+        addReputation(campaignRep, 'plakáty a reklama');
         pushToTicker(`<b>PR AGENTURA:</b> Kampaně dnes přidaly +${campaignRep.toLocaleString('cs-CZ')} reputace.`, "success");
     }
 
@@ -651,7 +651,7 @@ function daily() {
     }
 
     seasonDaily();
-    weekDaily(); simonaDaily(); dreamsDaily(); convoyDaily(); townDaily();
+    weekDaily(); simonaDaily(); dreamsDaily(); convoyDaily(); townDaily(); renownDaily(); labDaily();
     checkAchievements(); renderInvestments(); renderIPO(); renderStaffHire(); drawMarketChart(); renderStats(); renderContracts(); saveGame();
 }
 

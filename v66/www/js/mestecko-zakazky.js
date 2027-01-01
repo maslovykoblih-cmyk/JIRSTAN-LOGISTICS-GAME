@@ -11,7 +11,7 @@ const TOWN_THANKS = {
     mood: { t: 'bude mít řidič lepší náladu', go: (v, d) => { if (d) d.morale = Math.min(100, numOr(d.morale, 100) + 8); } },
     rest: { t: 'si řidič odpočine', go: (v, d) => { if (d) d.energy = Math.min(100, numOr(d.energy, 100) + 15); } },
     wash: { t: 'ti umyjí auto', go: v => { v.cleanliness = 100; } },
-    name: { t: 'ti stoupne reputace', go: () => addReputation(1) },
+    name: { t: 'ti stoupne reputace', go: () => addReputation(1, 'splněné přání v Jirstanově') },
     all: { t: 'bude mít celá parta lepší náladu', go: () => state.drivers.forEach(d => { d.morale = Math.min(100, numOr(d.morale, 100) + 2); }) }
 };
 // types = čím se dá jet, fx = poděkování, end = věta k němu, jobs = [kam: ven z Jirstanova nebo sem, náklad bez názvů zboží z trhu, proč]
@@ -57,7 +57,7 @@ function refuseTownOrder(id) { const t = getTown(); t.orders = t.orders.filter(o
 // Auto dojelo (engine.js). Opožděné přání je taky splněné, jen bez poděkování.
 function townOrderDelivered(v, job, late) {
     const t = getTown(), b = TOWN_JOBS[job.townOrder], n = getTownBuild(job.townOrder); if (!b || !t.orders.some(o => o.townOrder === job.townOrder)) return;
-    t.orders = t.orders.filter(o => o.townOrder !== job.townOrder); t.done++;
+    t.orders = t.orders.filter(o => o.townOrder !== job.townOrder); t.done++; addGoodDeed();
     if (late) notify('JIRSTANOV', `${n.n}: dorazilo to o něco později, ale jsou rádi.`, 'info');
     else { TOWN_THANKS[b.fx].go(v, state.drivers.find(d => String(d.id) === String(v.driverId))); t.thanks = { id: n.id, type: v.type }; notify('JIRSTANOV', `${n.n} děkuje. ${b.end}`, 'success'); }
     renderTownOrders();

@@ -35,6 +35,9 @@ function getTownStages(t) {
     if (n && !n.up) st[n.id] = !n.got ? 1 : n.got < n.need && n.got / n.need < 0.67 ? 2 : 3; return st;
 }
 
+// Šňůra praporků mezi lampami na náměstí
+const townFlags = () => { const y = x => 8 + 44 * (1 - ((x - 300) / 300) ** 2), c = ['#ff5d5d', '#ffc933', '#3f8cff', '#35b06f', '#ff8527']; return `<path d="M0 8Q300 96 600 8" fill="none" stroke="#fff6dd" stroke-width="3"/>${Array.from({ length: 17 }, (_, i) => { const x = 28 + i * 34; return `<path d="M${x - 11} ${y(x - 11)}L${x + 11} ${y(x + 11)}L${x} ${y(x) + 24}Z" fill="${c[i % 5]}"/>`; }).join('')}`; };
+
 const townScene = (() => {
     const AUTA = [['cervene-p',.82,66,0,0],['autobus-l',.8,46,1,0],['kamion-p',.8,50,0,0],['dodavka-l',.8,58,1,0],['modre-l',.82,70,1,2],['dodavka-p',.8,58,0,3],['kolo-p',.85,30,0,1],['oranzove-l',.82,66,1,5],['autobus-p',.8,46,0,6],['kamion-l',.8,50,1,8],['zelene-p',.82,68,0,9],['hasici-l',.72,92,1,0,'hasicarna']], LIDE = [['pani',15,0,0],['pan',17,1,0],['kluk',20,0,1],['deda',9,1,1],['holka',17,0,0],['pan',16,0,1],['pani',14,1,1],['kluk',19,1,0],['holka',16,1,1],['deda',9,0,0]];
     const DELA = {park:[165,385,908],hriste:[520,830,905],pekarna:[770,915,680],kasna:[960,1130,682],skola:[560,720,664],trznice:[1205,1365,684],knihovna:[1190,1350,574],hasicarna:[1790,2040,920],koupaliste:[1370,1660,934],kino:[1440,1640,678],rozhledna:[415,550,432],nadrazi:[1540,1760,502]}; // dělníci chodí od x do x, zem
@@ -50,8 +53,9 @@ const townScene = (() => {
         pic('krajina', [0, 0, 2400, 1029]).alt = 'Pohled na Jirstanov a základnu JIRSTAN'; rail = strip(385, 80); pic('popredi-vlak', TOWN_FRONT['popredi-vlak']);
         for (const n of names) { st[n] = 0; el[n] = {}; for (const f of ['zaklady', 'stavba', 'bedna', 'dokonceni', 'hotovo', 'vylepseno']) if (TOWN_LAYERS[n][f]) el[n][f] = pic(n + '-' + f, TOWN_LAYERS[n][f], f === 'bedna' ? 'v bedna' : 'v'); if (n === 'trznice') { street = strip(620, 140); pic('popredi-silnice', TOWN_FRONT['popredi-silnice']); } }
         root.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 2000 857" aria-hidden="true"><text x="920" y="642" font-size="23" letter-spacing="2" fill="#fff6dd">JIRSTANOV</text><text x="1733" y="157" font-size="26" letter-spacing="1" textLength="112" fill="#ffc93c">JIRSTAN</text></svg>');
-        air = strip(0, 1029); ctx = air.getContext('2d');
+        root.insertAdjacentHTML('beforeend', `<div class="mt-prapory" hidden><svg viewBox="0 0 600 70" aria-hidden="true">${townFlags()}</svg></div>`); air = strip(0, 1029); ctx = air.getContext('2d');
         root.insertAdjacentHTML('beforeend', `<button type="button" class="mt-cil" data-mt="base" aria-label="Základna JIRSTAN" style="${townBox([1890, 60, 510, 540])}"></button>${names.map(n => `<button type="button" class="mt-cil" data-mt="see" data-id="${n}" aria-label="${getTownBuild(n).n}" style="${townBox([TOWN_CROP[n][0], TOWN_CROP[n][1], TOWN_CROP[n][2], TOWN_CROP[n][2] * 0.75])}" hidden><span hidden></span></button>`).join('')}`);
+        root.insertAdjacentHTML('beforeend', `<button type="button" class="mt-cil mt-plakat" data-mt="poster" aria-label="Plakát firmy" style="${townBox([1068, 128, 168, 142])}" hidden></button>`);
         cars = AUTA.map((a, i) => ({ n: a[0], k: a[1], r: a[2], zpet: a[3], od: a[4], kdy: a[5], d: TOWN_PARTS[a[0]][2] * a[1] * 0.78, x: (160 + i * 437) % 2700, jede: !a[4] && !a[5] })); people = LIDE.map((a, i) => ({ n: a[0] + (a[2] ? '-l' : '-p'), r: a[1], zpet: a[2], dole: a[3], x: (150 + i * 330) % 2400, f: i * 1.3 })); W = 0;
     }
     // Přepne stavbu do jiné fáze. slow = nechá ji vyrůst a zvedne prach.
@@ -80,6 +84,7 @@ const townScene = (() => {
         const calm = isBaseCalm(), fresh = !root || !box.contains(root), want = getTownStages(t), h = numOr(state.hour, 12); if (fresh) build(box);
         for (const n of names) { let to = want[n]; if (fresh && !calm && t.news === n && to >= 4) { stage(n, to - 1); setTimeout(() => { if (root && box.contains(root) && st[n] < to) stage(n, to, true); }, 500); } else if (st[n] !== to) stage(n, to, !fresh && !calm); }
         root.querySelectorAll('[data-mt=see]').forEach(b => { b.hidden = want[b.dataset.id] < 4; b.classList.toggle('on', see === b.dataset.id); wish(b, t); });
+        const sign = getRunningPoster(), board = root.querySelector('.mt-plakat'), face = sign ? posterHtml(sign) : ''; board.hidden = !sign; if (board._html !== face) board.innerHTML = board._html = face; root.querySelector('.mt-prapory').hidden = !hasTownFlags(); // plakát na stráni a praporky nad náměstím (promo.js, povest.js)
         working = t.now ? t.now.id : ''; night = h < 5 || h >= 21; root.dataset.when = night ? 'night' : h < 7 || h >= 19 ? 'eve' : 'day'; root.classList.toggle('klid', calm);
         if (calm) { [rail, street, air].forEach(c => { c.width = c.width; }); return; } if (!atlas.src) atlas.src = townSrc('postavy'); if (!loop) { last = 0; loop = requestAnimationFrame(frame); }
     }

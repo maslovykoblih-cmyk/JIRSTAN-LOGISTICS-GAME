@@ -7,7 +7,7 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 | **1. Optimalizace** | hra naskočí dřív, míň se seká, volba kvality obrazu | ne | **hotovo 1. 1. 2027** (kapitola 89) |
 | **2. Městečko žije** | hotové stavby posílají vlastní zakázky | ne | **hotovo 1. 1. 2027** (kapitola 90) |
 | 3. Vlastní myčka | vlastní stránka a pohled, ruční mytí, zákazníci a parta | **ano, G14** | grafické vlákno na ní dělá, čeká na podklady |
-| 4. Pověst, promo a výzkum | pověst se stupni, reklama s vlastní tváří, výzkum, který něco odemkne | možná, podle návrhu | přání majitele 1. 1. 2027 |
+| 4. Pověst, promo a výzkum | pověst se stupni, reklama s vlastní tváří, výzkum, který něco odemkne | G15, hra běží i bez ní | **hotovo 1. 1. 2027** (kapitola 91) |
 | 5. Trh a rivalové | firmy, které opravdu jezdí, jméno ve městech, podíly a partneři k něčemu | ne | přání majitele 1. 1. 2027 |
 | 6. Pravidelné linky | auto jezdí stálou trasu a linka se zlepšuje | ne | |
 | 7. Řidiči a cesty | řidič zná cestu, zkušený učí nováčka | ne | |
@@ -91,7 +91,7 @@ Etapa má čtyři části, po každé se dá hrát.
 **Od grafiky:** hala a linka (G14). Část 3a na ni čeká, část 3b jde mezitím vyzkoušet na dnešním stání v autoservisu.
 **Hotové, když:** dnešní ceny mytí, vosku, recyklace, týmu i veřejnosti platí dál, stará hra otevře myčku se vším, co měla koupené, a myčka nevydělá víc než servis ani jízdy.
 
-## Etapa 4: Pověst, promo a výzkum
+## Etapa 4: Pověst, promo a výzkum (hotovo)
 
 **Přání majitele:** systém reputace a promo vyladit, výzkum je zatím slabý.
 
@@ -117,7 +117,7 @@ Etapa má čtyři části, po každé se dá hrát.
 5. Ceny, časy a procenta dnešních výzkumů zůstanou, kdo je má hotové, dostane i to nové.
 
 **Dotkne se:** `balance.js`, `effects.js`, `management.js`, `vyzkum.js`, `competition.js`, `map3d.js`, `mestecko-obraz.js`.
-**Od grafiky:** možná plakáty a cedule. Rozhodne se v návrhu před začátkem, zadání pak přibude do `ZADANI-GRAFIKA.md`.
+**Od grafiky:** G15, plakáty, cedule, nápis na autech a spojler. Nápis a spojler do hry přijdou až s ní.
 **Hotové, když:** hráč na první pohled ví, co mu pověst dává, každá kampaň i výzkum má viditelný výsledek a výdělek za den nestoupne o víc než 5 %.
 
 ## Etapa 5: Trh a rivalové

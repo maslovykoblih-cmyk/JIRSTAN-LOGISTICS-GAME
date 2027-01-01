@@ -127,7 +127,7 @@ function getRoadPickTags(c) { return c.p === undefined ? getRoadTags(c.fx) : [[`
 function applyRoadFx(fx, v, d, name) {
     const to = (o, k, x, min) => { o[k] = Math.max(min, Math.min(100, numOr(o[k], 100) + x)); };
     if (fx.money) addMoney(fx.money);
-    if (fx.rep) addReputation(fx.rep);
+    if (fx.rep) addReputation(fx.rep, fx.rep > 0 ? 'dobře vyřešená věc na cestě' : 'nepříjemnost na cestě');
     if (fx.energy) to(d, 'energy', fx.energy, 5);
     if (fx.morale) to(d, 'morale', fx.morale, 0);
     if (fx.cond) to(v, 'cond', fx.cond, 0);
@@ -165,6 +165,7 @@ function getNearCity(v) {
 function getRoadPicks(ev, v, d) {
     const own = getGift(d), more = ROAD_GIFT_PICKS[ev.id], list = ROAD_EVENTS[ev.id].pick(v, d, ev.kind).map((c, i) => ({ ...c, i }));
     if (more && (!ev.kind || ev.kind === 'ok')) list.push({ ...more(v, d), i: 9 }); // pokutu papíry nespraví
+    if (ev.id === 'uzavirka' && state.tech.includes('drone_delivery')) list.push({ t: 'Poslat napřed dron', fx: { hold: 15 }, say: `Dron našel volnou cestu a ${firstName(d)} projíždí bez čekání.`, i: 8 }); // výzkum Dronové trasování
     return [...list.filter(c => !c.gift), ...list.filter(c => c.gift === own.id)];
 }
 // Pokračování příběhu, na které už dozrál čas. back = událost chodí i sama, ale teď ji řidič začne jinou větou.

@@ -1,5 +1,5 @@
 /* Roční období (js/season.js): kalendář, údaj v horní liště, karta na Vrátnici */
-.hud-season { cursor:pointer; } .hud-season:hover { background:#ffffff1f !important; } .hud-season:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+:is(.hud-season, .hud-rep) { cursor:pointer; } :is(.hud-season, .hud-rep):hover { background:#ffffff1f !important; } :is(.hud-season, .hud-rep):focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 button.b3-info { min-height:36px; margin:0; border:0; font-family:inherit; line-height:1.3; text-align:left; cursor:pointer; pointer-events:auto; } button.b3-info:hover { background:#26214ae0; } button.b3-info:focus-visible { outline:3px solid var(--accent); }
 .offer-season { background:#ffe3a1 !important; color:#4a3410 !important; }
 

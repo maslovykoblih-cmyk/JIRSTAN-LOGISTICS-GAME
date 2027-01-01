@@ -58,7 +58,7 @@ function answerRequest(i) {
     const price = o.cost || o.need; if (price && state.money < price) return notify('ŘIDIČI', `Na tohle teď ve firmě chybí peníze (${kc(price)}).`, 'info'); // need zaplatí až nákup dílu
     const d = r.driver; if (o.cost) addMoney(-o.cost);
     d.morale = Math.max(getMoodFloor(d), Math.min(100, numOr(d.morale, 100) + o.m)); state.ask = null; state.askKind = r.kind; state.askLast = d.id; state.askNext = getToday() + ASK_EVERY;
-    if (o.run) o.run();
+    if (o.run) o.run(); if (o.m >= 8) addGoodDeed();
     people.said = { id: d.id, t: o.say ? o.say : o.m >= 8 ? 'Díky, šéfe. Tohle ti nezapomenu.' : o.m > 0 ? 'Díky, to potěší.' : 'Dobře, chápu. Tak snad příště.' };
     saveGame(); updateUI(); renderHR(); renderHome(); refreshDots();
 }

@@ -215,7 +215,7 @@ function sabotageCompetitor(id) {
         c.power = Math.max(getRivalDb(id).power * 0.5, c.power * (1 - SABOTAGE_HIT));
         notify('SABOTÁŽ', `Vyšlo to. ${name} má o část tras míň a jeho hodnota klesla.`, 'success');
     } else {
-        addReputation(-20);
+        addReputation(-20, 'prozrazená sabotáž');
         notify('SABOTÁŽ', 'Přišlo se na to. Firma ztrácí 20 bodů reputace.', 'danger');
     }
     renderCompetition(); updateUI(); saveGame();
@@ -225,7 +225,7 @@ function claimChallenge(id) {
     const c = getReadyChallenges().find(x => x.id === id); if (!c) return;
     state.activeChallenges.push(id);
     addMoney(c.reward);
-    addReputation(c.repReward);
+    addReputation(c.repReward, 'splněná výzva');
     notify('VÝZVA SPLNĚNA', `${c.n}: +${kc(c.reward)} a +${c.repReward} reputace.`, 'gold');
     renderCompetition(); refreshDots(); updateUI(); saveGame();
 }

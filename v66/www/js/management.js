@@ -243,7 +243,7 @@ function buyMarketing(type) {
         if (numOr(state.reputation, 100) >= 100) return notify("PR AGENTURA", "Reputace je v pořádku, krizový management není potřeba.", "info");
         if (state.money >= c.cost) {
             addMoney(-c.cost);
-            state.reputation = 100;
+            addReputation(100 - numOr(state.reputation, 100), 'krizový management');
             notify("PR AGENTURA", "Krizový management vrátil reputaci firmy na 100.", "success");
             updateUI(); saveGame();
             return;
@@ -252,8 +252,9 @@ function buyMarketing(type) {
 
     if (state.money >= c.cost) {
         addMoney(-c.cost);
-        addReputation(c.rep);
-        if (c.days) state.marketingCampaigns[type] = Math.max(state.marketingCampaigns[type] || 0, c.days);
+        addReputation(c.rep, 'plakáty a reklama');
+        const days = c.days || c.run; if (days) state.marketingCampaigns[type] = Math.max(state.marketingCampaigns[type] || 0, days);
+        hangPoster(type); // plakát do alba a co kampaň přinese (promo.js)
         notify("MARKETING", `${c.n}: reputace +${c.rep}` + (c.daily ? ` a k tomu +${c.daily.toLocaleString('cs-CZ')} denně, ${daysText(c.days)}.` : '.'), "success");
         
         updateUI(); saveGame();

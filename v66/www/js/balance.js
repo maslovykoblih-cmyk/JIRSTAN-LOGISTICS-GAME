@@ -47,10 +47,10 @@ const CAMPAIGN_NAMES = { paper: 'Místní noviny', radio: 'Kampaň v rádiu', so
 const CAMPAIGNS = {
     paper:  { n: 'LOKÁLNÍ TISK',     cost: 15000,   rep: 2,  days: 3, daily: 0.5 },
     radio:  { n: 'RÁDIO KAMPAŇ',     cost: 45000,   rep: 5,  days: 5, daily: 1 },
-    social: { n: 'SOCIÁLNÍ SÍTĚ',    cost: 100000,  rep: 12 },
+    social: { n: 'SOCIÁLNÍ SÍTĚ',    cost: 100000,  rep: 12, run: 4 },
     tv:     { n: 'TV KAMPAŇ',        cost: 180000,  rep: 12, days: 7, daily: 2 },
-    esport: { n: 'SPONZOR ESPORTU',  cost: 400000,  rep: 40 },
-    viral:  { n: 'VIRÁLNÍ KAMPAŇ',   cost: 750000,  rep: 70 },
+    esport: { n: 'SPONZOR ESPORTU',  cost: 400000,  rep: 40, run: 7 },
+    viral:  { n: 'VIRÁLNÍ KAMPAŇ',   cost: 750000,  rep: 70, run: 3 },
     crisis: { n: 'KRIZOVÝ MANAGEMENT', cost: 250000 }
 };
 const BILLBOARD_REP = 0.5;             // starší hry: běžící billboard přidává denně
@@ -370,9 +370,9 @@ function getCampaignRep() {
     return rep;
 }
 // Oprávněná stížnost zákazníka. Vrací, o kolik bodů reputace klesla.
-function complain(points) {
+function complain(points, why) {
     const loss = points * (isPrSabotage() ? SABOTAGE_FACTOR : 1);
-    addReputation(-loss);
+    addReputation(-loss, why);
     return loss;
 }
 function isPrSabotage() { return !!(state.jirstanPressure && state.jirstanPressure.eventType === 'pr_sabotage'); }
