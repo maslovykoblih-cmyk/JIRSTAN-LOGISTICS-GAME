@@ -595,7 +595,7 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 
 ## Vlastní myčka, první část: jedno stání a pohled z auta (G14)
 **Čeká na schválení majitelem, zatím nezapojovat.**
-- Model: `podklady/modely/mycka3d.js`, ukázka `podklady/mycka.html`, náhled `podklady/mycka.jpg`. Potřebuje `three`, `barvy.js`, `traffic3d.js`, `base3d.js`, `floors3d.js`, `models3d.js`, `tahace3d.js` a `dodavky3d.js` ve verzi z `claude/gracious-davinci-ahymd5`.
+- Model: `podklady/modely/mycka3d.js`, ukázka `podklady/mycka.html`, náhled `podklady/mycka.jpg`. Potřebuje `three`, `barvy.js`, `traffic3d.js`, `base3d.js`, `floors3d.js`, `models3d.js`, `tahace3d.js` a `dodavky3d.js` ve verzi z `claude/gracious-davinci-ahymd5` a nově `podklady/modely/kabiny3d.js` (načíst před `mycka3d.js`).
 - `createMycka3d(THREE, prvek, { calm, phone, onChange, onDone, onRide })` vrací hlavně:
   - `car({ v: { type, model, color }, sign, dirt, spina })` postaví špinavé auto, `spina` je `blato`, `sul`, `prach` nebo `musky`. Model se zadává celým názvem, jinak vyjde jen náhradní auto.
   - `foam('ruzova' | 'modra' | 'citron')`, `auto(true)` je „Dodělat za mě“, `vycisti(díl, 0–1)`, `strana(díl)` otočí kameru k dílu.
@@ -609,6 +609,18 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 - Kamera se sama otočí, když jsou viditelné díly hotové. Tažení vedle auta ji otáčí ručně.
 - Velké kartáče jsou zatím vidět jen při pohledu z auta. Portál a velká linka jako další velikosti přijdou po schválení.
 - Při `calm` se nic nehýbe samo, „Dodělat za mě“ umyje auto hned a pohled z auta ukáže rovnou čisté sklo.
-- Ruční mytí má asi 57 tisíc trojúhelníků a nejvýš 77 kreslení, pohled z auta asi 72 tisíc a 87.
+- Ruční mytí má asi 57 tisíc trojúhelníků a nejvýš 77 kreslení, pohled z auta nejvýš 90 tisíc a 100.
 
 **Vyzkoušeno:** všech pět kroků tažením na dodávce, sólu a tahači, čtyři druhy špíny (asi 80 s na auto), samočinné domytí (23 s), klidný režim, paměť po výměně aut, šířky 320 až 1100 bodů. **Nevyzkoušeno:** plynulost na skutečném telefonu.
+
+### Kabiny aut zevnitř
+**Čeká na schválení majitelem spolu s myčkou.** Náhled `podklady/kabiny.jpg`, soubor `podklady/modely/kabiny3d.js`.
+- `KABINY` popisuje 23 kabin, jednu pro každý vůz z `TRUCK_LOOKS`: tvar palubky, budíky, volant, větráky, displej, řadicí páku, barvy, sedačky, závěsy a drobnosti. Nová kabina znamená přidat jeden řádek.
+- `kabinaPro(v)` hledá podle začátku názvu, přívažek z bazaru nevadí. Jiné názvy převádí `KABINA_ZNACKY`, neznámé auto dostane kabinu podle velikosti.
+- `sedadlo('ridic' | 'spolujezdec' | 'zezadu')` na myčce přepne místo, `sedadlo()` vrátí současné. Řidič je vidět jen z druhých dvou míst.
+- `car(...)` při pohledu z auta rovnou vymění kabinu a pustí průjezd od začátku.
+- `postavKabinu(...)` se dá použít i mimo myčku. Kdo ji volá, musí před další kabinou zavolat `zahod()` a uvolnit geometrie.
+- Stírače při sušení dvakrát setřou, přívěsky se houpou. V klidném režimu stojí.
+- V kabinách nejsou žádná loga ani značky.
+
+**Vyzkoušeno:** všech 23 kabin ze všech tří míst, paměť po čtyřech kolech všemi kabinami, klidný režim, šířky 320, 390 a 844 bodů. **Nevyzkoušeno:** skutečný telefon.
