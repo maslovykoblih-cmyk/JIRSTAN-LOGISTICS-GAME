@@ -573,7 +573,7 @@ Odzkoušeno v kopii hry: všech 14 nákupů, brána, volání, klepnutí, host u
 ### B) Obrázky z generátoru
 Ve složce `jirstanov/` jsou předlohy krajiny (21:9), celého města a všech dvanácti staveb ze stejné kamery, stavby na růžovém pozadí k vystřižení. Každá stavba bude mít i vylepšenou verzi. Místa v krajině se určí až podle hotových obrázků.
 
-První zkouška z generátoru (`nahled.jpg`): `krajina-zkouska.webp`, `pekarna.webp`, `pekarna-2.webp` (vylepšená) a `staveniste.webp`, stavby jsou vystřižené. Styl **čeká na schválení** a krajina se ještě upraví, zatím nezapojovat.
+První zkouška z generátoru (`nahled.jpg`): `krajina-zkouska.webp`, `pekarna.webp`, `pekarna-2.webp` (vylepšená) a `staveniste.webp`, stavby jsou vystřižené. Styl **čeká na schválení** a krajina se ještě upraví, zatím nezapojovat. **Majiteli se vkládání vystřižených staveb nelíbilo**, nově vznikne celé město jedním zadáním (`jirstanov-zadani.zip`) a stavby se vyříznou i s okolím.
 
 ## Odloženo
 

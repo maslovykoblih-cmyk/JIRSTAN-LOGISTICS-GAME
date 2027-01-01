@@ -7,6 +7,49 @@ Styl: útulné 3D jako propracovaný model, hotové obrázky, aby hra nezatěžo
 3. Vylepšená verze se dělá úpravou už hotového obrázku, ne znovu od nuly.
 4. Růžové pozadí je schválně, vystřihne ho grafické vlákno. Obrázky posílej v plné velikosti.
 
+## Platný postup: celé město jedním zadáním
+Vystřižené stavby vložené do krajiny působily uměle. Generátor proto namaluje celé město najednou a stavby se vyříznou i s okolím (rozdíl obrázků A a B). Vše je v `jirstanov-zadani.zip`, rozložení v `predloha-mesto.jpg`. Zadání po jednotlivých stavbách níže zůstávají jen jako záloha.
+```text
+You are painting one finished town for a cozy logistics game. I attach three images:
+1-rozlozeni.jpg = layout. Keep its camera, composition and the position and size of every building.
+2-styl-pekarna.jpg = style master for materials, detail and cozy 3D look. Use only its style, ignore its magenta background.
+3-styl-krajina.jpg = style of trees, hills and sky only. Do not copy its layout.
+
+Create FOUR separate images, one after another, each in aspect ratio 21:9 and the highest resolution. Do not combine them into a collage. Images B, C and D are edits of image A: same camera, and everything not mentioned must stay exactly the same, pixel for pixel in the same place.
+
+IMAGE A, THE COMPLETE TOWN
+Redraw the layout as one finished, hand-crafted cozy 3D illustration. Everything must belong together as a single scene: one warm sun from the upper left, one color palette, matching scale, soft contact shadows on the grass, grass blades and flowers growing against the walls, worn footpaths leading from every door to the road, hedges, low stone walls and trees between the plots. No building may look pasted on. Fresh vivid green meadows, no olive brown. Leave a strip of grass or path between neighboring buildings so they do not overlap.
+The town contains exactly these places, where the layout shows them:
+- wooden lookout tower with a red roof on the hill at the upper left
+- village school with orange-red roofs, a central gable and a clock
+- bakery with a red and white awning and a pretzel on the roof, as in the style master
+- church, and in front of it a paved square with a stone fountain topped by a small stone truck
+- small open-air market with five striped stalls on the square
+- lavender library with white columns and a violet roof
+- retro violet cinema with an empty coral-red marquee framed with light bulbs
+- small railway station with a blue roof and a clock tower by the railway
+- oval park with a pond, a wooden bridge and a violet gazebo
+- sandy playground with swings and a yellow slide
+- swimming pool with a curvy coral slide and parasols
+- red fire station with a tower and a fire engine
+- family cottages with colorful roofs and small gardens
+- trucking base on the right: office tower in cream with orange and violet accents and an empty violet sign on top, warehouse in matching colors
+- empty dark sign board by the road in the middle
+A few small happy people. No vehicles on the road, no train.
+
+IMAGE B, THE TOWN BEFORE IT WAS BUILT
+Edit image A. Remove the lookout tower, school, bakery, fountain, market, library, cinema, railway station, park, playground, swimming pool and fire station with all their people and equipment. In their places paint natural empty meadow with grass and a few flowers, and plain empty paving on the square. Keep the church, cottages, trucking base, sign board, road, railway, hills, trees and light exactly as they are.
+
+IMAGE C, THE UPGRADED TOWN
+Edit image A. Every one of the twelve places stays where it is but gets visibly richer and slightly bigger within its own plot: bakery with a glass cafe and roof terrace, school with a glass sports hall, fountain with more water jets and flowers, park with a rose garden and rowing boats, playground with a wooden castle, market with a glass roof, library with a glass reading room, fire station with a third garage, pool with a second slide, cinema with an outdoor screen, lookout tower with a wooden cabin, station with a glass platform roof. Same style and light.
+
+IMAGE D, CONSTRUCTION
+Edit image B. Put a small cozy construction site, blended naturally into the ground with bare soil fading into grass, on each of the twelve empty places: wooden scaffolding, bricks, planks, a fence and a friendly builder with a yellow helmet. Each site must fit the plot of its building from image A. Use a small yellow crane at no more than three of them.
+
+For all images: no text, no letters, no numbers, no real logos, no watermark, no frame.
+Start with image A, then continue with B, C and D.
+```
+
 ## Zkouška
 ### 1. Krajina
 Přilož `predloha-krajina.jpg`, formát 21:9.
