@@ -76,7 +76,7 @@ function finishAuction() {
     const a = state.liveAuction, v = a.vehicle; a.phase = 'done'; a.isPlayerWinning = false;
     const full = getHomeFleetCount() >= (state.garageCapacity || 5); if (full || state.money < a.currentBid) { a.result = full ? 'full' : 'nomoney'; renderLiveAuction(); return void saveGame(); }
     addMoney(-a.currentBid, 'asset'); a.result = 'won';
-    state.vehicles.push({ id: Date.now(), type: 'semi', model: v.model, driverId: null, loc: 'Zájezd', job: null, queue: [], progress: 0, cond: 98, fuel: 100, spd: v.spd, upgrades: ['gps', 'bed', 'ac'], trailer: null, cleanliness: 100, wear: 5, partQuality: 'premium', buyPrice: a.currentBid });
+    state.vehicles.push({ id: Date.now(), type: 'semi', model: v.model, driverId: null, loc: 'Jirstanov', job: null, queue: [], progress: 0, cond: 98, fuel: 100, spd: v.spd, upgrades: ['gps', 'bed', 'ac'], trailer: null, cleanliness: 100, wear: 5, partQuality: 'premium', buyPrice: a.currentBid });
     pushToTicker(`<b>AUKCE:</b> ${v.model} je tvůj za ${kc(a.currentBid)}.`, 'gold'); notify('VYDRAŽENO', `${v.model} už stojí v tvojí garáži.`, 'success'); playCashSound();
     renderAll(); saveGame();
 }

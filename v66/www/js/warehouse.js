@@ -1,7 +1,7 @@
 function buyCommodity(type, amount) {
     if (!state.warehouse) return;
     ensureCityPrices();
-    let localPrice = state.cityPrices["Zájezd"][type] || state.marketPrices[type] || 200; // cena u nás
+    let localPrice = state.cityPrices["Jirstanov"][type] || state.marketPrices[type] || 200; // cena u nás
     let total = localPrice * amount;
     if (state.money < total) return notify('Sklad', 'Nemáš dost peněz na nákup.', 'danger');
     let space = getSkladSpace();
@@ -9,7 +9,7 @@ function buyCommodity(type, amount) {
     addMoney(-total); countBought(type, amount, total);
     state.warehouse.stock[type] = (state.warehouse.stock[type] || 0) + amount;
     state.stats.totalSpent += total;
-    notify('Sklad', `Nakoupeno ${cs(amount)} ks za ${total.toLocaleString('cs-CZ')} Kč (místní cena Zájezd).`, 'success');
+    notify('Sklad', `Nakoupeno ${cs(amount)} ks za ${total.toLocaleString('cs-CZ')} Kč (místní cena Jirstanov).`, 'success');
     SysLog('SKLAD', `🛒 Nakoupeno ${cs(amount)} ks komodity ${type} za -${total.toLocaleString('cs-CZ')} Kč.`);
     renderWarehouse(); renderAll(); saveGame();
 }
@@ -20,12 +20,12 @@ function sellCommodity(type, amount) {
     if (amount === 'all') amount = state.warehouse.stock[type];
     if (state.warehouse.stock[type] < amount || amount <= 0) return notify('Sklad', 'Není dost zásob k prodeji.', 'warning');
     ensureCityPrices();
-    let localPrice = state.cityPrices["Zájezd"][type] || state.marketPrices[type] || 200; // cena u nás
+    let localPrice = state.cityPrices["Jirstanov"][type] || state.marketPrices[type] || 200; // cena u nás
     let total = localPrice * amount;
     state.warehouse.stock[type] -= amount;
     addMoney(total);
     state.stats.totalEarned += total;
-    notify('Sklad', `Prodáno ${cs(amount)} ks za ${total.toLocaleString('cs-CZ')} Kč (místní cena Zájezd).`, 'success');
+    notify('Sklad', `Prodáno ${cs(amount)} ks za ${total.toLocaleString('cs-CZ')} Kč (místní cena Jirstanov).`, 'success');
     SysLog('SKLAD', `💰 Prodáno ${cs(amount)} ks komodity ${type} za +${total.toLocaleString('cs-CZ')} Kč.`);
     renderWarehouse(); renderAll(); saveGame();
 }
@@ -74,7 +74,7 @@ function dispatchCustomCommodity(explicitVid, explicitComm, explicitDest, explic
     
     let v = state.vehicles.find(x => String(x.id) === String(vid));
     if (!v) return notify("EXPEDICE", "Vozidlo nenalezeno.", "danger");
-    if (isBranchVehicle(v) || (CITIES[dest] && CITIES[dest].isOverseas)) return notify("EXPEDICE", "Zboží ze skladu v Zájezdu vozí jen evropská auta a jen po Evropě.", "warning");
+    if (isBranchVehicle(v) || (CITIES[dest] && CITIES[dest].isOverseas)) return notify("EXPEDICE", "Zboží ze skladu v Jirstanově vozí jen evropská auta a jen po Evropě.", "warning");
     
     let stock = state.warehouse.stock[comm] || 0;
     if (stock <= 0) return notify("EXPEDICE", "Nedostatek zásob ve skladu.", "danger");
@@ -107,7 +107,7 @@ function dispatchCustomCommodity(explicitVid, explicitComm, explicitDest, explic
     let customJob = {
         id: Date.now(),
         dest: dest,
-        from: "Zájezd",
+        from: "Jirstanov",
         pay: 0,
         cargo: `Ze skladu: ${label} (${cs(qty)} ks)`,
         type: v.type,
@@ -116,7 +116,7 @@ function dispatchCustomCommodity(explicitVid, explicitComm, explicitDest, explic
         commodityType: comm,
         qty: qty,
         freight: getGoodsFreight(v.type, dest, qty),
-        dist: getRouteKm('Zájezd', dest)
+        dist: getRouteKm('Jirstanov', dest)
     };
     if (demand) { // město si zboží objednalo: cena je domluvená, i kdyby se trh pohnul
         customJob.unitPrice = demand.price;

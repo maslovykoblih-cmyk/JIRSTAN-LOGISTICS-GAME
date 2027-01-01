@@ -8,7 +8,7 @@ const carsOf = type => state.vehicles.filter(v => v.type === type).length;
 const plural = (n, one, few, many) => n === 1 ? one : n > 1 && n < 5 ? few : many;
 // Kde už byl který typ vozu. Počítá se zvlášť, aby cíl nesplnily dodávky dřív, než kapitola začne
 const visited = type => getChapters().mesta[type] || {};
-const chapterCities = (type, home) => Object.keys(visited(type)).filter(m => m !== 'Zájezd' && CITIES[m] && !CITIES[m].isOverseas && CZ_CITIES.includes(m) === home).length;
+const chapterCities = (type, home) => Object.keys(visited(type)).filter(m => m !== 'Jirstanov' && CITIES[m] && !CITIES[m].isOverseas && CZ_CITIES.includes(m) === home).length;
 const mil = x => Math.floor(x / 1e5) / 10;
 
 const GOAL_SHARE = 0.2; // za každý splněný cíl přijde hned pětina odměny kapitoly, zbytek na jejím konci

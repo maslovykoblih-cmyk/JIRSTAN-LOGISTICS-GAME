@@ -28,6 +28,7 @@ Plán celé hry je v `PLAN-KROKY.md`. Tady je jen to, co z něj potřebuje model
 | G7 | Události a řidiči | 6 | **schváleno**, G7b volitelné |
 | G8 | Vymyšlené značky | 10 | průběžně |
 | **G9** | Náklady pro konvoj | konvoj | nové, hra běží i bez nich |
+| **G10** | Malovaný Jirstanov | městečko | **nové, na řadě**, ve hře je zatím náhradní obrázek |
 
 ---
 
@@ -225,6 +226,68 @@ Konvoj je ve hře (`v66/www/js/konvoj.js`, kapitola 82 v `REVIZE/01_REVIZE_FUNKC
 **Zpráva k vložení do grafického vlákna:**
 
 > Z větve `claude/gracious-davinci-ahymd5` si načti `podklady/ZADANI-GRAFIKA.md` a udělej balík G9, náklady pro konvoj. Začni druhy dino, pout a vrtule, ukaž mi náhled na dodávce, sólu a kamionu a pushni ho. `v66/` neupravuj.
+
+---
+
+## G10. Jirstanov, malovaný z grafického generátoru
+Město Jirstanov je ve hře (`v66/www/js/mestecko.js`, kapitola 85 v `REVIZE/01_REVIZE_FUNKCI.md`). Hráč vozí materiál a postupně přibývá dvanáct staveb. Dnešní obrázek je jen kreslený v kódu, majitel ho chce **malovaný z generátoru**. Mechanika se nemění, herní vlákno jen vymění obrázky.
+
+**Předlohy rozložení:** `podklady/jirstanov/rozlozeni-prazdne.jpg` (bez staveb) a `rozlozeni-vse.jpg` (všech dvanáct, čárkované rámečky ukazují místo). Platí z nich jen rozmístění, styl ne.
+
+**Jak se to skládá:** dole jeden velký obraz krajiny s prázdnými místy, na něm stavby jako samostatné obrázky bez pozadí. Bez toho by stavby nemohly přibývat po jedné.
+
+### Co je potřeba
+1. **Krajina** `jirstanov/krajina-leto.webp`, 2600 × 1016 bodů, do 450 kB. Vlevo a uprostřed městečko s pár domky a kostelem, vpravo základna JIRSTAN (vysoká bílá věž s oranžovými pruhy, hala skladu, dvůr s kamiony), dole silnice, vzadu kopce. Na dvanácti místech jen volná tráva nebo dlažba. Na telefonu se obraz posouvá do stran, důležité věci proto nesmí být rozdělené přes celou šířku.
+2. **Dvanáct staveb** `jirstanov/<soubor>.webp`, průhledné pozadí, 720 × 560 bodů, do 70 kB. Stavba stojí dole uprostřed, všechny ve stejném úhlu a světle jako krajina. Stejný obrázek se použije i na kartě při výběru.
+3. **Staveniště** `jirstanov/staveniste.webp`, stejná velikost: jeřáb, lešení, hromada materiálu. Jedno pro všechny stavby.
+4. **Další roční období** `krajina-jaro`, `krajina-podzim`, `krajina-zima`: úprava téže letní krajiny, nic se nesmí posunout.
+5. **Noc** `krajina-noc.webp`: tatáž letní krajina v noci s rozsvícenými okny. Večer a noc v ostatních obdobích hra ztmaví sama.
+
+Místa v krajině 2600 × 1016 (levý horní roh a velikost rámečku). Když ti obraz vyjde líp jinak, místa posuň a do `PREDANI.md` napiš nová:
+
+| Soubor | Stavba | Vlevo, nahoře | Velikost | Co na ní má být |
+|---|---|---|---|---|
+| rozhledna | Rozhledna | 98, 18 | 276 × 216 | dřevěná věž na kopci |
+| nadrazi | Nádraží | 1246, 210 | 326 × 256 | malá budova s hodinami, kousek koleje |
+| skola | Škola | 492, 214 | 336 × 262 | cihlová, zvonička, velká okna |
+| knihovna | Knihovna | 888, 246 | 304 × 238 | sloupy u vchodu, kniha na štítě |
+| pekarna | Pekárna | 144, 356 | 314 × 246 | markýza, preclík nad dveřmi |
+| kino | Kino | 1580, 354 | 326 × 256 | světelný štít bez nápisu |
+| kasna | Kašna na náměstí | 772, 434 | 336 × 262 | uprostřed malý kamenný kamion stříká vodu |
+| trznice | Tržnice | 1152, 430 | 346 × 270 | stánky s pruhovanými plachtami, jahody |
+| hasicarna | Hasičárna | 444, 484 | 314 × 246 | červená vrata, věž, hasičské auto |
+| park | Park | 28, 556 | 358 × 280 | jezírko s kachnami, lavičky, stromky |
+| koupaliste | Koupaliště | 940, 620 | 358 × 280 | bazén, tobogán, slunečníky |
+| hriste | Hřiště | 470, 664 | 340 × 266 | skluzavka, houpačky, pískoviště |
+
+### Styl
+- Veselá malovaná hra, syté barvy, ne pastel. Měkké denní světlo zleva shora, mírný pohled shora.
+- Ať ladí s portréty a `menu-pozadi.jpg`. Základna má mít oranžovou a fialovou jako ve hře.
+- Žádné nápisy, loga ani značky v obrázku, generátor je píše špatně. Nápis JIRSTAN dodá hra.
+- Nahoře nechej klidnou oblohu, ve hře přes ni leží text.
+
+### Připravená zadání pro generátor
+Ke krajině i stavbám vlož `rozlozeni-prazdne.jpg` jako předlohu rozložení, ke stavbám potom i hotovou krajinu jako předlohu stylu.
+
+Krajina:
+
+> Wide panoramic illustration for a cozy management game, hand-painted digital style, rich saturated colors, slightly elevated view. A small Czech town on rolling green hills on the left and center: a few cottages with red tiled roofs, a small white church, a town square. On the right a friendly trucking company base: a tall white office tower with orange stripes and a flag, a warehouse hall, paved yard with parked trucks. A two-lane road runs along the lower part. Several empty grassy and paved plots between the houses, reserved for future buildings. Summer day, soft light from the upper left, calm blue sky. No text, no letters, no logos, no people close up. Aspect ratio 2.56:1.
+
+Stavba (místo `<BUILDING>` doplň popis z tabulky anglicky):
+
+> Single game asset: <BUILDING>, small Czech town style, hand-painted digital style matching the reference image, rich saturated colors, same slightly elevated view and soft light from the upper left, whole building visible, standing at the bottom center, small patch of ground under it, isolated on a plain transparent background. No text, no letters, no logos.
+
+Období a noc (úprava hotové letní krajiny):
+
+> Keep the composition exactly the same, do not move or add any building. Change only the season to <spring with blossoming trees / autumn with orange trees / winter with snow on roofs and ground> — nebo: change only the time to night, dark blue sky with stars and a moon, warm lit windows and street lamps.
+
+### Postup
+- **Začni malým kouskem:** letní krajina, pekárna, škola a kašna. Slož je do jednoho náhledu `jirstanov/nahled.jpg` a ukaž majiteli. Teprve po schválení dělej zbytek.
+- Hotové věci dej do `podklady/jirstanov/` a do `PREDANI.md` napiš krátkou kapitolu s místy a velikostmi.
+
+**Zpráva k vložení do grafického vlákna:**
+
+> Z větve `claude/gracious-davinci-ahymd5` si načti `podklady/ZADANI-GRAFIKA.md` a složku `podklady/jirstanov/` a udělej balík G10, malovaný Jirstanov z grafického generátoru. Začni letní krajinou, pekárnou, školou a kašnou, ukaž mi je složené v jednom náhledu a pushni ho. `v66/` neupravuj.
 
 ---
 

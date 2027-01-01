@@ -11,7 +11,7 @@ function showModal(html) {
 // SYSTÉM (TABS, UTILS, SAVING)
 // ==========================================
 function switchTab(tabId, btn) {
-    const before = getActiveTab(); if (tabId === 'growth' && before && before !== 'growth') growth.back = before; // kam vede Zpět ze srovnání
+    const before = getActiveTab(); if (tabId !== 'town') leaveTown(); if (tabId === 'growth' && before && before !== 'growth') growth.back = before; // kam vede Zpět ze srovnání
     if (tabId === 'hq') {
         tabId = 'tower';
         btn = document.querySelector('.nav-btn[onclick*="tower"]');
@@ -78,7 +78,7 @@ function switchTab(tabId, btn) {
     else if (tabId === 'tower') { renderTower(); }
     else if (tabId === 'gate') { renderGate(); }
     if (tabId === 'dispatch') getStart().map = true;
-    refreshWorld(); if (tabId === 'home') renderHome(); if (tabId === 'today') openToday(); if (tabId === 'convoy') renderConvoy(); if (tabId === 'growth') renderGrowth(); else hideThen(); if (tabId === 'career') renderCareer();
+    refreshWorld(); if (tabId === 'home') renderHome(); if (tabId === 'today') openToday(); if (tabId === 'convoy') renderConvoy(); if (tabId === 'town') renderTown(); if (tabId === 'growth') renderGrowth(); else hideThen(); if (tabId === 'career') renderCareer();
     renderTabLock(tabId); doStartSteps(); renderStartSteps(); doChapters();
     
     document.querySelector('.content').scrollTo(0,0);
@@ -500,7 +500,7 @@ function runWorldSimulation(days = 30, options = {}) {
                         type: carChoice.cat,
                         model: carChoice.model,
                         driverId: null,
-                        loc: 'Zájezd',
+                        loc: 'Jirstanov',
                         job: null,
                         queue: [],
                         progress: 0,

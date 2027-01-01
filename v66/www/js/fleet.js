@@ -308,7 +308,7 @@ function renderFleet() {
         let statusHtml = '';
         if (v.isBroken) {
             statusHtml = `<div style="color:var(--red); font-weight:bold; margin-bottom:10px; animation:blink 1.5s infinite">Stojí s poruchou</div>
-                          <button class="btn btn-red btn-sm" onclick="towToZajezd(${v.id})" style="width:100%; margin-bottom:10px; font-family:'Orbitron'">Odtáhnout do Zájezdu (${getTowPrice().toLocaleString('cs-CZ')} Kč)</button>`;
+                          <button class="btn btn-red btn-sm" onclick="towToZajezd(${v.id})" style="width:100%; margin-bottom:10px; font-family:'Orbitron'">Odtáhnout do Jirstanova (${getTowPrice().toLocaleString('cs-CZ')} Kč)</button>`;
         }
         
         let washBtn = `<button class="btn btn-sm btn-teal btn-wash-action" data-id="${v.id}" style="margin-top:10px; width:100%;">Umýt (${getWashPrice().toLocaleString('cs-CZ')} Kč)</button>`;
@@ -384,8 +384,8 @@ function towToZajezd(vid) {
         v.job = null;
         v.progress = 0;
         dropFarRides(v);
-        notify("ODTAHOVKA", `Vozidlo ${v.model} odtaženo do Autodílny Zájezd. Opotřebení resetováno. Proveď opravu stavu!`, "success");
-        pushToTicker(`<b>ODTAHOVKA:</b> ${v.model} odtaženo do Zájezdu (-${cost.toLocaleString('cs-CZ')} Kč).`, "success");
+        notify("ODTAHOVKA", `Vozidlo ${v.model} odtaženo do Autodílny Jirstanov. Opotřebení resetováno. Proveď opravu stavu!`, "success");
+        pushToTicker(`<b>ODTAHOVKA:</b> ${v.model} odtaženo do Jirstanova (-${cost.toLocaleString('cs-CZ')} Kč).`, "success");
         renderFleet();
         renderWorkshop();
         saveGame();
@@ -480,12 +480,12 @@ const getEligibility = (vehicle, offer) => {
     if (offer.type === 'plane' && vehicle.type !== 'plane') return { eligible: false, reason: 'Tuto expresní zakázku může přepravit pouze letadlo.' };
 
     const destCity = findCity(offer.dest);
-    let startCity = findCity(vehicle.loc) || findCity('Zájezd') || { isOverseas: false, continent: 'Europe' };
+    let startCity = findCity(vehicle.loc) || findCity('Jirstanov') || { isOverseas: false, continent: 'Europe' };
 
     // Automatická repatriace pozemního vozidla do Evropy, pokud má v datech omylem zámořské město
     if (vehicle.type !== 'ship' && vehicle.type !== 'plane' && startCity.isOverseas && vehicle.base !== 'usa') {
-        vehicle.loc = 'Zájezd';
-        startCity = findCity('Zájezd');
+        vehicle.loc = 'Jirstanov';
+        startCity = findCity('Jirstanov');
     }
 
     // 2. Geographic & Infrastructure Checks
@@ -552,14 +552,14 @@ function genOffers(force = false) {
     state.offers = [];
     let num = 15 + Math.floor(state.reputation / 10) + (state.hq.office * 2);
     const dests = Object.keys(CITIES);
-    const homeDeal = (state.contracts || []).some(c => c.dest === 'Zájezd'); // smlouva ze starší hry musí jít dokončit
+    const homeDeal = (state.contracts || []).some(c => c.dest === 'Jirstanov'); // smlouva ze starší hry musí jít dokončit
     const partnerPay = getGlobalFx().partnerPay;
     const branchOffers = getBranchLevel() * BRANCH_OFFERS;
 
     const siteOffers = hasQuarry() ? QUARRY_OFFERS : 0;
     const startOffers = getDeliveries() < START_DELIVERIES ? START_OFFERS : 0; // začínající firma
     const first = num + branchOffers + siteOffers, own = [...new Set(state.vehicles.filter(v => !isBranchVehicle(v)).map(v => v.type))];
-    const cityKm = k => getRouteKm('Zájezd', k), any = list => list[Math.floor(Math.random() * list.length)];
+    const cityKm = k => getRouteKm('Jirstanov', k), any = list => list[Math.floor(Math.random() * list.length)];
 
     for (let i = 0; i < first + startOffers; i++) {
         let type;
@@ -594,7 +594,7 @@ function genOffers(force = false) {
             dList = dests.filter(k => CITIES[k].isAirport);
         } else {
             // Pozemní vozidla (van, solo, semi) operují na evropském kontinentu
-            dList = dests.filter(k => !CITIES[k].isOverseas && (k !== 'Zájezd' || homeDeal) && (CITIES[k].continent === 'Europe' || CITIES[k].region === 'Europe'));
+            dList = dests.filter(k => !CITIES[k].isOverseas && (k !== 'Jirstanov' || homeDeal) && (CITIES[k].continent === 'Europe' || CITIES[k].region === 'Europe'));
         }
 
         if (dList.length === 0) continue;
@@ -603,7 +603,7 @@ function genOffers(force = false) {
         if (!usa && !start) for (let n = 1; n < (OFFER_NEAREST[type] || 1); n++) { const other = any(dList); if (cityKm(other) < cityKm(dest)) dest = other; } // malá auta častěji blíž
         
         // Reálný výpočet vzdálenosti (km) z centrály do cílového města
-        let baseCity = (usa && CITIES[BRANCH_HOME]) || CITIES['Zájezd'] || CITIES['Praha'] || { lat: 50.08, lng: 14.43 };
+        let baseCity = (usa && CITIES[BRANCH_HOME]) || CITIES['Jirstanov'] || CITIES['Praha'] || { lat: 50.08, lng: 14.43 };
         let destCity = CITIES[dest] || { lat: 50.08, lng: 14.43 };
         let dist = 350;
         if (destCity && baseCity && typeof destCity.lat === 'number' && typeof baseCity.lat === 'number') {
@@ -863,7 +863,7 @@ function assignJobToVehicle(vid, offerId, type) {
     state.offers = state.offers.filter(x => String(x.id) !== String(offerId));
     if (now && type !== 'ship' && type !== 'plane') notify('ZAKÁZKA', `${v.model} nakládá a jede do města ${first.dest}.${back ? ` Zpátky přiveze: ${back.cargo} (+${back.pay.toLocaleString('cs-CZ')} Kč).` : ''}${getRideButton(v)}`, 'success');
     
-    closeModal(); renderAuction(); renderCustomers(); renderOverview(); renderDispatch(); doStartSteps(); doChapters(); saveGame();
+    closeModal(); renderAuction(); renderCustomers(); renderTown(); renderOverview(); renderDispatch(); doStartSteps(); doChapters(); saveGame();
 }
 
 // Stejná cesta víckrát za sebou: další jízdy čekají ve frontě vozu, u poslední je prémie

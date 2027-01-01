@@ -117,13 +117,13 @@ function initMap() {
         }
     }
     
-    // Draw Autodílna Zájezd checkpoint on the map
+    // Draw Autodílna Jirstanov checkpoint on the map
     const zajezdIconHtml = `<div class="city-node-badge" style="border: 2px solid var(--purple); background:rgba(128,0,128,0.2)">
                               <span class="city-dot" style="background:var(--purple)"></span>
-                              <span class="city-label" style="color:var(--purple); font-weight:bold">Dílna Zájezd</span>
+                              <span class="city-label" style="color:var(--purple); font-weight:bold">Dílna Jirstanov</span>
                             </div>`;
     const zajezdIcon = L.divIcon({ html: zajezdIconHtml, className: 'city-marker-icon', iconSize: [140, 30], iconAnchor: [70, 15] });
-    L.marker([50.155, 14.162], { icon: zajezdIcon }).addTo(leafletMap).bindPopup("<b>Autodílna Zájezd</b><br>Zde se odtahují a servisují porouchané stroje.");
+    L.marker([50.155, 14.162], { icon: zajezdIcon }).addTo(leafletMap).bindPopup("<b>Autodílna Jirstanov</b><br>Zde se odtahují a servisují porouchané stroje.");
     
     // Initialize Weather Overlay Canvas
     setTimeout(initWeatherOverlay, 100);

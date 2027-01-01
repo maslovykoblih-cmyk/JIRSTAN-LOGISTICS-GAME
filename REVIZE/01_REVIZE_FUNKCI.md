@@ -1383,3 +1383,27 @@ Majitel napsal, že barvy se mu líbí, ale jsou trochu pastelové, chce tmavš�
 - **Vozy:** u jednoho auta se pod velkou kartou neopakuje druh, čistota a opotřebení. V kartách všech aut pod sebou zůstaly.
 
 Testy jsou v `tmavy.cjs`, měří i čitelnost textu na všech stránkách v obou režimech. Nezkoušeno na skutečném telefonu.
+
+## 85. Jirstanov: nové jméno města a městečko, které roste
+Majitel chtěl Zájezd přejmenovat úplně jinak, na smyslené město se základnou JIRSTAN vedle něj. Z návrhů vybral Jirstanov. Městečko se mu líbilo, tak je tu taky.
+
+- **Nové jméno:** Zájezd je všude Jirstanov, v názvech i uvnitř hry (`HOME_TOWN` v `core.js`). Starou hru převede `loadGame` v `state.js` při načtení: polohy aut, fronty, ceny ve městě i smlouvy. Funkce `towToZajezd` si jméno nechala. Leží na mapě na stejném místě, vzdálenosti ani ceny se nezměnily.
+- **Záložka Jirstanov** je v Domů hned druhá. Nahoře je kreslený pohled na město a základnu, mění se podle denní doby a ročního období.
+- **Jak roste:** hráč vybere jednu ze tří staveb, celkem jich je dvanáct. Každá potřebuje 3 až 7 fůr materiálu z jednoho českého města. Auto tam veze běžný náklad a zpátky materiál, obě cesty se platí jako každá jiná jízda. Po poslední fůře stavba druhý den ráno stojí.
+- **Odměna:** příspěvek obce (`getTownBonus`), 3 body reputace a noví obyvatelé. Příspěvek je nejvýš asi třetina toho, co vydělají samotné jízdy, hlídá to test.
+- **Klid:** žádná lhůta, nic se nedá zkazit, nabídka tří staveb počká. Dispečer pro materiál sám nejezdí, posílá ho hráč.
+- **Příběhy:** klepnutím na hotovou stavbu se ukáže její věta. Klepnutí na základnu otevře Věž a budovy. Na mapě vede do městečka tlačítko z karty Jirstanova.
+
+Obrázek města je dočasný. Majitel ho chce malovaný z generátoru, zadání je balík G10 v `podklady/ZADANI-GRAFIKA.md`. Vymění se jen `mestecko-obraz.js`.
+
+Kód je v `mestecko.js`, obrázky v `mestecko-obraz.js`, testy v `mestecko.cjs`. Nezkoušeno na skutečném telefonu.
+
+## 86. Víc zákazníků v autoservisu
+Majitel napsal, že do servisu jezdí málo aut.
+
+- **Drobnosti:** k dosavadním zákazníkům přijíždějí dodávky s drobností na hodinu (světlo, stěrače, pojistka, olej). Čísla jsou v `SERVICE_QUICK` v `opravny.js`: hodiny příjezdu, šance, strop závady a část hodinové sazby. Zakázka má značku `quick`.
+- **Kolik jich je:** v servisu jen pro dodávky přijedou zhruba tři auta denně místo dvou. Když servis bere i velká auta, je šance na drobnost menší, protože velkých jezdí dost.
+- **Vyvážení:** drobnost vynese málo, takže servis pořád vydělá míň než jízdy. Hlídají to stejné testy jako dřív, meze se neměnily. Plně vybavený servis je těsně pod stropem, další příjezdy by musely být zase levnější.
+- **Klid:** hotová drobnost neposílá oznámení, je vidět v servisu a ráno se předá sama. Poslední místo na parkovišti zůstává větším opravám.
+
+Test je v `servis.cjs`.

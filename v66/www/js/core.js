@@ -538,7 +538,7 @@ const defaultState = {
     contracts: [], availableContracts: [], termDeposits: [],
     factions: { nexus: 0, stavba: 0, fresh: 0 },
     staff: { dispatcher: {active: false, days: 0, level: 1, xp: 0, skills: {}}, mechanic: {active: false, days: 0, level: 1, xp: 0, skills: {}}, accountant: {active: false, days: 0, level: 1, xp: 0, skills: {}, lastAudit: 0} },
-    vehicles: [ {id: 1, type: 'van', model: 'Fiat Ducato', driverId: 1, loc: 'Zájezd', job: null, queue: [], progress: 0, cond: 80, fuel: 100, spd: 1.4, upgrades: [], trailer: null, cleanliness: 90, wear: 20} ],
+    vehicles: [ {id: 1, type: 'van', model: 'Fiat Ducato', driverId: 1, loc: 'Jirstanov', job: null, queue: [], progress: 0, cond: 80, fuel: 100, spd: 1.4, upgrades: [], trailer: null, cleanliness: 90, wear: 20} ],
     drivers: [ 
         {id: 1, name: "Stanislav Srnka", level: 1, xp: 0, req: 100, skills: {spd: 0}, energy: 100, tacho: 0, restUntil: 0, lic: ['express', 'stehovani'], bio: "Zakladatel", trait: 'iron', deliveries: 0, morale: 90},
         {id: 2, name: "Jirka Silák", level: 50, xp: 0, req: 9999, skills: {spd: 5}, energy: 100, tacho: 0, restUntil: 0, lic: ['adr','frigo','heavy','express','leky','ceniny','stehovani','sypky','wood','cars'], bio: "Spoluzakladatel, CTO", trait: 'racer', deliveries: 0, morale: 90},
@@ -590,6 +590,8 @@ const defaultState = {
     marketingCampaigns: { paper: 0, radio: 0, tv: 0 },
     securityDog: { level: 1 }
 };
+// Město, kde stojí základna. Dřív se jmenovalo Zájezd, uložené hry převede loadGame (state.js).
+const HOME_TOWN = 'Jirstanov';
 let state = JSON.parse(JSON.stringify(defaultState));
 window.gameState = state;
 window.state = state;

@@ -19,7 +19,7 @@ Object.values(MAP_TABLES).forEach(r => {
 
 // [důležitost popisku, stavba]. Město, které tu není, dostane obyčejné domky.
 const MAP_TOWNS = {
-    'Zájezd': [9, 'base'], 'Praha': [8, 'praha'], 'Paříž': [8, 'paris'], 'Londýn': [8, 'london'], 'Berlín': [7, 'berlin'], 'Řím': [7, 'rome'], 'Varšava': [7, 'big'], 'Hamburk': [7, 'port'], 'Madrid': [7, 'big'], 'Barcelona': [7, 'sagrada'],
+    'Jirstanov': [9, 'base'], 'Praha': [8, 'praha'], 'Paříž': [8, 'paris'], 'Londýn': [8, 'london'], 'Berlín': [7, 'berlin'], 'Řím': [7, 'rome'], 'Varšava': [7, 'big'], 'Hamburk': [7, 'port'], 'Madrid': [7, 'big'], 'Barcelona': [7, 'sagrada'],
     'Vídeň': [6, 'big'], 'Mnichov': [6, 'big'], 'Budapešť': [6, 'big'], 'Milán': [6, 'dom'], 'Kodaň': [6, 'port'], 'Amsterdam': [6, 'mill'], 'Brusel': [6, 'atomium'], 'Frankfurt': [6, 'ny'], 'Marseille': [6, 'port'], 'Bělehrad': [6, 'big'], 'Bukurešť': [6, 'big'],
     'Brno': [5, 'mid'], 'Bratislava': [5, 'mid'], 'Drážďany': [5, 'mid'], 'Krakov': [5, 'mid'], 'Gdaňsk': [5, 'port'], 'Rotterdam': [5, 'port'], 'Curych': [5, 'mid'], 'Lyon': [5, 'mid'], 'Záhřeb': [5, 'mid'], 'Ostrava': [4, 'mid'], 'Plzeň': [4, 'mid'], 'Košice': [4, 'mid'],
     'Olomouc': [3, 'small'], 'Liberec': [3, 'small'], 'Karlovy Vary': [3, 'small'], 'České Budějovice': [3, 'small'], 'Hradec Králové': [3, 'small'], 'Ústí nad Labem': [3, 'small'], 'Mladá Boleslav': [2, 'small'], 'Kolín': [2, 'small'],

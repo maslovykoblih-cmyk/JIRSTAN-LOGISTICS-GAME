@@ -6,7 +6,7 @@
 const CITIES = {
     // EVROPA (isOverseas: false, region: 'Europe', continent: 'Europe')
     "Praha":      { x: .75, y: .55, isAirport: true,  isPort: false, isOverseas: false, region: 'Europe', continent: 'Europe', lat: 50.0755, lng: 14.4378 }, 
-    "Zájezd":     { x: .74, y: .54, isAirport: false, isPort: false, isOverseas: false, region: 'Europe', continent: 'Europe', lat: 50.1550, lng: 14.1620 },
+    "Jirstanov":     { x: .74, y: .54, isAirport: false, isPort: false, isOverseas: false, region: 'Europe', continent: 'Europe', lat: 50.1550, lng: 14.1620 },
     "Brno":       { x: .85, y: .65, isAirport: false, isPort: false, isOverseas: false, region: 'Europe', continent: 'Europe', lat: 49.1951, lng: 16.6068 }, 
     "Plzeň":      { x: .68, y: .58, isAirport: false, isPort: false, isOverseas: false, region: 'Europe', continent: 'Europe', lat: 49.7384, lng: 13.3736 }, 
     "Ostrava":    { x: .90, y: .55, isAirport: false, isPort: false, isOverseas: false, region: 'Europe', continent: 'Europe', lat: 49.8209, lng: 18.2625 }, 

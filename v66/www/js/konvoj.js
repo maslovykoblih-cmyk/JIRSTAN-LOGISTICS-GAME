@@ -67,8 +67,8 @@ function convoyDaily() {
     const c = getConvoy(); if (c.run || c.offer || state.day < c.next || getDeliveries() < CONVOY_FROM) return;
     const cars = getConvoyCars(); if (cars.length < CONVOY_MIN) return;
     const left = CONVOYS.filter(k => !c.done.some(x => x.kind === k.id) && k.id !== c.last), kind = pickOne(left.length ? left : CONVOYS.filter(k => k.id !== c.last));
-    const far = cars.filter(v => v.type === 'semi').length >= CONVOY_MIN, towns = Object.keys(CITIES).filter(t => t !== 'Zájezd' && !CITIES[t].isOverseas && (CZ_CITIES.includes(t) || far && getRouteKm('Zájezd', t) <= 900)), dest = pickOne(towns.filter(t => getRouteKm('Zájezd', t) >= 100));
-    c.n++; c.last = kind.id; c.seen = false; c.offer = { id: 'k' + c.n, kind: kind.id, dest, dist: getRouteKm('Zájezd', dest), cars: getConvoySize(cars.length) };
+    const far = cars.filter(v => v.type === 'semi').length >= CONVOY_MIN, towns = Object.keys(CITIES).filter(t => t !== 'Jirstanov' && !CITIES[t].isOverseas && (CZ_CITIES.includes(t) || far && getRouteKm('Jirstanov', t) <= 900)), dest = pickOne(towns.filter(t => getRouteKm('Jirstanov', t) >= 100));
+    c.n++; c.last = kind.id; c.seen = false; c.offer = { id: 'k' + c.n, kind: kind.id, dest, dist: getRouteKm('Jirstanov', dest), cars: getConvoySize(cars.length) };
     pushToTicker(`<b>KONVOJ:</b> ${kind.n}, ${dest}. Najdeš ho v Zakázkách.`, 'info');
 }
 function refuseConvoy() { const c = getConvoy(); if (!c.offer) return; c.offer = null; c.next = state.day + CONVOY_SKIP; convoyView.pick = null; saveGame(); renderConvoy(); renderHome(); }

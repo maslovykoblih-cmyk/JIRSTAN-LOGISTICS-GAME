@@ -82,7 +82,7 @@ const hoursLeft = until => { const h = Math.max(1, Math.ceil((until - getGameMin
 function getMapStatus(c) {
     const { v, kind } = c, now = getGameMinute();
     if (v.isBroken) return 'Stojí, má poruchu.';
-    if (!v.job) return v.handlingUntil > now ? `Vykládá a chystá se na další cestu, ještě ${hoursLeft(v.handlingUntil)}.` : c.from === 'Zájezd' ? 'Stojí na základně a čeká na zakázku.' : 'Stojí tady a čeká na zakázku.';
+    if (!v.job) return v.handlingUntil > now ? `Vykládá a chystá se na další cestu, ještě ${hoursLeft(v.handlingUntil)}.` : c.from === 'Jirstanov' ? 'Stojí na základně a čeká na zakázku.' : 'Stojí tady a čeká na zakázku.';
     if (v.awaitingUnload) return 'Kotví v přístavu a čeká, co s nákladem.';
     const pct = Math.floor(c.p * 100) + ' % cesty', note = kind === 'truck' ? getRoadNote(v) : '';
     if (note) return `${note.slice(0, -1)} (${pct}).`;
@@ -231,8 +231,8 @@ function createMap3d(T, host) {
             taken.push(R); show.add(id); t.at = R; t.e.style.transform = `translate(${x}px,${y}px)`;
         };
         special.forEach(([c, text, cls]) => put(c.key, text, cls, carAt(c), 14));
-        const rank = n => (pick && pick.key && pick.to === n ? 40 : 0) + (n === 'Zájezd' ? 20 : 0) + (marks.stars.has(n) ? 10 : 0) + getMapTown(n)[0];
-        table().names.slice().sort((a, b) => rank(b) - rank(a)).forEach(n => put('city:' + n, n === 'Zájezd' ? 'Zájezd · základna' : (marks.stars.has(n) ? '★ ' : '') + n, n === 'Zájezd' ? 'home' : marks.stars.has(n) ? 'vip' : '', screen(table().spotOf(n)), 4));
+        const rank = n => (pick && pick.key && pick.to === n ? 40 : 0) + (n === 'Jirstanov' ? 20 : 0) + (marks.stars.has(n) ? 10 : 0) + getMapTown(n)[0];
+        table().names.slice().sort((a, b) => rank(b) - rank(a)).forEach(n => put('city:' + n, n === 'Jirstanov' ? 'Jirstanov · základna' : (marks.stars.has(n) ? '★ ' : '') + n, n === 'Jirstanov' ? 'home' : marks.stars.has(n) ? 'vip' : '', screen(table().spotOf(n)), 4));
         labels.forEach((t, id) => { const on = show.has(id); t.on = on; t.e.style.visibility = on ? 'visible' : 'hidden'; });
     }
 
@@ -281,11 +281,11 @@ function createMap3d(T, host) {
         const list = g => g.slice(0, 4).map(c => c.model).join(', ') + (g.length > 4 ? ` a další (${g.length - 4})` : ''), keys = el('div', '', 'm3-keys'), rows = [];
         const sort = [q.isPort && 'přístav', q.isAirport && 'letiště', getStations().some(s => s.city === n) && 'tvoje čerpací stanice'].filter(Boolean).join(', '); if (sort) rows.push(sort[0].toUpperCase() + sort.slice(1));
         if (wish) { rows.push(`Shání ${GOODS[wish.item].koho}, ${cs(wish.qty)} ks po ${wish.price.toLocaleString('cs-CZ')} Kč`); keys.append(button(state.warehouse.stock[wish.item] > 0 ? 'Poslat ze skladu' : 'Dokoupit ve skladu', () => { if (state.warehouse.stock[wish.item] > 0) openLoadCommodityModal(wish.item, wish.id); else { setMapBig(false); openTab('warehouse'); } }, 'offer')); }
-        if (n === 'Zájezd') rows.push('Tady je tvoje základna i dílna. Porouchané stroje se odtahují sem.');
+        if (n === 'Jirstanov') rows.push('Tady je tvoje základna i dílna. Porouchané stroje se odtahují sem.');
         if (x.coming.length) rows.push('Míří sem: ' + list(x.coming)); if (x.here.length) rows.push('Stojí tu: ' + list(x.here)); if (!x.coming.length && !x.here.length && !wish) rows.push('Zrovna sem nikdo nejede.');
         offers.forEach(o => keys.append(button(`${getCustomerName(o)}${String(o.cargo || 'Zakázka').replace('⭐ VIP ', '★ VIP ')} · ${numOr(o.pay, 0).toLocaleString('cs-CZ')}\u00A0Kč`, () => takeJobModal(o.id), o.isVIP ? 'offer vip' : 'offer')));
-        if (n === 'Zájezd') keys.append(button('Na základnu', () => { setMapBig(false); openTab('tower'); }, 'big'), button('Do autoservisu', () => { setMapBig(false); openTab('workshop'); }));
-        cardBox.replaceChildren(shut(), el('b', n === 'Zájezd' ? 'Zájezd · základna JIRSTAN' : n), ...rows.map(t => el('p', t)), ...(offers.length ? [el('span', 'Zakázky, které sem vedou:')] : []), keys);
+        if (n === 'Jirstanov') keys.append(button('Na základnu', () => { setMapBig(false); openTab('tower'); }, 'big'), button('Do městečka', () => { setMapBig(false); openTab('town'); }), button('Do autoservisu', () => { setMapBig(false); openTab('workshop'); }));
+        cardBox.replaceChildren(shut(), el('b', n === 'Jirstanov' ? 'Jirstanov · základna JIRSTAN' : n), ...rows.map(t => el('p', t)), ...(offers.length ? [el('span', 'Zakázky, které sem vedou:')] : []), keys);
     }
 
     // Dojel do cíle: co přivezl, kolik dostal a co bude dál

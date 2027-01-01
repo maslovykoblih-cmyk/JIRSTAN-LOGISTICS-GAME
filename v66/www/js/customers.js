@@ -44,7 +44,7 @@ function getCustomerRides(id) { return getRides(j => j.customerId === id); }
 function makeOrder(c, s) {
     const own = getCustomerTypes(c); if (!own.length) return null;
     ensureCityPrices();
-    const type = pickOne(own), dest = pickOne(c.cities), dist = getRouteKm('Zájezd', dest), level = getMoodLevel(s.mood), happy = level === 3, why = [], o = { id: newRideId(), customerId: c.id, type, dest, dist, reqLic: null, why };
+    const type = pickOne(own), dest = pickOne(c.cities), dist = getRouteKm('Jirstanov', dest), level = getMoodLevel(s.mood), happy = level === 3, why = [], o = { id: newRideId(), customerId: c.id, type, dest, dist, reqLic: null, why };
     if (c.slow) o.slow = c.slow;
     if (c.item && level && Math.random() < CUSTOMER_STOCK) { // chce zboží z našeho skladu, cena za kus je domluvená
         o.item = c.item; o.cargo = GOODS[c.item].n; o.qty = Math.max(1, Math.round(LOAD_PIECES[type] * (0.6 + Math.random() * 0.4) / 10)) * 10;

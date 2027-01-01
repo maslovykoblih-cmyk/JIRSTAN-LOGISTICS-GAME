@@ -1,0 +1,21 @@
+/* Jirstanov: městečko vedle základny (mestecko.js, mestecko-obraz.js) */
+#town-box { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; color:var(--text-main); } #town-box p { margin:0; font-size:16px; line-height:1.45; } body.shell .content #town-box :is(h1, h2) { margin:0; color:var(--text-main); }
+.mt-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 24px; } body.shell .content .mt-head h1 { font-size:clamp(30px,3vw,42px); line-height:1.1; } .mt-head p { display:flex; flex-wrap:wrap; gap:2px 20px; }
+.mt-scene { overflow-x:auto; border-radius:26px; box-shadow:0 6px 24px #2a1f5233; scrollbar-width:thin; background:#bfe8ff; }
+.mt-svg { display:block; width:100%; min-width:900px; height:auto; font-family:var(--cedule, inherit); }
+#town-box .w { fill:#8fc4ea; } #town-box .w.b { fill:#4f86c9; } #town-box :is(.eve, .night) .w { fill:#ffe08a; }
+.mt-svg [data-mt] { cursor:pointer; outline:none; } .mt-svg [data-mt]:hover > .mt-b, .mt-svg [data-mt]:focus-visible > .mt-b { filter:brightness(1.08); } .mt-svg [data-mt=base]:hover { filter:brightness(1.04); }
+.mt-svg [data-mt=see]:focus-visible, .mt-svg [data-mt=base]:focus-visible { outline:3px solid #ffc21a; outline-offset:2px; } .mt-b.on, .mt-b.nova { filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 3px #ffc21a); }
+.mt-say { padding:14px 20px; border-radius:20px; background:color-mix(in srgb, var(--c) 45%, var(--mix,#fff)); } .mt-say b { font-size:19px; }
+.mt-now { display:flex; gap:24px; align-items:center; padding:18px; border-radius:26px; background:color-mix(in srgb, var(--c) 32%, var(--mix,#fff)); } .mt-now > svg { flex:none; width:clamp(150px,18vw,230px); border-radius:18px; } .mt-now > div { flex:1; min-width:0; display:grid; gap:10px; justify-items:start; } #town-box .mt-now h2 { font-size:26px; } .mt-now .btn { min-height:50px; min-width:180px; width:auto; }
+.mt-loads { display:flex; flex-wrap:wrap; gap:8px; } .mt-loads i { width:44px; height:26px; border-radius:8px; background:var(--tint,#1f154724); } .mt-loads i.on { background:#1f9d6b; } .mt-loads i.jede { background:repeating-linear-gradient(115deg, #1f9d6b 0 7px, #8fd8b8 7px 14px); }
+.mt-pick > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:12px; } body.shell .content .mt-pick h2 { font-size:26px; }
+.mt-pick button { display:flex; flex-direction:column; gap:4px; min-width:0; padding:10px 10px 14px; border:0; border-radius:24px; background:color-mix(in srgb, var(--c) 38%, var(--mix,#fff)); color:var(--text-main); font:inherit; text-align:left; cursor:pointer; } .mt-pick button:hover { background:color-mix(in srgb, var(--c) 58%, var(--mix,#fff)); }
+.mt-pick svg { display:block; width:100%; height:clamp(110px,13vw,170px); border-radius:16px; background:#bfe8ff; } .mt-pick :is(b, small, em) { padding:0 8px; } .mt-pick b { margin-top:6px; font-size:20px; } .mt-pick small { flex:1; font-size:15px; line-height:1.4; } .mt-pick em { font-style:normal; font-weight:700; font-size:16px; }
+.mt-side { display:grid; gap:14px; align-content:start; min-width:0; }
+/* Na počítači je výběr vedle obrázku, ať je vidět všechno najednou */
+@media (min-width:1101px) { #town-box { grid-template-columns:minmax(0,1fr) 350px; align-items:start; } .mt-head { grid-column:1 / -1; } .mt-svg { min-width:0; } .mt-now { flex-direction:column; align-items:stretch; gap:14px; } .mt-now > svg { width:100%; height:130px; background:#bfe8ff; } .mt-now .btn { width:100%; } .mt-pick > div { grid-template-columns:minmax(0,1fr); gap:10px; } .mt-pick button { display:grid; grid-template-columns:104px minmax(0,1fr); gap:1px 4px; padding:8px; align-content:center; } .mt-pick svg { grid-row:1 / 4; height:96px; } .mt-pick b { margin:0; align-self:end; font-size:18px; } .mt-pick small { font-size:14px; } }
+@media (max-width:700px) {
+  .mt-pick > div { grid-template-columns:minmax(0,1fr); } .mt-pick button { display:grid; grid-template-columns:124px minmax(0,1fr); gap:2px 6px; align-content:center; } .mt-pick svg { grid-row:1 / 4; height:104px; } .mt-pick b { margin:0; align-self:end; }
+  .mt-now { flex-direction:column; align-items:stretch; } .mt-now > svg { width:100%; height:150px; background:#bfe8ff; } .mt-now .btn { width:100%; } .mt-svg { width:auto; height:330px; min-width:0; }
+}

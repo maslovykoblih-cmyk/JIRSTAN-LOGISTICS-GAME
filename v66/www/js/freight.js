@@ -53,9 +53,9 @@ function rollDay(text) {
 }
 function getBackKeys() { if (!state.backTaken || state.backTaken.day !== state.day) state.backTaken = { day: state.day, keys: [] }; return state.backTaken.keys; }
 function getBackLoad(type, city) {
-    const q = CITIES[city], key = city + '|' + type; if (!q || q.isOverseas || city === 'Zájezd' || !LOAD_PIECES[type] || getBackKeys().includes(key) || rollDay('back|' + key) > BACK_CHANCE) return null;
-    const goods = getCommonCargo(), cargo = goods[Math.floor(rollDay('cargo|' + key) * goods.length)], dist = getRouteKm(city, 'Zájezd'), why = [];
-    return { back: true, key, type, from: city, dest: 'Zájezd', cargo, dist, reqLic: null, pay: priceRide(getRidePay(type, dist), type, dist, cargo, 'Zájezd', why), why };
+    const q = CITIES[city], key = city + '|' + type; if (!q || q.isOverseas || city === 'Jirstanov' || !LOAD_PIECES[type] || getBackKeys().includes(key) || rollDay('back|' + key) > BACK_CHANCE) return null;
+    const goods = getCommonCargo(), cargo = goods[Math.floor(rollDay('cargo|' + key) * goods.length)], dist = getRouteKm(city, 'Jirstanov'), why = [];
+    return { back: true, key, type, from: city, dest: 'Jirstanov', cargo, dist, reqLic: null, pay: priceRide(getRidePay(type, dist), type, dist, cargo, 'Jirstanov', why), why };
 }
 function wantsBack() { return state.takeBack !== false; }
 function newRideId() { return Date.now() + 1000 + Math.floor(Math.random() * 1e9); }
@@ -64,7 +64,7 @@ function addBackRide(v, o) {
     if (!wantsBack() || !LOAD_PIECES[v.type] || isBranchVehicle(v) || o.region === 'usa' || o.back) return null;
     const all = [v.job, ...(v.queue = v.queue || [])]; let i = all.lastIndexOf(o); if (i < 0) return null;
     while (all[i + 1] && Math.floor(all[i + 1].id) === Math.floor(o.id)) i++;
-    const next = all[i + 1]; if (next && next.from && next.from !== 'Zájezd') return null; // auto odsud už něco veze
+    const next = all[i + 1]; if (next && next.from && next.from !== 'Jirstanov') return null; // auto odsud už něco veze
     const load = getBackLoad(v.type, o.dest); if (!load) return null;
     const { key, ...ride } = { ...load, id: newRideId() }; getBackKeys().push(key); v.queue.splice(i, 0, ride); return ride;
 }
@@ -78,13 +78,13 @@ function setTakeBack(on) { state.takeBack = !!on; saveGame(); }
 function releaseRide(j) {
     if (j.isCustomCommodity) { returnGoods(j); return true; }
     if (j.back) { const keys = getBackKeys(), i = keys.indexOf(j.from + '|' + j.type); if (i >= 0) keys.splice(i, 1); return true; }
-    return !!(j.customerId || j.contractId || j.contractLead || j.convoy);
+    return !!(j.customerId || j.contractId || j.contractLead || j.convoy || j.town || j.townLead);
 }
 // Auto se nečekaně vrátilo domů: jízdy, které měly začít v jiném městě, už nemá odkud odvézt
-function dropFarRides(v) { while (v.queue && v.queue[0] && v.queue[0].from && v.queue[0].from !== 'Zájezd') releaseRide(v.queue.shift()); }
+function dropFarRides(v) { while (v.queue && v.queue[0] && v.queue[0].from && v.queue[0].from !== 'Jirstanov') releaseRide(v.queue.shift()); }
 
 // --- Jízdy mimo burzu: stálí zákazníci a smlouvy ---
-function findOffer(id) { return state.offers.find(o => String(o.id) === String(id)) || getOpenOrders().find(o => String(o.id) === String(id)) || getContractRides().find(o => String(o.id) === String(id)) || getDailyOffers().find(o => String(o.id) === String(id)) || null; }
+function findOffer(id) { return state.offers.find(o => String(o.id) === String(id)) || getOpenOrders().find(o => String(o.id) === String(id)) || getContractRides().find(o => String(o.id) === String(id)) || getDailyOffers().find(o => String(o.id) === String(id)) || getTownRides().find(o => String(o.id) === String(id)) || null; }
 // Všechny jízdy, které auta, lodě a letadla vezou nebo mají ve frontě
 function getRides(test) { return [...state.vehicles, ...state.ships, ...state.planes].flatMap(v => [v.job, ...(v.queue || [])].filter(j => j && test(j)).map(j => ({ v, j }))); }
 // Smlouvu může vézt cokoli, cena se proto počítá až podle auta
@@ -104,7 +104,7 @@ function getLoadBlock(o) { const have = o.item ? numOr(state.warehouse.stock[o.i
 // Naloží jízdu i s tím, co k ní patří: cesta pro náklad, další jízdy za sebou a náklad zpátky
 function loadRide(v, offer) {
     let o = offer; const lead = offer.lead;
-    if (o.customerId || o.contractId || o.daily) { // nabídka zůstává u zákazníka nebo ve smlouvě, auto dostane svůj opis
+    if (o.customerId || o.contractId || o.daily || o.town) { // nabídka zůstává u zákazníka nebo ve smlouvě, auto dostane svůj opis
         o = { ...offer, id: newRideId() }; delete o.any; delete o.lead;
         if (o.item) { state.warehouse.stock[o.item] -= o.qty; countSent(o.item, o.qty, v); state.warehouse.sent = numOr(state.warehouse.sent, 0) + 1; Object.assign(o, { isCustomCommodity: true, isManualWarehouseJob: true, commodityType: o.item, freight: getGoodsFreight(o.type, o.dest, o.qty), pay: 0, cargo: `Ze skladu: ${GOODS[o.item].n} (${cs(o.qty)} ks)` }); }
     }

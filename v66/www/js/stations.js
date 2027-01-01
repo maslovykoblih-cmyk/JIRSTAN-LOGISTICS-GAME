@@ -28,7 +28,7 @@ function getFreeStationCities() {
     const taken = ((state.gasNetwork || {}).stations || []).map(s => s.city);
     return Object.keys(CITIES)
         .filter(c => !taken.includes(c) && (!CITIES[c].isOverseas || getBranchLevel() > 0))
-        .sort((a, b) => getStationDemand(b) - getStationDemand(a) || CITIES[a].isOverseas - CITIES[b].isOverseas || getRouteKm('Zájezd', a) - getRouteKm('Zájezd', b));
+        .sort((a, b) => getStationDemand(b) - getStationDemand(a) || CITIES[a].isOverseas - CITIES[b].isOverseas || getRouteKm('Jirstanov', a) - getRouteKm('Jirstanov', b));
 }
 function getHeadingCount(city) {
     return state.vehicles.reduce((n, v) => n + [v.job, ...(v.queue || [])].filter(j => j && j.dest === city).length, 0);

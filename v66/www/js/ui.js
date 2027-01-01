@@ -74,7 +74,7 @@ function updateUI() {
     const uiMoney = document.getElementById('ui-money');
     if (uiMoney) uiMoney.innerText = Math.floor(state.money || 0).toLocaleString('cs-CZ');
     renderSeasonChip();
-    renderConvoy(); // jen když je stránka otevřená
+    renderConvoy(); renderTown(); // jen když je stránka otevřená
     if (document.getElementById('tab-tech')?.classList.contains('active') && research.map && research.money !== Math.floor(state.money)) renderTech(); // částka na mapě výzkumu sedí s horní lištou
     if (typeof salon !== 'undefined' && salon.box) renderSalon(); // na co teď peníze a garáž stačí
     if (typeof trailerYard !== 'undefined' && trailerYard.box) renderTrailerCenter();

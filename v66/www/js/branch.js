@@ -83,7 +83,7 @@ function renderBranch() {
     el.innerHTML = `
         <h3 style="color:var(--gold); border-bottom:1px solid var(--border-light); padding-bottom:10px;">Pobočka v Americe</h3>
         <div class="card" style="border-top:3px solid var(--gold)"><div class="card-body">
-            <p style="margin-top:0; font-size:14px; line-height:1.6; color:var(--text-muted)">Základna v New Yorku s vlastními auty. Trasy po Americe jsou delší a za stejnou vzdálenost se platí o ${pct(BRANCH_PAY - 1)} víc než v Evropě. Auta tu nezabírají místo v garáži v Zájezdu. Auta přes oceán doveze tvoje loď nebo letadlo za ${daysText(BRANCH_SHIPPING_DAYS)}.</p>
+            <p style="margin-top:0; font-size:14px; line-height:1.6; color:var(--text-muted)">Základna v New Yorku s vlastními auty. Trasy po Americe jsou delší a za stejnou vzdálenost se platí o ${pct(BRANCH_PAY - 1)} víc než v Evropě. Auta tu nezabírají místo v garáži v Jirstanově. Auta přes oceán doveze tvoje loď nebo letadlo za ${daysText(BRANCH_SHIPPING_DAYS)}.</p>
             ${level ? `<div style="font-size:14px; margin-bottom:10px">Úroveň <b style="color:var(--gold)">${level} / ${BRANCH_MAX_LEVEL}</b> · auta <b style="color:#fff">${fleet.length} / ${getBranchCapacity()}</b></div>` : ''}
             ${full ? '' : `<p style="font-size:13px; line-height:1.6">${nextText}</p>`}
             ${button}

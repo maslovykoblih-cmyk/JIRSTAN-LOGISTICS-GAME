@@ -327,7 +327,7 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
     
     if (v.wear > 80 && !v.job.convoy && Math.random() < 0.0005 * (v.wear - 75) * breakdownRisk) {
         v.isBroken = true; playNews('broken');
-        notify("PORUCHA STROJE", `Vozidlo ${v.model} se porouchalo na trase! Odtáhni jej do Autodílny Zájezd.`, "danger");
+        notify("PORUCHA STROJE", `Vozidlo ${v.model} se porouchalo na trase! Odtáhni jej do Autodílny Jirstanov.`, "danger");
         pushToTicker(`<b>PORUCHA:</b> Vozidlo ${v.model} se porouchalo na trase! Vyžaduje odtah.`, "danger");
         SysLog('FLOTILA', `⚠️ Porucha vozidla ${v.model} na trase!`);
     }
@@ -502,6 +502,7 @@ function completeJob(v, type) {
     if (v.base !== 'usa') progressContracts(v.loc, v.job); // smlouvy se plní zbožím z Evropy
     if (v.job.customerId) customerDelivered(v, v.job, late, dirtyPenalty > 0);
     if (v.job.convoy) convoyDelivered(v, pay); // konvoj.js
+    if (v.job.town) townDelivered(v.job); // městečko (mestecko.js)
     if (v.job.daily) dailyDelivered(v.job); // denní zakázka (today.js)
     
     if (v.queue && v.queue.length > 0) {
@@ -733,7 +734,7 @@ function runMinute() {
                 addReputation(-Math.round(15 * fx.damage));
             }
             addMoney(-fine);
-            v.job = null; v.progress = 0; if (getTripStart(v) === 'Zájezd') dropFarRides(v);
+            v.job = null; v.progress = 0; if (getTripStart(v) === 'Jirstanov') dropFarRides(v);
             if(v.queue && v.queue.length > 0) { v.job = v.queue.shift(); }
             updateUI(); return; 
         }

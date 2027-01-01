@@ -33,13 +33,13 @@ function getStagePay(stage) {
 function genContracts() {
     state.availableContracts = [];
     // Do zámoří jen tehdy, když tam firma má čím doručit
-    const dests = Object.keys(CITIES).filter(k => k !== 'Zájezd').filter(k => !CITIES[k].isOverseas || (CITIES[k].isPort && state.ships.length) || (CITIES[k].isAirport && state.planes.length));
+    const dests = Object.keys(CITIES).filter(k => k !== 'Jirstanov').filter(k => !CITIES[k].isOverseas || (CITIES[k].isPort && state.ships.length) || (CITIES[k].isAirport && state.planes.length));
     
     // 1 standardní kontrakt
     let dest = dests[Math.floor(Math.random() * dests.length)];
-    for (let n = 1; n < (OFFER_NEAREST[getFirmType()] || 1); n++) { const other = pickOne(dests); if (getRouteKm('Zájezd', other) < getRouteKm('Zájezd', dest)) dest = other; } // malá auta častěji blíž, jako na burze
+    for (let n = 1; n < (OFFER_NEAREST[getFirmType()] || 1); n++) { const other = pickOne(dests); if (getRouteKm('Jirstanov', other) < getRouteKm('Jirstanov', dest)) dest = other; } // malá auta častěji blíž, jako na burze
     let count = Math.floor(Math.random() * 8) + 4;
-    let reward = count * getContractBase('Zájezd', dest);
+    let reward = count * getContractBase('Jirstanov', dest);
     let isVip1 = Math.random() < (state.reputation / 150);
     if (isVip1) {
         let vipMult = getVipMultiplier();
@@ -47,8 +47,8 @@ function genContracts() {
     }
     // Spokojený stálý zákazník nabídne smlouvu sám, místo cizí firmy
     const friends = CUSTOMERS.filter(c => getMoodLevel(numOr(((state.customers || {})[c.id] || {}).mood, 0)) >= 2 && getCustomerTypes(c).length), friend = friends.length ? pickOne(friends) : null;
-    if (friend) { dest = pickOne(friend.cities); count = 4 + Math.floor(Math.random() * 4); isVip1 = false; reward = Math.floor(count * getContractBase('Zájezd', dest) * MOOD_PAY[getMoodLevel(state.customers[friend.id].mood)]); }
-    let time = state.day + getContractDays(count, 'Zájezd', dest);
+    if (friend) { dest = pickOne(friend.cities); count = 4 + Math.floor(Math.random() * 4); isVip1 = false; reward = Math.floor(count * getContractBase('Jirstanov', dest) * MOOD_PAY[getMoodLevel(state.customers[friend.id].mood)]); }
+    let time = state.day + getContractDays(count, 'Jirstanov', dest);
     state.availableContracts.push({id: Date.now(), dest, count, progress: 0, reward, deadlineDay: time, isVip: isVip1, ...(friend ? { customerId: friend.id, cargo: pickOne(friend.cargo) } : {})});
     
     // 2 kontrakty z výrobních řetězců (Fáze 1)
@@ -90,15 +90,15 @@ function isContractRide(c, job) { return !c.cargo || !!job && String(job.contrac
 function getContractCars(c) { return getRides(j => j.dest === c.dest && isContractRide(c, j)); }
 // Další jízda ke každé smlouvě, které ještě nějaká chybí. Auto a cenu doplní getOfferFor (freight.js).
 function getContractRides() {
-    return state.contracts.filter(c => CITIES[c.dest] && (c.from || 'Zájezd') !== c.dest && c.count - c.progress > getContractCars(c).length).map(c => {
-        const goods = getCommonCargo(), usual = key => goods[Math.floor(rollDay(key + c.id) * goods.length)], far = CITIES[c.from] && c.from !== 'Zájezd';
+    return state.contracts.filter(c => CITIES[c.dest] && (c.from || 'Jirstanov') !== c.dest && c.count - c.progress > getContractCars(c).length).map(c => {
+        const goods = getCommonCargo(), usual = key => goods[Math.floor(rollDay(key + c.id) * goods.length)], far = CITIES[c.from] && c.from !== 'Jirstanov';
         return { id: 'smlouva-' + c.id, any: true, contractId: c.id, dest: c.dest, dist: getRouteKm(c.from, c.dest), cargo: c.cargo || usual('náklad'), reqLic: null,
-            ...(far ? { from: c.from, lead: { contractLead: c.id, dest: c.from, dist: getRouteKm('Zájezd', c.from), cargo: usual('cesta'), reqLic: null } } : {}) }; // naložit se jede do jiného města, cestou tam veze běžný náklad
+            ...(far ? { from: c.from, lead: { contractLead: c.id, dest: c.from, dist: getRouteKm('Jirstanov', c.from), cargo: usual('cesta'), reqLic: null } } : {}) }; // naložit se jede do jiného města, cestou tam veze běžný náklad
     });
 }
 
 function getContractHead(c) {
-    const who = c.customerId && CUSTOMERS.find(x => x.id === c.customerId), km = getRouteKm(c.from, c.dest) + ' km', route = c.from && c.from !== 'Zájezd' ? `${c.from} → ${c.dest}, ${km}` : who || c.chainName ? `${c.dest}, ${km}` : km;
+    const who = c.customerId && CUSTOMERS.find(x => x.id === c.customerId), km = getRouteKm(c.from, c.dest) + ' km', route = c.from && c.from !== 'Jirstanov' ? `${c.from} → ${c.dest}, ${km}` : who || c.chainName ? `${c.dest}, ${km}` : km;
     return `<h4>${who ? `${who.i} ${who.n}` : c.chainName || `Trasa do města ${c.dest}`}${c.isVip ? ' <i class="ct-vip">VIP partner, vyšší odměna</i>' : ''}</h4>${c.label ? `<p>${c.label}</p>` : ''}<p>${route}. ${c.cargo ? `Počítá se jen tenhle náklad: ${c.cargo.toLowerCase()}.` : 'Počítá se každý náklad, který tam přivezeš.'}</p>`;
 }
 function renderContracts() {

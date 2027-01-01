@@ -53,6 +53,7 @@
 <link rel="stylesheet" href="porada.css">
 <link rel="stylesheet" href="konvoj.css">
 <link rel="stylesheet" href="skoleni.css">
+<link rel="stylesheet" href="mestecko.css">
 <link rel="stylesheet" href="tmavy.css">
 </head>
 <body>
@@ -111,6 +112,7 @@
     <div class="nav-category">
       <div class="nav-category-title">OPERATIVA</div>
       <button class="nav-btn active" onclick="switchTab('home', this)"><span class="nav-icon">🏠</span> Domů</button>
+      <button class="nav-btn" onclick="switchTab('town', this)"><span class="nav-icon">🏘️</span> Jirstanov</button>
       <button class="nav-btn" onclick="switchTab('career', this)"><span class="nav-icon">🛣️</span> Kapitoly</button>
       <button class="nav-btn" onclick="switchTab('overview', this)"><span class="nav-icon">📊</span> Přehled</button>
       <button class="nav-btn" onclick="switchTab('about', this)" style="color:var(--gold); font-weight:700;"><span class="nav-icon">👑</span> O korporaci</button>
@@ -210,6 +212,8 @@
 
     <!-- DENNÍ ZAKÁZKA (js/today.js) A SROVNÁNÍ TEHDY A TEĎ (js/svet.js) -->
     <div id="tab-today" class="tab-pane"><div id="today-box"></div></div>
+    <!-- JIRSTANOV, městečko vedle základny (js/mestecko.js) -->
+    <div id="tab-town" class="tab-pane"><div id="town-box"></div></div>
     <div id="tab-convoy" class="tab-pane"><div id="convoy-box"></div></div>
     <div id="tab-growth" class="tab-pane"><div id="growth-box"></div></div>
 
@@ -825,6 +829,8 @@
 <script src="js/requests.js"></script>
 <script src="js/sny.js"></script>
 <script src="js/konvoj.js"></script>
+<script src="js/mestecko-obraz.js"></script>
+<script src="js/mestecko.js"></script>
 <script src="js/today.js"></script>
 <script src="js/prokliky.js"></script>
 <script src="js/klid.js"></script>

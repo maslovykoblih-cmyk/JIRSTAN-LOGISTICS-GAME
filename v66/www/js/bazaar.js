@@ -242,7 +242,7 @@ function transferBazaarCarToFleet(idx) {
         type: car.cat || 'car',
         model: car.model.replace(" (Ojetina)", ""),
         driverId: null,
-        loc: 'Zájezd',
+        loc: 'Jirstanov',
         job: null,
         queue: [],
         progress: 0,

@@ -15,7 +15,7 @@ const isBadSky = () => state.weather === 'snow' || state.weather === 'storm';
 
 // Země měst kvůli hranicím. Město, které tu chybí, se bere jako cizina, nové město sem proto patří také.
 const LANDS = {
-    CZ: ['Praha', 'Zájezd', 'Brno', 'Plzeň', 'Ostrava', 'Mladá Boleslav', 'Kolín', 'České Budějovice', 'Hradec Králové', 'Ústí nad Labem', 'Liberec', 'Olomouc', 'Karlovy Vary'],
+    CZ: ['Praha', 'Jirstanov', 'Brno', 'Plzeň', 'Ostrava', 'Mladá Boleslav', 'Kolín', 'České Budějovice', 'Hradec Králové', 'Ústí nad Labem', 'Liberec', 'Olomouc', 'Karlovy Vary'],
     DE: ['Mnichov', 'Berlín', 'Hamburk', 'Drážďany', 'Frankfurt'], PL: ['Varšava', 'Krakov', 'Gdaňsk'], SK: ['Bratislava', 'Košice'], AT: ['Vídeň'], HU: ['Budapešť'],
     FR: ['Paříž', 'Lyon', 'Marseille'], IT: ['Řím', 'Milán'], ES: ['Barcelona', 'Madrid'], NL: ['Amsterdam', 'Rotterdam'], BE: ['Brusel'], CH: ['Curych'], DK: ['Kodaň'], GB: ['Londýn'],
     HR: ['Záhřeb'], RS: ['Bělehrad'], RO: ['Bukurešť'], US: ['New York', 'Los Angeles', 'Miami', 'Chicago'], CA: ['Toronto']

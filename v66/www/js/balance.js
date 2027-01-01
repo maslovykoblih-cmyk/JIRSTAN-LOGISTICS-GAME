@@ -389,7 +389,7 @@ function getExpectedPay(v, job = v.job) {
 
 // --- Smlouvy ---
 function getRouteKm(from, to) {
-    const a = CITIES[from] || CITIES['Zájezd'], b = CITIES[to] || CITIES['Zájezd'];
+    const a = CITIES[from] || CITIES['Jirstanov'], b = CITIES[to] || CITIES['Jirstanov'];
     const dLat = (b.lat - a.lat) * 111, dLng = (b.lng - a.lng) * 71;
     return Math.max(60, Math.floor(Math.sqrt(dLat * dLat + dLng * dLng) * 1.3));
 }
@@ -397,9 +397,9 @@ function getRouteKm(from, to) {
 function getFirmType() { return ['semi', 'solo', 'van'].find(t => state.vehicles.some(v => v.type === t && !isBranchVehicle(v))) || 'semi'; }
 function getContractBase(from, to) {
     const type = (CITIES[to] || {}).isOverseas ? 'semi' : getFirmType();
-    return Math.round(getRidePay(type, getRouteKm(from || 'Zájezd', to)) * CONTRACT_SHARE / 100) * 100;
+    return Math.round(getRidePay(type, getRouteKm(from || 'Jirstanov', to)) * CONTRACT_SHARE / 100) * 100;
 }
-function getContractDays(count, from, to) { return Math.floor(count * Math.max(CONTRACT_DAYS, getRouteKm(from || 'Zájezd', to) / CONTRACT_KM)) + 5; }
+function getContractDays(count, from, to) { return Math.floor(count * Math.max(CONTRACT_DAYS, getRouteKm(from || 'Jirstanov', to) / CONTRACT_KM)) + 5; }
 function getVipMultiplier() { return 1 + Math.min(CONTRACT_VIP_MAX, numOr(state.reputation, 100) * CONTRACT_VIP); }
 
 // --- Benzínky ---
@@ -445,7 +445,7 @@ function getBranchCapacity() { return getBranchLevel() * BRANCH_TRUCKS; }
 function isBranchVehicle(v) { return (v.moveTo || v.base) === 'usa'; }
 function getBranchFleet() { return (state.vehicles || []).filter(isBranchVehicle); }
 function getHomeFleetCount() { return (state.vehicles || []).length - getBranchFleet().length; }
-function getHomeCity(v) { return v.base === 'usa' ? BRANCH_HOME : 'Zájezd'; }
+function getHomeCity(v) { return v.base === 'usa' ? BRANCH_HOME : 'Jirstanov'; }
 // Odkud stroj jede. Cesta do města, kde už stojí, začíná doma, jinak by se na mapě vůbec nehnul.
 function getTripStart(v, kind = 'truck') {
     const home = kind === 'ship' ? 'Hamburk' : kind === 'truck' ? getHomeCity(v) : 'Praha';
@@ -456,17 +456,17 @@ function getOverseasCapacity(type) {
 }
 
 // --- Komodity ---
-// Každé město má svou stálou cenovou hladinu odvozenou ze jména, takže je stejná v každé hře. Zájezd je domácí průměr.
+// Každé město má svou stálou cenovou hladinu odvozenou ze jména, takže je stejná v každé hře. Jirstanov je domácí průměr.
 function getCityFactor(city, commodity) {
-    if (city === 'Zájezd') return 1;
+    if (city === 'Jirstanov') return 1;
     let h = 2166136261;
     for (const ch of city + '|' + commodity) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
     h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
-    const spread = (CITY_SPREAD[commodity] || 0.20) * Math.min(1, SPREAD_NEAR + getRouteKm('Zájezd', city) / SPREAD_KM); // za rohem stojí zboží skoro stejně
+    const spread = (CITY_SPREAD[commodity] || 0.20) * Math.min(1, SPREAD_NEAR + getRouteKm('Jirstanov', city) / SPREAD_KM); // za rohem stojí zboží skoro stejně
     return 1 - spread + ((h ^ (h >>> 13)) >>> 0) / 4294967296 * 2 * spread;
 }
 
-const getSeasonUp = (city, k) => city !== 'Zájezd' && SEASON_GOODS[k] === getSeason().id ? 1 + SEASON_UP : 1;
+const getSeasonUp = (city, k) => city !== 'Jirstanov' && SEASON_GOODS[k] === getSeason().id ? 1 + SEASON_UP : 1;
 
 function ensureCityPrices() {
     state.marketPrices = state.marketPrices || {};
@@ -513,7 +513,7 @@ function getWarehouseCapacity() {
 function getLoadPieces(v) { return Math.round((LOAD_PIECES[v.type] || LOAD_PIECES.semi) * getMachineLoad(v)); }
 function getGoodsFreight(type, city, qty) {
     const [base, km] = GOODS_RATE[type] || GOODS_RATE.semi;
-    return Math.round((base + km * getRouteKm('Zájezd', city)) * GOODS_FREIGHT * qty / (LOAD_PIECES[type] || LOAD_PIECES.semi));
+    return Math.round((base + km * getRouteKm('Jirstanov', city)) * GOODS_FREIGHT * qty / (LOAD_PIECES[type] || LOAD_PIECES.semi));
 }
 
 // --- Personál: účetní a mechanik se učí každý den, dispečer za doručené zakázky ---

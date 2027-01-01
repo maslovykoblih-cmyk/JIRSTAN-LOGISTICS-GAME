@@ -123,7 +123,7 @@ const HOME_ICONS = {
     kladivo: '<path d="M13 5l6 6-3 3-6-6zM10.500 10.500L3 18l3 3 7.500-7.500M12 21h9"/>', nafta: '<path d="M5 20V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 20h14M8 7h4M15 9h2a2 2 0 0 1 2 2v5a1.500 1.500 0 0 0 3 0V9l-3-3"/>', lod: '<path d="M4 14h16l-2 5H6zM7 14V8h10v6M12 8V4"/>'
 };
 // Kam řádek vede, takovou má ikonu a barvu
-const HOME_LOOK = { workshop: ['klic', '#ffb07a'], bank: ['banka', '#ffd27a'], hr: ['clovek', '#ffa9c6'], trailers: ['auto', '#8fd3ff'], auction: ['bedna', '#7fe3bf'], customers: ['obchod', '#5fdcb0'], convoy: ['auto', '#ffd27a'], today: ['den', '#ffd27a'], carwash: ['voda', '#8fd3ff'], competition: ['stit', '#ffa9c6'], bazaar: ['kladivo', '#ffd27a'], gas: ['nafta', '#ffb07a'], overseas: ['lod', '#8fd3ff'], fleet: ['auto', '#8fd3ff'], dispatch: ['mapa', '#7fdcd8'], warehouse: ['bedna', '#ffd27a'], tower: ['budova', '#c9b8ff'] };
+const HOME_LOOK = { workshop: ['klic', '#ffb07a'], bank: ['banka', '#ffd27a'], hr: ['clovek', '#ffa9c6'], trailers: ['auto', '#8fd3ff'], auction: ['bedna', '#7fe3bf'], customers: ['obchod', '#5fdcb0'], convoy: ['auto', '#ffd27a'], today: ['den', '#ffd27a'], carwash: ['voda', '#8fd3ff'], competition: ['stit', '#ffa9c6'], bazaar: ['kladivo', '#ffd27a'], gas: ['nafta', '#ffb07a'], overseas: ['lod', '#8fd3ff'], fleet: ['auto', '#8fd3ff'], dispatch: ['mapa', '#7fdcd8'], warehouse: ['bedna', '#ffd27a'], tower: ['budova', '#c9b8ff'], town: ['budova', '#a6e3a1'] };
 const homeIcon = id => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${HOME_ICONS[id]}</svg>`;
 
 // Jedna velká věta, silnice k ní a jedno hlavní tlačítko
@@ -139,7 +139,7 @@ function getHomeNews() {
     const list = [], ask = getRequest(), day = getDaily();
     if (ask) list.push({ img: getCutout(ask.driver), c: getFaceColor(ask.driver), t: `${ask.driver.name.split(' ')[0]} s tebou chce mluvit`, s: ask.short, tab: 'hr', who: ask.driver.id });
     const post = getNewPostcard(); if (post) list.push({ img: post.img, c: post.c, t: 'Přišel pohled', s: `${post.name}: ${DREAM_SHORT[post.id].toLowerCase()}`, tab: 'hr', board: true });
-    const big = getConvoyNews(); if (big) list.push(big);
+    const big = getConvoyNews(); if (big) list.push(big); const town = getTownNews(); if (town) list.push(town);
     if (day.offer) list.push({ t: 'Denní zakázka', s: `${day.offer.cargo}, ${day.offer.dest}`, tab: 'today' });
     return [...list, ...getWaiting()];
 }

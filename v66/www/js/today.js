@@ -27,8 +27,8 @@ const dailyPick = (list, salt) => list[baseHash(`${salt} ${getToday()} ${state.c
 function makeDaily() {
     const types = ['van', 'solo', 'semi'].filter(t => state.vehicles.some(v => v.type === t && !isBranchVehicle(v))); if (!types.length) return null;
     ensureCityPrices();
-    const day = getToday(), type = dailyPick(types, 'auto'), towns = Object.keys(CITIES).filter(c => c !== 'Zájezd' && !CITIES[c].isOverseas && (type === 'semi' || CZ_CITIES.includes(c)));
-    const season = getSeason().id, jobs = DAILY_JOBS[season], cargo = jobs[(baseHash('týden ' + getWeekStart(day)) + day) % jobs.length], dest = dailyPick(towns, 'město'), dist = getRouteKm('Zájezd', dest), why = [['daily', DAILY_PAY - 1]];
+    const day = getToday(), type = dailyPick(types, 'auto'), towns = Object.keys(CITIES).filter(c => c !== 'Jirstanov' && !CITIES[c].isOverseas && (type === 'semi' || CZ_CITIES.includes(c)));
+    const season = getSeason().id, jobs = DAILY_JOBS[season], cargo = jobs[(baseHash('týden ' + getWeekStart(day)) + day) % jobs.length], dest = dailyPick(towns, 'město'), dist = getRouteKm('Jirstanov', dest), why = [['daily', DAILY_PAY - 1]];
     return { id: `den${day}`, daily: day, season, type, dest, dist, cargo, why, pay: Math.floor(priceRide(getRidePay(type, dist) * DAILY_PAY, type, dist, cargo, dest, why)) };
 }
 // Doplní chybějící záznam (stará hra) a ráno připraví novou zakázku. Volá se po načtení a každý den (simulation.js).

@@ -143,6 +143,7 @@ function loadGame(slot) {
              .replace(/\u00C4\u0105\u00C2\u00A0KOLEN\u0102\u013A\u0164|\u0160KOLEN\u00CD/g, "\u0160KOLEN\u00CD")
              .replace(/ZAM\u00C4\u013A\u0161ENO|ZAM\u00C4\u015AENO|ZAM\u010CENO/g, "ZAM\u010CENO")
              .replace(/ODEM\u00C4\u013A\u0161ENO|ODEM\u00C4\u015AENO|ODEM\u010CENO/g, "ODEM\u010CENO");
+        s = s.replace(/"Z\u00E1jezd"/g, '"Jirstanov"'); // město se základnou dostalo nové jméno: polohy aut, ceny ve městě i smlouvy
         ld = JSON.parse(s);
         if (!ld || !ld.version) throw new Error(`Pozice ${useSlot} neobsahuje platnou uloženou hru.`);
         
@@ -298,8 +299,8 @@ function loadGame(slot) {
         if (v.wear === undefined) v.wear = 0;
         if (v.isBroken === undefined) v.isBroken = false;
         if (v.progress === undefined || isNaN(v.progress)) v.progress = 0;
-        if (!v.loc || (typeof CITIES !== 'undefined' && CITIES[v.loc] && CITIES[v.loc].isOverseas && v.base !== 'usa')) v.loc = 'Zájezd';
-        if (!v.job && v.base !== 'usa') v.loc = 'Zájezd'; // auto bez zakázky stojí doma na dvoře, starší hry ho nechávaly ve městě
+        if (!v.loc || (typeof CITIES !== 'undefined' && CITIES[v.loc] && CITIES[v.loc].isOverseas && v.base !== 'usa')) v.loc = 'Jirstanov';
+        if (!v.job && v.base !== 'usa') v.loc = 'Jirstanov'; // auto bez zakázky stojí doma na dvoře, starší hry ho nechávaly ve městě
         if (v.job && (!v.job.dest || isNaN(v.job.pay))) {
             if (!v.job.dest) v.job.dest = 'Brno';
             if (isNaN(v.job.pay)) v.job.pay = 10000;

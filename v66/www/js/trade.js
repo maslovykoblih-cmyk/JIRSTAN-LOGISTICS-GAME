@@ -15,9 +15,9 @@ const GOODS = {
     hracky: { n: 'Hračky', koho: 'hračky', ceho: 'hraček', icon: '🧸' }
 };
 
-function getTradeCities() { return Object.keys(CITIES).filter(c => c !== 'Zájezd' && !CITIES[c].isOverseas); }
+function getTradeCities() { return Object.keys(CITIES).filter(c => c !== 'Jirstanov' && !CITIES[c].isOverseas); }
 function getStockTotal() { return Object.keys(GOODS).reduce((s, k) => s + numOr(state.warehouse.stock[k], 0), 0); }
-function getHomePrice(item) { ensureCityPrices(); return state.cityPrices['Zájezd'][item]; }
+function getHomePrice(item) { ensureCityPrices(); return state.cityPrices['Jirstanov'][item]; }
 
 // Kdo má prázdný sklad ze starší verze, dostane stejné první palety jako nová firma. Jen jednou.
 function prepareTrade(ld) {
@@ -40,7 +40,7 @@ function getDemand() {
 // Při prvním volání se seznam naplní celý, pak se každý den ozve nejvýš jedno nové město
 function refreshDemand() {
     ensureCityPrices();
-    const w = state.warehouse, any = l => l[Math.floor(Math.random() * l.length)], between = (a, b) => a + Math.random() * (b - a), km = c => getRouteKm('Zájezd', c);
+    const w = state.warehouse, any = l => l[Math.floor(Math.random() * l.length)], between = (a, b) => a + Math.random() * (b - a), km = c => getRouteKm('Jirstanov', c);
     const load = Math.max(LOAD_PIECES.van, ...state.vehicles.filter(v => !isBranchVehicle(v)).map(getLoadPieces)), first = w.demandDay === undefined;
     w.demand = (Array.isArray(w.demand) ? w.demand : []).filter(d => d && CITIES[d.city] && GOODS[d.item] && d.qty > 0 && d.until >= state.day);
     for (let n = 0; n < (first ? DEMAND_COUNT : 1) && w.demand.length < DEMAND_COUNT; n++) {
@@ -62,7 +62,7 @@ function returnGoods(job) {
 }
 
 // --- Kolik která cesta vynese ---
-// Auta, která můžou vyjet ze Zájezdu. Volná a větší jsou první.
+// Auta, která můžou vyjet z Jirstanova. Volná a větší jsou první.
 function getTradeCars() {
     return state.vehicles.filter(v => !isBranchVehicle(v) && !(v.handlingUntil > getGameMinute())).map(v => ({ v, why: v.isBroken ? 'Je porouchané.' : v.type === 'semi' && !v.trailer ? 'Chybí mu návěs.' : '' })).sort((a, b) => !!a.why - !!b.why || !!a.v.job - !!b.v.job || getLoadPieces(b.v) - getLoadPieces(a.v));
 }
@@ -71,7 +71,7 @@ function getTradePay(v, item, city, qty, demand) { return (demand ? demand.price
 // Nejlepší město pro dané zboží: nejvíc peněz navíc na hodinu jízdy
 function getBestCity(item, v) {
     const type = v || { type: 'van', model: '' }, qty = getLoadPieces(type), home = getHomePrice(item);
-    return getTradeCities().map(city => { const gain = getTradePay(type, item, city, qty) - home * qty; return { city, qty, gain, price: state.cityPrices[city][item], rate: gain / (getRouteKm('Zájezd', city) + 60) }; }).sort((a, b) => b.rate - a.rate)[0];
+    return getTradeCities().map(city => { const gain = getTradePay(type, item, city, qty) - home * qty; return { city, qty, gain, price: state.cityPrices[city][item], rate: gain / (getRouteKm('Jirstanov', city) + 60) }; }).sort((a, b) => b.rate - a.rate)[0];
 }
 
 // --- Okno: kam a kterým autem ---
@@ -80,7 +80,7 @@ function openLoadCommodityModal(item, demandId, city) {
     if (stock <= 0) return notify('SKLAD', `${GOODS[item].n}: ve skladu teď nic není.`, 'warning');
     ensureCityPrices();
     const cities = getTradeCities().sort((a, b) => state.cityPrices[b][item] - state.cityPrices[a][item]), best = getBestCity(item, getTradeCar()).city, start = demandId || (wanted.find(d => d.city === city) || {}).id || (city ? '' : (wanted[0] || {}).id);
-    const line = (value, text, on) => `<option value="${value}" ${on ? 'selected' : ''}>${text}</option>`, km = c => `${cs(getRouteKm('Zájezd', c))} km`;
+    const line = (value, text, on) => `<option value="${value}" ${on ? 'selected' : ''}>${text}</option>`, km = c => `${cs(getRouteKm('Jirstanov', c))} km`;
     showModal(`<div class="trade-send"><h2>${GOODS[item].icon} Poslat: ${GOODS[item].n}</h2><p>Ve skladu je ${cs(stock)} ks. Auto dostane za každý kus cenu v městě a k tomu dopravné.</p>
         <label for="modal-load-dest">Kam</label><select id="modal-load-dest">${wanted.length ? `<optgroup label="Shánějí to">${wanted.map(d => line('d:' + d.id, `${d.city}: ${cs(d.price)} Kč za kus, chce ${cs(d.qty)} ks, ${km(d.city)}`, String(d.id) === String(start))).join('')}</optgroup>` : ''}<optgroup label="Běžný prodej">${cities.map(c => line('c:' + c, `${c}: ${cs(state.cityPrices[c][item])} Kč za kus, ${km(c)}`, !start && c === (city || best))).join('')}</optgroup></select>
         <div id="modal-load-cars"></div><button class="btn btn-dark" onclick="closeModal()">Zavřít</button></div>`);
