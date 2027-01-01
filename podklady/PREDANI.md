@@ -549,7 +549,7 @@ Schváleno majitelem 31. 12. 2026. Přání majitele: rozšířit a vylepšit vr
 Odzkoušeno v kopii hry: všech 14 nákupů, brána, volání, klepnutí, host u brány, který čeká na hráče, zápis s fotkou, klidný režim, den, noc a zima. V ukázce okna 320 až 1280 px, telefonní režim, paměť při opakování neroste, v průjezdu nic nepřekáží víc než dřív. Zvuky jsou změřené (podobně hlasité jako dřív, bez ran), ale posoudit je musí majitel poslechem. Nezkoušeno na skutečném telefonu.
 
 ## Jirstanov: městečko ve 3D a předlohy pro generátor
-**Čeká na schválení.** Náhled `mestecko.jpg`, ukázka `mestecko.html`. Majitel si v programujícím vlákně řekl o malovaný obrázek z generátoru (G10), tohle vzniklo souběžně. Má vybrat: 3D rovnou do hry, nebo malovaný obrázek podle předloh níž. Do té doby nic nezapojovat.
+**Majitel vybral 3D (1. 1. 2027), může se zapojit do hry.** Náhled `mestecko.jpg`, ukázka `mestecko.html`. Malovaný obrázek z generátoru (G10) se dělat nebude, kreslený obrázek v kódu zůstane jen jako náhrada, když 3D nejde spustit.
 
 ### A) 3D městečko
 **`modely/mestecko3d.js`** – načíst až za `base3d, season3d, models3d, navesy3d, tahace3d, dodavky3d`. Nahradí obsah `.mt-scene`, kreslený obrázek nechat jako náhradu, když 3D nejde spustit.
@@ -570,7 +570,9 @@ Odzkoušeno v kopii hry: všech 14 nákupů, brána, volání, klepnutí, host u
 
 **Vyzkoušeno:** všech dvanáct staveb postavených po fůrách, klepnutí na každou i na základnu, čtyři období, den, večer a noc, klidný režim, paměť po opakovaném stavění, šířky 320 až 1280 bodů. Scéna se spustila i nad kopií hry z `claude/gracious-davinci-ahymd5`. **Nevyzkoušeno:** skutečný telefon a zapojení do záložky Jirstanov.
 
-### B) Předlohy pro malovaný obrázek (G10)
+### B) Předlohy pro malovaný obrázek (G10), nepoužité
+Majitel vybral 3D. Předlohy tu zůstávají jen pro případ, že by se k malbě vrátil.
+
 Ve složce `jirstanov/`, 3D snímky bez nápisů. Generátor z nich má převzít úhel, světlo a rozmístění, malbu udělá sám. Všechny mají stejnou kameru, takže stavba sedne do krajiny.
 
 | Předloha | K čemu | Místo v krajině 2600 × 1016 (vlevo, nahoře, šířka, výška) |
@@ -581,7 +583,7 @@ Ve složce `jirstanov/`, 3D snímky bez nápisů. Generátor z nich má převzí
 | `predloha-kasna.jpg` | Kašna | 951, 518, 239, 186 |
 | `predloha-cele.jpg` | celé město, jen pro představu | |
 
-Zbylých devět předloh se dodělá, když majitel vybere malovanou cestu. Místa platí pro tyhle předlohy, ne pro rozložení v zadání G10.
+Místa platí pro tyhle předlohy, ne pro rozložení v zadání G10.
 
 ## Odloženo
 
