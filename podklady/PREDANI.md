@@ -594,8 +594,8 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 - Nápisy JIRSTANOV a JIRSTAN jsou text v SVG. Zatím nepoužité díly: kolotoč, houpačka, kruh, loďka, balónek, hodiny, vrata, kolečko a díly jeřábu.
 
 ## Vlastní myčka, první část: jedno stání a pohled z auta (G14)
-**Čeká na schválení majitelem, zatím nezapojovat.**
-- Model: `podklady/modely/mycka3d.js`, ukázka `podklady/mycka.html`, náhled `podklady/mycka.jpg`. Potřebuje `three`, `barvy.js`, `traffic3d.js`, `base3d.js`, `floors3d.js`, `models3d.js`, `tahace3d.js` a `dodavky3d.js` ve verzi z `claude/gracious-davinci-ahymd5` a nově `podklady/modely/kabiny3d.js` (načíst před `mycka3d.js`).
+**Schváleno majitelem 1. 1. 2027, můžeš zapojit.** Portál a velká linka jsou v kapitole níž a ještě schválené nejsou.
+- Model: `podklady/modely/mycka3d.js`, ukázka `podklady/mycka.html`, náhled `podklady/mycka.jpg`. Potřebuje `three`, `barvy.js`, `traffic3d.js`, `base3d.js`, `floors3d.js`, `models3d.js`, `tahace3d.js` a `dodavky3d.js` ve verzi z `claude/gracious-davinci-ahymd5` a nově `podklady/modely/kabiny3d.js` a `podklady/modely/linka3d.js` (načíst před `mycka3d.js`) a `navesy3d.js` (načíst za `dodavky3d.js`).
 - `createMycka3d(THREE, prvek, { calm, phone, onChange, onDone, onRide })` vrací hlavně:
   - `car({ v: { type, model, color }, sign, dirt, spina })` postaví špinavé auto, `spina` je `blato`, `sul`, `prach` nebo `musky`. Model se zadává celým názvem, jinak vyjde jen náhradní auto.
   - `foam('ruzova' | 'modra' | 'citron')`, `auto(true)` je „Dodělat za mě“, `vycisti(díl, 0–1)`, `strana(díl)` otočí kameru k dílu.
@@ -607,14 +607,13 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 - Špína, pěna, voda a lesk jsou v jedné prostorové mřížce kolem auta, ne v texturách aut. Modely aut se proto nemění a funguje to na všech.
 - Postup počítá jen místa, na která hráč z kamery dosáhne. Skoro hotový díl se dočistí sám a čím déle hráč myje, tím méně stačí, takže se nedá uvíznout.
 - Kamera se sama otočí, když jsou viditelné díly hotové. Tažení vedle auta ji otáčí ručně.
-- Velké kartáče jsou zatím vidět jen při pohledu z auta. Portál a velká linka jako další velikosti přijdou po schválení.
 - Při `calm` se nic nehýbe samo, „Dodělat za mě“ umyje auto hned a pohled z auta ukáže rovnou čisté sklo.
-- Ruční mytí má asi 57 tisíc trojúhelníků a nejvýš 77 kreslení, pohled z auta nejvýš 95 tisíc a 108.
+- Ruční mytí má asi 57 tisíc trojúhelníků a nejvýš 77 kreslení, pohled z auta nejvýš 95 tisíc a 110.
 
 **Vyzkoušeno:** všech pět kroků tažením na dodávce, sólu a tahači, čtyři druhy špíny (asi 80 s na auto), samočinné domytí (23 s), klidný režim, paměť po výměně aut, šířky 320 až 1100 bodů. **Nevyzkoušeno:** plynulost na skutečném telefonu.
 
 ### Kabiny aut zevnitř
-**Čeká na schválení majitelem spolu s myčkou.** Náhled `podklady/kabiny.jpg`, soubor `podklady/modely/kabiny3d.js`.
+**Schváleno majitelem 1. 1. 2027.** Náhled `podklady/kabiny.jpg`, soubor `podklady/modely/kabiny3d.js`.
 - `KABINY` popisuje 23 kabin, jednu pro každý vůz z `TRUCK_LOOKS`: tvar palubky, budíky, volant, větráky, displej, řadicí páku, barvy, sedačky, závěsy a drobnosti. Nová kabina znamená přidat jeden řádek.
 - `kabinaPro(v)` hledá podle začátku názvu, přívažek z bazaru nevadí. Jiné názvy převádí `KABINA_ZNACKY`, neznámé auto dostane kabinu podle velikosti.
 - `sedadlo('ridic' | 'spolujezdec' | 'zezadu')` na myčce přepne místo, `sedadlo()` vrátí současné. Řidič je vidět jen z druhých dvou míst.
@@ -626,6 +625,23 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 - **Stíny v koutech:** po postavení kabiny se jednou spočítá prostorová mapa (`maty.obsazeni`), během jízdy už nic nestojí. Při úklidu volej i `maty.zahod()`, myčka to dělá sama.
 - **Ruce řidiče** v kabině jsou oblé a drží volant (`K.ruce`), ruce samotné postavy jsou tu schované. Postavy jinde ve hře se nemění.
 - Tmavé palubky černých aut se samy trochu zesvětlí.
-- Nejvíc za snímek: 95 tisíc trojúhelníků a 108 kreslení (limit 100 tisíc a 110).
+- Nejvíc za snímek: 95 tisíc trojúhelníků a 108 kreslení (limit 100 tisíc a 110), v jedné chvíli průjezdu i 110 kreslení.
 
 **Vyzkoušeno:** všech 23 kabin ze všech tří míst, paměť po čtyřech kolech všemi kabinami, klidný režim, šířky 320, 390 a 844 bodů. **Nevyzkoušeno:** skutečný telefon.
+
+### Portál a velká linka (G14, druhá část)
+**Čeká na schválení majitelem, zatím nezapojovat.** Náhled `podklady/linka.jpg`, soubor `podklady/modely/linka3d.js`, ukázka `podklady/mycka.html` (nahoře Ručně, Portál, Linka).
+- `look('linka', 2)` je portál ve stejné hale jako ruční mytí, `look('linka', 3)` velká linka ve vlastní dlouhé hale. Ta se postaví, až když je poprvé potřeba. `look('rucne')` a `look('auto')` fungují dál.
+- Do velké linky se vejde celá souprava, stačí dát do `car({ v })` i `trailer` s názvem návěsu. Autobus je `type: 'bus'`. V ostatních pohledech se návěs vynechá, autobus tam nedávej.
+- `spust('rychly' | 'poradny' | 'lesk')` pustí program. Programy, rychlosti a počet fleků jsou v `LINKA_PROGRAMY`, názvy kroků v `LINKA_CO`.
+- Po rychlém programu zůstanou 3 fleky, po pořádném 2, po programu s leskem žádný. Hráč je vydrhne v kroužku, nebo je nechá být.
+- `pust()` nechá auto odjet. `onLinka({ program, velikost })` přijde, když je auto úplně čisté, `onOdjel()` když odjelo a může přijet další přes `car(...)`.
+- `state().linka` má `velikost`, `faze` (`prijezd`, `ceka`, `myti`, `docisti`, `hotovo`, `odjezd`, `pryc`), `program`, `co` (co se právě dělá), `hotovo` 0 až 1 a `flicky`.
+- Jestli hráč fleky nechal, poznáš z `state().linka.flicky` před zavoláním `pust()`. Hodí se na cenu nebo spokojenost.
+- Kartáče kopírují obrys auta, závěs z pruhů se sveze po střeše. Obrys se měří z modelu, takže sedne na každé auto.
+- V klidném režimu se program udělá hned a nic se samo nehýbe.
+- Dodávka je v portálu asi 17 s, souprava ve velké lince 20 až 27 s. Nejvíc za snímek má velká linka: 96 tisíc trojúhelníků a 77 kreslení, portál 77 tisíc a 86.
+- Autobus je zatím jednoduchý model ze základny, lepší přijde se zvláštními hosty.
+
+**Vyzkoušeno:** celý průchod myší v portálu i lince (program, tři fleky, odjezd, další auto), všech 23 aut a autobus ve velké lince, klidný režim, paměť po čtyřech kolech, šířky 320, 390 a 844 bodů. Ruční mytí a kabiny znovu, beze změny. **Nevyzkoušeno:** skutečný telefon.
+
