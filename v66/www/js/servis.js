@@ -67,7 +67,7 @@ function renderServisJobs() {
     const sub = wait.length ? 'Kdo nechce čekat, přijede jindy. O nic nepřijdeš.' : done.length ? 'Předej je a zákazník zaplatí. Ráno si zbylá vyzvedne sám.' : work.length ? 'Opravy běží i bez tebe.' : soon ? `První zákazníci přijedou ${SERVICE_FROM}. den.` : 'Další zákazníci přijíždějí ráno a přes den.';
     const auto = state.service.auto;
     return `${renderServisTabs()}<h2>${auto && !wait.length ? 'Parta pracuje sama' : title}</h2><p class="sv-sub">${auto ? 'Opravují i předávají auta bez tebe. Ráno ti řeknou, kolik servis vydělal.' : sub}</p>
-        <div class="sv-keys"><button type="button" class="${auto ? 'sv-side' : 'sv-main'}" data-k="crewauto" aria-pressed="${auto}">${auto ? 'Chci to řídit sám' : 'Ať parta pracuje sama'}</button></div><div class="sv-rows">${all.map(j => `<button type="button" class="sv-row" data-k="car-job-${j.id}" style="--c:${j.bg}">${serviceFace(j) || hallIcon('auto')}<span><b>${txt(j.n)}${serviceHeart(j)}</b><small>${j.st === 'done' ? 'hotovo, k předání' : getServiceName(j) + (j.self ? ', opravuješ ty' : j.st === 'work' ? ', pracuje se' : '')}</small></span>${j.find ? '<span class="sv-look">Prohlédnout</span>' : `<span class="cislo plus">+${kc(j.st === 'wait' ? getServiceProfit(j) : j.pay - j.cost + numOr(j.tip, 0))}</span>`}</button>`).join('')}</div>`;
+        <div class="sv-keys"><button type="button" class="${auto ? 'sv-side' : 'sv-main'}" data-k="crewauto" aria-pressed="${auto}">${auto ? 'Chci to řídit sám' : 'Ať parta pracuje sama'}</button></div>${renderFleetDeal()}<div class="sv-rows">${all.map(j => `<button type="button" class="sv-row" data-k="car-job-${j.id}" style="--c:${j.bg}">${serviceFace(j) || hallIcon('auto')}<span><b>${txt(j.n)}${serviceHeart(j)}</b><small>${j.st === 'done' ? 'hotovo, k předání' : getServiceName(j) + (j.self ? ', opravuješ ty' : j.st === 'work' ? ', pracuje se' : '')}</small></span>${j.find ? '<span class="sv-look">Prohlédnout</span>' : `<span class="cislo plus">+${kc(j.st === 'wait' ? getServiceProfit(j) : j.pay - j.cost + numOr(j.tip, 0))}</span>`}</button>`).join('')}</div>${soon ? '' : renderServiceName()}`;
 }
 function renderServisJob(j) {
     const f = getServiceFault(j), bay = getServiceBay(j), busy = j.st === 'wait' && getServiceOn(bay), full = j.st === 'wait' && !getServiceFree(j) && getServiceOn(getServiceBay(j, true)), cost = getPartsBill(j), head = renderServiceHead(j);
@@ -175,6 +175,7 @@ function clickServis(k) {
     const [a, kind, ...id] = k.split('-');
     if (k === 'fix') return fixServisCar(); if (k === 'wash') return washServisCar(); if (k === 'care') return careServisFleet();
     if (k === 'crewauto') { setServiceAuto(!state.service.auto); return renderServis(); }
+    if (a === 'fleet') { takeFleet(kind === 'yes'); return renderServis(); }
     if (k === 'all') { servis.all = !servis.all; return renderServis(); }
     if (a === 'tab') return showServisTab(kind); const j = getServisJob();
     if (j && a === 'best') { j.best = +kind; return renderServis(); } if (j && k === 'start') { startServiceJob(j.id, j.best); servis.place = getServisPlace(); return renderServis(); }

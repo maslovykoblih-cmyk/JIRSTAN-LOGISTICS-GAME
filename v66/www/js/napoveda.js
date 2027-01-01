@@ -19,7 +19,7 @@ const HELP_PAGES = {
     convoy: ['Konvoj', 'Velká zakázka pro víc aut najednou. Vyber auta a kdo pojede první, sejdou se doma a pojedou spolu.'],
     today: ['Dnes', 'Jedna zakázka denně za dvojnásobek. Za pět splněných dnů v týdnu dostaneš nátěr na auto.'],
     hr: ['Lidé', 'Tvoji řidiči. Každý potřebuje auto, odpočinek a dobrou náladu. Zkušenější vydělá víc. V záložce Školení vidíš, co kdo umí, a přidáš mu úroveň nebo licenci. Výplaty odejdou samy jednou týdně, podle toho, co kdo odvezl.'],
-    workshop: ['Autoservis', 'Auta se jízdou opotřebují a zašpiní. Tady je opravíš, umyješ a vylepšíš. Auta zákazníků může parta opravovat sama, zapneš to u zákazníků. V kabině zařídíš řidiči pohodlí, třeba měnič napětí a kávovar.'],
+    workshop: ['Autoservis', 'Auta se jízdou opotřebují a zašpiní. Tady je opravíš, umyješ a vylepšíš. Auta zákazníků může parta opravovat sama, zapneš to u zákazníků. Každá oprava zlepší jméno dílny, pak jezdí víc lidí a firmy nabízejí smlouvy na celý vozový park. V kabině zařídíš řidiči pohodlí, třeba měnič napětí a kávovar.'],
     warehouse: ['Sklad', 'Zboží levně nakoupíš a pošleš do města, které ho zrovna shání. Vezou ho tvoje auta.'],
     gas: ['Benzínky', 'Tvoje auta tu tankují levněji a cizí ti za naftu platí. Hlídej jen, aby nádrž nebyla prázdná.'],
     tower: ['Věž a budovy', 'Každá budova a patro něco zlepší. Klepni na ni a uvidíš, co přibude, kolik to stojí a s čím to souvisí. Stavba chvíli trvá.'],

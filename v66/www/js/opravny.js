@@ -86,7 +86,7 @@ function prepareService() {
     // Zvedák pro dodávky dřív stál v hale od začátku. Kdo servis už má, tomu zůstane, nová hra si ho koupí.
     const had = 'vanLift' in s ? !!s.vanLift : !!state.service || numOr(state.day, 1) > 1;
     state.service = { ...s, jobs, vanLift: had, jama: !!s.jama, diag: !!s.diag, truckBay: !!s.truckBay, paint: !!s.paint, van2: !!s.van2, truck2: !!s.truck2, auto: !!s.auto, autoN: Math.max(0, numOr(s.autoN, 0)), autoSum: numOr(s.autoSum, 0), n: numOr(s.n, 0), first: numOr(s.first, 1), lift: !!s.lift, pit: !!s.pit, done: numOr(s.done, 0), earned: numOr(s.earned, 0) };
-    Object.assign(state.service, preparePeople(state.service)); state.service.crew = prepareCrew(state.service); jobs.forEach(checkServiceWork);
+    Object.assign(state.service, preparePeople(state.service)); state.service.crew = prepareCrew(state.service); prepareServiceName(state.service); jobs.forEach(checkServiceWork);
     jobs.forEach(j => { if (j.st === 'wait') return; if (!(j.pay > 0)) j.pay = getServicePay(j); if (!(j.hours > 0)) j.hours = getServiceHours(j); j.cost = numOr(j.cost, 0); j.bay = state.service.truckBay && SERVICE_TRAILER.includes(j.fault) ? 'truckBay' : SERVIS_BAYS[j.bay] || state.service[j.bay] === true ? j.bay : j.type === 'van' ? 'van' : 'truck'; });
 }
 const hasServiceTool = (f, type) => { const s = state.service, van = f.need === 'under' || f.need === 'vanLift'; return !f.need || !!(van && type !== 'van' ? s.lift : f.need === 'under' ? s.jama || s.vanLift : s[f.need]); }; // má servis na závadu vybavení?
@@ -102,7 +102,7 @@ function getServiceOn(bay) { return state.service.jobs.find(j => j.st !== 'wait'
 const getServiceHours = j => { if (j.quick) return 1; const f = getServiceFault(j), h = f.h * SERVICE_SCALE[j.type][0]; return Math.max(1, Math.round(f.brake && state.service.pit ? h * 2 / 3 : h)); }; // stolice zkrátí práci na brzdách o třetinu
 const getServiceParts = (j, best = j.best) => Math.round(getServiceFault(j).d * SERVICE_SCALE[j.type][1] * (best ? SERVICE_BEST : 1) / 10) * 10;
 // Zákazník platí stejně, ať je stolice nebo ne, takže se vyplatí
-const getServicePay = j => Math.round(((j.quick ? SERVICE_QUICK.pay : getServiceFault(j).h) * SERVICE_SCALE[j.type][0] * SERVICE_RATE[j.type] + getServiceParts(j, 0) * SERVICE_MARGIN) / 10) * 10;
+const getServicePay = j => Math.round(((j.quick ? SERVICE_QUICK.pay : getServiceFault(j).h) * SERVICE_SCALE[j.type][0] * SERVICE_RATE[j.type] + getServiceParts(j, 0) * SERVICE_MARGIN) * getNamePay() / 10) * 10; // známější dílna si řekne o víc
 // Co je dílů potřeba zaplatit teď: když je jich na polici ve skladu dost, nic (sklad-provoz.js)
 const getPartsBill = (j, best = j.best) => isShelfEnough(getServiceParts(j, best)) ? 0 : getServiceParts(j, best);
 const getServiceProfit = (j, best = j.best) => getServicePay(j) - getPartsBill(j, best);
@@ -111,17 +111,18 @@ const getServiceProfit = (j, best = j.best) => getServicePay(j) - getPartsBill(j
 // first = první zákazník po téhle změně neví, co autu je, ať si to hráč hned vyzkouší
 // tool = jen závady, které patří k tomuhle vybavení
 // quick = jen drobnost na hodinu, v servisu je díky nim pořád živo a skoro nic nestojí
-function makeServiceJob(types, seed, brake, first, tool, quick) {
+// who = auto přijede od tohohle člověka (firemní smlouva)
+function makeServiceJob(types, seed, brake, first, tool, quick, who) {
     const s = state.service, pick = (list, x) => list[baseHash(seed + x) % list.length], type = pick(types, 'auto');
-    const p = pickServicePerson(type, pick); if (!p) return null;
+    const p = who || pickServicePerson(type, pick); if (!p) return null;
     const fault = pickServiceFault(SERVICE_FAULTS.filter(f => (tool ? f.need === tool || f.need === 'under' && (tool === 'jama' || tool === 'vanLift') : hasServiceTool(f, type)) && (!f.types || f.types.includes(type)) && (brake === undefined || !!f.brake === brake) && (!first || SERVICE_EASY.includes(f.id)) && (!quick || f.h <= SERVICE_QUICK.h && f.d <= SERVICE_QUICK.d && f.id !== 'kote')), pick), car = pick(CAR_DB.filter(x => x.cat === type), 'vůz');
     return { id: 's' + ++s.n, p: p.id, customerId: p.known ? p.id : null, n: p.n, sign: p.sign, bg: p.c, type, model: car.model, fault: fault.id, st: 'wait', best: 0, left: 0, until: state.day + 1, ...(quick ? { quick: 1 } : {}), find: 1, seen: [], line: welcomeServicePerson(p, fault.id) };
 }
 function serviceHourly() {
     if (!state.service) prepareService(); const s = state.service, h = state.hour;
     if (h === 7) { if (s.auto) runServiceAuto(); collectServiceJobs(); tellServiceAuto(); }
-    if (h === 18) s.jobs = s.jobs.filter(j => !(j.st === 'wait' && j.until <= state.day)); // kdo se nedočkal, přijede jindy
-    if (state.day >= SERVICE_FROM && getServiceJobs('wait').length < SERVICE_WAIT) {
+    if (h === 18) s.jobs = s.jobs.filter(j => !(j.st === 'wait' && !j.fleet && j.until <= state.day)); // kdo se nedočkal, přijede jindy
+    if (state.day >= SERVICE_FROM && getYardCount() < SERVICE_WAIT) {
         const seed = `servis${state.day}-${h}-`, comes = baseHash(seed) % 5 > 0; let j = null;
         if (comes && SERVICE_SLOTS.small.includes(h)) j = makeServiceJob(['van'], seed, s.pit ? false : undefined, s.first);
         else if (comes && s.lift && SERVICE_SLOTS.big.includes(h)) j = makeServiceJob(['solo', 'semi'], seed, s.pit ? false : undefined);
@@ -130,8 +131,9 @@ function serviceHourly() {
         const yard = Object.keys(SERVICE_MORE).find(id => s[id] && SERVICE_MORE[id].extra[0] === h); if (!j && yard && baseHash(seed + yard) % 100 < SERVICE_MORE[yard].extra[1]) j = makeServiceJob(SERVICE_MORE[yard].extra[2], seed + yard, undefined, 0);
         if (j) { s.jobs.push(j); if (j.find) s.first = 0; }
         // Drobnosti jezdí navíc. První zákazník v nové hře má závadu, na které se hráč učí, drobnosti začnou až po něm.
-        if (!s.first && SERVICE_QUICK.at.includes(h) && getServiceJobs('wait').length < SERVICE_WAIT - 1 && baseHash(seed + 'drobnost') % 100 < SERVICE_QUICK.chance[s.lift ? 1 : 0]) { const q = makeServiceJob(['van'], seed + 'drobnost', undefined, 0, undefined, true); if (q) s.jobs.push(q); }
+        if (!s.first && SERVICE_QUICK.at.includes(h) && getYardCount() < SERVICE_WAIT - 1 && baseHash(seed + 'drobnost') % 100 < SERVICE_QUICK.chance[s.lift ? 1 : 0]) { const q = makeServiceJob(['van'], seed + 'drobnost', undefined, 0, undefined, true); if (q) s.jobs.push(q); }
     }
+    if (state.day >= SERVICE_FROM) serviceNameHourly(h); // servis-jmeno.js
     runServiceAuto();
     renderServis();
 }
@@ -164,8 +166,9 @@ function startServiceJob(id, best, own) { // own = hráč si to opraví sám
 }
 // Předání: peníze, nálada nebo pověst. Vrátí, kolik zákazník zaplatil.
 function payServiceJob(j) {
-    const s = state.service, sum = j.pay + numOr(j.tip, 0); s.jobs = s.jobs.filter(x => x !== j); s.done++; s.earned += sum - numOr(j.cost, 0); addMoney(sum); state.stats.totalEarned += sum;
+    const s = state.service, sum = j.pay + numOr(j.tip, 0), before = s.done; s.jobs = s.jobs.filter(x => x !== j); s.done++; s.earned += sum - numOr(j.cost, 0); addMoney(sum); state.stats.totalEarned += sum;
     thankServicePerson(j);
+    countServiceJob(j, sum, before);
     return sum;
 }
 function handOverService(id) { const j = getServiceJob(id); if (!j || j.st !== 'done') return 0; const pay = payServiceJob(j); notify('AUTOSERVIS', `${j.n} odjíždí spokojeně a platí ${kc(pay)}.`, 'success'); saveGame(); return pay; }

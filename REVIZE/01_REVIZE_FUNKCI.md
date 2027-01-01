@@ -1394,7 +1394,7 @@ Majitel chtěl Zájezd přejmenovat úplně jinak, na smyslené město se zákla
 - **Klid:** žádná lhůta, nic se nedá zkazit, nabídka tří staveb počká. Dispečer pro materiál sám nejezdí, posílá ho hráč.
 - **Příběhy:** klepnutím na hotovou stavbu se ukáže její věta. Klepnutí na základnu otevře Věž a budovy. Na mapě vede do městečka tlačítko z karty Jirstanova.
 
-Obrázek města je dočasný. Majitel ho chce malovaný z generátoru, zadání je balík G10 v `podklady/ZADANI-GRAFIKA.md`. Vymění se jen `mestecko-obraz.js`.
+Obrázek města je dočasný. Majitel vybral 3D Jirstanov (`podklady/modely/mestecko3d.js` na `claude/youthful-carson-5o75d1`), ale zapojí se **až po optimalizaci celé hry**, aby nezatěžoval slabší počítače. Malovaný balík G10 se dělat nebude.
 
 Kód je v `mestecko.js`, obrázky v `mestecko-obraz.js`, testy v `mestecko.cjs`. Nezkoušeno na skutečném telefonu.
 
@@ -1407,3 +1407,13 @@ Majitel napsal, že do servisu jezdí málo aut.
 - **Klid:** hotová drobnost neposílá oznámení, je vidět v servisu a ráno se předá sama. Poslední místo na parkovišti zůstává větším opravám.
 
 Test je v `servis.cjs`.
+
+## 87. Dobré jméno servisu a smlouvy s firmami
+Majitel napsal, že na opravu jezdí málo aut a servis nevydělává. Příčina: dílna jen na dodávky vydělala denně zhruba polovinu toho, co jedna jezdící dodávka, a neměla se kam zlepšit.
+
+- **Jméno dílny** (`SERVICE_NAMES` v `servis-jmeno.js`): pět úrovní podle počtu předaných oprav (0, 10, 30, 80, 200). Vyšší úroveň přivede víc zákazníků a zákazníci platí o 4 až 12 % víc. Neklesá a stará hra má úroveň hned podle svých oprav.
+- **Smlouvy:** od druhé úrovně se jednou za pár dní ozve stálý zákazník s 2 až 4 auty. Nabídka nemá lhůtu. Auta počkají, dokud nejsou hotová, a místo ostatním neberou. Po posledním přijde prémie 10 % a stoupne nálada firmy.
+- **Co servis vydělal** za posledních sedm dní, je vidět u zákazníků pod auty.
+- **Vyvážení:** v měření vydělá nová dílna na dodávky asi 7 800 Kč denně a nejlepší 17 400 Kč. Se vším vybavením je to 35 100 a 57 300 Kč. Strop je nový: dílna na dodávky musí vydělat míň než dvě jezdící dodávky, plně vybavená míň než dodávka, sólo a kamion dohromady. Staré testy platí pro dílnu bez jména.
+
+Testy jsou v `servis.cjs`. Nezkoušeno na skutečném telefonu.

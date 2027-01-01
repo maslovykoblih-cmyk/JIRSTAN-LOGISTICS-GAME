@@ -28,7 +28,7 @@ Plán celé hry je v `PLAN-KROKY.md`. Tady je jen to, co z něj potřebuje model
 | G7 | Události a řidiči | 6 | **schváleno**, G7b volitelné |
 | G8 | Vymyšlené značky | 10 | průběžně |
 | **G9** | Náklady pro konvoj | konvoj | nové, hra běží i bez nich |
-| **G10** | Malovaný Jirstanov | městečko | **nové, na řadě**, ve hře je zatím náhradní obrázek |
+| **G10** | Malovaný Jirstanov | městečko | **zrušeno**, majitel vybral 3D, zapojí se až po optimalizaci hry |
 
 ---
 
@@ -230,6 +230,8 @@ Konvoj je ve hře (`v66/www/js/konvoj.js`, kapitola 82 v `REVIZE/01_REVIZE_FUNKC
 ---
 
 ## G10. Jirstanov, malovaný z grafického generátoru
+**Zrušeno 1. 1. 2027, nedělat.** Majitel vybral 3D Jirstanov, do hry přijde až po optimalizaci.
+
 Město Jirstanov je ve hře (`v66/www/js/mestecko.js`, kapitola 85 v `REVIZE/01_REVIZE_FUNKCI.md`). Hráč vozí materiál a postupně přibývá dvanáct staveb. Dnešní obrázek je jen kreslený v kódu, majitel ho chce **malovaný z generátoru**. Mechanika se nemění, herní vlákno jen vymění obrázky.
 
 **Předlohy rozložení:** `podklady/jirstanov/rozlozeni-prazdne.jpg` (bez staveb) a `rozlozeni-vse.jpg` (všech dvanáct, čárkované rámečky ukazují místo). Platí z nich jen rozmístění, styl ne.
