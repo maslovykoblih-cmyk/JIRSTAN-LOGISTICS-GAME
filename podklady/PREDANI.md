@@ -592,3 +592,23 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 - Stačí načíst vrstvy fází, které hráč právě má. Kreslí se nejvýš 30 snímků za sekundu, na skryté stránce nic. Při omezeném pohybu se díly nekreslí a stavby se jen přepnou.
 - Auta, vlak a lidé jsou vyříznutí z města, do kterého je generátor domaloval, proto mají správný úhel i stín. Koncovka `-p` jede doprava, `-l` doleva, `-s` je stín člověka. `DIL` má navíc kotvu (střed kol nebo chodidel). Auta si drží rozestup a nová vždy přijedou od kraje.
 - Nápisy JIRSTANOV a JIRSTAN jsou text v SVG. Zatím nepoužité díly: kolotoč, houpačka, kruh, loďka, balónek, hodiny, vrata, kolečko a díly jeřábu.
+
+## Vlastní myčka, první část: jedno stání a pohled z auta (G14)
+**Čeká na schválení majitelem, zatím nezapojovat.**
+- Model: `podklady/modely/mycka3d.js`, ukázka `podklady/mycka.html`, náhled `podklady/mycka.jpg`. Potřebuje `three`, `barvy.js`, `traffic3d.js`, `base3d.js`, `floors3d.js`, `models3d.js`, `tahace3d.js` a `dodavky3d.js` ve verzi z `claude/gracious-davinci-ahymd5`.
+- `createMycka3d(THREE, prvek, { calm, phone, onChange, onDone, onRide })` vrací hlavně:
+  - `car({ v: { type, model, color }, sign, dirt, spina })` postaví špinavé auto, `spina` je `blato`, `sul`, `prach` nebo `musky`. Model se zadává celým názvem, jinak vyjde jen náhradní auto.
+  - `foam('ruzova' | 'modra' | 'citron')`, `auto(true)` je „Dodělat za mě“, `vycisti(díl, 0–1)`, `strana(díl)` otočí kameru k dílu.
+  - `look('auto')` pustí průjezd z pohledu řidiče (26 s), `look('rucne')` vrátí mytí. `inset({ bottom })` je výška panelu dole, `dispose()` při zavření.
+  - `state()` a `onChange` dávají krok, stranu a postup dílů `predek`, `sklo`, `strecha`, `levy`, `pravy`, `zad`, `kola`.
+- Kroků je pět (`MYCKA_KROKY`): opláchnout, napěnit, vydrhnout, opláchnout, vyleštit. V plánu jsou čtyři, poslední dva jsou v něm jako jeden.
+
+**Na co si dát pozor**
+- Špína, pěna, voda a lesk jsou v jedné prostorové mřížce kolem auta, ne v texturách aut. Modely aut se proto nemění a funguje to na všech.
+- Postup počítá jen místa, na která hráč z kamery dosáhne. Skoro hotový díl se dočistí sám a čím déle hráč myje, tím méně stačí, takže se nedá uvíznout.
+- Kamera se sama otočí, když jsou viditelné díly hotové. Tažení vedle auta ji otáčí ručně.
+- Velké kartáče jsou zatím vidět jen při pohledu z auta. Portál a velká linka jako další velikosti přijdou po schválení.
+- Při `calm` se nic nehýbe samo, „Dodělat za mě“ umyje auto hned a pohled z auta ukáže rovnou čisté sklo.
+- Ruční mytí má asi 57 tisíc trojúhelníků a nejvýš 77 kreslení, pohled z auta asi 72 tisíc a 87.
+
+**Vyzkoušeno:** všech pět kroků tažením na dodávce, sólu a tahači, čtyři druhy špíny (asi 80 s na auto), samočinné domytí (23 s), klidný režim, paměť po výměně aut, šířky 320 až 1100 bodů. **Nevyzkoušeno:** plynulost na skutečném telefonu.
