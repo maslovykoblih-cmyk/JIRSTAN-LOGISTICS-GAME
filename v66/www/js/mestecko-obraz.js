@@ -51,7 +51,7 @@ const townScene = (() => {
         for (const n of names) { st[n] = 0; el[n] = {}; for (const f of ['zaklady', 'stavba', 'bedna', 'dokonceni', 'hotovo', 'vylepseno']) if (TOWN_LAYERS[n][f]) el[n][f] = pic(n + '-' + f, TOWN_LAYERS[n][f], f === 'bedna' ? 'v bedna' : 'v'); if (n === 'trznice') { street = strip(620, 140); pic('popredi-silnice', TOWN_FRONT['popredi-silnice']); } }
         root.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 2000 857" aria-hidden="true"><text x="920" y="642" font-size="23" letter-spacing="2" fill="#fff6dd">JIRSTANOV</text><text x="1733" y="157" font-size="26" letter-spacing="1" textLength="112" fill="#ffc93c">JIRSTAN</text></svg>');
         air = strip(0, 1029); ctx = air.getContext('2d');
-        root.insertAdjacentHTML('beforeend', `<button type="button" class="mt-cil" data-mt="base" aria-label="Základna JIRSTAN" style="${townBox([1890, 60, 510, 540])}"></button>${names.map(n => `<button type="button" class="mt-cil" data-mt="see" data-id="${n}" aria-label="${getTownBuild(n).n}" style="${townBox([TOWN_CROP[n][0], TOWN_CROP[n][1], TOWN_CROP[n][2], TOWN_CROP[n][2] * 0.75])}" hidden></button>`).join('')}`);
+        root.insertAdjacentHTML('beforeend', `<button type="button" class="mt-cil" data-mt="base" aria-label="Základna JIRSTAN" style="${townBox([1890, 60, 510, 540])}"></button>${names.map(n => `<button type="button" class="mt-cil" data-mt="see" data-id="${n}" aria-label="${getTownBuild(n).n}" style="${townBox([TOWN_CROP[n][0], TOWN_CROP[n][1], TOWN_CROP[n][2], TOWN_CROP[n][2] * 0.75])}" hidden><span hidden></span></button>`).join('')}`);
         cars = AUTA.map((a, i) => ({ n: a[0], k: a[1], r: a[2], zpet: a[3], od: a[4], kdy: a[5], d: TOWN_PARTS[a[0]][2] * a[1] * 0.78, x: (160 + i * 437) % 2700, jede: !a[4] && !a[5] })); people = LIDE.map((a, i) => ({ n: a[0] + (a[2] ? '-l' : '-p'), r: a[1], zpet: a[2], dole: a[3], x: (150 + i * 330) % 2400, f: i * 1.3 })); W = 0;
     }
     // Přepne stavbu do jiné fáze. slow = nechá ji vyrůst a zvedne prach.
@@ -64,11 +64,22 @@ const townScene = (() => {
         }
         if (slow && to) dust.push({ r: TOWN_LAYERS[n][f], t: 0, d: 1.9, konec: to > 3 });
     }
+    // Štítek nad stavbou: co potřebuje, nebo že děkuje
+    function wish(b, t) {
+        const s = b.firstChild, n = b.dataset.id, o = getTownOrders().find(x => x.townOrder === n), thank = t.thanks && t.thanks.id === n, say = thank ? 'Děkujeme!' : o ? o.cargo : '';
+        s.hidden = !say; if (s.textContent !== say) s.textContent = say; s.className = (thank ? 'dik ' : '') + (TOWN_CROP[n][1] > 580 ? 'dole' : ''); /* vepředu je štítek pod stavbou, ať nezakrývá silnici */ b.setAttribute('aria-label', getTownBuild(n).n + (say ? ': ' + say : ''));
+    }
+    // Auto, které splnilo přání: přijede ulicí, na chvilku zastaví u stavby a odjede
+    function visit(n, type) {
+        if (!root || root.classList.contains('klid') || !TOWN_CROP[n]) return; const cil = Math.max(260, Math.min(2140, TOWN_CROP[n][0] + TOWN_CROP[n][2] / 2)), z = cil > 1200 ? 1 : 0, big = type !== 'van', sprite = (big ? 'kamion' : 'dodavka') + (z ? '-l' : '-p'), side = z ? 1 : -1;
+        const free = d => !cars.some(a => a.zpet === z && a.jede && Math.abs(a.x - cil - side * d) < 150), gap = [300, 240, 360, 180, 420, 120, 480, 60, 540].find(free); // objeví se v mezeře mezi auty, a když žádná není, přijede od kraje
+        cars.push({ n: sprite, k: big ? 0.86 : 0.88, r: 84, zpet: z, od: 0, d: TOWN_PARTS[sprite][2] * 0.69, x: gap ? cil + side * gap : z ? 2561 : -161, jede: !!gap, cil, stoji: 4, a: 0 });
+    }
     // Ukáže město ve stavu t. Poprvé se scéna postaví, potom se mění jen to, co se změnilo.
     function show(box, t, see) {
         const calm = isBaseCalm(), fresh = !root || !box.contains(root), want = getTownStages(t), h = numOr(state.hour, 12); if (fresh) build(box);
         for (const n of names) { let to = want[n]; if (fresh && !calm && t.news === n && to >= 4) { stage(n, to - 1); setTimeout(() => { if (root && box.contains(root) && st[n] < to) stage(n, to, true); }, 500); } else if (st[n] !== to) stage(n, to, !fresh && !calm); }
-        root.querySelectorAll('[data-mt=see]').forEach(b => { b.hidden = want[b.dataset.id] < 4; b.classList.toggle('on', see === b.dataset.id); });
+        root.querySelectorAll('[data-mt=see]').forEach(b => { b.hidden = want[b.dataset.id] < 4; b.classList.toggle('on', see === b.dataset.id); wish(b, t); });
         working = t.now ? t.now.id : ''; night = h < 5 || h >= 21; root.dataset.when = night ? 'night' : h < 7 || h >= 19 ? 'eve' : 'day'; root.classList.toggle('klid', calm);
         if (calm) { [rail, street, air].forEach(c => { c.width = c.width; }); return; } if (!atlas.src) atlas.src = townSrc('postavy'); if (!loop) { last = 0; loop = requestAnimationFrame(frame); }
     }
@@ -77,6 +88,7 @@ const townScene = (() => {
     function part(c, n, x, y, v, back, rot) { const r = TOWN_PARTS[n], w = v * r[2] / r[3]; c.save(); c.translate(x, y); if (back) c.scale(-1, 1); if (rot) c.rotate(rot); c.drawImage(atlas, r[0], r[1], r[2], r[3], -w / 2, -v, w, v); c.restore(); }
     function shade(c, x, y, w) { c.fillStyle = 'rgba(20,24,30,.28)'; c.beginPath(); c.ellipse(x, y, w, w * 0.13, 0, 0, 7); c.fill(); }
     function ride(c, n, x, y, k) { const r = TOWN_PARTS[n], z = k * 2400 / 3061; c.drawImage(atlas, r[0], r[1], r[2], r[3], x - r[4] * z, y - r[5] * z, r[2] * z, r[3] * z); } // kotva = střed kol nebo chodidel
+    function heart(c, x, y) { c.fillStyle = '#ff4d6d'; c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x - 24, y - 15, x - 14, y - 32, x, y - 21); c.bezierCurveTo(x + 14, y - 32, x + 24, y - 15, x, y); c.stroke(); c.fill(); }
     // Chůze: tělo se pohupuje a nohy pod ním se střídavě rozkročí a sejdou
     function walk(c, n, x, y, k, t) {
         const r = TOWN_PARTS[n], z = k * 2400 / 3061, q = Math.sin(t), f = n.startsWith('deda') ? 0.82 + 0.18 * q * q : 0.45 + 0.55 * Math.abs(q), h = r[3] * (n.startsWith('pani') ? 0.86 : n.startsWith('holka') ? 0.84 : 0.7), up = (1 - Math.abs(q)) * 1.1;
@@ -97,11 +109,12 @@ const townScene = (() => {
             const J = cars.filter(a => a.zpet === z && a.jede), nove = cars.find(a => a.zpet === z && !a.jede && rides(a)), kraj = z ? 2560 : -160; if (nove && J.every(b => Math.abs(b.x - kraj) > 230)) { nove.jede = true; nove.x = kraj; J.push(nove); }
             for (const a of J) {
                 let v = a.r; for (const b of J) if (b !== a && b.x > -161 && b.x < 2561) { const d = (b.x - a.x) * (z ? -1 : 1), m = (a.d + b.d) / 2 + 14; if (d >= 0 && d < m + 34) v = Math.min(v, d < m ? 0 : b.v ?? b.r); }
-                a.v = v; a.x += (z ? -1 : 1) * v * dt; if (z ? a.x < -160 : a.x > 2560) a.x = J.every(b => b === a || Math.abs(b.x - kraj) > 230) ? kraj : z ? -161 : 2561;
+                if (a.cil) { a.a = Math.min(1, a.a + dt * 1.6); const d = (a.cil - a.x) * (z ? -1 : 1); if (a.stoji > 0 && d < 90) { v = Math.min(v, Math.max(16, d * 1.1)); if (d < 6) { v = 0; a.stoji -= dt; } } } // host se zvolna objeví, dobrzdí a postojí
+                a.v = v; a.x += (z ? -1 : 1) * v * dt; if (a.cil && (z ? a.x < -150 : a.x > 2550)) { a.pryc = true; continue; } if (z ? a.x < -160 : a.x > 2560) a.x = J.every(b => b === a || Math.abs(b.x - kraj) > 230) ? kraj : z ? -161 : 2561;
             }
-            for (const a of J) ride(U, a.n, a.x, (z ? 710 : 733) + Math.sin(cas * 9 + a.r) * 0.3, a.k);
+            for (const a of J) { U.globalAlpha = a.a ?? 1; ride(U, a.n, a.x, (z ? 710 : 733) + (a.v ? Math.sin(cas * 9 + a.r) * 0.3 : 0), a.k); if (a.cil && a.stoji > 0 && a.stoji < 4) { U.globalAlpha = Math.min(1, (4 - a.stoji) * 1.5, a.stoji * 2); heart(U, a.x, (z ? 710 : 733) - TOWN_PARTS[a.n][3] * a.k * 0.78 - 9 - Math.sin(cas * 2) * 2); } } U.globalAlpha = 1; // srdíčko nad autem, které zastavilo
         }
-        walkers(1);
+        if (cars.some(a => a.pryc)) cars = cars.filter(a => !a.pryc); walkers(1);
     }
     function life() {
         const c = ctx; c.globalAlpha = 0.8; part(c, 'mrak1', (cas * 5 + 500) % 2700 - 150, 62, 46); part(c, 'mrak2', (cas * 3.4 + 1900) % 2700 - 150, 50, 34); c.globalAlpha = 1;
@@ -138,5 +151,5 @@ const townScene = (() => {
         const s = W / 2400; ctx.setTransform(s, 0, 0, s, 0, 0); ctx.clearRect(0, 0, 2400, 1029);
         if (atlas.complete && atlas.naturalWidth) { traffic(dt, s, names.filter(n => st[n] > 3).length); life(); } sparks(dt);
     }
-    return { show, stage: () => ({ ...st }), runs: () => !!loop, step: n => { for (let i = 0; i < n; i++) frame((last || 1) + 40); } };
+    return { show, visit, guests: () => cars.filter(a => a.cil).length, stage: () => ({ ...st }), runs: () => !!loop, step: n => { for (let i = 0; i < n; i++) frame((last || 1) + 40); } };
 })();

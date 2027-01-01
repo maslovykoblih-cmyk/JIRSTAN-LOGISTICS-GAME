@@ -76,10 +76,11 @@ function customerDelivered(v, job, late, dirty) {
     if (getCustomerRides(c.id).length <= 1) { s.order = null; s.next = state.day + 1; } renderCustomers();
 }
 // Dispečer nejdřív obslouží stálé zákazníky a podepsané smlouvy, teprve potom burzu. Zboží z našeho skladu posílá jen hráč.
+// Přání z Jirstanova vezme jen ten, komu hráč nechal i lepší zakázky.
 function dispatchOwnRides(cars) {
     let n = 0;
     cars.filter(v => !v.newlyAssigned && numOr(v.cleanliness, 100) >= 50).forEach(v => {
-        const o = [...getOpenOrders(), ...getContractRides().filter(x => getOfferCars(x).includes(v))].map(x => getOfferFor(x, v)).find(x => x.type === v.type && !x.item && getEligibility(v, x).eligible); if (!o) return;
+        const o = [...getOpenOrders(), ...(getDispatcher().best ? getTownOrders() : []), ...getContractRides().filter(x => getOfferCars(x).includes(v))].map(x => getOfferFor(x, v)).find(x => x.type === v.type && !x.item && getEligibility(v, x).eligible); if (!o) return;
         const r = loadRide(v, o); v.newlyAssigned = true; n++; notify('CHYTRÝ DISPEČINK', `${v.model} pojede do ${r.first.dest}: ${r.ride.cargo}.`, 'info'); SysLog('DISPEČINK', `🤝 ${v.model}: ${r.ride.cargo} do ${r.ride.dest}.`);
     });
     if (n) renderCustomers(); return n;

@@ -716,7 +716,8 @@ function renderAuction() {
     const el = document.getElementById('auction-list'); if(!el) return;
     renderFreightToday(); markAuctionFilter(); if (el.offsetParent && isDispatcherOn()) getDispatcher().seenDay = state.day; // burza je otevřená, lepší zakázky už dnes přehled nepřipomíná
     let offers = state.offers.filter(o => state.auctionFilter === 'all' || o.type === state.auctionFilter || (state.auctionFilter==='blackmarket' && o.isBlackMarket) || (state.auctionFilter==='usa' && o.region==='usa') || (state.auctionFilter==='mine' && canTakeOffer(o)) || o.factionId === state.auctionFilter);
-    const partner = FACTIONS_DB[state.auctionFilter], only = partner ? `<div class="offer-only"><span>Jen zakázky od ${partner.n}</span><button type="button" class="btn" onclick="filterAuction('all', document.querySelector('.filter-btn'))">Ukázat všechny</button></div>` : '';
+    const partner = FACTIONS_DB[state.auctionFilter], town = getTownOffersHtml(state.auctionFilter); if (town && el.offsetParent) seenTownOrders(); // přání z Jirstanova (mestecko-zakazky.js)
+    const only = town + (partner ? `<div class="offer-only"><span>Jen zakázky od ${partner.n}</span><button type="button" class="btn" onclick="filterAuction('all', document.querySelector('.filter-btn'))">Ukázat všechny</button></div>` : '');
     const mine = new Set(offers.filter(canTakeOffer).map(o => o.id)), kinds = { van: 'Dodávka', solo: 'Sólo náklaďák', semi: 'Kamion s návěsem', ship: 'Loď', plane: 'Letadlo' };
     if (state.auctionFilter === 'all') offers = [...offers].sort((a, b) => !!b.keptTo - !!a.keptTo || !!b.starter - !!a.starter || (a.starter && b.starter && getDeliveries() < START_NEAR[0][0] ? a.dist - b.dist : 0) || mine.has(b.id) - mine.has(a.id) || getRideRate(b) - getRideRate(a)); // nahoře to, co můžeš vzít hned a co vydělá nejvíc za čas
     const top = new Set(['van', 'solo', 'semi'].map(t => offers.filter(o => o.type === t && mine.has(o.id)).sort((a, b) => getRideRate(b) - getRideRate(a))).filter(l => l.length > 2).map(l => l[0].id)); // nejvýhodnější jízda pro každý druh auta
@@ -737,7 +738,7 @@ function renderAuction() {
                 msg = '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Momentálně žádné letecké zakázky. Zkus obnovit nabídku.</div>';
             }
         }
-        el.innerHTML = partner ? only + '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Teď od nich nic není. Nová nabídka chodí každý den.</div>' : msg;
+        el.innerHTML = partner ? only + '<div style="color:var(--text-muted); text-align:center; padding: 40px 0;">Teď od nich nic není. Nová nabídka chodí každý den.</div>' : town + msg;
     } else {
         el.innerHTML = only + offers.map(o => {
             let cardClass = o.isBlackMarket ? 'bm-card' : (o.isVIP ? 'vip-card' : '');

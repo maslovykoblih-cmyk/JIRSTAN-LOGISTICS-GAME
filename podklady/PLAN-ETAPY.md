@@ -5,8 +5,8 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 | Etapa | Co přinese | Potřebuje grafiku | Stav |
 |---|---|---|---|
 | **1. Optimalizace** | hra naskočí dřív, míň se seká, volba kvality obrazu | ne | **hotovo 1. 1. 2027** (kapitola 89) |
-| 2. Městečko žije | hotové stavby posílají vlastní zakázky | ne | další na řadě |
-| 3. Vlastní myčka | vlastní stránka a pohled, ruční mytí, zákazníci a parta | **ano, G14** | přání majitele 1. 1. 2027 |
+| **2. Městečko žije** | hotové stavby posílají vlastní zakázky | ne | **hotovo 1. 1. 2027** (kapitola 90) |
+| 3. Vlastní myčka | vlastní stránka a pohled, ruční mytí, zákazníci a parta | **ano, G14** | další na řadě |
 | 4. Pověst, promo a výzkum | pověst se stupni, reklama s vlastní tváří, výzkum, který něco odemkne | možná, podle návrhu | přání majitele 1. 1. 2027 |
 | 5. Pravidelné linky | auto jezdí stálou trasu a linka se zlepšuje | ne | |
 | 6. Řidiči a cesty | řidič zná cestu, zkušený učí nováčka | ne | |
@@ -38,7 +38,7 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 3. Nastavení „Kvalita obrazu“: Úsporná, Běžná, Pěkná.
 4. Výsledky jsou v kapitole 89.
 
-## Etapa 2: Městečko žije
+## Etapa 2: Městečko žije (hotovo)
 
 **Co to dá:** stavby, na které hráč dovezl materiál, začnou samy něco potřebovat. Městečko není jen obrázek.
 

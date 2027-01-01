@@ -1485,3 +1485,17 @@ Haly (garáž, servis, sklad, benzínky) se tu otevírají stejně dlouho jako d
 **Nezměněno a nezkoušeno:** kód hry se dál načítá celý najednou (132 souborů, 3,3 MB). Rozdělit ho po stránkách by start ještě zrychlilo, ale všechno je v jednom společném prostoru jmen a riziko chyb je velké. Na skutečném telefonu a slabším počítači to musí posoudit majitel.
 
 Testy jsou v nové sadě `kvalita.cjs`. Po změnách prošlo všech 44 sad, `stare.cjs` i `den1.cjs`. Sady `styl` a `udalosti` teď čekají, až je 3D obraz opravdu vidět.
+
+## 90. Etapa 2: městečko žije, přání staveb
+Hotová stavba v Jirstanově občas potřebuje něco odvézt nebo přivézt. Kód je v novém `mestecko-zakazky.js`, obrázek v `mestecko-obraz.js`, styly v `mestecko.css`.
+
+- **Přání:** ke každé z 12 staveb tři (`TOWN_JOBS`), střídají se popořadě. Náklad se nesmí jmenovat jako zboží z trhu, jinak by jízda hýbala cenami. V zimě nic nechce koupaliště.
+- **Jak často:** nejvýš jedno nové za dva dny a dvě naráz. Čekají bez konce. „Teď ne“ přání zruší a nic nestojí. Přijde jen takové, pro které má firma auto.
+- **Peníze:** běžná cena podle auta a vzdálenosti. Když se něco veze do Jirstanova, zaplatí se i cesta tam. Vylepšená stavba veze o desetinu víc.
+- **Poděkování** (`TOWN_THANKS`), jen když auto dojede včas: lepší nálada řidiče +8, odpočinek +15, umyté auto, reputace +1 nebo nálada celé party +2.
+- **Kde je vidět:** štítek u stavby, karty vedle obrázku, pruh nahoře na burze a nabídka ve městě na mapě. Na Domů je jedna zmínka, dokud se hráč nepodívá. Ve zvonečku ani s odznakem není.
+- **Dispečer** přání bere, jen když má v okně dispečera „Ber je sám“. Jinak čekají na hráče.
+- **V obrázku:** když hráč po doručení otevře Jirstanov, projede ulicí dodávka nebo kamion, u stavby na čtyři vteřiny zastaví, objeví se srdíčko a auta za ním počkají. Stavba má štítek „Děkujeme!“. V klidném režimu je jen štítek a věta.
+- **Uložení:** `state.town` má navíc `orders`, `next`, `done` a `thanks`, stavby `asked` a `jobs`. Stará hra si je doplní sama. Jízda nese `townOrder`, cesta pro náklad `townOrderLead`. Rozvoz materiálu (`town`, `townLead`) je beze změny.
+
+**Výdělek.** Za 16 dní přijde nejvýš 8 přání. I kdyby byla všechna navíc, malé firmě se dvěma dodávkami přidají kolem 3 až 4 % denního výdělku, střední s pěti auty asi 3 %. V odehraných hrách (dispečer bere všechno) vyšel rozdíl jednou −6 %, jednou +4 %, to je náhoda v nabídce burzy, ne vliv přání.
