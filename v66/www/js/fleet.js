@@ -500,6 +500,7 @@ const getEligibility = (vehicle, offer) => {
     } else {
         // Pozemní vozidla (van, solo, semi)
         if (vehicle.moveTo) return { eligible: false, reason: 'Auto je objednané k převozu přes oceán.' };
+        if (vehicle.depot) return { eligible: false, reason: `Dodávka má domov v překladišti (${vehicle.depot}) a rozváží tam.` };
         if (vehicle.base === 'usa' && vehicle.handlingUntil > getGameMinute()) return { eligible: false, reason: 'Auto právě pluje do Ameriky.' };
         if (vehicle.handlingUntil > getGameMinute()) return { eligible: false, reason: 'Auto se právě vrací z Ameriky.' };
         if (offer.region === 'usa' && vehicle.base !== 'usa') return { eligible: false, reason: 'Zakázka je v Americe, auto je v Evropě.' };

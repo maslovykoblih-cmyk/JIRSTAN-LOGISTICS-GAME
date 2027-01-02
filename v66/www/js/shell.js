@@ -6,7 +6,7 @@
     ['Domů', '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>', ['home', 'town', 'tower', 'gate', 'workshop', 'warehouse', 'gas', 'overseas', 'buses', 'machines', 'tech', 'growth']],
     ['Kariéra', '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.500 3.500 0 0 0 0-7H8a3.500 3.500 0 0 1 0-7h8"/>', ['career']],
     ['Vozy', '<path d="M2 7h11v9H2zM13 10h4l4 3v3h-8"/><circle cx="6" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>', ['fleet', 'overview', 'trailers', 'dealer', 'bazaar']],
-    ['Mapa', '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', ['dispatch']],
+    ['Mapa', '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', ['dispatch', 'depots']],
     ['Zakázky', '<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>', ['auction', 'customers', 'today', 'convoy']],
     ['Lidé', '<circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-3.500 2.700-6 6-6s6 2.500 6 6M16 5a3.500 3.500 0 010 6.500M18 14.500c2 .800 3 2.800 3 5.500"/>', ['hr']],
     ['Firma', '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>', ['bank', 'povest', 'stats', 'competition', 'achievements', 'multiplayer', 'about']],

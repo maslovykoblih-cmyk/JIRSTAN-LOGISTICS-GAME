@@ -54,6 +54,7 @@
 <link rel="stylesheet" href="konvoj.css">
 <link rel="stylesheet" href="skoleni.css">
 <link rel="stylesheet" href="mestecko.css">
+<link rel="stylesheet" href="prekladiste.css">
 <link rel="stylesheet" href="povest.css">
 <link rel="stylesheet" href="zazemi.css">
 <link rel="stylesheet" href="tmavy.css">
@@ -114,6 +115,7 @@
     <div class="nav-category">
       <div class="nav-category-title">OPERATIVA</div>
       <button class="nav-btn active" onclick="switchTab('home', this)"><span class="nav-icon">🏠</span> Domů</button>
+      <button class="nav-btn" onclick="switchTab('depots', this)"><span class="nav-icon">🏭</span> Překladiště</button>
       <button class="nav-btn" onclick="switchTab('town', this)"><span class="nav-icon">🏘️</span> Jirstanov</button>
       <button class="nav-btn" onclick="switchTab('career', this)"><span class="nav-icon">🛣️</span> Kapitoly</button>
       <button class="nav-btn" onclick="switchTab('overview', this)"><span class="nav-icon">📊</span> Přehled</button>
@@ -217,6 +219,8 @@
     <div id="tab-today" class="tab-pane"><div id="today-box"></div></div>
     <!-- JIRSTANOV, městečko vedle základny (js/mestecko.js) -->
     <div id="tab-town" class="tab-pane"><div id="town-box"></div></div>
+    <!-- PŘEKLADIŠTĚ v jiných městech (js/prekladiste.js) -->
+    <div id="tab-depots" class="tab-pane"><div id="depots-box"></div></div>
     <div id="tab-povest" class="tab-pane"><div id="povest-box"></div></div>
     <div id="tab-convoy" class="tab-pane"><div id="convoy-box"></div></div>
     <div id="tab-growth" class="tab-pane"><div id="growth-box"></div></div>
@@ -830,6 +834,7 @@
 <script src="js/trofeje3d.js"></script>
 <script src="js/navesy-centrum3d.js"></script>
 <script src="js/table3d.js"></script>
+<script src="js/prekladiste3d.js"></script>
 <script src="js/map3d.js"></script>
 <script src="js/salon.js"></script>
 <script src="js/salon3d.js"></script>
@@ -850,6 +855,7 @@
 <script src="js/mestecko-zakazky.js"></script>
 <script src="js/mestecko.js"></script>
 <script src="js/slavnosti.js"></script>
+<script src="js/prekladiste.js"></script>
 <script src="js/povest.js"></script>
 <script src="js/promo.js"></script>
 <script src="js/polep.js"></script>

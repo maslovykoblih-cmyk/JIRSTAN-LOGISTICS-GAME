@@ -504,6 +504,7 @@ function completeJob(v, type) {
     if (v.job.customerId) customerDelivered(v, v.job, late, dirtyPenalty > 0);
     if (v.job.convoy) convoyDelivered(v, pay); // konvoj.js
     if (v.job.town) townDelivered(v.job); // městečko (mestecko.js)
+    if (v.job.depotLoad || v.job.depotRun) depotDelivered(v, v.job, pay); // prekladiste.js
     if (v.job.fest) festDelivered(v.job); // slavnost v Jirstanově (slavnosti.js)
     if (v.job.townOrder) townOrderDelivered(v, v.job, late); // přání hotové stavby (mestecko-zakazky.js)
     if (v.job.daily) dailyDelivered(v.job); // denní zakázka (today.js)
@@ -747,7 +748,7 @@ function runMinute() {
             if(v.progress >= 100) completeJob(v, 'truck');
         }
     });
-    convoyTick();
+    convoyTick(); depotTick();
 
     // Lodě
     state.ships.forEach(s => {

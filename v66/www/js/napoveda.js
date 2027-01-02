@@ -17,6 +17,7 @@ const HELP_PAGES = {
     dispatch: ['Mapa', 'Vidíš, kde kdo jede. Klepni na auto nebo na město a ukáže se karta s tím, co s ním jde udělat.'],
     auction: ['Burza zakázek', 'Vybereš zakázku a auto, které ji odveze. Peníze přijdou, až dojede.'],
     customers: ['Zákazníci', 'Stálí zákazníci platí líp, když jim vozíš včas a čistým autem. Smlouva je víc jízd s odměnou na konci.'],
+    depots: ['Překladiště', 'Pronajatá hala v jiném městě. Kamion do ní doveze velký náklad a dodávky, které v ní mají domov, ho samy rozvezou po okolí. Nezabírají místo v garáži. Náklad můžeš posílat sám, nebo to nechat na kamionech. Když pronájem zrušíš, dodávky se vrátí domů.'],
     convoy: ['Konvoj', 'Velká zakázka pro víc aut najednou. Vyber auta a kdo pojede první, sejdou se doma a pojedou spolu.'],
     today: ['Dnes', 'Jedna zakázka denně za dvojnásobek. Za pět splněných dnů v týdnu dostaneš nátěr na auto.'],
     hr: ['Lidé', 'Tvoji řidiči. Každý potřebuje auto, odpočinek a dobrou náladu. Zkušenější vydělá víc. V záložce Školení vidíš, co kdo umí, a přidáš mu úroveň nebo licenci. Výplaty odejdou samy jednou týdně, podle toho, co kdo odvezl.'],

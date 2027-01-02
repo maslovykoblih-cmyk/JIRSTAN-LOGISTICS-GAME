@@ -79,7 +79,7 @@ function switchTab(tabId, btn) {
     else if (tabId === 'gate') { renderGate(); }
     else if (tabId === 'about') { renderFestPhotos(); }
     if (tabId === 'dispatch') getStart().map = true;
-    refreshWorld(); if (tabId === 'home') renderHome(); if (tabId === 'today') openToday(); if (tabId === 'convoy') renderConvoy(); if (tabId === 'town') renderTown(); if (tabId === 'povest') renderRenown(); if (tabId === 'growth') renderGrowth(); else hideThen(); if (tabId === 'career') renderCareer();
+    refreshWorld(); if (tabId === 'home') renderHome(); if (tabId === 'today') openToday(); if (tabId === 'convoy') renderConvoy(); if (tabId === 'town') renderTown(); if (tabId === 'depots') renderDepots(); if (tabId === 'povest') renderRenown(); if (tabId === 'growth') renderGrowth(); else hideThen(); if (tabId === 'career') renderCareer();
     renderTabLock(tabId); doStartSteps(); renderStartSteps(); doChapters();
     
     document.querySelector('.content').scrollTo(0,0);

@@ -78,6 +78,7 @@ function setTakeBack(on) { state.takeBack = !!on; saveGame(); }
 function releaseRide(j) {
     if (j.isCustomCommodity) { returnGoods(j); return true; }
     if (j.back) { const keys = getBackKeys(), i = keys.indexOf(j.from + '|' + j.type); if (i >= 0) keys.splice(i, 1); return true; }
+    if (j.depotRun || j.depotLoad) return releaseDepotRide(j);
     return !!(j.customerId || j.contractId || j.contractLead || j.convoy || j.town || j.townLead || j.townOrder || j.townOrderLead || j.fest || j.festLead);
 }
 // Auto se nečekaně vrátilo domů: jízdy, které měly začít v jiném městě, už nemá odkud odvézt

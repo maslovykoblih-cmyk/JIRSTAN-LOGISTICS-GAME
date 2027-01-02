@@ -16,7 +16,7 @@ function getDispatcherLock() {
 // --- Která auta řídí ---
 // cars = kolik aut měl na starosti ve starší uložené hře, o ta nikdo nepřijde
 function getDispatcherLimit() { const d = getDispatcher(); return Math.max(numOr(d.cars, 0), DISPATCH_CARS - 1 + Math.max(1, numOr(d.level, 1))) + getAiCars(); }
-function getDispatchedCars() { return isDispatcherOn() ? state.vehicles.filter(v => v.driverId && v.autoDispatch !== false).slice(0, getDispatcherLimit()) : []; }
+function getDispatchedCars() { return isDispatcherOn() ? state.vehicles.filter(v => v.driverId && v.autoDispatch !== false && !v.depot).slice(0, getDispatcherLimit()) : []; }
 function isDispatched(v) { return getDispatchedCars().includes(v); }
 // Starší hra: dispečer si nechá všechna auta, která už řídil
 function prepareDispatcher() { const d = getDispatcher(); if (d.cars === undefined) d.cars = d.active || d.level > 1 ? state.vehicles.filter(v => v.driverId && v.autoDispatch !== false).length : 0; }

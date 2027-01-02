@@ -42,7 +42,7 @@ const CHAPTERS = [
         { n: 'Česká města sólo vozem', kolik: () => chapterCities('solo', true), cil: 8, chybi: x => `Sólo vůz ještě čeká ${x} ${plural(x, 'české město', 'česká města', 'českých měst')}`, kam: 'auction' },
         { n: 'Místa v garáži', kolik: () => numOr(state.garageCapacity, 5), cil: 7, chybi: () => 'Přistav garáž, ať se vejdou tahače', kam: 'tower' }],
       konec: ['Znají tě od Varů po Ostravu', 'Osm měst, dva sólo vozy a garáž, do které se vejdou tahače. Republika je ti malá.', 'Přejet hranice'],
-      odemkne: { popis: ['Tahače', 'Návěsy', 'Školicí akademie ve věži'], zalozky: ['trailers'], vozy: ['semi'], veci: ['patro3'] } },
+      odemkne: { popis: ['Tahače', 'Návěsy', 'Překladiště', 'Školicí akademie ve věži'], zalozky: ['trailers', 'depots'], vozy: ['semi'], veci: ['patro3'] } },
     { n: 'Kamiony do Evropy', o: 'Tahače míří za hranice, i když doma sněží.', pay: 1500000,
       cile: [
         // Tahač bez návěsu nemá co vozit a jen stojí, proto se počítají až soupravy
@@ -100,7 +100,7 @@ function checkChapters() {
 function closeChapterEnd() { getChapters().oslava = 0; saveGame(); }
 
 // Kdo už takovou věc má (dar, převzatá firma), tomu se její záložka nezamkne, jinak by s ní nemohl nic dělat
-const LOCK_OWNED = { trailers: () => carsOf('semi') + (state.trailers || []).length, overseas: () => state.ships.length + state.planes.length, buses: () => (state.buses || []).length, machines: () => (state.machines || []).length };
+const LOCK_OWNED = { depots: () => state.depots ? getDepots().length : 0, trailers: () => carsOf('semi') + (state.trailers || []).length, overseas: () => state.ships.length + state.planes.length, buses: () => (state.buses || []).length, machines: () => (state.machines || []).length };
 // Číslo kapitoly, po které se věc odemkne, nebo 0 = je volná. druh: 'zalozky' (id záložky) | 'vozy' (van, solo, semi) | 'veci' (patra, dispecer)
 function getLock(druh, id) {
     const k = getChapters(); if (k.volna) return 0;

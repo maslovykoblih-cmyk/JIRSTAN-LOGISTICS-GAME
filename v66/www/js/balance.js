@@ -332,7 +332,7 @@ function refuelVehicle(v, type = v.type) {
 function getDailyUpkeep() {
     let cost = UPKEEP_BASE + (state.vehicles || []).length * UPKEEP_TRUCK;
     [...(state.ships || []), ...(state.planes || [])].forEach(v => { cost += (getMachineSpec(v).price || v.price || 10000000) * UPKEEP_OVERSEAS; });
-    cost += getBranchLevel() * BRANCH_UPKEEP;
+    cost += getBranchLevel() * BRANCH_UPKEEP; cost += getDepotRent(); // nájem překladišť
     return Math.floor(cost * getGlobalFx().dailyCost);
 }
 
@@ -444,10 +444,11 @@ function getBranchLevel() { return numOr(state.branches && state.branches.usa, 0
 function getBranchCost(level = getBranchLevel()) { return BRANCH_COST * (level + 1); }
 function getBranchCapacity() { return getBranchLevel() * BRANCH_TRUCKS; }
 // Auto objednané k převozu se počítá tam, kam jede
-function isBranchVehicle(v) { return (v.moveTo || v.base) === 'usa'; }
-function getBranchFleet() { return (state.vehicles || []).filter(isBranchVehicle); }
-function getHomeFleetCount() { return (state.vehicles || []).length - getBranchFleet().length; }
-function getHomeCity(v) { return v.base === 'usa' ? BRANCH_HOME : 'Jirstanov'; }
+const isUsaVehicle = v => (v.moveTo || v.base) === 'usa';
+function isBranchVehicle(v) { return !!v.depot || isUsaVehicle(v); } // auto, které nemá domov v Jirstanově: v Americe nebo v překladišti (prekladiste.js)
+function getBranchFleet() { return (state.vehicles || []).filter(isUsaVehicle); }
+function getHomeFleetCount() { return (state.vehicles || []).filter(v => !isBranchVehicle(v)).length; }
+function getHomeCity(v) { return v.base === 'usa' ? BRANCH_HOME : v.depot || 'Jirstanov'; }
 // Odkud stroj jede. Cesta do města, kde už stojí, začíná doma, jinak by se na mapě vůbec nehnul.
 function getTripStart(v, kind = 'truck') {
     const home = kind === 'ship' ? 'Hamburk' : kind === 'truck' ? getHomeCity(v) : 'Praha';

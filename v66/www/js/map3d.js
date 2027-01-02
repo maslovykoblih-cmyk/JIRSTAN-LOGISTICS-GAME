@@ -159,7 +159,7 @@ function createMap3d(T, host) {
         if (table().season(getSeasonLook())) dirty = true;
         if (table().scene.userData.billboard(getRunningPoster(), () => { dirty = true; shade = 9; })) { dirty = true; shade = 9; }
         const text = `Den ${state.day}, ${String(state.hour).padStart(2, '0')} h · ${getSeason().n} · ${getWeatherName()}`; if (info.textContent !== text) info.textContent = text;
-        card(); marks();
+        card(); showDepots(); marks();
     }
     const mix = (a, b, t) => '#' + new T.Color(a).lerp(new T.Color(b), t).getHexString();
     // Kde vůz je: [délka, šířka] a kousek před a za ním kvůli směru
@@ -217,6 +217,8 @@ function createMap3d(T, host) {
     // --- Popisky: důležitější má přednost, nikdy se nepřekrývají ---
     const labels = new Map(); let special = [];
     // Hvězda u města, kam je VIP nabídka, a popisek u vozu, který něco potřebuje
+    // Překladiště (prekladiste.js): haly se staví jen při změně, hledání místa něco trvá
+    function showDepots() { const list = state.depots ? getDepots().map(d => ({ mesto: d.mesto, stupen: d.stupen })) : [], t = table(), now = list.map(d => d.mesto + d.stupen).join(); if ((t.halls || '') === now) return; t.halls = now; t.depots(list); dirty = true; gl.shadowMap.needsUpdate = true; }
     function marks() {
         const stars = new Set((state.offers || []).filter(o => o && o.isVIP).map(o => o.dest)), list = [];
         fleet.forEach(c => { if (c.v.isBroken) list.push([c, 'Porucha', 'bad']); else if (c.v.awaitingUnload) list.push([c, 'Čeká na vyložení', 'ask']); else if (c.kind === 'truck' && isCalling(c.v)) list.push([c, 'Volá', 'ask']); else if (c.path && !c.end && isConvoyRide(c.v) && c.v.job.order === 0) list.push([c, 'Konvoj', 'vip']); else if (c.vip && c.path) list.push([c, '★ VIP', 'vip']); });
@@ -234,6 +236,7 @@ function createMap3d(T, host) {
         };
         special.forEach(([c, text, cls]) => put(c.key, text, cls, carAt(c), 14));
         if (marks.sign) put('cedule', marks.sign, 'cedule', screen(table().spotOf('Jirstanov')), 34); // plakát nebo jméno firmy nad základnou (povest.js)
+        if (state.depots) getDepots().forEach(d => put('hala:' + d.mesto, 'Překladiště', 'home', screen(table().depotOf(d.mesto)), 4));
         const rank = n => (pick && pick.key && pick.to === n ? 40 : 0) + (n === 'Jirstanov' ? 20 : 0) + (marks.stars.has(n) ? 10 : 0) + getMapTown(n)[0];
         table().names.slice().sort((a, b) => rank(b) - rank(a)).forEach(n => put('city:' + n, n === 'Jirstanov' ? 'Jirstanov · základna' : (marks.stars.has(n) ? '★ ' : '') + n, n === 'Jirstanov' ? 'home' : marks.stars.has(n) ? 'vip' : '', screen(table().spotOf(n)), 4));
         labels.forEach((t, id) => { const on = show.has(id); t.on = on; t.e.style.visibility = on ? 'visible' : 'hidden'; });
@@ -281,10 +284,11 @@ function createMap3d(T, host) {
             cardBox.replaceChildren(x, ...(face ? [face] : []), link('b', c.kind === 'truck' && 'auto:' + c.id, rows[0]), link('p', who && 'ridic:' + who.id, rows[1], who && who.name), ...(rows[2] ? [el('p', rows[2])] : []), ...(c.path ? [bar] : []), el('span', rows[3]), keys); if (had >= 0) (cardBox.querySelectorAll('button')[had] || canvas).focus({ preventScroll: true });
             return;
         }
-        const n = pick.city, q = CITIES[n], x = cities[n] || { here: [], coming: [] }, wish = getDemand().find(d => d.city === n), offers = [...getOpenOrders().filter(o => o.dest === n), ...getTownOrders().filter(o => o.dest === n), ...(state.offers || []).filter(o => o && o.dest === n).sort((a, b) => !!b.isVIP - !!a.isVIP || b.pay - a.pay).slice(0, 3)], now = [n, x.here.map(c => c.key), x.coming.map(c => c.key), offers.map(o => o.id), wish && [wish.qty, state.warehouse.stock[wish.item]]].join('|'); if (now === cardKeys) return; cardKeys = now;
+        const n = pick.city, q = CITIES[n], x = cities[n] || { here: [], coming: [] }, wish = getDemand().find(d => d.city === n), offers = [...getOpenOrders().filter(o => o.dest === n), ...getTownOrders().filter(o => o.dest === n), ...(state.offers || []).filter(o => o && o.dest === n).sort((a, b) => !!b.isVIP - !!a.isVIP || b.pay - a.pay).slice(0, 3)], now = [n, x.here.map(c => c.key), x.coming.map(c => c.key), offers.map(o => o.id), wish && [wish.qty, state.warehouse.stock[wish.item]], getDepotNote(n)].join('|'); if (now === cardKeys) return; cardKeys = now;
         const list = g => g.slice(0, 4).map(c => c.model).join(', ') + (g.length > 4 ? ` a další (${g.length - 4})` : ''), keys = el('div', '', 'm3-keys'), rows = [];
         const sort = [q.isPort && 'přístav', q.isAirport && 'letiště', getStations().some(s => s.city === n) && 'tvoje čerpací stanice'].filter(Boolean).join(', '); if (sort) rows.push(sort[0].toUpperCase() + sort.slice(1));
         if (wish) { rows.push(`Shání ${GOODS[wish.item].koho}, ${cs(wish.qty)} ks po ${wish.price.toLocaleString('cs-CZ')} Kč`); keys.append(button(state.warehouse.stock[wish.item] > 0 ? 'Poslat ze skladu' : 'Dokoupit ve skladu', () => { if (state.warehouse.stock[wish.item] > 0) openLoadCommodityModal(wish.item, wish.id); else { setMapBig(false); openTab('warehouse'); } }, 'offer')); }
+        const hall = getDepotNote(n); if (hall) { rows.push(hall); keys.append(button('Do překladiště', () => { setMapBig(false); openTab('depots'); }, 'big')); }
         if (n === 'Jirstanov') rows.push('Tady je tvoje základna i dílna. Porouchané stroje se odtahují sem.');
         if (x.coming.length) rows.push('Míří sem: ' + list(x.coming)); if (x.here.length) rows.push('Stojí tu: ' + list(x.here)); if (!x.coming.length && !x.here.length && !wish) rows.push('Zrovna sem nikdo nejede.');
         offers.forEach(o => keys.append(button(`${getCustomerName(o)}${String(o.cargo || 'Zakázka').replace('⭐ VIP ', '★ VIP ')} · ${numOr(o.pay, 0).toLocaleString('cs-CZ')}\u00A0Kč`, () => takeJobModal(o.id), o.isVIP ? 'offer vip' : 'offer')));
@@ -345,7 +349,7 @@ function createMap3d(T, host) {
     function hit([x, y]) {
         let best = null, d = phone ? 30 : 24;
         fleet.forEach(c => { const p = carAt(c); if (!p) return; const q = Math.hypot(p[0] - x, p[1] - y); if (q < d) { d = q; best = { key: c.key }; } }); if (best) return best;
-        for (const [id, t] of labels) if (t.on && x >= t.at[0] && x <= t.at[2] && y >= t.at[1] && y <= t.at[3]) return id === 'cedule' ? { sign: 1 } : id.startsWith('city:') ? { city: id.slice(5) } : { key: id };
+        for (const [id, t] of labels) if (t.on && x >= t.at[0] && x <= t.at[2] && y >= t.at[1] && y <= t.at[3]) return id === 'cedule' ? { sign: 1 } : id.startsWith('city:') || id.startsWith('hala:') ? { city: id.slice(5) } : { key: id };
         d = 32; table().names.forEach(n => { const p = screen(table().spotOf(n)); if (!p) return; const q = Math.hypot(p[0] - x, p[1] + 6 - y); if (q < d) { d = q; best = { city: n }; } }); return best;
     }
     const letGo = () => { if (follow) { follow = false; cardKeys = ''; card(); } };
