@@ -745,7 +745,7 @@ Slavnosti jsou v kalendáři a hráč o nich ví předem. Události přijdou ná
 
 ## Polep aut, firemní cedule, billboard a spojler (G15)
 
-**Čeká na schválení majitele.** Model `modely/cedule3d.js`, obrázek `styl/polep_jirstan.webp` (57 kB), zapojení `modely/cedule.patch`, náhled `cedule-polep.jpg`. Modely aut se nemění, všechno je vrstva navíc.
+**Schváleno majitelem 2. 1. 2027.** Model `modely/cedule3d.js`, obrázek `styl/polep_jirstan.webp` (57 kB), zapojení `modely/cedule.patch`, náhled `cedule-polep.jpg`. Modely aut se nemění, všechno je vrstva navíc.
 
 - **Zapojení:** `cedule3d.js` načti v `index.html` za `dodavky3d.js`, do `www/styl/` dej `polep_jirstan.webp` a šest `plakat_*.webp`, pak použij patch proti e409df4. S `prekladiste.patch` jdou použít v obou pořadích. Nové soubory přidej do seznamu pro práci bez internetu.
 - **Polep:** nahrazuje dosavadní tmavé nápisy na bocích. Šest tvarů (šipky, blesk, hvězdy, kostky, plameny, závodní) v šesti barvách, dohromady 36 polepů. Ukázka k přepínání `polep.html`, všechny tvary `polep-varianty.jpg`. V obrázku jsou jen nápisy a znak, tvary kreslí `paintWrap()`, další barva je jeden řádek ve `WRAP_COLORS`.
