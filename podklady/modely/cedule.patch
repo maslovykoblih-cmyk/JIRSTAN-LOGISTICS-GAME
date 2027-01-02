@@ -1,0 +1,166 @@
+--- a/v66/www/index.html	2027-01-02 13:28:36.244094366 +0000
++++ b/v66/www/index.html	2027-01-02 13:28:36.278318766 +0000
+@@ -821,6 +821,7 @@
+ <script src="js/navesy3d.js"></script>
+ <script src="js/tahace3d.js"></script>
+ <script src="js/dodavky3d.js"></script>
++<script src="js/cedule3d.js"></script>
+ <script src="js/konvoj3d.js"></script>
+ <script src="js/lode3d.js"></script>
+ <script src="js/trofeje3d.js"></script>
+--- a/v66/www/js/base3d.js	2027-01-02 13:28:36.245913509 +0000
++++ b/v66/www/js/base3d.js	2027-01-02 13:29:09.534582069 +0000
+@@ -38,7 +38,7 @@
+ function getBaseYard() {
+     const own = (state.vehicles || []).filter(v => !isBranchVehicle(v) && !(v.handlingUntil > getGameMinute())), home = own.filter(v => !v.job);
+     const inHall = Math.min(GARAZ.max, state.garageCapacity || 5), semis = own.filter(v => v.type === 'semi').length; let small = 0; const seat = new Map(own.map(v => [v.id, v.type === 'semi' || semis + small++ < inHall ? 'long' : 'short'])); // malé vozy stojí v hale, dokud v ní je místo
+-    const card = v => ({ id: String(v.id), type: v.type, model: v.model, color: v.color, row: seat.get(v.id), trailer: v.trailer ? String(v.trailer.n || '') : '', broken: !!v.isBroken, ...(getConvoyLook(v) ? { convoy: getConvoyLook(v) } : {}) });
++    const card = v => ({ id: String(v.id), type: v.type, model: v.model, color: v.color, row: seat.get(v.id), trailer: v.trailer ? String(v.trailer.n || '') : '', broken: !!v.isBroken, ...(getConvoyLook(v) ? { convoy: getConvoyLook(v) } : {}), ...(hasTech('aero_design') ? { aero: true } : {}) });
+     const yard = [], n = { long: 0, short: 0 };
+     home.forEach(v => { const c = card(v); if (n[c.row] < BASE_YARD_ROWS[c.row]) { n[c.row]++; yard.push(c); } });
+     const fresh = own.filter(v => v.job && !v.isBroken && isJustStarted(v) && isStartingHome(v)).sort((a, b) => (String(b.id) === base3d.want) - (String(a.id) === base3d.want)).slice(0, 3).map(v => ({ ...card(v), job: getBaseJobKey(v) }));
+@@ -68,7 +68,7 @@
+     site.forEach(s => { if (s.units && !s.level) s.level = 1; });
+     if (hasQuarry() || getGravel() > 0) site.push({ id: 'gravel', n: 'Štěrk', level: Math.ceil(getGravel() / getGravelCapacity() * 5) || 1, note: `${cs(getGravel())} / ${cs(getGravelCapacity())} t` });
+     const near = list => (list || []).filter(x => !x.job).slice(0, 3).map(x => ({ id: String(x.id), n: x.model })); // lodě a letadla, které stojí doma
+-    return { extras: getYardExtras(), floors: getTowerStack(), hall: Math.min(GARAZ.max, state.garageCapacity || 5), site, yard, parked, home, fresh, ships: near(state.ships), planes: near(state.planes), weather: state.weather, season: getSeasonLook(), night: Math.round(getNightLevel() * 100) / 100, hour: state.hour };
++    return { cedule: getRenownTop(), plakat: getRunningPoster(), extras: getYardExtras(), floors: getTowerStack(), hall: Math.min(GARAZ.max, state.garageCapacity || 5), site, yard, parked, home, fresh, ships: near(state.ships), planes: near(state.planes), weather: state.weather, season: getSeasonLook(), night: Math.round(getNightLevel() * 100) / 100, hour: state.hour };
+ }
+ 
+ function openBaseItem(id) {
+@@ -78,6 +78,7 @@
+     if (floor) return +floor[1] === 0 ? showGroundModal() : +floor[1] === 1 ? showOfficeModal() : showTowerFloorModal(+floor[1]);
+     if (id === 'crypto') return showCryptoModal();
+     if (/^dvur:/.test(id)) return openRooms(); // dvur3d.js
++    if (id === 'cedule' || id === 'billboard') return openRenown(id === 'cedule' ? 'jmeno' : 'plakat'); // cedule3d.js
+     if (id === 'garage') return openGarageFromBase();
+     const tab = { workshop: 'workshop', carwash: 'carwash', warehouse: 'warehouse', gravel: 'machines', yard: 'fleet' }[id];
+     tab ? openTab(tab) : showHqModal(id);
+@@ -633,6 +634,13 @@
+         });
+     }
+ 
++    // Firemní cedule u brány podle stupně jména firmy a billboard s běžící kampaní (cedule3d.js)
++    let ceduleMat = null;
++    function applySigns(m) {
++        if (m.cedule) put('cedule', 'cedule' + m.cedule, () => { const g = make2(k => SIGN_BUILD.cedule(k, m.cedule)); g.add(canWrap() ? signNames(T, m.cedule, ceduleMat = ceduleMat || wrapMaterial(T, { glow: true, done: () => { dirty = true; } })) : (b => { const [w, h, y, z] = SIGN_FACE.cedule[m.cedule]; b.position.set(0, y, z); return b; })(sign('JIRSTAN', ...SIGN_FACE.cedule[m.cedule].slice(0, 2), '#1c2f63', '#ffc21a'))); return g; }, CEDULE_SPOT.cedule, [7, 4 + m.cedule, 3]).label = { id: 'cedule', n: 'Cedule' };
++        const x = m.plakat; if (x) put('billboard', 'billboard' + JSON.stringify(x), () => { const g = make2(k => SIGN_BUILD.billboard(k)), b = posterBoard(T, posterFace(T, x, () => { dirty = true; })); g.add(b); return g; }, CEDULE_SPOT.billboard, [5.2, 6, 1.5]).label = { id: 'billboard', n: 'Billboard' };
++    }
++
+     let towerTop = 0;
+     function applyTower(m) {
+         const [x, z] = BASE_PLACE.tower; let y = 0, roofY = 0, crane = 0;
+@@ -672,7 +680,7 @@
+     }
+ 
+     // Brána a dvůr. Vozy drží svoje místo, jezdí k rampám a branou ven a zase se vracejí.
+-    const X = { T, scene, picks, mats, meshes, outdoor, sound: k => baseSound(k), site: id => model && model.site.find(s => s.id === id), drop, make2, sign, sideSign, glowMat: carGlow, pickGeo, pickMat, touch: () => { gl.shadowMap.needsUpdate = true; respin = true; dirty = true; }, riding: () => !!riding, onGone, hasGravel: () => things.has('gravel'), host, cam, gl, things, angle: () => look.a, night: () => Math.max(0, night), steer: (a, e, dt) => { if (turned) return; const k = Math.min(1, dt * 0.9); goal.a += baseWrap(a - goal.a) * k; goal.e += (e - goal.e) * k; }, wake: () => { dirty = true; }, openFloor: id => openFloor(id), setView: v => setView(v), zoomBy: f => zoomBy(f) };
++    const X = { T, scene, picks, mats, meshes, outdoor, sound: k => baseSound(k), site: id => model && model.site.find(s => s.id === id), drop, make2, sign, sideSign, edge, glowMat: carGlow, pickGeo, pickMat, touch: () => { gl.shadowMap.needsUpdate = true; respin = true; dirty = true; }, riding: () => !!riding, onGone, hasGravel: () => things.has('gravel'), host, cam, gl, things, angle: () => look.a, night: () => Math.max(0, night), steer: (a, e, dt) => { if (turned) return; const k = Math.min(1, dt * 0.9); goal.a += baseWrap(a - goal.a) * k; goal.e += (e - goal.e) * k; }, wake: () => { dirty = true; }, openFloor: id => openFloor(id), setView: v => setView(v), zoomBy: f => zoomBy(f) };
+     let respin = true, riding = null, busy = false, digging = false;
+     const gate = createVratnice3d(X, { phone, calm, onPass: addGatePass }); X.gate = gate;
+     const traffic = createTraffic3d(X), cars = traffic.cars, fleet = createFleet3d(X); X.fleet = fleet; const floors = createFloors3d(X);
+@@ -1001,7 +1009,7 @@
+         const sky = !model || model.weather !== m.weather || model.season.to !== m.season.to || model.hour !== m.hour || model.night !== m.night;
+         modelText = text; model = m;
+         things.forEach(t => { t.seen = t === yardLabel; });
+-        applySite(m); applyExtras(m); applyHall(m); applyTower(m); applyYard(m, skip);
++        applySite(m); applyExtras(m); applySigns(m); applyHall(m); applyTower(m); applyYard(m, skip);
+         things.forEach((t, id) => { if (!t.seen) { drop(t.group); if (t.pick) picks.remove(t.pick); things.delete(id); } });
+         if (sky) { night = m.night; applySky(m); fleet.sky(); }
+         applySeason(m);
+--- a/v66/www/js/map3d.js	2027-01-02 13:28:36.246859495 +0000
++++ b/v66/www/js/map3d.js	2027-01-02 13:32:34.038089488 +0000
+@@ -157,6 +157,7 @@
+         Object.values(cities).forEach(x => ['truck', 'ship', 'plane'].forEach(kind => x.here.filter(c => c.kind === kind).forEach((c, i) => { c.slot = i; })));
+         const night = getNightLevel(); if (Math.abs(night - dark) > 0.01) { dark = night; table().night(night); host.style.background = `linear-gradient(${mix('#4f93e0', '#090a1f', night)}, ${mix('#cfe5fa', '#221d52', night)})`; dirty = true; }
+         if (table().season(getSeasonLook())) dirty = true;
++        if (table().scene.userData.billboard(getRunningPoster(), () => { dirty = true; shade = 9; })) { dirty = true; shade = 9; }
+         const text = `Den ${state.day}, ${String(state.hour).padStart(2, '0')} h · ${getSeason().n} · ${getWeatherName()}`; if (info.textContent !== text) info.textContent = text;
+         card(); marks();
+     }
+--- a/v66/www/js/navesy-centrum3d.js	2027-01-02 13:28:36.247005453 +0000
++++ b/v66/www/js/navesy-centrum3d.js	2027-01-02 13:30:45.001386818 +0000
+@@ -63,8 +63,9 @@
+     const goal = { a: -0.7, e: 0.2, zoom: 1 }, look = { a: -0.7, e: 0.2, zoom: 1, dist: 0, y: 1.7, mid: -2 }; let spin = !calm, dirty = true, clock = 0, night = -1;
+     const cabId = v => v ? [v.model, v.color].join('|') : '';
+     function sideSign(g, ts, sides) { for (const s of sides) hang(text(ts.text, ts.w, ts.h, '', '#ffc21a'), s * ts.x, ts.y, ts.z, s * Math.PI / 2, g); }
++    let wrap = null; // polep návěsů (cedule3d.js)
+     function build(name, open, cargo) {
+-        const k = new BaseKit(T); k.cargo = []; k.open = open; BASE_BUILD.truck(k, { type: 'semi', model: '', trailer: name }, 'trailer'); const g = meshes(k.geometry(), CAR), ts = getTrailerSign(name); if (ts) sideSign(g, ts, open ? [-1] : [-1, 1]); return [g, k.cargo];
++        const k = new BaseKit(T); k.cargo = []; k.open = open; BASE_BUILD.truck(k, { type: 'semi', model: '', trailer: name }, 'trailer'); const g = meshes(k.geometry(), CAR), sides = open ? [-1] : [-1, 1], ts = getTrailerSign(name), pol = canWrap() && companyWrap(T, { type: 'semi', model: '', trailer: name }, 'trailer', wrap = wrap || wrapMaterial(T, { lesk: true, done: () => { dirty = true; } }), 0, sides); if (pol) { pol.geometry.keep = true; g.add(pol); } else if (ts) sideSign(g, ts, sides); return [g, k.cargo];
+     }
+     function putTrailer() {
+         const kind = getTrailerKind(now.trailer), [g, list] = build(now.trailer, opened); wipe(body); wipe(load); body.add(g);
+--- a/v66/www/js/salon3d.js	2027-01-02 13:28:36.247411140 +0000
++++ b/v66/www/js/salon3d.js	2027-01-02 13:30:45.000663291 +0000
+@@ -93,11 +93,13 @@
+     function tidy() { if (geos.size > 36) geos.forEach((x, k) => { if (x.at < turnNo) { Object.values(x.g).forEach(g => g.dispose()); geos.delete(k); } }); }
+     const asCar = c => ({ type: c.type, model: c.model, color: getSalonColor(c), trailer: c.type === 'semi' && salon.trailer ? 'PLACHTA' : '' });
+     function sideSigns(g, text, w, h, x, y, z) { for (const s of [-1, 1]) { const m = sign(text, w, h, BASE_PAL.navy, '#ffc21a'); m.position.set(s * x, y, z); m.rotation.y = s * Math.PI / 2; g.add(m); } }
++    let wrap = null; // polep aut (cedule3d.js)
+     function build(v, mats, own) {
+         const g = meshes(geoOf(v, 'cab'), mats), p = getTruckPlate(v);
+-        if (v.trailer) { g.add(meshes(geoOf(v, 'trailer'), mats)); const ts = getTrailerSign(v.trailer); if (ts) sideSigns(g, ts.text, ts.w, ts.h, ts.x, ts.y, ts.z); }
+-        if (own && v.type === 'solo') sideSigns(g, 'JIRSTAN LOGISTICS', 4.8, 0.72, 1.29, 2.7, -1.4);
+-        if (own && v.type === 'van') sideSigns(g, 'JIRSTAN', 2.2, 0.5, 1.04, 1.82, -0.9);
++        const pol = canWrap(); if (pol) for (const part of ['cab', v.trailer && 'trailer']) { const m = part && (own || part === 'trailer') && companyWrap(T, v, part, wrap = wrap || wrapMaterial(T, { lesk: true, done: () => { dirty = true; } })); if (m) g.add(m); }
++        if (v.trailer) { g.add(meshes(geoOf(v, 'trailer'), mats)); const ts = getTrailerSign(v.trailer); if (ts && !pol) sideSigns(g, ts.text, ts.w, ts.h, ts.x, ts.y, ts.z); }
++        if (own && !pol && v.type === 'solo') sideSigns(g, 'JIRSTAN LOGISTICS', 4.8, 0.72, 1.29, 2.7, -1.4);
++        if (own && !pol && v.type === 'van') sideSigns(g, 'JIRSTAN', 2.2, 0.5, 1.04, 1.82, -0.9);
+         if (p) { const m = sign(p.text, p.w, p.h, p.bg, p.fg); m.position.set(0, p.y, p.z); g.add(m); }
+         return g;
+     }
+--- a/v66/www/js/table3d.js	2027-01-02 13:28:36.248170617 +0000
++++ b/v66/www/js/table3d.js	2027-01-02 13:32:34.037261980 +0000
+@@ -219,6 +219,17 @@
+         }
+         const dropCar = c => scene.remove(c.g);
+ 
++        // Billboard s běžící kampaní u Jirstanova (cedule3d.js). x = getRunningPoster() nebo null
++        let bill = null, billKey = '';
++        function billboard(x, done) {
++            const key = x && names.includes('Jirstanov') ? JSON.stringify(x) : ''; if (key === billKey) return false; billKey = key;
++            if (bill) { scene.remove(bill); bill.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) { o.material.map.dispose(); o.material.dispose(); } }); bill = null; }
++            if (!key) return true;
++            const k = new BaseKit(T), [a, b] = r.xz(mapRoutes.at('Jirstanov')), s = 0.3 * r.s; SIGN_BUILD.billboard(k, 'win'); bill = build(k.geometry()); const p = posterBoard(T, posterFace(T, x, done)); bill.add(p);
++            bill.position.set(a + CEDULE_SPOT.mapa[0] * r.s, GROUND, b + CEDULE_SPOT.mapa[1] * r.s); bill.scale.setScalar(s); return true;
++        }
++        scene.userData.billboard = billboard;
++
+         // Trasa vybraného vozu
+         const trail = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: PAL.gold, transparent: true, opacity: 0.85, side: T.DoubleSide })); trail.visible = false; scene.add(trail);
+         function route(pts, sea) {
+--- a/v66/www/js/traffic3d.js	2027-01-02 13:28:36.248237531 +0000
++++ b/v66/www/js/traffic3d.js	2027-01-02 13:28:36.279067254 +0000
+@@ -187,7 +187,7 @@
+ function createTraffic3d(X) {
+     const { T, scene, picks, meshes, drop, make2, sign, glowMat, pickGeo, pickMat, gate } = X;
+     const cars = new Map(), slots = { long: [], short: [] }, geos = {}, known = new Set(), shown = new Map();
+-    let road = 0, guests = 0, busy = false, awaited = '';
++    let road = 0, guests = 0, busy = false, awaited = '', wrap = null;
+ 
+     // Dopravní světla u ramp a vozík, který k nim vozí palety
+     const lamp = { free: new T.MeshBasicMaterial({ color: '#3ddc84' }), busy: new T.MeshBasicMaterial({ color: '#ff5c6c' }) }, lampGeo = new T.BoxGeometry(0.4, 0.4, 0.2);
+@@ -209,9 +209,9 @@
+ 
+     // --- Vozy ---
+     function carGeo(v) {
+-        const key = [v.type, v.model, v.trailer, v.paint, v.color, v.convoy].join('|');
++        const key = [v.type, v.model, v.trailer, v.paint, v.color, v.convoy, v.aero].join('|');
+         if (!geos[key]) {
+-            const rig = getBaseRig(v), part = p => { const k = new BaseKit(T); v.type === 'bus' ? BASE_BUILD.bus(k, v.paint || 0) : BASE_BUILD.truck(k, v, p); return k.geometry(); };
++            const rig = getBaseRig(v), part = p => { const k = new BaseKit(T); v.type === 'bus' ? BASE_BUILD.bus(k, v.paint || 0) : BASE_BUILD.truck(k, v, p); if (v.aero && p === 'cab') SIGN_BUILD.spojler(k, v); return k.geometry(); };
+             geos[key] = { rig, cab: part('cab'), tail: rig.tow ? part('trailer') : null };
+             if (rig.tow) Object.values(geos[key].tail).forEach(g => g.translate(0, 0, -rig.ref));
+         }
+@@ -222,7 +222,9 @@
+         if (c.g) drop(c.g);
+         c.rig = geo.rig; c.g = group(geo.cab); c.tail = null; c.beam = null;
+         if (geo.tail) { c.tail = group(geo.tail); c.tail.position.z = geo.rig.ref; c.g.add(c.tail); }
+-        if (!c.guest) { // firemní nápis na bocích
++        if (!c.guest && canWrap()) { // polep na bocích (cedule3d.js)
++            wrap = wrap || wrapMaterial(T, { clip: X.edge, done: X.wake }); for (const [g, part, dz] of [[c.g, 'cab', 0], [c.tail, 'trailer', -c.rig.ref]]) { const m = g && companyWrap(T, c.v, part, wrap, dz); if (m) g.add(m); }
++        } else if (!c.guest) { // firemní nápis na bocích
+             const load = !!c.v.convoy; // plošina s nákladem nemá boky na nápis
+             const ts = !load && c.tail && getTrailerSign(c.v.trailer); if (ts) c.tail.add(X.sideSign(ts.text, ts.w, ts.h, ts.x, ts.y, ts.z - c.rig.ref));
+             if (c.v.type === 'solo' && !load) c.g.add(X.sideSign('JIRSTAN LOGISTICS', 4.8, 0.72, 1.29, 2.7, -1.4));
