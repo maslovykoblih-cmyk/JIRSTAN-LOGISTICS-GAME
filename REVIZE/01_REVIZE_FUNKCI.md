@@ -1521,7 +1521,7 @@ Nové soubory `povest.js`, `promo.js`, `vyzkum-objevy.js` a `povest.css`. Strán
 - Novinka pro auta se zkouší na jednom autě, po třech jízdách ji mají všechna. Když si hráč nevybere, druhý den vybere laboratoř. Ve staré hře platí hotové výzkumy rovnou všem.
 - Deník laboratoře ukazuje i pokusy, které nevyšly.
 
-**Co čeká na grafiku (G15):** malovaná pozadí plakátů, billboard a cedule na mapu, jméno firmy na autech a spojler. Nápis na autech a spojler z návrhu proto ve hře zatím nejsou.
+**Co čeká na grafiku (G15):** malovaná pozadí plakátů, billboard a cedule na mapu, jméno firmy na autech a spojler. Zapojeno 2. 1. 2027, kapitola 93.
 
 **Výdělek.** Střední firma (čtyři auta, 18 odehraných her po 15 dnech) 316 900 Kč denně před změnou a 317 900 po ní, tedy +0,3 %. Velká firma (deset aut, 6 her) 1 171 400 a 1 171 300. Jednotlivé hry se liší až o třetinu, menší vzorek nestačí: prvních šest her ukazovalo +5,7 %, dalších dvanáct −2,3 %.
 
@@ -1538,8 +1538,44 @@ Majitel napsal, že ve věži dlouho není co vylepšovat. Patra se odemykala a�
 - **Vitrína:** osmnáct věcí, které se nedají koupit (zakázky, první auta, servis, Jirstanov, pověst, konvoj, sny, výzkum). Nová se ohlásí na Domů jedním řádkem. Stará hra dostane vysloužené věci potichu.
 - **Dvůr roste taky** (`dvur3d.js`, `applyExtras` v `base3d.js`): každá věc ze Zázemí má svoje místo venku a s každým stupněm přibude víc. Pruh trávy u parkoviště: piknik s grilem a pergolou, hřiště, lehátka, pódium, kocour s domečkem, nástěnka, šatna se saunou a kavárnička. U věže truhlíky a slunečníky, u silnice vlajky, v rohu u brány glóbus. Z vitríny tam stojí první dodávka na podstavci a zlatý volant. Nová firma má dvůr prázdný. Je to vidět ve 3D, ve 2D i ve srovnání Tehdy a teď, klepnutí otevře Zázemí. Trasy aut se věcem vyhýbají, hlídá to `brana.cjs`.
 - **Uložení:** `state.rooms = { ok, have, got, seen }`, chybějící nebo poškozený záznam se srovná.
-- **Co čeká na grafiku (G16):** předměty uvnitř věže ve 3D. Uvnitř zatím vidět nejsou, venku na dvoře ano.
+- **Co čeká na grafiku (G16):** předměty uvnitř věže ve 3D. Zapojeno 2. 1. 2027, kapitola 93.
 
 **Výdělek** střední firmy (4 auta, 15 dní, 18 her): bez vybavení 315 100 Kč za den, s plnou kuchyňkou, sprchami, odpočívárnou a hernou 315 700 Kč (+0,2 %, v rámci náhody). Dřívější odemčení 2. a 3. patra se samostatně neměřilo, jejich ceny a účinky jsou stejné.
 
 Testy jsou v nové sadě `zazemi.cjs` (19).
+
+## 93. Podklady z grafického vlákna: místnosti, polep, cedule (G15, G16)
+- **Místnosti ve věži** (`zazemi3d.js`): co je koupené v Zázemí, stojí i uvnitř ve 3D.
+- **Cedule a billboard** (`cedule3d.js`) stojí u základny podle stupně pověsti a běžící kampaně, plakáty mají malovaná pozadí.
+- **Polep aut** (`polep.js`, záložka v Pověsti a tlačítko v garáži): tvar a barva pro celou firmu, nebo pro jedno auto zvlášť. Auta mají i spojlery.
+- Testy: `polep.cjs` (13).
+
+## 94. Etapa 9: zima, slavnosti a plakáty v Jirstanově (G11, G12)
+- **Zima** se prolne přes celý obrázek městečka (`mestecko-zima.js`, `mestecko-obraz.js`). Původní letní vrstvy jsou uložené v `podklady/jirstanov-puvodni/`.
+- **Slavnosti** (`slavnosti.js`): jedenáct různých, v každém období jedna, rok od roku jiná. Městečko předem řekne, co potřebuje dovézt. Jde to po jednom autě, celou partou, nebo vůbec. Vynechaná slavnost proběhne menší a nic nevezme. Slavnost zvedne náladu řidičům a fotka zůstane v příběhu firmy.
+- Snehuláci a další zimní drobnosti ještě nejsou, zadání má grafické vlákno.
+- Testy: `slavnosti.cjs` (19).
+
+## 95. Etapa 11: překladiště ve městech (G13)
+Záložka Překladiště v sekci Mapa, odemkne se čtvrtou kapitolou. Kód `prekladiste.js`, model `prekladiste3d.js`.
+- **Města:** Brno, Plzeň, Ostrava. Vídeň, Drážďany a Bratislava, až jedna hala povyroste.
+- **Velikosti:** 2, 4 a 8 dodávek, zásoba na 12, 24 a 48 rozvozů, 400 tisíc, 900 tisíc a 1,8 milionu, nájem 4, 9 a 18 tisíc denně.
+- **Provoz:** kamion doveze náklad na 8 rozvozů, sólo na 4, dodávka na 2. Dodávky s domovem v hale (`v.depot`) rozvážejí samy a nezabírají místo v garáži. Když dochází zásoba, hala si řekne o náklad kamionu, jde to vypnout. Jedno auto umí objet všechny haly za sebou.
+- **Konec pronájmu** vrátí dodávky domů, rozjeté jízdy dojedou.
+- **Na mapě** je hala s popiskem, karta města řekne, kdo v ní je, a vede na stránku.
+- **Bez překladiště** se nic nemění, hlídá to test.
+- Testy: `prekladiste.cjs` (20). Výdělek se na 18 hrách teprve měří.
+
+## 96. Etapa 3: vlastní myčka (G14)
+Vlastní záložka vedle Autoservisu. Kód `mycka.js`, scéna `mycka3d.js`, `linka3d.js`, `kabiny3d.js`, `hoste3d.js`, `mycka-venku3d.js`, domek na základně `mycka-domek3d.js`. Mytí v autoservisu zůstalo.
+- **Vlastní auta:** ruční mytí je zdarma a kdo sám vyleští, tomu se auto do zítřka leskne. „Dodělat za mě“ je vidět pořád, auto umyje, ale nevyleští. Linka je hned: Rychlý program za dnešní cenu, Pořádný o 900 Kč dráž (tři dny o 15 % menší opotřebení), S leskem o 3 500 Kč dráž (tři dny lesk).
+- **Pohled z kabiny** při průjezdu linkou, 23 kabin a tři místa k sezení.
+- **Zákazníci:** 25 000 Kč denně od veřejnosti se rozdělí na pět aut, součet je vždycky stejný. Kdo čeká tři hodiny, toho umyje parta. Navíc je jen spropitné za vlastní práci nebo za program, který si zákazník přeje.
+- **Samoobslužné stání** za 80 000 Kč: jedno až tři auta denně, 900 až 1 800 Kč za auto.
+- **Věrnostní kartička** po pátém mytí, zákazník pak občas zajede i do autoservisu. Sedm vzácných hostů, nejdřív přijedou ti, které hráč ještě neviděl.
+- **Tři velikosti** podle úrovně myčky (1, 2 a 3, 4 a 5), stejně roste domek na základně.
+- **Vybavení:** světla, vysavače, kávovar, rádio (každé zvedne spropitné o desetinu), barva pěny a šampon týdne (citron, borovice, med).
+- **Parta:** Vlasta, Dušan a Eliška se učí tím, že se myje.
+- **Uložení:** `state.carwash.my`, chybějící nebo poškozený záznam se srovná a nic koupeného nezmizí.
+- Rádio zatím nehraje, je jen vidět. Zkoušeno na počítači bez grafické karty, ne na skutečném telefonu.
+- Testy: `mycka.cjs` (25).

@@ -7,7 +7,7 @@
 const HELP_PAGES = {
     home: ['Domů', 'Odsud řídíš celou firmu. Vlevo je další krok, vpravo to, co na tebe čeká. Budovy i auta na dvoře jdou rozkliknout.'],
     town: ['Jirstanov', 'Městečko vedle základny. Vyber, co se postaví, a tvoje auta to po fůrách navozí. Jízdy se platí jako každé jiné a hotové stavby jdou rozkliknout. Hotová stavba občas něco potřebuje odvézt nebo přivézt. Přání počká, platí se jako běžná jízda a na konci ti poděkují. Když stojí všechny, můžeš je vylepšovat. V každém ročním období je jedna slavnost. Týden předem řeknou, co se na ni hodí dovézt, a když nic nepřivezeš, bude prostě menší.'],
-    povest: ['Pověst', 'Jak se o tvojí firmě mluví a co ti dobré jméno přináší. Roste za jízdy včas, čistá auta a splněná přání. Na druhé záložce si složíš vlastní plakát a vybereš, kde bude viset.'],
+    povest: ['Pověst', 'Jak se o tvojí firmě mluví a co ti dobré jméno přináší. Roste za jízdy včas, čistá auta a splněná přání. Na druhé záložce si složíš vlastní plakát a vybereš, kde bude viset. Na třetí vybereš tvar a barvu polepu, pro celou firmu nebo pro jedno auto.'],
     career: ['Kariéra', 'Kapitola má tři cíle. Když je splníš, dostaneš odměnu a odemkne se další část firmy.'],
     fleet: ['Flotila', 'Tady stojí tvoje auta. Klepni na auto a posadíš do něj řidiče, umyješ ho, přelakuješ nebo prodáš.'],
     overview: ['Přehled', 'Všechna auta pod sebou: kdo jede, kdo má volno a co potřebuje pomoc.'],
@@ -22,6 +22,7 @@ const HELP_PAGES = {
     today: ['Dnes', 'Jedna zakázka denně za dvojnásobek. Za pět splněných dnů v týdnu dostaneš nátěr na auto.'],
     hr: ['Lidé', 'Tvoji řidiči. Každý potřebuje auto, odpočinek a dobrou náladu. Zkušenější vydělá víc. V záložce Školení vidíš, co kdo umí, a přidáš mu úroveň nebo licenci. Výplaty odejdou samy jednou týdně, podle toho, co kdo odvezl.'],
     workshop: ['Autoservis', 'Auta se jízdou opotřebují a zašpiní. Tady je opravíš, umyješ a vylepšíš. Auta zákazníků může parta opravovat sama, zapneš to u zákazníků. Každá oprava zlepší jméno dílny, pak jezdí víc lidí a firmy nabízejí smlouvy na celý vozový park. V kabině zařídíš řidiči pohodlí, třeba měnič napětí a kávovar.'],
+    carwash: ['Myčka', 'Umyj auto vlastníma rukama, nebo ho pusť do linky. Ruční mytí je zdarma, a když auto sám vyleštíš, do zítřka se leskne a vydělá víc. Cizí auta čekají ve frontě: kdo se dočká tebe, nechá spropitné, ostatní umyje parta.'],
     warehouse: ['Sklad', 'Zboží levně nakoupíš a pošleš do města, které ho zrovna shání. Vezou ho tvoje auta.'],
     gas: ['Benzínky', 'Tvoje auta tu tankují levněji a cizí ti za naftu platí. Hlídej jen, aby nádrž nebyla prázdná.'],
     tower: ['Věž a budovy', 'Každá budova a patro něco zlepší. Klepni na ni a uvidíš, co přibude, kolik to stojí a s čím to souvisí. Stavba chvíli trvá. V Zázemí zařídíš přízemí pro řidiče a kancelář, to je hotové hned.'],

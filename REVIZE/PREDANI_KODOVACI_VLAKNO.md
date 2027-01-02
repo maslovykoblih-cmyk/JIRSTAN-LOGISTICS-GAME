@@ -3,14 +3,14 @@
 Hra je ve `v66/www/` na větvi `claude/gracious-davinci-ahymd5`, commituje a pushuje se přímo na ni. Tohle vlákno dělá mechaniky a kód. Modely a obrázky dělá grafické vlákno na `claude/youthful-carson-5o75d1`, tu větev jen číst. Starší znění předání je v historii gitu.
 
 ## Kde to stojí
-- **Hotovo:** kapitoly do 92 v `01_REVIZE_FUNKCI.md`. Poslední je 90 (přání hotových staveb v Jirstanově), 91 (pověst, plakáty a laboratoř) a 92 (zázemí ve věži, patra dřív).
-- **Na Vercelu:** stav po kapitole 92, 21. nahrání (2. 1. 2027), verze `66.20270102.e930`.
-- **Plán:** `podklady/PLAN-ETAPY.md`. Etapy 1, 2 a 4 jsou hotové. `PLAN-KROKY.md` je starší plán.
+- **Hotovo:** kapitoly do 96 v `01_REVIZE_FUNKCI.md`. Poslední jsou 93 (místnosti, polep, cedule), 94 (zima a slavnosti), 95 (překladiště) a 96 (vlastní myčka).
+- **Na Vercelu:** stav po kapitole 92, 21. nahrání (2. 1. 2027), verze `66.20270102.e930`. Kapitoly 93 až 96 tam ještě nejsou.
+- **Plán:** `podklady/PLAN-ETAPY.md`. Etapy 1, 2, 3, 4, 9 a 11 jsou hotové. `PLAN-KROKY.md` je starší plán.
 
 ## Co je na řadě
 1. Testy jsou hotové, není co dopouštět.
 2. Řídit se tím, co majitel napíše v první zprávě. Když etapu neurčí, na řadě je **trh a rivalové (etapa 5)**. Jde bez nové grafiky a naváže na pověst.
-3. **Vlastní myčka (etapa 3)** čeká na grafiku. První část (jedno stání, ruční mytí, pohled z auta) už je na grafické větvi v commitu `538bc9a`, popis na konci jejího `podklady/PREDANI.md`. K 1. 1. 2027 u ní stojí „Čeká na schválení majitelem, zatím nezapojovat“. Před prací větev znovu stáhnout a podívat se, jestli už je schválená.
+3. Z grafické větve je zapojené všechno, co majitel do 2. 1. 2027 schválil. Před další prací větev znovu stáhnout a podívat se, co v `podklady/PREDANI.md` přibylo.
 
 Po každé etapě nechat majitele hrát a na další počkat.
 
@@ -41,6 +41,7 @@ Po každé etapě nechat majitele hrát a na další počkat.
 - Zkoušet na 1536×712, 1280×593 a telefonu 390×844.
 - Zázemí ve věži: `zazemi.js`, `zazemi.css`, věci venku `dvur3d.js`, test `tools/testy/zazemi.cjs`. Zbytek etapy 4b je v plánu.
 - Pověst: `povest.js`, plakáty `promo.js`, laboratoř `vyzkum-objevy.js`, styly `povest.css`, test `tools/testy/povest.cjs`.
+- Myčka: `mycka.js`, test `mycka.cjs`. Překladiště: `prekladiste.js`, test `prekladiste.cjs`. Slavnosti: `slavnosti.js`, test `slavnosti.cjs`. Polep: `polep.js`, test `polep.cjs`.
 - Přání staveb: logika `mestecko-zakazky.js`, stránka `mestecko.js`, obrázek `mestecko-obraz.js`, test `tools/testy/mestecko.cjs`.
 
 ## Nahrání na Vercel
@@ -53,7 +54,7 @@ Nové sezení nejspíš nebude přihlášené. Pustit `vercel login`, odkaz posl
 5. `node tools/pomoc/zkouska-slozky.cjs $S/nahrat22 https://jirstan-logistics.vercel.app/`
 
 ## Stav testů
-Po kapitole 91 doběhlo všech 45 sad a opravené čtyři sady znovu, všechno bez chyby. Nová hra (`den1.cjs <složka www>`) i staré uložené hry (`stare.cjs`) jsou bez chyb. Nic nezbývá dopustit. Výdělek měřit aspoň na 18 hrách, šest je málo.
+Po kapitole 96 prošly sady `mycka` a `prekladiste`, závěrečný průchod ostatních sad ještě běží. Výdělek měřit aspoň na 18 hrách, šest je málo.
 
 `stare.cjs` potřebuje v novém sezení napřed knihovny: `npm i --prefix $S/lib leaflet chart.js`, jinak hlásí „Chart is not defined“.
 

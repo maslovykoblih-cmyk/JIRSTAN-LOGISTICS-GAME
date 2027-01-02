@@ -6,15 +6,15 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 |---|---|---|---|
 | **1. Optimalizace** | hra naskočí dřív, míň se seká, volba kvality obrazu | ne | **hotovo 1. 1. 2027** (kapitola 89) |
 | **2. Městečko žije** | hotové stavby posílají vlastní zakázky | ne | **hotovo 1. 1. 2027** (kapitola 90) |
-| 3. Vlastní myčka | vlastní stránka a pohled, ruční mytí, zákazníci a parta | **ano, G14** | grafické vlákno na ní dělá, čeká na podklady |
+| 3. Vlastní myčka | vlastní stránka a pohled, ruční mytí, zákazníci a parta | **ano, G14** | **hotovo 2. 1. 2027** (kapitola 96) |
 | 4. Pověst, promo a výzkum | pověst se stupni, reklama s vlastní tváří, výzkum, který něco odemkne | G15, hra běží i bez ní | **hotovo 1. 1. 2027** (kapitola 91) |
 | 5. Trh a rivalové | firmy, které opravdu jezdí, jméno ve městech, podíly a partneři k něčemu | ne | přání majitele 1. 1. 2027 |
 | 6. Pravidelné linky | auto jezdí stálou trasu a linka se zlepšuje | ne | |
 | 7. Řidiči a cesty | řidič zná cestu, zkušený učí nováčka | ne | |
 | 8. Dispečer a dokládka | pravidla pro dispečera, zásilka po cestě navíc | ne | |
-| 9. Slavnosti a roční období | pouť, dožínky, vánoční trh, zimní městečko | **ano, G11 a G12** | |
+| 9. Slavnosti a roční období | pouť, dožínky, vánoční trh, zimní městečko | **ano, G11 a G12** | **hotovo 2. 1. 2027** (kapitola 94) |
 | 10. Předpověď | počasí, nafta a poptávka na tři dny dopředu | ne | |
-| 11. Překladiště | malá hala v jiném městě, rozvoz po okolí | **ano, G13** | |
+| 11. Překladiště | malá hala v jiném městě, rozvoz po okolí | **ano, G13** | **hotovo 2. 1. 2027** (kapitola 95) |
 | 12. Zámoří bez lodi | místo pro kontejner na cizí lodi | ne | |
 | 13. Licence | koncese a kurzy na zvláštní náklady | podle návrhu | |
 | 14. Před vydáním | tři začátky hry, nová firma bez Jirstanu, vymyšlené značky aut, zkouška na telefonech | **ano**, nová základna a G8 | přání majitele 1. 1. 2027, až těsně před vydáním |
@@ -53,7 +53,7 @@ Navazuje na `PLAN-KROKY.md`. Dělá se jedna etapa po druhé. Po každé si ji m
 **Dotkne se:** `mestecko.js`, `mestecko-obraz.js`, `freight.js`, `dispecer.js`, `napoveda.js`.
 **Hotové, když:** nové zakázky nezvednou výdělek za den o víc než 5 % a hra bez městečka běží jako dřív.
 
-## Etapa 3: Vlastní myčka
+## Etapa 3: Vlastní myčka (hotovo)
 
 **Přání majitele:** mytí aut a pohled na myčku se mu líbí, chce je doladit a rozšířit o další funkce.
 
@@ -199,7 +199,7 @@ Etapa má čtyři části, po každé se dá hrát.
 **Dotkne se:** `dispecer.js`, `freight.js`, `engine.js`, `customers.js`.
 **Hotové, když:** s vypnutými pravidly rozděluje dispečer jízdy stejně jako dnes.
 
-## Etapa 9: Slavnosti a roční období v městečku
+## Etapa 9: Slavnosti a roční období v městečku (hotovo)
 
 **Nejdřív podklady** (G11 a G12 v `ZADANI-GRAFIKA.md`), potom zapojení.
 
@@ -222,7 +222,7 @@ Etapa má čtyři části, po každé se dá hrát.
 **Dotkne se:** `season.js`, `simulation.js`, `today.js`, `trade.js`.
 **Hotové, když:** dnešní počasí a ceny vycházejí stejně často jako dřív, jen se o nich ví předem.
 
-## Etapa 11: Překladiště ve městech
+## Etapa 11: Překladiště ve městech (hotovo)
 
 **Největší rozšíření.** Chybějící schod mezi domácí firmou a pobočkou v Americe za 60 milionů.
 
