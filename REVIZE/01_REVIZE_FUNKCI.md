@@ -1564,7 +1564,7 @@ Záložka Překladiště v sekci Mapa, odemkne se čtvrtou kapitolou. Kód `prek
 - **Konec pronájmu** vrátí dodávky domů, rozjeté jízdy dojedou.
 - **Na mapě** je hala s popiskem, karta města řekne, kdo v ní je, a vede na stránku.
 - **Bez překladiště** se nic nemění, hlídá to test.
-- Testy: `prekladiste.cjs` (20). Výdělek se na 18 hrách teprve měří.
+- Testy: `prekladiste.cjs` (20). Výdělek střední firmy (6 aut, 18 her) bez překladiště 409 900 Kč denně, s ním 404 700 Kč (−1,3 %, v rámci náhody). Hala navíc uvolní místa v garáži. S prvními odměnami to bylo −9 %, proto se rozvoz platí dvojnásobkem běžné ceny a náklad do haly o 30 % líp.
 
 ## 96. Etapa 3: vlastní myčka (G14)
 Vlastní záložka vedle Autoservisu. Kód `mycka.js`, scéna `mycka3d.js`, `linka3d.js`, `kabiny3d.js`, `hoste3d.js`, `mycka-venku3d.js`, domek na základně `mycka-domek3d.js`. Mytí v autoservisu zůstalo.
