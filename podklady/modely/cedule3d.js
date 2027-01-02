@@ -3,8 +3,8 @@
 // SIGN_BUILD.billboard(k, druh)      billboard k silnici, plakát patří na SIGN_FACE.billboard. druh = čím svítí lampy ('lit', na stole mapy 'win')
 // SIGN_BUILD.cedule(k, stupen)       firemní cedule 1 až 4: dřevěná, plechová, zděná se světly, velký svítící poutač
 // SIGN_BUILD.spojler(k, v)           díl navíc na hotové auto, sedne podle modelu. Bez v se postaví na střechu běžného tahače.
-// Nápisy a polep jsou v jednom obrázku styl/polep_jirstan.webp. Všechny polepy jednoho auta jsou jedna síť, tedy jedno kreslení navíc.
-// companyWrap(T, v, part)            polep auta: part 'cab' | 'trailer'. null = na tohle auto se nic nelepí
+// Nápisy a znak jsou v obrázku styl/polep_jirstan.webp, šest tvarů v šesti barvách se k nim dokreslí. Všechny polepy jednoho auta jsou jedna síť, tedy jedno kreslení navíc.
+// companyWrap(T, v, part, mats)      polep auta, tvar a barva podle getWrapPick(v): part 'cab' | 'trailer'. null = na tohle auto se nic nelepí
 // signNames(T, stupen)               nápis na ceduli
 // Načíst za dodavky3d.js a navesy3d.js. Modely aut se nemění.
 // ============================================================
@@ -45,23 +45,80 @@ function wrapGeometry(T, list, dz = 0, sides = [-1, 1]) {
     return wrapGeos[key] = g;
 }
 
-// Obrázek se načte jednou. Ze souboru na disku ho prohlížeč do 3D nepustí, tam ať zůstanou dosavadní nápisy (canWrap).
-const wrapPic = { src: 'styl/polep_jirstan.webp', map: null };
+// --- Tvary a barvy polepu ---
+// Hráč si vybere tvar a barvu: state.polep = { tvar: 'sipky', barva: 'oranz', stridat: false }. stridat = každé auto jiný tvar.
+// Jedno auto může mít vlastní: v.polep = { tvar, barva }.
+const WRAP_COLORS = { oranz: ['Oranžová', '#ff6a1f', '#ffc21a', '#14286a'], modra: ['Modrá', '#1f7bff', '#38d6e8', '#14286a'], cervena: ['Červená', '#f0303f', '#ffb01f', '#2a1030'], zelena: ['Zelená', '#17b35f', '#c6ec3a', '#0f3d3a'], ruzova: ['Růžová', '#ff3d8f', '#ffb13d', '#4a1a78'], fialova: ['Fialová', '#7c4dff', '#4fe0d0', '#26125e'] };
+// Každý tvar kreslí na plochu šířky W a výšky 1, vzadu je x = 0, dopředu roste. f(barva, body) vyplní mnohoúhelník.
+const WRAP_SHAPES = {
+    sipky: ['Šipky', (W, f, [a, b, c]) => { // velké šipky míří dopředu
+        const sip = (x, w, q, col) => f(col, [[x, 0.5 - q], [x + w, 0.5 - q], [x + w + q * 0.8, 0.5], [x + w, 0.5 + q], [x, 0.5 + q], [x + q * 0.8, 0.5]]);
+        f(c, [[0, 0.9], [W * 0.97, 0.9], [W, 0.95], [W * 0.97, 1], [0, 1]]); f(a, [[0, 0], [0.16, 0], [0.56, 0.5], [0.16, 1], [0, 1]]); sip(0.3, 0.2, 0.5, b); sip(0.64, 0.16, 0.5, a); sip(0.93, 0.07, 0.5, c);
+    }],
+    blesk: ['Blesk', (W, f, [a, b, c]) => { // blesk přes celý bok
+        const k = W * 0.985, z = d => [[0, 0.1 + d], [W * 0.27, 0.34 + d], [W * 0.235, 0.52 + d], [W * 0.56, 0.66 + d], [W * 0.53, 0.78 + d], [k, 0.97]], low = [[W * 0.48, 1], [W * 0.505, 0.9], [W * 0.17, 0.82], [W * 0.205, 0.64], [0, 0.55]];
+        f(c, [[0, 0.3], [W * 0.2, 0.6], [W * 0.16, 0.88], [W * 0.48, 1], [0, 1]]); f(a, [...z(0), ...low]); f(b, [[0, 0.24], [W * 0.215, 0.42], [W * 0.18, 0.595], [W * 0.5, 0.745], [W * 0.475, 0.835], [W * 0.8, 0.955], [W * 0.5, 0.875], [W * 0.525, 0.79], [W * 0.195, 0.655], [W * 0.225, 0.485], [0, 0.36]]);
+    }],
+    hvezdy: ['Hvězdy', (W, f, [a, b, c]) => { // velká hvězda a za ní menší
+        const hv = (x, y, q, col, t = 0) => f(col, Array.from({ length: 10 }, (_, i) => { const u = t + i * Math.PI / 5 - Math.PI / 2, e = i % 2 ? q * 0.46 : q; return [x + Math.cos(u) * e, y + Math.sin(u) * e]; }));
+        f(c, [[0, 0.8], [W * 0.5, 0.91], [W, 0.97], [W, 1], [0, 1]]); f(a, [[0, 0.7], [W * 0.5, 0.85], [W * 0.95, 0.95], [W * 0.5, 0.9], [0, 0.79]]); hv(0.5, 0.45, 0.45, a, -0.14); hv(0.5, 0.45, 0.27, b, -0.14); hv(1.12, 0.72, 0.17, b, 0.2); hv(1.52, 0.79, 0.12, a, -0.2); hv(1.86, 0.82, 0.095, b, 0.1); hv(2.16, 0.85, 0.075, a);
+    }],
+    kostky: ['Kostky', (W, f, [a, b, c]) => { // kostky se dopředu rozletí
+        const q = 0.2, n = Math.floor(W / q), deep = [4, 4, 4, 4, 3, 4, 2, 3, 2, 1, 2, 1, 1]; f(c, [[0, 0.92], [W, 0.92], [W, 1], [0, 1]]);
+        for (let i = 0; i < n; i++) for (let j = 0; j < (deep[i] || 0); j++) { if (i > 3 && (i * 5 + j * 3) % 7 === 0) continue; const y = 0.92 - (j + 1) * q * 1.1, d = q * (i < 4 ? 0.5 : 0.5 - Math.min(0.2, (i - 3) * 0.018)), x = (i + 0.5) * q, m = y + q * 0.55; f([a, b, a, c, b][(i * 2 + j * 3) % 5], [[x - d, m - d], [x + d, m - d], [x + d, m + d], [x - d, m + d]]); }
+    }],
+    plameny: ['Plameny', (W, f, [a, b, c]) => { // plameny od předku dozadu
+        const jaz = (h, s) => { const p = [[W, 1], [W, 1 - 0.2 * h]], t = [[0.9, 0.5, 0.18], [0.69, 0.32, 0.27], [0.45, 0.16, 0.36], [0.2, 0.05, 0.3]]; let [x, y] = p[1]; for (const [k, tip, low] of t) { const X = W * k, T0 = 1 - (1 - tip) * h, L = 1 - low * h, B = X - W * 0.1 * s; for (let i = 1; i <= 8; i++) { const u = i / 8; p.push([x + (B - x) * u, y + (T0 - y) * Math.pow(u, 1.7)]); } for (let i = 1; i <= 8; i++) { const u = i / 8; p.push([B + W * 0.075 * s * Math.sin(u * Math.PI / 2), T0 + (L - T0) * u]); } [x, y] = p[p.length - 1]; } p.push([0, 1 - 0.1 * h], [0, 1]); return p; };
+        f(c, jaz(1, 1)); f(a, jaz(0.78, 1)); f(b, jaz(0.45, 1));
+    }],
+    zavod: ['Závodní', (W, f, [a, b, c]) => { // šikmé bloky a šachovnice
+        const sik = (x, w, col, y = 0) => f(col, [[x + 0.42 * (1 - y), y], [x + w + 0.42 * (1 - y), y], [x + w, 1], [x, 1]]);
+        f(a, [[0, 0], [0.55, 0], [0.13, 1], [0, 1]]); sik(0.2, 0.3, c); sik(0.57, 0.14, b); sik(0.78, 0.07, a); f(a, [[0.9, 0.86], [W, 0.86], [W - 0.06, 1], [0.84, 1]]);
+        const q = 0.07; for (let i = 0; i < Math.floor((W - 1.05) / q); i++) for (const j of [0, 1]) if ((i + j) % 2) { const x = 0.98 + i * q, y = 0.86 + j * q; f('#ffffff', [[x + 0.03, y], [x + q + 0.03, y], [x + q, y + q], [x, y + q]]); }
+    }]
+};
+const WRAP_PICK = { tvar: 'sipky', barva: 'oranz' }, WRAP_AREAS = ['navesPruh', 'skrinPruh', 'dodavkaPruh'];
+function getWrapPick(v) {
+    const ok = x => x && WRAP_SHAPES[x.tvar] && WRAP_COLORS[x.barva], own = v && v.polep, firm = typeof state !== 'undefined' && state.polep || {}, p = ok(own) ? own : ok(firm) ? firm : WRAP_PICK;
+    if (p === own || !firm.stridat) return p.tvar + '-' + p.barva;
+    const list = Object.keys(WRAP_SHAPES), n = [...String(v && v.id || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7); return list[n % list.length] + '-' + p.barva + '-s';
+}
+function paintWrap(q, tvar, barva) { // nakreslí tvar do tří polí obrázku 2048 × 1024
+    const cols = WRAP_COLORS[barva].slice(1);
+    for (const n of WRAP_AREAS) {
+        const [x, y, w, h] = WRAP_PARTS[n], way = pts => { q.beginPath(); pts.forEach((p, i) => q[i ? 'lineTo' : 'moveTo'](p[0] * h, p[1] * h)); q.closePath(); }, todo = [];
+        q.save(); q.beginPath(); q.rect(x, y, w, h); q.clip(); q.translate(x, y); q.lineJoin = 'round';
+        WRAP_SHAPES[tvar][1](w / h, (c, pts) => todo.push([c, pts]), cols);
+        q.strokeStyle = '#ffffff'; q.lineWidth = h * 0.045; for (const [, p] of todo) { way(p); q.stroke(); } // bílý okraj, aby byl tvar vidět i na autě stejné barvy
+        for (const [c, p] of todo) { q.fillStyle = c; way(p); q.fill(); } q.restore();
+    }
+}
+
+// Nápisy jsou v obrázku, tvary se dokreslí. Ze souboru na disku prohlížeč obrázek do 3D nepustí, tam ať zůstanou dosavadní nápisy (canWrap).
+const wrapPic = { src: 'styl/polep_jirstan.webp', img: null, maps: {}, wait: [] };
 const canWrap = () => wrapPic.src.startsWith('data:') || location.protocol !== 'file:';
-function wrapTexture(T, done) {
-    if (!wrapPic.map) { const m = wrapPic.map = new T.Texture(), i = new Image(); m.colorSpace = T.SRGBColorSpace; m.anisotropy = 4; wrapPic.wait = []; i.onload = () => { m.image = i; m.needsUpdate = true; wrapPic.ready = true; wrapPic.wait.forEach(f => f()); wrapPic.wait = []; }; i.src = wrapPic.src; }
+function wrapTexture(T, pick, done) {
+    if (!wrapPic.img) { const i = wrapPic.img = new Image(); i.onload = () => { wrapPic.ready = true; wrapPic.wait.splice(0).forEach(f => f()); }; i.src = wrapPic.src; }
+    let m = wrapPic.maps[pick];
+    if (!m) { const old = Object.keys(wrapPic.maps).filter(k => k !== 'napis'); if (old.length > 9) { wrapPic.maps[old[0]].dispose(); delete wrapPic.maps[old[0]]; } // kdo zkouší barvy, nezaplní paměť
+        // střídané polepy mají poloviční rozlišení, aby šetřily paměť telefonu
+        const [tvar, barva, half] = pick.split('-'), c = document.createElement('canvas'), k = half ? 0.5 : 1; c.width = 2048 * k; c.height = 1024 * k; m = wrapPic.maps[pick] = new T.CanvasTexture(c); m.colorSpace = T.SRGBColorSpace; m.anisotropy = 4;
+        const draw = () => { const q = c.getContext('2d'); q.scale(k, k); q.drawImage(wrapPic.img, 0, 0); if (barva) paintWrap(q, tvar, barva); m.needsUpdate = true; }; wrapPic.ready ? draw() : wrapPic.wait.push(draw);
+    }
     if (done) wrapPic.ready ? done() : wrapPic.wait.push(done);
-    return wrapPic.map;
+    return m;
 }
 // clip = ořezové roviny scény, glow = svítí i v noci, lesk = pro salon a centrum návěsů, kde se lak leskne, done = překresli, až se obrázek načte
-function wrapMaterial(T, { clip = null, glow = false, lesk = false, done } = {}) {
+function wrapMaterial(T, { clip = null, glow = false, lesk = false, done } = {}, pick = 'napis') {
     const m = new T[glow ? 'MeshBasicMaterial' : lesk ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({ transparent: true, depthWrite: false, clippingPlanes: clip, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     if (lesk) { m.roughness = 0.45; m.envMapIntensity = 1; }
-    m.visible = false; m.map = wrapTexture(T, () => { m.visible = true; if (done) done(); }); return m;
+    m.visible = false; m.map = wrapTexture(T, pick, () => { m.visible = true; if (done) done(); }); return m;
 }
-function companyWrap(T, v, part, mat, dz = 0, sides) {
+// Materiály jedné scény: mats = wrapMaterials(T, {...}), mats(v) vrátí materiál podle toho, jaký polep auto má
+function wrapMaterials(T, o) { const all = {}; return v => { const p = getWrapPick(v), old = Object.keys(all); if (!all[p] && old.length > 9) { all[old[0]].dispose(); delete all[old[0]]; } return all[p] = all[p] || wrapMaterial(T, o, p); }; }
+function companyWrap(T, v, part, mats, dz = 0, sides) {
     const list = getWrapList(v, part); if (!list) return null;
-    const m = new T.Mesh(wrapGeometry(T, list, dz, sides), mat); m.userData.shared = true; m.renderOrder = 1; return m;
+    const m = new T.Mesh(wrapGeometry(T, list, dz, sides), mats(v)); m.userData.shared = true; m.renderOrder = 1; return m;
 }
 
 // Kam patří obrázky na cedulích: [šířka, výška, y středu, z]. Všechny míří na +z, cedule mají totéž i zezadu.
