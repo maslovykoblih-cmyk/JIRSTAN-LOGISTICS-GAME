@@ -673,7 +673,7 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 
 ## Zima, slavnosti a plakáty (G11, G12, obrázky z G13 a G15)
 
-**Čeká na schválení majitele.** Náhledy: `podklady/jirstanov-zima.jpg`, `podklady/jirstanov-slavnosti.jpg`, `podklady/slavnosti-plakaty.jpg`. Naživo `podklady/jirstanov.html`, tlačítka Zima a Slavnost.
+**Schváleno majitelem 2. 1. 2027.** Náhledy: `podklady/jirstanov-zima.jpg`, `podklady/jirstanov-slavnosti.jpg`, `podklady/slavnosti-plakaty.jpg`. Naživo `podklady/jirstanov.html`, tlačítka Zima a Slavnost.
 
 **Zima (G11)**
 - `podklady/jirstanov/zima/`: krajina, obě popředí a 12 staveb ve fázích `hotovo` a `vylepseno`. Jména jako v létě, celkem asi 1 MB.
@@ -733,7 +733,7 @@ Slavnosti jsou v kalendáři a hráč o nich ví předem. Události přijdou ná
 
 ## Překladiště na mapu ve třech velikostech (G13)
 
-**Čeká na schválení majitele.** Model `modely/prekladiste3d.js`, zapojení `modely/prekladiste.patch` (mění jen `table3d.js`), náhled `prekladiste.jpg`. Obrázek haly zblízka (`styl/prekladiste.webp`) přijde z generátoru.
+**Schváleno majitelem 2. 1. 2027.** Model `modely/prekladiste3d.js`, zapojení `modely/prekladiste.patch` (mění jen `table3d.js`), náhled `prekladiste.jpg`. Obrázek haly zblízka (`styl/prekladiste.webp`) přijde z generátoru.
 
 - **Zapojení:** `prekladiste3d.js` načti v `index.html` za `table3d.js` a použij patch. Do seznamu pro práci bez internetu ho přidej jako ostatní soubory.
 - **Stavba:** `DEPOT_BUILD[stupen](k, kde)`, stupeň 1 až 3. Podruhé propracovanější: domek se sedlovou střechou a markýzou, hala s obloukovou střechou, velká hala s pilovou střechou a prosklenou věží. Trojúhelníků je 760, 1 148 a 1 836, tedy u větších víc než 900 ze zadání. Šest velkých hal najednou je 11 000, mapa na telefonu jich má 54 000 a strop je 100 000. Jen druhy `solid` a `win`, bez textur. Vrata míří dopředu (+z).
