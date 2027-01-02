@@ -1579,3 +1579,22 @@ Vlastní záložka vedle Autoservisu. Kód `mycka.js`, scéna `mycka3d.js`, `lin
 - **Uložení:** `state.carwash.my`, chybějící nebo poškozený záznam se srovná a nic koupeného nezmizí.
 - Rádio zatím nehraje, je jen vidět. Zkoušeno na počítači bez grafické karty, ne na skutečném telefonu.
 - Testy: `mycka.cjs` (25).
+
+## 97. Pověst firmy: deset stupňů a tři cesty
+Majitel měl v den 47 reputaci 200 % a nic dalšího na něj nečekalo. Reputace zůstala, jak byla, nad ní teď pokračuje cesta jména. Kód `povest.js` a nový `povest-cesty.js`.
+- **Stupně nad Pojmem:** Jméno v republice, Známá za hranicemi, Vzor pro ostatní, Evropská značka a Legenda. Nejsou za reputaci, ale za to, co firma dokázala: nejdelší řada jízd včas, česká města, země, zvláštní zakázky, spokojení řidiči, úroveň cesty a jméno autoservisu. Stačí dvě věci ze tří, kontrola je ráno a přijde nejvýš jeden stupeň denně.
+- **Tři cesty** (spolehlivost, pěkná auta, dobré srdce): každá má pět úrovní na 40, 110, 220, 380 a 600 bodech. Dokonalý den dá 10 bodů bez ohledu na velikost firmy. Cesta, na které si hráč dá záležet, roste o polovinu rychleji a jde kdykoli změnit.
+- **Odměny:** stálí zákazníci platí až o 5 % víc a pozdní příjezd ubere jen polovinu reputace. Svatby, výstavy a filmy jsou jako zakázky navíc až o 10 % líp placené. Z Jirstanova chodí jednou za týden koláče a o práci se hlásí zkušení řidiči navíc.
+- **Nic neklesá** a nikde neběží čas. Přerušená řada jízd nevadí, počítá se nejdelší.
+- **Staré hry:** stupeň zůstane, cesty dostanou začáteční body podle toho, čím je firma známá, a počtu dní (nejvýš 200). Řada jízd a zvláštní zakázky se počítají až od teď, města se vezmou z kariéry.
+- **Uložení:** `state.renown.way`. Cedulí na základně zůstává nejvýš čtyři.
+- Testy: `jmeno.cjs` (31, společné s kapitolou 98), `povest.cjs` (29).
+
+## 98. Pověst autoservisu: hvězdičky a výjimečná auta
+Kód `servis-hvezdy.js`, jméno dílny dál počítá `servis-jmeno.js`.
+- **Hvězdičky:** tři až pět, nikdy míň. Jedna je navíc za vhodné díly (kdo šetří, ocení běžné, ostatní lepší), druhá za práci vlastníma rukama nebo za mistra z party. Zákazník nechá krátký vzkaz, pamatuje se posledních šest.
+- **Jméno dílny** roste podle hvězdiček: tři se počítají za jednu opravu, čtyři za jednu a půl, pět za dvě. Nové stupně jsou „Dílna, kam se jezdí zdaleka“ (400) a „Mistrovská dílna“ (800), ceny o 13 a 14 % výš než v nové dílně. Od průměru 4,5 z aspoň deseti oprav jezdí o něco víc lidí.
+- **Výjimečná auta** jezdí k Nejlepší dílně v kraji (200): hasiči, veterán, svatební auto, školní autobus, traktor, popeláři a cirkus. Je tu vždycky jen jedno, další nejdřív za šest dní po opravě. Čeká bez lhůty, nezabírá místo na parkovišti a parta ho nechá hráči. Mechanik ho opraví, když mu to hráč řekne. Práce se platí dvojnásobně, díly stejně.
+- **Stěna slávy:** fotka se vykreslí z 3D modelu hosta (`hoste3d.js`) a drží se jen v paměti, do uložené hry se nedává. Bez 3D je místo ní ikona.
+- **Uložení:** `state.service.fame`, `rate`, `notes`, `wall`, `masterAt`. Staré hry nic neztratí, základem je počet dosavadních oprav.
+- Zbývá z návrhů: jméno ve městech a zaměření dílny. Začít, až si majitel tohle zahraje.
