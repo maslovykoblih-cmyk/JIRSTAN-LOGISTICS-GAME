@@ -671,13 +671,65 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 
 **Vyzkoušeno:** všech sedm hostů ručně (myčka myje sama), v portálu a ve velké lince, kabiny z místa řidiče, klidný režim, paměť po čtyřech kolech, šířka 390 bodů. Ruční mytí myší, portál, linka a kabiny ostatních aut znovu, v pořádku. **Nevyzkoušeno:** skutečný telefon a ruční mytí hostů myší.
 
-## Zima, slavnosti a plakáty: zadání pro generátor (G11, G12, obrázky z G13 a G15)
+## Zima, slavnosti a plakáty (G11, G12, obrázky z G13 a G15)
 
-**Zatím jen zadání, není co zapojovat.** Balík je `jirstanov/jirstanov-zima-slavnosti.zip`, obrázky dělá majitel v generátoru a grafické vlákno je potom rozřeže.
+**Čeká na schválení majitele.** Náhledy: `podklady/jirstanov-zima.jpg`, `podklady/jirstanov-slavnosti.jpg`, `podklady/slavnosti-plakaty.jpg`. Naživo `podklady/jirstanov.html`, tlačítka Zima a Slavnost.
 
-- Vznikne 18 obrázků: tři zimní (hotové, prázdné a vylepšené město), čtyři slavnosti, čtyři plakáty slavností, šest pozadí pro reklamu a překladiště.
-- **Slavnost bude mít dvě vrstvy**, protože na náměstí je místa málo. Velká atrakce stojí na louce na kopci a patří za vlak (`<jméno>-kopec.webp`), drobnosti jsou na dláždění u kašny a patří nad stavby (`<jméno>-namesti.webp`). Přesné místo vrstev dopíšu, až budou hotové.
-- Letní kino je malované ve dne, večer přes něj udělá hra jako u zbytku městečka. Vánoce vycházejí ze zimního obrázku.
+**Zima (G11)**
+- `podklady/jirstanov/zima/`: krajina, obě popředí a 12 staveb ve fázích `hotovo` a `vylepseno`. Jména jako v létě, celkem asi 1 MB.
+- Místa jsou v `podklady/jirstanov/zima-slavnosti.js`, konstanta `TOWN_ZIMA`. **Nejsou stejná jako v létě**, při přepnutí se musí změnit obrázek i poloha.
+- V zimě vypnout ovečky, kachny a odlesky vody (kašna, park, koupaliště). Auta, lidé a vlak zůstávají.
+- Základy, stavba, dokončení a bedna zimní podobu zatím nemají. Použijte letní vrstvy, kolem staveniště bude vidět zelená tráva. Zimní jsou v novém zadání níže.
+- Karty staveb (`townArt`) můžou zůstat letní.
+
+**Slavnosti (G12)**
+- `podklady/jirstanov/slavnosti/`: `pout`, `kino`, `dozinky`, `vanoce`. Každá má **dvě vrstvy**: `-kopec` a `-namesti`. Místa jsou v konstantě `TOWN_SLAVNOSTI`.
+- Pořadí: krajina, **kopec**, vlak, popředí vlaku, rozhledna až tržnice, **náměstí**, ulice, popředí silnice, zbytek.
+- Skryté vrstvy načítejte, až když jsou potřeba. Ve stylu musí být `img[hidden]{display:none}`, jinak se ukážou všechny najednou.
+- Vánoce patří jen k zimě, ostatní tři jen k létu. Obrázky jsou denní, večer a noc ztmaví hra jako dosud.
+- Plakáty `podklady/styl/slavnost_{pout,kino,dozinky,vanoce}.webp`, 800 × 500.
+
+**Pozadí reklam (G15) a překladiště (G13)**
+- `podklady/styl/plakat_{paper,radio,social,tv,esport,viral}.webp`, 1200 × 800, bez písma. Místo na text je vpravo.
+- `podklady/styl/prekladiste.webp`, 1600 × 900.
+
+**Oprava letních vrstev (vezměte i bez zimy)**
+Noha rozhledny byla omylem ve vrstvě školy a ve stínu vedle kina byla světlá trhlina. Nahraďte 7 souborů z `podklady/jirstanov/vrstvy/` a čísla v `TOWN_LAYERS`:
+
+| Vrstva | x, y, šířka, výška |
+|---|---|
+| `skola-hotovo` | [470, 360, 412, 324] |
+| `skola-vylepseno` | [399, 360, 483, 324] |
+| `skola-dokonceni` | [470, 358, 412, 326] |
+| `rozhledna-hotovo` | [277, 155, 247, 378] |
+| `rozhledna-dokonceni` | [272, 155, 310, 378] |
+| `kino-hotovo` | [1372, 473, 275, 216] |
+| `kino-vylepseno` | [1372, 447, 275, 242] |
+
+## Další slavnosti a události: návrh a zadání pro generátor
+
+**Zatím jen zadání, není co zapojovat.** Balík pro generátor: `podklady/jirstanov/jirstanov-slavnosti-2.zip` (24 obrázků: 3 zimní staveniště, 8 slavností, 5 událostí, 8 plakátů).
+
+Slavnosti jsou v kalendáři a hráč o nich ví předem. Události přijdou náhodně na den až dva. Obojí kreslí stejné dvě vrstvy jako výše, takže stačí přidat jméno a místa. Termíny a zakázky jsou návrh, čísla a pravidla určí programující vlákno.
+
+| Klíč | Slavnost | Kdy | Co se vozí |
+|---|---|---|---|
+| `masopust` | Masopust | únor, zimní obrázek | koblihy, masky, nástroje kapely |
+| `velikonoce` | Velikonoce | konec března až duben | vajíčka, květiny, beránci |
+| `carodejnice` | Čarodějnice a májka | 30. dubna | dřevo, májka, buřty |
+| `dendeti` | Den dětí | 1. června | skákací hrad, zmrzlina, balonky |
+| `sraz` | Sraz kamionů | červenec | pódium, aparatura, občerstvení |
+| `hasici` | Hasičská soutěž | srpen | hadice, čerpadlo, lavice |
+| `dyne` | Dýňová slavnost | říjen | dýně, lampiony, svíčky |
+| `snehulaci` | Soutěž sněhuláků | leden, zimní obrázek | sáňky, čokoláda, šály |
+
+| Klíč | Událost | Co se vozí |
+|---|---|---|
+| `cirkus` | Přijel cirkus | šapitó, maringotky, krmivo |
+| `svatba` | Svatba na náměstí | dort, květiny, stoly |
+| `zavod` | Cyklistický závod | zábrany, kola, voda |
+| `film` | Natáčí se film | kulisy, světla, kostýmy |
+| `balony` | Slet balonů | balony, plyn, lana |
 
 ## Překladiště na mapu ve třech velikostech (G13)
 
