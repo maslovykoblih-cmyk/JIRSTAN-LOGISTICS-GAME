@@ -679,7 +679,7 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 - `podklady/jirstanov/zima/`: krajina, obě popředí a 12 staveb ve fázích `hotovo` a `vylepseno`. Jména jako v létě, celkem asi 1 MB.
 - Místa jsou v `podklady/jirstanov/zima-slavnosti.js`, konstanta `TOWN_ZIMA`. **Nejsou stejná jako v létě**, při přepnutí se musí změnit obrázek i poloha.
 - V zimě vypnout ovečky, kachny a odlesky vody (kašna, park, koupaliště). Auta, lidé a vlak zůstávají.
-- Základy, stavba, dokončení a bedna zimní podobu zatím nemají. Použijte letní vrstvy, kolem staveniště bude vidět zelená tráva. Zimní jsou v novém zadání níže.
+- Základy, stavba a bedna zimní podobu mají, viz další kapitola. Dokončení ji zatím nemá, v zimě místo něj ukažte vrstvu `stavba`.
 - Karty staveb (`townArt`) můžou zůstat letní.
 
 **Slavnosti (G12)**
@@ -708,7 +708,12 @@ Noha rozhledny byla omylem ve vrstvě školy a ve stínu vedle kina byla světl�
 
 ## Další slavnosti a události: návrh a zadání pro generátor
 
-**Zatím jen zadání, není co zapojovat.** Balík pro generátor: `podklady/jirstanov/jirstanov-slavnosti-2.zip` (24 obrázků: 3 zimní staveniště, 8 slavností, 5 událostí, 8 plakátů).
+**Čeká na schválení majitele.** Náhledy `podklady/jirstanov-slavnosti-2.jpg`, `podklady/jirstanov-slavnosti-3.jpg`, `podklady/slavnosti-plakaty-2.jpg`. Naživo `podklady/jirstanov.html`, výběr Slavnost a tlačítko Zima.
+
+- **Hotové slavnosti:** `velikonoce`, `carodejnice`, `dendeti`, `sraz`, `hasici`, `dyne` (léto) a `masopust` (zima). Vrstvy `-kopec` a `-namesti` v `podklady/jirstanov/slavnosti/`, místa v `TOWN_SLAVNOSTI`, pořadí vykreslení stejné jako výše. Jedna slavnost má asi 35 až 50 kB.
+- **Zimní staveniště:** fáze `zaklady` a `stavba` všech 12 staveb a `bedna` u školy a knihovny v `podklady/jirstanov/zima/`, místa v `TOWN_ZIMA`, dohromady asi 500 kB.
+- **Plakáty:** `podklady/styl/slavnost_<klíč>.webp` pro všech osm slavností včetně `snehulaci`, 800 × 500.
+- **Chybí:** zimní `dokonceni`, slavnost `snehulaci` a všech pět událostí. Generátor je nevytvořil, nové zadání je `podklady/jirstanov/jirstanov-slavnosti-3.zip`. Do té doby je nezapojujte.
 
 Slavnosti jsou v kalendáři a hráč o nich ví předem. Události přijdou náhodně na den až dva. Obojí kreslí stejné dvě vrstvy jako výše, takže stačí přidat jméno a místa. Termíny a zakázky jsou návrh, čísla a pravidla určí programující vlákno.
 
