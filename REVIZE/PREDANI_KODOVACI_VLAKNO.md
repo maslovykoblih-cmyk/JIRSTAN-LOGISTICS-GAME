@@ -3,8 +3,8 @@
 Hra je ve `v66/www/` na větvi `claude/gracious-davinci-ahymd5`, commituje a pushuje se přímo na ni. Tohle vlákno dělá mechaniky a kód. Modely a obrázky dělá grafické vlákno na `claude/youthful-carson-5o75d1`, tu větev jen číst. Starší znění předání je v historii gitu.
 
 ## Kde to stojí
-- **Hotovo:** kapitoly do 98 v `01_REVIZE_FUNKCI.md`. Poslední jsou 93 (místnosti, polep, cedule), 94 (zima a slavnosti), 95 (překladiště), 96 (vlastní myčka), 97 (pověst firmy) a 98 (pověst autoservisu).
-- **Na Vercelu:** stav po kapitole 96, 22. nahrání (2. 1. 2027), verze `66.20270102.e521`. Kapitoly 97 a 98 tam ještě nejsou.
+- **Hotovo:** kapitoly do 99 v `01_REVIZE_FUNKCI.md`. Poslední jsou 93 (místnosti, polep, cedule), 94 (zima a slavnosti), 95 (překladiště), 96 (vlastní myčka), 97 (pověst firmy), 98 (pověst autoservisu) a 99 (myš ve 3D halách).
+- **Na Vercelu:** stav po kapitole 96, 22. nahrání (2. 1. 2027), verze `66.20270102.e521`. Kapitoly 97 až 99 tam ještě nejsou, myčka tam proto nejde mýt ručně.
 - **Plán:** `podklady/PLAN-ETAPY.md`. Etapy 1, 2, 3, 4, 9 a 11 jsou hotové. `PLAN-KROKY.md` je starší plán.
 
 ## Co je na řadě
@@ -22,6 +22,7 @@ Po každé etapě nechat majitele hrát a na další počkat.
 - Těsně před vydáním chce tři začátky hry: volnou hru, kariéru za Jirstan a úplně novou firmu bez Jirstanu od nuly, k tomu vymyšlené značky aut. Popis je v etapě 14, dřív to nedělat.
 - Hraje na počítači (asi 1536×712) v nejlepší kvalitě obrazu.
 - Reputace firmy i servisu byly moc rychle na maximu. Vyladěné v kapitolách 97 a 98. Ze schválených návrhů čekají jméno ve městech a zaměření dílny, až si tohle zahraje.
+- Myčku chce ještě rozšířit a přepracovat vylepšení, návrhy dostal 2. 1. 2027.
 
 ## Pravidla
 - S majitelem česky a krátce, bez dialogů s otázkami, na maličkosti se neptat.

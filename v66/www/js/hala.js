@@ -66,6 +66,7 @@ function setHallMode(h, mode) { h.mode = mode; h.cards = false; h.why = ''; try 
 function refreshHalls() {
     const box = document.getElementById('hala'), h = halls[getActiveTab()], flat = !!h && isHallFlat(h);
     Object.values(halls).forEach(x => { if (x !== h) stopHall(x); });
+    document.body.classList.toggle('ve-hale', !!h && !flat); // stránka pustí myš do scény pod sebou, platí pro všechny haly (styl.css)
     box.hidden = !h || flat && !!h.old; box.classList.toggle('flat', flat); if (!h) return; box.dataset.hall = h.page; box.querySelector('.hl-wait').textContent = h.wait; box.classList.toggle('wait', h.loading);
     document.querySelectorAll(`#${h.box} .sv-mode button`).forEach(b => b.setAttribute('aria-pressed', (b.dataset.k === 'mode-list') === flat));
     document.getElementById(h.box).classList.toggle('je-3d', !flat); const why = document.querySelector(`#${h.box} .sv-why`); why.textContent = flat ? h.why : ''; why.hidden = !why.textContent;

@@ -139,22 +139,27 @@ function renderMyckaCrew() {
     return `${renderMyckaTabs()}<h2>Parta z myčky</h2><p class="sv-sub">Každé umyté auto je něco naučí.</p>${Object.entries(WASH_CREW).map(([id, p]) => { const here = isWashCrewHere(id), l = getWashCrew(id), xp = getWash().crew[id], a = WASH_XP[l - 1], b = WASH_XP[l];
         return `<div class="sv-say my-kdo" style="--c:${p.c}"><b>${p.n}, ${p.job}</b>${here ? `<small>„${p.say}“</small><small>${p.gives(l)}</small>${getRoad(b ? (xp - a) / (b - a) : 1)}<small>Úroveň ${l} z 5${b ? `, do další ${b - xp} ${plural(b - xp, 'auto', 'auta', 'aut')}` : ''}</small>` : `<small>Přijde, až bude myčka na ${p.from}. úrovni.</small>`}</div>`; }).join('')}`;
 }
+// Odkud se na průjezd linkou dívat. V seznamu a na jednom stání řekne, kde kabina je.
+function renderMyckaLook(bus) {
+    if (isHallFlat(mycka)) return '<div class="sv-say"><b>Ruční mytí a pohled z kabiny</b><small>Jsou ve 3D. Teď máš zapnutý seznam.</small><div class="sv-keys"><button type="button" class="sv-side" data-k="mode-3d">Zapnout 3D</button></div></div>'; if (bus) return '';
+    if (getWashSize() < 2) return '<p class="sv-sub">Z kabiny se půjde dívat, až bude mít myčka portál s kartáči. Postaví se na 2. úrovni ve Vybavení.</p>';
+    return `<div class="sk-cars my-pohled">${[[false, 'ven', 'Dívat se zvenku'], [true, 'inside', 'Jet v kabině']].map(([v, k, n]) => `<button type="button" data-k="${k}" aria-pressed="${mycka.inside === v}">${n}</button>`).join('')}</div>`;
+}
 // Vybrané auto, ještě se nemyje
 function renderMyckaPick(j) {
     const flat = isHallFlat(mycka), size = getWashSize(), btn = (k, main, n, small, off) => `<button type="button" class="${main ? 'sv-main' : 'sv-side'}" data-k="${k}" ${off ? 'disabled' : ''}>${n}${small ? `<small>${small}</small>` : ''}</button>`;
     if (j.g) { const p = getWashPerson(j.g);
         return `${hallBack('Fronta')}<h2>${txt(p.n)}</h2><div class="sv-say">„${p.say}“</div><p class="sv-sub">Na autě je ${WASH_DIRT[j.g.spina]}. Zaplatí ${kc(j.g.pay)}.</p><div class="sv-keys">${flat ? '' : btn('hand', true, 'Umýt vlastníma rukama', `spropitné ${kc(getWashTip(j.g))}`)}${btn('crew', flat, 'Ať to umyje parta')}</div>
-            ${!flat && size > 1 ? `<h3>Nebo ho pusť do linky</h3><div class="sv-choice">${Object.keys(WASH_PROGRAMS).map(k => `<button type="button" data-k="run-${k}"><b>${LINKA_PROGRAMY[k].n}</b><span class="cislo plus">${k === p.prani ? `+${kc(getWashTip(j.g, 0.5))}` : ''}</span><small>${k === p.prani ? 'Tohle si přeje.' : ''}</small></button>`).join('')}</div>` : ''}`; }
+            ${!flat && size > 1 ? `<h3>Nebo ho pusť do linky</h3>${renderMyckaLook()}<div class="sv-choice">${Object.keys(WASH_PROGRAMS).map(k => `<button type="button" data-k="run-${k}"><b>${LINKA_PROGRAMY[k].n}</b><span class="cislo plus">${k === p.prani ? `+${kc(getWashTip(j.g, 0.5))}` : ''}</span><small>${k === p.prani ? 'Tohle si přeje.' : ''}</small></button>`).join('')}</div>` : renderMyckaLook()}`; }
     const x = getMyckaItem(j), bus = x.kind === 'bus', poor = k => state.money < getProgramCost(k), progs = size > 1 ? Object.keys(WASH_PROGRAMS) : ['rychly'];
     return `${hallBack('Moje auta')}<h2>${txt(x.v.model)}</h2><div class="sv-bars one"><div><div>Čistota<span class="cislo">${Math.round(x.clean)} %</span></div>${getRoad(x.clean / 100)}</div></div>${x.v.shinyUntil > state.day ? `<p class="sv-sub">Leskne se ještě ${daysText(x.v.shinyUntil - state.day)} a vydělává o 5 % víc.</p>` : ''}
         ${flat || bus ? '' : `<div class="sv-keys">${btn('hand', true, 'Umýt vlastníma rukama', 'zdarma, po vyleštění se leskne')}</div>`}
-        ${size > 1 ? '<h3>Pustit do linky</h3>' : ''}<div class="sv-choice">${progs.map(k => `<button type="button" data-k="run-${k}" ${poor(k) ? 'disabled' : ''}><b>${size > 1 ? LINKA_PROGRAMY[k].n : 'Umýt hned'}</b><span class="cislo">${poor(k) ? `chybí ${kc(getProgramCost(k) - state.money)}` : getProgramCost(k) ? kc(getProgramCost(k)) : 'zdarma'}</span><small>${size > 1 ? WASH_PROGRAMS[k].say : 'Auto umyje parta.'}</small></button>`).join('')}</div>
-        ${!flat && size > 1 && !bus ? `<div class="sv-keys"><button type="button" class="sv-side" data-k="inside" aria-pressed="${mycka.inside}">${mycka.inside ? 'Díváš se z kabiny' : 'Dívat se z kabiny'}</button></div>` : ''}`;
+        ${size > 1 ? '<h3>Pustit do linky</h3>' : ''}${renderMyckaLook(bus)}<div class="sv-choice">${progs.map(k => `<button type="button" data-k="run-${k}" ${poor(k) ? 'disabled' : ''}><b>${size > 1 ? LINKA_PROGRAMY[k].n : 'Umýt hned'}</b><span class="cislo">${poor(k) ? `chybí ${kc(getProgramCost(k) - state.money)}` : getProgramCost(k) ? kc(getProgramCost(k)) : 'zdarma'}</span><small>${size > 1 ? WASH_PROGRAMS[k].say : 'Auto umyje parta.'}</small></button>`).join('')}</div>`;
 }
 const washDots = (n, at) => `<ol class="sv-steps" aria-label="Krok ${Math.min(at + 1, n)} z ${n}">${Array.from({ length: n }, (_, i) => `<li class="${i < at ? 'ok' : i === at ? 'ted' : ''}"></li>`).join('')}</ol>`;
 const WASH_HINT = ['Wapkou spláchni nejhorší špínu.', 'Nanes pěnu na celé auto.', 'Kartáčem vydrhni, co zbylo.', 'Smyj pěnu čistou vodou.', 'Hadříkem vyleštíš lak.'];
 function renderMyckaWork(j) {
-    const s = isHallOn(mycka) ? mycka.hall.my.state() : null, name = txt(getMyckaName(j)), back = hallBack(j.end ? 'Zpátky' : 'Nechat být'); if (!s) return `${back}<h2>${name}</h2><p class="sv-sub">Chvilku, auto zajíždí dovnitř.</p>`;
+    const s = isHallOn(mycka) ? mycka.hall.my.state() : null, name = txt(getMyckaName(j)), back = hallBack(j.end ? 'Zpátky' : 'Nechat být'); if (!s || mycka.hall.drive) return `${back}<h2>${name}</h2><p class="sv-sub">Chvilku, auto zajíždí dovnitř.</p>`;
     const say = j.g ? getWashPerson(j.g) : null, end = `<div class="sv-say">${say ? `„${say.thanks}“<small>${j.tip ? `Zaplaceno ${kc(j.g.pay)} a spropitné ${kc(j.tip)}.` : `Zaplaceno ${kc(j.g.pay)}.`}</small>` : j.shine ? 'Auto je čisté a leskne se. Vydělá o 5 % víc.' : 'Auto je čisté.'}</div>`, next = '<button type="button" class="sv-main" data-k="next">Pustit ven</button>';
     if (j.mode === 'auto') return `${back}<h2>Pohled z kabiny</h2><p class="sv-sub">Tažením se rozhlížíš.</p>${j.seen ? end : ''}<div class="sk-cars">${[['ridic', 'Řidič'], ['spolujezdec', 'Spolujezdec'], ['zezadu', 'Zezadu']].map(([id, n]) => `<button type="button" data-k="seat-${id}" aria-pressed="${mycka.hall.my.sedadlo() === id}">${n}</button>`).join('')}</div>${j.seen ? `<div class="sv-keys">${next}<button type="button" class="sv-side" data-k="again">Projet znovu</button></div>` : ''}`;
     if (j.mode === 'linka') { const l = s.linka, P = LINKA_PROGRAMY[j.program], i = l.co ? P.kroky.indexOf(l.co) : -1; if (i >= 0) j.at = Math.max(numOr(j.at, 0), i); const after = ['docisti', 'hotovo', 'odjezd', 'pryc'].includes(l.faze);
@@ -180,7 +185,7 @@ function startMycka(mode, program) {
     const j = mycka.job, x = j.x && getMyckaItem(j), bus = x && x.kind === 'bus', flat = isHallFlat(mycka), show = !flat && (mode === 'rucne' || getWashSize() > 1 && !(bus && getWashSize() < 3)); if (x) j.was = x.clean;
     if (program && x) { const cost = getProgramCost(program); if (state.money < cost) return; addMoney(-cost); washOwn(x, program); j.shine = program === 'lesk'; j.end = true; if (!show) { notify('MYČKA', `${x.v.model} je čistý.`, 'success'); mycka.job = null; return renderMycka(); } }
     if (program && j.g) { j.tip = program === getWashPerson(j.g).prani ? getWashTip(j.g, 0.5) : 0; finishWashGuest(j.g, j.tip); j.end = true; saveGame(); updateUI(); }
-    Object.assign(j, { mode: mode === 'linka' && mycka.inside && !bus && !j.g ? 'auto' : mode, program, started: false }); renderMycka(); getHallPanel(mycka).scrollTop = 0;
+    Object.assign(j, { mode: mode === 'linka' && mycka.inside && !bus && show ? 'auto' : mode, program, started: false }); renderMycka(); getHallPanel(mycka).scrollTop = 0;
 }
 // Ruční mytí je hotové
 function finishMyckaHand() {
@@ -196,7 +201,7 @@ function clickMycka(k) {
     if (a === 'tab') { Object.assign(mycka, { tab: b, job: null }); renderMycka(); getHallPanel(mycka).scrollTop = 0; return; } if (k === 'all') { mycka.all = !mycka.all; return renderMycka(); }
     if (a === 'guest') return openWashGuest([b, ...c].join('-')); if (a === 'own') return openMyckaJob({ x: { kind: b, id: c.join('-') } }); if (k === 'self') return buyWashSelf();
     if (a === 'tool') { const t = getMyckaTools().find(x => x[0] === b); if (t && t[5]) { t[7](); renderMycka(); } return; } if (a === 'sampon') return buyWashShampoo(b); if (a === 'pena') { getWash().foam = b; saveGame(); return renderMycka(); }
-    if (!j) return; if (k === 'inside') { mycka.inside = !mycka.inside; return renderMycka(); } if (k === 'hand') return startMycka('rucne'); if (a === 'run') return startMycka('linka', b);
+    if (!j) return; if (k === 'inside' || k === 'ven') { mycka.inside = k === 'inside'; return renderMycka(); } if (k === 'hand') return startMycka('rucne'); if (a === 'run') return startMycka('linka', b);
     if (k === 'crew') { finishWashGuest(j.g); mycka.job = null; updateUI(); saveGame(); return renderMycka(); }
     if (!my) return; if (a === 'side') return my.strana(b); if (a === 'seat') { my.sedadlo(b); return renderMyckaPanel(); } if (k === 'again') { j.seen = false; my.projet(); return renderMyckaPanel(); }
     if (k === 'help') { const on = !my.state().auto; if (on) j.helped = true; else j.helped = false; my.auto(on); return renderMyckaPanel(); }

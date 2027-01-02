@@ -1598,3 +1598,9 @@ Kód `servis-hvezdy.js`, jméno dílny dál počítá `servis-jmeno.js`.
 - **Stěna slávy:** fotka se vykreslí z 3D modelu hosta (`hoste3d.js`) a drží se jen v paměti, do uložené hry se nedává. Bez 3D je místo ní ikona.
 - **Uložení:** `state.service.fame`, `rate`, `notes`, `wall`, `masterAt`, `masterDay`. Staré hry nic neztratí, základem je počet dosavadních oprav.
 - Zbývá z návrhů: jméno ve městech a zaměření dílny. Začít, až si majitel tohle zahraje.
+
+## 99. Oprava: myš ve 3D halách
+Majitel 2. 1. 2027 hlásil, že v myčce nejde ruční mytí a není vidět kabina.
+- **Příčina:** nad scénou ležela průhledná stránka a brala si myš. Seznam stránek ve `styl.css` znal jen autoservis a sklad, chyběla v něm myčka, garáž a benzínky. Teď to platí pro každou halu přes třídu `ve-hale`, kterou nastavuje `hala.js`.
+- **Kabina** jde vybrat i u zákazníka a volba je hned nad programy. Na první úrovni myčky je napsané, že přijde s portálem na druhé. V zobrazení Seznam je napsané, že ruční mytí a kabina jsou ve 3D, s tlačítkem na zapnutí.
+- **Testy** dřív volaly mytí rovnou z kódu, proto chybu neviděly. Skupina „9 Myší“ v `mycka.cjs` posílá pohyb tomu, co je pod myší doopravdy, a hlídá všech pět hal.
