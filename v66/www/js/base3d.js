@@ -38,7 +38,7 @@ function getNightLevel(hour = state.hour + state.minute / 60) {
 function getBaseYard() {
     const own = (state.vehicles || []).filter(v => !isBranchVehicle(v) && !(v.handlingUntil > getGameMinute())), home = own.filter(v => !v.job);
     const inHall = Math.min(GARAZ.max, state.garageCapacity || 5), semis = own.filter(v => v.type === 'semi').length; let small = 0; const seat = new Map(own.map(v => [v.id, v.type === 'semi' || semis + small++ < inHall ? 'long' : 'short'])); // malé vozy stojí v hale, dokud v ní je místo
-    const card = v => ({ id: String(v.id), type: v.type, model: v.model, color: v.color, row: seat.get(v.id), trailer: v.trailer ? String(v.trailer.n || '') : '', broken: !!v.isBroken, ...(getConvoyLook(v) ? { convoy: getConvoyLook(v) } : {}) });
+    const card = v => ({ id: String(v.id), type: v.type, model: v.model, color: v.color, row: seat.get(v.id), trailer: v.trailer ? String(v.trailer.n || '') : '', broken: !!v.isBroken, ...(getConvoyLook(v) ? { convoy: getConvoyLook(v) } : {}), ...(hasTech('aero_design') ? { aero: true } : {}), polep: getWrapPick(v) });
     const yard = [], n = { long: 0, short: 0 };
     home.forEach(v => { const c = card(v); if (n[c.row] < BASE_YARD_ROWS[c.row]) { n[c.row]++; yard.push(c); } });
     const fresh = own.filter(v => v.job && !v.isBroken && isJustStarted(v) && isStartingHome(v)).sort((a, b) => (String(b.id) === base3d.want) - (String(a.id) === base3d.want)).slice(0, 3).map(v => ({ ...card(v), job: getBaseJobKey(v) }));
@@ -68,7 +68,7 @@ function getBaseModel() {
     site.forEach(s => { if (s.units && !s.level) s.level = 1; });
     if (hasQuarry() || getGravel() > 0) site.push({ id: 'gravel', n: 'Štěrk', level: Math.ceil(getGravel() / getGravelCapacity() * 5) || 1, note: `${cs(getGravel())} / ${cs(getGravelCapacity())} t` });
     const near = list => (list || []).filter(x => !x.job).slice(0, 3).map(x => ({ id: String(x.id), n: x.model })); // lodě a letadla, které stojí doma
-    return { extras: getYardExtras(), floors: getTowerStack(), hall: Math.min(GARAZ.max, state.garageCapacity || 5), site, yard, parked, home, fresh, ships: near(state.ships), planes: near(state.planes), weather: state.weather, season: getSeasonLook(), night: Math.round(getNightLevel() * 100) / 100, hour: state.hour };
+    return { cedule: getRenownTop(), plakat: getRunningPoster(), extras: getYardExtras(), floors: getTowerStack(), hall: Math.min(GARAZ.max, state.garageCapacity || 5), site, yard, parked, home, fresh, ships: near(state.ships), planes: near(state.planes), weather: state.weather, season: getSeasonLook(), night: Math.round(getNightLevel() * 100) / 100, hour: state.hour };
 }
 
 function openBaseItem(id) {
@@ -78,6 +78,7 @@ function openBaseItem(id) {
     if (floor) return +floor[1] === 0 ? showGroundModal() : +floor[1] === 1 ? showOfficeModal() : showTowerFloorModal(+floor[1]);
     if (id === 'crypto') return showCryptoModal();
     if (/^dvur:/.test(id)) return openRooms(); // dvur3d.js
+    if (id === 'cedule' || id === 'billboard') return openRenown(id === 'cedule' ? 'jmeno' : 'plakat'); // cedule3d.js
     if (id === 'garage') return openGarageFromBase();
     const tab = { workshop: 'workshop', carwash: 'carwash', warehouse: 'warehouse', gravel: 'machines', yard: 'fleet' }[id];
     tab ? openTab(tab) : showHqModal(id);
@@ -633,6 +634,13 @@ function createBase3d(T, host) {
         });
     }
 
+    // Firemní cedule u brány podle stupně jména firmy a billboard s běžící kampaní (cedule3d.js)
+    let ceduleMat = null;
+    function applySigns(m) {
+        if (m.cedule) put('cedule', 'cedule' + m.cedule, () => { const g = make2(k => SIGN_BUILD.cedule(k, m.cedule)); g.add(canWrap() ? signNames(T, m.cedule, ceduleMat = ceduleMat || wrapMaterial(T, { glow: true, done: () => { dirty = true; } })) : (b => { const [w, h, y, z] = SIGN_FACE.cedule[m.cedule]; b.position.set(0, y, z); return b; })(sign('JIRSTAN', ...SIGN_FACE.cedule[m.cedule].slice(0, 2), '#1c2f63', '#ffc21a'))); return g; }, CEDULE_SPOT.cedule, [7, 4 + m.cedule, 3]).label = { id: 'cedule', n: 'Cedule' };
+        const x = m.plakat; if (x) put('billboard', 'billboard' + JSON.stringify(x), () => { const g = make2(k => SIGN_BUILD.billboard(k)), b = posterBoard(T, posterFace(T, x, () => { dirty = true; })); g.add(b); return g; }, CEDULE_SPOT.billboard, [5.2, 6, 1.5]).label = { id: 'billboard', n: 'Billboard' };
+    }
+
     let towerTop = 0;
     function applyTower(m) {
         const [x, z] = BASE_PLACE.tower; let y = 0, roofY = 0, crane = 0;
@@ -672,7 +680,7 @@ function createBase3d(T, host) {
     }
 
     // Brána a dvůr. Vozy drží svoje místo, jezdí k rampám a branou ven a zase se vracejí.
-    const X = { T, scene, picks, mats, meshes, outdoor, sound: k => baseSound(k), site: id => model && model.site.find(s => s.id === id), drop, make2, sign, sideSign, glowMat: carGlow, pickGeo, pickMat, touch: () => { gl.shadowMap.needsUpdate = true; respin = true; dirty = true; }, riding: () => !!riding, onGone, hasGravel: () => things.has('gravel'), host, cam, gl, things, angle: () => look.a, night: () => Math.max(0, night), steer: (a, e, dt) => { if (turned) return; const k = Math.min(1, dt * 0.9); goal.a += baseWrap(a - goal.a) * k; goal.e += (e - goal.e) * k; }, wake: () => { dirty = true; }, openFloor: id => openFloor(id), setView: v => setView(v), zoomBy: f => zoomBy(f) };
+    const X = { T, scene, picks, mats, meshes, outdoor, sound: k => baseSound(k), site: id => model && model.site.find(s => s.id === id), drop, make2, sign, sideSign, edge, glowMat: carGlow, pickGeo, pickMat, touch: () => { gl.shadowMap.needsUpdate = true; respin = true; dirty = true; }, riding: () => !!riding, onGone, hasGravel: () => things.has('gravel'), host, cam, gl, things, angle: () => look.a, night: () => Math.max(0, night), steer: (a, e, dt) => { if (turned) return; const k = Math.min(1, dt * 0.9); goal.a += baseWrap(a - goal.a) * k; goal.e += (e - goal.e) * k; }, wake: () => { dirty = true; }, openFloor: id => openFloor(id), setView: v => setView(v), zoomBy: f => zoomBy(f) };
     let respin = true, riding = null, busy = false, digging = false;
     const gate = createVratnice3d(X, { phone, calm, onPass: addGatePass }); X.gate = gate;
     const traffic = createTraffic3d(X), cars = traffic.cars, fleet = createFleet3d(X); X.fleet = fleet; const floors = createFloors3d(X);
@@ -1001,7 +1009,7 @@ function createBase3d(T, host) {
         const sky = !model || model.weather !== m.weather || model.season.to !== m.season.to || model.hour !== m.hour || model.night !== m.night;
         modelText = text; model = m;
         things.forEach(t => { t.seen = t === yardLabel; });
-        applySite(m); applyExtras(m); applyHall(m); applyTower(m); applyYard(m, skip);
+        applySite(m); applyExtras(m); applySigns(m); applyHall(m); applyTower(m); applyYard(m, skip);
         things.forEach((t, id) => { if (!t.seen) { drop(t.group); if (t.pick) picks.remove(t.pick); things.delete(id); } });
         if (sky) { night = m.night; applySky(m); fleet.sky(); }
         applySeason(m);

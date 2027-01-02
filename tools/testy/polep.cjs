@@ -1,0 +1,30 @@
+// Testy polepu aut, cedule, billboardu a spojleru (polep.js, cedule3d.js) a místností v Zázemí (zazemi3d.js).
+//   node tools/testy/polep.cjs [složka www] [část názvu]
+const fs = require('fs'), path = require('path'), { test, spust, W } = require('./spoustec.cjs');
+const obr = 'data:image/webp;base64,' + fs.readFileSync(path.join(W, 'styl/polep_jirstan.webp')).toString('base64');
+const zaklad = `T.ticho(); state.start.hidden = true; startRoadEvent = () => false; state.hour = 12; state.weather = 'sun'; const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], w = t => new Promise(r => setTimeout(r, t));
+  const klik = k => $('[data-pv="' + k + '"]').click(); const auta = () => { const typ = t => CAR_DB.find(c => c.cat === t); state.vehicles = []; ['van', 'solo', 'semi'].forEach((t, i) => T.vuz(typ(t).model, { id: 70 + i, loc: 'Jirstanov', trailer: t === 'semi' ? { ...TRAILERS_DB[0], id: 9 } : null })); };
+  const scena = async () => { localStorage.setItem('jirstan_base3d', '3d'); setBaseMode('3d'); openTab('tower'); for (let i = 0; i < 300 && !base3d.view; i++) await w(100); return base3d.view; }; `;
+const m = (s, n, telo, opt = {}) => test(s, n, new Function(`return (async () => { ${zaklad} ${telo} })()`), opt);
+const http = `wrapPic.src = ${JSON.stringify(obr)}; `; // ze souboru prohlížeč obrázek do 3D nepustí
+
+let s = '1 Výběr polepu';
+m(s, 'stará hra má oranžové šipky a poškozený zápis se srovná', `state.polep = undefined; const a = getWrapPick(null); const v = []; for (const x of [null, 5, 'a', { tvar: 'x', barva: 'modra' }, {}]) { state.polep = x; openPolep(); v.push(getWrapPick(null)); } return a === 'sipky-oranz' && v.every(x => x === a) || [a, v];`);
+m(s, 'tvar a barva pro firmu se vyberou klepnutím a přežijí uložení', `auta(); openPolep(); klik('polep-tvar-blesk'); klik('polep-barva-modra'); saveGame(); loadGame(); openPolep(); return state.polep.tvar === 'blesk' && state.polep.barva === 'modra' && state.vehicles.every(v => getWrapPick(v) === 'blesk-modra') && $('[data-pv="polep-tvar-blesk"]').getAttribute('aria-pressed') === 'true';`);
+m(s, 'jedno auto může mít vlastní a vrátí se k firemnímu', `auta(); openPolep(); klik('polep-auto-70'); klik('polep-barva-ruzova'); const a = state.vehicles.map(getWrapPick).join(); klik('polep-firma-x'); return a === 'sipky-ruzova,sipky-oranz,sipky-oranz' && state.vehicles.every(v => getWrapPick(v) === 'sipky-oranz') && !state.vehicles[0].polep || a;`);
+m(s, 'každé auto jiný tvar, barva stejná', `auta(); openPolep(); klik('polep-barva-zelena'); klik('polep-stridat-x'); const p = state.vehicles.map(getWrapPick); return new Set(p).size > 1 && p.every(x => x.includes('-zelena')) || p;`);
+m(s, 'prodané auto výběr nerozbije a nic nestojí', `auta(); const k = state.money; openPolep(70); state.vehicles = []; renderRenown(); klik('polep-tvar-hvezdy'); return state.money === k && state.polep.tvar === 'hvezdy' && !$('.po-pro');`);
+m(s, 'z garáže vede tlačítko Polep', `auta(); garage.car = '70'; openPolep('70'); return getActiveTab() === 'povest' && !!getPolepCar() && $('[data-pv="polep-auto-70"]').getAttribute('aria-pressed') === 'true';`);
+const vejde = `auta(); openPolep(); await w(300); const c = $('.content'), v = []; if (c.scrollWidth > c.clientWidth + 1) v.push('šířka'); $$('#povest-box button').forEach(b => { if (b.offsetHeight < 40 || b.scrollWidth > b.clientWidth + 1) v.push(b.textContent); }); return !v.length || v;`;
+m(s, 'na počítači se všechno vejde', vejde, { okno: [1280, 593] });
+m(s, 'na telefonu se všechno vejde', vejde, { okno: [390, 844], dotyk: true });
+
+s = '2 Na základně';
+m(s, 'cedule roste se jménem firmy a billboard visí jen s kampaní', `${http} state.reputation = 80; state.renown = null; getRenown(); state.marketingCampaigns = {}; const v = await scena(), je = () => ['cedule', 'billboard'].map(k => v.things.has(k) ? 1 : 0).join(''); v.refresh(); const a = je(); const r = []; for (let i = 1; i < 5; i++) { getRenown().top = i; v.refresh(); r.push(v.things.get('cedule').sig); } hangPoster('paper'); state.marketingCampaigns = { paper: 3 }; v.refresh(); const b = je(); v.openPick('billboard'); await w(200); return a === '00' && new Set(r).size === 4 && b === '11' && getActiveTab() === 'povest' && renownView.part === 'plakat' || [a, r, b];`, { okno: [1280, 720] });
+m(s, 'auta mají polep a po změně se přelepí', `${http} auta(); const v = await scena(); v.refresh(); await w(400); const mat = () => { const x = []; v.cars.forEach(c => c.g.traverse(o => { if (o.isMesh && o.material.polygonOffset) x.push(o.material.map.uuid); })); return x; }; const a = mat(); state.polep = { tvar: 'zavod', barva: 'fialova' }; v.refresh(); const b = mat(); return a.length >= 3 && b.length === a.length && !b.some(x => a.includes(x)) || [a.length, b.length];`, { okno: [1280, 720] });
+m(s, 'spojler přijde až s výzkumem', `auta(); const v = await scena(), n = () => { let x = 0; v.cars.forEach(c => c.g.traverse(o => { if (o.isMesh) x += o.geometry.attributes.position.count; })); return x; }; state.tech = state.tech.filter(t => t !== 'aero_design'); v.refresh(); const a = n(); state.tech.push('aero_design'); v.refresh(); return n() > a || [a, n()];`, { okno: [1280, 720] });
+
+s = '3 Místnosti v Zázemí';
+m(s, 'přízemí i vedení se zařídí podle toho, co je koupené', `state.rooms = { ok: 1, have: {}, got: {}, seen: 0 }; const v = await scena(), n = id => { v.openPick(id); let x = 0; v.scene.traverse(o => { if (o.isMesh && o.visible) x += o.geometry.attributes.position.count; }); return x; }; const a = [n('floor0'), n('floor1')]; ROOM_THINGS.forEach(x => { state.rooms.have[x.id] = 3; }); ROOM_PRIZES.forEach(p => { state.rooms.got[p.id] = 1; }); const b = [n('floor0'), n('floor1')]; return b[0] > a[0] + 3000 && b[1] > a[1] + 3000 || [a, b];`, { okno: [1280, 720] });
+m(s, 'každá věc a každá cena má svůj model', `await scena(); const v = []; ROOM_THINGS.forEach(x => { if (!ROOM_BUILD[x.id] || !ROOM_SPOT[x.id]) v.push(x.id); }); ROOM_PRIZES.forEach(p => { if (!PRIZE_BUILD[p.id]) v.push(p.id); }); return !v.length || v;`, { okno: [1280, 720] });
+spust();

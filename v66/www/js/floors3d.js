@@ -460,7 +460,7 @@ function createFloors3d(X) {
     const sizeOf = id => isHouse(id) ? HOUSES[id].size : [ROOMS[id].half || 6.6, ROOMS[id].half || 6.6];
     // Kde místnost stojí: x, výška, z
     function spotOf(id) { if (!isHouse(id)) return [BASE_PLACE.tower[0], 0, BASE_PLACE.tower[1]]; const d = HOUSES[id], [x, z] = BASE_PLACE[id], [dx, dz] = d.at || [0, 0]; return [x + dx, (d.y || 0) - (d.open ? ROOM_Y : 0), z + dz]; }
-    const markOf = id => [id, level(id), isHouse(id) && HOUSES[id].mark ? HOUSES[id].mark() : ''].join();
+    const markOf = id => [id, level(id), isHouse(id) ? HOUSES[id].mark ? HOUSES[id].mark() : '' : roomMark(id)].join();
 
     // --- Stavba místnosti ---
     function build(id) {
@@ -468,7 +468,7 @@ function createFloors3d(X) {
         if (!def.open) k.box('solid', P.white, sw, 0.4, sd, 0, 0, 0).box('solid', def.floor, W + 0.1, 0.03, D + 0.1, 0, ROOM_Y - 0.03, 0).box('neon', r.color, sw + 0.06, 0.08, sd + 0.06, 0, 0.16, 0);
         if (def.terrace) BASE_BUILD.terrace(k, id);
         if (!def.open) for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, d = (i % 2 ? half : deep) + 0.1, w = i % 2 ? D : W; k.at(Math.sin(a) * d, ROOM_Y, Math.cos(a) * d, a).box('solid', P.white, w + 0.4, ROOM_LOW, 0.2, 0, 0, 0).box('solid', def.wall, w, ROOM_LOW - 0.08, 0.02, 0, 0, -0.11).box('neon', r.color, w + 0.42, 0.06, 0.22, 0, ROOM_LOW, 0); r.panels(i, def.plan[i], def.wall); }
-        def.build(r, L, X); r.finish();
+        def.build(r, L, X); if (!house) furnishRoom(r, id); r.finish();
         const [cw, cx] = def.clock || [2, half - 0.62], cy = H - 0.72;
         if (!def.open) r.walls[cw].add('solid', '#2a3040', new T.CylinderGeometry(0.33, 0.33, 0.05, 24), cx, cy, 0.12, Math.PI / 2).add('solid', '#ffffff', new T.CylinderGeometry(0.29, 0.29, 0.06, 24), cx, cy, 0.125, Math.PI / 2);
         g.add(meshes(k.geometry()));

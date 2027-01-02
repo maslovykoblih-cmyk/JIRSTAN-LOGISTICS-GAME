@@ -157,6 +157,7 @@ function createMap3d(T, host) {
         Object.values(cities).forEach(x => ['truck', 'ship', 'plane'].forEach(kind => x.here.filter(c => c.kind === kind).forEach((c, i) => { c.slot = i; })));
         const night = getNightLevel(); if (Math.abs(night - dark) > 0.01) { dark = night; table().night(night); host.style.background = `linear-gradient(${mix('#4f93e0', '#090a1f', night)}, ${mix('#cfe5fa', '#221d52', night)})`; dirty = true; }
         if (table().season(getSeasonLook())) dirty = true;
+        if (table().scene.userData.billboard(getRunningPoster(), () => { dirty = true; shade = 9; })) { dirty = true; shade = 9; }
         const text = `Den ${state.day}, ${String(state.hour).padStart(2, '0')} h · ${getSeason().n} · ${getWeatherName()}`; if (info.textContent !== text) info.textContent = text;
         card(); marks();
     }

@@ -72,7 +72,7 @@ function renderGaragePaint(v) {
     const id = garage.paint === null ? v.color || '' : garage.paint, o = getPaintOffer(v, id), won = (state.daily && state.daily.paints || []).map(p => ({ id: p, ...SEASON_PAINTS[p] })), look = getTruckLook(v.model, '');
     const dot = x => `<button type="button" role="radio" aria-checked="${x.id === id}" data-k="paint-${x.id}"><i style="--c:${x.c}"></i>${x.n}</button>`;
     return `<div class="ga-paints" role="radiogroup" aria-label="Barva auta">${[{ id: '', n: 'Tovární', c: look && look.c || '#c3ccdc' }, ...CAR_COLORS].map(dot).join('')}</div>${won.length ? `<h3>Tvoje nátěry</h3><div class="ga-paints" role="radiogroup" aria-label="Nátěry za denní zakázky">${won.map(dot).join('')}</div>` : ''}
-        <div class="sv-keys sk-down"><button type="button" class="sv-main" data-k="repaint" ${o.off ? 'disabled' : ''}>${o.say}</button></div>`;
+        <div class="sv-keys sk-down"><button type="button" class="sv-main" data-k="repaint" ${o.off ? 'disabled' : ''}>${o.say}</button><button type="button" data-k="polep">Polep</button></div>`;
 }
 const isSameTrailer = (a, b) => !!a && !!b && String(a.id) === String(b.id);
 function getGarageTrailers(v) { const own = state.trailers || []; return v.trailer && !own.some(t => isSameTrailer(t, v.trailer)) ? [v.trailer, ...own] : own; }
@@ -164,6 +164,7 @@ function clickGarage(k) {
     if (a === 'step') { const list = getGarageBays().list, tab = garage.tab; openGarageCar(list[(list.indexOf(v) + Number(id) + list.length) % list.length].id); garage.tab = tab; return renderGarage(); }
     if (a === 'tab') { Object.assign(garage, { tab: id, sell: false, paint: null }); return renderGarage(); }
     if (a === 'paint') { garage.paint = id; return renderGarage(); }
+    if (k === 'polep') return openPolep(v.id);
     if (k === 'repaint') return repaintCar(v.id, garage.paint);
     if (a === 'trailer') return hitchTrailer(v.id, id);
     if (k === 'who') { garage.choose = true; renderGarage(); getHallPanel(garage).scrollTop = 0; return; }

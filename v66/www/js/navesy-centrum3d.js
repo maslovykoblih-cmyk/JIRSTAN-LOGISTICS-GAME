@@ -63,8 +63,9 @@ function createNavesy3d(T, host, o = {}) {
     const goal = { a: -0.7, e: 0.2, zoom: 1 }, look = { a: -0.7, e: 0.2, zoom: 1, dist: 0, y: 1.7, mid: -2 }; let spin = !calm, dirty = true, clock = 0, night = -1;
     const cabId = v => v ? [v.model, v.color].join('|') : '';
     function sideSign(g, ts, sides) { for (const s of sides) hang(text(ts.text, ts.w, ts.h, '', '#ffc21a'), s * ts.x, ts.y, ts.z, s * Math.PI / 2, g); }
+    let wrap = null; // polep návěsů (cedule3d.js)
     function build(name, open, cargo) {
-        const k = new BaseKit(T); k.cargo = []; k.open = open; BASE_BUILD.truck(k, { type: 'semi', model: '', trailer: name }, 'trailer'); const g = meshes(k.geometry(), CAR), ts = getTrailerSign(name); if (ts) sideSign(g, ts, open ? [-1] : [-1, 1]); return [g, k.cargo];
+        const k = new BaseKit(T); k.cargo = []; k.open = open; BASE_BUILD.truck(k, { type: 'semi', model: '', trailer: name }, 'trailer'); const g = meshes(k.geometry(), CAR), sides = open ? [-1] : [-1, 1], ts = getTrailerSign(name), pol = canWrap() && companyWrap(T, { type: 'semi', model: '', trailer: name }, 'trailer', wrap = wrap || wrapMaterials(T, { lesk: true, done: () => { dirty = true; } }), 0, sides); if (pol) { pol.geometry.keep = true; g.add(pol); } else if (ts) sideSign(g, ts, sides); return [g, k.cargo];
     }
     function putTrailer() {
         const kind = getTrailerKind(now.trailer), [g, list] = build(now.trailer, opened); wipe(body); wipe(load); body.add(g);

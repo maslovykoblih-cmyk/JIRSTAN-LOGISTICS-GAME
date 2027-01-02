@@ -187,7 +187,7 @@ function fitBaseRoute(route, others, now, limit = 150) {
 function createTraffic3d(X) {
     const { T, scene, picks, meshes, drop, make2, sign, glowMat, pickGeo, pickMat, gate } = X;
     const cars = new Map(), slots = { long: [], short: [] }, geos = {}, known = new Set(), shown = new Map();
-    let road = 0, guests = 0, busy = false, awaited = '';
+    let road = 0, guests = 0, busy = false, awaited = '', wrap = null;
 
     // Dopravní světla u ramp a vozík, který k nim vozí palety
     const lamp = { free: new T.MeshBasicMaterial({ color: '#3ddc84' }), busy: new T.MeshBasicMaterial({ color: '#ff5c6c' }) }, lampGeo = new T.BoxGeometry(0.4, 0.4, 0.2);
@@ -209,9 +209,9 @@ function createTraffic3d(X) {
 
     // --- Vozy ---
     function carGeo(v) {
-        const key = [v.type, v.model, v.trailer, v.paint, v.color, v.convoy].join('|');
+        const key = [v.type, v.model, v.trailer, v.paint, v.color, v.convoy, v.aero].join('|');
         if (!geos[key]) {
-            const rig = getBaseRig(v), part = p => { const k = new BaseKit(T); v.type === 'bus' ? BASE_BUILD.bus(k, v.paint || 0) : BASE_BUILD.truck(k, v, p); return k.geometry(); };
+            const rig = getBaseRig(v), part = p => { const k = new BaseKit(T); v.type === 'bus' ? BASE_BUILD.bus(k, v.paint || 0) : BASE_BUILD.truck(k, v, p); if (v.aero && p === 'cab') SIGN_BUILD.spojler(k, v); return k.geometry(); };
             geos[key] = { rig, cab: part('cab'), tail: rig.tow ? part('trailer') : null };
             if (rig.tow) Object.values(geos[key].tail).forEach(g => g.translate(0, 0, -rig.ref));
         }
@@ -222,7 +222,9 @@ function createTraffic3d(X) {
         if (c.g) drop(c.g);
         c.rig = geo.rig; c.g = group(geo.cab); c.tail = null; c.beam = null;
         if (geo.tail) { c.tail = group(geo.tail); c.tail.position.z = geo.rig.ref; c.g.add(c.tail); }
-        if (!c.guest) { // firemní nápis na bocích
+        if (!c.guest && canWrap()) { // polep na bocích (cedule3d.js)
+            wrap = wrap || wrapMaterials(T, { clip: X.edge, done: X.wake }); for (const [g, part, dz] of [[c.g, 'cab', 0], [c.tail, 'trailer', -c.rig.ref]]) { const m = g && companyWrap(T, c.v, part, wrap, dz); if (m) g.add(m); }
+        } else if (!c.guest) { // firemní nápis na bocích
             const load = !!c.v.convoy; // plošina s nákladem nemá boky na nápis
             const ts = !load && c.tail && getTrailerSign(c.v.trailer); if (ts) c.tail.add(X.sideSign(ts.text, ts.w, ts.h, ts.x, ts.y, ts.z - c.rig.ref));
             if (c.v.type === 'solo' && !load) c.g.add(X.sideSign('JIRSTAN LOGISTICS', 4.8, 0.72, 1.29, 2.7, -1.4));

@@ -93,11 +93,13 @@ function createSalon3d(T, host) {
     function tidy() { if (geos.size > 36) geos.forEach((x, k) => { if (x.at < turnNo) { Object.values(x.g).forEach(g => g.dispose()); geos.delete(k); } }); }
     const asCar = c => ({ type: c.type, model: c.model, color: getSalonColor(c), trailer: c.type === 'semi' && salon.trailer ? 'PLACHTA' : '' });
     function sideSigns(g, text, w, h, x, y, z) { for (const s of [-1, 1]) { const m = sign(text, w, h, BASE_PAL.navy, '#ffc21a'); m.position.set(s * x, y, z); m.rotation.y = s * Math.PI / 2; g.add(m); } }
+    let wrap = null; // polep aut (cedule3d.js)
     function build(v, mats, own) {
         const g = meshes(geoOf(v, 'cab'), mats), p = getTruckPlate(v);
-        if (v.trailer) { g.add(meshes(geoOf(v, 'trailer'), mats)); const ts = getTrailerSign(v.trailer); if (ts) sideSigns(g, ts.text, ts.w, ts.h, ts.x, ts.y, ts.z); }
-        if (own && v.type === 'solo') sideSigns(g, 'JIRSTAN LOGISTICS', 4.8, 0.72, 1.29, 2.7, -1.4);
-        if (own && v.type === 'van') sideSigns(g, 'JIRSTAN', 2.2, 0.5, 1.04, 1.82, -0.9);
+        const pol = canWrap(); if (pol) for (const part of ['cab', v.trailer && 'trailer']) { const m = part && (own || part === 'trailer') && companyWrap(T, v, part, wrap = wrap || wrapMaterials(T, { lesk: true, done: () => { dirty = true; } })); if (m) g.add(m); }
+        if (v.trailer) { g.add(meshes(geoOf(v, 'trailer'), mats)); const ts = getTrailerSign(v.trailer); if (ts && !pol) sideSigns(g, ts.text, ts.w, ts.h, ts.x, ts.y, ts.z); }
+        if (own && !pol && v.type === 'solo') sideSigns(g, 'JIRSTAN LOGISTICS', 4.8, 0.72, 1.29, 2.7, -1.4);
+        if (own && !pol && v.type === 'van') sideSigns(g, 'JIRSTAN', 2.2, 0.5, 1.04, 1.82, -0.9);
         if (p) { const m = sign(p.text, p.w, p.h, p.bg, p.fg); m.position.set(0, p.y, p.z); g.add(m); }
         return g;
     }

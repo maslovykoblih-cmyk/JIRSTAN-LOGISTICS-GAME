@@ -7,12 +7,12 @@
 
 // c = barva plakátu, gives = co přinese, dokud běží
 const PROMO_PLACES = {
-    paper: { n: 'Noviny', c: '#ffc933', gives: 'Ozvou se dva lidé z okolí, kteří potřebují něco odvézt.' },
-    radio: { n: 'Rádio', c: '#22c3bd', gives: 'O práci se přihlásí zkušený řidič navíc.' },
-    social: { n: 'Internet', c: '#5b8cff', gives: 'Do servisu přijede každý den zákazník navíc.' },
-    tv: { n: 'Televize', c: '#a66bff', gives: 'Hned přijde nabídka nové smlouvy.' },
-    esport: { n: 'Slavnost', c: '#ff6a4d', gives: 'V Jirstanově visí praporky a řidiči mají lepší náladu.' },
-    viral: { n: 'Všude naráz', c: '#ff4f9a', gives: 'Zakázky z okolí, zkušený řidič i zákazník do servisu.' }
+    paper: { n: 'Noviny', c: '#ffc933', bg: 'plakat_paper', gives: 'Ozvou se dva lidé z okolí, kteří potřebují něco odvézt.' },
+    radio: { n: 'Rádio', c: '#22c3bd', bg: 'plakat_radio', gives: 'O práci se přihlásí zkušený řidič navíc.' },
+    social: { n: 'Internet', c: '#5b8cff', bg: 'plakat_social', gives: 'Do servisu přijede každý den zákazník navíc.' },
+    tv: { n: 'Televize', c: '#a66bff', bg: 'plakat_tv', gives: 'Hned přijde nabídka nové smlouvy.' },
+    esport: { n: 'Slavnost', c: '#ff6a4d', bg: 'plakat_esport', gives: 'V Jirstanově visí praporky a řidiči mají lepší náladu.' },
+    viral: { n: 'Všude naráz', c: '#ff4f9a', bg: 'plakat_viral', gives: 'Zakázky z okolí, zkušený řidič i zákazník do servisu.' }
 };
 const PROMO_SAY = {
     ridic: ['S námi to dojede', 'Vždycky s úsměvem', 'Za každou zásilkou je člověk', 'Zavolejte, přijedeme', 'Dobré ráno, vezu vám to'],
@@ -58,7 +58,7 @@ function promoDaily() { const x = getRunningPoster(); if (x && state.day % 2 ===
 
 // --- Jak plakát vypadá ---
 function posterHtml(x, cls = '') {
-    return `<span class="pm-plakat ${x.kind} ${cls}" style="--c:${PROMO_PLACES[x.where].c}"><img src="${txt(x.img)}" alt="" onerror="imgFallback(this)"><b>${txt(x.say)}</b><em>JIRSTAN</em></span>`;
+    return `<span class="pm-plakat ${x.kind} ${cls}" style="--c:${PROMO_PLACES[x.where].c}">${x.kind === 'mesto' ? '' : `<img class="pozadi" src="styl/${PROMO_PLACES[x.where].bg}.webp" alt="">`}<img src="${txt(x.img)}" alt="" onerror="imgFallback(this)"><b>${txt(x.say)}</b><em>JIRSTAN</em></span>`;
 }
 function getPromoHtml() {
     const p = getPromo(), now = getPosterNow(), place = PROMO_PLACES[p.where], c = CAMPAIGNS[p.where], broke = state.money < c.cost, run = state.marketingCampaigns || {}, list = PROMO_SAY[now.kind], days = c.days || c.run, who = (kind, id, n, img, color) => `<button type="button" data-pv="kdo-${kind}-${txt(id)}" aria-pressed="${now.kind === kind && String(now.id) === String(id)}"><img src="${txt(img)}" alt="" class="${kind}" style="--c:${color}" onerror="imgFallback(this)"><span>${txt(n)}</span></button>`;

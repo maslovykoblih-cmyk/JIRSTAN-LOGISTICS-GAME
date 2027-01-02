@@ -104,15 +104,15 @@ function getRenownHtml() {
         <section class="pv-blok"><h2>Co se o tobě povídalo</h2>${r.log.length ? `<ul class="pv-log">${[...r.log].reverse().map(x => { const ago = state.day - x.day; return `<li><span>${txt(x.why[0].toUpperCase() + x.why.slice(1))}<small>${ago <= 0 ? 'dnes' : ago === 1 ? 'včera' : `před ${ago} dny`}</small></span><b class="${x.d > 0 ? 'plus' : 'minus'}">${fxNumber(x.d, false)}</b></li>`; }).join('')}</ul>` : '<p>Zatím nic. Stačí poslat auto a doručit včas.</p>'}</section>`;
 }
 function renderRenown() {
-    const el = document.getElementById('povest-box'); if (!el || getActiveTab() !== 'povest') return; const r = getRenown(), promo = renownView.part === 'plakat'; r.seen = r.top;
+    const el = document.getElementById('povest-box'); if (!el || getActiveTab() !== 'povest') return; const r = getRenown(), promo = renownView.part === 'plakat', polep = renownView.part === 'polep'; r.seen = r.top;
     if (!el.firstChild) el.innerHTML = '<div class="pv-tabs"></div><div class="pv-telo"></div>';
-    putTower(el.firstChild, `<div class="sv-tabs" role="group" aria-label="Pověst">${[['jmeno', 'Jméno firmy'], ['plakat', 'Plakáty']].map(([k, n]) => `<button type="button" data-pv="part-${k}" data-ve="part-${k}" aria-pressed="${renownView.part === k}">${n}</button>`).join('')}</div>`);
+    putTower(el.firstChild, `<div class="sv-tabs" role="group" aria-label="Pověst">${[['jmeno', 'Jméno firmy'], ['plakat', 'Plakáty'], ['polep', 'Polep aut']].map(([k, n]) => `<button type="button" data-pv="part-${k}" data-ve="part-${k}" aria-pressed="${renownView.part === k}">${n}</button>`).join('')}</div>`);
     el.lastChild.className = 'pv-telo ' + renownView.part;
     const box = el.lastChild, typing = document.activeElement && document.activeElement.id === 'pm-say', at = typing && document.activeElement.selectionStart, row = box.querySelector('.pm-kdo'), x = row ? row.scrollLeft : 0;
-    putTower(box, promo ? getPromoHtml() : getRenownHtml()); const again = box.querySelector('.pm-kdo'); if (again) again.scrollLeft = x; if (typing) { const i = document.getElementById('pm-say'); if (i) { i.focus({ preventScroll: true }); i.setSelectionRange(at, at); } }
+    putTower(box, polep ? getPolepHtml() : promo ? getPromoHtml() : getRenownHtml()); if (polep) drawPolep(box); const again = box.querySelector('.pm-kdo'); if (again) again.scrollLeft = x; if (typing) { const i = document.getElementById('pm-say'); if (i) { i.focus({ preventScroll: true }); i.setSelectionRange(at, at); } }
 }
 document.getElementById('povest-box').addEventListener('click', e => {
     const b = e.target.closest('[data-pv]'); if (!b) return; const k = b.dataset.pv;
-    if (k.startsWith('part-')) renownView.part = k.slice(5); else if (k === 'crisis') buyMarketing('crisis'); else if (!clickPromo(k)) return;
+    if (k.startsWith('part-')) renownView.part = k.slice(5); else if (k === 'crisis') buyMarketing('crisis'); else if (!clickPolep(k) && !clickPromo(k)) return;
     renderRenown();
 });

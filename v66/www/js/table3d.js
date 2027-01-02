@@ -198,6 +198,19 @@ const buildMapTable = (() => {
             const at = (id, i, z) => id === 'winter' && r.c[1] - z / r.k < 43.5 ? WOODS.summer[i % 4] : WOODS[id][id === 'spring' && i % 12 === 3 ? 3 : i % (id === 'spring' ? 3 : 4)];
             spots.forEach(([, z], i) => tree.setColorAt(i, tint.set(at(look.from, i, z)).lerp(other.set(at(look.to, i, z)), look.t))); tree.instanceColor.needsUpdate = true; return true;
         }
+        // Překladiště (prekladiste3d.js): list = [{ mesto, stupen }]. Sníh a světla v oknech dostanou jako domy, stromy pod halou zmizí.
+        const halls = { g: null, at: {} };
+        function depots(list) {
+            if (halls.g) { scene.remove(halls.g); halls.g.traverse(m => m.geometry && m.geometry.dispose()); halls.g = null; } halls.at = {}; const kd = new BaseKit(T);
+            list.forEach(({ mesto, stupen }) => {
+                if (!names.includes(mesto)) return; const [x, z] = r.xz(mapRoutes.at(mesto)), p = depotMisto(r, mesto, map.land, Object.values(halls.at).map(h => [h.x, h.z])), X = x + p[0], Z = z + p[1];
+                kd.base.makeScale(r.s, r.s, r.s).setPosition(X, GROUND, Z); DEPOT_BUILD[stupen](kd); halls.at[mesto] = new T.Vector3(X, GROUND + 0.9 * r.s, Z);
+            });
+            if (list.length) { const { solid, ...rest } = kd.geometry(); if (solid) halls.g = build({ town: solid, ...rest }); }
+            const away = ([x, z]) => Object.values(halls.at).some(h => Math.abs(h.x - x) < 1.25 * r.s && z > h.z - 0.85 * r.s && z < h.z + 1.3 * r.s);
+            spots.forEach((q, i) => { o.position.set(q[0], GROUND, q[1]); o.scale.setScalar(away(q) ? 0 : q[2]); o.updateMatrix(); tree.setMatrixAt(i, o.matrix); }); tree.instanceMatrix.needsUpdate = true;
+        }
+        const depotOf = n => halls.at[n] || null; // kam dát popisek a kam se klepe
         const mix = (a, b, t) => tint.set(a).lerp(new T.Color(b), t);
         function night(t) { // 0 den, 1 noc
             hemi.color.copy(mix('#e6efff', '#6f78d8', t)); hemi.groundColor.copy(mix('#7a7891', '#2c2a55', t)); hemi.intensity = 1.75 - 0.35 * t; sun.color.copy(mix('#fff3df', '#8fa4ff', t)); sun.intensity = 2.7 - 1.7 * t;
@@ -219,6 +232,17 @@ const buildMapTable = (() => {
         }
         const dropCar = c => scene.remove(c.g);
 
+        // Billboard s běžící kampaní u Jirstanova (cedule3d.js). x = getRunningPoster() nebo null
+        let bill = null, billKey = '';
+        function billboard(x, done) {
+            const key = x && names.includes('Jirstanov') ? JSON.stringify(x) : ''; if (key === billKey) return false; billKey = key;
+            if (bill) { scene.remove(bill); bill.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) { o.material.map.dispose(); o.material.dispose(); } }); bill = null; }
+            if (!key) return true;
+            const k = new BaseKit(T), [a, b] = r.xz(mapRoutes.at('Jirstanov')), s = 0.3 * r.s; SIGN_BUILD.billboard(k, 'win'); bill = build(k.geometry()); const p = posterBoard(T, posterFace(T, x, done)); bill.add(p);
+            bill.position.set(a + CEDULE_SPOT.mapa[0] * r.s, GROUND, b + CEDULE_SPOT.mapa[1] * r.s); bill.scale.setScalar(s); return true;
+        }
+        scene.userData.billboard = billboard;
+
         // Trasa vybraného vozu
         const trail = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: PAL.gold, transparent: true, opacity: 0.85, side: T.DoubleSide })); trail.visible = false; scene.add(trail);
         function route(pts, sea) {
@@ -230,7 +254,7 @@ const buildMapTable = (() => {
         const spotOf = n => { const [x, z] = r.xz(mapRoutes.at(n)), t = getMapTown(n); return new T.Vector3(x, GROUND + (t[1] === 'base' ? 2.7 : t[0] > 5 ? 2.1 : 1.1) * r.s, z); };
         const drift = dt => clouds.forEach((c, i) => { c.position.x += dt * (0.25 + i * 0.03) * r.s; if (c.position.x > r.w / 2 - 2) c.position.x = -r.w / 2 + 2; });
         function dispose() { scene.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) [].concat(m.material).forEach(x => x.dispose()); }); Object.values(forms).forEach(g => g.dispose()); trash.forEach(t => t.dispose()); if (sun.shadow.map) sun.shadow.map.dispose(); }
-        return { r, name, scene, names, night, season, addCar, dropCar, route, spotOf, drift, dispose, sun, GROUND, WATER, bridges };
+        return { r, name, scene, names, night, season, depots, depotOf, addCar, dropCar, route, spotOf, drift, dispose, sun, GROUND, WATER, bridges };
     };
     table.town = town; // stavby měst si půjčuje i benzínka (pumpy3d.js)
     return table;
