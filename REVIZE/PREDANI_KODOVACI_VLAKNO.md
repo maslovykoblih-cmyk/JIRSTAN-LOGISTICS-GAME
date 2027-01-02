@@ -39,7 +39,7 @@ Po každé etapě nechat majitele hrát a na další počkat.
 - Soubory ve `v66/www/js/` sdílejí jeden prostor jmen, nové jméno nejdřív vyhledat.
 - Barvy v nových stylech přes `var(--bila,#fff)`, `var(--text-main)` a podobně, jinak nefunguje tmavý režim.
 - Zkoušet na 1536×712, 1280×593 a telefonu 390×844.
-- Zázemí ve věži: `zazemi.js`, `zazemi.css`, test `tools/testy/zazemi.cjs`. Zbytek etapy 4b je v plánu.
+- Zázemí ve věži: `zazemi.js`, `zazemi.css`, věci venku `dvur3d.js`, test `tools/testy/zazemi.cjs`. Zbytek etapy 4b je v plánu.
 - Pověst: `povest.js`, plakáty `promo.js`, laboratoř `vyzkum-objevy.js`, styly `povest.css`, test `tools/testy/povest.cjs`.
 - Přání staveb: logika `mestecko-zakazky.js`, stránka `mestecko.js`, obrázek `mestecko-obraz.js`, test `tools/testy/mestecko.cjs`.
 

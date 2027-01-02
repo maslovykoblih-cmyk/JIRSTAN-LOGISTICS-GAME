@@ -68,7 +68,7 @@ function getBaseModel() {
     site.forEach(s => { if (s.units && !s.level) s.level = 1; });
     if (hasQuarry() || getGravel() > 0) site.push({ id: 'gravel', n: 'Štěrk', level: Math.ceil(getGravel() / getGravelCapacity() * 5) || 1, note: `${cs(getGravel())} / ${cs(getGravelCapacity())} t` });
     const near = list => (list || []).filter(x => !x.job).slice(0, 3).map(x => ({ id: String(x.id), n: x.model })); // lodě a letadla, které stojí doma
-    return { floors: getTowerStack(), hall: Math.min(GARAZ.max, state.garageCapacity || 5), site, yard, parked, home, fresh, ships: near(state.ships), planes: near(state.planes), weather: state.weather, season: getSeasonLook(), night: Math.round(getNightLevel() * 100) / 100, hour: state.hour };
+    return { extras: getYardExtras(), floors: getTowerStack(), hall: Math.min(GARAZ.max, state.garageCapacity || 5), site, yard, parked, home, fresh, ships: near(state.ships), planes: near(state.planes), weather: state.weather, season: getSeasonLook(), night: Math.round(getNightLevel() * 100) / 100, hour: state.hour };
 }
 
 function openBaseItem(id) {
@@ -77,6 +77,7 @@ function openBaseItem(id) {
     const floor = /^floor(\d)$/.exec(id);
     if (floor) return +floor[1] === 0 ? showGroundModal() : +floor[1] === 1 ? showOfficeModal() : showTowerFloorModal(+floor[1]);
     if (id === 'crypto') return showCryptoModal();
+    if (/^dvur:/.test(id)) return openRooms(); // dvur3d.js
     if (id === 'garage') return openGarageFromBase();
     const tab = { workshop: 'workshop', carwash: 'carwash', warehouse: 'warehouse', gravel: 'machines', yard: 'fleet' }[id];
     tab ? openTab(tab) : showHqModal(id);
@@ -620,6 +621,18 @@ function createBase3d(T, host) {
     }
     const make2 = fn => { const k = new BaseKit(T); fn(k); return meshes(k.geometry()); };
 
+    // Vybavení ze Zázemí, které je vidět i venku (dvur3d.js)
+    function applyExtras(m) {
+        (m.extras || []).forEach(s => {
+            const [x, z, w, h, d] = YARD_SPOT[s.id];
+            put('dvur:' + s.id, 'dvur' + s.level, () => {
+                const g = make2(k => YARD_BUILD[s.id](k, s.level));
+                if (s.id === 'dodavka') { const v = make('truck', { type: 'van', model: 'Fiat Ducato', color: '', trailer: '' }, 'cab'); v.position.y = 0.66; g.add(v); }
+                return g;
+            }, [x, 0, z], [w, h, d]).label = s;
+        });
+    }
+
     let towerTop = 0;
     function applyTower(m) {
         const [x, z] = BASE_PLACE.tower; let y = 0, roofY = 0, crane = 0;
@@ -988,7 +1001,7 @@ function createBase3d(T, host) {
         const sky = !model || model.weather !== m.weather || model.season.to !== m.season.to || model.hour !== m.hour || model.night !== m.night;
         modelText = text; model = m;
         things.forEach(t => { t.seen = t === yardLabel; });
-        applySite(m); applyHall(m); applyTower(m); applyYard(m, skip);
+        applySite(m); applyExtras(m); applyHall(m); applyTower(m); applyYard(m, skip);
         things.forEach((t, id) => { if (!t.seen) { drop(t.group); if (t.pick) picks.remove(t.pick); things.delete(id); } });
         if (sky) { night = m.night; applySky(m); fleet.sky(); }
         applySeason(m);

@@ -80,7 +80,7 @@ function getRoomCard(x) {
 function renderRooms() {
     const box = document.getElementById('zazemi-box'); if (!box || tower.tab !== 'zazemi' || getActiveTab() !== 'tower') return; checkRoomPrizes(); const r = getRooms(); r.seen = Object.keys(r.got).length;
     const part = id => ROOM_THINGS.filter(x => x.part === id).map(getRoomCard).join('');
-    const html = `<h2>Přízemí pro řidiče</h2><div class="zz-veci">${part('lide')}</div><h2>Vedení firmy</h2><div class="zz-veci">${part('vedeni')}</div>
+    const html = `<h2>Přízemí pro řidiče</h2><p class="zz-uvod">Každá věc má svoje místo i venku na základně.</p><div class="zz-veci">${part('lide')}</div><h2>Vedení firmy</h2><div class="zz-veci">${part('vedeni')}</div>
         <h2>Vitrína</h2><p class="zz-uvod">Tohle se koupit nedá, firma si to musí vysloužit.</p><div class="zz-vitrina">${ROOM_PRIZES.map(p => `<figure class="${r.got[p.id] === undefined ? 'neni' : ''}" style="--c:${p.c}">${getRoomIcon(p, 'velka')}<figcaption><b>${p.n}</b><small>${r.got[p.id] === undefined ? `Dostaneš ${p.how}` : `den ${r.got[p.id]}`}</small></figcaption></figure>`).join('')}</div>`;
     if (box.dataset.html === html) return; const on = box.contains(document.activeElement) && document.activeElement.dataset.zz; box.dataset.html = html; box.innerHTML = html;
     if (on) { const b = box.querySelector(`[data-zz="${on}"]`); if (b) b.focus({ preventScroll: true }); }

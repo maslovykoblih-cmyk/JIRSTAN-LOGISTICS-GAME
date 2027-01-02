@@ -361,7 +361,7 @@ Pro **etapu 4**, ta je hotová a běží i bez toho. Hra si zatím plakát sklá
 ---
 
 ## G16. Zázemí uvnitř věže
-Pro kapitolu 92, hra běží i bez toho. Hráč kupuje věci do přízemí a do 1. patra a zatím je vidí jen na kartách.
+Pro kapitolu 92, hra běží i bez toho. Hráč kupuje věci do přízemí a do 1. patra. Venku na dvoře už je vidí (`v66/www/js/dvur3d.js`, jednoduché stavby, klidně je vylepši se stejnými názvy a místy `YARD_SPOT`), uvnitř věže zatím jen na kartách.
 
 - **Soubor:** nový `podklady/modely/zazemi3d.js`, stavba přes `BaseKit`. Funkce `ROOM_BUILD[vec](k, stupen)`, stupeň je 1 až 3 a vyšší stupeň obsahuje i věci z nižších. Modely pater v `floors3d.js` se nemění, tohle je vrstva navíc.
 - **Přízemí:** `kuchyn` (konvice, linka, velký stůl), `sprchy` (dveře sprchy, skříňky, sauna), `gauc` (starý gauč, křesla s televizí, postele), `hry` (stolní fotbálek, kulečník, závodní automat), `kocour` (pelíšek, škrabadlo, domeček a kocour), `nastenka` (korek, rám s pohledy, mapa s vlaječkami), `hudba` (rádio, gramofon, malé pódium).

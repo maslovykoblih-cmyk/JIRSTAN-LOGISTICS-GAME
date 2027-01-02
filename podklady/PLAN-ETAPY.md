@@ -124,7 +124,7 @@ Etapa má čtyři části, po každé se dá hrát.
 
 **Přání majitele (2. 1. 2027):** v kariéře není ve věži dlouho co vylepšovat. Nemusí mít všechno účinek, ale má to růst s firmou a být tam něco i pro řidiče.
 
-1. **Hotovo** (kapitola 92): patra se odemykají po 2., 3. a 4. kapitole, vybavení přízemí a vedení, vitrína s vyslouženými věcmi.
+1. **Hotovo** (kapitola 92): patra se odemykají po 2., 3. a 4. kapitole, vybavení přízemí a vedení, vitrína s vyslouženými věcmi. Dvůr kolem věže roste s tím, co se koupí.
 2. Zbývá, až si majitel zahraje: každé patro má místo „úroveň 2 z 5“ vlastní vybavení se jménem (trenažér v akademii, střižna v reklamním studiu).
 3. Zbývá: totéž u servisu a budov (kavárnička pro čekající zákazníky, šatna mechaniků, zahrádka u relax zóny).
 

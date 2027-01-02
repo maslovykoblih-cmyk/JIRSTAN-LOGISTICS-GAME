@@ -1536,9 +1536,10 @@ Majitel napsal, že ve věži dlouho není co vylepšovat. Patra se odemykala a�
 - **Účinek** má jen kuchyňka (nálada za noc +1 až +3) a sprchy (odpočinek za noc +2 až +6). Každá koupě v přízemí jednou zvedne náladu všem o 2, komu se splnilo přání, tomu o 8.
 - **Oblíbená věc:** každý řidič má svou, počítá se z jeho čísla a jména a nikam se neukládá. Je na jeho kartě a mluví o ní.
 - **Vitrína:** osmnáct věcí, které se nedají koupit (zakázky, první auta, servis, Jirstanov, pověst, konvoj, sny, výzkum). Nová se ohlásí na Domů jedním řádkem. Stará hra dostane vysloužené věci potichu.
+- **Dvůr roste taky** (`dvur3d.js`, `applyExtras` v `base3d.js`): každá věc ze Zázemí má svoje místo venku a s každým stupněm přibude víc. Pruh trávy u parkoviště: piknik s grilem a pergolou, hřiště, lehátka, pódium, kocour s domečkem, nástěnka, šatna se saunou a kavárnička. U věže truhlíky a slunečníky, u silnice vlajky, v rohu u brány glóbus. Z vitríny tam stojí první dodávka na podstavci a zlatý volant. Nová firma má dvůr prázdný. Je to vidět ve 3D, ve 2D i ve srovnání Tehdy a teď, klepnutí otevře Zázemí. Trasy aut se věcem vyhýbají, hlídá to `brana.cjs`.
 - **Uložení:** `state.rooms = { ok, have, got, seen }`, chybějící nebo poškozený záznam se srovná.
-- **Co čeká na grafiku (G16):** předměty uvnitř věže ve 3D. Zatím jsou vidět jen na kartách a v řeči řidičů.
+- **Co čeká na grafiku (G16):** předměty uvnitř věže ve 3D. Uvnitř zatím vidět nejsou, venku na dvoře ano.
 
 **Výdělek.** Měření se dopíše.
 
-Testy jsou v nové sadě `zazemi.cjs` (16).
+Testy jsou v nové sadě `zazemi.cjs` (19).
