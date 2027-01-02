@@ -757,3 +757,17 @@ Slavnosti jsou v kalendáři a hráč o nich ví předem. Události přijdou ná
 - **Spojler:** `SIGN_BUILD.spojler(k, v)` sedne podle modelu: oblouk na střechu tahače, křidélko dozadu na dodávku a skříňový vůz. V patchi se objeví všem vlastním autům na základně po výzkumu `aero_design`. Kreslení nepřidá, je ve stejné síti jako auto.
 - **Otevření ze souboru na disku:** prohlížeč tam obrázky do 3D nepustí, proto zůstanou dosavadní nápisy a cedule mají jednoduché písmo (`canWrap()`).
 - **Vyzkoušeno v kopii hry:** základna se všemi stupni cedule, den, noc, zima, velikost telefonu, autosalon, návěs i s rozhrnutým bokem, mapa, výměna polepu za běhu a střídání, bez chyb. Základna má se všemi novinkami o 9 až 11 kreslení víc (194 → 203 až 205), z toho díl jsou znaky na tahačích. Mapa o 3 (185 → 188). Na skutečném telefonu vyzkoušeno není.
+
+## Zázemí uvnitř věže: vybavení přízemí a vedení, vitrína (G16)
+
+**Čeká na schválení majitele.** Náhledy `zazemi.jpg` (obě patra s plným vybavením ve hře) a `zazemi-stupne.jpg` (všech dvanáct věcí po stupních).
+
+- **Soubory:** `modely/zazemi3d.js` (patří do `v66/www/js/`, v `index.html` hned za `floors3d.js`) a `modely/zazemi.patch` (tři řádky ve hře). Bez obrázků. Patch jde použít sám i spolu s `prekladiste.patch` a `cedule.patch` v libovolném pořadí.
+- **Zapojení:** `furnishRoom(r, patro)` se volá hned po `def.build(...)` a před `r.finish()`. Postaví všechno, co je v `getRooms()`, a přidá překážky i místa pro lidi. `roomMark(patro)` je v `markOf()`, takže se otevřené patro po koupi samo přestaví. Modely pater se nemění.
+- **Stavba:** `ROOM_BUILD[vec](k, stupen)` podle zadání, `ROOM_BUILD.vitrina(k, ids)`. Mapy na zdi jsou zvlášť v `ROOM_WALL`, protože mají zmizet se stěnou. Co se hýbe (kocour, deska gramofonu, glóbus, rybky), je v `ROOM_MOVE`. Předměty do vitríny jsou v `PRIZE_BUILD`, klíče odpovídají `ROOM_PRIZES`. Nová cena potřebuje nový řádek tam, na polici je místo pro 18 věcí a všechna jsou obsazená.
+- **Kde co stojí (`ROOM_SPOT`), přízemí:** kuchyňka u levé zdi a velký stůl přes dosavadní stůl, sprchy a sauna mezi skříňkami a recepcí, odpočívárna vpravo vpředu a palanda u pravé zdi, herna vpravo od recepce, kocour u pravé zdi vedle sedačky, stěna vzpomínek na zadní zdi nad tabulí, hudba v levém předním rohu, vitrína mezi vchodem a recepcí.
+- **Kde co stojí, vedení:** nový stůl obalí dosavadní stůl majitele, zasedačka je kolem dosavadního stolu, mapa republiky za majitelem, mapa Evropy na levé zdi, glóbus uprostřed, zeleň za Simonou, kavárnička vpravo před akváriem.
+- **Lidé (`ROOM_USE`):** vaří, jedí u stolu, sedí v sauně, na gauči, v křeslech i na palandě, hrají fotbálek a kulečník, sedí v závodním automatu, stojí u mikrofonu, píšou na tabuli, ukazují na plátno a obsluhují kávovar. Všechno používá pohyby, které hra už má.
+- **Náročnost:** stupeň přidá nejvýš 468 trojúhelníků (zadání chtělo 400, přes to jsou kuchyň, pódium, kulečník, bar a pražírna), plná vitrína asi 1 700. Všechno vybavení přidá nejvýš 10 kreslení na patro (přízemí 50 → 59, vedení 56 → 66).
+- **Vyzkoušeno v kopii hry:** všechny tři stupně v malém i velkém patře, den, noc, velikost telefonu, klidný režim a koupě při otevřeném patře, bez chyb. Ke každému místu vede cesta. Na skutečném telefonu vyzkoušeno není.
+- **Dvůr:** `dvur3d.js` zůstal, jak je.
