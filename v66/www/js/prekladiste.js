@@ -8,7 +8,7 @@
 
 const DEPOT_TOWNS = ['Brno', 'Plzeň', 'Ostrava', 'Vídeň', 'Drážďany', 'Bratislava'];
 const DEPOT_SIZE = [null, { n: 'Malá rampa', cars: 2, stock: 12, cost: 400000, rent: 4000 }, { n: 'Hala', cars: 4, stock: 24, cost: 900000, rent: 9000 }, { n: 'Velká hala', cars: 8, stock: 48, cost: 1800000, rent: 18000 }];
-const DEPOT_LOADS = { van: 2, solo: 4, semi: 8 }, DEPOT_PAY = 1.5, DEPOT_LOOP = 1.6, DEPOT_LOW = 5; // na kolik rozvozů vystačí náklad z jednoho auta, násobek běžné ceny, rozvoz je okruh delší než přímá cesta, kolik rozvozů na dodávku má být v zásobě
+const DEPOT_LOADS = { van: 2, solo: 4, semi: 8 }, DEPOT_PAY = 2, DEPOT_HAUL = 1.3, DEPOT_LOOP = 1.6, DEPOT_LOW = 5; // na kolik rozvozů vystačí náklad z jednoho auta, násobek běžné ceny za rozvoz a za náklad do haly, rozvoz je okruh delší než přímá cesta, kolik rozvozů na dodávku má být v zásobě
 const DEPOT_CARGO = ['Balíky pro sousedy', 'Nábytek po kusech', 'Zboží do obchůdků', 'Květináče a hlína', 'Knihy a hračky', 'Kola a koloběžky z výprodeje'];
 const DEPOT_BIG = ['Palety pro překladiště', 'Smíšený náklad', 'Velká zásilka balíků'];
 
@@ -66,7 +66,7 @@ function getDepotRun(d, v) {
     const near = getDepotNear(d.mesto), dest = near[d.runs % near.length], dist = Math.round(getRouteKm(d.mesto, dest) * DEPOT_LOOP); d.runs++;
     return { id: newRideId(), depotRun: d.mesto, type: 'van', from: d.mesto, dest, dist, cargo: DEPOT_CARGO[d.runs % DEPOT_CARGO.length], reqLic: null, pay: Math.floor(getRidePay('van', dist) * DEPOT_PAY + getFuelExtra('van', dist)) };
 }
-function getDepotRide(v, from, to) { const dist = getRouteKm(from, to); return { id: newRideId(), depotLoad: to, type: v.type, from, dest: to, dist, cargo: DEPOT_BIG[Math.floor(rollDay('hala' + to + v.id) * DEPOT_BIG.length)], reqLic: null, pay: Math.floor(getRidePay(v.type, dist) + getFuelExtra(v.type, dist)) }; }
+function getDepotRide(v, from, to) { const dist = getRouteKm(from, to); return { id: newRideId(), depotLoad: to, type: v.type, from, dest: to, dist, cargo: DEPOT_BIG[Math.floor(rollDay('hala' + to + v.id) * DEPOT_BIG.length)], reqLic: null, pay: Math.floor(getRidePay(v.type, dist) * DEPOT_HAUL + getFuelExtra(v.type, dist)) }; }
 // Auto, které může hned odvézt velký náklad. Největší má přednost.
 const getDepotTruck = (small = true) => state.vehicles.filter(v => canConvoy(v) && isDepotFit(v) && !v.stayHome && !inConvoy(v) && !(v.handlingUntil > getGameMinute()) && v.loc === 'Jirstanov' && (small || v.type !== 'van')).sort((a, b) => DEPOT_LOADS[b.type] - DEPOT_LOADS[a.type])[0];
 // Jedna cesta může zajet do víc hal za sebou
