@@ -1540,6 +1540,6 @@ Majitel napsal, že ve věži dlouho není co vylepšovat. Patra se odemykala a�
 - **Uložení:** `state.rooms = { ok, have, got, seen }`, chybějící nebo poškozený záznam se srovná.
 - **Co čeká na grafiku (G16):** předměty uvnitř věže ve 3D. Uvnitř zatím vidět nejsou, venku na dvoře ano.
 
-**Výdělek.** Měření se dopíše.
+**Výdělek** střední firmy (4 auta, 15 dní, 18 her): bez vybavení 315 100 Kč za den, s plnou kuchyňkou, sprchami, odpočívárnou a hernou 315 700 Kč (+0,2 %, v rámci náhody). Dřívější odemčení 2. a 3. patra se samostatně neměřilo, jejich ceny a účinky jsou stejné.
 
 Testy jsou v nové sadě `zazemi.cjs` (19).
