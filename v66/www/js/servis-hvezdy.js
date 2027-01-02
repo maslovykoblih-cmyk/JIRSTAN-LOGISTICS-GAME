@@ -3,11 +3,11 @@
 // Každý zákazník nechá po opravě tři až pět hvězdiček a krátký vzkaz. Za méně než tři to není nikdy, oprava se nedá pokazit.
 // Hvězdičky přidá to, co zákazník ocení: vhodné díly, práce vlastníma rukama nebo mistr z party. Podle nich roste jméno dílny (servis-jmeno.js): tři = 1 oprava, čtyři = 1,5 a pět = 2.
 // Nejlepší dílna v kraji dostává výjimečná auta. Přijede jen jedno, čeká, dokud není hotové, a parta ho nechá hráči. Opravené zůstane na stěně slávy.
-// Uloženo v state.service: fame = kolik oprav se počítá do jména, rate = posledních 20 hodnocení, notes = posledních 6 vzkazů { p, f, st, k, i, d }, wall = { id: { n, d, st } }, masterAt = od kterého dne může přijet další
+// Uloženo v state.service: fame = kolik oprav se počítá do jména, rate = posledních 20 hodnocení, notes = posledních 6 vzkazů { p, f, st, k, i, d }, wall = { id: { n, d, st } }, masterAt = od kterého dne může přijet další, masterDay = kdy přijelo poslední (ten den se servis věnuje jemu a ostatní za jménem nepřijedou)
 // ============================================================
 
-const STAR_FAME = { 3: 1, 4: 1.5, 5: 2 }, STAR_KEEP = 20, STAR_NOTES = 6, STAR_GOOD = 4.5, STAR_MORE = 10; // kolik hodnocení se pamatuje, kolik vzkazů, od jakého průměru jezdí zákazníci navíc a o kolik je větší šance
-const MASTER_LEVEL = 4, MASTER_REST = 6, MASTER_PAY = 2, MASTER_AT = 9;                                     // od kterého stupně dílny, za kolik dní přijede další, kolikrát líp platí, v kolik hodin
+const STAR_FAME = { 3: 1, 4: 1.5, 5: 2 }, STAR_KEEP = 20, STAR_NOTES = 6, STAR_GOOD = 4.5, STAR_MORE = 4;  // kolik hodnocení se pamatuje, kolik vzkazů, od jakého průměru jezdí zákazníci navíc a o kolik je větší šance
+const MASTER_LEVEL = 4, MASTER_REST = [7, 5, 3], MASTER_PAY = 1.25, MASTER_AT = 9;                                   // od kterého stupně dílny, za kolik dní přijede další (podle stupně), kolikrát líp platí, v kolik hodin
 const STAR_SAY = {
     own: ['Majitel se do toho pustil sám. To se jen tak nevidí.', 'Díval jsem se pod ruce a učil se.', 'Opraveno rukama a s úsměvem.', 'Takhle pečlivě to doma neumím ani já.'],
     best: ['Dali tam lepší díly a je to znát.', 'Auto jede líp než nové.', 'Nešetřilo se na mně. Děkuju.', 'Tohle vydrží roky.'],
@@ -30,7 +30,7 @@ const MASTER_PEOPLE = Object.entries(MASTERS).map(([id, m]) => ({ id: 'mistr_' +
 // Chybějící nebo poškozený záznam se srovná, volá prepareServiceName
 function prepareStars(s) {
     const list = x => Array.isArray(x) ? x : [], star = x => x === 3 || x === 4 || x === 5, wall = s.wall && typeof s.wall === 'object' ? s.wall : {};
-    s.fame = Math.max(numOr(s.fame, 0), numOr(s.done, 0)); s.rate = list(s.rate).filter(star).slice(-STAR_KEEP); s.masterAt = numOr(s.masterAt, 0);
+    s.fame = Math.max(numOr(s.fame, 0), numOr(s.done, 0)); s.rate = list(s.rate).filter(star).slice(-STAR_KEEP); s.masterAt = numOr(s.masterAt, 0); s.masterDay = numOr(s.masterDay, 0);
     s.notes = list(s.notes).filter(x => x && star(x.st) && STAR_SAY[x.k] && STAR_SAY[x.k][x.i] && SERVICE_DID[x.f] && getNotePerson(x) && Number.isFinite(x.d)).slice(-STAR_NOTES);
     s.wall = Object.fromEntries(Object.entries(wall).filter(([id, x]) => MASTERS[id] && x && Number.isFinite(x.d) && star(x.st)).map(([id, x]) => [id, { n: Math.max(1, Math.floor(numOr(x.n, 1))), d: x.d, st: x.st }]));
     s.jobs = s.jobs.filter(j => !j.master || MASTERS[j.master]);
@@ -49,17 +49,18 @@ function getJobStars(j) {
 function rateServiceJob(j, before) {
     const s = state.service, { st, k } = getJobStars(j), p = getServicePerson(j), last = s.notes.filter(x => x.k === k).pop(), i = last ? (last.i + 1) % STAR_SAY[k].length : baseHash('vzkaz' + j.id) % STAR_SAY[k].length;
     s.fame = before + STAR_FAME[st]; s.rate = [...s.rate, st].slice(-STAR_KEEP); if (p) s.notes = [...s.notes, { p: p.id, f: j.fault, st, k, i, d: state.day }].slice(-STAR_NOTES);
-    if (!j.master) return; const w = s.wall[j.master]; s.wall[j.master] = { n: w ? w.n + 1 : 1, d: state.day, st: Math.max(st, w ? w.st : 0) }; s.masterAt = state.day + MASTER_REST;
+    if (!j.master) return; const w = s.wall[j.master]; s.wall[j.master] = { n: w ? w.n + 1 : 1, d: state.day, st: Math.max(st, w ? w.st : 0) }; s.masterAt = state.day + getMasterRest();
     if (!w) notify('AUTOSERVIS', `${j.n}: fotka je na stěně slávy.`, 'gold');
 }
 
 // --- Výjimečná auta ---
+const getMasterRest = () => MASTER_REST[Math.max(0, Math.min(2, getNameLevel() - MASTER_LEVEL))];
 const isMasterReady = id => HOSTE[id].jako === 'van' || state.service.lift; // velké auto potřebuje zvedák
 function masterHourly(h) {
     const s = state.service; if (h !== MASTER_AT || getNameLevel() < MASTER_LEVEL || state.day < s.masterAt || s.jobs.some(j => j.master)) return;
     const can = Object.keys(MASTERS).filter(isMasterReady), fresh = can.filter(id => !s.wall[id]), pool = fresh.length ? fresh : can; if (!pool.length) return;
     const id = pool[baseHash('mistr' + state.day) % pool.length], p = MASTER_PEOPLE.find(x => x.host === id), j = makeServiceJob(p.types, 'mistr' + state.day, undefined, 0, undefined, false, p); if (!j) return;
-    const f = MASTERS[id].faults, n = s.wall[id] ? s.wall[id].n : 0; j.master = id; j.model = HOSTE[id].n; j.fault = f[n % f.length]; j.line = n % SERVICE_WORK[j.fault].say.length; s.jobs.push(j);
+    const f = MASTERS[id].faults, n = s.wall[id] ? s.wall[id].n : 0; j.master = id; s.masterDay = state.day; j.model = HOSTE[id].n; j.fault = f[n % f.length]; j.line = n % SERVICE_WORK[j.fault].say.length; s.jobs.push(j);
     notify('AUTOSERVIS', `Přijelo výjimečné auto: ${j.n}. Počká, dokud na něj nebudeš mít čas.`, 'gold');
 }
 // Fotka auta: jednou se vykreslí z 3D modelu a zůstane v paměti. Bez 3D je místo ní ikona.
