@@ -647,7 +647,7 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 
 ### Myčka zvenku, vybavení a domek na základnu (G14, čtvrtá část)
 
-**Čeká na schválení majitelem, zatím nezapojovat.**
+**Schváleno majitelem 2. 1. 2027, můžeš zapojit.**
 
 - Nové soubory: `modely/mycka-venku3d.js` (načíst před `mycka3d.js`, je teď povinný), `modely/mycka-domek3d.js` a `modely/mycka-domek.patch`. Ukázka `mycka.html` začíná pohledem zvenku, náhled `mycka-venku.jpg`.
 - **Pohled zvenku:** `look('venku', 1 | 2 | 3)` ukáže budovu v dané velikosti (`MYCKA_VELIKOSTI`: jedno stání, portál, velká linka).
@@ -670,4 +670,12 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 - Na telefonu naležato (výška pod 480 bodů) se věty hostů schovají, aby bylo vidět auto.
 
 **Vyzkoušeno:** všech sedm hostů ručně (myčka myje sama), v portálu a ve velké lince, kabiny z místa řidiče, klidný režim, paměť po čtyřech kolech, šířka 390 bodů. Ruční mytí myší, portál, linka a kabiny ostatních aut znovu, v pořádku. **Nevyzkoušeno:** skutečný telefon a ruční mytí hostů myší.
+
+## Zima, slavnosti a plakáty: zadání pro generátor (G11, G12, obrázky z G13 a G15)
+
+**Zatím jen zadání, není co zapojovat.** Balík je `jirstanov/jirstanov-zima-slavnosti.zip`, obrázky dělá majitel v generátoru a grafické vlákno je potom rozřeže.
+
+- Vznikne 18 obrázků: tři zimní (hotové, prázdné a vylepšené město), čtyři slavnosti, čtyři plakáty slavností, šest pozadí pro reklamu a překladiště.
+- **Slavnost bude mít dvě vrstvy**, protože na náměstí je místa málo. Velká atrakce stojí na louce na kopci a patří za vlak (`<jméno>-kopec.webp`), drobnosti jsou na dláždění u kašny a patří nad stavby (`<jméno>-namesti.webp`). Přesné místo vrstev dopíšu, až budou hotové.
+- Letní kino je malované ve dne, večer přes něj udělá hra jako u zbytku městečka. Vánoce vycházejí ze zimního obrázku.
 
