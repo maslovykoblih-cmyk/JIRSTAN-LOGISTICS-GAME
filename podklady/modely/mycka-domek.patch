@@ -1,0 +1,25 @@
+diff --git a/v66/www/index.html b/v66/www/index.html
+index da788e7..e4c4cf1 100644
+--- a/v66/www/index.html
++++ b/v66/www/index.html
+@@ -813,6 +813,7 @@
+ <script src="js/vratnice-kamery.js"></script>
+ <script src="js/houses3d.js"></script>
+ <script src="js/base3d.js"></script>
++<script src="js/mycka-domek3d.js"></script>
+ <script src="js/zakladna2d-foto.js"></script>
+ <script src="js/zakladna2d.js"></script>
+ <script src="js/plocha.js"></script>
+diff --git a/v66/www/js/base3d.js b/v66/www/js/base3d.js
+index f34f6d6..0cb40dd 100644
+--- a/v66/www/js/base3d.js
++++ b/v66/www/js/base3d.js
+@@ -608,7 +608,7 @@ function createBase3d(T, host) {
+                 g.add(make(s.id, s)); if (s.build) g.add(make2(k => BASE_BUILD.scaffold(k, s.id === 'port_hub' ? [7, 6, 9, -11.5, 17] : BOX[s.id])));
+                 if (s.id === 'bus_terminal') for (let i = 0; i < (s.units || 0); i++) { const u = make('bus', i); u.position.set(-1 + i * 3.3, 0.1, 3.4); g.add(u); }
+                 if (s.id === 'airport_hangar') { const d = make2(k => k.box('solid', BASE_PAL.white, 2.6, 1.1, 0.16, 0, 0.5, 0.2, 0, -0.2).box('solid', BASE_PAL.steel, 0.2, 0.7, 0.2, 0, 0, 0)); d.position.set(10.5, 6.9 + s.level * 1.4, 2); d.userData.spin = 0.9; g.add(d); } // radar na řídicí věži
+-                if (s.id === 'carwash') for (const sx of [-1, 1]) { const b = make2(k => { for (let a = 0; a < 6; a++) k.box('solid', a % 2 ? '#ff6bb5' : '#38bdf8', 0.35, 3.8, 1.5, Math.cos(a) * 0.4, 0.3, Math.sin(a) * 0.4, a); }); b.position.set(sx * 1.9, 0, 4); b.userData.spin = sx * 2.4; g.add(b); }
++                if (s.id === 'carwash') myckaDomekDoplnky(g, s, make2, sign);
+                 if (s.id === 'gravel') { const d = make('digger'); d.position.set(-5.8, 0, 0.6); d.userData.dig = true; d.rotation.y = 1.3; g.add(d); }
+                 if (s.id === 'warehouse') { const b = sign('VELKOSKLAD', 8, 1.3, '#1c2f63', '#ffffff'); b.position.set(0, Math.min(12, 6 + s.level * 0.7) - 1.7, 7.65); g.add(b); }
+                 if (s.id === 'workshop') { const b = sign('AUTOSERVIS JIRSTAN', 13, 1.3, '#1c2f63', '#ffc21a'); b.position.set(0, 5.35, 6.14); g.add(b); }
