@@ -89,6 +89,7 @@ function getDriverState(d) {
     const v = getDriverCar(d), rest = numOr(d.restUntil, 0) - getGameMinute();
     if (v && v.isBroken) return { id: 'broken', long: 'Auto má poruchu', short: 'Porucha' };
     if (v && v.job && isCalling(v)) return { id: 'call', long: 'Volá, potřebuje poradit', short: 'Volá' };
+    if (isOnCourse(d)) return { id: 'course', long: `Na kurzu, ještě ${getCourseLeft(d)} h`, short: 'Na kurzu' };
     if (rest > 0) return { id: 'rest', long: `Odpočívá, ještě ${Math.ceil(rest / 60)} h`, short: 'Odpočívá' };
     if (v && v.job && v.holdUntil > getGameMinute()) return { id: 'hold', long: `Stojí, pojede za ${roadTime(v.holdUntil - getGameMinute())}`, short: 'Stojí' };
     if (v && v.job) return numOr(v.dayKm, 0) >= 800 ? { id: 'rest', long: 'Na dnes má najeto, pokračuje ráno', short: 'Jede ráno' } : { id: 'road', long: `Na cestě, ${Math.floor(numOr(v.progress, 0))} %`, short: 'Na cestě' };
@@ -183,7 +184,7 @@ function renderPeople() {
         ${getNumbersHtml(d)}<ul class="pe-perks">${getDriverNotes(d).map(t => `<li>${txt(t)}</li>`).join('')}</ul>`);
 
     const main = { call: ['answer', 'Zvednout telefon'], hold: ['map', 'Ukázat na mapě'], road: ['ride', `Jet s ${bySex(d, 'ním', 'ní')}`], free: ['job', 'Najít zakázku'], nocar: ['seat', 'Posadit do auta'], broken: ['tow', `Odtáhnout do dílny (${kc(getTowPrice())})`], rest: v && v.job ? ['map', 'Ukázat na mapě'] : null }[s.id];
-    const keys = [main, s.id !== 'rest' && ['rest', `Odpočinek (${getSleepHours(8, v)} h)`], d.energy < 100 && ['coffee', `Káva (${kc(5000)})`], ['school', 'Školení'], v && !v.job && !v.isBroken && ['seat', 'Jiné auto'], ['fire', 'Propustit']].filter(Boolean);
+    const keys = [main, s.id !== 'rest' && s.id !== 'course' && ['rest', `Odpočinek (${getSleepHours(8, v)} h)`], d.energy < 100 && ['coffee', `Káva (${kc(5000)})`], ['school', 'Školení'], v && !v.job && !v.isBroken && ['seat', 'Jiné auto'], ['fire', 'Propustit']].filter(Boolean);
     put('.pe-keys', keys.map(([id, t], i) => `<button type="button" class="${i === 0 && main ? 'big' : id === 'fire' ? 'quiet' : ''}" data-do="${id}">${t}</button>`).join(''));
     put('.pe-side', `<div class="pe-car"><img src="${txt(v ? getCarImage(v) : 'fleet_base.jpg')}" alt="" onerror="imgFallback(this)"><div><small>${v ? 'Jezdí s autem' : 'Auto'}</small><b>${v ? jit('auto', v.id, v.model) : 'Zatím žádné'}</b><span>${!v ? `Vyber ${to} ho tlačítkem Posadit do auta.` : v.job ? `${txt(v.job.cargo || 'Náklad')} → ${jit('jizda', v.id, v.job.dest)}` : `Stojí: ${txt(v.loc || 'Jirstanov')}`}</span></div>${v ? getCarTipRow(v, d) + getCabRow(v) : ''}</div>
         ${getDreamHtml(d, mine && ask.kind === 'dream')}

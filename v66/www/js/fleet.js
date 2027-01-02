@@ -86,11 +86,11 @@ function renderOverview() {
               </div>
             </div>
 
-            ${(v.queue && v.queue.length > 0) ? `
+            <div class="sp-row">${(v.queue && v.queue.length > 0) ? `
               <div class="vcard-queue-badge">
                 <span>📋 Ve frontě: <b>${v.queue.length} zakáz${v.queue.length === 1 ? 'ka' : v.queue.length < 5 ? 'ky' : 'ek'}</b></span>
               </div>
-            ` : ''}
+            ` : ''}${getCarKeys(v)}</div>
           </div>
 
           <!-- 3. PRAVÁ ČÁST: Kompaktní pill-bary (Nádrž, Energie, Morálka) -->

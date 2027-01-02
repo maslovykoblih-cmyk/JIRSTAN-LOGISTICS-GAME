@@ -113,6 +113,7 @@ function autoDispatch(absTime) {
             SysLog('DISPEČINK', `Vozidlo ${v.model}: řidič ID ${v.driverId} nenalezen.`);
             return false;
         }
+        if (isCourseBooked(d)) return false; // zapsaný na kurz nebo už na něm (akademie.js)
         if (d.restUntil && d.restUntil > absTime) {
             const leftMin = d.restUntil - absTime;
             SysLog('DISPEČINK', `Vozidlo ${v.model}: ${driverWord(d).toLowerCase()} ${d.name} odpočívá (zbývá ${leftMin} min).`);
@@ -218,6 +219,8 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
             d.restUntil = 0;
             d.energy = 100;
         }
+
+        if (isOnCourse(d)) return false; // celý den na kurzu (akademie.js)
 
         // 2. PAUZA / SPÁNEK = STOP (PŘESNĚ 0 KILOMETRŮ, ŽÁDNÝ POSUN)
         if (d.restUntil && d.restUntil > absTime) {
@@ -748,7 +751,7 @@ function runMinute() {
             if(v.progress >= 100) completeJob(v, 'truck');
         }
     });
-    convoyTick(); depotTick();
+    convoyTick(); depotTick(); courseTick();
 
     // Lodě
     state.ships.forEach(s => {

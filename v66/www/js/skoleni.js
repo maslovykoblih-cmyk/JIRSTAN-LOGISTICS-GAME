@@ -12,7 +12,8 @@ const getMissingLics = (d, g) => g.lics.filter(id => !hasLicence(d, id)), getLic
 // Čím se řidič liší od úplného nováčka. Stejná čísla, se kterými počítá jízda a odměna.
 function getDriverNumbers(d) {
     const t = TRAITS.find(x => x.id === d.trait) || TRAITS[0];
-    return { speed: (1 + getDriverSpeedBonus(d)) * t.speed - 1, fuel: t.cons - 1, fatigue: t.fatigue - 1, pay: (d.level >= 10 ? 1.03 : 1) * (d.level >= 20 ? 1.05 : 1) - 1 };
+    const k = getCourseFx(d);
+    return { speed: (1 + getDriverSpeedBonus(d)) * t.speed - 1, fuel: t.cons * k.fuel - 1, fatigue: t.fatigue * k.fatigue - 1, pay: (d.level >= 10 ? 1.03 : 1) * (d.level >= 20 ? 1.05 : 1) * k.pay - 1 };
 }
 function getNumbersHtml(d) {
     const x = getDriverNumbers(d);
@@ -44,9 +45,10 @@ function renderSchool() {
         const row = (key, n, say, price, own, cost) => `<button type="button" class="pe-buy ${own ? 'own' : ''}" data-sl="${key}" ${own || state.money < cost ? 'disabled' : ''}><span><b>${n}</b><small>${say}</small></span><em>${price}</em></button>`;
         html = `<section class="sl-one"><header><img src="${txt(getCutout(d))}" style="--c:${getFaceColor(d)}" alt="" onerror="imgFallback(this)"><div><h2>${txt(d.name)}</h2><p>Úroveň ${d.level}${v ? `, jezdí s autem ${txt(v.model)}` : ', zatím bez auta'}</p></div></header>
             <div class="pe-buys sl-level">${hasTech('sim') ? row('sim', 'Trénink na simulátoru', `Jeden řidič denně, +${LAB_SIM_XP} zkušeností`, canTrainSim() ? 'zdarma' : 'zítra', !canTrainSim(), 0) : ''}${row('level', `Vyškolit na úroveň ${d.level + 1}`, `${getLevelGain(d)}. ${rides <= 99 ? `Sama přijde za ${ridesText(rides)}.` : 'Sama přijde časem za jízdy.'}`, kc(lvl.cost), false, lvl.cost)}</div>
+            ${getCourseHtml(d)}
             <h3>Co smí vozit</h3><p class="sl-note">Běžné zboží vozí každý. Se školením přibudou zakázky, které platí o 15 % líp.</p>
             <div class="pe-buys">${LICENCE_GROUPS.map(g => { const miss = getMissingLics(d, g), part = miss.length && miss.length < g.lics.length, w = wait(miss), cost = getLicPrice(miss); return row('lic:' + g.id, g.n, `${g.lics.length > 1 ? g.lics.map(id => licName(getLicence(id))).join(', ') : 'Peníze, šperky a obrazy'}${part ? `. Chybí ${miss.map(id => licName(getLicence(id))).join(', ')}` : ''}${w ? `. Na burze teď ${w}` : ''}`, miss.length ? kc(cost) : 'umí', !miss.length, cost); }).join('')}</div></section>
-        <section class="sl-all"><h2>Co kdo umí</h2><p class="sl-note">Čísla ukazují, o kolik se řidič liší od nováčka. Klepnutím vybereš, koho školit.</p>${state.drivers.map(x => `<button type="button" class="sl-row" data-sl="who:${txt(x.id)}" aria-pressed="${x === d}"><img src="${txt(getCutout(x))}" style="--c:${getFaceColor(x)}" alt="" onerror="imgFallback(this)"><span class="sl-kdo"><b>${txt(x.name)}</b><small>úroveň ${x.level}, ${getTraitName(TRAITS.find(t => t.id === x.trait) || TRAITS[0], x).toLowerCase()}</small></span>${getNumbersHtml(x)}<span class="sl-lics">${LICENCE_GROUPS.map(g => { const m = getMissingLics(x, g).length; return `<i class="${!m ? 'ma' : m < g.lics.length ? 'cast' : ''}">${!m ? '✓ ' : ''}${g.n}${m && m < g.lics.length ? ' (část)' : ''}</i>`; }).join('')}</span></button>`).join('')}</section>`;
+        <section class="sl-all"><h2>Co kdo umí</h2><p class="sl-note">Čísla ukazují, o kolik se řidič liší od nováčka. Klepnutím vybereš, koho školit.</p>${state.drivers.map(x => `<button type="button" class="sl-row" data-sl="who:${txt(x.id)}" aria-pressed="${x === d}"><img src="${txt(getCutout(x))}" style="--c:${getFaceColor(x)}" alt="" onerror="imgFallback(this)"><span class="sl-kdo"><b>${txt(x.name)}</b><small>úroveň ${x.level}, ${getTraitName(TRAITS.find(t => t.id === x.trait) || TRAITS[0], x).toLowerCase()}</small></span>${getNumbersHtml(x)}<span class="sl-lics">${LICENCE_GROUPS.map(g => { const m = getMissingLics(x, g).length; return `<i class="${!m ? 'ma' : m < g.lics.length ? 'cast' : ''}">${!m ? '✓ ' : ''}${g.n}${m && m < g.lics.length ? ' (část)' : ''}</i>`; }).join('')}${getCourseChips(x)}</span></button>`).join('')}</section>`;
     }
     if (box.dataset.key === html) return;
     const on = box.contains(document.activeElement) ? document.activeElement.dataset.sl : ''; box.innerHTML = html; box.dataset.key = html;
@@ -65,6 +67,8 @@ document.getElementById('school-box').addEventListener('click', e => {
     if (k === 'level') { getLevelOffer(d).run(); renderSchool(); return; }
     if (k === 'sim') return trainSim(d.id);
     if (k === 'lic') return buyLicences(d.id, id);
+    if (k === 'course') return bookCourse(d.id, id);
+    if (k === 'uncourse') return cancelCourse(d.id);
     people.pick = id; people.talk = 0; renderPeople(); const one = document.querySelector('.sl-one'), top = document.querySelector('.content').getBoundingClientRect().top;
     if (one.getBoundingClientRect().top < top - 8) document.querySelector('.lide').scrollIntoView({ block: 'start' });
 });

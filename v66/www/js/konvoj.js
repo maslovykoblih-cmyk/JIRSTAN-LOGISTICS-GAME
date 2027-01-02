@@ -47,7 +47,7 @@ function getConvoy() {
 }
 const getConvoyDriver = v => v && state.drivers.find(d => String(d.id) === String(v.driverId));
 // Auta, která můžou do konvoje: evropská, s řidičem, tahač i s návěsem a v dobrém stavu
-const canConvoy = v => !isBranchVehicle(v) && !v.moveTo && !v.isBroken && !!getConvoyDriver(v) && !(v.type === 'semi' && !v.trailer) && numOr(v.wear, 0) <= 80 && numOr(v.cond, 100) >= 30;
+const canConvoy = v => !isBranchVehicle(v) && !v.moveTo && !v.isBroken && !!getConvoyDriver(v) && !isCourseBooked(getConvoyDriver(v)) && !(v.type === 'semi' && !v.trailer) && numOr(v.wear, 0) <= 80 && numOr(v.cond, 100) >= 30;
 const getConvoyCars = () => state.vehicles.filter(canConvoy).sort((a, b) => getBusyHours(a) - getBusyHours(b));
 const getConvoySize = n => n >= 10 ? CONVOY_MAX : n >= 6 ? 4 : CONVOY_MIN;
 const inConvoy = v => { const r = getConvoy().run; return !!r && r.team.some(id => String(id) === String(v.id)); };

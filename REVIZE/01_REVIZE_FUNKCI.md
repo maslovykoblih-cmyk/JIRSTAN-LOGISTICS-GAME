@@ -1604,3 +1604,23 @@ Majitel 2. 1. 2027 hlásil, že v myčce nejde ruční mytí a není vidět kabi
 - **Příčina:** nad scénou ležela průhledná stránka a brala si myš. Seznam stránek ve `styl.css` znal jen autoservis a sklad, chyběla v něm myčka, garáž a benzínky. Teď to platí pro každou halu přes třídu `ve-hale`, kterou nastavuje `hala.js`.
 - **Kabina** jde vybrat i u zákazníka a volba je hned nad programy. Na první úrovni myčky je napsané, že přijde s portálem na druhé. V zobrazení Seznam je napsané, že ruční mytí a kabina jsou ve 3D, s tlačítkem na zapnutí.
 - **Testy** dřív volaly mytí rovnou z kódu, proto chybu neviděly. Skupina „9 Myší“ v `mycka.cjs` posílá pohyb tomu, co je pod myší doopravdy, a hlídá všech pět hal.
+
+## 100. Řidič a prodej, akademie řidičů a oprava věty o autech bez práce
+
+Majitel napsal, že neví, jak teď auta přehazovat a prodávat, že přehled pořád není dobrý, že účetní hlásí auta bez práce, i když ji už mají, a že chce kurzy, při kterých řidič den nejezdí.
+
+- **Řidič a prodej** (`sprava.js`, `sprava.css`): jedno okno pro výměnu řidiče a prodej. V Přehledu má každé auto tlačítka Řidič, Prodat a Detail (na telefonu po „Víc“). V garáži jsou u auta na cestě tlačítka Vyměnit řidiče a Prodat auto, okno nabídne nechat ho po návratu doma. Prodej se vždy nejdřív zeptá.
+- **Akademie** (`akademie.js`, `akademie.css`) je na stránce Lidé › Školení. Kurz trvá 24 hodin, řidič nejezdí a vrátí se odpočatý, s náladou +10 a s osvědčením napořád. Kdo je na cestě, je zapsaný a nastoupí, až doveze i frontu, do té doby jde odhlásit a peníze se vrátí. Jeden kurz najednou, každý jen jednou.
+
+| Kurz | Cena | Účinek |
+|---|---|---|
+| Úsporná jízda | 30 000 Kč | spotřeba −5 % |
+| Jízda bez únavy | 30 000 Kč | únava −12 % |
+| Bezpečná jízda | 35 000 Kč | opotřebení −12 %, poruchy −25 % |
+| Péče o zákazníka | 45 000 Kč | odměny +3 % |
+
+Ceny a čísla jsou první návrh, majitel je zatím neschválil. Dosavadní vyškolení na úroveň a licence se nezměnily.
+
+- **Simona** skládala větu ráno v sedm a celý den ji neměnila. Teď platí, jen dokud je pravda, a čísla v ní jsou aktuální (`getSimonaSay`). „Auto bez práce“ má jedno pravidlo společné s upozorněním (`getIdleCars` v `now.js`): nepočítají se auta dispečera a překladiště, auta s frontou a řidiči na kurzu.
+
+Hlídá to nová sada `tools/testy/akademie.cjs`. Nezkoušeno na skutečném telefonu, na Vercel nenahráno.

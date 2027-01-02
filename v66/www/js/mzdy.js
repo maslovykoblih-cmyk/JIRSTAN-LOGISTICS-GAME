@@ -171,7 +171,7 @@ function getSimonaFacts() {
     const ins = state.insurance || {}, cars = state.vehicles || [], books = cars.map(v => ({ v, b: getCarBook(v) })), ready = books.filter(x => x.b.ready).sort((x, y) => y.b.net - x.b.net), weeks = getWeeks(), n = ready.length, worst = n > 1 ? ready.filter(x => getBookSay(x.b)).pop() : null, g = getGoal();
     return {
         money: Math.floor(state.money), due: getLoansDue(), daysToPay: getDaysToPay(), payroll: getSlip().total, goal: g && { n: g.model, left: g.price - state.money, days: getGoalDays(g.price - state.money) },
-        idle: cars.filter(v => !v.job && !v.isBroken && !v.stayHome && v.driverId && !isCarAway(v)).length, worst: worst && { n: worst.v.model, why: getBookSay(worst.b) }, best: ready[0] && ready[0].b.net > 0 ? { n: ready[0].v.model, net: ready[0].b.net } : null,
+        idle: getIdleCars().length, worst: worst && { n: worst.v.model, why: getBookSay(worst.b) }, best: ready[0] && ready[0].b.net > 0 ? { n: ready[0].v.model, net: ready[0].b.net } : null,
         week: getWeekProfit(getWeek()), last: weeks.length ? getWeekProfit(weeks[weeks.length - 1]) : 0, repairs: books.reduce((a, x) => a + x.b.repairs, 0), earned: books.reduce((a, x) => a + x.b.earned, 0),
         fuel: state.fuelHedge ? 0 : getFuelMood(), tank: numOr(state.fuelTank, 0) / Math.max(1, getFuelTankCapacity()), insDays: ins.active ? ins.days : 0, insPrice: getInsurancePrice(), saved: getFinanceSavings(), own: getSimona().autoSave !== false
     };
@@ -197,6 +197,13 @@ const SIMONA_SAYS = [
 // Kdo řekl včera totéž, nechá dnes slovo dalšímu. Důležité věty (první tři) se opakovat smějí.
 const pickSimonaSay = (w, last) => SIMONA_SAYS.find((s, i) => s.when(w) && (i < 3 || s.id !== last || s.id === 'klid'));
 function setSimonaSay() { const a = getSimona(), w = getSimonaFacts(), s = pickSimonaSay(w, a.say && a.say.d !== state.day ? a.say.id : ''); a.say = { d: state.day, id: s.id, t: s.say(w), go: s.go }; return a.say; }
+// Ranní věta zůstává, dokud je pravda. Když už neplatí (třeba auta mezitím dostala práci), řekne aktuální. Čísla v ní jsou vždy dnešní.
+function getSimonaSay() {
+    const a = getSimona(); if (!a || !a.say) return null;
+    const w = getSimonaFacts(), s = SIMONA_SAYS.find(x => x.id === a.say.id);
+    if (!s || !s.when(w)) return setSimonaSay();
+    a.say.t = s.say(w); return a.say;
+}
 function goSimona() {
     const a = getSimona(), go = a.say && a.say.go, g = getGoal(); closeModal();
     if (go === 'payroll') return openPayroll(); if (go === 'week') return openTab('stats'); if (go === 'fuel') return openFinance('nafta'); if (go === 'save') return openFinance('banka'); if (go === 'bank') return openFinance('firma');
@@ -204,12 +211,13 @@ function goSimona() {
 }
 // Kartička nahoře ve Financích. Když totéž říká i řádek pod ní, zůstane jen řádek.
 function renderSimonaCard(rows) {
-    const a = getSimona(); if (!a || !a.active || !a.say || rows.some(r => r.id === a.say.id)) return '';
+    const a = getSimona(); if (!a || !a.active || !getSimonaSay() || rows.some(r => r.id === a.say.id)) return '';
     return `<div class="fi-row mz-simona"><img src="styl/simona.webp" alt=""><span><b>„${txt(a.say.t)}“</b><small>Simona, účetní</small></span>${a.say.go ? '<button type="button" class="btn btn-dark" data-fi-go="simona">Ukázat</button>' : ''}</div>`;
 }
 function setAutoSave(on) { getSimona().autoSave = !!on; saveGame(); showOfficeWindow('accountant'); }
 // Okno Simony. Dokud ve firmě není, ukáže, co by přinesla, i když se to zatím nevyplatí.
 function showSimonaWindow() {
+    if (hasSimona()) getSimonaSay();
     const t = OFFICE_TEAM.accountant, a = getSimona(), id = 'lide-accountant', x = getSimonaGain(), gain = x.gain > 0, links = [linkTab('bank', 'cip', '#e2ccff', 'Finance', `Spořicí účet nese ${pct(getSavingsRate())} denně`), { icon: 'lide', c: '#c4b2ff', t: 'Výplaty', say: 'Co si kdo tenhle týden vydělal', run: 'openPayroll()' }, linkFloor(1, 'Tady má kancelář')];
     const est = [['Ušetří za cizí kancelář', `${kc(x.agency)} týdně`], ['Najde v účtech', `asi ${kc(x.audit)} týdně`], ['Její plat', `${kc(x.pay)} týdně`], gain ? ['Firmě zbyde navíc', `asi ${kc(x.gain)} týdně`] : ['Vyplatí se?', 'Zatím ne, firma je na ni ještě malá']], stay = [towerPrice(a.ask ? 'Ať zůstane' : 'Přijmout', SIMONA.hire), `hireSimona(); showOfficeWindow('accountant')`, a.ask || a.tried ? 'btn-green' : 'btn-blue', state.money < SIMONA.hire];
     if (a.ask) { const won = numOr(a.ask.agency, 0) + numOr(a.ask.audit, 0); return showTowerModal(t.n, `„Týden utekl. Ušetřila jsem firmě ${kc(won)}. Mám zůstat?“`, [['Cizí kancelář nic nestála', kc(numOr(a.ask.agency, 0))], ['Nález v účtech', kc(numOr(a.ask.audit, 0))], ['Její plat', `${kc(OFFICE_WAGE.accountant)} týdně`]], [stay, ['Teď ne', 'declineSimona()', 'btn-dark']], '', { id, links }); }

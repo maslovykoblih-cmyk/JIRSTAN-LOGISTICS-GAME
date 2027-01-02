@@ -20,6 +20,13 @@ function niceTitle(head) {
     const [first, ...rest] = head.split(' '); return [NAME_AS_IS[first] || first[0] + first.slice(1).toLowerCase(), ...rest.map(w => w.toLowerCase())].join(' ');
 }
 
+// Auta, která mají řidiče a opravdu čekají, až jim někdo dá práci. Stejné pravidlo platí pro upozornění i pro Simonu (mzdy.js).
+// Nepočítá se, co řídí dispečer nebo překladiště, co má jízdy ve frontě a kdo je na kurzu.
+function getIdleCars() {
+    const helped = getDispatchedCars(), now = getGameMinute();
+    return (state.vehicles || []).filter(v => { const d = state.drivers.find(x => String(x.id) === String(v.driverId)); return d && !isCourseBooked(d) && !v.stayHome && !helped.includes(v) && !v.depot && !v.job && !(v.queue || []).length && !v.isBroken && !(v.type === 'semi' && !v.trailer) && !v.moveTo && !(v.handlingUntil > now) && !inConvoy(v); });
+}
+
 // --- Co čeká na hráče. Pořadí je i důležitost, každý řádek vede tam, kde se to vyřeší. ---
 function getWaiting() {
     const list = [], add = (i, t, s, tab, more = {}) => list.push({ i, t, s, tab, ...more }), L = getLoans(), cash = numOr(state.money, 0) + Math.max(0, numOr(state.bankDeposit, 0));
@@ -40,7 +47,7 @@ function getWaiting() {
     const auto = !!(state.staff && state.staff.dispatcher && state.staff.dispatcher.active);
     const kept = cars.filter(v => v.stayHome && !v.job && !v.isBroken && !inConvoy(v));
     if (kept.length) add('🏠', one(kept, v => `${v.model} čeká doma`, n => `${carsText(n)} ${n < 5 ? 'čekají' : 'čeká'} doma`), 'Teď můžeš vyměnit řidiče nebo prodat.', 'fleet', { car: kept[0].id });
-    const helped = getDispatchedCars(), idle = cars.filter(v => v.driverId && !v.stayHome && !helped.includes(v) && !v.job && !v.isBroken && !(v.type === 'semi' && !v.trailer) && !v.moveTo && !(v.handlingUntil > getGameMinute())), orders = auto && cars.every(v => !v.driverId || helped.includes(v)) ? [] : getOpenOrders();
+    const helped = getDispatchedCars(), idle = getIdleCars(), orders = auto && cars.every(v => !v.driverId || helped.includes(v)) ? [] : getOpenOrders();
     if (idle.length) add('🚚', one(idle, v => `${v.model} čeká na práci`, n => `${carsText(n)} ${n < 5 ? 'čekají' : 'čeká'} na práci`), 'Zakázky jsou na burze.', 'auction');
     if (simonaOffers()) add('👩‍💼', 'Simona přišla na pohovor', 'Nabízí týden v kanceláři na zkoušku zdarma.', 'hr', { view: 'simona' });
     else if (getSimona().ask) add('👩‍💼', 'Simona se ptá, jestli má zůstat', 'Zkušební týden skončil, nic se nestrhlo.', 'hr', { view: 'simona' });

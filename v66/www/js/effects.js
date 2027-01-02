@@ -225,12 +225,13 @@ function getTruckStats(v, d, g = getGlobalFx()) {
     const dirty = numOr(v.cleanliness, 100) < 50 ? 1 + DIRTY_FX.fuel : 1;
     const test = getTrialFx(v); // novinka, která se zkouší jen na tomhle autě
     const pack = getConvoyFx(v) || {}; // povaha prvního řidiče v konvoji (konvoj.js)
+    const kurz = getCourseFx(d); // osvědčení z akademie (akademie.js)
     return {
         speed: (1 + g.speed + own.speed + test.speed + getDriverSpeedBonus(d)) * (Number(trait.speed) || 1) * (pack.speed || 1),
-        fuel: g.fuel * own.fuel * test.fuel * part.fuel * dirty * (Number(trait.cons) || 1) * (pack.fuel || 1),
-        fatigue: g.fatigue * own.fatigue * getMoraleFatigue(d) * (Number(trait.fatigue) || 1) * (pack.fatigue || 1),
-        wear: g.wear * own.wear * test.wear * part.wear,
-        breakdown: g.breakdown * own.breakdown,
+        fuel: g.fuel * own.fuel * test.fuel * part.fuel * dirty * (Number(trait.cons) || 1) * (pack.fuel || 1) * kurz.fuel,
+        fatigue: g.fatigue * own.fatigue * getMoraleFatigue(d) * (Number(trait.fatigue) || 1) * (pack.fatigue || 1) * kurz.fatigue,
+        wear: g.wear * own.wear * test.wear * part.wear * kurz.wear,
+        breakdown: g.breakdown * own.breakdown * kurz.breakdown,
         mood: own.mood
     };
 }
@@ -243,6 +244,7 @@ function getJobPayMultiplier(v, type, g = getGlobalFx()) {
         const d = state.drivers.find(x => x.id == v.driverId);
         if (d && d.level >= 10) m *= 1.03;
         if (d && d.level >= 20) m *= 1.05;
+        m *= getCourseFx(d).pay;
         if (v.trailer) m *= ((typeof v.trailer.bonus === 'number') ? v.trailer.bonus : 1.05) * g.payTrailer;
         if (v.job && g.payLic[v.job.reqLic]) m *= g.payLic[v.job.reqLic];
         if (v.job && v.job.ownLoad > 0) m *= 1 + QUARRY_PAY; // štěrk z vlastní skládky

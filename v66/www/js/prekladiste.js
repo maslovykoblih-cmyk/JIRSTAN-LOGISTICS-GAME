@@ -68,7 +68,7 @@ function getDepotRun(d, v) {
 }
 function getDepotRide(v, from, to) { const dist = getRouteKm(from, to); return { id: newRideId(), depotLoad: to, type: v.type, from, dest: to, dist, cargo: DEPOT_BIG[Math.floor(rollDay('hala' + to + v.id) * DEPOT_BIG.length)], reqLic: null, pay: Math.floor(getRidePay(v.type, dist) * DEPOT_HAUL + getFuelExtra(v.type, dist)) }; }
 // Auto, které může hned odvézt velký náklad. Největší má přednost.
-const getDepotTruck = (small = true) => state.vehicles.filter(v => canConvoy(v) && isDepotFit(v) && !v.stayHome && !inConvoy(v) && !(v.handlingUntil > getGameMinute()) && v.loc === 'Jirstanov' && (small || v.type !== 'van')).sort((a, b) => DEPOT_LOADS[b.type] - DEPOT_LOADS[a.type])[0];
+const getDepotTruck = (small = true) => state.vehicles.filter(v => canConvoy(v) && isDepotFit(v) && !v.stayHome && !isCourseBooked(getDepotDriver(v)) && !inConvoy(v) && !(v.handlingUntil > getGameMinute()) && v.loc === 'Jirstanov' && (small || v.type !== 'van')).sort((a, b) => DEPOT_LOADS[b.type] - DEPOT_LOADS[a.type])[0];
 // Jedna cesta může zajet do víc hal za sebou
 function supplyDepots(cities, small = true, quiet = false) {
     const v = getDepotTruck(small), list = cities.filter(c => getDepot(c) && getDepotRoom(getDepot(c)) > 0); if (!v || !list.length) return false; let at = 'Jirstanov'; v.queue = [];
@@ -77,7 +77,7 @@ function supplyDepots(cities, small = true, quiet = false) {
 }
 // Když jsou všechny kamiony na cestě, dostane ten s nejkratší frontou náklad do haly hned za rozjetou jízdu. Dvojici tam a zpátky nerozdělí.
 function queueDepotLoad(city) {
-    const v = state.vehicles.filter(x => x.job && x.type !== 'van' && canConvoy(x) && !x.stayHome && !inConvoy(x) && x.autoDispatch !== false && !getRides(j => j.depotLoad).some(q => q.v === x)).sort((a, b) => DEPOT_LOADS[b.type] - DEPOT_LOADS[a.type] || (a.queue || []).length - (b.queue || []).length)[0]; if (!v) return false;
+    const v = state.vehicles.filter(x => x.job && x.type !== 'van' && canConvoy(x) && !x.stayHome && !isCourseBooked(getDepotDriver(x)) && !inConvoy(x) && x.autoDispatch !== false && !getRides(j => j.depotLoad).some(q => q.v === x)).sort((a, b) => DEPOT_LOADS[b.type] - DEPOT_LOADS[a.type] || (a.queue || []).length - (b.queue || []).length)[0]; if (!v) return false;
     v.queue = v.queue || []; let i = 0; while (i < v.queue.length && v.queue[i].from) i++; const ride = getDepotRide(v, 'Jirstanov', city); delete ride.from; v.queue.splice(i, 0, ride); return true;
 }
 function depotDelivered(v, job, pay) {
@@ -92,7 +92,7 @@ function depotTick() {
     if (!state.depots || state.minute % 15 || !getDepots().length) return; const now = getGameMinute(); let moved = false;
     for (const d of getDepots()) {
         const cars = getDepotCars(d.mesto);
-        for (const v of cars) { if (d.stock < 1 || !isDepotFit(v) || v.handlingUntil > now) continue; const p = getDepotDriver(v); if (!p || p.restUntil > now || p.energy < 20) continue; d.stock--; v.loc = d.mesto; v.job = getDepotRun(d, v); v.progress = 0; moved = true; }
+        for (const v of cars) { if (d.stock < 1 || !isDepotFit(v) || v.handlingUntil > now) continue; const p = getDepotDriver(v); if (!p || isCourseBooked(p) || p.restUntil > now || p.energy < 20) continue; d.stock--; v.loc = d.mesto; v.job = getDepotRun(d, v); v.progress = 0; moved = true; }
         if (d.auto && cars.length && d.stock + getDepotComing(d.mesto) < cars.length * DEPOT_LOW && getDepotRoom(d) > 0) supplyDepots([d.mesto], false, true) || queueDepotLoad(d.mesto);
     }
     if (moved) renderDepots();

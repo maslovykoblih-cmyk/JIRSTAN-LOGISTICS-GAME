@@ -32,6 +32,7 @@
           <div class="vz-akce">
             <button type="button" data-jdi="auction">Najít zakázku</button>
             ${v.job ? `<button type="button" data-jet="${v.id}">Jet s ním</button>` : '<button type="button" data-jdi="workshop">Do servisu</button>'}
+            <button type="button" data-sprava="${v.id}">Řidič a prodej</button>
             <button type="button" data-kabina="${v.id}">Pohodlí řidiče</button>
           </div>
         </div>
@@ -57,6 +58,7 @@
     if (b.dataset.kdo) return openDriver(b.dataset.kdo);
     if (b.dataset.jet) return goWithCar(b.dataset.jet);
     if (b.dataset.kabina) return openServisCab(b.dataset.kabina);
+    if (b.dataset.sprava) return openCarManage(b.dataset.sprava);
     if (b.dataset.jdi === 'workshop' && state.vehicles.length) return openServisCar(vybraneAuto());
     if (b.dataset.jdi) return switchTab(b.dataset.jdi, document.querySelector(`.nav-btn[onclick*="'${b.dataset.jdi}'"]`));
     vyberAuto(vozy_id(b.dataset.vuz));
