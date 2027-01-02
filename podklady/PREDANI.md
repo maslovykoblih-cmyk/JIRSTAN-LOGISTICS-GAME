@@ -708,7 +708,7 @@ Noha rozhledny byla omylem ve vrstvě školy a ve stínu vedle kina byla světl�
 
 ## Další slavnosti a události: návrh a zadání pro generátor
 
-**Čeká na schválení majitele.** Náhledy `podklady/jirstanov-slavnosti-2.jpg`, `podklady/jirstanov-slavnosti-3.jpg`, `podklady/slavnosti-plakaty-2.jpg`. Naživo `podklady/jirstanov.html`, výběr Slavnost a tlačítko Zima.
+**Schváleno majitelem 2. 1. 2027.** Náhledy `podklady/jirstanov-slavnosti-2.jpg`, `podklady/jirstanov-slavnosti-3.jpg`, `podklady/slavnosti-plakaty-2.jpg`. Naživo `podklady/jirstanov.html`, výběr Slavnost a tlačítko Zima.
 
 - **Hotové slavnosti:** `velikonoce`, `carodejnice`, `dendeti`, `sraz`, `hasici`, `dyne` (léto) a `masopust` (zima). Vrstvy `-kopec` a `-namesti` v `podklady/jirstanov/slavnosti/`, místa v `TOWN_SLAVNOSTI`, pořadí vykreslení stejné jako výše. Jedna slavnost má asi 35 až 50 kB.
 - **Zimní staveniště:** fáze `zaklady` a `stavba` všech 12 staveb a `bedna` u školy a knihovny v `podklady/jirstanov/zima/`, místa v `TOWN_ZIMA`, dohromady asi 500 kB.
