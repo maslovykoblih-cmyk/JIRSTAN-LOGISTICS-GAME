@@ -7,11 +7,11 @@
 // ============================================================
 
 // Kam patří která vrstva: [x, y, šířka, výška]
-const TOWN_LAYERS = {'rozhledna':{'hotovo':[277,155,214,378],'vylepseno':[277,155,356,378],'stavba':[374,315,172,218],'zaklady':[356,356,225,177],'dokonceni':[272,155,309,378]},
+const TOWN_LAYERS = {'rozhledna':{'hotovo':[277,155,247,378],'vylepseno':[277,155,356,378],'stavba':[374,315,172,218],'zaklady':[356,356,225,177],'dokonceni':[272,155,310,378]},
     'nadrazi':{'hotovo':[1484,333,391,360],'vylepseno':[1484,333,393,360],'stavba':[1484,398,362,284],'zaklady':[1484,320,376,361],'dokonceni':[1484,320,393,362]},
-    'skola':{'hotovo':[470,356,412,328],'vylepseno':[399,356,483,328],'bedna':[673,375,42,70],'stavba':[471,314,428,370],'zaklady':[470,436,429,257],'dokonceni':[470,356,412,329]},
+    'skola':{'hotovo':[470,360,412,324],'vylepseno':[399,360,483,324],'bedna':[673,375,42,70],'stavba':[471,314,428,370],'zaklady':[470,436,429,257],'dokonceni':[470,358,412,326]},
     'knihovna':{'hotovo':[1166,377,255,205],'vylepseno':[1166,377,261,205],'bedna':[1296,379,38,69],'stavba':[1160,312,304,271],'zaklady':[1160,441,303,142],'dokonceni':[1166,356,255,226]},
-    'kino':{'hotovo':[1397,473,250,216],'vylepseno':[1397,447,250,242],'stavba':[1392,510,290,177],'zaklady':[1390,510,292,178],'dokonceni':[1388,473,277,216]},
+    'kino':{'hotovo':[1372,473,275,216],'vylepseno':[1372,447,275,242],'stavba':[1392,510,290,177],'zaklady':[1390,510,292,178],'dokonceni':[1388,473,277,216]},
     'pekarna':{'hotovo':[733,395,218,295],'vylepseno':[641,395,331,295],'stavba':[720,543,231,145],'zaklady':[720,543,231,146],'dokonceni':[733,397,224,294]},
     'kasna':{'hotovo':[934,544,240,142],'vylepseno':[934,544,240,142],'stavba':[934,560,253,121],'zaklady':[935,560,252,121],'dokonceni':[933,542,241,139]},
     'trznice':{'hotovo':[1152,571,259,119],'vylepseno':[1152,548,259,142],'stavba':[1178,556,219,127],'zaklady':[1178,556,219,127],'dokonceni':[1162,571,249,111]},
@@ -44,14 +44,24 @@ const townScene = (() => {
     const BAGR = {park:[330,880],hriste:[640,886],koupaliste:[1500,914],hasicarna:[1985,900]}, MICH = {skola:[690,652],hasicarna:[2085,905],kino:[1625,672],hriste:[560,880]};
     const KOMIN = [['pekarna', 892, 478, 3], ['rozhledna', 527, 325, 5], ['', 316, 457, 0], ['', 1862, 517, 0]], VODA = [['kasna', 1075, 612, 48, 14, 4], ['park', 318, 846, 66, 16, 4], ['koupaliste', 1540, 868, 78, 22, 4]];
     const names = Object.keys(TOWN_LAYERS), atlas = new Image();
-    let root = null, el = {}, st = {}, rail, street, air, ctx, W = 0, cas = 0, last = 0, loop = 0, dust = [], bits = [], working = '', night = false, cars = [], people = [];
+    let root = null, el = {}, st = {}, rail, street, air, ctx, W = 0, cas = 0, last = 0, loop = 0, dust = [], bits = [], working = '', night = false, winter = false, svatek = {}, cars = [], people = [];
 
+    // Zimní vrstva má jiný obrázek i místo. Dokončení zimní obrázek nemá, ukáže se místo něj hrubá stavba.
+    function dress(i) { const n = i.dataset.n, z = winter && (TOWN_ZIMA[n] ? n : n.replace('dokonceni', 'stavba')), r = z && TOWN_ZIMA[z]; i.style.cssText = townBox(r || i._r); i.dataset.src = townSrc(r || winter && n === 'krajina' ? 'zima/' + z : n); }
+    // Zima a zpátky: starý obrázek se přes nový pomalu rozplyne. Vrstvy, které nejsou vidět, se stáhnou, až budou potřeba.
+    function setWinter(on, slow) {
+        if (slow) { const old = root.cloneNode(true); old.querySelectorAll('button, canvas').forEach(e => e.remove()); old.classList.add('mt-prolni'); root.append(old); setTimeout(() => old.remove(), 1700); }
+        winter = on; root.querySelectorAll(':scope > img[data-n]').forEach(i => { dress(i); if (!i.classList.contains('v') || i.classList.contains('on')) i.src = i.dataset.src; else i.removeAttribute('src'); });
+    }
+    // Slavnost: velká má kopec i náměstí, menší jen náměstí
+    function setParty(f) { for (const k in svatek) { const n = f && (k === 'namesti' || f.full) ? `${f.id}-${k}` : '', i = svatek[k]; i.hidden = !n; if (n && i._n !== n) { i._n = n; i.style.cssText = townBox(TOWN_SLAVNOSTI[n]); i.src = townSrc('slavnosti/' + n); } } }
     function build(box) {
         box.innerHTML = '<div class="mt-map"><div class="mt-noc"></div></div>'; root = box.firstChild; el = {}; st = {}; dust = []; bits = [];
-        const night = root.firstChild, add = e => { root.insertBefore(e, night); return e; }, pic = (n, r, cls = '') => { const i = new Image(); i.alt = ''; i.draggable = false; i.className = cls; i.style.cssText = townBox(r); if (!cls) i.src = townSrc(n); else i.dataset.src = townSrc(n); return add(i); };
+        const night = root.firstChild, add = e => { root.insertBefore(e, night); return e; }, pic = (n, r, cls = '') => { const i = new Image(); i.alt = ''; i.draggable = false; i.className = cls; i._r = r; i.dataset.n = n; dress(i); if (!cls) i.src = i.dataset.src; return add(i); };
+        const party = () => { const i = new Image(); i.alt = ''; i.draggable = false; i.hidden = true; return add(i); };
         const strip = (y, h) => { const c = document.createElement('canvas'); c.y = y; c.h = h; c.style.cssText = townBox([0, y, 2400, h]); return add(c); };
-        pic('krajina', [0, 0, 2400, 1029]).alt = 'Pohled na Jirstanov a základnu JIRSTAN'; rail = strip(385, 80); pic('popredi-vlak', TOWN_FRONT['popredi-vlak']);
-        for (const n of names) { st[n] = 0; el[n] = {}; for (const f of ['zaklady', 'stavba', 'bedna', 'dokonceni', 'hotovo', 'vylepseno']) if (TOWN_LAYERS[n][f]) el[n][f] = pic(n + '-' + f, TOWN_LAYERS[n][f], f === 'bedna' ? 'v bedna' : 'v'); if (n === 'trznice') { street = strip(620, 140); pic('popredi-silnice', TOWN_FRONT['popredi-silnice']); } }
+        pic('krajina', [0, 0, 2400, 1029]).alt = 'Pohled na Jirstanov a základnu JIRSTAN'; svatek = { kopec: party() }; rail = strip(385, 80); pic('popredi-vlak', TOWN_FRONT['popredi-vlak']);
+        for (const n of names) { st[n] = 0; el[n] = {}; for (const f of ['zaklady', 'stavba', 'bedna', 'dokonceni', 'hotovo', 'vylepseno']) if (TOWN_LAYERS[n][f]) el[n][f] = pic(n + '-' + f, TOWN_LAYERS[n][f], f === 'bedna' ? 'v bedna' : 'v'); if (n === 'trznice') { svatek.namesti = party(); street = strip(620, 140); pic('popredi-silnice', TOWN_FRONT['popredi-silnice']); } }
         root.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 2000 857" aria-hidden="true"><text x="920" y="642" font-size="23" letter-spacing="2" fill="#fff6dd">JIRSTANOV</text><text x="1733" y="157" font-size="26" letter-spacing="1" textLength="112" fill="#ffc93c">JIRSTAN</text></svg>');
         root.insertAdjacentHTML('beforeend', `<div class="mt-prapory" hidden><svg viewBox="0 0 600 70" aria-hidden="true">${townFlags()}</svg></div>`); air = strip(0, 1029); ctx = air.getContext('2d');
         root.insertAdjacentHTML('beforeend', `<button type="button" class="mt-cil" data-mt="base" aria-label="Základna JIRSTAN" style="${townBox([1890, 60, 510, 540])}"></button>${names.map(n => `<button type="button" class="mt-cil" data-mt="see" data-id="${n}" aria-label="${getTownBuild(n).n}" style="${townBox([TOWN_CROP[n][0], TOWN_CROP[n][1], TOWN_CROP[n][2], TOWN_CROP[n][2] * 0.75])}" hidden><span hidden></span></button>`).join('')}`);
@@ -81,10 +91,10 @@ const townScene = (() => {
     }
     // Ukáže město ve stavu t. Poprvé se scéna postaví, potom se mění jen to, co se změnilo.
     function show(box, t, see) {
-        const calm = isBaseCalm(), fresh = !root || !box.contains(root), want = getTownStages(t), h = numOr(state.hour, 12); if (fresh) build(box);
+        const calm = isBaseCalm(), fresh = !root || !box.contains(root), want = getTownStages(t), h = numOr(state.hour, 12), fest = getFestToday(), cold = fest ? FESTS[fest.id].when === 'winter' : getSeasonLook().snow > 0.5; if (fresh) { winter = cold; build(box); } else if (cold !== winter) setWinter(cold, !calm); setParty(fest);
         for (const n of names) { let to = want[n]; if (fresh && !calm && t.news === n && to >= 4) { stage(n, to - 1); setTimeout(() => { if (root && box.contains(root) && st[n] < to) stage(n, to, true); }, 500); } else if (st[n] !== to) stage(n, to, !fresh && !calm); }
         root.querySelectorAll('[data-mt=see]').forEach(b => { b.hidden = want[b.dataset.id] < 4; b.classList.toggle('on', see === b.dataset.id); wish(b, t); });
-        const sign = getRunningPoster(), board = root.querySelector('.mt-plakat'), face = sign ? posterHtml(sign) : ''; board.hidden = !sign; if (board._html !== face) board.innerHTML = board._html = face; root.querySelector('.mt-prapory').hidden = !hasTownFlags(); // plakát na stráni a praporky nad náměstím (promo.js, povest.js)
+        const sign = getRunningPoster(), board = root.querySelector('.mt-plakat'), face = sign ? posterHtml(sign) : ''; board.hidden = !sign || !!(fest && fest.full); if (board._html !== face) board.innerHTML = board._html = face; root.querySelector('.mt-prapory').hidden = !hasTownFlags(); // plakát na stráni a praporky nad náměstím (promo.js, povest.js)
         working = t.now ? t.now.id : ''; night = h < 5 || h >= 21; root.dataset.when = night ? 'night' : h < 7 || h >= 19 ? 'eve' : 'day'; root.classList.toggle('klid', calm);
         if (calm) { [rail, street, air].forEach(c => { c.width = c.width; }); return; } if (!atlas.src) atlas.src = townSrc('postavy'); if (!loop) { last = 0; loop = requestAnimationFrame(frame); }
     }
@@ -125,8 +135,8 @@ const townScene = (() => {
         const c = ctx; c.globalAlpha = 0.8; part(c, 'mrak1', (cas * 5 + 500) % 2700 - 150, 62, 46); part(c, 'mrak2', (cas * 3.4 + 1900) % 2700 - 150, 50, 34); c.globalAlpha = 1;
         part(c, 'vlajka-z-' + [1, 2, 3, 2][Math.floor(cas * 5) % 4], 2078, 104, 64);
         if (!night) { part(c, 'balon', (cas * 7 + 1180) % 2700 - 150, 178 + Math.sin(cas * 0.5) * 8, 96, 0, Math.sin(cas * 0.6) * 0.03); for (let i = 0; i < 4; i++) { const l = cas * (58 + i * 7) + i * 760; part(c, 'ptak-' + [1, 2, 4, 3, 3, 4][Math.floor(cas * 9 + i * 2) % 6], l % 3100 - 200, 215 + i * 34 + Math.sin(cas * 1.3 + i * 2) * 22, 15 + i % 2 * 3); } }
-        for (const [a, y, o] of [[640, 1000, 0], [1330, 985, 5], [505, 968, 9]]) { const t = (cas + o) % 16, go = t > 10, z = Math.floor((cas + o) / 16) % 2, p = go ? (t - 10) * 6 : 0, x = a + (z ? 36 - p : p); shade(c, x, y, 17); part(c, go ? 'ovce' + (3 + Math.floor(cas * 4) % 2) : t > 3 ? 'ovce2' : 'ovce1', x, y, 34, z); }
-        part(c, cas % 14 > 11 ? 'kocka2' : 'kocka1', 1500, 985, 20); if (st.park > 3) part(c, cas % 9 > 6.5 ? 'kachna2' : 'kachna1', 330 + Math.sin(cas * 0.22) * 34, 853, 14, Math.cos(cas * 0.22) < 0);
+        if (!winter) for (const [a, y, o] of [[640, 1000, 0], [1330, 985, 5], [505, 968, 9]]) { const t = (cas + o) % 16, go = t > 10, z = Math.floor((cas + o) / 16) % 2, p = go ? (t - 10) * 6 : 0, x = a + (z ? 36 - p : p); shade(c, x, y, 17); part(c, go ? 'ovce' + (3 + Math.floor(cas * 4) % 2) : t > 3 ? 'ovce2' : 'ovce1', x, y, 34, z); }
+        part(c, cas % 14 > 11 ? 'kocka2' : 'kocka1', 1500, 985, 20); if (st.park > 3 && !winter) part(c, cas % 9 > 6.5 ? 'kachna2' : 'kachna1', 330 + Math.sin(cas * 0.22) * 34, 853, 14, Math.cos(cas * 0.22) < 0);
         const n = working; if (!DELA[n] || night) return; const f = st[n], [a, b, y] = DELA[n], d = b - a, i = names.indexOf(n);
         if (f === 1 && BAGR[n]) digger(c, ...BAGR[n]); if (f === 2 && MICH[n]) { const [p, q] = MICH[n], D = TOWN_PARTS.buben; part(c, 'michacka', p, q, 30); c.save(); c.translate(p, q - 20); c.rotate(Math.sin(cas * 3) * 0.07); c.drawImage(atlas, D[0], D[1], D[2], D[3], -13, -11, 26, 26 * D[3] / D[2]); c.restore(); }
         const t = (cas * 20 + i * 37) % (2 * d), z = t > d, p = z ? a + 2 * d - t : a + t; shade(c, p, y, 9); part(c, (z ? 'd-chuze-' : 'd-prkno-') + (1 + Math.floor(cas * 6 + i) % 4), p, y - Math.abs(Math.sin(cas * 6.5 + i)) * 1.5, 32, z);
@@ -147,7 +157,7 @@ const townScene = (() => {
             if (p.k) { c.save(); c.globalAlpha = Math.min(1, p.z * 2); c.fillStyle = p.k; c.translate(p.x, p.y); c.rotate(p.o + cas * 5); c.fillRect(-5, -3, 10, 6); c.restore(); }
             else { const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); g.addColorStop(0, `rgba(${p.c},${p.z * 0.6})`); g.addColorStop(1, `rgba(${p.c},0)`); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); }
         }
-        for (const [n, a, b, rx, ry, f] of VODA) if (st[n] >= f) for (let i = 0; i < 7; i++) { const z = Math.sin(cas * 1.7 + i * 2.1); if (z > 0.3) { const u = i * 2.4, k = 0.3 + 0.65 * (i * 37 % 10 / 10); c.fillStyle = `rgba(255,255,255,${(z - 0.3) * 0.5})`; c.beginPath(); c.ellipse(a + Math.cos(u) * rx * k, b + Math.sin(u) * ry * k, 5, 1.5, 0, 0, 7); c.fill(); } }
+        if (!winter) for (const [n, a, b, rx, ry, f] of VODA) if (st[n] >= f) for (let i = 0; i < 7; i++) { const z = Math.sin(cas * 1.7 + i * 2.1); if (z > 0.3) { const u = i * 2.4, k = 0.3 + 0.65 * (i * 37 % 10 / 10); c.fillStyle = `rgba(255,255,255,${(z - 0.3) * 0.5})`; c.beginPath(); c.ellipse(a + Math.cos(u) * rx * k, b + Math.sin(u) * ry * k, 5, 1.5, 0, 0, 7); c.fill(); } }
     }
     function frame(t) {
         loop = 0; if (!root || !root.isConnected || getActiveTab() !== 'town' || root.classList.contains('klid')) return; loop = requestAnimationFrame(frame); // jinde se nekreslí, rozjede to až show()

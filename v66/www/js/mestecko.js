@@ -2,6 +2,7 @@
 // JIRSTANOV: městečko vedle základny, které roste podle toho, co do něj auta navozí
 // Hráč vybere jednu ze tří staveb, auta přivezou materiál (jízda tam i zpátky se platí jako každá jiná) a druhý den ráno stavba stojí.
 // Lhůta není a nic se nedá zkazit. Obrázek kreslí mestecko-obraz.js, přání hotových staveb jsou v mestecko-zakazky.js.
+// Roční slavnosti (fest, photos) jsou v slavnosti.js.
 // state.town = { ok, have: [{ id, day }], now: { id, from, need, got, ready }, pick: [tři nabídky], news, seen, orders, next, done, thanks }
 // ============================================================
 
@@ -32,7 +33,7 @@ function getTown() {
     let t = state.town; if (t && t.ok === 1 && Array.isArray(t.have) && Array.isArray(t.pick) && Array.isArray(t.orders)) return t;
     t = t && typeof t === 'object' ? t : {}; const seen = new Set(), have = (Array.isArray(t.have) ? t.have : []).filter(x => x && getTownBuild(x.id) && !seen.has(x.id) && seen.add(x.id)).map(x => ({ id: x.id, day: townNum(x.day), ...(x.up ? { up: 1 } : {}), asked: townNum(x.asked), jobs: townNum(x.jobs) }));
     const up = !!(t.now && t.now.up), n = t.now && getTownBuild(t.now.id) && (up ? have.some(x => x.id === t.now.id && !x.up) : !seen.has(t.now.id)) && CITIES[t.now.from] ? { id: t.now.id, from: t.now.from, need: getTownNeed(getTownBuild(t.now.id), up), got: Math.min(townNum(t.now.got), getTownNeed(getTownBuild(t.now.id), up)), ready: townNum(t.now.ready), ...(up ? { up: 1 } : {}) } : null;
-    return state.town = { ok: 1, have, now: n, pick: (Array.isArray(t.pick) ? t.pick : []).filter(id => getTownBuild(id)).slice(0, 3), news: getTownBuild(t.news) ? t.news : '', seen: !!t.seen, orders: fixTownOrders(t.orders), next: townNum(t.next), done: townNum(t.done), thanks: null };
+    return state.town = { ok: 1, have, now: n, pick: (Array.isArray(t.pick) ? t.pick : []).filter(id => getTownBuild(id)).slice(0, 3), news: getTownBuild(t.news) ? t.news : '', seen: !!t.seen, orders: fixTownOrders(t.orders), next: townNum(t.next), done: townNum(t.done), thanks: null, fest: t.fest || null, photos: Array.isArray(t.photos) ? t.photos : [] };
 }
 const hasTownBuild = id => getTown().have.some(x => x.id === id);
 const getTownPeople = () => TOWN_PEOPLE + getTown().have.reduce((s, x) => s + Math.round(getTownBuild(x.id).plus * (x.up ? 1.5 : 1)), 0);
@@ -70,7 +71,7 @@ function townDelivered(job) {
 }
 // Každé ráno (simulation.js): co má materiál, to stojí
 function townDaily() {
-    townOrdersDaily(); const t = getTown(), n = t.now; if (!n || n.got < n.need || state.day < n.ready) return;
+    festDaily(); townOrdersDaily(); const t = getTown(), n = t.now; if (!n || n.got < n.need || state.day < n.ready) return;
     const b = getTownBuild(n.id), pay = getTownBonus(n); t.now = null; t.pick = []; if (n.up) t.have.find(x => x.id === b.id).up = 1; else t.have.push({ id: b.id, day: state.day }); t.news = b.id; t.seen = true; townView.see = '';
     addMoney(pay); state.stats.totalEarned += pay; addReputation(TOWN_REP, 'nová stavba v Jirstanově'); addGoodDeed(2);
     notify('JIRSTANOV ROSTE', `${n.up ? `${b.n}: vylepšení je hotové.` : `${b.n} stojí. ${b.end}`} Obec přispěla ${kc(pay)}.`, 'success'); pushToTicker(`<b>JIRSTANOV:</b> ${b.n} ${n.up ? 'je hezčí' : 'stojí'} a obyvatel je ${cs(getTownPeople())}.`, 'success'); renderTown();
@@ -78,7 +79,7 @@ function townDaily() {
 // Řádek na Domů: hotová stavba, nebo první pozvánka, dokud se na ni hráč nepodívá
 function getTownNews() {
     const t = getTown(); if (t.news) return { t: `${getTownBuild(t.news).n} ${t.have.some(x => x.id === t.news && x.up) ? 'je hezčí' : 'stojí'}`, s: 'Podívej se, jak Jirstanov roste.', tab: 'town' };
-    const ask = getTownOrderNews(); if (ask) return ask;
+    const fest = getFestNews(); if (fest) return fest; const ask = getTownOrderNews(); if (ask) return ask;
     return !t.seen && getDeliveries() >= TOWN_FROM ? { t: 'Jirstanov chce růst', s: 'Vyber, co se vedle základny postaví.', tab: 'town' } : null;
 }
 
@@ -103,8 +104,8 @@ const getTownHead = t => `<header class="mt-head"><h1>Jirstanov</h1><p><b>${getT
 function renderTown() {
     const el = document.getElementById('town-box'); if (!el || getActiveTab() !== 'town') return; const old = el.querySelector('.mt-scene');
     const t = getTown(); t.seen = true;
-    if (!old) el.innerHTML = '<div class="mt-top"></div><div class="mt-scene"></div><div class="mt-bok"></div>'; const box = el.querySelector('.mt-scene'), on = getTownShown(t), at = old ? townView.at : null, now = t.now ? t.now.id : t.news || t.thanks && t.thanks.id || (getTownOrders()[0] || {}).townOrder || '';
-    putTower(el.querySelector('.mt-top'), getTownHead(t)); putTower(el.querySelector('.mt-bok'), `<div class="mt-side">${getTownOrdersHtml()}${getTownPanel(t)}</div>`); townScene.show(box, t, on); seenTownOrders();
+    if (!old) el.innerHTML = '<div class="mt-top"></div><div class="mt-scene"></div><div class="mt-bok"></div>'; const box = el.querySelector('.mt-scene'), on = getTownShown(t), at = old ? townView.at : null, now = getFestToday() ? 'kasna' : t.now ? t.now.id : t.news || t.thanks && t.thanks.id || (getTownOrders()[0] || {}).townOrder || '';
+    putTower(el.querySelector('.mt-top'), getTownHead(t)); putTower(el.querySelector('.mt-bok'), `<div class="mt-side">${getFestHtml()}${getTownOrdersHtml()}${getTownPanel(t)}</div>`); townScene.show(box, t, on); seenTownOrders(); const fest = getFest(); if (fest) fest.seen = 1; if (getFestToday()) playFest(fest);
     if (t.thanks && !t.thanks.came) { t.thanks.came = 1; townScene.visit(t.thanks.id, t.thanks.type); }
     if (at !== (now || '')) { const r = TOWN_CROP[now]; box.scrollLeft = (r ? (r[0] + r[2] / 2) / 2400 : 0.45) * box.scrollWidth - box.clientWidth / 2; townView.at = now || ''; } // na telefonu ukáže to, kde se něco děje
 }
@@ -112,5 +113,5 @@ function renderTown() {
 function leaveTown() { const t = state.town && getTown(); if (t && (t.news || t.thanks) && getActiveTab() === 'town') { t.news = ''; t.thanks = null; townView.see = ''; } }
 document.getElementById('town-box').addEventListener('click', e => {
     const b = e.target.closest('[data-mt]'); if (!b) return; const id = b.dataset.id;
-    ({ pick: () => startTownBuild(id), send: () => { const r = getTownRides()[0]; if (r) takeJobModal(r.id); }, poster: () => openTab('povest'), see: () => { townView.see = townView.see === id ? '' : id; renderTown(); }, base: () => openTab('tower') })[b.dataset.mt]();
+    ({ pick: () => startTownBuild(id), send: () => { const r = getTownRides()[0]; if (r) takeJobModal(r.id); }, poster: () => openTab('povest'), see: () => { townView.see = townView.see === id ? '' : id; renderTown(); }, base: () => openTab('tower'), fest: () => takeJobModal(id), team: () => sendFestTeam() })[b.dataset.mt]();
 });

@@ -6,7 +6,7 @@
 // K čemu stránka je. Jedna až dvě věty, první říká, co se tu dělá.
 const HELP_PAGES = {
     home: ['Domů', 'Odsud řídíš celou firmu. Vlevo je další krok, vpravo to, co na tebe čeká. Budovy i auta na dvoře jdou rozkliknout.'],
-    town: ['Jirstanov', 'Městečko vedle základny. Vyber, co se postaví, a tvoje auta to po fůrách navozí. Jízdy se platí jako každé jiné a hotové stavby jdou rozkliknout. Hotová stavba občas něco potřebuje odvézt nebo přivézt. Přání počká, platí se jako běžná jízda a na konci ti poděkují. Když stojí všechny, můžeš je vylepšovat.'],
+    town: ['Jirstanov', 'Městečko vedle základny. Vyber, co se postaví, a tvoje auta to po fůrách navozí. Jízdy se platí jako každé jiné a hotové stavby jdou rozkliknout. Hotová stavba občas něco potřebuje odvézt nebo přivézt. Přání počká, platí se jako běžná jízda a na konci ti poděkují. Když stojí všechny, můžeš je vylepšovat. V každém ročním období je jedna slavnost. Týden předem řeknou, co se na ni hodí dovézt, a když nic nepřivezeš, bude prostě menší.'],
     povest: ['Pověst', 'Jak se o tvojí firmě mluví a co ti dobré jméno přináší. Roste za jízdy včas, čistá auta a splněná přání. Na druhé záložce si složíš vlastní plakát a vybereš, kde bude viset.'],
     career: ['Kariéra', 'Kapitola má tři cíle. Když je splníš, dostaneš odměnu a odemkne se další část firmy.'],
     fleet: ['Flotila', 'Tady stojí tvoje auta. Klepni na auto a posadíš do něj řidiče, umyješ ho, přelakuješ nebo prodáš.'],

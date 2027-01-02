@@ -78,13 +78,13 @@ function setTakeBack(on) { state.takeBack = !!on; saveGame(); }
 function releaseRide(j) {
     if (j.isCustomCommodity) { returnGoods(j); return true; }
     if (j.back) { const keys = getBackKeys(), i = keys.indexOf(j.from + '|' + j.type); if (i >= 0) keys.splice(i, 1); return true; }
-    return !!(j.customerId || j.contractId || j.contractLead || j.convoy || j.town || j.townLead || j.townOrder || j.townOrderLead);
+    return !!(j.customerId || j.contractId || j.contractLead || j.convoy || j.town || j.townLead || j.townOrder || j.townOrderLead || j.fest || j.festLead);
 }
 // Auto se nečekaně vrátilo domů: jízdy, které měly začít v jiném městě, už nemá odkud odvézt
 function dropFarRides(v) { while (v.queue && v.queue[0] && v.queue[0].from && v.queue[0].from !== 'Jirstanov') releaseRide(v.queue.shift()); }
 
 // --- Jízdy mimo burzu: stálí zákazníci a smlouvy ---
-function findOffer(id) { return state.offers.find(o => String(o.id) === String(id)) || getOpenOrders().find(o => String(o.id) === String(id)) || getContractRides().find(o => String(o.id) === String(id)) || getDailyOffers().find(o => String(o.id) === String(id)) || getTownRides().find(o => String(o.id) === String(id)) || getTownOrders().find(o => String(o.id) === String(id)) || null; }
+function findOffer(id) { return state.offers.find(o => String(o.id) === String(id)) || getOpenOrders().find(o => String(o.id) === String(id)) || getContractRides().find(o => String(o.id) === String(id)) || getDailyOffers().find(o => String(o.id) === String(id)) || getTownRides().find(o => String(o.id) === String(id)) || getTownOrders().find(o => String(o.id) === String(id)) || getFestRides().find(o => String(o.id) === String(id)) || null; }
 // Všechny jízdy, které auta, lodě a letadla vezou nebo mají ve frontě
 function getRides(test) { return [...state.vehicles, ...state.ships, ...state.planes].flatMap(v => [v.job, ...(v.queue || [])].filter(j => j && test(j)).map(j => ({ v, j }))); }
 // Smlouvu může vézt cokoli, cena se proto počítá až podle auta
@@ -104,7 +104,7 @@ function getLoadBlock(o) { const have = o.item ? numOr(state.warehouse.stock[o.i
 // Naloží jízdu i s tím, co k ní patří: cesta pro náklad, další jízdy za sebou a náklad zpátky
 function loadRide(v, offer) {
     let o = offer; const lead = offer.lead;
-    if (o.customerId || o.contractId || o.daily || o.town || o.townOrder) { // nabídka zůstává u zákazníka nebo ve smlouvě, auto dostane svůj opis
+    if (o.customerId || o.contractId || o.daily || o.town || o.townOrder || o.fest) { // nabídka zůstává u zákazníka nebo ve smlouvě, auto dostane svůj opis
         o = { ...offer, id: newRideId() }; delete o.any; delete o.lead;
         if (o.item) { state.warehouse.stock[o.item] -= o.qty; countSent(o.item, o.qty, v); state.warehouse.sent = numOr(state.warehouse.sent, 0) + 1; Object.assign(o, { isCustomCommodity: true, isManualWarehouseJob: true, commodityType: o.item, freight: getGoodsFreight(o.type, o.dest, o.qty), pay: 0, cargo: `Ze skladu: ${GOODS[o.item].n} (${cs(o.qty)} ks)` }); }
     }
