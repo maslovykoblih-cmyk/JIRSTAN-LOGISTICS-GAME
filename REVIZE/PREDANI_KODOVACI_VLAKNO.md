@@ -4,7 +4,7 @@ Hra je ve `v66/www/` na větvi `claude/gracious-davinci-ahymd5`, commituje a pus
 
 ## Kde to stojí
 - **Hotovo:** kapitoly do 92 v `01_REVIZE_FUNKCI.md`. Poslední je 90 (přání hotových staveb v Jirstanově), 91 (pověst, plakáty a laboratoř) a 92 (zázemí ve věži, patra dřív).
-- **Na Vercelu:** stav po kapitole 91, 20. nahrání (2. 1. 2027), verze `66.20270101.65f8`.
+- **Na Vercelu:** stav po kapitole 92, 21. nahrání (2. 1. 2027), verze `66.20270102.e930`.
 - **Plán:** `podklady/PLAN-ETAPY.md`. Etapy 1, 2 a 4 jsou hotové. `PLAN-KROKY.md` je starší plán.
 
 ## Co je na řadě
@@ -46,11 +46,11 @@ Po každé etapě nechat majitele hrát a na další počkat.
 ## Nahrání na Vercel
 Nové sezení nejspíš nebude přihlášené. Pustit `vercel login`, odkaz poslat majiteli, platí asi 10 minut.
 
-1. `node tools/pwa/vercel.cjs --slozka $S/nahrat21` (složka nesmí existovat)
-2. `node tools/pomoc/zkouska-slozky.cjs $S/nahrat21`, čeká se `chyby []`
+1. `node tools/pwa/vercel.cjs --slozka $S/nahrat22` (složka nesmí existovat)
+2. `node tools/pomoc/zkouska-slozky.cjs $S/nahrat22`, čeká se `chyby []`
 3. ve složce `vercel deploy --prod --yes --scope <tým> --project jirstan-logistics`, tým ukáže `vercel teams ls`
-4. `vercel api /v6/deployments/<id>/files > $S/soubory.json` a `python3 tools/pomoc/soucty.py $S/soubory.json $S/nahrat21`. Soubory z webu nestahovat všechny naráz, odpovídá pak chvíli 403.
-5. `node tools/pomoc/zkouska-slozky.cjs $S/nahrat21 https://jirstan-logistics.vercel.app/`
+4. `vercel api /v6/deployments/<id>/files > $S/soubory.json` a `python3 tools/pomoc/soucty.py $S/soubory.json $S/nahrat22`. Soubory z webu nestahovat všechny naráz, odpovídá pak chvíli 403.
+5. `node tools/pomoc/zkouska-slozky.cjs $S/nahrat22 https://jirstan-logistics.vercel.app/`
 
 ## Stav testů
 Po kapitole 91 doběhlo všech 45 sad a opravené čtyři sady znovu, všechno bez chyby. Nová hra (`den1.cjs <složka www>`) i staré uložené hry (`stare.cjs`) jsou bez chyb. Nic nezbývá dopustit. Výdělek měřit aspoň na 18 hrách, šest je málo.
