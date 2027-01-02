@@ -38,6 +38,7 @@ const KABINY = {
 };
 const KABINA_ZNACKY = { 'Mercedes Sprinter': 'MB Sprinter 319', 'MAN TGM': 'MAN TGL 12.250', 'Renault T': 'Renault T-High', 'Ford F-Max': 'Iveco S-Way', 'Scania 770S': 'Scania S770 V8', 'Mercedes Atego': 'Mercedes-Benz Atego' };
 function kabinaPro(v) { // model, pak příbuzný model, pak první vůz stejné velikosti; přívažek za názvem nevadí
+    const h = v.host && typeof HOSTE !== 'undefined' && HOSTE[v.host]; if (h && h.kabina) return { id: h.n, ...h.kabina }; // zvláštní hosté mají svou
     const n = String(v.model || ''), f = o => Object.keys(o).find(k => n.startsWith(k)), a = f(KABINY) || KABINA_ZNACKY[f(KABINA_ZNACKY)] || Object.keys(KABINY).find(k => n && k.split(' ').slice(0, 2).join(' ') === n.split(' ').slice(0, 2).join(' ')) || { van: 'Fiat Ducato', solo: 'DAF LF 210' }[v.type] || 'Volvo FH 460';
     return { id: a, ...KABINY[a] };
 }

@@ -595,7 +595,7 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 
 ## Vlastní myčka, první část: jedno stání a pohled z auta (G14)
 **Schváleno majitelem 1. 1. 2027, můžeš zapojit.** Portál a velká linka jsou v kapitole níž a ještě schválené nejsou.
-- Model: `podklady/modely/mycka3d.js`, ukázka `podklady/mycka.html`, náhled `podklady/mycka.jpg`. Potřebuje `three`, `barvy.js`, `traffic3d.js`, `base3d.js`, `floors3d.js`, `models3d.js`, `tahace3d.js` a `dodavky3d.js` ve verzi z `claude/gracious-davinci-ahymd5` a nově `podklady/modely/kabiny3d.js` a `podklady/modely/linka3d.js` (načíst před `mycka3d.js`) a `navesy3d.js` (načíst za `dodavky3d.js`).
+- Model: `podklady/modely/mycka3d.js`, ukázka `podklady/mycka.html`, náhled `podklady/mycka.jpg`. Potřebuje `three`, `barvy.js`, `traffic3d.js`, `base3d.js`, `floors3d.js`, `models3d.js`, `tahace3d.js` a `dodavky3d.js` ve verzi z `claude/gracious-davinci-ahymd5` a nově `podklady/modely/hoste3d.js`, `podklady/modely/kabiny3d.js` a `podklady/modely/linka3d.js` (v tomhle pořadí, před `mycka3d.js`) a `navesy3d.js` (načíst za `dodavky3d.js`).
 - `createMycka3d(THREE, prvek, { calm, phone, onChange, onDone, onRide })` vrací hlavně:
   - `car({ v: { type, model, color }, sign, dirt, spina })` postaví špinavé auto, `spina` je `blato`, `sul`, `prach` nebo `musky`. Model se zadává celým názvem, jinak vyjde jen náhradní auto.
   - `foam('ruzova' | 'modra' | 'citron')`, `auto(true)` je „Dodělat za mě“, `vycisti(díl, 0–1)`, `strana(díl)` otočí kameru k dílu.
@@ -630,7 +630,7 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 **Vyzkoušeno:** všech 23 kabin ze všech tří míst, paměť po čtyřech kolech všemi kabinami, klidný režim, šířky 320, 390 a 844 bodů. **Nevyzkoušeno:** skutečný telefon.
 
 ### Portál a velká linka (G14, druhá část)
-**Čeká na schválení majitelem, zatím nezapojovat.** Náhled `podklady/linka.jpg`, soubor `podklady/modely/linka3d.js`, ukázka `podklady/mycka.html` (nahoře Ručně, Portál, Linka).
+**Schváleno majitelem 2. 1. 2027, můžeš zapojit.** Náhled `podklady/linka.jpg`, soubor `podklady/modely/linka3d.js`, ukázka `podklady/mycka.html` (nahoře Ručně, Portál, Linka).
 - `look('linka', 2)` je portál ve stejné hale jako ruční mytí, `look('linka', 3)` velká linka ve vlastní dlouhé hale. Ta se postaví, až když je poprvé potřeba. `look('rucne')` a `look('auto')` fungují dál.
 - Do velké linky se vejde celá souprava, stačí dát do `car({ v })` i `trailer` s názvem návěsu. Autobus je `type: 'bus'`. V ostatních pohledech se návěs vynechá, autobus tam nedávej.
 - `spust('rychly' | 'poradny' | 'lesk')` pustí program. Programy, rychlosti a počet fleků jsou v `LINKA_PROGRAMY`, názvy kroků v `LINKA_CO`.
@@ -641,7 +641,19 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 - Kartáče kopírují obrys auta, závěs z pruhů se sveze po střeše. Obrys se měří z modelu, takže sedne na každé auto.
 - V klidném režimu se program udělá hned a nic se samo nehýbe.
 - Dodávka je v portálu 11 až 19 s, souprava ve velké lince 19 až 25 s podle programu. Nejvíc za snímek má velká linka: 96 tisíc trojúhelníků a 77 kreslení, portál 77 tisíc a 86.
-- Autobus je zatím jednoduchý model ze základny, lepší přijde se zvláštními hosty.
+- Autobus je od části se zvláštními hosty nový model. Bez `hoste3d.js` se použije ten jednoduchý ze základny.
 
 **Vyzkoušeno:** celý průchod myší v portálu i lince (program, tři fleky, odjezd, další auto), všech 23 aut a autobus ve velké lince, klidný režim, paměť po čtyřech kolech, šířky 320, 390 a 844 bodů. Ruční mytí a kabiny znovu, beze změny. **Nevyzkoušeno:** skutečný telefon.
+
+### Zvláštní hosté (G14, třetí část)
+**Čeká na schválení majitelem, zatím nezapojovat.** Náhled `podklady/hoste.jpg`, soubor `podklady/modely/hoste3d.js`, ukázka `podklady/mycka.html` (Auto, skupina Zvláštní hosté).
+- Sedm hostů z PLAN-ETAPY: `hasici`, `skolni`, `traktor`, `veteran`, `svatba`, `popelari`, `cirkus`. Do myčky se pošlou přes `m.car({ v: hostAuto('hasici'), spina: 'blato' })`. Jde to ručně, v portálu, ve velké lince i v pohledu z auta.
+- `HOSTE[id]` má jméno `n`, větu při příjezdu `veta`, oblíbený program `prani` (`rychly`, `poradny`, `lesk`) a poděkování `diky`. Myčka `prani` sama nehlídá, hodí se na spropitné nebo spokojenost.
+- Po umytí host ukáže překvapení: hasiči zvednou žebřík, děti zamávají ze střechy autobusu, ve slámě se objeví slepice, mezi kufry pes, ze střechy svatebního auta vykouknou novomanželé, popelnice se vyklopí a z cirkusu se podívá žirafa. Spustí se samo, v klidném režimu se ukáže bez pohybu. Nic nebliká, majáky jen svítí.
+- Každý host má vlastní kabinu, popis je v `HOSTE[id].kabina`. `kabinaPro(v)` ji najde podle `v.host`.
+- Načíst za `tahace3d.js` a před `kabiny3d.js`. Bez toho souboru myčka funguje dál, jen bez hostů.
+- Nejvíc za snímek: velká linka 98 tisíc trojúhelníků a 82 kreslení, portál 91 tisíc a 92, kabina 88 tisíc a 105.
+- Na telefonu naležato (výška pod 480 bodů) se věty hostů schovají, aby bylo vidět auto.
+
+**Vyzkoušeno:** všech sedm hostů ručně (myčka myje sama), v portálu a ve velké lince, kabiny z místa řidiče, klidný režim, paměť po čtyřech kolech, šířka 390 bodů. Ruční mytí myší, portál, linka a kabiny ostatních aut znovu, v pořádku. **Nevyzkoušeno:** skutečný telefon a ruční mytí hostů myší.
 
