@@ -14,9 +14,9 @@ const WRAP_PARTS = { navesPruh: [0, 0, 1594, 440], skrinPruh: [0, 448, 1024, 260
 
 // Co se kam lepí: [výřez, šířka, výška, x od středu, y středu, z středu]. Pořadí je odspodu nahoru.
 const WRAP_PLACE = {
-    naves: [['navesPruh', 9.55, 2.64, 1.287, 2.53, -3.05], ['jmeno', 7.4, 1.457, 1.29, 2.66, -2.5], ['logistics', 2.9, 0.64, 1.29, 1.66, -0.2]],
-    skrin: [['skrinPruh', 5.5, 1.4, 1.262, 2.7, -1.32], ['jmeno', 4.5, 0.886, 1.266, 2.88, -1.25]],
-    dodavka: [['dodavkaPruh', 3.5, 1.054, 1.016, 1.48, -0.78], ['jmeno', 2.3, 0.453, 1.02, 1.72, -1.1]]
+    naves: [['navesPruh', 9.55, 2.64, 1.287, 2.53, -3.05], ['jmeno', 6.7, 1.319, 1.29, 3.02, -1.85], ['logistics', 2.6, 0.574, 1.29, 2.06, -0.1]],
+    skrin: [['skrinPruh', 5.5, 1.4, 1.262, 2.7, -1.32], ['jmeno', 3.9, 0.768, 1.266, 2.98, -0.78]],
+    dodavka: [['dodavkaPruh', 3.5, 1.054, 1.016, 1.48, -0.78], ['jmeno', 2.15, 0.423, 1.02, 1.77, -0.82]]
 };
 // Znak na dveřích kabiny: [velikost, x, y, z] podle tvaru kabiny
 const WRAP_DOOR = { euro: [0.62, 1.216, 1.62, 6.12], bonnet: [0.56, 1.13, 1.32, 5.45], aero: [0.56, 1.204, 1.42, 5.04], heavy: [0.6, 1.216, 1.68, 5.55], solo: [0.46, 1.184, 1.44, 3.22] };
@@ -26,7 +26,7 @@ function getWrapList(v, part = 'cab') {
     if (!v || v.paint || v.convoy) return null;
     if (part === 'trailer') return ['curtain', 'mega', 'cold'].includes(getTrailerKind(v.trailer)) ? WRAP_PLACE.naves : null;
     const look = getTruckLook(v.model, v.color); if (!look) return null;
-    if (v.type === 'van') return WRAP_LOFT.some(n => String(v.model).startsWith(n)) ? WRAP_PLACE.dodavka.map(p => p[0] === 'jmeno' ? ['jmeno', 2.1, 0.414, p[3], 1.64, p[5]] : p) : WRAP_PLACE.dodavka;
+    if (v.type === 'van') return WRAP_LOFT.some(n => String(v.model).startsWith(n)) ? WRAP_PLACE.dodavka.map(p => p[0] === 'jmeno' ? ['jmeno', 2.1, 0.413, p[3], 1.7, p[5]] : p) : WRAP_PLACE.dodavka;
     const [s, x, y, z] = WRAP_DOOR[v.type === 'solo' ? 'solo' : look.shape || 'euro'] || WRAP_DOOR.euro, door = ['znak', s, s, x, y, z];
     return v.type === 'solo' && !look.tipper ? [...WRAP_PLACE.skrin, door] : [door];
 }
