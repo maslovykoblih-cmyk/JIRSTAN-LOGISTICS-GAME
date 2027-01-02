@@ -1,6 +1,6 @@
 // ============================================================
 // DOBRÉ JMÉNO SERVISU A SMLOUVY S FIRMAMI
-// Každá předaná oprava přidá dílně na jménu. Známější dílna má víc zákazníků a může si říct o víc. Jméno nikdy neklesá.
+// Každá předaná oprava přidá dílně na jménu, za čtyři a pět hvězdiček víc (servis-hvezdy.js). Známější dílna má víc zákazníků a může si říct o víc. Jméno nikdy neklesá.
 // Od druhé úrovně se ozývají stálí zákazníci s celým vozovým parkem. Nabídka nemá lhůtu a auta ze smlouvy počkají, dokud nejsou hotová.
 // Volá se z opravny.js (hodina, cena, předání) a ze servis.js (záložka Zákazníci).
 // Uloženo: state.service.done = počet oprav, fleet = { p, n, got, done, sum, st: 'offer' | 'on', day }, fleetAt = kdy se ozve další firma, book = { den: čistý výdělek }.
@@ -12,12 +12,14 @@ const SERVICE_NAMES = [
     { jobs: 10, n: 'Známá dílna', more: 20, pay: 0.04, cars: 2 },
     { jobs: 30, n: 'Oblíbená dílna', more: 35, pay: 0.07, cars: 3 },
     { jobs: 80, n: 'Vyhlášená dílna', more: 50, pay: 0.1, cars: 3 },
-    { jobs: 200, n: 'Nejlepší dílna v kraji', more: 70, pay: 0.12, cars: 4 }
+    { jobs: 200, n: 'Nejlepší dílna v kraji', more: 70, pay: 0.12, cars: 4 }, // odtud jezdí výjimečná auta (servis-hvezdy.js)
+    { jobs: 400, n: 'Dílna, kam se jezdí zdaleka', more: 75, pay: 0.13, cars: 4 },
+    { jobs: 800, n: 'Mistrovská dílna', more: 80, pay: 0.14, cars: 4 }
 ];
 const SERVICE_NAME_AT = [10, 15]; // hodiny, kdy přijíždějí zákazníci navíc
 const FLEET_REST = 5, FLEET_BONUS = 0.1, FLEET_AT = [8, 9, 11, 13], FLEET_MOOD = 6; // za kolik dní se ozve další firma, prémie ze zaplacených oprav, kdy auta přijedou, o kolik stoupne nálada firmy
 
-const getNameLevel = (n = state.service.done) => SERVICE_NAMES.reduce((a, x, i) => n >= x.jobs ? i : a, 0);
+const getNameLevel = (n = getFame()) => SERVICE_NAMES.reduce((a, x, i) => n >= x.jobs ? i : a, 0);
 const getNamePay = () => 1 + SERVICE_NAMES[getNameLevel()].pay;
 const getFleetPerson = (f = state.service.fleet) => f && SERVICE_PEOPLE.find(p => p.known && p.id === f.p) || null;
 const getFleetTypes = p => p.types.filter(t => t === 'van' || state.service.lift);
@@ -28,19 +30,19 @@ function prepareServiceName(s) {
     const f = s.fleet, ok = f && typeof f === 'object' && getFleetPerson(f) && ['offer', 'on'].includes(f.st) && f.n > 0, book = s.book && typeof s.book === 'object' && !Array.isArray(s.book) ? s.book : {};
     s.fleet = ok ? { p: f.p, n: Math.min(4, Math.floor(f.n)), got: Math.max(0, Math.floor(numOr(f.got, 0))), done: Math.max(0, Math.floor(numOr(f.done, 0))), sum: Math.max(0, numOr(f.sum, 0)), st: f.st, day: numOr(f.day, 0) } : null;
     if (ok && f.st === 'on') s.fleet.got = s.fleet.done + s.jobs.filter(j => j.fleet).length; else s.jobs.forEach(j => { delete j.fleet; }); // ztracené auto přijede znovu
-    s.fleetAt = numOr(s.fleetAt, 0); s.book = Object.fromEntries(Object.entries(book).filter(([d, x]) => Number.isFinite(+d) && Number.isFinite(x)));
+    prepareStars(s); s.fleetAt = numOr(s.fleetAt, 0); s.book = Object.fromEntries(Object.entries(book).filter(([d, x]) => Number.isFinite(+d) && Number.isFinite(x)));
 }
 // Každou hodinu: zákazník navíc za dobré jméno, auta ze smlouvy a ráno nová nabídka
 function serviceNameHourly(h) {
     const s = state.service, l = SERVICE_NAMES[getNameLevel()], seed = `jmeno${state.day}-${h}-`;
-    if (SERVICE_NAME_AT.includes(h) && getYardCount() < SERVICE_WAIT && baseHash(seed) % 100 < l.more) { const j = makeServiceJob(s.lift && baseHash(seed + 'velke') % 3 === 0 ? ['solo', 'semi'] : ['van'], seed, undefined, 0); if (j) s.jobs.push(j); }
+    if (SERVICE_NAME_AT.includes(h) && getYardCount() < SERVICE_WAIT && baseHash(seed) % 100 < l.more + (isStarGood() ? STAR_MORE : 0)) { const j = makeServiceJob(s.lift && baseHash(seed + 'velke') % 3 === 0 ? ['solo', 'semi'] : ['van'], seed, undefined, 0); if (j) s.jobs.push(j); }
     if (GUEST_AT.slice(0, getServiceGuests()).includes(h) && getYardCount() < SERVICE_WAIT) { const j = makeServiceJob(['van'], seed + 'povest', undefined, 0); if (j) s.jobs.push(j); } // přijel za jménem firmy nebo podle plakátu (povest.js)
-    const f = s.fleet, p = getFleetPerson();
+    masterHourly(h); const f = s.fleet, p = getFleetPerson();
     if (f && f.st === 'on' && f.got < f.n && state.day >= f.day && (state.day > f.day || h >= FLEET_AT[f.got])) { const j = makeServiceJob(getFleetTypes(p), seed + 'smlouva', undefined, 0, undefined, false, p); if (j) { j.fleet = 1; f.got++; s.jobs.push(j); } }
     if (h === 7 && !f && l.cars && state.day >= s.fleetAt) { const can = SERVICE_PEOPLE.filter(x => x.known && getFleetTypes(x).length), who = can[baseHash(seed + 'firma') % can.length]; s.fleet = { p: who.id, n: l.cars, got: 0, done: 0, sum: 0, st: 'offer', day: 0 }; notify('AUTOSERVIS', `${who.n} nabízí smlouvu na opravu celého vozového parku.`, 'info'); }
 }
 // Kolik aut čeká na parkovišti. Auta ze smlouvy místo ostatním neberou.
-const getYardCount = () => getServiceJobs('wait').filter(j => !j.fleet).length;
+const getYardCount = () => getServiceJobs('wait').filter(j => !j.fleet && !j.master).length;
 function takeFleet(yes) {
     const s = state.service, f = s.fleet; if (!f || f.st !== 'offer') return;
     if (yes) { f.st = 'on'; f.day = state.day + 1; } else { s.fleet = null; s.fleetAt = state.day + FLEET_REST; } saveGame();
@@ -62,6 +64,6 @@ function renderFleetDeal() {
     return `<div class="sv-fleet" style="--c:${p.c}">${face}<div><b>${p.n}</b><p>${f.got ? `Hotovo ${f.done} z ${f.n}. ${f.done ? `Prémie zatím ${kc(getFleetBonus(f))}.` : 'Auta počkají, až na ně bude čas.'}` : 'První auto přijede zítra ráno.'}</p></div></div>`;
 }
 function renderServiceName() {
-    const s = state.service, l = getNameLevel(), now = SERVICE_NAMES[l], next = SERVICE_NAMES[l + 1], week = getServiceWeek(), left = next && next.jobs - s.done;
-    return `<div class="sv-name"><div><b>${now.n}</b>${week > 0 ? `<span>za týden <b class="cislo plus">+${kc(week)}</b></span>` : ''}</div>${next ? getRoad((s.done - now.jobs) / (next.jobs - now.jobs)) : ''}<p>${next ? `Ještě ${left} ${plural(left, 'oprava', 'opravy', 'oprav')} a přijede víc zákazníků, platit budou o ${Math.round(next.pay * 100)} % víc než v nové dílně.` : 'Lepší jméno v kraji nikdo nemá.'}</p></div>`;
+    const s = state.service, l = getNameLevel(), now = SERVICE_NAMES[l], next = SERVICE_NAMES[l + 1], week = getServiceWeek(), left = next && Math.ceil(next.jobs - getFame());
+    return `<div class="sv-name"><div><b>${now.n}</b>${week > 0 ? `<span>za týden <b class="cislo plus">+${kc(week)}</b></span>` : ''}</div>${next ? getRoad((getFame() - now.jobs) / (next.jobs - now.jobs)) : ''}<p>${next ? `Ještě ${left} ${plural(left, 'oprava', 'opravy', 'oprav')} a přijede víc zákazníků, platit budou o ${Math.round(next.pay * 100)} % víc než v nové dílně.` : 'Lepší jméno v kraji nikdo nemá.'}${next ? ' Za pět hvězdiček platí oprava za dvě.' : ''}</p>${renderStarLine()}<button type="button" class="sv-side" data-k="tab-slava">Vzkazy a stěna slávy</button></div>`;
 }

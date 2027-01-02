@@ -393,7 +393,7 @@ function completeJob(v, type) {
     if (type === 'truck') { noteRide(v, late); countTrialRide(v); } // z čeho je firma známá (povest.js) a zkouška z laboratoře (vyzkum-objevy.js)
     if (late) {
         pay = Math.floor(pay * (1 - LATE_PAY_CUT));
-        const lateLoss = complain(REP_LATE, 'pozdní doručení');
+        const lateLoss = complain(REP_LATE * (getWayFx('jizdy', 'calm') || 1), 'pozdní doručení');
         state.stats.lateDeliveries = (state.stats.lateDeliveries || 0) + 1;
         notify("ZPOŽDĚNÍ", `${v.model} dojel do města ${v.job.dest} po termínu: −${pct(LATE_PAY_CUT)} odměny, −${lateLoss} reputace.`, "warning");
         pushToTicker(`<b>STÍŽNOST:</b> Zákazník z města ${v.job.dest} čekal déle, než bylo domluveno (−${lateLoss} reputace).`, "warning");

@@ -29,7 +29,7 @@ function priceRide(pay, type, km, cargo, dest, why) {
     return Math.max(100, Math.floor(pay * (1 + shift) + fuel));
 }
 
-const WHY = { daily: ['denní zakázka'], fuel: ['drahá nafta', 'levná nafta'], start: ['pomoc do začátku'], special: ['zvláštní zakázka'], lic: ['licence řidiče'], season: ['sezóna'], vip: ['VIP zákazník'], partner: ['partner firmy'], black: ['černý trh'], usa: ['americké ceny'], dump: ['', 'soupeř tam tlačí ceny dolů'], mood: ['spokojený zákazník'], sorry: ['', 'na usmířenou'], big: ['větší náklad'], known: ['dobrá pověst'] };
+const WHY = { daily: ['denní zakázka'], spoleh: ['spolehlivost'], fuel: ['drahá nafta', 'levná nafta'], start: ['pomoc do začátku'], special: ['zvláštní zakázka'], lic: ['licence řidiče'], season: ['sezóna'], vip: ['VIP zákazník'], partner: ['partner firmy'], black: ['černý trh'], usa: ['americké ceny'], dump: ['', 'soupeř tam tlačí ceny dolů'], mood: ['spokojený zákazník'], sorry: ['', 'na usmířenou'], big: ['větší náklad'], known: ['dobrá pověst'] };
 function getWhyList(o) {
     return (o.why || []).filter(([, p]) => Math.abs(p) >= 0.005).map(([key, p, item]) => {
         const name = key === 'goods' ? GOODS[item] && `${p > 0 ? 'vysoká' : 'nízká'} cena ${GOODS[item].ceho} v cíli` : WHY[key] && (p < 0 && WHY[key][1] || WHY[key][0]);
@@ -107,7 +107,7 @@ function loadRide(v, offer) {
     let o = offer; const lead = offer.lead;
     if (o.customerId || o.contractId || o.daily || o.town || o.townOrder || o.fest) { // nabídka zůstává u zákazníka nebo ve smlouvě, auto dostane svůj opis
         o = { ...offer, id: newRideId() }; delete o.any; delete o.lead;
-        if (o.item) { state.warehouse.stock[o.item] -= o.qty; countSent(o.item, o.qty, v); state.warehouse.sent = numOr(state.warehouse.sent, 0) + 1; Object.assign(o, { isCustomCommodity: true, isManualWarehouseJob: true, commodityType: o.item, freight: getGoodsFreight(o.type, o.dest, o.qty), pay: 0, cargo: `Ze skladu: ${GOODS[o.item].n} (${cs(o.qty)} ks)` }); }
+        if (o.item) { state.warehouse.stock[o.item] -= o.qty; countSent(o.item, o.qty, v); state.warehouse.sent = numOr(state.warehouse.sent, 0) + 1; Object.assign(o, { isCustomCommodity: true, isManualWarehouseJob: true, commodityType: o.item, freight: getOrderFreight(o), pay: 0, cargo: `Ze skladu: ${GOODS[o.item].n} (${cs(o.qty)} ks)` }); }
     }
     const first = lead ? { ...lead, id: newRideId() } : o; v.queue = v.queue || [];
     (lead ? [first, o] : [o]).forEach(r => { if (!v.job) { v.job = r; v.progress = 0; } else v.queue.push(r); });

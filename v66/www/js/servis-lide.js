@@ -85,14 +85,14 @@ const SERVICE_DID = {
     vzfiltr: 'vyměnili vzduchový filtr', kote: 'zachránili kotě z motoru', kuna: 'spravili kabely po kuně', radio: 'vyměnili rádio', kardan: 'vyměnili kardan', kroupy: 'vyrovnali důlky od krup'
 };
 
-const getServicePerson = j => SERVICE_PEOPLE.find(p => p.id === j.p) || SERVICE_PEOPLE.find(p => p.n === j.n); // starší zakázky mají jen jméno
+const getServicePerson = j => SERVICE_PEOPLE.find(p => p.id === j.p) || SERVICE_PEOPLE.find(p => p.n === j.n) || MASTER_PEOPLE.find(p => p.id === j.p); // starší zakázky mají jen jméno
 const getServiceTrait = j => { const p = getServicePerson(j); return p ? SERVICE_TRAITS[p.trait] : { n: '', tip: 1 }; };
 const getServiceVisits = p => p && (state.service.people[p.id] || {}).n || 0;
 
 // Chybějící nebo poškozený záznam se doplní, stará hra začne bez historie
 function preparePeople(s) {
     const old = s.people && typeof s.people === 'object' ? s.people : {}, said = s.said && typeof s.said === 'object' ? s.said : {}, people = {};
-    SERVICE_PEOPLE.forEach(p => { const o = old[p.id]; if (o && typeof o === 'object') people[p.id] = { n: Math.max(0, Math.floor(numOr(o.n, 0))), last: SERVICE_DID[o.last] ? o.last : '', at: numOr(o.at, 0) }; });
+    [...SERVICE_PEOPLE, ...MASTER_PEOPLE].forEach(p => { const o = old[p.id]; if (o && typeof o === 'object') people[p.id] = { n: Math.max(0, Math.floor(numOr(o.n, 0))), last: SERVICE_DID[o.last] ? o.last : '', at: numOr(o.at, 0) }; });
     return { people, said: Object.fromEntries(Object.entries(said).filter(([f, i]) => SERVICE_DID[f] && Number.isInteger(i))), recent: (Array.isArray(s.recent) ? s.recent : []).filter(f => SERVICE_DID[f]).slice(-SERVICE_FRESH), visits: Math.max(0, Math.floor(numOr(s.visits, 0))) };
 }
 // Kdo tu dlouho nebyl. Když vhodný člověk není, vezme se ten, kdo přijel nejdávněji.
@@ -115,8 +115,8 @@ function thankServicePerson(j) { // předání: nálada nebo pověst a zápis do
 const getServiceHello = j => { const p = getServicePerson(j), o = p && state.service.people[p.id]; return !p ? '' : o && o.n && SERVICE_DID[o.last] ? p.back.replace('{co}', SERVICE_DID[o.last]) : p.hi; };
 const getServiceBye = j => { const p = getServicePerson(j); return p ? p.bye : 'Díky, jezdí jako nová!'; };
 const serviceHeart = j => getServiceVisits(getServicePerson(j)) >= SERVICE_FRIEND ? ' <span class="sv-heart" role="img" aria-label="vrací se k nám">♥</span>' : '';
-const serviceFace = j => { const p = getServicePerson(j); return p ? `<img src="styl/${p.id}.webp" alt="" style="background:${p.c}${p.id === 'host_veterinar' ? ';object-view-box:inset(2% 21% 42% 27%)' : ''}">` : ''; };
-function renderServiceHead(j) { const t = getServiceTrait(j).n; return `${hallBack('Zákazníci')}<div class="sv-face">${serviceFace(j)}<div><h2>${txt(j.n)}${serviceHeart(j)}</h2><p class="sv-sub">${txt(j.model)}${t ? `, ${t}` : ''}</p></div></div>`; }
+const serviceFace = j => { const p = getServicePerson(j); return p && p.host ? masterFace(p.host) : p ? `<img src="styl/${p.id}.webp" alt="" style="background:${p.c}${p.id === 'host_veterinar' ? ';object-view-box:inset(2% 21% 42% 27%)' : ''}">` : ''; };
+function renderServiceHead(j) { const t = getServiceTrait(j).n; return `${hallBack('Zákazníci')}<div class="sv-face">${serviceFace(j)}<div><h2>${txt(j.n)}${serviceHeart(j)}</h2><p class="sv-sub">${j.master ? 'Výjimečné auto' : txt(j.model)}${t ? `, ${t}` : ''}</p></div></div>`; }
 // Co udělají běžné (0) a lepší (1) díly
 function getPartsSay(j, b) {
     const t = getServiceTrait(j); if (j.customerId && t.mood && t.mood[0] > t.mood[1]) return ['Zákazník to ocení nejvíc', 'Vyděláš míň a tady to neocení'][b]; if (!j.customerId && t.parts) return t.parts[b];

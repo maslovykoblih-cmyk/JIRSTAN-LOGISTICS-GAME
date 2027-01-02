@@ -41,6 +41,8 @@ function getCustomerTypes(c) { return c.types.filter(t => state.vehicles.some(v 
 function getCustomerName(job) { const c = job.customerId && CUSTOMERS.find(x => x.id === job.customerId); return c ? c.n + ': ' : ''; } // na začátek popisu nákladu
 function getCustomerRides(id) { return getRides(j => j.customerId === id); }
 
+// Dopravné za zboží z našeho skladu, i tady stálí zákazníci připlatí za spolehlivost
+const getOrderFreight = o => Math.round(getGoodsFreight(o.type, o.dest, o.qty) * (1 + (o.customerId ? getWayFx('jizdy', 'pay') : 0)));
 function makeOrder(c, s) {
     const own = getCustomerTypes(c); if (!own.length) return null;
     ensureCityPrices();
@@ -49,10 +51,11 @@ function makeOrder(c, s) {
     if (c.item && level && Math.random() < CUSTOMER_STOCK) { // chce zboží z našeho skladu, cena za kus je domluvená
         o.item = c.item; o.cargo = GOODS[c.item].n; o.qty = Math.max(1, Math.round(LOAD_PIECES[type] * (0.6 + Math.random() * 0.4) / 10)) * 10;
         o.unitPrice = Math.round(Math.max(state.marketPrices[c.item], getHomePrice(c.item)) * (1 + DEMAND_PREMIUM[c.item] * CUSTOMER_GOODS * MOOD_PAY[level]) * (happy && c.stock ? 1 + c.stock : 1));
-        o.pay = o.unitPrice * o.qty + getGoodsFreight(type, dest, o.qty); return o;
+        o.pay = o.unitPrice * o.qty + getOrderFreight(o); if (getWayFx('jizdy', 'pay')) why.push(['spoleh', getWayFx('jizdy', 'pay')]); return o;
     }
     let pay = getRidePay(type, dist); const add = (key, part) => { if (part) { pay *= 1 + part; why.push([key, part]); } };
-    add(level ? 'mood' : 'sorry', MOOD_PAY[level] - 1); if (level && getSeason().id === c.season) add('season', CUSTOMER_SEASON);
+    add(level ? 'mood' : 'sorry', MOOD_PAY[level] - 1); if (level) add('spoleh', getWayFx('jizdy', 'pay')); // za spolehlivost (povest-cesty.js)
+    if (level && getSeason().id === c.season) add('season', CUSTOMER_SEASON);
     o.cargo = pickOne(c.cargo); o.pay = priceRide(pay, type, dist, o.cargo, dest, why); if (happy && c.rides) o.series = c.rides; return o;
 }
 // Objednávky, pro které ještě nikdo nejede

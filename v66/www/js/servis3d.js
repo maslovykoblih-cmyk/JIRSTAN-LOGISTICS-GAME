@@ -209,11 +209,12 @@ function createServis3d(T, host, o = {}) {
     const geos = new Map();
     // c = { v: { type, model, color }, sign, bg, fg, dirt }. Auto se postaví do skupiny `to` středem na nulu.
     function dress(c, mats, to) {
-        const v = { trailer: '', ...c.v }, id = [v.type, v.model, v.color].join('|'); if (!geos.has(id)) { const k = new BaseKit(T); BASE_BUILD.truck(k, v, 'cab'); geos.set(id, k.geometry()); }
+        const v = { trailer: '', ...c.v }, id = [v.type, v.model, v.color].join('|'); if (!geos.has(id)) { const k = new BaseKit(T); if (v.host) HOSTE[v.host].make(k); else BASE_BUILD.truck(k, v, 'cab'); geos.set(id, k.geometry()); }
         const rig = getBaseRig(v), mid = (rig.front + rig.rear) / 2, g = meshes(geos.get(id), mats), p = getTruckPlate(v); g.position.z = -mid; to.add(g);
         const side = (s, w, h, x, y, z, bg, fg) => { for (const q of [-1, 1]) { const m = text(s, w, h, bg, fg); m.position.set(q * x, y, z); m.rotation.y = q * Math.PI / 2; g.add(m); } }, bg = c.bg || C.navy, fg = c.fg || '#ffc21a';
         if (c.sign && v.type === 'solo') side(c.sign, 4.8, 0.72, 1.29, 2.7, -1.4, bg, fg); if (c.sign && v.type === 'van') side(c.sign, 2.3, 0.42, 1.045, 1.82, -0.95, bg, fg);
-        if (p) { const m = text(p.text, p.w, p.h, p.bg, p.fg); m.position.set(0, p.y, p.z); g.add(m); }
+        if (v.host) for (const [s, w, h, x, y, z, col, kde, sklon = 0, under = ''] of HOSTE[v.host].napisy) { if (kde === 'bok') side(s, w, h, x, y, z, under, col); else { const m = text(s, w, h, under, col); m.position.set(x, y, z); m.rotation.set(sklon, kde === 'zad' ? Math.PI : 0, 0); g.add(m); } }
+        if (p && !v.host) { const m = text(p.text, p.w, p.h, p.bg, p.fg); m.position.set(0, p.y, p.z); g.add(m); }
         return v;
     }
     function build(b, c) { while (b.car.children.length) b.car.remove(b.car.children[0]); cones(); if (!c) return; const v = dress(c, b.mats, b.car); b.dirt.value = c.dirt || 0; if (b.fit) b.fit(v); }
