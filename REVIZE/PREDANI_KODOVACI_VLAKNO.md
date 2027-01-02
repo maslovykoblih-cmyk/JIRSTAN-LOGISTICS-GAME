@@ -3,7 +3,7 @@
 Hra je ve `v66/www/` na větvi `claude/gracious-davinci-ahymd5`, commituje a pushuje se přímo na ni. Tohle vlákno dělá mechaniky a kód. Modely a obrázky dělá grafické vlákno na `claude/youthful-carson-5o75d1`, tu větev jen číst. Starší znění předání je v historii gitu.
 
 ## Kde to stojí
-- **Hotovo:** kapitoly do 91 v `01_REVIZE_FUNKCI.md`. Poslední je 90 (přání hotových staveb v Jirstanově) a 91 (pověst, plakáty a laboratoř).
+- **Hotovo:** kapitoly do 92 v `01_REVIZE_FUNKCI.md`. Poslední je 90 (přání hotových staveb v Jirstanově), 91 (pověst, plakáty a laboratoř) a 92 (zázemí ve věži, patra dřív).
 - **Na Vercelu:** stav po kapitole 91, 20. nahrání (2. 1. 2027), verze `66.20270101.65f8`.
 - **Plán:** `podklady/PLAN-ETAPY.md`. Etapy 1, 2 a 4 jsou hotové. `PLAN-KROKY.md` je starší plán.
 
@@ -28,7 +28,7 @@ Po každé etapě nechat majitele hrát a na další počkat.
 - Ceny a čísla mimo schválený návrh neměnit. Vzhled 3D modelů neměnit.
 - Klidné tempo: žádné odpočty, žádná prohra, nic blikajícího ani hlasitého.
 - **Každé nahrání na Vercel potřebuje majitelovo slovo**, svolení platí jen pro to jedno. Repozitář s Vercelem nepropojovat. **Na Netlify nenahrávat.**
-- Obrázky nekreslit. Hned říct, jaké podklady chybí, a napsat zadání do `podklady/ZADANI-GRAFIKA.md` (další volné je G16).
+- Obrázky nekreslit. Hned říct, jaké podklady chybí, a napsat zadání do `podklady/ZADANI-GRAFIKA.md` (další volné je G17).
 - Odložené, nenabízet: renovace vraku (G5), vymyšlené značky aut (G8), 3D Jirstanov. `podklady/fotky/van_mb.jpg` a `solo_volvo.jpg` do hry nepatří.
 - Osobní údaje nepatří do kódu, dokumentů ani ven.
 
@@ -39,6 +39,7 @@ Po každé etapě nechat majitele hrát a na další počkat.
 - Soubory ve `v66/www/js/` sdílejí jeden prostor jmen, nové jméno nejdřív vyhledat.
 - Barvy v nových stylech přes `var(--bila,#fff)`, `var(--text-main)` a podobně, jinak nefunguje tmavý režim.
 - Zkoušet na 1536×712, 1280×593 a telefonu 390×844.
+- Zázemí ve věži: `zazemi.js`, `zazemi.css`, test `tools/testy/zazemi.cjs`. Zbytek etapy 4b je v plánu.
 - Pověst: `povest.js`, plakáty `promo.js`, laboratoř `vyzkum-objevy.js`, styly `povest.css`, test `tools/testy/povest.cjs`.
 - Přání staveb: logika `mestecko-zakazky.js`, stránka `mestecko.js`, obrázek `mestecko-obraz.js`, test `tools/testy/mestecko.cjs`.
 

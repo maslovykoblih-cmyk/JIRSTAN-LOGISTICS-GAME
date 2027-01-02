@@ -23,7 +23,7 @@ const HELP_PAGES = {
     workshop: ['Autoservis', 'Auta se jízdou opotřebují a zašpiní. Tady je opravíš, umyješ a vylepšíš. Auta zákazníků může parta opravovat sama, zapneš to u zákazníků. Každá oprava zlepší jméno dílny, pak jezdí víc lidí a firmy nabízejí smlouvy na celý vozový park. V kabině zařídíš řidiči pohodlí, třeba měnič napětí a kávovar.'],
     warehouse: ['Sklad', 'Zboží levně nakoupíš a pošleš do města, které ho zrovna shání. Vezou ho tvoje auta.'],
     gas: ['Benzínky', 'Tvoje auta tu tankují levněji a cizí ti za naftu platí. Hlídej jen, aby nádrž nebyla prázdná.'],
-    tower: ['Věž a budovy', 'Každá budova a patro něco zlepší. Klepni na ni a uvidíš, co přibude, kolik to stojí a s čím to souvisí. Stavba chvíli trvá.'],
+    tower: ['Věž a budovy', 'Každá budova a patro něco zlepší. Klepni na ni a uvidíš, co přibude, kolik to stojí a s čím to souvisí. Stavba chvíli trvá. V Zázemí zařídíš přízemí pro řidiče a kancelář, to je hotové hned.'],
     gate: ['Vrátnice', 'Tudy vyjíždí a vrací se tvoje auta. Bránu můžeš otevírat a vylepšovat, vrátný ti řekne, kdo jede. Po koupi kamer uvidíš i dvůr, rampy a fotky projíždějících aut.'],
     overseas: ['Zámoří', 'Lodě a letadla vozí velké zakázky přes moře.'],
     buses: ['Autobusy', 'Autobusy jezdí na linkách samy a vydělávají každý den.'],

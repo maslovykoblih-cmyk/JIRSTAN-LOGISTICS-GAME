@@ -1526,3 +1526,19 @@ Nové soubory `povest.js`, `promo.js`, `vyzkum-objevy.js` a `povest.css`. Strán
 **Výdělek.** Střední firma (čtyři auta, 18 odehraných her po 15 dnech) 316 900 Kč denně před změnou a 317 900 po ní, tedy +0,3 %. Velká firma (deset aut, 6 her) 1 171 400 a 1 171 300. Jednotlivé hry se liší až o třetinu, menší vzorek nestačí: prvních šest her ukazovalo +5,7 %, dalších dvanáct −2,3 %.
 
 Testy jsou v nové sadě `povest.cjs` (29). Všech 45 sad běželo po zapojení etapy, opravené sady (`servis`, `tmavy`, `povest`, `kvalita`) znovu a bez chyby, stejně tak `den1.cjs` a `stare.cjs`.
+
+## 92. Věž roste od začátku kariéry, zázemí a vitrína
+Majitel napsal, že ve věži dlouho není co vylepšovat. Patra se odemykala až po 4. kapitole. Kód je v `zazemi.js` a `zazemi.css`, třetí záložka na stránce Věž a budovy.
+
+- **Patra postupně** (`getFloorLock` v `kapitoly.js`): Datové centrum po 2. kapitole, Školicí akademie po 3., ostatní po 4. Ceny i účinky pater jsou stejné. Volná a stará hra má odemčeno všechno jako dřív.
+- **Přízemí pro řidiče:** sedm věcí po třech stupních za 5 až 150 tisíc (kuchyňka, sprchy, odpočívárna, herna, kocourův koutek, stěna vzpomínek, hudební koutek). Dražší stupně počkají, až bude řidičů víc.
+- **Vedení firmy:** pět věcí po třech stupních (stůl, zasedačka, mapy, zeleň, káva). Rostou hlavně s úrovní kanceláře. Jsou jen na parádu.
+- **Účinek** má jen kuchyňka (nálada za noc +1 až +3) a sprchy (odpočinek za noc +2 až +6). Každá koupě v přízemí jednou zvedne náladu všem o 2, komu se splnilo přání, tomu o 8.
+- **Oblíbená věc:** každý řidič má svou, počítá se z jeho čísla a jména a nikam se neukládá. Je na jeho kartě a mluví o ní.
+- **Vitrína:** osmnáct věcí, které se nedají koupit (zakázky, první auta, servis, Jirstanov, pověst, konvoj, sny, výzkum). Nová se ohlásí na Domů jedním řádkem. Stará hra dostane vysloužené věci potichu.
+- **Uložení:** `state.rooms = { ok, have, got, seen }`, chybějící nebo poškozený záznam se srovná.
+- **Co čeká na grafiku (G16):** předměty uvnitř věže ve 3D. Zatím jsou vidět jen na kartách a v řeči řidičů.
+
+**Výdělek.** Měření se dopíše.
+
+Testy jsou v nové sadě `zazemi.cjs` (16).

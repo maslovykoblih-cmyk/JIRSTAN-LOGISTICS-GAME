@@ -120,6 +120,16 @@ Etapa má čtyři části, po každé se dá hrát.
 **Od grafiky:** G15, plakáty, cedule, nápis na autech a spojler. Nápis a spojler do hry přijdou až s ní.
 **Hotové, když:** hráč na první pohled ví, co mu pověst dává, každá kampaň i výzkum má viditelný výsledek a výdělek za den nestoupne o víc než 5 %.
 
+## Etapa 4b: Věž a budovy rostou s firmou
+
+**Přání majitele (2. 1. 2027):** v kariéře není ve věži dlouho co vylepšovat. Nemusí mít všechno účinek, ale má to růst s firmou a být tam něco i pro řidiče.
+
+1. **Hotovo** (kapitola 92): patra se odemykají po 2., 3. a 4. kapitole, vybavení přízemí a vedení, vitrína s vyslouženými věcmi.
+2. Zbývá, až si majitel zahraje: každé patro má místo „úroveň 2 z 5“ vlastní vybavení se jménem (trenažér v akademii, střižna v reklamním studiu).
+3. Zbývá: totéž u servisu a budov (kavárnička pro čekající zákazníky, šatna mechaniků, zahrádka u relax zóny).
+
+**Od grafiky:** G16, předměty uvnitř věže.
+
 ## Etapa 5: Trh a rivalové
 
 **Přání majitele:** trh a rivalové moc nefungují, stránka je zbytečná.

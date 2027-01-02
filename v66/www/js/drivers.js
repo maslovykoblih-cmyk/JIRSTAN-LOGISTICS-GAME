@@ -105,6 +105,7 @@ function getDriverWords(d) {
     if (d.road && ROAD_EVENTS[d.road.id] && state.day - d.road.day <= 2 && (s === 'road' || s === 'free')) say.push(ROAD_EVENTS[d.road.id].after);
     if (s === 'free') say.push('Auto je připravené. Stačí říct, kam pojedu.', 'Zatím si dám kafe a počkám na zakázku.');
     if (isOnPoster(d)) say.push('U pumpy mě dneska poznali. Prý z plakátu!');
+    const room = s === 'free' || s === 'nocar' || s === 'rest' ? getRoomSay(d) : ''; if (room) say.push(room); // zazemi.js
     if (d.says && (s === 'free' || s === 'road' || s === 'nocar')) say.push(d.says);
     if (s === 'nocar') say.push('Zatím nemám auto. Do kterého si můžu sednout?', 'Těším se, až zase pojedu.');
     if (s !== 'rest' && numOr(d.energy, 100) < 30) say.unshift('Síly docházejí. Hodil by se odpočinek nebo káva.');
@@ -119,6 +120,7 @@ function getDriverPerks(d) {
     if (speed > 0) list.push('Praxe: ' + fxText({ speed }));
     if (pay > 0) list.push('Zkušený profík: ' + fxText({ pay }));
     if (d.id === 1) list.push(`Ředitel: ${getCeoSay(d.level)}`);
+    list.push(`Na základně má nejradši: ${getRoomFav(d).fan}`);
     if (d.likes) list.push(`Má ${bySex(d, 'rád', 'ráda')}: ${d.likes}`);
     if (d.id === 2) list.push(`Šéf provozu: ruční opravy −${pct(getCooDiscount(d.level))}`);
     list.push(isOwner(d) ? 'Výplata: jako zakladatel si ji nebere' : `Výplata: ${shareText(d.level)} z toho, co odveze`);

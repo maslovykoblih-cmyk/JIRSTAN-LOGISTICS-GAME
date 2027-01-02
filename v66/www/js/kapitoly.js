@@ -35,14 +35,14 @@ const CHAPTERS = [
         { n: 'Řidiči na úrovni 5', kolik: () => state.drivers.filter(d => d.level >= 5).length, cil: 4, chybi: x => `Vyjezdi ještě ${x} ${plural(x, 'řidiče', 'řidiče', 'řidičů')} na úroveň 5`, kam: 'hr' },
         { n: 'Doručené zakázky', kolik: () => getDeliveries(), cil: 120, chybi: x => `Doruč ještě ${x} ${plural(x, 'zakázku', 'zakázky', 'zakázek')}`, kam: 'auction' }],
       konec: ['Parta z dvora je kompletní', 'Tři dodávky, čtyři zkušení řidiči a sto dvacet zakázek za vámi. Teď se vejdeš i na větší náklady.', 'Vyrazit po republice'],
-      odemkne: { popis: ['Sólo vozy'], vozy: ['solo'] } },
+      odemkne: { popis: ['Sólo vozy', 'Datové centrum ve věži'], vozy: ['solo'], veci: ['patro2'] } },
     { n: 'Po celé republice', o: 'První větší náklady a trasy od Karlových Varů až do Ostravy.', pay: 400000,
       cile: [
         { n: 'Sólo vozy', kolik: () => carsOf('solo'), cil: 2, chybi: x => x === 1 ? 'Chybí jeden sólo vůz' : `Chybí ${x} sólo vozy`, rada: () => getBuyHint('solo'), kam: 'dealer' },
         { n: 'Česká města sólo vozem', kolik: () => chapterCities('solo', true), cil: 8, chybi: x => `Sólo vůz ještě čeká ${x} ${plural(x, 'české město', 'česká města', 'českých měst')}`, kam: 'auction' },
         { n: 'Místa v garáži', kolik: () => numOr(state.garageCapacity, 5), cil: 7, chybi: () => 'Přistav garáž, ať se vejdou tahače', kam: 'tower' }],
       konec: ['Znají tě od Varů po Ostravu', 'Osm měst, dva sólo vozy a garáž, do které se vejdou tahače. Republika je ti malá.', 'Přejet hranice'],
-      odemkne: { popis: ['Tahače', 'Návěsy'], zalozky: ['trailers'], vozy: ['semi'] } },
+      odemkne: { popis: ['Tahače', 'Návěsy', 'Školicí akademie ve věži'], zalozky: ['trailers'], vozy: ['semi'], veci: ['patro3'] } },
     { n: 'Kamiony do Evropy', o: 'Tahače míří za hranice, i když doma sněží.', pay: 1500000,
       cile: [
         // Tahač bez návěsu nemá co vozit a jen stojí, proto se počítají až soupravy
@@ -50,7 +50,7 @@ const CHAPTERS = [
         { n: 'Evropská města tahačem', kolik: () => chapterCities('semi', false), cil: 12, chybi: x => `Dojeď tahačem do ${x} ${x === 1 ? 'dalšího města' : 'dalších měst'} za hranicemi`, kam: 'auction' },
         { n: 'Hodnota firmy v milionech', kolik: () => mil(getNetWorth()), cil: 12, chybi: x => `Firmě chybí ${String(Math.round(x * 10) / 10).replace('.', ',')} mil. Kč hodnoty`, kam: 'bank' }],
       konec: ['Evropa ví, kdo jsi', 'Dvanáct měst za hranicemi a tahače, které se doma skoro nezastaví. Je čas stavět do výšky.', 'Založit skupinu'],
-      odemkne: { popis: ['Patra věže', 'Autobusy', 'Stroje a servery'], zalozky: ['buses', 'machines'], veci: ['patra'] } },
+      odemkne: { popis: ['Další patra věže', 'Autobusy', 'Stroje a servery'], zalozky: ['buses', 'machines'], veci: ['patra'] } },
     { n: 'Dopravní skupina', o: 'Z firmy je značka. Nad dvorem roste věž.', pay: 5000000,
       cile: [
         { n: 'Vozy celkem', kolik: () => state.vehicles.length, cil: 10, chybi: x => `Chybí ${x} ${plural(x, 'vůz', 'vozy', 'vozů')}`, kam: 'dealer' },
@@ -107,4 +107,6 @@ function getLock(druh, id) {
     if (druh === 'zalozky' && LOCK_OWNED[id] && LOCK_OWNED[id]()) return 0;
     const i = CHAPTERS.findIndex(c => (c.odemkne[druh] || []).includes(id)); return i >= 0 && k.cislo <= i + 1 ? i + 1 : 0;
 }
+// Patra věže se odemykají postupně: druhé po 2. kapitole, třetí po 3., ostatní po 4.
+const getFloorLock = id => getLock('veci', id === 2 ? 'patro2' : id === 3 ? 'patro3' : 'patra');
 const getLockText = n => n ? `Odemkne kapitola ${n}: ${CHAPTERS[n - 1].n}` : '';

@@ -14,7 +14,7 @@ const CAREER_NEWS = {
     ship: careerIcon('<path d="M3 15h18l-2.500 5h-13zM6 15V9h6v6M12 11h5v4M9 9V5"/>'),
     home: careerIcon('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>')
 };
-const getNewsIcon = n => CAREER_NEWS[/Patra/.test(n) ? 'tower' : /Stroje/.test(n) ? 'tool' : /Lodě/.test(n) ? 'ship' : /Pobočka/.test(n) ? 'home' : 'van'];
+const getNewsIcon = n => CAREER_NEWS[/věž/.test(n) ? 'tower' : /Stroje/.test(n) ? 'tool' : /Lodě/.test(n) ? 'ship' : /Pobočka/.test(n) ? 'home' : 'van'];
 // Popisek tlačítka podle toho, kam cíl vede
 const CAREER_GO = { auction: 'Vybrat zakázku', dealer: 'Do autosalonu', fleet: 'Moje auta', hr: 'K řidičům', tower: 'Do věže', trailers: 'Vybrat návěs', bank: 'Do banky', overseas: 'Do zámoří' };
 const ROAD_CAR = '<svg viewBox="0 0 64 39" aria-hidden="true"><rect x="1" y="4" width="38" height="25" rx="4" fill="#fff"/><path d="M41 9h9.500a5 5 0 0 1 4.300 2.500l5.300 9a6 6 0 0 1 .9 3V29H41z" fill="#ff9f58"/><path d="M46 13h4.300l4.300 7.500H46z" fill="#17112e"/><rect x="1" y="26" width="60" height="4" rx="2" fill="#2e2553"/><g fill="#17112e" stroke="#d9d2f3" stroke-width="2.500"><circle cx="14" cy="31" r="5.500"/><circle cx="49" cy="31" r="5.500"/></g></svg>';

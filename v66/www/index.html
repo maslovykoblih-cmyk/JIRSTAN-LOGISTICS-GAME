@@ -55,6 +55,7 @@
 <link rel="stylesheet" href="skoleni.css">
 <link rel="stylesheet" href="mestecko.css">
 <link rel="stylesheet" href="povest.css">
+<link rel="stylesheet" href="zazemi.css">
 <link rel="stylesheet" href="tmavy.css">
 </head>
 <body>
@@ -545,9 +546,10 @@
     <div id="tab-tower" class="tab-pane">
       <!-- Seznamy pod 3D základnou, plní je js/vez.js -->
       <div class="ve">
-        <div class="sv-tabs ve-tabs" role="tablist" aria-label="Věž a budovy"><button type="button" role="tab" data-ve="tab-budovy" aria-selected="true">Budovy</button><button type="button" role="tab" data-ve="tab-patra" aria-selected="false">Patra věže</button></div>
+        <div class="sv-tabs ve-tabs" role="tablist" aria-label="Věž a budovy"><button type="button" role="tab" data-ve="tab-budovy" aria-selected="true">Budovy</button><button type="button" role="tab" data-ve="tab-patra" aria-selected="false">Patra věže</button><button type="button" role="tab" data-ve="tab-zazemi" aria-selected="false">Zázemí</button></div>
         <section data-ve-part="budovy"><div id="hq-grid" class="ve-rows"></div></section>
         <section data-ve-part="patra" id="shelter-tower-container" hidden><div class="ve-now"></div><div class="ve-rows"></div></section>
+        <section data-ve-part="zazemi" hidden><div id="zazemi-box"></div></section>
       </div>
     </div>
 
@@ -857,6 +859,7 @@
 <script src="js/servis-lide.js"></script>
 <script src="js/hala.js"></script>
 <script src="js/vez.js"></script>
+<script src="js/zazemi.js"></script>
 <script src="js/lide.js"></script>
 <script src="js/skoleni.js"></script>
 <script src="js/stroje.js"></script>

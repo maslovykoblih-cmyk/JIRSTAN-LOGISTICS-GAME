@@ -80,22 +80,22 @@ function renderTowerTeam(t) {
 const getFloorEnd = () => doneAt(getGameMinute() + Math.ceil((100 - state.tower.underConstruction.progress) * TOWER_BUILD_MINUTES / 100 - 1e-6)); // čas je celou stavbu stejný
 const driversHomeText = () => { const n = houseDrivers().length; return n ? `Teď ${plural(n, 'čeká', 'čekají', 'čeká')} na jízdu ${n} ${plural(n, 'řidič', 'řidiči', 'řidičů')}` : 'Všichni řidiči jsou na cestách'; };
 function renderTowerFloors(t) {
-    const uc = t.underConstruction, lock = getLock('veci', 'patra'), no = n => `<span class="ve-no">${n}</span>`;
+    const uc = t.underConstruction, no = n => `<span class="ve-no">${n}</span>`;
     return [towerRow('floor-0', no('P'), '#ffd0a0', 'Přízemí: recepce a řidiči', driversHomeText(), '', 'Otevřít'), towerRow('floor-1', no(1), '#ffe08a', 'Vedení firmy', 'Stanislav, Jirka a Simona', '', 'Otevřít'),
         ...TOWER_FLOORS_DB.map(f => {
-            const own = t.floors.includes(f.id), building = uc && uc.floorId === f.id, l = towerLevel(f.id);
+            const own = t.floors.includes(f.id), building = uc && uc.floorId === f.id, l = towerLevel(f.id), lock = getFloorLock(f.id);
             return towerRow('floor-' + f.id, no(f.id), own || building ? BASE_COLORS[f.id] : '#e4e0f2', f.name, building ? 'Jeřáb pracuje, ' + getFloorEnd() : f.bonus, own ? l < 5 ? kc(floorUpgradeCost(f)) : '' : building ? 'Staví se' : kc(f.cost), own ? l < 5 ? `úroveň ${l} z 5` : 'nejvyšší úroveň' : building ? '' : lock ? `kapitola ${lock}` : 'postavit', own && l >= 5 ? 'done' : !own && !building && (lock || state.money < f.cost) ? 'poor' : '');
         }),
         towerRow('floor-crypto', hallIcon('cip'), '#e2ccff', 'Suterén: serverovna', getFarmCount() ? `Běží ${getRunningServers()} z ${getFarmCount()} serverů` : 'Zatím žádný server', '', 'Otevřít')].join('');
 }
 function renderTower() {
     const box = document.getElementById('shelter-tower-container'); if (!box) return; const t = prepareTower();
-    putTower(box.querySelector('.ve-now'), renderTowerTeam(t)); putTower(box.querySelector('.ve-rows'), renderTowerFloors(t)); renderHQ();
+    putTower(box.querySelector('.ve-now'), renderTowerTeam(t)); putTower(box.querySelector('.ve-rows'), renderTowerFloors(t)); renderHQ(); renderRooms();
     if (typeof renderBase3d === 'function') renderBase3d();
 }
 function showTowerTab(tab) {
     tower.tab = tab; document.querySelectorAll('.ve-tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.ve === 'tab-' + tab));
-    document.querySelectorAll('#tab-tower [data-ve-part]').forEach(s => { s.hidden = s.dataset.vePart !== tab; });
+    document.querySelectorAll('#tab-tower [data-ve-part]').forEach(s => { s.hidden = s.dataset.vePart !== tab; }); renderRooms();
 }
 document.querySelector('#tab-tower .ve').addEventListener('click', e => {
     const b = e.target.closest('button[data-ve]'); if (!b) return; const [a, id] = b.dataset.ve.split('-');
@@ -164,7 +164,7 @@ function refreshHqModal(id) { // stavba skončila a okno té budovy je otevřen�
 }
 function showTowerFloorModal(id) {
     const f = TOWER_FLOORS_DB.find(x => x.id === id); if (!f) return; const t = prepareTower();
-    const own = t.floors.includes(id), uc = t.underConstruction, building = uc && uc.floorId === id, l = towerLevel(id), lock = getLock('veci', 'patra'), used = isTowerFloorUsedToday(id), [act, gives] = FLOOR_ACTIONS[id], up = floorUpgradeCost(f);
+    const own = t.floors.includes(id), uc = t.underConstruction, building = uc && uc.floorId === id, l = towerLevel(id), lock = getFloorLock(id), used = isTowerFloorUsedToday(id), [act, gives] = FLOOR_ACTIONS[id], up = floorUpgradeCost(f);
     const lines = [['Co přináší firmě', f.bonus]]; if (own) lines.push(['Úroveň', l < 5 ? `${l} z 5` : 'nejvyšší'], ['Jednou denně', `${act}, ${gives()}`]);
     const say = building ? `Jeřáb pracuje, ${getFloorEnd()}.` : own ? (id === 7 ? 'Laboratoř vede doktorka Malá. ' : '') + (l < 5 ? 'Vyšší úroveň zvýší to, co patro přinese jednou denně.' : '') : lock ? getLockText(lock) + '.' : uc ? 'Jeřáb má teď práci na jiném patře. Tohle půjde postavit, až bude hotové.' : `Stavba trvá ${TOWER_BUILD_MINUTES} herních minut.`;
     showTowerModal(`${id}. patro: ${f.name}`, say, lines, own ? [[used ? 'Dnes už hotovo, zítra znovu' : t.energy < 10 ? 'Tým je unavený, dej mu kávu' : `${act}: ${gives()}`, `useTowerFloor(${id}); showTowerFloorModal(${id})`, 'btn-green', used || t.energy < 10], l < 5 && [towerPrice('Vylepšit', up), `upgradeTowerFloor(${id}, ${up}); showTowerFloorModal(${id})`, 'btn-orange', state.money < up]]
@@ -172,13 +172,13 @@ function showTowerFloorModal(id) {
 }
 function showOfficeModal() {
     showTowerModal('1. patro: Vedení firmy', '', [['Stanislav Srnka', 'majitel, vymýšlí, kam firma pojede dál'], ['Jirka Silák', 'stará se o auta a provoz'], ['Simona Vránová', 'hlídá peníze']],
-        [[`Vylepšit kancelář`, `showHqModal('office')`], [`Káva pro dispečera, +20 zkušeností za ${kc(5000)}`, 'buyCoffeeVojta(); closeModal()', 'btn-blue', state.money < 5000], [`Čokoláda pro Simonu, nálada týmu +${CHOCOLATE_MOOD} % za ${kc(5000)}`, 'buyChocolate(); renderTower()', 'btn-blue', state.money < 5000]]);
+        [[`Vylepšit kancelář`, `showHqModal('office')`], ['Vybavení a vitrína', 'closeModal(); openRooms()', 'btn-blue'], [`Káva pro dispečera, +20 zkušeností za ${kc(5000)}`, 'buyCoffeeVojta(); closeModal()', 'btn-blue', state.money < 5000], [`Čokoláda pro Simonu, nálada týmu +${CHOCOLATE_MOOD} % za ${kc(5000)}`, 'buyChocolate(); renderTower()', 'btn-blue', state.money < 5000]]);
 }
 const showGarageModal = () => showHqModal('garage');
 // Přízemí věže: řidiči si tu berou klíče a čekají na jízdu. Garáž a autoservis stojí samostatně na dvoře.
 function showGroundModal() {
     const free = houseDrivers().length, all = (state.drivers || []).length;
-    showTowerModal('Přízemí: recepce a řidiči', 'Tady si řidiči berou klíče a čekají na jízdu.', [['Čekají na jízdu', free], ['Na cestách', all - free], ['Průměrná nálada', `${teamMean('morale')} %`]], [], '',
+    showTowerModal('Přízemí: recepce a řidiči', 'Tady si řidiči berou klíče a čekají na jízdu.', [['Čekají na jízdu', free], ['Na cestách', all - free], ['Průměrná nálada', `${teamMean('morale')} %`]], [['Vybavení pro řidiče', 'closeModal(); openRooms()']], '',
         { links: [linkTab('hr', 'lide', '#c4b2ff', 'Řidiči', `Ve firmě ${plural(all, 'je', 'jsou', 'je')} ${all}`), linkHq('garage'), linkHq('relax_zone'), linkTab('gate', 'misto', '#ffe08a', 'Vrátnice', 'Tudy auta vyjíždějí')] });
 }
 function showCryptoModal() {
