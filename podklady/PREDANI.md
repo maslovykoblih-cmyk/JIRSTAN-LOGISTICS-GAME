@@ -760,7 +760,7 @@ Slavnosti jsou v kalendáři a hráč o nich ví předem. Události přijdou ná
 
 ## Zázemí uvnitř věže: vybavení přízemí a vedení, vitrína (G16)
 
-**Čeká na schválení majitele.** Náhledy `zazemi.jpg` (obě patra s plným vybavením ve hře) a `zazemi-stupne.jpg` (všech dvanáct věcí po stupních).
+**Schváleno majitelem 2. 1. 2027.** Náhledy `zazemi.jpg` (obě patra s plným vybavením ve hře) a `zazemi-stupne.jpg` (všech dvanáct věcí po stupních).
 
 - **Soubory:** `modely/zazemi3d.js` (patří do `v66/www/js/`, v `index.html` hned za `floors3d.js`) a `modely/zazemi.patch` (tři řádky ve hře). Bez obrázků. Patch jde použít sám i spolu s `prekladiste.patch` a `cedule.patch` v libovolném pořadí.
 - **Zapojení:** `furnishRoom(r, patro)` se volá hned po `def.build(...)` a před `r.finish()`. Postaví všechno, co je v `getRooms()`, a přidá překážky i místa pro lidi. `roomMark(patro)` je v `markOf()`, takže se otevřené patro po koupi samo přestaví. Modely pater se nemění.
