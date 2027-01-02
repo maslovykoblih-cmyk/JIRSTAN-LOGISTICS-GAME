@@ -679,3 +679,14 @@ Vymyšlené značky aut (G8) majitel 29. 12. 2026 také odložil na příští v
 - **Slavnost bude mít dvě vrstvy**, protože na náměstí je místa málo. Velká atrakce stojí na louce na kopci a patří za vlak (`<jméno>-kopec.webp`), drobnosti jsou na dláždění u kašny a patří nad stavby (`<jméno>-namesti.webp`). Přesné místo vrstev dopíšu, až budou hotové.
 - Letní kino je malované ve dne, večer přes něj udělá hra jako u zbytku městečka. Vánoce vycházejí ze zimního obrázku.
 
+## Překladiště na mapu ve třech velikostech (G13)
+
+**Čeká na schválení majitele.** Model `modely/prekladiste3d.js`, zapojení `modely/prekladiste.patch` (mění jen `table3d.js`), náhled `prekladiste.jpg`. Obrázek haly zblízka (`styl/prekladiste.webp`) přijde z generátoru.
+
+- **Zapojení:** `prekladiste3d.js` načti v `index.html` za `table3d.js` a použij patch. Do seznamu pro práci bez internetu ho přidej jako ostatní soubory.
+- **Stavba:** `DEPOT_BUILD[stupen](k, kde)`, stupeň 1 až 3. Trojúhelníků je 396, 528 a 900, jen druhy `solid` a `win`, bez textur. Vrata míří dopředu (+z).
+- **Na stole:** `table.depots([{ mesto: 'Brno', stupen: 2 }])` postaví haly, další volání je nahradí, prázdné pole je odstraní a vrátí stromy. Všechny haly jsou v jedné síti, celkem přidají 2 vykreslení. Sníh, roční období a světla v noci dostanou stejně jako domy.
+- **Popisek a klepnutí:** `table.depotOf('Brno')` vrátí bod nad halou, nebo `null`.
+- **Místo** najde `depotMisto()` samo: mimo silnice, popisky, stojící auta, jiná města a už postavené haly. Haly se staví v pořadí seznamu, proto novou přidávej vždy na konec, ať se ostatní nepohnou. Po zrušení haly se sousední město může přesunout.
+- **Vyzkoušeno v kopii hry:** všech 41 měst Evropy a 5 měst Ameriky vyjde na souši a mimo silnici, šest plánovaných měst najednou bez překrytí, den, noc, zima, velikost telefonu, opakované stavění bez nárůstu paměti. Na skutečném telefonu vyzkoušeno není.
+- **Nezapojeno:** pronájem, popisek haly a klepnutí na ni, to je práce pro hru (etapa 11).
