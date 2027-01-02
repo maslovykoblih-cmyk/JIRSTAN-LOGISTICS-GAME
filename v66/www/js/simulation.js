@@ -4,6 +4,7 @@ function hourly() {
     processTransfers(); // auta objednaná k převozu přes oceán
     rivalsHourly();
     serviceHourly(); // zákazníci autoservisu (opravny.js)
+    washHourly(); // zákazníci myčky (mycka.js)
     booksHourly(); if (state.hour === 7) simonaMorning(); meetingMorning(); // ranní porada (porada.js), kniha aut a Simonina ranní věta (mzdy.js)
 
     // 1. Idle & resting driver passive energy regeneration
@@ -172,11 +173,11 @@ function daily() {
         }
     }
 
-    if (state.carwash && state.carwash.publicAccess) {
-        addMoney(CARWASH_INCOME);
+    const washed = washDaily(); // veřejnost v myčce (mycka.js), součet je stejný, ať auta umyl hráč, nebo parta
+    if (washed && state.carwash.publicAccess) {
         if (typeof playCashSound === 'function') playCashSound();
-        pushToTicker(`<b>AUTOMYČKA:</b> Veřejný provoz přinesl +${kc(CARWASH_INCOME)}.`, 'success');
-        SysLog('MYČKA', `💰 Veřejný provoz myčky vygeneroval +${kc(CARWASH_INCOME)}.`);
+        pushToTicker(`<b>AUTOMYČKA:</b> Veřejný provoz přinesl +${kc(washed)}.`, 'success');
+        SysLog('MYČKA', `💰 Veřejný provoz myčky vygeneroval +${kc(washed)}.`);
     }
 
     if (state.jirstanJointVenture) {

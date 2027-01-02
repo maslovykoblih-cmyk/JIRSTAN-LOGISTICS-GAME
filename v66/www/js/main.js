@@ -16,10 +16,6 @@ function switchTab(tabId, btn) {
         tabId = 'tower';
         btn = document.querySelector('.nav-btn[onclick*="tower"]');
     }
-    if (tabId === 'carwash') { // myčka je teď součást autoservisu
-        tabId = 'workshop';
-        btn = document.querySelector('.nav-btn[onclick*="workshop"]');
-    }
     const partners = tabId === 'factions';
     if (partners) {
         tabId = 'competition';
@@ -65,6 +61,7 @@ function switchTab(tabId, btn) {
     else if (tabId === 'competition') { openMarket(partners ? 'partners' : ''); }
     // Ceny v obchodech závisí na slevách, proto se při otevření vždy přepočítají
     else if (tabId === 'workshop') { openServis(); }
+    else if (tabId === 'carwash') { mycka.job = null; mycka.tab = ''; renderMycka(); }
     else if (tabId === 'dealer') { renderDealer(); }
     else if (tabId === 'fleet') { renderFleet(); }
     else if (tabId === 'trailers') { renderTrailers(); }

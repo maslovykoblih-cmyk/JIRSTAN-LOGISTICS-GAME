@@ -52,7 +52,7 @@ function growHall(h) { const box = document.getElementById(h.box), on = box.clas
 
 // --- 3D nebo seznam ---
 // Klepnutí na budovu na základně vede rovnou do haly, když ji zařízení ukáže
-function isHallHouse(id) { const h = halls[{ workshop: 'workshop', carwash: 'workshop', warehouse: 'warehouse' }[id]]; return !!h && !isHallFlat(h); }
+function isHallHouse(id) { const h = halls[{ workshop: 'workshop', carwash: 'carwash', warehouse: 'warehouse' }[id]]; return !!h && !isHallFlat(h); }
 function getHallMode(h) {
     if (!h.mode) { try { h.mode = localStorage.getItem(h.key); } catch (e) { /* prohlížeč úložiště nepovolil */ } }
     return h.mode = h.mode === '3d' || h.mode === 'list' ? h.mode : 'auto';

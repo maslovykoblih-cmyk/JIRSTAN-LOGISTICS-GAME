@@ -382,7 +382,7 @@ function upgradeBus(busId, type) {
 
 // ====== AUTOMYČKA JIRSTAN: mytí a vylepšení, stránku kreslí servis.js ======
 // Umyje stroj a po voskování mu nechá lesk
-function washMachine(v) { v.cleanliness = 100; if (state.carwash.waxActivated && state.carwash.waxUntil > state.day) v.shinyUntil = state.day + 3; }
+function washMachine(v) { v.cleanliness = 100; if (state.carwash.waxActivated && state.carwash.waxUntil > state.day) v.shinyUntil = state.day + 3; washExtra(v); } // šampon týdne (mycka.js)
 function manualWashVehicle(vehicleId, vType, cost) {
     if (state.money < cost) {
         return notify("AUTOMYČKA", `Nemáš dost peněz! Potřebuješ ${cost.toLocaleString('cs-CZ')} Kč.`, "warning");

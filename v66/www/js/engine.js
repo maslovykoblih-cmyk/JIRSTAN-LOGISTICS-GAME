@@ -322,7 +322,7 @@ function processMovement(v, type, w, absTime, fx = getGlobalFx()) {
     const fuelLoss = fuelRate * routeKm * getFuelPercentPerKm(v, type);
     v.fuel = Math.max(0, numOr(v.fuel, 100) - fuelLoss); 
     v.cond = Math.max(0, numOr(v.cond, 100) - condRate); 
-    v.wear = Math.min(100, (Number(v.wear) || 0) + (wearRate * wearKm));
+    v.wear = Math.min(100, (Number(v.wear) || 0) + (wearRate * wearKm * (v.underUntil > state.day ? WASH_UNDER : 1)));
     state.stats.fuelUsed = (Number(state.stats.fuelUsed) || 0) + fuelLoss / 100 * getTankLitres(v, type);
     
     if (v.wear > 80 && !v.job.convoy && Math.random() < 0.0005 * (v.wear - 75) * breakdownRisk) {

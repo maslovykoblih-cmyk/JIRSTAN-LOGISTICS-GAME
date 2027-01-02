@@ -136,6 +136,7 @@
       <button class="nav-btn" onclick="switchTab('bank', this)"><span class="nav-icon">🏦</span> Finance a banka</button>
       <button class="nav-btn" onclick="switchTab('warehouse', this)"><span class="nav-icon">📦</span> Sklad</button>
       <button class="nav-btn" onclick="switchTab('workshop', this)"><span class="nav-icon">🔧</span> Autoservis</button>
+      <button class="nav-btn" onclick="switchTab('carwash', this)"><span class="nav-icon">🚿</span> Myčka</button>
       <button class="nav-btn" onclick="switchTab('bazaar', this)"><span class="nav-icon">🚗</span> Autobazar</button>
       <button class="nav-btn" onclick="switchTab('dealer', this)"><span class="nav-icon">💰</span> Autosalon</button>
       <button class="nav-btn" onclick="switchTab('povest', this)"><span class="nav-icon">⭐</span> Pověst</button>
@@ -376,6 +377,14 @@
       <div id="servis-box" class="hala-box">
         <section class="sv-panel glass"></section>
         <div class="sv-side-box"><p class="sv-why glass" hidden></p><div class="sv-mode glass" role="group" aria-label="Jak servis ukázat"><button type="button" data-k="mode-3d">3D hala</button><button type="button" data-k="mode-list">Seznam</button></div></div>
+      </div>
+    </div>
+
+    <!-- MYČKA (js/mycka.js) -->
+    <div id="tab-carwash" class="tab-pane">
+      <div id="mycka-box" class="hala-box">
+        <section class="sv-panel glass"></section>
+        <div class="sv-side-box"><p class="sv-why glass" hidden></p><div class="sv-mode glass" role="group" aria-label="Jak myčku ukázat"><button type="button" data-k="mode-3d">3D hala</button><button type="button" data-k="mode-list">Seznam</button></div></div>
       </div>
     </div>
 
@@ -821,6 +830,7 @@
 <script src="js/houses3d.js"></script>
 <script src="js/dvur3d.js"></script>
 <script src="js/base3d.js"></script>
+<script src="js/mycka-domek3d.js"></script>
 <script src="js/zakladna2d-foto.js"></script>
 <script src="js/zakladna2d.js"></script>
 <script src="js/plocha.js"></script>
@@ -828,6 +838,11 @@
 <script src="js/navesy3d.js"></script>
 <script src="js/tahace3d.js"></script>
 <script src="js/dodavky3d.js"></script>
+<script src="js/hoste3d.js"></script>
+<script src="js/kabiny3d.js"></script>
+<script src="js/linka3d.js"></script>
+<script src="js/mycka-venku3d.js"></script>
+<script src="js/mycka3d.js"></script>
 <script src="js/cedule3d.js"></script>
 <script src="js/konvoj3d.js"></script>
 <script src="js/lode3d.js"></script>
@@ -892,6 +907,7 @@
 <script src="js/servis-mechanici3d.js"></script>
 <script src="js/servis-hala.js"></script>
 <script src="js/servis.js"></script>
+<script src="js/mycka.js"></script>
 <script src="js/sklad3d.js"></script>
 <script src="js/sklad-zbozi3d.js"></script>
 <script src="js/sklad-smeny3d.js"></script>

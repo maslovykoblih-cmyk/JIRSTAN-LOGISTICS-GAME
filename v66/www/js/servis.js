@@ -135,7 +135,7 @@ function renderServis() {
     renderServisPanel(); drawHall(servis);
 }
 function renderWorkshop() { renderServis(); }
-function renderCarwash() { renderServis(); }
+function renderCarwash() { renderServis(); renderMycka(); }
 
 // --- Klepnutí v panelu ---
 function openServis(kind, id) { // otevře stroj, bez něj celou halu
