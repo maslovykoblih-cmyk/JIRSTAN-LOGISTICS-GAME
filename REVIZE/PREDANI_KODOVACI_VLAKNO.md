@@ -4,7 +4,7 @@ Hra je ve `v66/www/` na větvi `claude/gracious-davinci-ahymd5`, commituje a pus
 
 ## Kde to stojí
 - **Hotovo:** kapitoly do 99 v `01_REVIZE_FUNKCI.md`. Poslední jsou 93 (místnosti, polep, cedule), 94 (zima a slavnosti), 95 (překladiště), 96 (vlastní myčka), 97 (pověst firmy), 98 (pověst autoservisu) a 99 (myš ve 3D halách).
-- **Na Vercelu:** stav po kapitole 96, 22. nahrání (2. 1. 2027), verze `66.20270102.e521`. Kapitoly 97 až 99 tam ještě nejsou, myčka tam proto nejde mýt ručně.
+- **Na Vercelu:** stav po kapitole 99, 23. nahrání (2. 1. 2027), verze `66.20270102.4010`.
 - **Plán:** `podklady/PLAN-ETAPY.md`. Etapy 1, 2, 3, 4, 9 a 11 jsou hotové. `PLAN-KROKY.md` je starší plán.
 
 ## Co je na řadě
